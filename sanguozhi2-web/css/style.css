@@ -72,10 +72,11 @@
   --sg-radius: .9rem;
   --sg-pad: 1.4rem;
   --sg-edge: .7rem;
-  --sg-sat: env(safe-area-inset-top, 0px);
-  --sg-sar: env(safe-area-inset-right, 0px);
-  --sg-sab: env(safe-area-inset-bottom, 0px);
-  --sg-sal: env(safe-area-inset-left, 0px);
+  /* 安全区 + 被裁掉的边（--sg-crop-*：页面放大或被父页面裁掉一部分时由 game.js installViewportFit 设定） */
+  --sg-sat: calc(env(safe-area-inset-top, 0px) + var(--sg-crop-t, 0px));
+  --sg-sar: calc(env(safe-area-inset-right, 0px) + var(--sg-crop-r, 0px));
+  --sg-sab: calc(env(safe-area-inset-bottom, 0px) + var(--sg-crop-b, 0px));
+  --sg-sal: calc(env(safe-area-inset-left, 0px) + var(--sg-crop-l, 0px));
   --sg-ease: cubic-bezier(.2, .8, .2, 1);
   --sg-ease-pop: cubic-bezier(.17, .89, .32, 1.2);
 }
@@ -2353,6 +2354,9 @@ html.sg-short { --fs-min: 13px; }
   :root { --e-spring: linear(0, .25 6%, .74 14%, 1.02 22%, 1.06 28%, 1.03 36%, .995 48%, 1.002 62%, 1); }
 }
 html { font-size: max(13px, calc(clamp(13px, calc(.5vw + 1.3333vh), 24px) * var(--sg-text-k, 1))); }
+/* 可见区被裁小时：字号按看得见的宽高算；模态窗也收进可见区 */
+html.sg-fit { font-size: max(13px, calc(clamp(13px, calc(var(--sg-fit-w) * .005 + var(--sg-fit-h) * .013333), 24px) * var(--sg-text-k, 1))); }
+html.sg-fit .sg-modals { top: var(--sg-crop-t, 0px); right: var(--sg-crop-r, 0px); bottom: var(--sg-crop-b, 0px); left: var(--sg-crop-l, 0px); }
 html, body { background: #2b2420; }
 body { font-family: var(--f-body); color: var(--paper); }
 #ui { color: var(--c-text); }

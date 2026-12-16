@@ -188,14 +188,80 @@
     if (canvas) canvas.addEventListener('touchend', e => { if (e.cancelable) e.preventDefault(); }, opts);
   }
   // 矮屏（手机横屏）：html.sg-short（UI-V4 §15.1；CSS 主要用媒体查询，JS 用这个类判断）
+  // 第五版：可见区域被裁小时（见 installViewportFit）按可见高度判断
+  let fitH = 0;
+  let shortFn = null;
   function installShortClass() {
     try {
       const mq = matchMedia('(max-height: 559px)');
-      const fn = () => document.documentElement.classList.toggle('sg-short', mq.matches);
-      fn();
-      if (mq.addEventListener) mq.addEventListener('change', fn); else if (mq.addListener) mq.addListener(fn);
+      shortFn = () => document.documentElement.classList.toggle('sg-short', mq.matches || (fitH > 0 && fitH < 560));
+      shortFn();
+      if (mq.addEventListener) mq.addEventListener('change', shortFn); else if (mq.addListener) mq.addListener(shortFn);
       document.documentElement.classList.toggle('sg-touch', !!SG.isTouch);
     } catch (e) { /* 忽略 */ }
+  }
+  // 第五版：界面收进真正看得见的那块矩形。
+  // 页面被捏合放大（visualViewport.scale > 1），或嵌在比可见范围大的框里只露出一部分（父页面把 iframe 裁掉了右边、下边）时，
+  // 布局视口比看得见的大，贴右、贴底的城池面板与指令栏就被切掉。做法：把裁掉的四边加进安全区变量（--sg-crop-*，
+  // style.css 里 --sg-sat/sar/sab/sal 已经含它），界面层、提示与模态窗随之收进可见区；地图画布与世界标签不动（与镜头对齐）。
+  // 可见区由 visualViewport（缩放）与 IntersectionObserver（被父页面裁掉的部分；跨源 iframe 也给得出）求交得出。
+  // 另外：发布时外壳换掉了 index.html 的 viewport 设置，这里补回（禁止缩放、刘海屏铺满）。
+  function installViewportFit() {
+    const de = document.documentElement;
+    try {
+      let m = document.querySelector('meta[name="viewport"]');
+      if (!m) { m = document.createElement('meta'); m.setAttribute('name', 'viewport'); (document.head || de).appendChild(m); }
+      const want = 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no';
+      if (m.getAttribute('content') !== want) m.setAttribute('content', want);
+    } catch (e) { /* 忽略 */ }
+    let ioRect = null, applied = '', timer = 0;
+    const apply = () => {
+      timer = 0;
+      const W = innerWidth, H = innerHeight;
+      if (!(W > 0 && H > 0)) return;
+      let x = 0, y = 0, w = W, h = H;
+      const vv = window.visualViewport;
+      if (vv && vv.scale > 1.01 && vv.width > 0 && vv.height > 0) { x = vv.offsetLeft; y = vv.offsetTop; w = vv.width; h = vv.height; }
+      if (ioRect && ioRect.width > 0 && ioRect.height > 0) {
+        const l = Math.max(x, ioRect.left), t = Math.max(y, ioRect.top), r = Math.min(x + w, ioRect.right), b = Math.min(y + h, ioRect.bottom);
+        if (r - l >= 320 && b - t >= 240) { x = l; y = t; w = r - l; h = b - t; }
+      }
+      const crop = [Math.max(0, y), Math.max(0, W - x - w), Math.max(0, H - y - h), Math.max(0, x)].map(v => Math.round(v));
+      const fit = crop.some(v => v > 6);
+      const key = fit ? crop.join(',') : '';
+      if (key === applied) return;
+      applied = key;
+      de.classList.toggle('sg-fit', fit);
+      const names = ['--sg-crop-t', '--sg-crop-r', '--sg-crop-b', '--sg-crop-l'];
+      names.forEach((n, i) => { if (fit) de.style.setProperty(n, crop[i] + 'px'); else de.style.removeProperty(n); });
+      if (fit) { de.style.setProperty('--sg-fit-w', Math.round(w) + 'px'); de.style.setProperty('--sg-fit-h', Math.round(h) + 'px'); }
+      else { de.style.removeProperty('--sg-fit-w'); de.style.removeProperty('--sg-fit-h'); }
+      fitH = fit ? h : 0;
+      if (shortFn) shortFn();
+      SG.viewFit = fit ? { x, y, w, h } : null;
+      try { window.dispatchEvent(new Event('resize')); } catch (e) { /* 忽略 */ }
+    };
+    const later = () => { if (!timer) timer = setTimeout(apply, 120); };
+    try {
+      const vv = window.visualViewport;
+      if (vv) { vv.addEventListener('resize', later); vv.addEventListener('scroll', later); }
+    } catch (e) { /* 忽略 */ }
+    try {
+      if (window.IntersectionObserver && window.top !== window) {   // 只有嵌在别的页面里才可能被裁
+        const s = document.createElement('div');
+        s.setAttribute('aria-hidden', 'true');
+        s.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;opacity:0;z-index:-1';
+        document.body.appendChild(s);
+        const th = []; for (let i = 0; i <= 50; i++) th.push(i / 50);
+        new IntersectionObserver(es => {
+          const e = es[es.length - 1];
+          ioRect = e && e.isIntersecting ? e.intersectionRect : null;
+          later();
+        }, { threshold: th }).observe(s);
+      }
+    } catch (e) { /* 忽略 */ }
+    addEventListener('resize', () => { if (!timer) timer = setTimeout(apply, 160); });
+    apply();
   }
   // 镜头设置（UI-V4 §7 第 28–33 行）施加到这一台 CameraRig 上：camera.js 不改，只在实例上包一层
   //（缩放速度 → 滚轮与双指的倍率；平移速度 / 拖动反转 → _pan；镜头飞行 平滑 · 快速 · 直接切换 → flyTo / focusWorld；
@@ -310,6 +376,7 @@
         try { if (SG.UIArt) SG.UIArt.init(); } catch (e) { console.warn(e); }
         try { if (SG.UISettings) { SG.UISettings.bridge(); SG.UISettings.applyAll(); } } catch (e) { console.warn(e); }
         installShortClass();
+        installViewportFit();
         installGestureGuards(SG.Gfx.renderer.domElement);
         installAudioUnlock();
         installBackgroundAudio();
