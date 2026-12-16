@@ -183,7 +183,9 @@ for (const p of F.slice(nF)) check(SG.FactionInfo[p[0]] && SG.FactionInfo[p[0]].
 {
   const fem = newGens.filter(p => SG.WorldInfo[p[0]] && SG.WorldInfo[p[0]].sex === 'f').map(p => p[0]).sort();
   const FEMALE = ['卑弥呼', '多姆娜', '玛伊莎', '玛琪亚',                       // 第二版
-    '索埃米亚斯', '马梅亚', '罗达格', '阿曼哈利卡', '婆薮', '昌提室利', '于氏', '神功皇后', '田油津媛', '蔡琰'];  // 第三版
+    '索埃米亚斯', '马梅亚', '罗达格', '阿曼哈利卡', '婆薮', '昌提室利', '于氏', '神功皇后', '田油津媛', '蔡琰',  // 第三版
+    '普劳蒂拉', '科尔尼菲恰', '迪娜格', '塞菲利亚', '古尔纳尔', '萨迈', '佩伦戈彭杜', '阿维雅尔', '坎纳吉',          // 第六版
+    '潘杜娃', '公孙氏', '后女', '市乾鹿文', '壹与', '宫簀媛', '梅芙', '齐亚', '巴奈', '皮帕'];
   check(fem.join() === FEMALE.sort().join(), 'female generals ' + fem.join());
   check(SG.WorldData.sexOf('玛琪亚') === 'f' && SG.WorldData.sexOf('祝融') === 'f' && SG.WorldData.sexOf('曹操') === 'm' && SG.WorldData.sexOf('塞维鲁') === 'm', 'SG.WorldData.sexOf');
   check(SG.WorldData.bornOf('曹操') === 155 && SG.WorldData.bornOf('塞维鲁') === 145 && SG.WorldData.bornOf('张飞') === null, 'SG.WorldData.bornOf');

@@ -98,9 +98,12 @@
   const OVH_SU = 0.32;             // 跃劈起手（实际秒数，不随出招速度缩短：武力 100 也 ≥ 0.30 秒，看得及，§6.4）
   const GUARD = { CROSS_T: 0.10, HOLD: 0.10, BACK_K: 0.72, THREAT_PAD: 0.8, ARROW_R: 4 };   // §6：越身宽限、威胁结束后保持、后退速度、威胁距离余量
   // 连段（§8）：窗口 [su − 0.06, su + act + 0.55·rec]；接续点 CP = su + 0.6·act；准 = 按在 CP + 0.04 之前；迟按 ≤ 0.08 仍是真连段
+  // 五式连段（第五版，玩家要求「好记」：原八式 → 第 1–4 步连段 + 第 5 步终结技；js/combos.js 的 N / FI / FULL 同值，tests/combos.js 断言）
+  const NSTEP = 5, FIN_I = NSTEP - 1, SEEN_ALL = (1 << NSTEP) - 1;
   const COMBO = {
     WIN_EARLY: 0.06, WIN_LATE_K: 0.55, CP_K: 0.6, ONBEAT: 0.04, TOL: 0.08, TRAP: 0.10, BLOCK_PAD: 0.02,
-    DELAY_MAX: 0.18, DELAY_TRUE: 0.08, FIN_BLOCKSTUN: 0.30, CRUSH_RUN: 5,
+    DELAY_MAX: 0.18, DELAY_TRUE: 0.08, FIN_BLOCKSTUN: 0.30,
+    CRUSH_RUN: 3,      // 压制破防：终结技前连续被挡的步数（八式是 7 步里的 5 步；五式 4 步里的 3 步）
     J_OPEN: true,      // J 起手（见 jEntry；关掉 = 规格原文：只有 s1 那一键起连段）
     CANCEL_CAP: 0.5,   // 连段 + 取消的绝技合计至多守方体力上限的这一比例（§8.5；见 hit()）
     SCALE: [1.00, 1.00, 0.90, 0.80, 0.72, 0.65, 0.60], FIN_FLOOR: 0.75, SPECIAL_FLOOR: 0.60,
@@ -167,9 +170,9 @@
   STEP.S1L = Object.assign({}, MOVES.L, { push: STEP.L.push, pushB: STEP.L.pushB, stepIn: STEP.L.stepIn, clip: 'light1', first: true });
   STEP.S1M = Object.assign({}, MOVES.M, { push: STEP.M.push, pushB: STEP.M.pushB, stepIn: STEP.M.stepIn, clip: 'light3', first: true });
   for (const k in STEP) Object.freeze(STEP[k]);
-  // 第 i 步（0 起）的招式数据：i = 0 起手、1–6 连段步、7 终结技。
+  // 第 i 步（0 起）的招式数据：i = 0 起手、1–3 连段步、FIN_I = 4 终结技。
   // 起手那一步（ent，缺省 0）用单出招的数据：按 s1（实际起手键的类型，缺省 = 招式谱第 1 步）取 S1L / S1M（J 起手见 jEntry）
-  function stepMove(seq, i, s1, ent) { return i === (ent || 0) ? ((s1 || seq[0]) === 'M' ? STEP.S1M : STEP.S1L) : i === 7 ? STEP['F' + seq[7]] : STEP[seq[i]]; }
+  function stepMove(seq, i, s1, ent) { return i === (ent || 0) ? ((s1 || seq[0]) === 'M' ? STEP.S1M : STEP.S1L) : i === FIN_I ? STEP['F' + seq[FIN_I]] : STEP[seq[i]]; }
   // 一串的类型 → 第 i 步打到下一步打到的间隔（基准秒）：0.6·act_i + su_{i+1}（§8.4）
   function stepGap(seq, i, s1, ent) { return COMBO.CP_K * stepMove(seq, i, s1, ent).active + stepMove(seq, i + 1, s1, ent).startup; }
   // J 起手（第四版调校，偏离 §8.2「只有 s1 那一键起连段」）：J 是最快的一键，若只有第 1 步是轻击的武将能用它起连段，
@@ -177,7 +180,12 @@
   // 于是：J 也能开始第 1 步是中击的招式谱——J 代替第 1 步（用单出轻击的起手、距离与伤害）；若第 2、3 步都是轻击
   // （那样只按 J 就能连出三击，违背 C4），J 改从第 2 步开始。返回 J 起手的步序号，−1 = J 不起连段（第 1 步本是轻击时为 0）
   function jEntry(seq) { return !COMBO.J_OPEN && seq[0] !== 'L' ? -1 : seq[0] === 'L' ? 0 : seq[1] === 'L' && seq[2] === 'L' ? 1 : 0; }
-  const ATTACKS = new Set(['str', 'heavy', 'air', 'airM', 'airH', 'special', 'cL', 'cM', 'cH', 'ovh']);
+  const ATTACKS = new Set(['str', 'heavy', 'air', 'airM', 'airH', 'special', 'cL', 'cM', 'cH', 'ovh', 'skill']);
+  // 第五版：拼刀（两人的中 / 重刀势在判定中相交 → 连按攻击键角力，胜者把对方震开并得到反击窗口）
+  const LOCK = { T: 1.1, K: 0.13, WAR_K: 0.25, DRIFT: 0.35, WIN: 0.05, STAGGER: 0.55, COUNTER: 0.6, NEAR: 0.09, CHARGE: 0.08 };
+  // 第五版：气势（画面）与背水（落后 GAP 点以上时，挨打攒的怒气多 K 倍——落后一方更快攒出绝技，减少一边倒）
+  const MOMENTUM = { HIT: 1 / 45, PARRY: 0.2, EVADE: 0.12, LOCK: 0.25, DECAY: 0.12, SURGE: 0.55 };
+  const COMEBACK = { GAP: 25, K: 0.35 };
   const STYLE_SPD = { pole: 1.0, one: 1.14, dual: 1.18 };
   // 招式的线（MIXUPS 关闭时一律中段）
   function lineOf(mv) { return MIXUPS ? mv.line || 'mid' : 'mid'; }
@@ -187,6 +195,7 @@
     if (!mv) return 0;
     if (f.state === 'heavy') return heavySU(f.charge, f.spd);
     if (f.state === 'ovh') return OVH_SU * f.spd;
+    if (f.state === 'skill' && f.skill) { const d = f.skill; return d.kind === 'evade' ? d.ev * f.spd + (d.strike ? mv.startup : 0) : d.fixed ? d.su * f.spd : mv.startup; }
     return mv.startup;
   }
   // 当前招式的总时长（基准秒）
@@ -391,6 +400,147 @@
     return { name, color };
   }
 
+  // ============================================================ 武技（第五版：每人两式，各有冷却；名将另有招牌技） --
+  // 与绝技（怒气满）并行的两式「武技」：Q / E（触摸：左侧两键，带冷却环）。按兵器定两式，名将的招牌技替换其中一式。
+  // 每式都有看得见的起手（刃口 / 身上的色光）与明确的克制关系——
+  //   thrust 突刺：前冲一刺（远），专打后退 / 后撤步 / 走开的对手（追刺 ×1.3 并击倒）；可挡（被挡 −0.30 可反击）、可格开、可闪
+  //   slam 崩山：举刃 0.40 秒（实际秒数，人人看得及）再劈——挡则破防，中则击倒；起手中挨轻击不退（霸体），中 / 重击照样打断；
+  //              闪身、后撤、格开都克它，挥空收招长
+  //   grab 擒拿：近身 0.10 秒抓摔，不可挡也不可格开——专克举防 / 蹲挡 / 格开架势 / 蓄力；对手判定中的出招先到则被打断，挥空破绽长
+  //   evade 闪身：0.30 秒内刀箭不沾，躲过来招 →「看穿」：0.7 秒内下一击 ×1.25；擒拿照样抓得到；招牌技的闪身可带一记反手斩
+  //   roar 战吼：吼 0.30 秒（可被打断），吼成：对手怒气 −25、自己 6 秒内伤害 ×1.10；对手在 2.4 米内又没举防 → 震慑 0.45 秒
+  //   flurry 乱舞：短距离连斩四下（可挡可格开，被挡 −0.28）
+  //   shot 射：后跃一箭 / 飞戟（远程，不可格开，可挡，可闪）
+  //   sweep 横扫：长距离下段（须蹲挡），中则击倒
+  //   buff 振奋：0.35 秒（可被打断）后一段时间的增益（许褚 裸衣、夏侯惇 拔矢啖睛、兀突骨 藤甲……）
+  // 招式时序同 MOVES（基准秒，出招时钟按 spd 缩放；fixed 的起手按实际秒数）。规则随机数不在这里取。
+  const SKILL_BASE = {
+    thrust: { kind: 'thrust', name: '突刺', cd: 6.5, su: 0.24, act: 0.10, rec: 0.40, dmg: 4.6, reachK: 1.0, lunge: 1.4, push: 3.6, pushB: 3.0, stun: 0.42, hitstop: 0.10, adv: -0.14, chaseK: 1.3, type: 'M', clip: 'f_pierce', color: '#9fd8ff' },
+    slam: { kind: 'slam', name: '崩山', cd: 10, su: 0.42, fixed: true, act: 0.10, rec: 0.55, dmg: 5.4, reachK: 1.05, lunge: 0.6, push: 4.0, pushB: 1.0, stun: 0.5, hitstop: 0.14, gb: true, knock: true, armorL: true, big: true, type: 'H', clip: 'f_cleave', color: '#ff6a3a' },
+    grab: { kind: 'grab', name: '擒拿', cd: 9, su: 0.10, act: 0.06, rec: 0.50, dmg: 3.8, range: 0.7, stepIn: 0.35, drain: 5, hitstop: 0.14, knock: true, type: 'G', clip: 'm_bash', color: '#f0c060' },
+    evade: { kind: 'evade', name: '闪身', cd: 5, ev: 0.34, iv0: 0.02, iv1: 0.30, move: -0.7, readK: 1.25, readT: 0.8, color: '#bfe8ff' },
+    roar: { kind: 'roar', name: '战吼', cd: 15, su: 0.30, rec: 0.24, drain: 18, radius: 2.2, daze: 0.38, buffT: 4, dmgK: 1.05, color: '#ffb040' },
+    flurry: { kind: 'flurry', name: '乱舞', cd: 7.5, su: 0.14, act: 0.36, rec: 0.42, n: 4, dmg: 1.7, reachK: 0.95, push: 0.8, pushEnd: 2.8, stun: 0.34, hitstop: 0.06, adv: -0.28, type: 'L', clip: 'f_flurry', color: '#ffe6a0' },
+    shot: { kind: 'shot', name: '回身射', cd: 6, su: 0.22, act: 0.04, rec: 0.30, dmg: 4.2, speed: 26, hop: -0.8, stun: 0.36, push: 2.2, hitstop: 0.08, color: '#fff0c8' },
+    sweep: { kind: 'sweep', name: '横扫', cd: 7, su: 0.22, act: 0.10, rec: 0.46, dmg: 4.8, reachK: 1.22, low: true, knock: true, push: 3.0, pushB: 1.6, stun: 0.42, hitstop: 0.10, adv: -0.30, type: 'M', clip: 'h_sweep', color: '#d8c080' },
+    buff: { kind: 'buff', name: '振奋', cd: 20, su: 0.35, rec: 0.20, buffT: 7, dmgK: 1.12, color: '#ff9060' },
+  };
+  // 兵器 → 两式（弓将第二式改为「回身射」）
+  const SKILL_KIT = {
+    spear: ['thrust', 'evade'], snake: ['thrust', 'roar'], lance: ['thrust', 'roar'], staff: ['sweep', 'evade'], ji: ['sweep', 'slam'],
+    guandao: ['slam', 'roar'], poleblade: ['slam', 'evade'], bigblade: ['slam', 'roar'], axe: ['slam', 'grab'],
+    sword: ['evade', 'thrust'], dao: ['evade', 'grab'], tachi: ['evade', 'thrust'], gladius: ['grab', 'thrust'], shortji: ['thrust', 'grab'],
+    mace: ['slam', 'grab'], club: ['slam', 'grab'], vajra: ['slam', 'roar'], handaxe: ['grab', 'slam'], fan: ['evade', 'roar'],
+    twinsword: ['flurry', 'evade'], twinji: ['flurry', 'grab'], twindao: ['flurry', 'evade'],
+  };
+  const STYLE_KIT = { pole: ['thrust', 'slam'], one: ['evade', 'grab'], dual: ['flurry', 'evade'] };
+  // 一句话说明（开打前的操作卡上用）：每式克谁、怕谁
+  const SKILL_TIP = {
+    thrust: '突进一刺，专追后撤', slam: '举刃破防，轻击打不断', grab: '擒拿，格挡格开都没用', evade: '闪过来招，反手更重',
+    roar: '近身震慑，削其怒气', flurry: '贴身连斩', shot: '后跃放箭', sweep: '长柄横扫，打下盘', buff: '振奋，一时伤害提升',
+  };
+  // 武技键上的短名：中文取名字前两字；英文界面用该式的本名（词典里有整词，「七探」之类的半截名译不出）
+  function skillShort(d) {
+    try { if (SG.I18n && SG.I18n.isEn && SG.I18n.isEn()) return SKILL_BASE[d.kind].name; } catch (e) { /* 忽略 */ }
+    return d.short;
+  }
+  // 兵器的叫法（同一式，不同兵器不同名）
+  const SKILL_NAME = { gladius: { grab: '盾击' }, shortji: { thrust: '戟刺' }, lance: { thrust: '冲锋刺' }, staff: { sweep: '扫杖' }, axe: { slam: '开山' }, mace: { slam: '碎岳' }, club: { slam: '碎岳' }, handaxe: { grab: '撞摔' } };
+  // 招牌技：base = 以哪一式为底，其余字段覆盖；strike = 闪身之后的反手斩
+  const SIGNATURE = {
+    '吕布': { base: 'sweep', name: '横扫千军', cd: 9, dmg: 5.6, reachK: 1.38, low: false, gb: true, color: '#ff4a3a' },
+    '关羽': { base: 'evade', name: '拖刀计', cd: 9, move: -1.2, strike: { su: 0.10, act: 0.10, rec: 0.45, dmg: 6.6, reachK: 1.08, lunge: 1.3, knock: true, stun: 0.5, push: 3.8, hitstop: 0.14, type: 'H', clip: 'f_cleave', big: true }, color: '#4ad07a' },
+    '张飞': { base: 'roar', name: '当阳怒吼', cd: 14, drain: 40, radius: 3.6, daze: 0.65, color: '#ff8030' },
+    '赵云': { base: 'flurry', name: '七探盘蛇', cd: 8, n: 5, dmg: 1.55, reachK: 1.12, act: 0.42, color: '#e8f4ff' },
+    '马超': { base: 'thrust', name: '锦马突骑', cd: 8, lunge: 2.4, dmg: 5.4, knock: true, color: '#f0f4ff' },
+    '典韦': { base: 'grab', name: '古之恶来', cd: 9, range: 1.0, dmg: 6.8, armor: true, color: '#d8a040' },
+    '许褚': { base: 'buff', name: '虎痴裸衣', cd: 22, buffT: 6.5, dmgK: 1.14, takeK: 1.12, armorL: true, color: '#ff7a50' },
+    '黄忠': { base: 'shot', name: '定军一箭', cd: 10, su: 0.30, dmg: 6.0, gb: true, speed: 34, hop: -0.4, color: '#ffd860' },
+    '太史慈': { base: 'shot', name: '短戟飞掷', cd: 7, su: 0.16, dmg: 4.8, speed: 22, hop: 0, proj: 'ji', color: '#e0e8f0' },
+    '甘宁': { base: 'evade', name: '锦帆夜袭', cd: 8, move: 1.9, strike: { su: 0.06, act: 0.08, rec: 0.36, dmg: 5.0, reachK: 1.0, stun: 0.45, push: 3.0, hitstop: 0.10, type: 'M', clip: 'm_spin' }, color: '#ffcf40' },
+    '孙策': { base: 'thrust', name: '霸王突', cd: 9, dmg: 5.2, armorL: true, knock: true, color: '#ff5a3a' },
+    '夏侯惇': { base: 'buff', name: '拔矢啖睛', cd: 0, once: true, hpBelow: 0.5, heal: 8, rage: 30, buffT: 8, dmgK: 1.15, color: '#c83a2a' },
+    '张辽': { base: 'roar', name: '威震逍遥', cd: 14, drain: 30, radius: 3.0, daze: 0.55, color: '#9ad0ff' },
+    '周泰': { base: 'buff', name: '不屈', cd: 22, buffT: 8, takeK: 0.8, armorL: true, dmgK: 1.0, color: '#d8c8a0' },
+    // 异域名将
+    '马克西明': { base: 'grab', name: '色雷斯巨摔', cd: 9, range: 0.95, dmg: 6.6, armor: true, color: '#e0b060' },
+    '兀突骨': { base: 'buff', name: '藤甲护身', cd: 22, buffT: 8, takeK: 0.78, armorL: true, dmgK: 1.0, color: '#b08040' },
+    '芬恩': { base: 'roar', name: '芬尼亚战吼', cd: 14, drain: 30, radius: 3.0, daze: 0.55, color: '#7ad060' },
+    '范师蔓': { base: 'thrust', name: '扶南象冲', cd: 8.5, lunge: 2.2, dmg: 5.2, knock: true, color: '#f0c050' },
+    '迦梨迦罗': { base: 'flurry', name: '卡拉里连击', cd: 7.5, n: 5, dmg: 1.55, color: '#ffb060' },
+    '孟获': { base: 'roar', name: '南蛮咆哮', cd: 14, drain: 30, radius: 3.0, daze: 0.55, color: '#e07040' },
+    '阿尔达希尔': { base: 'thrust', name: '萨珊铁骑', cd: 8.5, lunge: 2.2, dmg: 5.0, armorL: true, knock: true, color: '#d8c070' },
+    '轲比能': { base: 'shot', name: '回马箭', cd: 6, hop: -1.6, dmg: 4.6, color: '#f0e0b0' },
+    '蹋顿': { base: 'shot', name: '回马箭', cd: 6, hop: -1.6, dmg: 4.6, color: '#f0e0b0' },
+    '祝融': { base: 'shot', name: '飞刀', cd: 6, su: 0.18, dmg: 4.2, speed: 24, hop: -0.3, proj: 'knife', color: '#ff9a70' },
+  };
+  // 一式的规则数据（缓存）：mv 为命中判定 / 画面共用的招式数据（同 MOVES 的字段）
+  const SKILL_CACHE = new Map();
+  function skillMove(d) {
+    const s = d.strike;
+    if (d.kind === 'evade') {
+      if (!s) return { kind: 'skill', type: '', line: 'mid', startup: d.ev, active: 0.0001, recovery: 0.06, dmg: 0, noHit: true, hmax: 9, hitH: 'mid' };
+      return { kind: 'skill', type: s.type || 'M', line: 'mid', startup: s.su, active: s.act, recovery: s.rec, dmg: s.dmg, stun: s.stun || 0.45, push: s.push || 3, pushB: s.pushB || 1.6,
+        reachK: s.reachK || 1, hitstop: s.hitstop || 0.1, hmax: 1.5, hitH: 'mid', clip: s.clip || 'f_cleave', knock: !!s.knock, big: !!s.big, adv: -0.32, evStrike: true };
+    }
+    if (d.kind === 'roar' || d.kind === 'buff') return { kind: 'skill', type: '', line: 'mid', startup: d.su, active: 0.0001, recovery: d.rec, dmg: 0, noHit: true, hmax: 9, hitH: 'mid' };
+    const mv = { kind: 'skill', type: d.type || 'M', line: d.low ? 'low' : 'mid', startup: d.su, active: d.act, recovery: d.rec, dmg: d.dmg, stun: d.stun || 0.4, push: d.push || 2.5, pushB: d.pushB || d.push || 2,
+      reachK: d.reachK || 1, hitstop: d.hitstop || 0.1, hmax: d.kind === 'sweep' ? 0.9 : 1.5, hitH: d.low ? 'mid' : d.kind === 'slam' ? 'high' : 'mid', clip: d.clip || 'light3',
+      knock: !!d.knock, big: !!d.big || !!d.gb, gb: !!d.gb, tip: false };
+    if (typeof d.adv === 'number') mv.adv = d.adv;
+    if (d.kind === 'grab') { mv.grab = true; mv.noParry = true; }
+    if (d.kind === 'shot') { mv.noHit = true; mv.shot = true; }
+    if (d.kind === 'flurry') { mv.hits = []; for (let k = 0; k < d.n; k++) mv.hits.push(d.act * k / d.n); mv.pushEnd = d.pushEnd || 2.8; }
+    return mv;
+  }
+  function skillDef(id, wkey, sig) {
+    const key = id + '|' + wkey + '|' + (sig || '');
+    let d = SKILL_CACHE.get(key);
+    if (d) return d;
+    const base = SKILL_BASE[id];
+    d = Object.assign({ id }, base);
+    const nm = SKILL_NAME[wkey] && SKILL_NAME[wkey][id];
+    if (nm) d.name = nm;
+    if (sig) { const s = SIGNATURE[sig]; Object.assign(d, s, { kind: base.kind, id: 'sig', sig: true }); delete d.base; }
+    d.short = d.name.length <= 2 ? d.name : d.name.slice(0, 2);
+    d.mv = Object.freeze(skillMove(d));
+    Object.freeze(d);
+    SKILL_CACHE.set(key, d);
+    return d;
+  }
+  // 一名武将的两式：兵器定两式（弓将第二式「回身射」）；有招牌技则替换同底的一式，否则替换第二式
+  function skillKitOf(gen, look, wkey, style) {
+    const kit = (SKILL_KIT[wkey] || STYLE_KIT[style] || STYLE_KIT.one).slice();
+    if (look && look.bow && kit[1] !== 'shot') kit[1] = 'shot';
+    const name = gen && gen.name, sig = name && SIGNATURE[name] ? name : null;
+    const out = kit.map(id => skillDef(id, wkey, null));
+    if (sig) {
+      const b = SIGNATURE[sig].base, at = kit.indexOf(b);
+      out[at >= 0 ? at : 1] = skillDef(b, wkey, sig);
+      if (out[0].kind === out[1].kind) out[at >= 0 ? 1 - at : 0] = skillDef(b === 'evade' ? 'grab' : 'evade', wkey, null);
+    }
+    return out;
+  }
+
+  // 电脑的性格（第五版）：猛攻 fierce / 稳守 steady / 诡变 wily / 常 plain。名将按演义的性情，其余按 武力 / 智力 与姓名哈希。
+  // 性格改的是打法的偏好（出手的积极度、举防、武技的取舍），不加技巧：技巧仍只看武力
+  const PERSONA_FIX = {
+    '张飞': 'fierce', '吕布': 'fierce', '许褚': 'fierce', '典韦': 'fierce', '马超': 'fierce', '孙策': 'fierce', '夏侯惇': 'fierce', '魏延': 'fierce', '华雄': 'fierce',
+    '颜良': 'fierce', '文丑': 'fierce', '孟获': 'fierce', '兀突骨': 'fierce', '马克西明': 'fierce', '庞德': 'fierce', '潘凤': 'fierce', '周泰': 'fierce', '沙摩柯': 'fierce',
+    '关羽': 'steady', '赵云': 'steady', '黄忠': 'steady', '张辽': 'steady', '徐晃': 'steady', '刘备': 'steady', '司马懿': 'steady', '高顺': 'steady', '于禁': 'steady', '陆逊': 'steady',
+    '甘宁': 'wily', '曹操': 'wily', '周瑜': 'wily', '诸葛亮': 'wily', '姜维': 'wily', '凌统': 'wily', '祝融': 'wily', '张郃': 'wily', '吕蒙': 'wily', '贾诩': 'wily',
+    '太史慈': 'plain', '关平': 'plain', '芬恩': 'fierce', '轲比能': 'wily', '蹋顿': 'fierce',
+  };
+  const PERSONA_NAME = { fierce: '猛攻', steady: '稳守', wily: '诡变', plain: '' };
+  function personaOf(gen) {
+    const name = gen && gen.name;
+    if (name && PERSONA_FIX[name]) return PERSONA_FIX[name];
+    const war = warOf(gen), intel = Number(gen && gen.intel) || 50, h = hashStr(name || '') >>> 9;
+    if (intel >= war + 12) return h % 3 === 0 ? 'steady' : 'wily';
+    if (war >= 84 && intel < 58) return h % 3 === 0 ? 'plain' : 'fierce';
+    return ['plain', 'plain', 'fierce', 'steady', 'wily'][h % 5];
+  }
+
   // ============================================================ 装备（DUEL_ITEM_EFFECTS，INTEGRATION §8） --
   // 每名武将的单挑数值：SG.Gear.duelMods(gen)（ITEMS §3.3；未载入装备时为空）+ 官职 critDuel / dmgDuel（SG.Mods 提供者）
   // + 宿敌加伤（ENGAGEMENT），按全合一预算裁剪。返回 { war, hp, dmg, crit, critMul, reachK, parry, guard, spd, move, abil, src }
@@ -465,11 +615,12 @@
   function abilOf(f, id) { for (const a of f.abil) if ((a.t || a.id || a.kind) === id) return a; return null; }
 
   // ============================================================ 逻辑：武将 --
-  const NOHELD = { x: 0, up: false, down: false, light: false, medium: false, heavy: false, guard: false, special: false, parry: false, dash: 0 };
+  const NOHELD = { x: 0, up: false, down: false, light: false, medium: false, heavy: false, guard: false, special: false, parry: false, dash: 0, skill1: false, skill2: false };
+  const SKILL_OPEN = 1.0;          // 开场 1 秒后武技才能用（不在第一刀之前就互放武技）
   const PRESS_KEYS = ['light', 'medium', 'heavy'];
   const KEY_TYPE = { light: 'L', medium: 'M', heavy: 'H' };
   const TYPE_KEY = { L: 'light', M: 'medium', H: 'heavy' };
-  const DEFAULT_SEQ = 'LMLMHLMH';
+  const DEFAULT_SEQ = 'LMLMH';
 
   class Fighter {
     constructor(idx, gen, look, opts) {
@@ -515,7 +666,7 @@
       this.ko = false;
       this.ctrl = null;       // { held, taps }
       this.h = NOHELD;        // 本步读到的按住状态
-      this.prev = { x: 0, up: false, down: false, light: false, medium: false, heavy: false, special: false, guard: false, parry: false };
+      this.prev = { x: 0, up: false, down: false, light: false, medium: false, heavy: false, special: false, guard: false, parry: false, skill1: false, skill2: false };
       // 格开
       this.parryW = parryWindow(this.war) + dm.parry;   // 有效窗口（秒）
       const dp = abilOf(this, 'dParry');
@@ -529,14 +680,14 @@
       this.hsParrySeq = -1;
       this.hitH = 'mid';      // 最近一次受击的部位与方向（受击动画用）
       this.hitBack = false;
-      this.buf = { light: -9, medium: -9, heavy: -9, ovh: -9, jump: -9, special: -9, dash: -9, parry: -9 };
+      this.buf = { light: -9, medium: -9, heavy: -9, ovh: -9, jump: -9, special: -9, dash: -9, parry: -9, sk1: -9, sk2: -9 };
       this.pq = [];           // 本步新到的 L / M / H 按键 [{ type, t }]（连段的锁定在 'str' 状态里处理）
       this.klPend = null;     // K / L 同按的等待 { key, t }
       this.lastTap = { dir: 0, t: -9 };
       this.low = false;       // 蹲（↓）：蹲挡下段、输给上段
       this.pgT = -9;          // 后退格挡（近身判定）最近一次有威胁的时刻
       this.xSide = idx === 0 ? 1 : -1; this.xAt = -9;   // 对手在哪一侧；最近一次越身的时刻（越身宽限）
-      // 招式谱（§8）：seqStr 8 个 L/M/H；strIdx 0–7 = 当前连段步，−1 = 不在连段中
+      // 招式谱（§8，五式）：seqStr 5 个 L/M/H；strIdx 0–4 = 当前连段步（4 = 终结技），−1 = 不在连段中
       const ce = SG.Combos && typeof SG.Combos.of === 'function' ? (function () { try { return SG.Combos.of(gen); } catch (e) { return null; } })() : null;
       this.combo8 = ce;
       this.seqStr = ce ? ce.seq : DEFAULT_SEQ;
@@ -553,9 +704,18 @@
       this.strEnded = false;  // 本串已在当前这一步结束（未按 / 按错）
       this.seenMask = 0;      // 本场出过的招式谱步（见识：res.seenSteps）
       this.stats = { swings: 0, hits: 0, guarded: 0, taken: 0, parryTries: 0, parries: 0, parried: 0, counters: 0, whiffs: 0, parryBy: { stance: 0, guard: 0, hitstun: 0 },
-        strings: 0, stringHits: 0, fullStrings: 0, breaks: 0, broken: 0, crits: 0, critDmg: 0, unguarded: 0, dmg: 0, guardCrushes: 0, lows: 0, overheads: 0, lowsBlocked: 0, ovhBlocked: 0, early: 0, late: 0, onBeat: 0, delays: 0, abilGain: 0 };   // abilGain：神兵之能折合的体力（回复 + 多打出的伤害 + 少挨的伤害，(15) 量）
+        strings: 0, stringHits: 0, fullStrings: 0, breaks: 0, broken: 0, crits: 0, critDmg: 0, unguarded: 0, dmg: 0, guardCrushes: 0, lows: 0, overheads: 0, lowsBlocked: 0, ovhBlocked: 0, early: 0, late: 0, onBeat: 0, delays: 0, abilGain: 0,
+        skills: 0, skillHits: 0, skillDmg: 0, evades: 0, grabs: 0, locks: 0, lockWins: 0, dazes: 0, dazed: 0, chases: 0 };   // abilGain：神兵之能折合的体力（回复 + 多打出的伤害 + 少挨的伤害，(15) 量）
       this.parryFrom = '';    // 进入格开架势前的状态（统计格开途径）
       this.bow = !!look.bow;  // 弓将（黄忠、夏侯渊）：绝技为连珠箭（远程），不突进
+      // 武技（第五版）：两式，各自冷却（readyAt：sim.clock）；opts.skills === false → 不带武技（测试 / 对照）
+      this.wkey = dkey && WEAPONS[dkey] ? dkey : WEAPONS[look.weapon] ? look.weapon : '';
+      this.skills = opts.skills === false ? [] : skillKitOf(gen, look, this.wkey, this.wpn.style).map((def, i) => ({ def, i, readyAt: 0, used: 0 }));
+      this.skill = null; this.skI = -1; this.skFx = false;   // 施展中的一式
+      this.buffUntil = 0; this.buffDef = null;               // 战吼 / 振奋的增益
+      this.readUntil = 0; this.readK = 1;                    // 闪身看穿：下一击加伤
+      this.lockN = 0;                                        // 拼刀：本步的连按次数
+      this.persona = opts.persona || personaOf(gen);
     }
     get grounded() { return this.y <= 0 && this.vy <= 0; }
     // 出招阶段：'startup' | 'active' | 'recovery' | null
@@ -579,7 +739,11 @@
     constructor(genA, genB, lookA, lookB, opts) {
       opts = opts || {};
       this.opts = opts;
-      this.f = [new Fighter(0, genA, lookA, { mods: opts.modsA, foe: genB }), new Fighter(1, genB, lookB, { mods: opts.modsB, foe: genA })];
+      const sko = opts.skills !== false && DuelGame.skillsOn !== false;   // 武技（第五版）；opts.skills === false 或 DuelGame.skillsOn = false → 第四版原样
+      this.skillsOn = sko;
+      this.f = [new Fighter(0, genA, lookA, { mods: opts.modsA, foe: genB, skills: sko, persona: opts.personaA }), new Fighter(1, genB, lookB, { mods: opts.modsB, foe: genA, skills: sko, persona: opts.personaB })];
+      this.mom = 0;               // 气势 −1..1（正 = 甲方占上风；只用于画面与观众）
+      this.lock = null;           // 拼刀 { t, m, x }
       this.time = 0;              // 战斗计时（秒）
       this.clock = 0;             // 逻辑总时钟（含定格），供输入缓冲与 AI 感知
       this.limit = opts.limit || TIME_LIMIT;
@@ -628,13 +792,22 @@
       this.separate(a, b);
       // 越身：对手换到另一侧的时刻（此后 0.10 秒内两个方向都算后退格挡，§6.3）
       for (const f of this.f) { const o = this.other(f), s = o.x > f.x ? 1 : o.x < f.x ? -1 : f.xSide; if (s !== f.xSide) { f.xSide = s; f.xAt = this.clock; } }
-      const ha = !fz0 ? this.hitCheck(a, b) : null;
-      const hb = !fz1 ? this.hitCheck(b, a) : null;
+      let ha = !fz0 ? this.hitCheck(a, b) : null;
+      let hb = !fz1 ? this.hitCheck(b, a) : null;
+      // 擒拿与出刀同一步到：刀先到（擒拿落空）；两记能拼刀的招同时（或差不到 LOCK.NEAR 秒）相交 → 拼刀
+      if (ha && hb && !!ha.grab !== !!hb.grab) { if (ha.grab) ha = null; else hb = null; }
+      if (this.skillsOn && !this.result && (ha || hb) && !(ha && ha.grab) && !(hb && hb.grab)) {
+        if ((ha && hb && this.clashable(a, ha.mv) && this.clashable(b, hb.mv)) || (ha && !hb && this.clashable(a, ha.mv, true) && this.nearClash(b, a)) || (hb && !ha && this.clashable(b, hb.mv, true) && this.nearClash(a, b))) {
+          this.startLock(a, b); ha = hb = null;
+        }
+      }
       if (ha) this.hit(a, b, ha);
       if (hb) this.hit(b, a, hb);
+      if (this.lock) this.updateLock(a, b, dt);
       if (this.shots.length) this.updateShots(dt);
       if (this.running && !this.result) {
         this.time += dt;
+        if (this.mom) this.mom -= Math.sign(this.mom) * Math.min(Math.abs(this.mom), MOMENTUM.DECAY * dt);
         for (const f of this.f) {
           f.rage = Math.min(100, f.rage + dt * 0.7);
           if (f.abil.length) this.abilTick(f, dt);
@@ -660,8 +833,8 @@
       for (const f of this.f) {
         const H = this.hist[f.idx];
         const mv = f.mv;
-        H.push({ clock: this.clock, state: f.state, x: f.x, y: f.y, seq: f.seq, t: f.t, phase: f.phase, atk: !!mv && f.phase !== 'recovery', charge: f.charge,
-          step: f.strOn ? f.strIdx : -1, type: f.atype, line: f.line, low: f.low, delaying: f.delaying });
+        H.push({ clock: this.clock, state: f.state, x: f.x, y: f.y, vx: f.vx, seq: f.seq, t: f.t, phase: f.phase, atk: !!mv && f.phase !== 'recovery', charge: f.charge,
+          step: f.strOn ? f.strIdx : -1, type: f.atype, line: f.line, low: f.low, delaying: f.delaying, sk: f.state === 'skill' && f.skill ? f.skill.kind : '' });
         if (H.length > this.histN) H.shift();
       }
     }
@@ -679,6 +852,7 @@
       f.hitIdx = 0;
       f.mv = MOVES[s] || null;
       if (s !== 'str') { f.strOn = false; f.strIdx = -1; f.lockType = ''; f.delaying = false; }
+      if (s !== 'skill') { f.skill = null; f.skI = -1; }
       f.stepIn = false;
     }
     // 平时的落脚状态：举防（防键或后退且有威胁）→ 蹲 → 站
@@ -703,6 +877,8 @@
       if (taps && taps.ovh > 0) { f.buf.ovh = now; f.pq.push({ type: 'O', first: 'M', t: now }); }
       if (edge('up')) f.buf.jump = now;
       if (edge('special')) f.buf.special = now;
+      if (edge('skill1')) f.buf.sk1 = now;
+      if (edge('skill2')) f.buf.sk2 = now;
       if (edge('parry')) {
         f.buf.parry = now;
         // 受击硬直中按下格开：看破连段——只对随后的第 3 步起有效，按来招类型的窗口（每段硬直只认第一次按下，同样进入冷却）
@@ -718,10 +894,10 @@
         else f.lastTap = { dir, t: now };
       }
       if (h.dash) { f.buf.dash = now; f.dashDir = h.dash; }
-      if (taps) { taps.light = 0; taps.up = 0; taps.special = 0; taps.heavy = 0; taps.dir = 0; taps.parry = 0; if (taps.medium) taps.medium = 0; if (taps.ovh) taps.ovh = 0; }
+      if (taps) { taps.light = 0; taps.up = 0; taps.special = 0; taps.heavy = 0; taps.dir = 0; taps.parry = 0; if (taps.medium) taps.medium = 0; if (taps.ovh) taps.ovh = 0; if (taps.skill1) taps.skill1 = 0; if (taps.skill2) taps.skill2 = 0; }
       f.holdGuard = !!h.guard || (h.x !== 0 && h.x === -f.face);
       f.low = MIXUPS && !!h.down && f.grounded;
-      p.x = h.x; p.up = h.up; p.down = !!h.down; p.light = h.light; p.medium = !!h.medium; p.heavy = h.heavy; p.special = h.special; p.guard = !!h.guard; p.parry = !!h.parry;
+      p.x = h.x; p.up = h.up; p.down = !!h.down; p.light = h.light; p.medium = !!h.medium; p.heavy = h.heavy; p.special = h.special; p.guard = !!h.guard; p.parry = !!h.parry; p.skill1 = !!h.skill1; p.skill2 = !!h.skill2;
       return h;
     }
     // 一次 L / M / H 按键。玩家的 K / L（klHold）按下即生效——不再先等 0.05 秒（复核：那样人的中 / 重击比电脑同一招晚 50 ms）；
@@ -760,6 +936,12 @@
       let act = false, rk = 1;
       if (st === 'special') { act = true; rk = 1; }
       else if (st === 'charge') { act = o.charge >= 0.2 || o.t >= 0.2 * CHARGE_MAX; rk = MOVES.heavy.reachK; }
+      else if (st === 'skill' && o.skill && o.mv) {
+        // 武技：战吼看吼声所及；擒拿举防也没用（不算威胁，看清了就走开）；闪身 / 振奋 / 射（箭另算）不是威胁
+        const d = o.skill, ph = o.phase, on = ph === 'startup' || ph === 'active';
+        if (d.kind === 'roar') { if (on && Math.abs(o.x - f.x) <= d.radius + 0.4) return true; }
+        else if (!o.mv.noHit && !o.mv.grab) { act = on; rk = o.mv.reachK || 1; if (d.kind === 'thrust') rk += (d.lunge || 0) / Math.max(1, o.reach); }
+      }
       else if (ATTACKS.has(st) && o.mv) { const ph = o.phase; act = ph === 'startup' || ph === 'active'; rk = o.mv.reachK; }
       if (act && Math.abs(o.x - f.x) <= o.reach * rk + BODY + GUARD.THREAT_PAD) return true;
       for (const sh of this.shots) if (sh.owner !== f.idx && Math.abs(sh.x - f.x) <= GUARD.ARROW_R && Math.sign(f.x - sh.x) === Math.sign(sh.vx)) return true;
@@ -780,6 +962,7 @@
         case 'crouch': {
           if (this.tryParry(f)) break;
           if (this.fresh(f, 'special') && f.rage >= 100) { this.use(f, 'special'); this.startSpecial(f, o); break; }
+          if (f.skills.length && this.trySkill(f, o)) break;
           if (this.fresh(f, 'dash') && f.dashDir) { this.use(f, 'dash'); this.startDash(f); break; }
           if (this.fresh(f, 'jump')) {
             this.use(f, 'jump');
@@ -807,6 +990,7 @@
         case 'guard': {
           f.vx = 0;
           if (this.tryParry(f)) break;
+          if (f.skills.length && this.trySkill(f, o)) break;
           if (this.fresh(f, 'dash') && f.dashDir && !h.guard) { this.use(f, 'dash'); this.startDash(f); break; }
           if (this.tryAttack(f, o, h, false)) break;
           if (h.guard) break;
@@ -838,6 +1022,7 @@
           // 弹刀姿势：随时可出招（反击；按本人招式谱第 1 步 = 以连段起手的反击，§8.6）、跳、冲刺
           f.vx = 0;
           if (this.fresh(f, 'special') && f.rage >= 100) { this.use(f, 'special'); this.startSpecial(f, o); break; }
+          if (f.skills.length && this.trySkill(f, o)) break;
           if (this.tryAttack(f, o, h, true)) break;
           if (this.fresh(f, 'dash') && f.dashDir) { this.use(f, 'dash'); this.startDash(f); break; }
           if (f.t >= PARRY_RIPOSTE) this.rest(f, h);
@@ -885,6 +1070,15 @@
           if (f.t >= mv.startup + mv.active + mv.recovery) this.setState(f, 'idle');
           break;
         }
+        case 'skill':
+          this.updateSkill(f, o, h);
+          break;
+        case 'lock':
+          // 拼刀：攻击键（J / K / L）连按角力，其余按键作废；胜负在 updateLock 里结算
+          f.vx = 0;
+          f.lockN += f.pq.length;
+          for (const k of ['light', 'medium', 'heavy', 'ovh', 'special', 'parry', 'sk1', 'sk2', 'jump', 'dash']) this.use(f, k);
+          break;
         case 'dash':
           f.vx = f.dashDir * 7.4;
           if (f.t > 0.07 && this.tryAttack(f, o, h, false, true)) { f.vx *= 0.6; break; }
@@ -1001,7 +1195,7 @@
       f.stats.swings++;
       f.vx *= 0.3;
     }
-    // 连段第 i 步（0 起；7 = 终结技）。carry：上一步越过接续点的时间（招式时钟），使节拍不受逻辑步长取整影响
+    // 连段第 i 步（0 起；FIN_I = 4 是终结技）。carry：上一步越过接续点的时间（招式时钟），使节拍不受逻辑步长取整影响
     startStep(f, i, carry) {
       this.setState(f, 'str');
       const mv = f.mv = stepMove(f.seqStr, i, f.s1Type, f.entry);
@@ -1013,7 +1207,7 @@
       f.winClose = mv.startup + mv.active + COMBO.WIN_LATE_K * mv.recovery;
       f.cp = mv.startup + COMBO.CP_K * mv.active;
       f.stats.swings++;
-      this.emit({ type: 'strStep', who: f.idx, step: i, kind: mv.type || f.seqStr[i], fin: i === 7, beat: i === (f.entry || 0) ? null : f.lastBeat, entry: i === (f.entry || 0) });
+      this.emit({ type: 'strStep', who: f.idx, step: i, kind: mv.type || f.seqStr[i], fin: i === FIN_I, beat: i === (f.entry || 0) ? null : f.lastBeat, entry: i === (f.entry || 0) });
     }
     // 'str' 状态：单出的 L / M 与连段的每一步（迟滞、前冲、按键锁定、绝技取消、接续、收招）
     updateStr(f, o, h) {
@@ -1035,7 +1229,7 @@
       // 压制破防（§8.7）要「终结技前的 5 步都被挡」：中间有一步挥空就重新数（复核）
       if (f.strOn && f.hitIdx === 0 && f.blockedRun && f.t >= su + mv.active) f.blockedRun = 0;
       // 按键（§8.2）：窗口 [winOpen, winClose] 内第一次 L / M / H 锁定；早于窗口 = 早（作废）；按错 = 本串到此为止，那一键转为缓冲的单出招
-      if (f.strOn && f.strIdx < 7 && !f.strEnded) {
+      if (f.strOn && f.strIdx < FIN_I && !f.strEnded) {
         for (const p of f.pq) {
           const type = p.type === 'O' ? p.first : p.type, key = TYPE_KEY[type];
           const tp = f.t - (this.clock - p.t) * f.spd;
@@ -1052,8 +1246,8 @@
           }
         }
       }
-      // 绝技取消（§8.6）：第 1–7 步、接续点到窗口结束之间、这一步打中或被挡（不是挥空）、怒气满
-      if (f.strOn && f.strIdx <= 6 && f.hitIdx > 0 && f.t >= f.cp && f.t <= f.winClose + 1e-9 && this.fresh(f, 'special') && f.rage >= 100) {
+      // 绝技取消（§8.6）：第 1–4 步、接续点到窗口结束之间、这一步打中或被挡（不是挥空）、怒气满
+      if (f.strOn && f.strIdx < FIN_I && f.hitIdx > 0 && f.t >= f.cp && f.t <= f.winClose + 1e-9 && this.fresh(f, 'special') && f.rage >= 100) {
         this.use(f, 'special'); f.cancelled = true; this.emit({ type: 'strCancel', who: f.idx, step: f.strIdx + 1 }); this.startSpecial(f, o);
         return;
       }
@@ -1067,7 +1261,7 @@
           return;
         }
       }
-      if (f.strOn && !f.lockType && !f.strEnded && f.strIdx < 7 && f.t > f.winClose) { f.strEnded = true; this.emit({ type: 'strEnd', who: f.idx, step: f.strIdx + 1 }); }
+      if (f.strOn && !f.lockType && !f.strEnded && f.strIdx < FIN_I && f.t > f.winClose) { f.strEnded = true; this.emit({ type: 'strEnd', who: f.idx, step: f.strIdx + 1 }); }
       if (f.t >= total) this.rest(f, h);
     }
 
@@ -1079,6 +1273,172 @@
       // 对手定格；弓将的定格延续到第一支箭射到为止（近战绝技靠突进追上对手）
       this.freeze[o.idx] = SPECIAL_FREEZE + (f.bow ? 0.12 + Math.max(0, Math.abs(o.x - f.x) - 0.6) / 24 : 0);
       this.emit({ type: 'special', who: f.idx });
+    }
+
+    // ---- 武技（第五版）----
+    // Q / E：缓冲内按下、冷却已好、在地上 → 施展；冷却中按下 → 提示一下（这一按作废）
+    trySkill(f, o) {
+      for (let i = 0; i < f.skills.length; i++) {
+        const k = i ? 'sk2' : 'sk1';
+        if (!this.fresh(f, k)) continue;
+        this.use(f, k);
+        const s = f.skills[i];
+        if (!f.grounded || !this.skillReady(f, s)) { this.emit({ type: 'skillNo', who: f.idx, i, left: this.skillCd(f, s) }); continue; }
+        this.startSkill(f, o, s);
+        return true;
+      }
+      return false;
+    }
+    skillReady(f, s) {
+      const d = s.def;
+      if (d.once && s.used) return false;
+      if (d.hpBelow && f.hp > d.hpBelow * f.hpMax) return false;
+      return this.clock >= s.readyAt && this.time >= SKILL_OPEN;
+    }
+    skillCd(f, s) { return s.def.once && s.used ? 99 : Math.max(0, s.readyAt - this.clock, SKILL_OPEN - this.time); }
+    startSkill(f, o, s) {
+      const d = s.def;
+      this.setState(f, 'skill');
+      f.skill = d; f.skI = s.i; f.mv = d.mv; f.skFx = false;
+      s.readyAt = this.clock + (d.cd || 0); s.used++;
+      f.stats.skills++; f.stats.swings++;
+      f.vx *= 0.3; f.charge = 0; f.chargeFull = false;
+      this.emit({ type: 'skill', who: f.idx, i: s.i, kind: d.kind, name: d.name, sig: !!d.sig, color: d.color, su: suOf(f) / f.spd });
+    }
+    // 施展中：位移（突刺 / 崩山的突进、擒拿的上步、闪身、射的后跃、乱舞的前移）与一次性的效果（吼、振奋、放箭）
+    updateSkill(f, o, h) {
+      const d = f.skill, mv = f.mv;
+      if (!d || !mv) { this.rest(f, h); return; }
+      const su = suOf(f), total = su + mv.active + mv.recovery;
+      const touch = (o.x - f.x) * f.face <= BODY * 2 + 0.12;
+      let v = 0, mov = false;
+      if (d.kind === 'evade') {
+        const evT = d.ev * f.spd;
+        if (f.t < evT) { v = d.move / d.ev; mov = true; if (v > 0 && touch) v = 0; }
+        else if (d.strike && d.strike.lunge) {
+          const t0 = evT + mv.startup * 0.4, t1 = su + mv.active;
+          if (f.t >= t0 && f.t < t1) { v = touch ? 0 : d.strike.lunge / ((t1 - t0) / f.spd); mov = true; }
+        }
+      } else if (d.kind === 'grab') {
+        if (f.t < su + mv.active && d.stepIn) { v = touch ? 0 : d.stepIn / ((su + mv.active) / f.spd); mov = true; }
+      } else if (d.kind === 'shot') {
+        if (f.t < su && d.hop) { v = d.hop / (su / f.spd); mov = true; }
+        if (f.t >= su && !f.skFx) { f.skFx = true; this.shotFx(f, o, d); }
+      } else if (d.kind === 'roar' || d.kind === 'buff') {
+        if (f.t >= su && !f.skFx) { f.skFx = true; if (d.kind === 'roar') this.roarFx(f, o, d); else this.buffFx(f, o, d); }
+      } else {
+        const ls = d.kind === 'flurry' ? 0.5 : d.lunge || 0, t0 = d.kind === 'flurry' ? su : su * 0.4, t1 = su + mv.active;
+        if (ls && f.t >= t0 && f.t < t1) { v = touch ? 0 : ls / ((t1 - t0) / f.spd); mov = true; }
+      }
+      if (mov) { f.vx = f.face * v; f.stepIn = true; }
+      else if (f.stepIn) { f.stepIn = false; f.vx *= 0.3; }
+      if (f.t >= total) this.rest(f, h);
+    }
+    // 闪身的无敌段
+    evading(o) { const d = o.state === 'skill' ? o.skill : null; return !!d && d.kind === 'evade' && o.t >= d.iv0 * o.spd - 1e-9 && o.t <= d.iv1 * o.spd + 1e-9; }
+    // 闪过一击：看穿（下一击加伤），每次闪身只算一次
+    evadeOk(o, f) {
+      if (o.evSeq === o.seq) return;
+      o.evSeq = o.seq;
+      const d = o.skill;
+      o.readUntil = this.clock + d.readT; o.readK = d.readK;
+      o.stats.evades++; o.rage = Math.min(100, o.rage + 4);
+      this.momentum(o.idx, MOMENTUM.EVADE);
+      this.emit({ type: 'evade', who: o.idx, att: f.idx, x: o.x, y: o.y + 1.25 });
+    }
+    // 抓得到：在地上、不在受击硬直 / 拼刀 / 绝技 / 倒地起身无敌中（举防、蹲挡、格开架势、蓄力、闪身都抓得到）
+    grabbable(o) { const st = o.state; return o.grounded && o.hp > 0 && !this.immune(o) && st !== 'hitstun' && st !== 'lock' && st !== 'special'; }
+    // 战吼：吸走对手怒气、自己一段时间加伤；对手在吼声所及、又没举防也没在出刀 → 震慑（同被格开的硬直）
+    roarFx(f, o, d) {
+      const drained = Math.round(Math.min(o.rage, d.drain));
+      o.rage = Math.max(0, o.rage - d.drain);
+      f.buffUntil = this.clock + (d.buffT || 0); f.buffDef = d;
+      const st = o.state;
+      const open = st === 'idle' || st === 'walk' || st === 'crouch' || st === 'charge' || st === 'land' || st === 'parrywhiff' || st === 'dash' || st === 'backstep' ||
+        (st === 'skill' && o.phase === 'startup' && o.skill && o.skill.kind !== 'evade');
+      const dazed = open && o.hp > 0 && o.grounded && !this.immune(o) && Math.abs(o.x - f.x) <= d.radius;
+      if (dazed) { this.setState(o, 'parried'); o.stun = d.daze * o.stunK; o.vx = 0; o.charge = 0; o.chargeFull = false; o.stats.dazed++; f.stats.dazes++; o.combo = 0; }
+      this.momentum(f.idx, dazed ? 0.22 : 0.12);
+      this.emit({ type: 'roar', who: f.idx, def: o.idx, drained, dazed, sig: !!d.sig, name: d.name, x: f.x, y: f.y + 1.7 });
+    }
+    // 振奋：一段时间的加伤 / 减伤 / 轻击霸体（夏侯惇：回复体力与怒气）
+    buffFx(f, o, d) {
+      f.buffUntil = this.clock + (d.buffT || 0); f.buffDef = d;
+      let healed = 0;
+      if (d.heal) { const hp0 = f.hp; f.hp = Math.min(f.hpMax, f.hp + d.heal); healed = f.hp - hp0; }
+      if (d.rage) f.rage = Math.min(100, f.rage + d.rage);
+      this.momentum(f.idx, 0.12);
+      this.emit({ type: 'buff', who: f.idx, name: d.name, sig: !!d.sig, healed, x: f.x, y: f.y + 1.7 });
+    }
+    buffOn(f) { return f.buffDef && f.buffUntil > this.clock ? f.buffDef : null; }
+    // 射：一支箭 / 飞戟 / 飞刀（同绝技的箭：独立飞行，可挡不可格开，可闪）
+    shotFx(f, o, d) {
+      const sh = { id: ++this.shotId, owner: f.idx, x: f.x + f.face * 0.55, y: 1.36, vx: f.face * (d.speed || 26), fin: true, n: 0, sd: d, proj: d.proj || 'arrow' };
+      this.shots.push(sh);
+      this.emit({ type: 'arrow', who: f.idx, id: sh.id, fin: true, n: 0, skill: true, proj: sh.proj });
+    }
+    // ---- 拼刀 ----
+    // 这一招能不能拼刀：重击 / 跃劈 / 连段重步与终结技 / 崩山 · 突刺 · 拖刀……（heavyOnly = false 时也算单出的中击）
+    clashable(f, mv, heavyOnly) {
+      const st = f.state;
+      if (!mv || !f.grounded) return false;
+      if (st === 'heavy' || st === 'ovh') return true;
+      if (st === 'str') return mv.type === 'H' || (f.strOn && f.strIdx === FIN_I) || (!heavyOnly && mv.type === 'M');
+      if (st === 'skill') return !mv.hits && !mv.grab && !!(mv.big || mv.evStrike || (f.skill && f.skill.kind === 'thrust'));
+      return false;
+    }
+    // f 的重招也将出手（起手只差 LOCK.NEAR 秒以内）且够得着 o
+    nearClash(f, o) {
+      const dx = (o.x - f.x) * f.face;
+      // 他正蓄着重击（刀已举起）：重招砍上去 → 两刀相抵
+      if (f.state === 'charge' && f.grounded) return f.charge >= LOCK.CHARGE && dx > -0.15 && dx <= f.reach * MOVES.heavy.reachK + BODY * 0.5 + 0.1;
+      if (!ATTACKS.has(f.state) || !f.mv || f.phase !== 'startup' || !this.clashable(f, f.mv, false)) return false;
+      return (suOf(f) - f.t) / f.spd <= LOCK.NEAR + 1e-9 && dx > -0.15 && dx <= f.reach * (f.mv.reachK || 1) + BODY * 0.5 + 0.1;
+    }
+    startLock(a, b) {
+      const mid = (a.x + b.x) / 2, s = b.x >= a.x ? 1 : -1, gap = M.clamp(Math.abs(b.x - a.x), BODY * 2 + 0.25, 1.5);
+      for (const f of this.f) { this.setState(f, 'lock'); f.vx = 0; f.lockN = 0; f.charge = 0; f.chargeFull = false; f.combo = 0; f.stats.locks++; }
+      a.x = M.clamp(mid - s * gap / 2, -ARENA, ARENA); b.x = M.clamp(mid + s * gap / 2, -ARENA, ARENA);
+      a.face = s; b.face = -s;
+      this.lock = { t: 0, m: 0, x: (a.x + b.x) / 2 };
+      this.hitstop = Math.max(this.hitstop, 0.1);
+      this.emit({ type: 'lock', x: this.lock.x, y: 1.45 });
+    }
+    // 角力：每按一下推 LOCK.K（武力高者每下略重，±25% 封顶），另按武力差缓缓推移；推到底或时间到即分胜负
+    updateLock(a, b, dt) {
+      const L = this.lock;
+      if (a.state !== 'lock' || b.state !== 'lock') { this.lock = null; for (const f of this.f) if (f.state === 'lock') this.setState(f, 'idle'); return; }
+      L.t += dt;
+      const k = f => M.clamp(1 + (f.war - this.other(f).war) / 120, 1 - LOCK.WAR_K, 1 + LOCK.WAR_K);
+      L.m = M.clamp(L.m + (Math.min(a.lockN, 2) * k(a) - Math.min(b.lockN, 2) * k(b)) * LOCK.K + (a.war - b.war) / 100 * LOCK.DRIFT * dt, -1, 1);
+      a.lockN = 0; b.lockN = 0;
+      if (Math.abs(L.m) >= 1 - 1e-9 || L.t >= LOCK.T) this.endLock(a, b);
+    }
+    // 胜者把对方震开（同格开：弹刀 + 反击窗口），败者踉跄；不分胜负则各退一步
+    endLock(a, b) {
+      const L = this.lock;
+      this.lock = null;
+      if (Math.abs(L.m) < LOCK.WIN) {
+        for (const f of this.f) { this.setState(f, 'idle'); f.vx = -f.face * 3.4; }
+        this.emit({ type: 'lockEnd', winner: -1, x: L.x, m: L.m });
+        return;
+      }
+      const w = L.m > 0 ? a : b, l = this.other(w);
+      this.setState(w, 'parryok'); w.vx = 0; w.counterUntil = this.clock + LOCK.COUNTER; w.rage = Math.min(100, w.rage + 10); w.stats.lockWins++;
+      this.setState(l, 'parried'); l.stun = LOCK.STAGGER * l.stunK; l.vx = -l.face * 2.6; l.rage = Math.min(100, l.rage + 3);
+      this.momentum(w.idx, MOMENTUM.LOCK);
+      this.hitstop = Math.max(this.hitstop, 0.12);
+      this.emit({ type: 'lockEnd', winner: w.idx, x: L.x, m: L.m });
+    }
+    // 气势：打中、格开、闪过、拼刀得胜都推一把（只影响画面与观众，不影响规则）；一方压过 SURGE → 「势」；从对方手里夺过来 → 「逆转」
+    momentum(idx, v) {
+      const m0 = this.mom, m = M.clamp(m0 + (idx === 0 ? v : -v), -1, 1);
+      this.mom = m;
+      if (Math.abs(m) >= MOMENTUM.SURGE && (Math.abs(m0) < MOMENTUM.SURGE || m0 * m < 0)) {
+        const who = m > 0 ? 0 : 1;
+        this.emit({ type: 'surge', who, turn: this.surgeWho !== undefined && this.surgeWho !== who });
+        this.surgeWho = who;
+      }
     }
 
     physics(f, dt) {
@@ -1122,6 +1482,7 @@
     hitCheck(f, o) {
       const mv = f.mv;
       if (!mv || !ATTACKS.has(f.state)) return null;
+      if (f.state === 'skill') return this.skillCheck(f, o);
       if (f.state === 'special') {
         const idx = f.hitIdx;
         if (idx >= mv.hits.length || f.t < mv.startup + mv.hits[idx]) return null;
@@ -1136,21 +1497,57 @@
         }
         this.emit({ type: 'swing', who: f.idx, move: 'special', n: idx });
         const dx = (o.x - f.x) * f.face;
-        if (dx > -0.2 && dx <= f.reach + BODY + 0.4 && !this.immune(o)) return { mv, name: 'special', fin, charge: 0, step: -1 };
+        if (dx > -0.2 && dx <= f.reach + BODY + 0.4 && !this.immune(o)) { if (this.evading(o)) { this.evadeOk(o, f); return null; } return { mv, name: 'special', fin, charge: 0, step: -1 }; }
         return null;
       }
       if (f.phase !== 'active' || f.hitIdx > 0) return null;
       if (f.swungSeq !== f.seq) {
         f.swungSeq = f.seq;
         if (f.strOn) f.seenMask |= 1 << f.strIdx;
-        this.emit({ type: 'swing', who: f.idx, move: f.state, kind: mv.type || '', step: f.strOn ? f.strIdx : -1, fin: f.strOn && f.strIdx === 7, charge: f.charge, line: lineOf(mv) });
+        this.emit({ type: 'swing', who: f.idx, move: f.state, kind: mv.type || '', step: f.strOn ? f.strIdx : -1, fin: f.strOn && f.strIdx === FIN_I, charge: f.charge, line: lineOf(mv) });
       }
       // 上挑（↓L）：从出手到判定结束，空中攻击打不到他（§7.1）
       if (mv.kind === 'air' && o.state === 'cH' && o.mv && o.t < suOf(o) + o.mv.active) return null;
       const dx = (o.x - f.x) * f.face;
       const reach = f.reach * mv.reachK + BODY * 0.5;
       const heightOk = mv.kind === 'air' ? Math.abs(o.y - f.y) < 1.7 : o.y < mv.hmax;
-      if (dx > -0.15 && dx <= reach && heightOk && !this.immune(o)) { f.hitIdx = 1; return { mv, name: f.state, fin: false, charge: f.state === 'heavy' ? f.charge : 0, step: f.strOn ? f.strIdx : -1, dx, reach }; }
+      if (dx > -0.15 && dx <= reach && heightOk && !this.immune(o)) {
+        f.hitIdx = 1;
+        if (this.evading(o)) { this.evadeOk(o, f); return null; }     // 闪身：这一刀落空
+        return { mv, name: f.state, fin: false, charge: f.state === 'heavy' ? f.charge : 0, step: f.strOn ? f.strIdx : -1, dx, reach };
+      }
+      return null;
+    }
+    // 武技的判定：乱舞逐段；擒拿看抓取距离（不看兵器）；其余同单出招。闪身 / 吼 / 振奋 / 射不在这里判定
+    skillCheck(f, o) {
+      const d = f.skill, mv = f.mv;
+      if (!d || mv.noHit) return null;
+      const dx = (o.x - f.x) * f.face;
+      if (mv.hits) {
+        const idx = f.hitIdx;
+        if (idx >= mv.hits.length || f.t < suOf(f) + mv.hits[idx]) return null;
+        f.hitIdx++;
+        const fin = idx === mv.hits.length - 1, reach = f.reach * mv.reachK + BODY * 0.5;
+        this.emit({ type: 'swing', who: f.idx, move: 'skill', kind: mv.type || '', n: idx, sk: d.kind, step: -1, line: lineOf(mv) });
+        if (dx > -0.15 && dx <= reach && o.y < mv.hmax && !this.immune(o)) {
+          if (this.evading(o)) { this.evadeOk(o, f); return null; }
+          return { mv, name: 'skill', sd: d, fin, charge: 0, step: -1, dx, reach, n: idx };
+        }
+        return null;
+      }
+      if (f.phase !== 'active' || f.hitIdx > 0) return null;
+      if (f.swungSeq !== f.seq) { f.swungSeq = f.seq; this.emit({ type: 'swing', who: f.idx, move: 'skill', kind: mv.type || '', step: -1, line: lineOf(mv), sk: d.kind }); }
+      if (mv.grab) {
+        const reach = BODY * 2 + d.range;
+        if (dx > -0.15 && dx <= reach && this.grabbable(o)) { f.hitIdx = 1; return { mv, name: 'skill', sd: d, fin: true, charge: 0, step: -1, dx, reach, grab: true }; }
+        return null;
+      }
+      const reach = f.reach * mv.reachK + BODY * 0.5;
+      if (dx > -0.15 && dx <= reach && o.y < mv.hmax && !this.immune(o)) {
+        f.hitIdx = 1;
+        if (this.evading(o)) { this.evadeOk(o, f); return null; }
+        return { mv, name: 'skill', sd: d, fin: true, charge: 0, step: -1, dx, reach };
+      }
       return null;
     }
     // 无敌：倒地 / 起身 / 绝技起手（定格亮相与突进期间不会被对手解冻后的出招打断）
@@ -1167,8 +1564,10 @@
         const dir = Math.sign(sh.vx);
         const crossed = (o.x - dir * BODY * 0.5 - x0) * dir >= -0.05 && (o.x - dir * BODY * 0.5 - sh.x) * dir <= 0;
         if (crossed && !this.immune(o) && o.y < 1.9 && !sh.hit) {
+          if (this.evading(o)) { if (!sh.ev) { sh.ev = true; this.evadeOk(o, f); } S[n++] = sh; continue; }   // 闪身：箭擦身而过
           sh.hit = true;
-          this.hit(f, o, { mv: MOVES.special, name: 'special', fin: sh.fin, charge: 0, step: -1, px: o.x - dir * 0.25, py: sh.y + o.y * 0.6, arrow: true });
+          if (sh.sd) this.hit(f, o, { mv: sh.sd.mv, name: 'skill', sd: sh.sd, fin: true, charge: 0, step: -1, px: o.x - dir * 0.25, py: sh.y + o.y * 0.6, arrow: true, shot: true });
+          else this.hit(f, o, { mv: MOVES.special, name: 'special', fin: sh.fin, charge: 0, step: -1, px: o.x - dir * 0.25, py: sh.y + o.y * 0.6, arrow: true });
           this.emit({ type: 'arrowEnd', id: sh.id, hit: true });
           continue;
         }
@@ -1181,7 +1580,7 @@
     // 这一击是否被格开（§9.1）：格开架势的窗口内（站立 / 举防 / 挡下一击后）；受击硬直中预先按下的只对连段第 3 步起有效，
     // 窗口 = min(格开窗口 × 来招类型系数, 上一间隔 − 0.03)（轻 0.55 · 中 0.65 · 重 / 终结 0.80）。绝技与箭矢不可格开；反击的第一击不可格开
     parries(f, o, h) {
-      if (h.name === 'special' || h.arrow || o.hp <= 0 || this.countering(f)) return false;
+      if (h.name === 'special' || h.arrow || (h.mv && h.mv.noParry) || o.hp <= 0 || this.countering(f)) return false;
       if (o.state === 'parry') return o.t <= o.parryW + 1e-6;
       if (!this.hsArmed(o)) return false;
       const w = this.hsWindow(f, o, h);
@@ -1191,7 +1590,7 @@
     hsWindow(f, o, h) {
       const si = h.step;
       if (!(h.name === 'str' && f.strOn && si >= COMBO.MIN_STEP - 1)) return 0;
-      const k = COMBO.HS_K_TYPE[si === 7 ? 'F' : f.seqStr[si]];
+      const k = COMBO.HS_K_TYPE[si === FIN_I ? 'F' : f.seqStr[si]];
       return Math.max(0, Math.min(o.parryW * k, stepGap(f.seqStr, si - 1, f.s1Type, f.entry) / f.spd - COMBO.HS_CAP_PAD));
     }
     hsArmed(o) { return o.state === 'hitstun' && o.grounded && o.hsParrySeq === o.seq; }
@@ -1202,7 +1601,7 @@
       // 格开的途径：stance 站立 / 走动中按下 · guard 举防或挡下一击后按下 · hitstun 受击硬直中看破连段
       const route = o.state === 'hitstun' ? 'hitstun' : o.parryFrom === 'guard' || o.parryFrom === 'guardstun' ? 'guard' : 'stance';
       o.stats.parryBy[route]++;
-      const heavyish = (h.mv && h.mv.type === 'H') || (strStep && f.strIdx === 7);
+      const heavyish = (h.mv && h.mv.type === 'H') || (strStep && f.strIdx === FIN_I);
       const step = strStep ? f.strIdx : -1;
       this.setState(f, 'parried');
       f.stun = PARRY_STAGGER + (heavyish ? 0.1 : 0);
@@ -1223,7 +1622,7 @@
 
     // 挡没挡住（§6.3）：按命中的那一刻判定。方向：防键、或背向攻方（越身 0.10 秒内两个方向都算）；高度：下段须蹲挡、上段须站挡
     guardOf(o, f, h) {
-      if (!o.grounded) return false;
+      if (!o.grounded || h.grab) return false;   // 擒拿：挡不住
       const H = o.h;
       const away = o.x > f.x ? 1 : o.x < f.x ? -1 : -o.face;
       const lenient = this.clock - o.xAt <= GUARD.CROSS_T + 1e-9 && H.x !== 0;
@@ -1238,7 +1637,7 @@
     // 受击硬直（连段步：到下一步打到的间隔 + 0.08 × 守方硬直倍率 = 真连段；单出招：v3 公式，会心 × 1.1）
     hitstunOf(f, o, h, riposte, crit) {
       const mv = h.mv;
-      if (h.name === 'str' && f.strOn && f.strIdx < 7) return stepGap(f.seqStr, f.strIdx, f.s1Type, f.entry) / f.spd + COMBO.TOL * o.stunK + DT;   // + 1 个逻辑步：命中判定按步取整
+      if (h.name === 'str' && f.strOn && f.strIdx < FIN_I) return stepGap(f.seqStr, f.strIdx, f.s1Type, f.entry) / f.spd + COMBO.TOL * o.stunK + DT;   // + 1 个逻辑步：命中判定按步取整
       return (mv.stun || 0.3) * o.stunK * (h.name === 'heavy' ? 1 + h.charge * 0.3 : 1) * (riposte ? 1.25 : 1) * (crit ? CRIT.STUN_K : 1);
     }
     // 防御硬直（连段步：下一步为 L / M → 间隔 + 0.02（真挡串）；为 H → 间隔 − 0.10（留出可插刀 / 格开的空隙）；终结技 0.30 × 硬直倍率；
@@ -1246,13 +1645,13 @@
     blockstunOf(f, o, h) {
       const mv = h.mv;
       if (h.name === 'str' && f.strOn) {
-        if (f.strIdx === 7) return COMBO.FIN_BLOCKSTUN * o.stunK;
+        if (f.strIdx === FIN_I) return COMBO.FIN_BLOCKSTUN * o.stunK;
         const nxt = f.seqStr[f.strIdx + 1];
         return Math.max(0.05, stepGap(f.seqStr, f.strIdx, f.s1Type, f.entry) / f.spd + (nxt === 'H' ? -COMBO.TRAP : COMBO.BLOCK_PAD));
       }
       if (typeof mv.adv === 'number') {
         const adv = h.name === 'heavy' ? mv.adv + (mv.advFull - mv.adv) * M.clamp((h.charge - 0.15) / 0.85, 0, 1) : mv.adv;
-        const su = h.name === 'heavy' ? heavySU(h.charge, f.spd) : h.name === 'ovh' ? OVH_SU * f.spd : mv.startup;
+        const su = h.name === 'heavy' ? heavySU(h.charge, f.spd) : h.name === 'ovh' ? OVH_SU * f.spd : h.name === 'skill' && f.mv === mv ? suOf(f) : mv.startup;
         const left = Math.max(0, su + mv.active + mv.recovery - f.t) / f.spd;
         return Math.max(0.05, left + adv);
       }
@@ -1261,7 +1660,8 @@
 
     hit(f, o, h) {
       const mv = h.mv, name = h.name, finisher = h.fin, chg = h.charge;
-      const isStr = name === 'str' && f.strOn, si = isStr ? f.strIdx : -1, isFin = isStr && si === 7;
+      const isStr = name === 'str' && f.strOn, si = isStr ? f.strIdx : -1, isFin = isStr && si === FIN_I;
+      const sd = h.sd || null;     // 武技（第五版）
       if (this.parries(f, o, h)) { this.parrySuccess(f, o, h); return; }
       // 受击硬直中按早了 / 来的是不可看破的一步：照样打中（提示「过早」，计一次落空）
       if (this.hsArmed(o)) { o.hsParrySeq = -1; o.stats.whiffs++; this.emit({ type: 'parryEarly', who: o.idx, step: si + 1 }); }
@@ -1269,7 +1669,15 @@
       if (isStr) base *= f.kStr;
       if (name === 'heavy') base += mv.dmgCharge * chg;
       if (name === 'special' && finisher) base = mv.finisher;
-      if (h.arrow) base *= 0.8;                     // 箭矢可远距离命中，威力略低
+      if (h.arrow && !h.shot) base *= 0.8;          // 箭矢可远距离命中，威力略低（武技的射按本身的伤害）
+      // 看穿（闪过一击后 0.7 秒内的下一击）· 追刺（突刺打在后撤 / 背走的对手身上）· 战吼 / 振奋的增减伤
+      const read = f.readUntil > this.clock;
+      if (read) { base *= f.readK; f.readUntil = 0; }
+      const chase = !!sd && sd.kind === 'thrust' && (o.state === 'backstep' || (o.state === 'dash' && o.dashDir === f.face) || ((o.state === 'walk' || o.state === 'idle') && o.vx * f.face > 0.4) || (o.state === 'skill' && o.skill && o.skill.kind === 'evade' && o.skill.move < 0));
+      if (chase) { base *= sd.chaseK || 1.3; f.stats.chases++; }
+      const fb = this.buffOn(f), ob = this.buffOn(o);
+      if (fb && fb.dmgK) base *= fb.dmgK;
+      if (ob && ob.takeK) base *= ob.takeK;
       // 反击：格开成功后的第一击 ×1.5、不可格挡（用掉即止）
       const riposte = this.countering(f) && !h.arrow;
       if (riposte) { f.counterUntil = 0; f.stats.counters++; base *= f.counterK; }
@@ -1315,6 +1723,14 @@
           armored = true; o.armorAt = this.clock; o.stats.abilGain += dmg * (1 - k); dmg *= k;
         } else if (ar && ar.on === 'lightTaken' && mv.type === 'L' && name !== 'special' && n === 1) { o.stats.abilGain += dmg * (1 - k); dmg *= k; }
       }
+      // 武技的霸体：崩山起手中挨轻击、招牌擒拿（典韦等）起手中挨任何一击、裸衣 / 藤甲 / 不屈期间挨轻击——只受七成伤害，不退不倒
+      let skArmor = false;
+      if (!guarded && o.hp > 0 && name !== 'special' && !isFin) {
+        const os = o.state === 'skill' ? o.skill : null, light = mv.type === 'L';
+        if (os && o.phase === 'startup' && ((os.armorL && light) || os.armor)) skArmor = true;
+        else if (ob && ob.armorL && light) skArmor = true;
+        if (skArmor) { dmg *= 0.7; armored = true; }
+      }
       // 取整：连击中把每击的小数余数带到下一击（整串的总伤害不因逐击四舍五入而偏离设计值；单击仍是整数）
       if (!guarded) {
         const ex = dmg + (n > 1 ? f.dmgCarry || 0 : 0);
@@ -1330,7 +1746,7 @@
       const dir = f.face;
       const charged = name === 'heavy' && chg >= f.gbMin;
       const crush = guarded && !deflect && isFin && f.blockedRun >= COMBO.CRUSH_RUN;
-      const breaks = guarded && (charged || (name === 'special' && finisher) || crush);
+      const breaks = guarded && (charged || (name === 'special' && finisher) || crush || (!!mv.gb && !deflect));
       const big = !!mv.big || charged || riposte || crit;
       let hs = mv.hitstop * (guarded ? 0.6 : 1) * (charged ? 1.3 : 1);
       if (riposte) hs = Math.max(hs * 1.4, 0.15);
@@ -1343,6 +1759,7 @@
       else { f.stats.unguarded++; f.stats.dmg += dmg; }
       o.stats.taken++;
       if (crit) { f.stats.crits++; f.stats.critDmg += dmg; f.rage = Math.min(100, f.rage + CRIT.RAGE); }
+      if (sd && !guarded) { f.stats.skillHits++; f.stats.skillDmg += dmg; }
 
       let knock = false;
       if (!guarded) {
@@ -1354,6 +1771,9 @@
           o.rage = Math.min(100, o.rage + 3 + dmg * 1.2);
           f.rage = Math.min(100, f.rage + 3 + dmg * 0.8);
         }
+        // 背水（第五版）：落后 COMEBACK.GAP 点以上的一方挨打时多攒怒气（更快攒出绝技翻盘）
+        if (this.skillsOn && o.hp > 0 && f.hp - o.hp >= COMEBACK.GAP) o.rage = Math.min(100, o.rage + COMEBACK.K * (3 + dmg));
+        if (h.grab) { o.rage = Math.max(0, o.rage - (sd.drain || 0)); f.stats.grabs++; }
         const ls = f.abil.length ? abilOf(f, 'dLifesteal') : null;
         if (ls && f.hp > 0) { const hp0 = f.hp; f.hp = Math.min(f.hpMax, f.hp + Math.min(dmg * Math.min(DUEL_BUDGET.LIFESTEAL_CAP, +ls.k || 0), this.healLeft(f))); f.healed += f.hp - hp0; f.stats.abilGain += f.hp - hp0; }
       }
@@ -1364,15 +1784,16 @@
           this.setState(o, 'guardbreak'); o.stun = 0.8 * o.stunK; this.emit({ type: 'guardbreak', who: o.idx, crush });
           if (crush) { f.stats.guardCrushes++; this.emit({ type: 'guardcrush', att: f.idx, def: o.idx }); }
         } else { this.setState(o, 'guardstun'); o.stun = deflect ? 0.1 : this.blockstunOf(f, o, h); }
-        o.vx = dir * (isStr ? mv.pushB * (deflect ? 0.15 : 1) : mv.push * (deflect ? 0.15 : mv.big ? 0.5 : 0.85));     // 大招被挡时推开得少：收招破绽可被反击；硬挡几乎不退、立刻能还手
+        o.vx = dir * (isStr ? mv.pushB * (deflect ? 0.15 : 1) : sd && !h.shot ? (mv.hits && !h.fin ? mv.push * 0.6 : mv.pushB || mv.push) * (deflect ? 0.15 : 1) : mv.push * (deflect ? 0.15 : mv.big ? 0.5 : 0.85));     // 大招被挡时推开得少：收招破绽可被反击；硬挡几乎不退、立刻能还手
         if (isStr) { o.rage = Math.min(100, o.rage + COMBO.RAGE_BLK_D[0] + COMBO.RAGE_BLK_D[1] * dmg); f.rage = Math.min(100, f.rage + COMBO.RAGE_BLK_A); f.blockedRun++; }
         else { o.rage = Math.min(100, o.rage + 2 + dmg); f.rage = Math.min(100, f.rage + 1.5); }
       } else {
-        knock = (name === 'heavy' && chg >= 0.6) || (name === 'special' && finisher) || o.y > 0.35 || isFin || !!mv.knock || (!!mv.airKnock && !o.grounded);
+        knock = (name === 'heavy' && chg >= 0.6) || (name === 'special' && finisher) || o.y > 0.35 || isFin || !!mv.knock || (!!mv.airKnock && !o.grounded) || chase;
+        if (skArmor) knock = false;
         if (!knock && !armored) {
           this.setState(o, 'hitstun');
           o.stun = this.hitstunOf(f, o, h, riposte, crit);
-          o.vx = dir * mv.push * (riposte && !isStr ? 1.15 : 1);
+          o.vx = dir * (mv.hits && h.fin && mv.pushEnd ? mv.pushEnd : mv.push) * (riposte && !isStr ? 1.15 : 1);
           if (o.y > 0) o.vy = Math.max(o.vy, 2);
         }
       }
@@ -1388,17 +1809,21 @@
       }
       if (isFin && !guarded) {
         hs = Math.max(hs, 0.15);
-        if (f.strHits >= 8) f.stats.fullStrings++;
-        this.emit({ type: 'finisher', who: f.idx, def: o.idx, name: f.finName, full: f.strHits >= 8, allBeat: f.strAllBeat });
+        if (f.strHits >= NSTEP) f.stats.fullStrings++;
+        this.emit({ type: 'finisher', who: f.idx, def: o.idx, name: f.finName, full: f.strHits >= NSTEP, allBeat: f.strAllBeat });
       }
       // 角落：对手退无可退时，反推攻击方
       if (!h.arrow && Math.abs(o.x) >= ARENA - 0.05 && Math.sign(o.x) === dir) f.vx = -dir * (isStr ? (guarded ? mv.pushB : mv.push) : mv.push) * 0.7;
       this.hitstop = Math.max(this.hitstop, hs);
+      if (this.skillsOn) this.momentum(f.idx, (guarded ? 0.25 : 1) * dmg * MOMENTUM.HIT + (breaks ? 0.12 : 0));
       const step = isStr ? si + 1 : 0, line = h.arrow ? 'mid' : lineOf(mv);
       const entry = { who: f.idx, dmg, hpA: this.f[0].hp, hpB: this.f[1].hp, move: name === 'str' ? (isStr ? 'str' : mv.type) : name, guarded, t: Math.round(this.time * 100) / 100, step, crit, line };
+      if (sd) { entry.sk = sd.kind; if (sd.sig) entry.sig = true; }
+      if (isFin) entry.fin = true;     // 终结技（step === NSTEP）；读记录的一方（比武、战报）认 fin，不必记步数
       this.log.push(entry);
       this.emit({ type: 'hit', att: f.idx, def: o.idx, dmg, guarded, deflect, riposte, move: entry.move, kind: mv.type || '', step, big, counter, breaks, crush, crit, tip, charge: chg, arrow: !!h.arrow, hitH: o.hitH, back: o.hitBack,
         finisher, strFin: isFin, line, combo: guarded ? 0 : f.combo, scale: guarded ? 1 : scaleOf(n),
+        sk: sd ? sd.kind : '', skName: sd ? sd.name : '', sig: !!(sd && sd.sig), grab: !!h.grab, chase, read, armor: skArmor, shot: !!h.shot, proj: sd && sd.proj,
         x: h.px !== undefined ? h.px : f.x + dir * Math.min(Math.abs(o.x - f.x) * 0.75, f.reach * 0.8),
         y: h.py !== undefined ? h.py : o.y + (mv.kind === 'air' ? 1.1 : 1.25) });
       if (o.ko && !this.result) {
@@ -1424,7 +1849,7 @@
         if (eff === 'knockback') o.vx *= 1.4;
         else if (eff === 'stun') { if (o.state === 'hitstun') o.stun += 0.12; }
         else if (eff === 'burn') { o.burnT = Math.min(5, +a.dur || 3); o.burnDps = Math.min(1.5, +a.dps || 1); }
-        else if (eff === 'knockdown' && (charged || p < 1) && o.state === 'hitstun' && !(h.name === 'str' && f.strOn && f.strIdx < 7)) knock = true;   // 不在连段中途击倒
+        else if (eff === 'knockdown' && (charged || p < 1) && o.state === 'hitstun' && !(h.name === 'str' && f.strOn && f.strIdx < FIN_I)) knock = true;   // 不在连段中途击倒
       }
       return knock;
     }
@@ -1437,7 +1862,7 @@
       if (dc && isStr) {
         const on = dc.hit === undefined ? isFin : Array.isArray(dc.hit) ? dc.hit.indexOf(f.strIdx + 1) >= 0 : dc.hit === f.strIdx + 1;
         if (on) dmg += Math.min(3, Math.max(0, +(dc.bonus || dc.bonusDmg) || 0));
-        if (f.strIdx < 7 && f.seqStr[f.strIdx] === 'L' && dc.lightBonus) dmg *= 1 + Math.min(0.04, +dc.lightBonus);
+        if (f.strIdx < FIN_I && f.seqStr[f.strIdx] === 'L' && dc.lightBonus) dmg *= 1 + Math.min(0.04, +dc.lightBonus);
       }
       return dmg;
     }
@@ -1465,7 +1890,8 @@
         return { hits: s.hits, parries: s.parries, parryTries: s.parryTries, counters: s.counters, whiffs: s.whiffs, parryBy: Object.assign({}, s.parryBy),
           strings: s.strings, stringHits: s.stringHits, fullStrings: s.fullStrings, breaks: s.breaks, broken: s.broken, crits: s.crits, critDmg: s.critDmg,
           unguarded: s.unguarded, dmg: s.dmg, guardCrushes: s.guardCrushes, lows: s.lows, overheads: s.overheads, delays: s.delays, onBeat: s.onBeat, late: s.late, early: s.early,
-          taken: s.taken, guarded: s.guarded, lowsBlocked: s.lowsBlocked, ovhBlocked: s.ovhBlocked, abilGain: Math.round(s.abilGain * 100) / 100 };
+          taken: s.taken, guarded: s.guarded, lowsBlocked: s.lowsBlocked, ovhBlocked: s.ovhBlocked, abilGain: Math.round(s.abilGain * 100) / 100,
+          skills: s.skills, skillHits: s.skillHits, skillDmg: s.skillDmg, evades: s.evades, grabs: s.grabs, locks: s.locks, lockWins: s.lockWins, dazes: s.dazes, dazed: s.dazed, chases: s.chases };
       };
       const seenSteps = {};
       for (const f of this.f) if (f.gen && f.gen.name) seenSteps[f.gen.name] = (seenSteps[f.gen.name] | 0) | f.seenMask;
@@ -1556,7 +1982,7 @@
       this.known = 0; this.knowInit = false; this.kSeq = -1;
       // 习惯（指数平均）：pBreak[k] 对手在我连段第 k 步（0 起）按格开；pDelay 对手迟滞重步；pushy 对手被挡仍接重步；
       // lowP 对手对我的格挡出下段；crouchT 对手蹲着挡
-      this.pBreak = [0, 0, 0, 0, 0, 0, 0, 0]; this.pbSeq = -1;
+      this.pBreak = new Array(NSTEP).fill(0); this.pbSeq = -1;
       this.pDelay = 0.1; this.pdSeq = -1; this.pushy = 0.2; this.lowP = 0.1; this.crouchT = 0.1;
       this.contB = 0.7; this.cbPend = null;   // 他的连段被我挡下后，还接不接下一步（只连按 J 的接不上：举防中格开下一步就落空）
       this.gLow = false;                 // 举防时蹲挡（↓）
@@ -1564,9 +1990,111 @@
       this.gLowTo = null; this.gLowAt = 0;
       this.jabAt = -1;                   // 挡下后对方下一步是已知重步：防御硬直一结束就插一刀
       this.lowSeq = -1;
+      // ---- 第五版：武技与性格 ----
+      // 性格只改打法的偏好（出手积极度、举防、冒失、武技的取舍、拼刀的劲头），不改技巧（反应、格开、读招只看武力）。
+      // 没有武技（opts.skills === false，第四版对照）时性格也不起作用
+      this.persona = me.skills.length ? me.persona || 'plain' : 'plain';
+      this.skK = 1; this.lockK = 1; this.mixK = 1; this.skGap = 0.2;
+      if (this.persona === 'fierce') { this.aggr *= 1.12; this.guardP *= 0.94; this.period *= 0.9; this.whiffP *= 1.2; this.skK = 1.45; this.lockK = 1.15; this.skGap = 0.14; }
+      else if (this.persona === 'steady') { this.aggr *= 0.92; this.guardP = Math.min(0.95, this.guardP * 1.06); this.whiffP *= 0.7; this.skK = 0.7; this.skGap = 0.32; }
+      else if (this.persona === 'wily') { this.whiffP *= 0.85; this.skK = 1.2; this.mixK = 1.6; }
+      this.skNext = 0; this.skSeen = -1; this.evAt = -1; this.evI = -1; this.lkSeq = -1; this.lockAt = 0;
+      this.lockRate = (4.2 + 3.6 * s) * this.lockK;   // 拼刀连按（次/秒）：武力 100 约 7.8、50 约 6
+    }
+    // 武技：某一式（按种类）的序号与是否就绪
+    skD(kind) { for (const x of this.me.skills) if (x.def.kind === kind) return x; return null; }
+    skI(sim, kind) { const x = this.skD(kind); return x && sim.skillReady(this.me, x) ? x.i : -1; }
+    useSk(i) { this.press(i ? 'skill2' : 'skill1'); }
+    // 平时用武技（每 skGap 秒至多想一次：猛攻 0.14、常 0.2、稳守 0.32）：看见（有反应延迟）的对手状态 + 距离定用哪一式。返回是否用了
+    skNeutral(sim, seen, dist, reach) {
+      const me = this.me, foe = sim.other(me), now = sim.clock;
+      if (!me.skills.length || !seen || now < this.skNext) return false;
+      this.skNext = now + this.skGap;
+      const g = this.gs, K = this.skK, fs = seen.state;
+      // 每想一次恰好取两个随机数（不论距离、状态走到哪一支）：随机数流不随「真实距离」分岔——否则对手一迈步，
+      // 这里多取或少取一个数，电脑往后的每个决定都变了，看上去就像在反应时间之前已经知道（(16) 孪生对照的诚实检查）
+      const r = rnd(), r2 = rnd();
+      // 距离也按「看见的」他（反应时间之前的位置）：他刚一迈步、电脑还没看见，用不用武技就不该已经变了
+      if (typeof seen.x === 'number') dist = Math.abs(seen.x - me.x);
+      // 好了却一直没用的武技越来越想用（人也是这样：冷却圈亮着就手痒）：就绪 5 秒起 ×1.5，10 秒起 ×2
+      const go = (kind, p) => {
+        const x = this.skD(kind);
+        if (!x || !sim.skillReady(me, x)) return false;
+        const idle = Math.max(0, now - Math.max(x.readyAt, SKILL_OPEN));
+        if (r < p * K * (1 + Math.min(1, idle / 10))) { this.useSk(x.i); return true; }
+        return false;
+      };
+      const turtle = fs === 'guard' || fs === 'crouch' || (this.turtle > 0.5 && fs === 'idle');
+      // 他倒地 / 起身（打不到他的空当）：吼一声、振奋一下
+      if (fs === 'down' || fs === 'getup' || fs === 'knockdown') {
+        const ro = this.skD('roar');
+        if (ro && dist <= ro.def.radius + 0.5 && go('roar', 0.35 + 0.4 * g)) return true;
+        if (go('buff', 0.4 + 0.4 * g)) return true;
+        return false;
+      }
+      const g1 = this.skD('grab');
+      if (g1 && dist <= BODY * 2 + g1.def.range + (g1.def.stepIn || 0) * 0.7 && (turtle || fs === 'parry' || fs === 'charge' || fs === 'parrywhiff') && go('grab', 0.3 + 0.45 * g)) return true;
+      const slR = me.reach * 1.05 + BODY * 0.5 + 0.45;
+      if (dist <= slR && (turtle ? go('slam', 0.2 + 0.4 * g) : (fs === 'idle' || fs === 'walk') && dist > reach * 0.7 && go('slam', 0.06 + 0.1 * g))) return true;
+      // 拖刀计 / 锦帆夜袭（闪身带反手斩）：他走进来时先让一步再斩
+      const es = this.skD('evade');
+      if (es && es.def.strike && (fs === 'walk' || fs === 'dash') && dist <= reach + 0.6 && go('evade', 0.1 + 0.2 * g)) return true;
+      const sw = this.skD('sweep');
+      // 横扫：长柄扫下盘，够得远——他站着举防最好，他走动 / 收招时也扫（扫中倒地）
+      if (sw && dist <= me.reach * sw.def.mv.reachK + BODY * 0.5 - 0.05 && dist > reach * 0.75 && (fs === 'guard' && !seen.low ? go('sweep', 0.3 + 0.35 * g) : (fs === 'idle' || fs === 'walk' || seen.phase === 'recovery') && go('sweep', 0.12 + 0.2 * g))) return true;
+      const th = this.skD('thrust');
+      if (th) {
+        const far = me.reach * th.def.mv.reachK + BODY * 0.5 + (th.def.lunge || 0) * 0.85;
+        const away = fs === 'backstep' || (fs === 'walk' && (seen.vx || 0) * me.face > 0.3);
+        if (dist > reach * 0.8 && dist <= far && (away ? go('thrust', 0.5 + 0.4 * g) : (fs === 'idle' || fs === 'walk' || seen.phase === 'recovery') ? go('thrust', 0.16 + 0.3 * g) : turtle && go('thrust', 0.04 + 0.08 * g))) return true;
+      }
+      if (dist <= reach && (fs === 'idle' || fs === 'walk' || turtle || seen.phase === 'recovery') && go('flurry', 0.12 + 0.24 * g)) return true;
+      const ro = this.skD('roar');
+      if (ro && dist <= ro.def.radius && (foe.rage >= 60 || (dist > reach + 0.3 && r2 < 0.3)) && go('roar', 0.2 + 0.4 * g)) return true;
+      if (dist > reach + 0.8 && go('buff', 0.25 + 0.35 * g)) return true;
+      // 回身射：拉开一点就放（后跃再射，自带拉开距离）；他举着防就少放
+      if (dist > reach * 1.05 && (fs === 'idle' || fs === 'walk' || fs === 'dash' || fs === 'backstep' || seen.phase === 'recovery' ? go('shot', 0.2 + 0.35 * g) : turtle && go('shot', 0.04 + 0.06 * g))) return true;
+      return false;
+    }
+    // 看见对手起武技（有反应延迟）：按招应对——崩山闪 / 格开 / 后撤，突刺举防 / 闪 / 格开，横扫蹲挡，战吼举防或打断，振奋打断……
+    skReact(sim, seen, dist, reach) {
+      const me = this.me, foe = sim.other(me), now = sim.clock, H = this.held;
+      if (!seen || seen.state !== 'skill' || !seen.sk || seen.seq === this.skSeen || foe.seq !== seen.seq || foe.state !== 'skill' || !foe.skill) return false;
+      this.skSeen = seen.seq;
+      const d = foe.skill, g = this.gs, k = d.kind;
+      const T = now + Math.max(0, suOf(foe) - foe.t) / foe.spd;     // 打到的时刻（熟知招式节奏）
+      const ev = this.skD('evade'), evR = ev && sim.skillReady(me, ev);
+      const planEv = () => { if (!evR || T - now < 0.04) return false; this.evAt = Math.max(now, T - 0.10 - rnd() * 0.08 * (1.5 - this.s)); this.evI = ev.i; H.guard = false; H.x = 0; return true; };
+      const guard = (t) => { this.guardUntil = Math.max(this.guardUntil, T + (t || 0.2)); H.guard = true; H.x = 0; return true; };
+      const inR = dist <= foe.reach * (foe.mv.reachK || 1) + BODY * 0.5 + (d.lunge || 0) + 0.4;
+      if (k === 'slam' || (k === 'sweep' && d.gb) || (k === 'evade' && d.strike)) {
+        if (!inR && k !== 'evade') return false;
+        const r = rnd();
+        if (r < 0.35 * g * this.skK && planEv()) return true;
+        if (r < 0.75 * g && sim.parryReady(me) && T - now > 0.06 && rnd() < this.parryP * 1.3) { this.parryAt = Math.max(now, T - me.parryW * 0.5 + (rnd() - 0.5) * this.parryErr * 0.5); H.guard = true; H.x = 0; return true; }
+        if (r < 0.9 * g && Math.abs(me.x - me.face * 1.4) < ARENA - 0.3 && k !== 'evade') { H.dash = -me.face; return true; }
+        return guard(0.15);
+      }
+      if (k === 'thrust') {
+        if (!inR) return false;
+        if (rnd() < 0.25 * g * this.skK && planEv()) return true;
+        if (rnd() < this.guardP) return guard();
+        return false;
+      }
+      if (k === 'sweep') { if (inR && rnd() < this.guardP * 0.9) { this.gLow = true; this.gLowTo = null; return guard(); } return false; }
+      if (k === 'flurry') { if (inR && rnd() < this.guardP) return guard(0.45); return false; }
+      if (k === 'roar') {
+        if (dist <= reach && T - now > MOVES.L.startup / me.spd + 0.02 && rnd() < 0.5 * this.s) { this.press('light'); H.x = 0; return true; }
+        if (dist <= d.radius + 0.3 && rnd() < 0.3 + 0.6 * g) return guard(0.1);
+        return false;
+      }
+      if (k === 'buff') { if (dist <= reach && T - now > MOVES.L.startup / me.spd + 0.02 && rnd() < 0.6 * this.s) { this.press('light'); H.x = 0; return true; } if (dist <= reach + 0.9 && rnd() < 0.4 * this.s) { this.dashStrike(now); return true; } return false; }
+      if (k === 'shot') { if (rnd() < 0.2 * g * this.skK && planEv()) { this.evAt += Math.min(0.25, dist / (d.speed || 26)); return true; } if (rnd() < 0.3 + 0.6 * g) return guard(0.1 + dist / (d.speed || 26)); return false; }
+      if (k === 'evade') { if (rnd() < 0.6 * g) { this.planX = 0; H.x = 0; this.guardUntil = Math.max(this.guardUntil, now + 0.2); return true; } }
+      return false;
     }
     // 对手第 i 步（0 起）的类型：见过才知道（''）
-    typeKnown(i, foe) { return i >= 0 && i < 8 && (this.known & (1 << i)) ? foe.seqStr[i] : ''; }
+    typeKnown(i, foe) { return i >= 0 && i < NSTEP && (this.known & (1 << i)) ? foe.seqStr[i] : ''; }
     // 举防高度的习惯（§14.4）：对手越常出下段越常蹲挡（≈ 下段倾向 0.1 → 0.3 之间平滑到 gs），否则站挡
     // 看得及跃劈（反应 + 手上延迟 ≤ 0.85 × 跃劈起手）的电脑把蹲挡当作平时的稳妥架势（§6.4「蹲挡是安全的默认姿势」）：基础 AI_LOW_BASE（0.7）× gs
     habitLow() { return MIXUPS && rnd() < this.gs * M.clamp(Math.max((this.lowP - 0.1) / 0.2, this.react + this.hand <= OVH_SU * 0.85 ? AI_LOW_BASE : 0), 0, 1); }
@@ -1576,16 +2104,16 @@
     jKey() { return jEntry(this.me.seqStr) >= 0 ? 'light' : this.s1Key(); }
     // 对手连段若按节拍接下一步，下一击打到的时刻（不知道下一步的类型就按 M 的节奏估计，§14.3）
     nextStepHit(sim, foe) {
-      if (foe.state !== 'str' || !foe.strOn || foe.strIdx >= 7) return sim.clock + 0.2;
+      if (foe.state !== 'str' || !foe.strOn || foe.strIdx >= FIN_I) return sim.clock + 0.2;
       const ni = foe.strIdx + 1, kt = this.typeKnown(ni, foe) || 'M';
-      const su = ni === 7 ? STEP['F' + kt].startup : STEP[kt].startup;
+      const su = ni === FIN_I ? STEP['F' + kt].startup : STEP[kt].startup;
       return sim.clock + (Math.max(0, foe.cp - foe.t) + su) / foe.spd;
     }
     // 对手这一招被挡后是「大破绽」（重击、跃劈、扫腿、上挑、重步、终结技、单出的中击）
     bigOf(f) {
       const st = f.state;
       if (st === 'heavy' || st === 'ovh' || st === 'cM' || st === 'cH') return true;
-      if (st === 'str') return f.strOn ? f.strIdx === 7 || f.atype === 'H' || f.atype === 'M' : f.atype === 'M';
+      if (st === 'str') return f.strOn ? f.strIdx === FIN_I || f.atype === 'H' || f.atype === 'M' : f.atype === 'M';
       return false;
     }
     // 他的格开还要多久才好：看得见他按格开（架势 / 冷却圈），有反应延迟——刚按下、还没看清的不算
@@ -1712,24 +2240,24 @@
       if (foe.state === 'hitstun' && foe.hsParrySeq === foe.seq && this.hsSeen !== foe.seq) { this.hsSeen = foe.seq; this.p3 += (1 - this.p3) * 0.6; }
       this.p3 *= 1 - DT * 0.05;
       // 第四版：他在我连段中按格开（受击硬直中看破 / 举防格开）：记在我下一步上（看得见的出手）
-      if (me.state === 'str' && me.strOn && me.strIdx < 7 && this.pbSeq !== foe.seq && ((foe.state === 'hitstun' && foe.hsParrySeq === foe.seq) || foe.state === 'parry')) {
+      if (me.state === 'str' && me.strOn && me.strIdx < FIN_I && this.pbSeq !== foe.seq && ((foe.state === 'hitstun' && foe.hsParrySeq === foe.seq) || foe.state === 'parry')) {
         // 他要看破的是哪一步：这一步还没打到（起手中）就是这一步，否则是下一步
         this.pbSeq = foe.seq; const k = me.hitIdx === 0 && me.phase === 'startup' ? me.strIdx : me.strIdx + 1;
-        if (k >= 0 && k < 8) this.pBreak[k] += (1 - this.pBreak[k]) * 0.6;
+        if (k >= 0 && k < NSTEP) this.pBreak[k] += (1 - this.pBreak[k]) * 0.6;
       }
-      // 淡忘：第三版的 p3 每秒 × (1 − 0.05)（三连每几秒一次）；第四版一串 8 步、约 16 秒一串，按第三版的速度 8 秒就跌破诱招门槛 0.4，
+      // 淡忘：第三版的 p3 每秒 × (1 − 0.05)（三连每几秒一次）；第四版一串 8 步（第五版 5 步）、约 16 秒一串，按第三版的速度 8 秒就跌破诱招门槛 0.4，
       // 等不到下一串——改为 AI_HABIT_DECAY（0.02，约 20 秒）。复核：看破机器人对同武力电脑 70–72% → 64–66%（n 960–1600）
-      for (let k = 0; k < 8; k++) this.pBreak[k] *= 1 - DT * AI_HABIT_DECAY;
+      for (let k = 0; k < NSTEP; k++) this.pBreak[k] *= 1 - DT * AI_HABIT_DECAY;
       // 他的招式谱：看见（有反应延迟）他出过的步就记下（§14.2）
       if (!this.knowInit) {
         this.knowInit = true;
         const mem = sim.aiKnow && foe.gen && sim.aiKnow.get ? sim.aiKnow.get(foe.gen.name) : 0;
-        this.known = (mem | 0) & 255;
+        this.known = (mem | 0) & SEEN_ALL;
       }
       const sk = sim.seen(foe.idx, this.react);
       if (sk && sk.step >= 0 && !(this.known & (1 << sk.step))) {
         this.known |= 1 << sk.step;
-        if (sim.aiKnow && foe.gen && sim.aiKnow.set) sim.aiKnow.set(foe.gen.name, ((sim.aiKnow.get(foe.gen.name) | 0) | (1 << sk.step)) & 255);
+        if (sim.aiKnow && foe.gen && sim.aiKnow.set) sim.aiKnow.set(foe.gen.name, ((sim.aiKnow.get(foe.gen.name) | 0) | (1 << sk.step)) & SEEN_ALL);
       }
       if (sk && sk.delaying && this.pdSeq !== sk.seq) { this.pdSeq = sk.seq; this.pDelay += (1 - this.pDelay) * 0.4; }
       this.pDelay *= 1 - DT * 0.02;
@@ -1828,6 +2356,7 @@
       this.held.down = false;
       this.think(dt, sim);
       if (this.parryAt >= 0 && sim.clock >= this.parryAt - 1e-9) { this.press('parry'); this.parryAt = -1; }
+      if (this.evAt >= 0 && sim.clock >= this.evAt - 1e-9) { this.useSk(this.evI); this.evAt = -1; this.held.guard = false; }
       // 连段的下一键（或绝技取消）：到点才按（§14.1 的节拍误差）；这一步没了（被打断 / 已结束）就作罢
       const sp = this.strPlan;
       if (sp) {
@@ -1862,7 +2391,7 @@
       const connected = me.hitIdx > 0, whiffed = !connected && me.t >= su + mv.active;
       if (!connected && !whiffed) return;
       this.strSeq = me.seq;
-      const now = sim.clock, s = this.s, i = me.strIdx, nt = me.seqStr[i + 1], fin = i + 1 === 7;
+      const now = sim.clock, s = this.s, i = me.strIdx, nt = me.seqStr[i + 1], fin = i + 1 === FIN_I;
       const landed = connected && (foe.state === 'hitstun' || foe.state === 'knockdown');
       const blocked = connected && (foe.state === 'guardstun' || foe.state === 'guardbreak');
       if (foe.state === 'knockdown' || foe.state === 'down' || foe.ko) return;   // 击倒：连段已结束
@@ -1927,6 +2456,14 @@
       if (this.gLowTo !== null && now >= this.gLowAt) { this.gLow = this.gLowTo; this.gLowTo = null; }
       // 冲刺斩：冲到够得着（追退开的对手要更近）或冲势将尽再出斩
       if (now < this.chaseUntil && me.state === 'dash') { if (dist <= reach - (this.chaseFar ? 0.35 : 0.1) || me.t >= 0.19) { this.chaseUntil = 0; this.press('light'); } return; }
+      // 拼刀：连按（人看得出来要按，第一下有反应延迟）；施展武技中：不动
+      if (me.state === 'lock') {
+        H.x = 0; H.guard = false; H.heavy = false; this.parryAt = -1; this.evAt = -1;
+        if (this.lkSeq !== me.seq) { this.lkSeq = me.seq; this.lockAt = now + this.react * 0.7; }
+        if (now >= this.lockAt) { this.press('light'); this.lockAt = now + (0.75 + rnd() * 0.5) / this.lockRate; }
+        return;
+      }
+      if (me.state === 'skill') { H.x = 0; H.guard = false; H.heavy = false; return; }
 
       // 上一步是否正在蓄力 / 满蓄重击起手（被打断或被格开时记下）
       const lastAtk = this.lastAtk;
@@ -1972,8 +2509,8 @@
           const rk = this.rkVs(foe);
           // 看破连段（§14.3）：被对手连段第 k ≥ 2 步打中、格开已就绪 → 算准下一步打到的时刻按下格开。概率按下一步的类型
           // （轻 0.25 · 中 0.35 · 重 / 终结 0.55）、见没见过（没见过 × 0.3，按中击的节奏估）与读招；他惯于迟滞则瞄晚 0.10 秒
-          if (me.state === 'hitstun' && me.grounded && foe.state === 'str' && foe.strOn && foe.strIdx >= 1 && foe.strIdx < 7 && sim.parryReady(me)) {
-            const ni = foe.strIdx + 1, kt = this.typeKnown(ni, foe), fin = ni === 7;
+          if (me.state === 'hitstun' && me.grounded && foe.state === 'str' && foe.strOn && foe.strIdx >= 1 && foe.strIdx < FIN_I && sim.parryReady(me)) {
+            const ni = foe.strIdx + 1, kt = this.typeKnown(ni, foe), fin = ni === FIN_I;
             const w = fin ? 0.55 : kt === 'H' ? 0.55 : kt === 'M' ? 0.35 : kt === 'L' ? 0.25 : 0.35;
             if (rnd() < this.parryP * w * (kt ? 1 : 0.3) * (0.5 + 0.5 * rk)) {
               let T = this.nextStepHit(sim, foe);
@@ -1984,12 +2521,12 @@
             }
           }
           // 挡下连段的一步：下一步见过 → 多半格开它（全窗口），然后反击；没见过也偶尔一试
-          if (me.state === 'guardstun' && foe.state === 'str' && foe.strOn && foe.strIdx < 7) this.cbPend = { step: foe.strIdx, t: now };
-          if (me.state === 'guardstun' && foe.state === 'str' && foe.strOn && foe.strIdx < 7 && sim.parryReady(me)) {
+          if (me.state === 'guardstun' && foe.state === 'str' && foe.strOn && foe.strIdx < FIN_I) this.cbPend = { step: foe.strIdx, t: now };
+          if (me.state === 'guardstun' && foe.state === 'str' && foe.strOn && foe.strIdx < FIN_I && sim.parryReady(me)) {
             const kt = this.typeKnown(foe.strIdx + 1, foe);
             if (rnd() < this.parryP * (0.10 + 0.50 * (kt ? 1 : 0)) * M.clamp(this.contB / 0.5, 0, 1)) this.planParry(sim, this.nextStepHit(sim, foe));
             // 下一步是已知的重步：防御硬直一结束就插一刀（重步前有 0.10 秒的空隙）
-            else if (kt === 'H' && foe.strIdx + 1 < 7 && rnd() < this.punishP * 0.5) this.jabAt = now + Math.max(0, me.stun - me.t - DT);
+            else if (kt === 'H' && foe.strIdx + 1 < FIN_I && rnd() < this.punishP * 0.5) this.jabAt = now + Math.max(0, me.stun - me.t - DT);
           }
           // 单出的轻击 / 中击被挡：他惯于连按 → 格开下一击
           if (me.state === 'guardstun' && foe.state === 'str' && !foe.strOn && sim.parryReady(me) && rnd() < this.parryP * 0.6 * this.mashN())
@@ -1997,7 +2534,7 @@
         }
         // 挡下对手的大招（重击、跃劈、扫腿、重步、终结技……）：记下，硬直一结束就反击其收招破绽；终结技被挡必反击（§14.3）
         if (me.state === 'guardstun' && this.ctrSeq !== foe.seq && this.bigOf(foe)) {
-          const fin = foe.state === 'str' && foe.strOn && foe.strIdx === 7;
+          const fin = foe.state === 'str' && foe.strOn && foe.strIdx === FIN_I;
           if (fin || rnd() < this.punishP * this.rkVs(foe) * (0.125 + 0.375 * Math.max(this.read(foe), foe.strOn ? 0.5 : 0))) this.ctrSeq = foe.seq;
         }
         H.guard = this.stunGuard; H.x = 0;
@@ -2010,7 +2547,7 @@
       }
       // 连段（§14.1）：每一步打中 / 被挡 / 挥空时决定接不接下一步，按在接续点之后（节拍误差随武力）
       if (me.state === 'str') {
-        if (me.strOn && me.strIdx < 7) this.strThink(sim, me, foe, dist);
+        if (me.strOn && me.strIdx < FIN_I) this.strThink(sim, me, foe, dist);
         else if (!me.strOn && this.comboSeq !== me.seq) this.comboSeq = me.seq;
         H.x = 0; H.guard = false; H.down = false;
         H.heavy = this.delayUntil > 0 && now < this.delayUntil && !this.strPlan;
@@ -2046,6 +2583,9 @@
         if (this.spSeq !== foe.seq) { this.spSeq = foe.seq; this.spGuard = rnd() < 0.3 + 0.5 * this.gs; }
         if (this.spGuard && (free || me.state === 'guardstun')) { this.blk = null; this.ttAt = -1; H.guard = true; H.x = 0; return; }
       }
+      // 第五版：对手起武技 → 应对；预约了闪身 → 等那一刻
+      if (free && this.skReact(sim, seen, dist, reach)) { this.blk = null; this.ttAt = -1; return; }
+      if (this.evAt >= 0) { if (free) { H.guard = false; H.x = 0; } return; }
       // 抢回合：挡下对手的一击、防御硬直刚结束（连段的下一击早该到了，没到就是打完了）——
       // 大招（第三段 / 重击）收招慢，按招式节奏算得出来得及就反击；轻击被挡后双方几乎同时能动：对手不惯于立刻再出手
       // 就趁他收刀抢先出手（略有迟疑，武力越低越慢、越常错过），惯于立刻再出手的则改为格开他那一刀或继续举防
@@ -2114,6 +2654,18 @@
           }
         }
       }
+      // 第五版：看清蓄得深的重击起手 → 闪身（闪过即看穿，下一击加伤），或举刀迎上去（重击对重击 → 拼刀）
+      if (foe.state === 'heavy' && foe.phase === 'startup' && foe.charge >= 0.5 && foe.seq !== this.hvEvSeq && free && this.parryAt < 0 && me.skills.length) {
+        const sn = sim.seen(foe.idx, this.react), ev = this.skD('evade');
+        if (sn && sn.state === 'heavy' && sn.seq === foe.seq) {
+          this.hvEvSeq = foe.seq;
+          const T = now + (suOf(foe) - foe.t) / foe.spd, inR = Math.abs(sn.x - me.x) <= foe.reach * MOVES.heavy.reachK + BODY * 0.5 + 0.6;
+          if (ev && sim.skillReady(me, ev) && T - now > 0.05 && inR && rnd() < 0.35 * this.gs * this.skK) {
+            this.evAt = Math.max(now, T - 0.10 - rnd() * 0.06); this.evI = ev.i; H.guard = false; H.x = 0; return;
+          }
+          if (T - now > 0.04 && inR && sim.actionable(me) && rnd() < 0.4 * this.gs * this.lockK) { this.heavy(0.5); H.guard = false; H.x = 0; return; }
+        }
+      }
       // 看见对手摆出格开架势：不往刀口上撞，停手等他落空（落空后由下面一段抓破绽）
       if (seen && seen.state === 'parry' && free) {
         if (seen.seq !== this.stanceSeq) { this.stanceSeq = seen.seq; this.stanceHold = rnd() < 0.1 + 0.8 * s; }
@@ -2155,7 +2707,7 @@
         if (this.ctrSeq !== foe.seq || !fm) this.ctrSeq = -1;
       }
       // 对手被破防：立即追击
-      if (foe.state === 'guardbreak' && free && foe.t < foe.stun - MOVES.L.startup / me.spd) {
+      if ((foe.state === 'guardbreak' || foe.state === 'parried') && free && foe.t < foe.stun - MOVES.L.startup / me.spd) {   // 被格开 / 震慑 / 拼刀输了同理
         this.guardUntil = 0; H.guard = false;
         if (dist <= reach) { this.press(foe.stun - foe.t > MOVES.M.startup / me.spd + 0.05 ? this.s1Key() : 'light'); H.x = 0; return; }
         if (dist <= reach + 1.2 && me.state !== 'guard') { this.dashStrike(now); return; }
@@ -2198,6 +2750,12 @@
       if (seen && seen.atk && seen.seq !== this.seenSeq) {
         this.seenSeq = seen.seq;
         const threat = Math.abs(seen.x - me.x) <= foe.reach + BODY + 0.5;
+        // 第五版：看见来招起手 → 偶尔闪身（闪过即看穿，下一击加伤）
+        const ev = this.skD('evade');
+        if (threat && free && ev && seen.phase === 'startup' && foe.seq === seen.seq && foe.mv && foe.phase === 'startup' && foe.state !== 'special' && sim.skillReady(me, ev) && rnd() < 0.16 * this.gs * this.skK) {
+          const T = now + (suOf(foe) - foe.t) / foe.spd;
+          if (T - now > 0.04) { this.evAt = Math.max(now, T - 0.1 - rnd() * 0.06); this.evI = ev.i; H.guard = false; H.x = 0; return; }
+        }
         if (threat && rnd() < this.guardP) this.guardUntil = now + 0.2 + rnd() * 0.25;
         // 举防高度（§14.4）：看见上段（跃劈 / 空中）→ 站挡；看见下段 → 蹲挡；其余按对手惯出下段的程度
         if (seen.line !== 'overhead' && seen.line !== 'low') this.gLow = this.habitLow();
@@ -2271,6 +2829,8 @@
         this.dashSeq = seen.seq;
         if (dist <= reach + 0.5 && me.reach >= foe.reach && rnd() < 0.15 + 0.45 * s) { this.press('light'); return; }
       }
+      // 第五版：武技（平时）
+      if (free && this.skNeutral(sim, seen, dist, reach)) { this.guardUntil = 0; H.guard = false; return; }
       const canGuard = free || me.state === 'guardstun';
       // 举防高度的习惯（§14.4）：没有正在应对的来招时，隔一阵按对手惯出下段的程度重定一次
       if (this.gLowTo === null && now >= (this.gHabitAt || 0) && !(seen && (seen.atk || seen.state === 'jump'))) { this.gHabitAt = now + 0.35 + rnd() * 0.3; this.gLow = this.habitLow(); }
@@ -2411,8 +2971,8 @@
   function scriptBot(kind, idx, opts) {
     idx = idx || 0;
     opts = opts || {};
-    const c = { held: { x: 0, up: false, down: false, light: false, medium: false, heavy: false, guard: false, special: false, parry: false, dash: 0 },
-      taps: { light: 0, medium: 0, up: 0, special: 0, heavy: 0, dir: 0, parry: 0, ovh: 0 } };
+    const c = { held: { x: 0, up: false, down: false, light: false, medium: false, heavy: false, guard: false, special: false, parry: false, dash: 0, skill1: false, skill2: false },
+      taps: { light: 0, medium: 0, up: 0, special: 0, heavy: 0, dir: 0, parry: 0, ovh: 0, skill1: 0, skill2: 0 } };
     let nt = 0, pAt = -1, gsSeq = -1, hvSeq = -1, relAt = 0;
     let sSeq = -1, sAt = -1, sKey = '', sDelay = 0, lowAt = -9, brokeAt = -9, lastBroken = 0, mixPick = 0, mixAt = 0, mashAt = 0, kanSeq = -1;
     let known = 0;                                // 见过的对手招式谱步（按位；人的反应延迟后才记下，§12.2）
@@ -2424,16 +2984,48 @@
     // （combo / breaker / delay / mixup：§15.1「以本人的招式谱起手」）按招式谱第 1 步那一键。opts.open = 's1' / 'J' 可强制
     const s1Open = opts.open === 's1' || (opts.open !== 'J' && strings);
     const openKey = me => (!s1Open && jEntry(me.seqStr) >= 0 ? 'light' : TYPE_KEY[me.seqStr[0]]);
-    const maxStep = 7;                            // 命中确认后打满整串（第三版的「命中才接连段」，第四版的连段即整串）
+    const maxStep = FIN_I;                        // 命中确认后打满整串（第三版的「命中才接连段」，第四版的连段即整串）
+    // 第五版：会用武技的几种（第四版连段机器人与 parry / heavy；opts.skills === false 关掉）——按人的反应时间、照着每式的用法出：
+    // 对手举防就擒拿 / 崩山，拉开距离就突刺 / 放箭，看见来招起手就闪身
+    const useSk = opts.skills !== false && (strings || kind === 'parry' || kind === 'heavy');
+    let skAt = 0;
+    const skTry = (sim, me, o, d, seen, react) => {
+      if (!useSk || !me.skills.length || sim.clock < skAt || !sim.actionable(me)) return false;
+      const guarding = seen && (seen.state === 'guard' || seen.state === 'crouch' || seen.state === 'charge');
+      for (let j = 0; j < me.skills.length; j++) {
+        const x = me.skills[j], q = x.def;
+        if (!sim.skillReady(me, x)) continue;
+        const r = me.reach * (q.reachK || 1) + BODY * 0.5;
+        let go = false;
+        // 闪身只闪单招：绝技（定格后突进、几段连斩）闪不过，举防硬吃（同电脑）
+        if (react) go = q.kind === 'evade' && seen && seen.atk && seen.phase === 'startup' && seen.state !== 'special' && d < o.reach + 1;
+        else switch (q.kind) {
+          // 突刺被挡不利（adv −0.14）：小心的人只拿它追后撤 / 走开的对手、或捡他收招的空当，不往举着防的人身上送
+          case 'thrust': go = d > r * 0.9 && d < r + (q.lunge || 0) * 0.9 && !!seen && !guarding &&
+            (seen.state === 'backstep' || (seen.state === 'walk' && (seen.vx || 0) * me.face > 0.3) || seen.phase === 'recovery'); break;
+          case 'slam': case 'sweep': go = d < r + (q.lunge || 0) * 0.5 && (guarding || rnd() < 0.25); break;
+          // 擒拿只抓一直缩着的人（0.2 秒前与 0.6 秒前看见的都在举防 / 蹲防）：刚举起防的人下一瞬多半出手，出手打断擒拿；
+          // 蓄力中的重击一放也打断擒拿（复核：见防就抓，成对种子对比 −8 个百分点；只抓缩着的人、且在下面的距离内 −3）；
+          // 只在跨步一半的距离内出手：贴着最远距离抓，对手稍一挪步就抓空（实测最远一档只抓中 52%，近身 75%）
+          case 'grab': { const s6 = sim.seen(o.idx, 0.6); go = d < BODY * 2 + q.range + (q.stepIn || 0) * 0.5 && guarding && seen.state !== 'charge' && !!s6 && (s6.state === 'guard' || s6.state === 'crouch'); break; }
+          case 'roar': go = d < q.radius * 0.85 && (o.rage >= 40 || rnd() < 0.3); break;
+          case 'buff': go = d < 4; break;
+          case 'flurry': go = d < r && !guarding; break;
+          case 'shot': go = d > 3.2; break;
+        }
+        if (go) { c.taps['skill' + (j + 1)]++; skAt = sim.clock + 0.5; return true; }
+      }
+      return false;
+    };
     // 对手连段的下一步按节拍打到的时刻：见过那一步就知道类型，没见过按中击的节奏估（同电脑，§14.3）
     const nextHitOf = (sim, o) => {
-      if (o.state !== 'str' || !o.strOn || o.strIdx >= 7) return sim.clock + 0.2;
+      if (o.state !== 'str' || !o.strOn || o.strIdx >= FIN_I) return sim.clock + 0.2;
       const ni = o.strIdx + 1, t = known & (1 << ni) ? o.seqStr[ni] : 'M';
-      return sim.clock + (Math.max(0, o.cp - o.t) + (ni === 7 ? STEP['F' + t] : STEP[t]).startup) / o.spd;
+      return sim.clock + (Math.max(0, o.cp - o.t) + (ni === FIN_I ? STEP['F' + t] : STEP[t]).startup) / o.spd;
     };
     // 自己的连段：打中（或被挡 / 挥空）时决定一次，在接续点之后按节拍（σ）按下一步
     const strDecide = (sim, me, o) => {
-      if (me.state !== 'str' || !me.strOn || me.strIdx >= 7 || sSeq === me.seq) return;
+      if (me.state !== 'str' || !me.strOn || me.strIdx >= FIN_I || sSeq === me.seq) return;
       const mv = me.mv, connected = me.hitIdx > 0, whiffed = !connected && me.t >= mv.startup + mv.active;
       if (!connected && !whiffed) return;
       sSeq = me.seq;
@@ -2443,7 +3035,7 @@
       if (strings && connected && !landed && (o.state === 'guardstun')) {
         // 被挡：只接轻 / 中步；停在最后一个轻步上
         const nn = me.seqStr[i + 2];
-        go = nxt !== 'H' && !(me.atype === 'L' && nxt === 'M' && (nn === 'H' || i + 1 === 7));
+        go = nxt !== 'H' && !(me.atype === 'L' && nxt === 'M' && (nn === 'H' || i + 1 === FIN_I));
       }
       if (!go) return;
       const sd = strings ? 0.03 : SD;
@@ -2469,6 +3061,8 @@
         if (pAt >= 0 && now >= pAt) { T.parry++; pAt = -1; }
         return;
       }
+      // 拼刀：照人的连按速度（约每秒 7 下）按轻击
+      if (me.state === 'lock') { H.x = 0; H.guard = false; if (now >= mashAt) { T.light++; mashAt = now + 1 / 7; } return; }
       if (kind === 'jumper') {
         H.x = me.face;
         if (now < nt) return;
@@ -2511,15 +3105,15 @@
       // 看破对手的连段：挨了第 k ≥ 2 步，瞄准第 k + 1 步的节拍（parry 机器人：只看破第 3 步，同第三版）
       // 只看破见过的那一步（第三版的通用三连人人皆知；第四版的招式谱要先见识过）
       if (useParry && me.state === 'hitstun' && me.seq !== gsSeq && o.state === 'str' && o.strOn && sim.parryReady(me) &&
-        (kind === 'breaker' ? o.strIdx >= 1 && o.strIdx < 7 : o.strIdx === 1) && (known & (1 << (o.strIdx + 1)))) {
+        (kind === 'breaker' ? o.strIdx >= 1 && o.strIdx < FIN_I : o.strIdx === 1) && (known & (1 << (o.strIdx + 1)))) {
         gsSeq = me.seq;
-        const ni = o.strIdx + 1, typ = ni === 7 ? 'F' : o.seqStr[ni];
+        const ni = o.strIdx + 1, typ = ni === FIN_I ? 'F' : o.seqStr[ni];
         const w = Math.min(me.parryW * COMBO.HS_K_TYPE[typ], stepGap(o.seqStr, o.strIdx) / o.spd - COMBO.HS_CAP_PAD);
         pAt = Math.max(now, nextHitOf(sim, o) - w * 0.5 + gz() * SD);
       }
       if (useParry && me.state === 'guardstun' && me.seq !== gsSeq) {
         gsSeq = me.seq;
-        if (o.state === 'str' && o.strIdx < 7 && sim.parryReady(me) && (kind !== 'breaker' || o.strOn)) pAt = Math.max(now, (o.strOn ? nextHitOf(sim, o) : now + Math.max(0, me.stun - me.t) + MOVES.L.startup / o.spd) - me.parryW * 0.5 + gz() * SD);
+        if (o.state === 'str' && o.strIdx < FIN_I && sim.parryReady(me) && (kind !== 'breaker' || o.strOn)) pAt = Math.max(now, (o.strOn ? nextHitOf(sim, o) : now + Math.max(0, me.stun - me.t) + MOVES.L.startup / o.spd) - me.parryW * 0.5 + gz() * SD);
       }
       // 重击：对手蓄力蓄得久（看得见）才打算格开；松手（刃口闪光）后过了反应时间 HRT ± 0.04 秒才按得下去
       if (useParry && o.state === 'heavy' && o.seq !== hvSeq) {
@@ -2534,10 +3128,11 @@
       // 举防：v3 的几种按防键；第四版的几种按住背向对手（近身判定 + 命中时判定），3 秒内见过下段就蹲挡
       const guardNow = () => { if (v4) { H.x = -me.face; H.guard = false; H.down = now - lowAt < 3 && !(seen && seen.line === 'overhead'); } else H.guard = true; };
       if (pAt >= 0) { if (me.state !== 'hitstun') guardNow(); return; }
-      if (seen && seen.atk && d < o.reach + 0.8) { guardNow(); return; }
+      if (seen && seen.atk && d < o.reach + 0.8) { if (!skTry(sim, me, o, d, seen, true)) guardNow(); return; }
       if (seen && o.seq === seen.seq && (seen.phase === 'recovery' || seen.state === 'parrywhiff' || seen.state === 'parried') && d <= reach + 0.1 && sim.actionable(me)) { H.guard = false; T[openKey(me)]++; return; }
       H.guard = false;
       if (me.rage >= 100 && d < reach + 1) { T.special++; return; }
+      if (skTry(sim, me, o, d, seen, false)) return;
       if (d > reach * 0.95) H.x = me.face;
       else if (now > nt && sim.actionable(me)) {
         if (kind === 'heavy' && rnd() < 0.6) { T.heavy++; H.heavy = true; relAt = now + (rnd() < 0.5 ? 0.13 : 0.78 + rnd() * 0.12); }
@@ -3436,8 +4031,8 @@
   const STANDIN_OLD = { l: 'light1', m: 'light3', h: 'heavy', f: 'heavy', l_pommel: 'light2' };
   function variantClip(f) {
     const ce = f.combo8, i = f.strIdx;
-    if (!ce || !f.strOn || !(i >= 0 && i <= 7)) return '';
-    const vr = i === 7 ? ce.finisher && ce.finisher.variant : ce.steps && ce.steps[i] && ce.steps[i].variant;
+    if (!ce || !f.strOn || !(i >= 0 && i <= FIN_I)) return '';
+    const vr = i === FIN_I ? ce.finisher && ce.finisher.variant : ce.steps && ce.steps[i] && ce.steps[i].variant;
     if (!vr) return '';
     if (vr in FIG_SWING) return vr;
     return VARIANT_STANDIN[vr] || (vr.charAt(0) === 'f' ? 'heavy' : '');
@@ -3454,6 +4049,12 @@
     if (st === 'cL' || st === 'cM' || st === 'cH') return { clip: MOVES[st].clip, mv: MOVES[st], hold: 0, low: true };
     if (st === 'ovh') return { clip: 'heavy', mv: MOVES.ovh, hold: Math.max(0, suOf(f) - MOVES.ovh.startup), low: false };
     if (st === 'heavy') return { clip: 'heavy', mv: MOVES.heavy, hold: Math.max(0, heavySU(f.charge, f.spd) - MOVES.heavy.startup), low: false };
+    // 武技（第五版）：有判定的几式按招式数据播片段；闪身带斩的，闪的那一段另摆姿势（见 FigWarrior.pick 的 'skill'）
+    if (st === 'skill' && f.skill && f.mv && !f.mv.noHit) {
+      const d = f.skill, mv = f.mv;
+      if (d.kind === 'evade') { const evT = d.ev * f.spd; return f.t < evT ? null : { clip: mv.clip, mv, hold: evT, low: false }; }
+      return { clip: mv.clip, mv, hold: Math.max(0, suOf(f) - mv.startup), low: d.kind === 'sweep' && !!d.low };
+    }
     return null;
   }
 
@@ -3504,7 +4105,7 @@
   function envMat() { if (!MAT.env) MAT.env = SG.Gfx.newLowPoly(); return MAT.env; }
 
   const BLEND = { idle: 0.14, walk: 0.12, guard: 0.06, guardstun: 0.03, hitstun: 0.035, knockdown: 0.07, down: 0.1, getup: 0.08, victory: 0.2, defeat: 0.2, charge: 0.1, dash: 0.06, jump: 0.08, land: 0.04,
-    parry: 0.025, parryok: 0.02, parried: 0.02, parrywhiff: 0.05, backstep: 0.05 };
+    parry: 0.025, parryok: 0.02, parried: 0.02, parrywhiff: 0.05, backstep: 0.05, skill: 0.05, lock: 0.06 };
 
   class Warrior {
     constructor(f, team) {
@@ -3604,7 +4205,7 @@
       let key = f.state + ':' + f.seq, dur = BLEND[f.state] !== undefined ? BLEND[f.state] : 0.05;
       const vw = viewMove(f);
       if (this.intro >= 0) { key = 'intro'; sampleKeys(c.intro, this.intro, out); dur = 0.1; }
-      else if (vw) { sampleKeys(c[vw.clip], phaseOf(vw.mv, f.t, vw.hold), out); }
+      else if (vw) { sampleKeys(c[vw.clip] || c[oldClip(vw.clip)] || c.heavy, phaseOf(vw.mv, f.t, vw.hold), out); }
       else if (f.state === 'crouch') out.set(c.guard);
       else if (f.state === 'air' || f.state === 'airM' || f.state === 'airH') sampleKeys(c.air || c.heavy, phaseOf(MOVES[f.state], f.t, 0), out);
       else switch (f.state) {
@@ -3619,6 +4220,8 @@
         case 'parried': sampleKeys(c.parried, f.t * PARRY_STAGGER / Math.max(0.1, f.stun), out); break;
         case 'parrywhiff': sampleKeys(c.parrywhiff, f.t * PARRY_WHIFF / Math.max(0.1, f.whiffT || PARRY_WHIFF), out); break;
         case 'backstep': out.set(c.backstep); break;
+        case 'skill': if (f.skill && (f.skill.kind === 'roar' || f.skill.kind === 'buff')) sampleKeys(c.victory, f.t, out); else out.set(c.backstep); break;
+        case 'lock': out.set(c.guard); break;
         case 'knockdown': out.set(c.knock); out[PI_.fall] = Math.min(0.9, f.t * 2.4); break;
         case 'down': out.set(c.down); out[PI_.fall] = 1; break;
         case 'getup': sampleKeys(c.getup, f.t, out); break;
@@ -3967,14 +4570,16 @@
       const cal = {};
       const wi = fig.weaponInfo || { tip: [0, 1, 0] };
       const ms = [fig.weaponMesh, fig.weaponMesh2], g = this._v2;
-      // 基本四招 + 本人招式谱用到的变体（每人至多八种；没用到的不量）
+      // 基本四招 + 本人招式谱用到的变体（每人至多五种；没用到的不量）
       const clips = BASE_CLIPS.slice(), ce = f.combo8;
-      if (ce) for (let i = 0; i < 8; i++) {
-        const vr = i === 7 ? ce.finisher && ce.finisher.variant : ce.steps && ce.steps[i] && ce.steps[i].variant;
+      if (ce) for (let i = 0; i < NSTEP; i++) {
+        const vr = i === FIN_I ? ce.finisher && ce.finisher.variant : ce.steps && ce.steps[i] && ce.steps[i].variant;
         const c = vr ? (vr in FIG_SWING ? vr : VARIANT_STANDIN[vr]) : '';
         if (c && clips.indexOf(c) < 0 && fig.clipInfo(c)) clips.push(c);
       }
-      const reachK = clip => MOVES[clip] ? MOVES[clip].reachK : (STEP[clip.charAt(0) === 'f' ? 'F' + (f.seqStr.charAt(7) || 'H') : clip.charAt(0).toUpperCase()] || STEP.M).reachK;
+      // 武技用到的片段（第五版）
+      for (const sk of f.skills || []) { const c = sk.def.mv && sk.def.mv.clip; if (c && c in FIG_SWING && clips.indexOf(c) < 0 && fig.clipInfo(c)) clips.push(c); }
+      const reachK = clip => MOVES[clip] ? MOVES[clip].reachK : (STEP[clip.charAt(0) === 'f' ? 'F' + (f.seqStr.charAt(FIN_I) || 'H') : clip.charAt(0).toUpperCase()] || STEP.M).reachK;
       for (const clip of clips) {
         const sw = FIG_SWING[clip], info = fig.clipInfo(clip) || { dur: 0.6 };
         let best = -9, bt = sw[1], gx = 0;
@@ -4227,6 +4832,20 @@
         }
         case 'parried': return ['guardbreak', f.t < 0.08 ? f.t / 0.08 * 0.1 : 0.1 + (f.t - 0.08) / Math.max(0.1, f.stun - 0.08) * 0.5, key, null, 0];
         case 'backstep': return ['block', this.time, key, { lower: 'jump', lowerT: 0.1 + f.t / BACKSTEP_T * 0.62 }, 0];
+        case 'skill': {
+          // 武技里没有判定片段的几式：闪身（后跃 / 前冲的身法）、战吼与振奋（举兵器亮相）、射（掷出 / 放箭的一挥）
+          const d = f.skill;
+          if (!d) return [this.idleClip, this.time, 'idle', null, 0];
+          if (d.kind === 'evade') return d.move >= 0 ? ['dash', Math.min(0.2, f.t / f.spd), key, null, 0] : ['block', this.time, key, { lower: 'jump', lowerT: 0.1 + M.clamp01(f.t / Math.max(0.05, d.ev * f.spd)) * 0.62 }, 0];
+          if (d.kind === 'roar' || d.kind === 'buff') return ['victory', Math.min(0.75, f.t / f.spd * 1.8), key, null, 0];
+          const c = C.light3, u = M.clamp01(f.t / Math.max(0.05, suOf(f) + 0.12));
+          return ['light3', c ? lerpU(0, c.te, u) : u * 0.3, key, null, 0];
+        }
+        case 'lock': {
+          // 拼刀：刀刃相抵，停在「打到」的那一刻（两人都往前顶，身子微颤见 update）
+          const c = C.heavy;
+          return ['heavy', c ? c.tc : 0.5, 'lock', null, 0.6, c];
+        }
         case 'knockdown': {
           // 估计落地时间：腾空段播完「仰面倒下」（片段 0 → 0.55），落地时正好躺平
           const g = GRAV, rem = f.y > 0 || f.vy > 0 ? (f.vy + Math.sqrt(Math.max(0, f.vy * f.vy + 2 * g * Math.max(0, f.y)))) / g : 0;
@@ -4282,6 +4901,7 @@
       if (st === 'hitstun' && f.t < 0.12) jx += Math.sin(f.t * 120) * 0.03 * (1 - f.t / 0.12);
       if (st === 'guardstun' && f.t < 0.1) jx += Math.sin(f.t * 110) * 0.02 * (1 - f.t / 0.1);
       if (st === 'parried') { const k = Math.max(0, 1 - f.t / Math.max(0.1, f.stun)); jx += Math.sin(f.t * 9) * 0.025 * k; bn.foreArmR.rotation.z += Math.sin(f.t * 70) * 0.05 * k; }
+      if (st === 'lock') { jx += Math.sin(this.time * 47 + f.idx) * 0.012; bn.spine.rotation.x += 0.06; }
       if (st === 'ovh') jy += 0.25 * Math.sin(Math.PI * M.clamp01(f.t / Math.max(0.05, suOf(f) + MOVES.ovh.active)));   // 跃劈：0.25 米的小跳（只是画面，§13.1）
       // 定格中的受击抖动：挨打的一方按真实时间左右颤（约 30 赫兹，随定格衰减），出手的一方纹丝不动——一眼分得清谁打中了谁
       if (this.shakeA > 0) {
@@ -5092,7 +5712,19 @@
         pos.needsUpdate = true;
         b.g.computeVertexNormals();
       }
-      if (this.crowd) this.crowd.setTime(t);
+      if (this.crowd) {
+        this.crowd.setTime(t);
+        // 第五版：欢呼一阵（rally）之后回到待命
+        const re = this.rallyEnd;
+        if (re && !this.cheered) for (let s2 = 0; s2 < 2; s2++) if (re[s2] && t >= re[s2]) { re[s2] = 0; for (const id of this.troops[s2] || []) this.crowd.play(id, 'idle', { phase: this.rnd.nextDouble(), speed: 0.85 + this.rnd.nextDouble() * 0.3 }); }
+      }
+    }
+    // 第五版：一方气势起来 / 拼刀得胜 / 招牌技得手时，那一侧的兵卒欢呼一阵（约 1.6 秒）
+    rally(side, t) {
+      if (!this.crowd || this.cheered || !this.troops) return;
+      for (const id of this.troops[side] || []) if (this.rnd.nextDouble() < 0.75) this.crowd.play(id, 'cheer', { t0: t - this.rnd.nextDouble() * 0.3, speed: 1 + this.rnd.nextDouble() * 0.25 });
+      this.rallyEnd = this.rallyEnd || [0, 0];
+      this.rallyEnd[side] = t + 1.6;
     }
     dispose() {
       for (const g of this.geos) g.dispose();
@@ -5827,6 +6459,7 @@
   -webkit-text-stroke:1px rgba(60,20,0,.6);filter:drop-shadow(0 3px 0 rgba(0,0,0,.6));}
 .sgd-combo span{font:700 calc(1.3*var(--u))/1 ${KAI};color:#ffe08a;letter-spacing:.2em;text-shadow:0 2px 0 #000;}
 .sgd-combo.pop b{animation:sgd-pop .22s cubic-bezier(.17,.89,.32,1.4);}
+@media (max-height:540px){.sgd-combo{top:36%;}}   /* 手机横屏：让开左上角的人物台词气泡 */
 .sgd-ann{position:absolute;left:0;right:0;top:36%;text-align:center;pointer-events:none;}
 .sgd-ann>div{display:inline-block;font:700 calc(6*var(--u))/1 ${KAI};letter-spacing:.18em;padding-left:.18em;color:#fff2c8;
   text-shadow:0 .06em 0 #6a1a0a,0 0 .3em rgba(255,120,40,.6),0 .12em .3em rgba(0,0,0,.8);animation:sgd-ann 1s cubic-bezier(.2,.8,.2,1) both;}
@@ -5912,6 +6545,7 @@
 .sgd-chip{display:inline-grid;place-items:center;min-width:2.6em;height:2.6em;border-radius:50%;border:2px solid rgba(243,201,105,.7);background:rgba(40,34,48,.8);font:700 .9em/1 ${KAI};color:#fff4dc;flex:none;}
 .sgd-chip.big{background:rgba(160,40,30,.85);border-color:rgba(255,140,110,.85);}
 .sgd-chip.pa{background:rgba(40,70,110,.85);border-color:rgba(150,210,255,.85);}
+.sgd-chip.sk{background:rgba(70,48,20,.85);border-color:var(--v6-gold,#f3c969);}
 .sgd-vs{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;gap:calc(3*var(--u));pointer-events:none;padding-bottom:calc(var(--sab) + 4.5*var(--u));}
 /* VS 卡放在下三分之一、垫一层暗色渐变：不压住上方亮相的 3D 武将，武力 / 兵器一行也有底 */
 .sgd-vs::before{content:"";position:absolute;left:0;right:0;bottom:0;height:min(58%,calc(30*var(--u)));pointer-events:none;
@@ -5961,7 +6595,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
   .sgd-vs .p .sgd-port{width:calc(7.6*var(--u));height:calc(7.6*var(--u));}
   .sgd-vs .x{font-size:calc(4.4*var(--u));margin-bottom:calc(2.4*var(--u));}
 }
-/* ---- 第四版 HUD（COMBAT-V4 §8.8 连击 k/8、招式谱条、§8.7 终结技名与「八式·成」、§12.3 招式提示）：纸面、墨线、暖色 ---- */
+/* ---- 第四版 HUD（COMBAT-V4 §8.8 连击 k/5、招式谱条、§8.7 终结技名与「五式·成」、§12.3 招式提示）：纸面、墨线、暖色 ---- */
 .sgd-combo em{font:700 calc(1.05*var(--u))/1 ${SANS};font-style:normal;color:#f3e2b8;letter-spacing:.08em;margin-top:.35em;text-shadow:0 1px 0 #000,0 0 4px rgba(0,0,0,.7);}
 .sgd-combo em:empty{display:none;}
 #ui .sgd-combo b{color:transparent;}
@@ -6026,6 +6660,157 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
 @keyframes sgd-ink{from{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-20deg)}to{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}
 @keyframes sgd-stamp{from{opacity:0;transform:scale(2.4)}to{opacity:1;transform:scale(1)}}
 @keyframes sgd-fadeup{from{opacity:0;transform:translateY(.6em)}to{opacity:1;transform:none}}
+/* ---- 第五版：武技冷却章、性格签、气势条、拼刀角力条、武技触摸键（沿用 v6 的金 / 朱；duel.html 不载 ui-v6.css，故都带后备色） ---- */
+.sgd-persona{font:700 max(10px,calc(.8*var(--u)))/1 var(--f-brush,${KAI});color:#fff4e0;background:var(--v6-zhu,#a3301e);border:1px solid var(--v6-zhu-lo,#6e1d12);
+  padding:.2em .35em;border-radius:.2em;letter-spacing:.08em;box-shadow:inset 0 0 0 1px rgba(255,220,180,.3);align-self:center;}
+.sgd-skrow{display:flex;gap:calc(.4*var(--u));margin-top:calc(.3*var(--u));}
+.sgd-side.b .sgd-skrow{flex-direction:row-reverse;}
+.sgd-sk{position:relative;display:inline-flex;align-items:center;gap:.3em;padding:.22em .55em .22em .4em;border-radius:.25em;overflow:hidden;white-space:nowrap;
+  font:700 max(11px,calc(.88*var(--u)))/1 var(--f-brush,${KAI});color:rgba(245,237,219,.55);letter-spacing:.04em;
+  background:rgba(14,10,12,.72);border:1px solid rgba(214,178,106,.28);text-shadow:0 1px 0 #000;transition:color .2s ease,border-color .2s ease,box-shadow .2s ease;}
+.sgd-sk::before{content:"";position:absolute;left:0;top:0;bottom:0;width:100%;transform-origin:left center;transform:scaleX(var(--p,1));
+  background:linear-gradient(90deg,transparent,var(--skc,#f3c969));opacity:.28;pointer-events:none;}
+.sgd-side.b .sgd-sk::before{transform-origin:right center;background:linear-gradient(270deg,transparent,var(--skc,#f3c969));}
+.sgd-sk>*{position:relative;}
+.sgd-sk.ready{color:#fff4dc;border-color:var(--skc,#f3c969);box-shadow:0 0 .45em color-mix(in srgb,var(--skc,#f3c969) 55%,transparent),inset 0 0 0 1px rgba(255,240,200,.12);}
+.sgd-sk.ready::before{opacity:.42;}
+.sgd-sk.sig{border-style:double;border-width:3px;padding-top:.12em;padding-bottom:.12em;}
+.sgd-sk.sig .n::after{content:"★";font-size:.7em;margin-left:.2em;color:var(--v6-gold,#f3c969);}
+.sgd-sk.no{animation:sgd-shake .28s ease;}
+.sgd-sk kbd{display:inline-grid;place-items:center;min-width:1.35em;height:1.35em;border-radius:.2em;font:700 .82em/1 ${SANS};color:#1a1410;
+  background:linear-gradient(180deg,#f5ecd8,#cfc3a6);box-shadow:0 1px 0 #6a5a40;}
+.sgd-sk:not(.ready) kbd{opacity:.5;}
+.sgd-sk .s{display:none;}
+.sgd.sgd-compact .sgd-sk{font-size:max(11px,calc(.95*var(--u)));padding:.18em .4em .18em .3em;}
+.sgd.sgd-compact .sgd-sk .n{display:none;}
+.sgd.sgd-compact .sgd-sk .s{display:inline;}
+.sgd-mom{position:relative;width:calc(6.4*var(--u));height:calc(.42*var(--u));min-height:4px;margin-top:calc(.15*var(--u));border-radius:99px;
+  background:linear-gradient(90deg,var(--ca,#c33) 0,rgba(0,0,0,.65) 42%,rgba(0,0,0,.65) 58%,var(--cb,#36c) 100%);border:1px solid rgba(214,178,106,.45);box-shadow:0 1px 2px rgba(0,0,0,.6);}
+.sgd-mom::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:rgba(255,240,200,.35);}
+.sgd-mom i{position:absolute;top:50%;left:calc(50% + var(--m,0)*50%);width:calc(.95*var(--u));height:calc(.95*var(--u));min-width:8px;min-height:8px;
+  transform:translate(-50%,-50%) rotate(45deg);background:linear-gradient(135deg,#fff4c8,var(--v6-gold,#f3c969) 55%,#8f6d36);border:1px solid #3a2008;
+  box-shadow:0 0 .3em rgba(0,0,0,.7);transition:left .25s ease-out;}
+.sgd-mom.hot i{box-shadow:0 0 .5em #ffd060,0 0 1em rgba(255,190,60,.8);}
+.sgd-mom.pop i{animation:sgd-mompop .45s ease-out;}
+.sgd-lock{position:absolute;left:50%;top:calc(var(--sat) + 9.2*var(--u));transform:translate(-50%,-.4em) scale(.92);display:flex;flex-direction:column;align-items:center;gap:calc(.35*var(--u));
+  padding:calc(.45*var(--u)) calc(1.1*var(--u)) calc(.55*var(--u));border-radius:.4em;opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease;
+  background:linear-gradient(180deg,rgba(28,18,14,.86),rgba(12,8,8,.9));border:1px solid var(--v6-gold,#d6b26a);box-shadow:0 .3em 1em rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,220,160,.12);}
+.sgd-lock.on{opacity:1;transform:translate(-50%,0) scale(1);}
+.sgd-lock strong{font:900 calc(2.2*var(--u))/1 var(--f-brush,${KAI});letter-spacing:.3em;padding-left:.3em;color:#fff2c8;text-shadow:0 .06em 0 #6a1a0a,0 0 .4em rgba(255,150,40,.7);}
+.sgd-lock.on strong{animation:sgd-lockt .12s ease-in-out infinite alternate;}
+.sgd-lock .bar{position:relative;width:calc(16*var(--u));height:calc(.7*var(--u));min-height:6px;border-radius:2px;overflow:hidden;
+  background:linear-gradient(90deg,var(--ca,#c33),rgba(0,0,0,.5) 50%,var(--cb,#36c));border:1px solid rgba(0,0,0,.8);}
+.sgd-lock .bar i{position:absolute;top:-1px;bottom:-1px;left:calc(50% + var(--m,0)*50%);width:3px;transform:translateX(-50%);background:#fff8dc;box-shadow:0 0 .5em #fff0b0,0 0 1em #ffb040;}
+.sgd-lock small{font:600 max(11px,calc(.85*var(--u)))/1 ${SANS};color:#e8dfca;letter-spacing:.08em;}
+.sgd-dmg.lbl.sk{font-size:calc(1.6*var(--u));color:var(--skc,#ffe9b0);-webkit-text-stroke:1px #2a1408;paint-order:stroke fill;text-shadow:0 .06em 0 #1a0c04,0 0 .4em rgba(0,0,0,.7);}
+.sgd-dmg.lbl.sk.sig{font-size:calc(2*var(--u));}
+.sgd-dmg.lbl.ev{font-size:calc(2.2*var(--u));color:#cfeeff;text-shadow:0 .06em 0 #0a2a4a,0 0 .4em rgba(120,200,255,.8);}
+.sgd-dmg.lbl.lock{font-size:calc(2.8*var(--u));color:#fff2c8;letter-spacing:.12em;text-shadow:0 .06em 0 #6a1a0a,0 0 .35em rgba(255,150,40,.75),0 .1em .3em rgba(0,0,0,.85);}
+.sgd-dmg.lbl.mom{font-size:calc(2*var(--u));color:var(--v6-gold,#f3c969);text-shadow:0 .06em 0 #3a2008,0 0 .4em rgba(255,200,80,.7);}
+.sgd-dmg.lbl.heal{color:#a8f0a0;}
+.sgd-fin.skb{top:56%;}
+.sgd-fin.skb strong{font-size:calc(2.5*var(--u));color:var(--skc,#fff2c8);}
+.sgd-k.sk{background:linear-gradient(180deg,#ffe6b0,#d9a640);box-shadow:0 2px 0 #6a4a10,0 3px 3px rgba(0,0,0,.4);}
+.sgd-btns{width:calc(var(--b)*3.62);}
+.sgd-tb.sk{width:calc(var(--b)*.86);height:calc(var(--b)*.86);font-size:calc(var(--b)*.24);border-color:var(--skc,#f3c969);
+  background:radial-gradient(circle at 50% 35%,rgba(60,44,36,.7),rgba(14,10,12,.66));color:#fff4dc;}
+.sgd-tb.sk span{position:relative;letter-spacing:-.02em;}
+.sgd-tb.sk .cd{position:absolute;inset:-6px;border-radius:50%;pointer-events:none;
+  background:conic-gradient(var(--skc,#f3c969) calc(var(--p,1)*360deg),rgba(255,255,255,.12) 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));}
+.sgd-tb.sk:not(.ready){color:rgba(255,244,220,.42);border-color:rgba(214,178,106,.25);}
+.sgd-tb.sk.ready .cd{box-shadow:0 0 .6em var(--skc,#f3c969);}
+.sgd-tb.sk.flash{animation:sgd-paflash .45s ease-out;}
+@keyframes sgd-mompop{0%{transform:translate(-50%,-50%) rotate(45deg) scale(1.9)}100%{transform:translate(-50%,-50%) rotate(45deg) scale(1)}}
+@keyframes sgd-lockt{from{transform:translateX(-1px)}to{transform:translateX(1px)}}
+/* ---- 第五版：出招表（九十年代街机格斗的指令表——只借类型：深色半透明底、金属斜面金框、斜切标题栏、摇杆方向与圆形按钮；配色本作金 / 朱）---- */
+/* 出招表（街机式）：每条选择器前加 :is(#ui,html)——#ui b / #ui small（style.css）是 ID 选择器，会盖掉这里按钮与标题的颜色、字重、字号；:is() 取其中最高的特异度，卡片在不在 #ui 里都适用。
+   小字照 style.css 的下限 --fs-min（12.5 / 13 px）取 max() */
+:is(#ui,html) .sgd-card.ak{--ak-gold:var(--v6-gold,#d6b26a);--ak-hi:var(--v6-gold-hi,#ecd39a);--ak-lo:var(--v6-gold-lo,#8f6d36);--ak-zhu:var(--v6-zhu,#a3301e);
+  --ak-disp:var(--f-display,${SANS});
+  width:min(94vw,calc(60*var(--u)));max-height:96%;padding:0 0 calc(.8*var(--u));border:3px solid transparent;border-radius:2px;color:#f6eedc;
+  background:linear-gradient(180deg,rgba(20,15,24,.9),rgba(8,6,10,.93)) padding-box,
+    linear-gradient(135deg,#fff3c8 0%,var(--ak-gold) 16%,var(--ak-lo) 40%,#f2d894 56%,var(--ak-lo) 78%,#e9c877 100%) border-box;
+  box-shadow:0 0 0 1px #160c04,0 .8em 2.2em rgba(0,0,0,.7),inset 0 0 0 1px rgba(0,0,0,.85),inset 0 2px 0 1px rgba(255,236,190,.16);
+  animation:ak-in .42s cubic-bezier(.2,.9,.25,1.1) both;}
+:is(#ui,html) .sgd-card.ak::before{content:"";position:absolute;inset:4px;pointer-events:none;border:1px solid rgba(236,211,154,.2);z-index:2;}
+:is(#ui,html) .sgd-card.ak::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);}
+:is(#ui,html) .ak-hd{position:relative;z-index:0;display:flex;align-items:center;gap:calc(.9*var(--u));padding:calc(.45*var(--u)) calc(1.3*var(--u)) calc(.5*var(--u)) calc(1.2*var(--u));
+  margin:0 0 calc(.55*var(--u));border-bottom:2px solid var(--ak-gold);}
+:is(#ui,html) .ak-hd::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;bottom:0;transform-origin:0 50%;
+  background:linear-gradient(90deg,var(--ak-zhu) 0%,#c2452a 34%,#5e140b 66%,rgba(40,10,6,.6) 100%);box-shadow:inset 0 2px 0 rgba(255,200,160,.3),inset 0 -3px 0 rgba(0,0,0,.35);
+  animation:ak-bar .4s cubic-bezier(.2,.8,.2,1) .06s both;}
+:is(#ui,html) .ak-hd::after{content:"";position:absolute;z-index:-1;left:calc(9.6*var(--u));width:calc(.5*var(--u));top:0;bottom:0;transform:skewX(-24deg);background:var(--ak-hi);box-shadow:calc(.75*var(--u)) 0 0 rgba(236,211,154,.45);}
+:is(#ui,html) .ak-hd>b{font:400 calc(2.1*var(--u))/1 var(--f-brush,${KAI});letter-spacing:.16em;color:#fff6dc;text-shadow:0 2px 0 #3a0c04,0 0 .4em rgba(255,170,80,.5);transform:skewX(-8deg);white-space:nowrap;}
+:is(#ui,html) .ak-who{display:flex;align-items:baseline;gap:.5em;margin-left:calc(1.6*var(--u));min-width:0;}
+:is(#ui,html) .ak-who>span{font:400 calc(1.45*var(--u))/1 var(--f-brush,${KAI});color:#fff2c8;text-shadow:0 2px 0 #2a0a04;white-space:nowrap;}
+:is(#ui,html) .ak-who small{font:italic 700 max(var(--fs-min,12px),calc(.8*var(--u)))/1 var(--ak-disp);color:var(--ak-hi);letter-spacing:.08em;white-space:nowrap;}
+:is(#ui,html) .ak-vs{margin-left:auto;display:flex;align-items:baseline;gap:.45em;font:600 max(var(--fs-min,12px),calc(1*var(--u)))/1 ${SANS};color:#e6dccb;white-space:nowrap;}
+:is(#ui,html) .ak-vs i{font:italic 900 calc(.85*var(--u))/1 var(--ak-disp);color:#1a1008;background:var(--ak-gold);padding:.22em .45em;transform:skewX(-14deg);}
+:is(#ui,html) .ak-new{display:flex;align-items:flex-start;gap:.55em;margin:0 calc(1.2*var(--u)) calc(.4*var(--u));font:600 max(var(--fs-min,12px),calc(.9*var(--u)))/1.35 ${SANS};color:#ffd98a;}
+:is(#ui,html) .ak-new i{flex:none;font:italic 900 calc(.8*var(--u))/1 var(--ak-disp);color:#fff;background:var(--ak-zhu);padding:.28em .5em;transform:skewX(-14deg);box-shadow:0 0 0 1px rgba(255,200,150,.5);}
+:is(#ui,html) .ak-combo{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:calc(1*var(--u));margin:0 calc(1.2*var(--u)) calc(.55*var(--u));padding:calc(.45*var(--u)) calc(1*var(--u));
+  background:linear-gradient(90deg,rgba(214,178,106,.2),rgba(214,178,106,.05) 60%,rgba(163,48,30,.18));border:1px solid rgba(214,178,106,.45);border-left:5px solid var(--ak-gold);transform:skewX(-6deg);}
+:is(#ui,html) .ak-combo>*{transform:skewX(6deg);}
+:is(#ui,html) .ak-lab{display:flex;flex-direction:column;gap:.3em;}
+:is(#ui,html) .ak-lab b{font:italic 900 calc(1.1*var(--u))/1 var(--ak-disp);letter-spacing:.14em;color:var(--ak-hi);text-shadow:0 2px 0 #2a1404;white-space:nowrap;}
+:is(#ui,html) .ak-lab small{font:600 max(var(--fs-min,12px),calc(.72*var(--u)))/1.2 ${SANS};color:#b5a98f;white-space:nowrap;}
+:is(#ui,html) .ak-steps{display:flex;align-items:center;justify-content:center;gap:calc(.3*var(--u));}
+:is(#ui,html) .ak-st{display:flex;flex-direction:column;align-items:center;animation:ak-pop .3s cubic-bezier(.2,.8,.2,1) calc(.28s + var(--i)*.07s) both;}
+:is(#ui,html) .ak-st small{margin-top:.22em;font:italic 800 calc(.7*var(--u))/1 var(--ak-disp);color:rgba(246,238,220,.62);}
+:is(#ui,html) .ak-st.fin small{color:var(--ak-hi);}
+:is(#ui,html) .ak-st .ak-b{width:calc(2.6*var(--u));height:calc(2.6*var(--u));font-size:calc(1.2*var(--u));}
+:is(#ui,html) .ak-st .ak-b.big{width:calc(3.2*var(--u));height:calc(3.2*var(--u));font-size:calc(1.45*var(--u));box-shadow:0 0 0 3px var(--ak-gold),0 0 1em .2em rgba(255,190,90,.55),0 3px 0 3px rgba(0,0,0,.55),inset 0 -4px 5px rgba(0,0,0,.35);}
+:is(#ui,html) .ak-arr{font:900 calc(1.2*var(--u))/1 var(--ak-disp);font-style:normal;color:var(--ak-gold);margin-bottom:calc(.9*var(--u));}
+:is(#ui,html) .ak-arr.fin{color:#ff8a5a;font-size:calc(1.05*var(--u));margin:0 calc(.25*var(--u)) calc(.9*var(--u));text-shadow:0 0 .4em rgba(255,110,60,.7);}
+:is(#ui,html) .ak-fin{display:flex;flex-direction:column;align-items:flex-end;gap:.25em;min-width:0;}
+:is(#ui,html) .ak-fin small{font:italic 900 max(var(--fs-min,12px),calc(.72*var(--u)))/1 var(--ak-disp);letter-spacing:.2em;color:#1a1008;background:var(--ak-gold);padding:.25em .55em;transform:skewX(-14deg);}
+:is(#ui,html) .ak-fin b{font:400 calc(1.7*var(--u))/1.05 var(--f-brush,${KAI});color:#fff2c8;letter-spacing:.08em;text-shadow:0 2px 0 #4a0e06,0 0 .45em rgba(255,110,50,.6);white-space:nowrap;}
+:is(#ui,html) .ak-b{--c1:#cfc6b2;--c2:#5d5648;display:inline-grid;place-items:center;flex:none;width:calc(1.8*var(--u));height:calc(1.8*var(--u));border-radius:50%;
+  font:italic 900 calc(.92*var(--u))/1 var(--ak-disp);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.65);
+  background:radial-gradient(circle at 36% 28%,rgba(255,255,255,.7) 0 10%,rgba(255,255,255,0) 22%),radial-gradient(circle at 50% 42%,var(--c1),var(--c2) 74%);
+  border:2px solid rgba(255,255,255,.55);box-shadow:0 2px 0 rgba(0,0,0,.6),inset 0 -3px 4px rgba(0,0,0,.35);}
+:is(#ui,html) .ak-b.w2{width:auto;min-width:calc(1.8*var(--u));padding:0 .5em;border-radius:999px;font-size:max(var(--fs-min,12px),calc(.78*var(--u)));letter-spacing:.02em;font-style:normal;white-space:nowrap;}   /* 两个字的键（触摸的「格开」「崩山」……）：拉成胶囊，不挤进圆里 */
+:is(#ui,html) .ak-b.t-L{--c1:#8fe6d6;--c2:#23756a;}
+:is(#ui,html) .ak-b.t-M{--c1:#ffd98e;--c2:#a8600e;}
+:is(#ui,html) .ak-b.t-H{--c1:#ffa086;--c2:#9e2814;}
+:is(#ui,html) .ak-b.t-U{--c1:#a6d6ff;--c2:#28599a;}
+:is(#ui,html) .ak-b.t-I{--c1:#eaa6ff;--c2:#6c2286;}
+:is(#ui,html) .ak-b.t-S{--c1:#ffe7ae;--c2:#87631c;color:#2a1804;text-shadow:0 1px 0 rgba(255,255,255,.4);}
+:is(#ui,html) .ak-b.t-S.sig{box-shadow:0 0 0 2px #fff0c0,0 2px 0 2px rgba(0,0,0,.6),inset 0 -3px 4px rgba(0,0,0,.3);}
+:is(#ui,html) .ak-b.t-O{background:radial-gradient(circle at 36% 28%,rgba(255,255,255,.6) 0 10%,rgba(255,255,255,0) 22%),linear-gradient(90deg,#c98420 50%,#ad3420 50%);}
+:is(#ui,html) .ak-b.t-G{--c1:#e6e2da;--c2:#6a6658;}
+:is(#ui,html) .ak-d{flex:none;width:calc(1.75*var(--u));height:calc(1.75*var(--u));}
+:is(#ui,html) .ak-d circle{fill:rgba(0,0,0,.5);stroke:var(--ak-hi);stroke-width:1.5;}
+:is(#ui,html) .ak-d path{fill:#fff4dc;}
+:is(#ui,html) .ak-t{font:italic 800 max(var(--fs-min,12px),calc(.7*var(--u)))/1 var(--ak-disp);color:#1a1008;background:var(--ak-gold);padding:.28em .45em;transform:skewX(-12deg);margin-right:.25em;white-space:nowrap;}
+:is(#ui,html) .ak-p{font:italic 900 calc(1*var(--u))/1 var(--ak-disp);color:var(--ak-hi);margin:0 .08em;}
+:is(#ui,html) .ak-list{display:grid;grid-template-columns:1fr 1fr;gap:0 calc(1.5*var(--u));margin:0 calc(1.2*var(--u));}
+:is(#ui,html) .ak-list>div{min-width:0;}
+:is(#ui,html) .ak-row{display:flex;align-items:center;justify-content:space-between;gap:.8em;min-height:calc(2.1*var(--u));padding:calc(.1*var(--u)) calc(.45*var(--u));border-bottom:1px solid rgba(214,178,106,.15);
+  animation:ak-row .3s cubic-bezier(.2,.8,.2,1) calc(.16s + var(--i)*.025s) both;}
+:is(#ui,html) .ak-row:nth-child(odd){background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,0) 80%);}
+:is(#ui,html) .ak-row .n{min-width:0;font:700 max(var(--fs-min,12px),calc(.95*var(--u)))/1.15 ${SANS};color:#f6eedc;}
+:is(#ui,html) .ak-row .n q{quotes:"「" "」";color:var(--ak-hi);}
+:is(#ui,html) .ak-row .n small{display:block;margin-top:.12em;color:#a99d86;font-weight:500;font-size:max(var(--fs-min,12px),.76em);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+:is(#ui,html) .ak-row .in{display:flex;align-items:center;gap:.22em;flex:none;}
+:is(#ui,html) .ak-note{margin:calc(.4*var(--u)) calc(1.2*var(--u)) 0;text-align:center;font:600 max(var(--fs-min,12px),calc(.85*var(--u)))/1.3 ${SANS};color:#cfc5b2;}
+:is(#ui,html) .ak-go{margin-top:calc(.55*var(--u));text-align:center;font:italic 900 calc(1.05*var(--u))/1 var(--ak-disp);letter-spacing:.24em;color:#fff4dc;animation:sgd-blink .7s ease-in-out infinite alternate;}
+:is(#ui,html) .ak-go i{font-style:normal;color:#ff7a4a;margin-right:.5em;}
+@media (max-height:540px){
+  :is(#ui,html) .sgd-card.ak{max-height:98%;padding-bottom:calc(.5*var(--u));}
+  :is(#ui,html) .ak-hd{margin-bottom:calc(.35*var(--u));padding-top:calc(.3*var(--u));padding-bottom:calc(.32*var(--u));}
+  :is(#ui,html) .ak-hd>b{font-size:calc(1.8*var(--u));}
+  :is(#ui,html) .ak-combo{margin-bottom:calc(.35*var(--u));padding-top:calc(.3*var(--u));padding-bottom:calc(.3*var(--u));}
+  :is(#ui,html) .ak-new{margin-bottom:calc(.25*var(--u));font-size:max(var(--fs-min,12px),calc(.82*var(--u)));}
+  :is(#ui,html) .ak-row{min-height:calc(1.95*var(--u));}
+  :is(#ui,html) .ak-go{margin-top:calc(.35*var(--u));}
+}
+@media (prefers-reduced-motion:reduce){:is(#ui,html) .sgd-card.ak,:is(#ui,html) .ak-hd::before,:is(#ui,html) .ak-row,:is(#ui,html) .ak-st{animation:none;}}
+@keyframes ak-in{0%{opacity:0;transform:translate(-50%,-50%) translateX(-34vw) skewX(-14deg)}68%{opacity:1;transform:translate(-50%,-50%) translateX(1.4vw) skewX(2deg)}100%{opacity:1;transform:translate(-50%,-50%)}}
+@keyframes ak-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes ak-row{from{opacity:0;transform:translateX(-1.2em)}to{opacity:1;transform:none}}
+@keyframes ak-pop{0%{transform:scale(0)}70%{transform:scale(1.16)}100%{transform:scale(1)}}
 `;
     (document.head || document.documentElement).appendChild(s);
     // 笔触粗糙边缘滤镜（“胜”字）
@@ -6173,8 +6958,9 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
   // 单挑设置（COMBAT-V4 §5.3；不入存档）：localStorage 'sanguozhi2_duel_v4'，读写都 try/catch
   //   keys 单挑键位 'v4'（J 轻 · K 中 · L 重）| 'v3'（「v3习惯」：J 轻 · K 重 · L 中）· guardBtn 格挡键（O / 防，默认关）·
   //   hints 招式提示（默认开）· ribbon 招式谱条 'auto'（前 5 场开，之后只在演武）| 'on' | 'off' · duels 已打场数 · bannerSeen 第四版操作提示已看过
+  //   skillSeen 第五版「武技 / 拼刀」提示已看过（旧存档没有这一项 → 按默认 false，显示一次）
   const SETTINGS_KEY = 'sanguozhi2_duel_v4';
-  const SETTINGS_DEFAULT = Object.freeze({ keys: 'v4', guardBtn: false, hints: true, ribbon: 'auto', duels: 0, bannerSeen: false });
+  const SETTINGS_DEFAULT = Object.freeze({ keys: 'v4', guardBtn: false, hints: true, ribbon: 'auto', duels: 0, bannerSeen: false, skillSeen: false });
   function loadSettings() {
     let s = null;
     try { s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null'); } catch (e) { s = null; }
@@ -6189,7 +6975,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
   }
   // 键位（§5.1）：方向 ← → / A D，↑ W 空格 跳，↓ S 蹲（↓ + 背向 = 下段格挡），J 轻，K / L 中 / 重（按预设），K + L 同按 = 跃劈，U 格开，I 绝技，O 防（设置开时）
   const KEYMAP_BASE = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', Space: 'up',
-    ArrowDown: 'down', KeyS: 'down', KeyJ: 'light', KeyI: 'special', KeyU: 'parry' };
+    ArrowDown: 'down', KeyS: 'down', KeyJ: 'light', KeyI: 'special', KeyU: 'parry', KeyQ: 'skill1', KeyE: 'skill2' };
   const KEY_PRESETS = { v4: { KeyK: 'medium', KeyL: 'heavy' }, v3: { KeyK: 'heavy', KeyL: 'medium' } };
   function keymapOf(st) {
     const m = Object.assign({}, KEYMAP_BASE, KEY_PRESETS[st && st.keys] || KEY_PRESETS.v4);
@@ -6197,7 +6983,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
     return m;
   }
   // 各键的显示名（操作卡、图例、招式谱的键位标注）
-  function keyLabels(st) { const v3 = st && st.keys === 'v3'; return { L: 'J', M: v3 ? 'L' : 'K', H: v3 ? 'K' : 'L', guard: 'O' }; }
+  function keyLabels(st) { const v3 = st && st.keys === 'v3'; return { L: 'J', M: v3 ? 'L' : 'K', H: v3 ? 'K' : 'L', guard: 'O', sk1: 'Q', sk2: 'E' }; }
   // 招式谱的字形与颜色（§12.1）：轻 青 ●、中 琥珀 ◆、重 朱 ▲
   const GLYPH = { L: '●', M: '◆', H: '▲' }, GLYPH_COLOR = { L: '#5fb3a8', M: '#e0a24a', H: '#d2553a' };
 
@@ -6215,6 +7001,9 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       { key: 'ovh', label: '中+重', cls: 'ovh', size: 0.56, right: 1.02, bottom: 1.02, both: ['medium', 'heavy'] },
       { key: 'parry', label: '格开<i class="cd"></i>', cls: 'pa ready', right: 1.5, bottom: 1.5 },
       { key: 'special', label: '绝技', cls: 'sp', right: 0.2, bottom: 2.48 },
+      // 第五版：两式武技（中键之左、格开之左；名字与颜色开打前按本人的武技填上，外圈为冷却环）
+      { key: 'skill1', label: '技<i class="cd"></i>', cls: 'sk', right: 2.5, bottom: 0.04 },
+      { key: 'skill2', label: '技<i class="cd"></i>', cls: 'sk', right: 2.66, bottom: 1.08 },
       { key: 'guard', label: '防', cls: 'gd', optional: 'guardBtn', pad: true, left: 2.3, bottom: 1.7 },
     ],
   };
@@ -6223,8 +7012,8 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
     constructor(st) {
       this.st = st || loadSettings();
       this.map = keymapOf(this.st);
-      this.held = { x: 0, up: false, down: false, light: false, medium: false, heavy: false, guard: false, special: false, parry: false, dash: 0 };
-      this.taps = { light: 0, medium: 0, up: 0, special: 0, heavy: 0, dir: 0, parry: 0, ovh: 0 };
+      this.held = { x: 0, up: false, down: false, light: false, medium: false, heavy: false, guard: false, special: false, parry: false, dash: 0, skill1: false, skill2: false };
+      this.taps = { light: 0, medium: 0, up: 0, special: 0, heavy: 0, dir: 0, parry: 0, ovh: 0, skill1: 0, skill2: 0 };
       this.klHold = true;     // K / L 同按（0.05 秒内）= 跃劈：由 Sim 等待另一键（§5.1）
       this.keys = new Set();
       this.touch = {};
@@ -6272,7 +7061,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       const K = this.keys, T = this.touch, h = this.held;
       const L = K.has('left') || T.left, R = K.has('right') || T.right;
       h.x = this.enabled ? (R ? 1 : 0) - (L ? 1 : 0) : 0;
-      for (const k of ['up', 'down', 'light', 'medium', 'heavy', 'guard', 'special', 'parry']) h[k] = this.enabled && !!(K.has(k) || T[k]);
+      for (const k of ['up', 'down', 'light', 'medium', 'heavy', 'guard', 'special', 'parry', 'skill1', 'skill2']) h[k] = this.enabled && !!(K.has(k) || T[k]);
     }
     // 启用 / 停用：停用期间的按键与触摸一律丢弃，启用时清空残留的点击与按住状态
     setEnabled(on) {
@@ -6537,8 +7326,10 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
         const port = portraitEl(gen, col, 96, 'angry', i === 1);
         s.appendChild(port);
         const info = h('sgd-info', null, s);
-        const isP = this.player === i;
-        h('sgd-name', '<b>' + SG.esc(gen.name || '') + '</b><span class="sgd-war"><i>武力</i>' + warOf(gen) + '</span>' + (isP ? '<span class="sgd-tag">' + (DuelGame.auto || this.scripted ? '自动' : '玩家') + '</span>' : ''), info);
+        const isP = this.player === i, me = this.sim.f[i];
+        // 第五版：电脑一方的性格（猛攻 / 稳守 / 诡变）
+        const pn = me.skills.length && (!isP || DuelGame.auto) ? PERSONA_NAME[me.persona] : '';
+        h('sgd-name', '<b>' + SG.esc(gen.name || '') + '</b><span class="sgd-war"><i>武力</i>' + warOf(gen) + '</span>' + (pn ? '<span class="sgd-persona">' + pn + '</span>' : '') + (isP ? '<span class="sgd-tag">' + (DuelGame.auto || this.scripted ? '自动' : '玩家') + '</span>' : ''), info);
         const hp = h('sgd-hp', '<i class="trail"></i><i class="fill"></i>', info);
         for (let k = 1; k < 4; k++) { const t = document.createElement('i'); t.className = 'tick'; t.style.left = (k * 25) + '%'; t.style.width = '1px'; hp.appendChild(t); }
         const rr = h('sgd-ragerow', null, info);
@@ -6546,7 +7337,19 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
         pchip.title = '格开冷却';
         const rage = h('sgd-rage', '<i></i>', rr);
         const lbl = h('sgd-ragelbl', '怒', rr);
-        return { s, hp, rage, lbl, pchip, pp: 1, pst: '', trail: 1, trailDelay: 0, lastHp: 100, full: false };
+        // 第五版：两式武技的冷却章（玩家一方标出 Q / E）
+        let sk = null;
+        if (me.skills.length) {
+          const row = h('sgd-skrow', null, info), keyed = isP && !DuelGame.auto && (!SG.isTouch || this.hybrid);
+          sk = me.skills.map((x, j) => {
+            const d = x.def;
+            const el = h('sgd-sk ready' + (d.sig ? ' sig' : ''), (keyed ? '<kbd>' + (j ? 'E' : 'Q') + '</kbd>' : '') + '<span class="n">' + SG.esc(d.name) + '</span><span class="s">' + SG.esc(skillShort(d)) + '</span>', row);
+            el.style.setProperty('--skc', d.color || '#f3c969');
+            el.title = d.name + (d.sig ? '（招牌技）' : '');
+            return { el, p: 1, rd: true };
+          });
+        }
+        return { s, hp, rage, lbl, pchip, sk, pp: 1, pst: '', trail: 1, trailDelay: 0, lastHp: 100, full: false };
       };
       this.hud[0] = sideEl(0);
       const tm = h('sgd-timer', '<b>60</b><small>单挑</small>', top);
@@ -6554,9 +7357,20 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       top.insertBefore(tm, this.hud[1].s);
       this.timerEl = tm;
       this.timerB = tm.querySelector('b');
-      // 连击数；第四版：自己的连段里加「k/8」（§8.8），旁边是首次打完整串的「八式·成」朱印
+      // 第五版：气势条（计时下方；金色菱形偏向占上风的一方）与拼刀的角力条
+      if (this.sim.skillsOn) {
+        this.momEl = h('sgd-mom', '<i></i>', tm);
+        this.momEl.style.setProperty('--ca', this.colA); this.momEl.style.setProperty('--cb', this.colB);
+        this.momEl.title = '气势';
+        this.momV = 0;
+        const tch = SG.isTouch && !this.hybrid;
+        this.lockEl = h('sgd-lock', '<strong>拼刀</strong><div class="bar"><i></i></div>' + (this.player !== null && !DuelGame.auto ? '<small>' + (tch ? '连点 轻 / 中 / 重' : '连按 J / K / L') + '</small>' : ''));
+        this.lockEl.style.setProperty('--ca', this.colA); this.lockEl.style.setProperty('--cb', this.colB);
+        this.lockOn = false;
+      }
+      // 连击数；自己的连段里加「k/5」（§8.8，五式），旁边是首次打完整串的「五式·成」朱印
       this.combo = [h('sgd-combo a', '<b>2</b><span>连击</span><em></em>'), h('sgd-combo b', '<b>2</b><span>连击</span><em></em>')];
-      this.seal8 = [h('sgd-seal8 a', '八式·成'), h('sgd-seal8 b', '八式·成')];
+      this.seal8 = [h('sgd-seal8 a', '五式·成'), h('sgd-seal8 b', '五式·成')];
       this.sealDone = [false, false];
       this.ann = h('sgd-ann');
       this.dmgLayer = h(null);
@@ -6568,13 +7382,25 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
         const KL = keyLabels(this.settings);
         this.legend = h('sgd-legend', '<span><b class="sgd-k">←</b><b class="sgd-k">→</b>移动·背向格挡</span><span><b class="sgd-k">↑</b>跳</span><span><b class="sgd-k">↓</b>蹲</span>' +
           '<span><b class="sgd-k">' + KL.L + '</b>轻</span><span><b class="sgd-k">' + KL.M + '</b>中</span><span><b class="sgd-k">' + KL.H + '</b>重·按住蓄力</span><span><b class="sgd-k">' + KL.M + '+' + KL.H + '</b>跃劈</span>' +
-          '<span><b class="sgd-k pk">U</b>格开</span><span><b class="sgd-k r">I</b>绝技</span>');
+          '<span><b class="sgd-k pk">U</b>格开</span><span><b class="sgd-k r">I</b>绝技</span>' +
+          (this.sim.f[this.player].skills.length ? '<span><b class="sgd-k sk">Q</b><b class="sgd-k sk">E</b>武技</span>' : ''));
         this.legendU = this.legend.querySelector('.pk');
         this.legend.style.opacity = '0';
       }
       if (this.player !== null && SG.isTouch && this.input) {
         this.touch = buildTouch(root, this.input);
         for (const el of [this.touch.pad, this.touch.btns]) { el.style.opacity = '0'; el.style.visibility = 'hidden'; }
+        // 第五版：武技按钮写上本人两式的名字与颜色；没有武技（关掉）就藏起来
+        const mySk = this.sim.f[this.player].skills;
+        for (let j = 0; j < 2; j++) {
+          const b = this.touch.B['skill' + (j + 1)];
+          if (!b) continue;
+          const x = mySk[j];
+          if (!x) { b.style.display = 'none'; continue; }
+          b.innerHTML = '<span>' + SG.esc(skillShort(x.def)) + '</span><i class="cd"></i>';
+          b.style.setProperty('--skc', x.def.color || '#f3c969');
+          b.classList.add('ready');
+        }
         if (!this.hybrid) {
           this.touchHint = h('sgd-touchhint', '按住背向对手格挡 · 双击 ◀ ▶ 冲刺 / 后撤 · 按住「重」蓄力 · 看准来招轻触「格开」');
           this.touchHint.style.opacity = '0';
@@ -6613,11 +7439,11 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       const f = this.sim.f[this.player], seq = f.seqStr || DEFAULT_SEQ;
       const el = h('sgd-rib off');
       const slots = [];
-      for (let i = 0; i < 8; i++) {
-        if (i === 7) { const d = document.createElement('span'); d.className = 'sep'; el.appendChild(d); }
+      for (let i = 0; i < NSTEP; i++) {
+        if (i === FIN_I) { const d = document.createElement('span'); d.className = 'sep'; el.appendChild(d); }
         const s = document.createElement('i'), t = seq[i];
         s.style.setProperty('--gc', GLYPH_COLOR[t]);
-        if (i === 7) { s.className = 'fin'; s.innerHTML = '<em>' + GLYPH[t] + '</em>' + (f.finName ? '<span>' + SG.esc(f.finName) + '</span>' : ''); }
+        if (i === FIN_I) { s.className = 'fin'; s.innerHTML = '<em>' + GLYPH[t] + '</em>' + (f.finName ? '<span>' + SG.esc(f.finName) + '</span>' : ''); }
         else s.textContent = GLYPH[t];
         el.appendChild(s); slots.push(s);
       }
@@ -6637,7 +7463,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
     }
     // 第 i 式（0 起）：cls 填墨 / 半格 / 叉 / 跳过；m 节拍标记 准 · 迟 · 早（'' 清掉）
     ribMark(i, cls, m) {
-      const R = this.rib; if (!R || !(i >= 0 && i <= 7)) return;
+      const R = this.rib; if (!R || !(i >= 0 && i <= FIN_I)) return;
       const s = R.slots[i];
       if (cls) s.classList.add(cls);
       if (m !== undefined) {
@@ -6654,10 +7480,19 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       return m;
     }
     // 终结技名：毛笔字从出招一方滑入（0.9 秒，不挡操作，§8.7）
+    // 第五版：招牌技的名号（比终结技小一号，从本人一侧滑入）
+    skBanner(idx, name, col) {
+      const el = document.createElement('div');
+      el.className = 'sgd-fin skb ' + (idx === 0 ? 'a' : 'b');
+      el.style.setProperty('--skc', col || '#ffe9b0');
+      el.innerHTML = '<em>招牌技</em><strong>' + SG.esc(name) + '</strong>';
+      this.root.appendChild(el);
+      setTimeout(() => el.remove(), 1000);
+    }
     finBanner(idx, name, full) {
       const el = document.createElement('div');
       el.className = 'sgd-fin ' + (idx === 0 ? 'a' : 'b');
-      el.innerHTML = '<em>' + (full ? '八式 · 终结技' : '终结技') + '</em><strong>' + SG.esc(name) + '</strong>';
+      el.innerHTML = '<em>' + (full ? '五式 · 终结技' : '终结技') + '</em><strong>' + SG.esc(name) + '</strong>';
       this.root.appendChild(el);
       setTimeout(() => el.remove(), 1000);
     }
@@ -6685,9 +7520,10 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       el.className = 'sgd-dmg' + (cls ? ' ' + cls : '');
       el.textContent = text;
       this.dmgLayer.appendChild(el);
-      const big = /parry/.test(cls || '');
+      const big = /parry|lock/.test(cls || '');
       this.dmgs.push({ el, p: new THREE.Vector3(x, y, 0.3), t: 0, vx: big ? 0 : (this.fxR.nextDouble() - 0.5) * 0.6, life: big ? 1.25 : 0.9, pop: big });
       if (this.dmgs.length > 10) { const o = this.dmgs.shift(); o.el.remove(); }
+      return el;
     }
     // 画面四周一圈金光（格开得手的提示，约 0.08 秒亮起后淡去）
     edgeFlash() {
@@ -6821,6 +7657,12 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
               sfxOr('crit', 0.9, () => sfx('duel', 0.6));
             }
             if (e.line === 'low' && !e.guarded) { this.puff(def.x, 8, 0.9, att.face); this.shake = Math.max(this.shake, 0.08); sfxOr('lowHit', 0.7); }
+            // 第五版：武技命中的字样（擒拿 / 追刺 / 看穿 / 霸体）；招牌技得手，那一侧的兵卒欢呼
+            if (e.grab) { this.floatDmg(def.x, def.y + 2.4, '擒拿', 'lbl ctr'); this.puff(def.x, 10, 1.0, att.face); this.shake = Math.max(this.shake, 0.1); synth('thud', 0.8); }
+            if (e.chase && !e.guarded) this.floatDmg(e.x, e.y + 0.85, '追刺', 'lbl ctr');
+            if (e.read && !e.guarded) this.floatDmg(e.x, e.y + 1.05, '看穿', 'lbl ctr');
+            if (e.armor) { this.floatDmg(def.x, def.y + 2.45, '霸体', 'lbl'); this.war[def.idx].flashHit('#ffcf70', 0.6); }
+            if (e.sig && !e.guarded && this.arena.rally) this.arena.rally(att.idx, this.realT);
             if (e.big && !e.guarded) { this.ring(def.x, col, 3.2, 0.45); this.puff(def.x, 6, 0.8, att.face); }
             if (sp && e.finisher) { this.screenFlash(0.5); this.ring(def.x, spc, 6, 0.7); }
             const H = this.hud[def.idx];
@@ -6829,7 +7671,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
             if (e.combo >= 2) {
               const cb = this.combo[att.idx];
               cb.querySelector('b').textContent = e.combo;
-              cb.querySelector('em').textContent = e.step > 0 ? e.step + '/8' : '';   // 自己的连段里：第 k 式 / 8（§8.8）
+              cb.querySelector('em').textContent = e.step > 0 ? e.step + '/' + NSTEP : '';   // 自己的连段里：第 k 式 / 5（§8.8）
               cb.classList.add('on'); cb.classList.remove('pop'); void cb.offsetWidth; cb.classList.add('pop');
               cb.hideAt = this.realT + 1.3;
             }
@@ -6838,7 +7680,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
             // 招式提示（§12.3）：敌方连段第 k 式打到（或被挡）0.1 秒后，若认得第 k+1 式，在他头上亮出那一式的字形
             if (this.hint) {
               if (this.hint.who === att.idx) this.hint.until = 0;
-              if (def.idx === this.player && att.idx !== this.player && e.step > 0 && e.step < 8 && (this.knownMask(att) & (1 << e.step))) {
+              if (def.idx === this.player && att.idx !== this.player && e.step > 0 && e.step < NSTEP && (this.knownMask(att) & (1 << e.step))) {
                 const t = att.seqStr[e.step], Hn = this.hint;
                 Hn.who = att.idx; Hn.at = sim.clock + 0.1; Hn.until = Hn.at + 0.5;
                 Hn.b.textContent = GLYPH[t]; Hn.el.style.setProperty('--gc', GLYPH_COLOR[t]);
@@ -6993,6 +7835,91 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
           }
           case 'strMiss': if (this.rib && e.who === this.player) this.ribMark(e.step, 'miss'); break;
           case 'strEarly': if (this.rib && e.who === this.player) this.ribMark(e.step, null, '早'); break;
+          // ---- 第五版事件：武技、闪身、战吼、振奋、拼刀、气势 ----
+          case 'skill': {
+            const f = sim.f[e.who], w = this.war[e.who], col = e.color || '#ffe9b0';
+            const el = this.floatDmg(f.x, f.y + 2.55, e.name, 'lbl sk' + (e.sig ? ' sig' : ''));
+            if (el) el.style.setProperty('--skc', col);
+            // 起手的预兆：刃口一点该式的色光（崩山看得最清楚：0.4 秒的举刃）
+            if (w && w.tipW) this.star(w.tipW[0].x, w.tipW[0].y, col, e.kind === 'slam' ? 2.2 : 1.4);
+            if (e.kind === 'slam') { this.burst(f.x, 1.6, 0.2, col, 14, 2.2, { grav: -2, life: 0.5 }); sfxOr('ovhGlint', 0.8, () => synth('shing', 0.9)); }
+            else if (e.kind === 'evade') { this.puff(f.x, 6, 0.7, -f.face); synth('whoosh', 0.55); }
+            else if (e.kind === 'thrust') { this.puff(f.x, 4, 0.6, -f.face); synth('shing', 0.6); }
+            else if (e.kind === 'grab') synth('whoosh', 0.45);
+            else synth('shing', 0.5);
+            if (e.sig) { this.skBanner(f.idx, e.name, col); if (this.arena.rally) this.arena.rally(f.idx, this.realT); }
+            if (this.player === e.who && this.touch) { const b = this.touch.B['skill' + (e.i + 1)]; if (b) { b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); } }
+            break;
+          }
+          case 'skillNo': {
+            // 冷却中按了武技：那一枚章抖一下
+            const H = this.hud[e.who];
+            const c = H && H.sk && H.sk[e.i];
+            if (c && e.who === this.player) { c.el.classList.remove('no'); void c.el.offsetWidth; c.el.classList.add('no'); }
+            break;
+          }
+          case 'evade': {
+            const f = sim.f[e.who];
+            this.floatDmg(e.x, e.y + 1.0, '闪', 'lbl ev');
+            this.burst(e.x, e.y, 0.2, '#cfeeff', 14, 3.2, { dir: -f.face, size: 0.1, life: 0.35, grav: 0 });
+            this.war[e.who].flashHit('#bfe8ff', 0.45);
+            if (!sim.result) { this.slow = Math.min(this.slow, 0.45); this.slowT = Math.max(this.slowT, 0.18); }
+            synth('whoosh', 0.7);
+            break;
+          }
+          case 'roar': {
+            const f = sim.f[e.who], o = sim.f[e.def];
+            this.ring(f.x, '#ffb040', e.sig ? 7 : 5, 0.7);
+            this.burst(f.x, 1.7, 0.2, '#ffd080', 22, 4, { grav: -1, life: 0.5, size: 0.11 });
+            this.shake = Math.max(this.shake, e.sig ? 0.16 : 0.1);
+            this.kick(f.face, 0.06, 0.03);
+            sfxOr('roar', 0.9, () => { sfx('horn', 0.45); synth('thud', 0.7); });
+            if (e.drained > 0) this.floatDmg(o.x, o.y + 2.2, '怒 −' + e.drained, 'lbl miss');
+            if (e.dazed) { this.floatDmg(o.x, o.y + 2.6, '震慑', 'lbl ctr'); this.war[e.def].flashHit('#ffcf70', 0.6); }
+            break;
+          }
+          case 'buff': {
+            const f = sim.f[e.who];
+            this.ring(f.x, '#ff9060', 4, 0.6);
+            this.burst(f.x, 1.0, 0.2, '#ffb080', 26, 2.6, { grav: -4, life: 0.7, size: 0.1 });
+            if (e.healed > 0) this.floatDmg(f.x, f.y + 2.2, '+' + Math.round(e.healed), 'lbl heal');
+            synth('shing', 0.7);
+            break;
+          }
+          case 'lock': {
+            // 拼刀：两刃相抵——火星连迸、镜头推近、慢半拍
+            this.burst(e.x, e.y, 0.25, '#fff0c0', 26, 6, { size: 0.09, life: 0.4 });
+            this.star(e.x, e.y, '#ffe9b0', 3.2);
+            this.floatDmg(e.x, e.y + 1.0, '拼刀！', 'lbl lock');
+            this.shake = Math.max(this.shake, 0.12);
+            this.zoom = { who: 0, until: this.realT + LOCK.T + 0.3, lock: true, x: e.x };
+            synth('clank', 1); sfx('duel', 0.7);
+            this.lockSparkAt = this.realT;
+            break;
+          }
+          case 'lockEnd': {
+            if (e.winner < 0) { this.floatDmg(e.x, 2.6, '势均力敌', 'lbl'); synth('clank', 0.6); this.zoom = null; break; }
+            const w = sim.f[e.winner];
+            this.floatDmg(w.x, w.y + 2.5, '震开！', 'lbl parry');
+            this.burst(e.x, 1.45, 0.25, '#ffd27a', 30, 7, { dir: w.face, size: 0.1, life: 0.45 });
+            this.ring(e.x, '#ffd060', 4.5, 0.5);
+            this.screenFlash(0.18);
+            this.shake = Math.max(this.shake, 0.14);
+            if (!sim.result) { this.slow = Math.min(this.slow, 0.3); this.slowT = Math.max(this.slowT, 0.3); }
+            this.zoom = { who: w.idx, until: this.realT + 0.5, parry: true };
+            synth('parry', 1);
+            if (this.arena.rally) this.arena.rally(w.idx, this.realT);
+            break;
+          }
+          case 'surge': {
+            // 气势：一方压过对方——观众那一侧欢呼；从对方手里夺过来是「逆转」
+            const f = sim.f[e.who];
+            if (e.turn) this.floatDmg(f.x, f.y + 2.9, '逆转！', 'lbl parry');
+            else this.floatDmg(f.x, f.y + 2.9, '势', 'lbl mom');
+            if (this.arena.rally) this.arena.rally(e.who, this.realT);
+            if (this.momEl) { this.momEl.classList.remove('pop'); void this.momEl.offsetWidth; this.momEl.classList.add('pop'); }
+            break;
+          }
           default: break;
         }
       }
@@ -7176,6 +8103,11 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
           const k = M.clamp01((z.until - this.realT) / 0.55);
           mid = M.lerp(mid, f.x, 0.15);
           dist *= 1 - 0.08 * Math.sin(Math.min(1, k * 1.6) * Math.PI * 0.5);
+        } else if (z.lock) {
+          // 拼刀：镜头推近两刃相抵之处，随相持时间越压越近
+          const k = M.clamp01(1 - (z.until - this.realT) / (LOCK.T + 0.3));
+          mid = M.lerp(mid, z.x, 0.5);
+          dist *= 0.86 - 0.08 * k; hc -= 0.08;
         } else { mid = M.lerp(mid, f.x, 0.75); dist *= 0.62; hc -= 0.1; ground = 0.38; }
       } else this.zoom = null;
       // 开场：从侧后方推近
@@ -7251,6 +8183,28 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
             if (this.legendU) this.legendU.classList.toggle('cool', pp < 1);
           }
         }
+        // 第五版：武技冷却（章内的色条 = 冷却进度；就绪时描边发光）
+        if (H.sk) for (let j = 0; j < H.sk.length; j++) {
+          const x = f.skills[j], c = H.sk[j];
+          if (!x) continue;
+          const rd = sim.skillReady(f, x), d = x.def;
+          const p = rd ? 1 : d.once ? 0 : M.clamp(Math.round((1 - sim.skillCd(f, x) / Math.max(1, d.cd || 1)) * 40) / 40, 0, 0.99);
+          if (p !== c.p || rd !== c.rd) {
+            c.p = p; c.rd = rd;
+            c.el.style.setProperty('--p', String(p)); c.el.classList.toggle('ready', rd);
+            if (this.player === i && this.touch) { const b = this.touch.B['skill' + (j + 1)]; if (b) { b.style.setProperty('--p', String(p)); b.classList.toggle('ready', rd); } }
+          }
+        }
+      }
+      // 第五版：气势与拼刀
+      if (this.momEl) {
+        const m = Math.round(sim.mom * 30) / 30;
+        if (m !== this.momV) { this.momV = m; this.momEl.style.setProperty('--m', String(m)); this.momEl.classList.toggle('hot', Math.abs(m) >= MOMENTUM.SURGE); }
+      }
+      if (this.lockEl) {
+        const lk = sim.lock;
+        if (!!lk !== this.lockOn) { this.lockOn = !!lk; this.lockEl.classList.toggle('on', this.lockOn); }
+        if (lk) this.lockEl.style.setProperty('--m', String(Math.round(lk.m * 50) / 50));
       }
       const left = Math.max(0, Math.ceil(sim.limit - sim.time));
       if (left !== this.lastLeft) { this.lastLeft = left; this.timerB.textContent = String(left); this.timerEl.classList.toggle('low', left <= 10); }
@@ -7262,7 +8216,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
         if (!R.placed) { R.placed = true; this.placeRibbon(); }
         const f = sim.f[this.player];
         const inStr = f.state === 'str' && f.strOn;
-        const nx = inStr && !f.strEnded && !f.lockType && f.strIdx >= 0 && f.strIdx < 7 && f.t >= f.winOpen && f.t <= f.winClose ? f.strIdx + 1 : -1;
+        const nx = inStr && !f.strEnded && !f.lockType && f.strIdx >= 0 && f.strIdx < FIN_I && f.t >= f.winOpen && f.t <= f.winClose ? f.strIdx + 1 : -1;
         if (nx !== R.next) { if (R.next >= 0) R.slots[R.next].classList.remove('next'); if (nx >= 0) R.slots[nx].classList.add('next'); R.next = nx; }
         if (inStr) R.idleAt = this.realT + 1.4;
         else if (R.dirty && this.realT > R.idleAt) { this.ribReset(); R.el.classList.add('idle'); }
@@ -7366,41 +8320,64 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       const sp = this.player === 0 ? this.spA : this.spB;
       const me = this.player === 0 ? this.genA : this.genB, foe = this.player === 0 ? this.genB : this.genA;
       const card = document.createElement('div');
-      card.className = 'sgd-card';
-      const k = s => '<b class="sgd-k">' + s + '</b>';
-      // 第四版（COMBAT-V4 §5.4）：招式谱一行 + 第一次第四版单挑的操作更新提示
-      // 精简（打击感修订）：原先八行、每行带两三句小字，手机横屏上铺满整屏、开打前读不完。现在五行 + 招式谱一行，
-      // 每行只留「按什么 = 做什么」；细则（格开的倍率与冷却、蹲挡 / 对空、J 起手……）在对战里靠提示与招式谱条学
+      // 第五版：出招表（街机格斗风的指令表：斜切的标题栏、摇杆方向与圆形按钮图标、每行「招式名 … 指令」、本人的五式连段放大一行）
+      // 只借鉴类型（九十年代街机的指令表），不用任何具体游戏的字体、标志与排版；配色取本作的金 / 朱（--v6-gold / --v6-zhu），标题用毛笔字
+      card.className = 'sgd-card ak';
+      const esc = SG.esc;
       const st = this.settings || loadSettings(), KL = keyLabels(st);
       const ce = SG.Combos && SG.Combos.of ? (function () { try { return SG.Combos.of(me); } catch (e) { return null; } })() : null;
       const seq = ce ? ce.seq : (this.sim.f[this.player].seqStr || DEFAULT_SEQ);
-      const gl = t => '<b style="color:' + GLYPH_COLOR[t] + '">' + GLYPH[t] + '</b>';
-      const scroll = seq.slice(0, 7).split('').map(gl).join(' ') + ' · ' + gl(seq[7]) + (ce && ce.finisher ? ' <span style="white-space:nowrap">' + SG.esc(ce.finisher.name) + '</span>' : '');
-      const keysOf = seq.split('').map(t => KL[t]).join(' ');
       const touchCard = SG.isTouch && !this.hybrid;
-      const banner = !st.bannerSeen ? '<div class="vs" style="color:#ffd27a">' + (touchCard
-        ? '操作更新：按住背向对手的方向 = 格挡；新增「中」击与「中+重」跃劈。'
-        : '操作更新：按住背向对手的方向 = 格挡；' + KL.M + ' 中击，' + KL.H + ' 重击。') + '</div>' : '';
-      if (!st.bannerSeen) { try { saveSettings({ bannerSeen: true }); } catch (e) { /* 忽略 */ } }
-      if (touchCard) {
-        card.innerHTML = '<h2>操作方法</h2>' + banner + '<div class="sgd-tl"><div>' +
-          '<div class="row"><span class="sgd-chip">◀</span><span class="sgd-chip">▶</span>移动 · 按住后退 = 格挡<small>双击 = 冲刺 / 后撤</small></div>' +
-          '<div class="row"><span class="sgd-chip">▼</span><span class="sgd-chip">▲</span>蹲（↙ 下段格挡）· 跳</div>' +
-          '<div class="row"><span class="sgd-chip pa">格开</span>来招打到前一瞬轻触：弹开并反击</div></div><div>' +
-          '<div class="row"><span class="sgd-chip big">轻</span><span class="sgd-chip">中</span><span class="sgd-chip">重</span>重：按住蓄力破防</div>' +
-          '<div class="row"><span class="sgd-chip">中+重</span>跃劈（蹲着挡不住）</div>' +
-          '<div class="row"><span class="sgd-chip">绝技</span>怒气满时「' + SG.esc(sp.name) + '」</div></div></div>' +
-          '<div class="sgd-seq"><i>招式谱</i>' + scroll + '<small>依次按、踩准节拍，连成八式</small></div>' +
-          '<div class="go">轻触开始</div>';
-      } else {
-        card.innerHTML = '<h2>操作方法</h2>' + banner + '<div class="sgd-rows">' +
-          '<div class="keys">' + k('←') + k('→') + '</div><div class="desc">移动 · 按住后退 = 格挡<small>双击冲刺 / 后撤 · ' + k('↓') + ' 蹲、下段格挡 · ' + k('↑') + ' 跳' + (st.guardBtn ? ' · ' + k('O') + ' 原地格挡' : '') + '</small></div>' +
-          '<div class="keys">' + k(KL.L) + k(KL.M) + k(KL.H) + '</div><div class="desc">轻 · 中 · 重<small>' + KL.H + ' 按住蓄力破防 · ' + KL.M + '+' + KL.H + ' 跃劈（蹲着挡不住）</small></div>' +
-          '<div class="keys"><b class="sgd-k pk">U</b></div><div class="desc">格开<small>来招打到前一瞬按：弹开并反击；按空了有破绽</small></div>' +
-          '<div class="keys"><b class="sgd-k r">I</b></div><div class="desc">绝技「' + SG.esc(sp.name) + '」<small>怒气满时</small></div>' +
-          '</div><div class="sgd-seq"><i>招式谱</i>' + scroll + '<small>依次按 ' + keysOf + '，踩准节拍连成八式</small></div>' +
-          (this.hybrid ? '<div class="vs">触摸屏：左下摇杆移动 / 蹲 / 跳，右下按钮出招</div>' : '') + '<div class="go">' + (this.hybrid ? '按任意键或轻触开始' : '按任意键开始') + '</div>';
+      const TL = { L: '轻', M: '中', H: '重' };
+      // 图标：摇杆方向（圈里一支箭头，角度 0 = 上，顺时针）与圆形按钮（颜色按键：轻青、中琥珀、重朱、格开蓝、绝技紫红、武技金）
+      const dir = a => '<svg class="ak-d" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.4"/><path d="M12 3.6 18.4 11.4h-4.1V19h-4.6v-7.6H5.6z" transform="rotate(' + a + ' 12 12)"/></svg>';
+      const btn = (cls, lbl, extra) => '<b class="ak-b ' + cls + (String(lbl).replace(/<[^>]*>|&[a-z]+;/g, 'x').length > 1 ? ' w2' : '') + '"' + (extra || '') + '>' + lbl + '</b>';
+      const tb = t => btn('t-' + t, touchCard ? TL[t] : KL[t]);
+      const tag = s => '<i class="ak-t">' + s + '</i>';
+      const plus = '<i class="ak-p">+</i>', or = '<i class="ak-p">/</i>';
+      let ri = 0;
+      const row = (name, input, sub) => '<div class="ak-row" style="--i:' + (ri++) + '"><span class="n">' + name + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="in">' + input + '</span></div>';
+      // 第一次见到的提示（操作更新 / 武技与拼刀）：标题栏下的「新」条
+      const news = [];
+      if (!st.bannerSeen) {
+        news.push(touchCard ? '操作更新：按住背向对手的方向 = 格挡；新增「中」击与「中+重」跃劈。' : '操作更新：按住背向对手的方向 = 格挡；' + KL.M + ' 中击，' + KL.H + ' 重击。');
+        try { saveSettings({ bannerSeen: true }); } catch (e) { /* 忽略 */ }
       }
+      const mySk = this.sim.f[this.player].skills;
+      if (mySk.length && !st.skillSeen) {
+        news.push('新增武技：每员武将两式，用后要等冷却。双方重招相撞即「拼刀」，连按出招键压过对方。');
+        try { saveSettings({ skillSeen: true }); } catch (e) { /* 忽略 */ }
+      }
+      // 五式连段：四个连段步 + 终结技（大一号、金圈），下面是终结技名
+      const steps = seq.split('').map((t, i) => (i === FIN_I ? '<i class="ak-arr fin">▶</i>' : i ? '<i class="ak-arr">›</i>' : '') +
+        '<span class="ak-st' + (i === FIN_I ? ' fin' : '') + '" style="--i:' + i + '">' + btn('t-' + t + (i === FIN_I ? ' big' : ''), touchCard ? TL[t] : KL[t]) + '<small>' + (i === FIN_I ? '终' : i + 1) + '</small></span>').join('');
+      const fin = ce && ce.finisher ? '<div class="ak-fin"><small>终结技</small><b>' + esc(ce.finisher.name) + '</b></div>' : '';
+      // 招式表：左栏 移动与基本招，右栏 格开、绝技、武技、拼刀
+      const L = [], R = [];
+      const skRow = (x, j) => row('武技<q>' + esc(x.def.name) + '</q>', btn('t-S' + (x.def.sig ? ' sig' : ''), touchCard ? esc(skillShort(x.def)) : (j ? KL.sk2 : KL.sk1)), SKILL_TIP[x.def.kind]);
+      if (touchCard) {
+        L.push(row('移动', dir(-90) + dir(90)), row('格挡', tag('按住') + dir(-90), '背向对手'), row('冲刺 / 后撤', tag('双击') + dir(90) + or + dir(-90)),
+          row('蹲 · 下段格挡', dir(180) + or + dir(-135)), row('跳', dir(0)), row('轻 · 中 · 重', tb('L') + tb('M') + tb('H')), row('跃劈', btn('t-O', '中+重'), '蹲着挡不住'));
+        R.push(row('格开', btn('t-U', '格开'), '来招打到前一瞬'), row('绝技<q>' + esc(sp.name) + '</q>', btn('t-I', '绝技'), '怒气满时'));
+        mySk.forEach((x, j) => R.push(skRow(x, j)));
+        R.push(row('蓄力破防', tag('按住') + tb('H')), row('拼刀', tag('连按') + tb('L'), '重招相撞时'));
+      } else {
+        L.push(row('移动', dir(-90) + dir(90)), row('格挡', tag('按住') + dir(-90), '背向对手'), row('冲刺 / 后撤', dir(90) + dir(90) + or + dir(-90) + dir(-90)),
+          row('蹲 · 下段格挡', dir(180) + or + dir(-135)), row('跳', dir(0)), row('轻 · 中 · 重', tb('L') + tb('M') + tb('H')),
+          row('蓄力破防', tag('按住') + tb('H')), row('跃劈', tb('M') + plus + tb('H'), '蹲着挡不住'));
+        R.push(row('格开', btn('t-U', 'U'), '来招打到前一瞬'), row('绝技<q>' + esc(sp.name) + '</q>', btn('t-I', 'I'), '怒气满时'));
+        mySk.forEach((x, j) => R.push(skRow(x, j)));
+        R.push(row('拼刀', tag('连按') + tb('L'), '重招相撞时'));
+        if (st.guardBtn) R.push(row('原地格挡', btn('t-G', KL.guard)));
+      }
+      const look = this.player === 0 ? this.lookA : this.lookB, wpn = look && WEAPONS[look.weapon] ? WEAPONS[look.weapon].name : '';
+      card.innerHTML = '<div class="ak-hd"><b>出招表</b><span class="ak-who"><span>' + esc(me.name) + '</span>' + (wpn ? '<small>' + esc(wpn) + '</small>' : '') + '</span>' +
+        '<span class="ak-vs"><i>对</i><span>' + esc(foe.name) + '</span></span></div>' +
+        news.map(t => '<div class="ak-new"><i>新</i><span>' + t + '</span></div>').join('') +
+        '<div class="ak-combo"><div class="ak-lab"><b>五式连段</b><small>依次按 · 踩准节拍</small></div><div class="ak-steps">' + steps + '</div>' + fin + '</div>' +
+        '<div class="ak-list"><div>' + L.join('') + '</div><div>' + R.join('') + '</div></div>' +
+        (this.hybrid ? '<div class="ak-note">触摸屏：左下摇杆移动 / 蹲 / 跳，右下按钮出招</div>' : '') +
+        '<div class="ak-go"><i>▶</i>' + (touchCard ? '轻触开始' : this.hybrid ? '按任意键或轻触开始' : '按任意键开始') + '</div>';
       this.root.appendChild(card);
       await new Promise(res => {
         let done = false;
@@ -7628,7 +8605,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
     // 第 5 个参数（第三版）：格斗细节，供成长系统（DESIGN-V3 §4）按单挑表现给经验；
     // 第四版 big：击倒的那一击是会心、绝技或终结技（ITEMS §8.2 阵斩 35 %，否则 15 %；BattleModel.duelFinish 判定）
     const ko = res.kind === 'ko' && res.log && res.log.length ? res.log[res.log.length - 1] : null;
-    const big = !!(ko && ko.who === res.winner && !ko.guarded && (ko.crit || ko.step === 8 || ko.move === 'special'));
+    const big = !!(ko && ko.who === res.winner && !ko.guarded && (ko.crit || ko.fin || ko.step === NSTEP || ko.move === 'special'));
     const r = Mdl.duelFinish(a, b, res.winner === 0, res.log, { kind: res.kind, big, hpA: res.hpA, hpB: res.hpB, stats: res.stats || null });
     const loser = res.winner === 0 ? b : a;
     // 败者的名牌留到溃散动画时再消失（与旧流程一致）
@@ -7661,6 +8638,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
     enabled: true,
     active: null,
     manualClock: false,                 // 测试：true 时独立测试页的主循环不推进，由 DuelGame.active.advance(n, dt) 逐帧推进
+    NSTEP, FIN_I,                       // 五式连段：步数、终结技的步序号（0 起）
     shouldPlay,
     perform,
     simulate,
@@ -7679,6 +8657,9 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
     critEnabled: true,                  // 单挑会心（测试开关；关掉时照样取随机数）
     get MIXUPS() { return MIXUPS; },    // 下段 / 上段二择（§17：关掉时 ↓ 攻击为中段、K+L 为中击、蹲只是姿势）
     set MIXUPS(v) { MIXUPS = !!v; },
+    // 第五版：武技、拼刀、气势、电脑性格（规则数据，Node 可测）。skillsOn = false 关掉武技（连同拼刀、气势）：同第四版
+    skillsOn: true,
+    SKILL_BASE, SKILL_KIT, SIGNATURE, SKILL_OPEN, LOCK, MOMENTUM, COMEBACK, PERSONA_NAME, skillKitOf, personaOf, skillDef,
     _Sim: Sim, _AI: AI,
   };
   try {

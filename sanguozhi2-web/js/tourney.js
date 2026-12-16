@@ -390,7 +390,7 @@
     for (let i = log.length - 1; i >= 0; i--) {
       const e = log[i];
       if (!e || e.who !== res.winner || !(e.dmg > 0 || e.move)) continue;
-      o.crit = !!e.crit; o.finisher = e.step === 8 && !e.guarded; o.special = e.move === 'special';
+      o.crit = !!e.crit; o.finisher = (e.fin === true || e.step === 8) && !e.guarded; o.special = e.move === 'special';   // fin：五式的终结技；step 8：八式时代的记录
       break;
     }
     return o;

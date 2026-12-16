@@ -12,6 +12,7 @@
        换挡不早于反应时间；mixup 对同武力电脑 ≤ 60%
    (10) 连段规则 a–k（脚本化、确定性）· (11) 看破连段（脚本化）· (12) 连段对电脑（平衡）· (13) 单挑会心 · (14) 性能 ·
    (15) 装备在单挑里（预算、各稀有度最佳一套、15 武力差、白名单）与兵器类型平衡（各兵器对长剑 45–55%）
+   (16) 节奏、一招鲜、电脑像不像个对手 · (17) 第五版武技 / 拼刀的规则（脚本化）· (18) 武技的平衡（同将、武力差、性格、会用武技的玩家机器人）
    用法：node tests/duel-bots.js [每组场数，默认 40] [种子，默认 7] [--quick]（(10) 每人 4 次而非 20 次） [--nightly]（(15) 每格 300 场，缺省 60 场）
         [--only 1,4,10]（只跑这几节）      退出码 = 失败数
    ========================================================================== */
@@ -27,7 +28,8 @@ for (const f of ['core.js', 'data.js', 'world-data.js', 'combo-data.js', 'combos
   vm.runInThisContext(fs.readFileSync(file, 'utf8'), { filename: f });
 }
 const SG = global.SG, D = SG.DuelGame, MV = D.MOVES, ST = D.STEP, PR = D.PARRY, CO = D.COMBO, CR = D.CRIT;
-const ARGS = process.argv.slice(2), POS = ARGS.filter(a => !a.startsWith('--'));
+const NS = D.NSTEP, FI = D.FIN_I, ALLK = (1 << NS) - 1;     // 五式连段：5 步（第 5 步 = 终结技，0 起的序号 4）；全知的见识 31
+const ARGS = process.argv.slice(2), POS = ARGS.filter((a, i) => !a.startsWith('--') && ARGS[i - 1] !== '--only');   // --only 的值不算位置参数（以前 --only 12 会把 N 变成 12）
 const QUICK = ARGS.includes('--quick');
 const NIGHTLY = ARGS.includes('--nightly');      // (15) 每格 300 场、兵器平衡按 45–55%
 const N = +POS[0] || 40;
@@ -150,7 +152,7 @@ function play(kind, p, a, n, opts) {
   opts = opts || {};
   const P = opts.genP || gens[p], A = opts.genA || gens[a];
   let w = 0, parries = 0, tries = 0, aiParries = 0, time = 0, tos = 0;
-  const by = {}, heavies = { P: 0, PFull: 0, AI: 0, AIFull: 0 }, agg = { P: {}, AI: {} }, ev = {};
+  const by = {}, heavies = { P: 0, PFull: 0, AI: 0, AIFull: 0, AIBreak: 0 }, agg = { P: {}, AI: {} }, ev = {};
   for (let i = 0; i < n; i++) {
     const sim = new D._Sim(P, A, D.lookOf(P), D.lookOf(A), opts.sim);
     sim.f[0].ctrl = kind === 'ai' ? new D._AI(sim.f[0]) : BOTS[kind] ? BOTS[kind](0) : D.scriptBot(kind, 0, opts.bot);
@@ -162,6 +164,7 @@ function play(kind, p, a, n, opts) {
       for (const e of sim.events) {
         if (e.type === 'parry') { const key = (e.def === 0 ? 'P ' : 'AI ') + e.route + '/' + e.move; by[key] = (by[key] || 0) + 1; }
         else if (e.type === 'heavyGo') { const k2 = e.who === 0 ? 'P' : 'AI'; heavies[k2]++; if (e.charge >= 0.85) heavies[k2 + 'Full']++; }
+        else if (e.type === 'skill' && e.who === 1 && (e.kind === 'slam' || e.kind === 'grab')) heavies.AIBreak++;     // 第五版：破防的武技（崩山破防、擒拿无视格挡）
         if (opts.onEvent) opts.onEvent(sim, e);
       }
       if (opts.onStep) opts.onStep(sim);
@@ -204,11 +207,11 @@ function until(sim, pred, sec) {
 }
 const run = (sim, sec) => until(sim, () => false, sec);
 // 连段驱动（脚本）：f 开打本人的招式谱，每一步在窗口一开就按下一步（= 踩准节拍：在接续点开始下一步）。
-//   upto：打到第几步为止（1–8）；late：第 lateAt 步（2–8）晚按 late 秒（相对接续点）；hold：第 holdAt 步是重步时按住 L 迟滞 hold 秒；
+//   upto：打到第几步为止（1–5）；late：第 lateAt 步（2–5）晚按 late 秒（相对接续点）；hold：第 holdAt 步是重步时按住 L 迟滞 hold 秒；
 //   onStep(sim, f, i)：每步开始时回调。返回 tick()，每步调用一次（在 sim.step 之前）
 function driver(sim, f, opts) {
   opts = opts || {};
-  const upto = opts.upto || 8;
+  const upto = opts.upto || NS;
   let started = false, pressedFor = -1, pressAt = -1, holdTill = -1, lateSeq = -1;
   return () => {
     const c = f.ctrl, now = sim.clock;
@@ -216,7 +219,7 @@ function driver(sim, f, opts) {
     if (!started) { started = true; c.taps[TK[f.seqStr[0]]]++; return; }
     if (f.state !== 'str' || !f.strOn) return;
     const i = f.strIdx, ni = i + 1;
-    if (ni >= upto || ni > 7 || pressedFor === ni) return;
+    if (ni >= upto || ni > FI || pressedFor === ni) return;
     // 本步的时钟（下一逻辑步推进后）
     const tNext = f.t + (1 / 60) * f.spd;
     if (pressAt < 0 || lateSeq !== f.seq) {
@@ -227,7 +230,7 @@ function driver(sim, f, opts) {
     if (tNext >= pressAt) {
       c.taps[TK[f.seqStr[ni]]]++; pressedFor = ni; pressAt = -1;
       // 迟滞：按住 L 直到「下一步开始（本步接续点）+ 起手到停住处 + hold」
-      if (opts.hold && opts.holdAt === ni + 1 && f.seqStr[ni] === 'H') { c.held.heavy = true; holdTill = now + 1 / 60 + Math.max(0, f.cp - tNext) / f.spd + (ST[ni === 7 ? 'FH' : 'H'].startup - CO.WIN_EARLY) / f.spd + opts.hold; }
+      if (opts.hold && opts.holdAt === ni + 1 && f.seqStr[ni] === 'H') { c.held.heavy = true; holdTill = now + 1 / 60 + Math.max(0, f.cp - tNext) / f.spd + (ST[ni === FI ? 'FH' : 'H'].startup - CO.WIN_EARLY) / f.spd + opts.hold; }
     }
   };
 }
@@ -606,14 +609,17 @@ section(7, 'guard-and-poke / cautious / turtle bots vs AI; war-gap ladder', () =
     const rs = MID8.map(([p, a]) => play(k, p, a, n));
     const a = avg(rs.map(r => r.pct));
     const full = rs.reduce((t, r) => t + r.heavies.AIFull, 0) / (rs.length * n), aiP = rs.reduce((t, r) => t + r.aiParries, 0) / rs.length;
-    res[k] = { avg: a, full, aiP };
-    console.log(`  ${k.padEnd(8)} vs equal mid AI: ${a.toFixed(0)}%  [${rs.map(r => r.pct.toFixed(0)).join(' ')}]  AI full-charge heavies ${full.toFixed(2)}/match, AI parries ${aiP.toFixed(2)}/match`);
+    const brk = rs.reduce((t, r) => t + r.heavies.AIBreak, 0) / (rs.length * n);
+    res[k] = { avg: a, full, aiP, brk };
+    console.log(`  ${k.padEnd(8)} vs equal mid AI: ${a.toFixed(0)}%  [${rs.map(r => r.pct.toFixed(0)).join(' ')}]  AI full-charge heavies ${full.toFixed(2)}/match (+ guard-breaking skills ${brk.toFixed(2)}), AI parries ${aiP.toFixed(2)}/match`);
   }
   ok(res.guard.avg <= 50, `guard-and-poke bot should not beat equal mid AIs (got ${res.guard.avg.toFixed(0)}%, want <= 50%)`);
   ok(res.parry.avg >= 25 && res.parry.avg <= 70, `a skilled parry player should keep a fair chance against equal mid AIs (got ${res.parry.avg.toFixed(0)}%, want 25-70%)`);
   ok(res.cautious.avg >= 25 && res.cautious.avg <= 65, `a cautious player should keep a fair chance (got ${res.cautious.avg.toFixed(0)}%)`);
   ok(res.turtle.avg <= 70, `pure turtling should not beat equal mid AIs (got ${res.turtle.avg.toFixed(0)}%, want <= 70%)`);
-  ok(res.turtle.full >= 1, `the AI should break a turtle with full-charge heavies from out of his reach (got ${res.turtle.full.toFixed(2)} per match)`);
+  // 第五版：电脑破龟的手段不止满蓄重击——崩山（破防）与擒拿（无视格挡）也是。武技之前只数满蓄重击（1.86 / 场）；有了武技后满蓄重击降到约 0.8–1.0、
+  // 两式破防武技约 0.4–0.6，合计照旧 ≥ 1（窗口从「满蓄重击 ≥ 1」改为「满蓄重击 + 破防武技 ≥ 1」，且满蓄重击本身仍须 ≥ 0.5）
+  ok(res.turtle.full + res.turtle.brk >= 1 && res.turtle.full >= 0.5, `the AI should break a turtle with full-charge heavies (and 崩山 / 擒拿) from out of his reach (got ${res.turtle.full.toFixed(2)} + ${res.turtle.brk.toFixed(2)} per match)`);
   ok(res.turtleP.avg <= 70, `turtling and parrying every charged heavy should not beat equal mid AIs (got ${res.turtleP.avg.toFixed(0)}%, want <= 70%)`);
   ok(res.backstepper.avg <= 55, `poke-and-backstep should not beat equal mid AIs (got ${res.backstepper.avg.toFixed(0)}%, want <= 55%)`);
   const L = ['简雍', '刘表', '徐庶', '樊稠', '董卓', '吕布'];
@@ -754,15 +760,23 @@ section(9, 'lows and overheads', () => {
   // mixup 机器人 vs 电脑：电脑挡下段 35–75%（≤ 80%：0.10 秒的下段看不及）；换挡不早于反应时间（诚实）
   {
     const MIDm = [['刘备', '刘备'], ['曹操', '曹操'], ['郭汜', '潘凤'], ['王平', '王平']];
-    let lows = 0, lowsBlocked = 0, early = 0, wins = [];
+    // 第五版：只算电脑在守的时候挨的下段（自己出招——连段、武技、绝技、蓄力——中挨的下段是被打断，不是挡没挡对）。
+    // 电脑有了武技后约一成一的下段打在它出武技的时候，全部下段的挡下率由约 41% 降到约 34%（种子 3000 / 7000，各 600 多次；关掉武技 40.8%），
+    // 贴着下限 35%；只算在守的时候约 45%。全部下段的挡下率照样打印
+    const BUSY = new Set(['str', 'heavy', 'air', 'airM', 'airH', 'special', 'cL', 'cM', 'cH', 'ovh', 'skill', 'charge']);
+    let lows = 0, lowsBlocked = 0, lowsAll = 0, lowsAllBlocked = 0, early = 0, wins = [], pre = 'idle';
     for (const [p, a] of MIDm) {
       // 下段次数不多（每场约 1 次）：场数加到三倍。原先四对各 40 场只有约 165 次下段（σ ≈ 3.8 个百分点），多个种子实测的均值 42%
       // 只比下限高 1.8σ——没改过的版本在种子 14 是 35.4%，改过的在种子 12 是 34.4%，都与改动无关（D16 复核）
       const r = play('mixup', p, a, Math.max(120, N * 3), {
         onEvent(sim, e) {
-          if (e.type === 'hit' && e.att === 0 && e.line === 'low') { lows++; if (e.guarded) lowsBlocked++; }
+          if (e.type === 'hit' && e.att === 0 && e.line === 'low') {
+            lowsAll++; if (e.guarded) lowsAllBlocked++;
+            if (!BUSY.has(pre)) { lows++; if (e.guarded) lowsBlocked++; }      // pre：这一步之前电脑的状态
+          }
         },
         onStep(sim) {
+          pre = sim.f[1].state;
           const A = sim.f[1].ctrl;
           // 诚实：电脑因看见来招的高度而换挡，所据的快照至少是 react 秒以前的，且换挡再晚 hand 秒才生效
           if (A.gLowTo !== null && A._lowChk !== A.gLowAt) {
@@ -774,8 +788,8 @@ section(9, 'lows and overheads', () => {
       wins.push(r.pct);
     }
     const pctLow = lows ? 100 * lowsBlocked / lows : 0;
-    console.log(`  mixup bot vs equal mid AI: ${avg(wins).toFixed(0)}% [${wins.map(x => x.toFixed(0)).join(' ')}]; AI blocked ${lowsBlocked}/${lows} lows (${pctLow.toFixed(0)}%); height switches before react: ${early}`);
-    ok(pctLow >= 35 && pctLow <= 75, `AI should block 35-75% of the mixup bot's lows (got ${pctLow.toFixed(0)}%)`);
+    console.log(`  mixup bot vs equal mid AI: ${avg(wins).toFixed(0)}% [${wins.map(x => x.toFixed(0)).join(' ')}]; AI blocked ${lowsBlocked}/${lows} lows while defending (${pctLow.toFixed(0)}%; all lows ${lowsAllBlocked}/${lowsAll} ${(lowsAll ? 100 * lowsAllBlocked / lowsAll : 0).toFixed(0)}%); height switches before react: ${early}`);
+    ok(pctLow >= 35 && pctLow <= 75, `AI should block 35-75% of the mixup bot's lows while defending (got ${pctLow.toFixed(0)}%)`);
     ok(early === 0, `the AI must never switch guard height sooner than its reaction time (${early} early)`);
     ok(avg(wins) <= 60, `mixup bot should not beat equal mid AIs (got ${avg(wins).toFixed(0)}%, want <= 60%)`);
   }
@@ -784,9 +798,10 @@ section(9, 'lows and overheads', () => {
 // ---------------------------------------------------------------- (10) 连段规则 --
 section(10, 'strings: rules (scripted, deterministic)', () => {
   const C = SG.Combos;
-  // a. 全体 499 人：同武力 76 对站着不动的木人打满一整串（踩准节拍），20 次平均 → 1 / 2 / 3 个重步 28.0 / 29.1 / 30.2 ± 1.5（按兵器威力折算）
+  // a. 全体武将：同武力 76 对站着不动的木人打满一整串（五式，踩准节拍），20 次平均 → 连段里 0 / 1 个重步 23.0 / 24.0 ± 1.5（按兵器威力折算）
+  //    （八式时 1 / 2 / 3 个重步 28.0 / 29.1 / 30.2；五式少三击、更难被看破——可看破的只剩第 3–5 步——全中定为 24，见 js/combos.js TARGET）
   {
-    const bad = [], byH = { 1: [], 2: [], 3: [] };
+    const bad = [], byH = { 0: [], 1: [] };
     let incomplete = 0;
     const names = Object.keys(worldGens);
     D.critEnabled = false;      // 归一化的是基础伤害（会心另算，见 (13)）
@@ -797,21 +812,21 @@ section(10, 'strings: rules (scripted, deterministic)', () => {
         const sim = stage(g, war76(gens['刘备']), 1.5);
         const f = sim.f[0];
         const out = playString(sim, f, sim.f[1]);
-        if (out.hits !== 8) { incomplete++; break; }
+        if (out.hits !== NS) { incomplete++; break; }
         tot += out.dmg;
       }
       const e = C.of(name), nH = e.nH;
       const per = tot / runs / (sim0Pow(g) || 1);
       byH[nH].push(per);
-      const want = 28 * (1 + 0.04 * (nH - 1));
+      const want = C.TARGET * (1 + 0.04 * (nH - 1));
       if (Math.abs(per - want) > 1.5) bad.push(`${name} ${e.seq} ${per.toFixed(1)}/${want.toFixed(1)}`);
     }
     D.critEnabled = true;
-    console.log(`  full on-beat strings at equal war 76 (÷ weapon pow): 1 H ${avg(byH[1]).toFixed(1)} (n${byH[1].length}), 2 H ${avg(byH[2]).toFixed(1)} (n${byH[2].length}), 3 H ${avg(byH[3]).toFixed(1)} (n${byH[3].length}); incomplete ${incomplete}`);
-    ok(incomplete === 0, `every general's on-beat string lands 8/8 on a standing dummy (${incomplete} did not)`);
-    ok(bad.length === 0, `every string deals 28.0 / 29.1 / 30.2 ± 1.5 HP (${bad.length} outside: ${bad.slice(0, 4).join(', ')})`);
+    console.log(`  full on-beat strings at equal war 76 (÷ weapon pow): 0 H ${avg(byH[0]).toFixed(1)} (n${byH[0].length}), 1 H ${avg(byH[1]).toFixed(1)} (n${byH[1].length}); incomplete ${incomplete}`);
+    ok(incomplete === 0, `every general's on-beat string lands 5/5 on a standing dummy (${incomplete} did not)`);
+    ok(bad.length === 0, `every string deals 23.0 / 24.0 ± 1.5 HP (${bad.length} outside: ${bad.slice(0, 4).join(', ')})`);
   }
-  // b. 真连段：30 串 × 攻方武力 {30, 100} × 守方武力 {30, 100}：第一击打中后 8/8 全中，即使守方按住后退并狂按 J
+  // b. 真连段：30 串 × 攻方武力 {30, 100} × 守方武力 {30, 100}：第一击打中后 5/5 全中，即使守方按住后退并狂按 J
   {
     const all = C.all(), pick = [];
     for (let i = 0; i < 30; i++) pick.push(all[(i * 97) % all.length]);
@@ -823,13 +838,13 @@ section(10, 'strings: rules (scripted, deterministic)', () => {
       o.ctrl = { held: bj.held, taps: bj.taps, update: (dt, s) => { if (s.f[0].stats.unguarded > 0) bj.update(dt, s); else { bj.held.x = -o.face; } } };
       const out = playString(sim, sim.f[0], o);
       const first = out.events.find(x => x.type === 'hit');
-      if (first && first.att === 0 && !first.guarded && out.hits !== 8) failed.push(`${e.name} ${e.seq} ${wa}v${wd}: ${out.hits}`);
+      if (first && first.att === 0 && !first.guarded && out.hits !== NS) failed.push(`${e.name} ${e.seq} ${wa}v${wd}: ${out.hits}`);
     }
     ok(failed.length === 0, `on-beat strings are true combos against back + J mashing (${failed.length} broke: ${failed.slice(0, 4).join(', ')})`);
   }
   // c. 迟按 +0.06 秒仍连上；+0.12 秒放人（按住后退的木人挡下下一步）；重步迟滞 0.10 秒被按住后退的木人挡下
   {
-    const seq = 'LMLHMLMH';
+    const seq = 'LMLHM';
     const lateRun = (late, lateAt, hold) => {
       const sim = stage('刘备', Object.assign({}, gens['关羽'], { war: gens['刘备'].war }), 1.4), f = withSeq(sim, 0, seq), o = sim.f[1];   // 同武力：不会硬挡（硬挡是另一条随机规则）
       o.ctrl.update = (dt, s) => { o.ctrl.held.x = f.stats.unguarded > 0 ? -o.face : 0; };     // 挨了第一击后一直按住后退
@@ -843,16 +858,18 @@ section(10, 'strings: rules (scripted, deterministic)', () => {
     ok(!!hold10 && hold10.guarded, `an H step delayed 0.10 s is blocked by a defender holding back (step 4 ${hold10 ? (hold10.guarded ? 'blocked' : 'hit') : 'none'})`);
     ok(!!hold05 && !hold05.guarded, `an H step delayed 0.05 s (≤ 0.08) still combos (step 4 ${hold05 ? (hold05.guarded ? 'blocked' : 'hit') : 'none'})`);
   }
-  // d. 防连按：randmash 起的连段 ≤ 1% 打完；只按 J 的连按至多打到招式谱开头那几个 L（≤ 2）。
+  // d. 防连按：randmash 起的连段 ≤ 2% 打完（八式时 ≤ 1%，实测 0/400）；只按 J 的连按至多打到招式谱开头那几个 L（≤ 2）。
+  //    五式：起手后只要再按对 4 下，乱按单凭键对的机会就有 (1/3)^4 ≈ 1.2%（八式 (1/3)^7 ≈ 0.05%）；刘备 LMHLL 4000 串实测 1.1%（两个种子）。
+  //    门槛放到 2%、样本加到 ≥ 800 串（400 串时 1% 门槛上下跳：2 / 3 / 5 次）；乱按照样打不出连段的伤害
   //    J 起手（jEntry）：第 1 步是中击的，J 代替第 1 步或从第 2 步起——算从起手那一步起连上的步数（起手那一步当作 L）
   {
     let started = 0, completed = 0;
-    for (let i = 0; i < 80 && started < 400; i++) {
+    for (let i = 0; i < 160 && started < 800; i++) {
       const r = play('randmash', '刘备', '刘备', 1, { setup: sim => { sim.f[1].ctrl = D.scriptBot('dummy', 1); } });
       started += r.agg.P.strings || 0; completed += r.agg.P.fullStrings || 0;
     }
     console.log(`  randmash: ${completed}/${started} strings completed`);
-    ok(started >= 400 && completed <= 0.01 * started, `button mashing completes <= 1% of the strings it starts (${completed}/${started})`);
+    ok(started >= 800 && completed <= 0.02 * started, `button mashing completes <= 2% of the strings it starts (${completed}/${started})`);
     let maxRun = 0, badJ = [];
     for (const name of ['张飞', '赵云', '甘宁', '刘备', '曹操', '夏侯渊']) {
       const sim = stage(name, '刘备', 1.4), f = sim.f[0], o = sim.f[1];
@@ -868,7 +885,7 @@ section(10, 'strings: rules (scripted, deterministic)', () => {
   // e. 按错键：本串到此为止；那一键只在收招结束前 BUFFER（0.16 秒）以内按下时才变成单出招（按得早就作废）
   {
     const wrong = atFrac => {
-      const sim = stage('刘备', '关羽', 1.4), f = withSeq(sim, 0, 'LMLHMLMH'); sim.f[1].ctrl = D.scriptBot('dummy', 1);
+      const sim = stage('刘备', '关羽', 1.4), f = withSeq(sim, 0, 'LMLHM'); sim.f[1].ctrl = D.scriptBot('dummy', 1);
       f.ctrl.taps.light++;
       until(sim, () => f.state === 'str' && f.strIdx === 0 && f.t >= f.winOpen + (f.winClose - f.winOpen) * atFrac, 0.5);
       const left = (f.mv.startup + f.mv.active + f.mv.recovery - f.t) / f.spd;
@@ -899,7 +916,7 @@ section(10, 'strings: rules (scripted, deterministic)', () => {
       const bs = D.stepGap(seq, 1) / f.spd + (seq[2] === 'H' ? -CO.TRAP : CO.BLOCK_PAD);
       return { res, bs, gap: D.stepGap(seq, 1) / f.spd };
     };
-    const lm = gapRun('LMLLMHMH'), mh = gapRun('LMHLMLMH');
+    const lm = gapRun('LMLLH'), mh = gapRun('LMHLM');
     ok(!!lm.res && lm.res.by === 'next', `L/M → L/M blockstrings leave no gap: a jab at blockstun end is hit by the next step (${JSON.stringify(lm.res)})`);
     ok(!!mh.res && mh.res.by === 'jab' && mh.res.counter, `the gap before an H step lets a jab at blockstun end counter-hit it (${JSON.stringify(mh.res)})`);
     ok(near(mh.gap - mh.bs, CO.TRAP, 0.02), `the gap before H is ${CO.TRAP} ± 0.02 s (${(mh.gap - mh.bs).toFixed(3)})`);
@@ -927,14 +944,15 @@ section(10, 'strings: rules (scripted, deterministic)', () => {
     for (const name in single) {
       // 单出的 L 只在 J 起手关掉时才有（COMBO.J_OPEN；开着时 J 总是起连段，被挡后的优劣按下面「第 1 步后停手」的连段公式）
       if (name === 'L') CO.J_OPEN = false;
-      const vals = [30, 76, 100].map(w => -advOf(w, (s, f) => { withSeq(s, 0, name === 'L' ? 'MLMLHLML' : name === 'M' ? 'LMLMHLMH' : 'LMLMHLMH'); single[name](f); }, name));
+      const vals = [30, 76, 100].map(w => -advOf(w, (s, f) => { withSeq(s, 0, name === 'L' ? 'MLMLH' : 'LMLMH'); single[name](f); }, name));
       CO.J_OPEN = true;
       const want = MV[name].adv;
       rows.push(`${name} ${vals.map(v => v.toFixed(3)).join('/')} (want ${want})`);
       if (!near(vals[1], want, 0.02 + 1 / 60) || Math.sign(vals[0]) !== Math.sign(want) || Math.sign(vals[2]) !== Math.sign(want)) badG.push(name);
     }
     // 'J:'：第 1 步是中击的串以 J 起手（J 代替第 1 步，用单出轻击的数据）
-    for (const key of ['LLMHMLMH', 'MLMHLMLM', 'LHMLMLMH', 'J:MLMHLMLM', 'J:MMLHMLHH']) {
+    // （五式的合法串第 2 步不会是重步（C2）：八式时那一格「第 2 步是 H」不再量）
+    for (const key of ['LLMHM', 'MLMHL', 'J:MLMHL', 'J:MMLHH']) {
       const jo = key.startsWith('J:'), seq = jo ? key.slice(2) : key, s1 = jo ? 'L' : seq[0];
       const vals = [30, 76, 100].map(w => -advOf(w, (s, f) => { withSeq(s, 0, seq); s.f[0].ctrl.taps[TK[s1]]++; }, seq));
       const f76 = new D._Sim(Object.assign({}, gens['王平'], { war: 76 }), gens['刘备'], D.lookOf(gens['王平']), D.lookOf(gens['刘备'])).f[0];
@@ -946,28 +964,28 @@ section(10, 'strings: rules (scripted, deterministic)', () => {
     console.log('  on-block advantage (war 30/76/100): ' + rows.join('; '));
     ok(badG.length === 0, `on-block advantages match the frame data at war 76 (±0.02 s + 1 frame) with the same sign at 30 and 100 (${badG.join(', ')})`);
   }
-  // h. 压制破防：恰好连挡 5 步后终结技破防；4 步不破（守方一直按防键；第 lateAt 步迟按 0.12 秒放人，此后每步都被挡）
+  // h. 压制破防：终结技前恰好连挡 CRUSH_RUN（五式 3）步后终结技破防；少一步不破（守方一直按防键；第 lateAt 步迟按 0.10 秒放人，此后每步都被挡）
   {
     const crush = lateAt => {
-      const sim = stage('刘备', Object.assign({}, gens['关羽'], { war: gens['刘备'].war }), 1.4), f = withSeq(sim, 0, 'LMLMLHMH'), o = sim.f[1];   // 同武力：不会硬挡
+      const sim = stage('刘备', Object.assign({}, gens['关羽'], { war: gens['刘备'].war }), 1.4), f = withSeq(sim, 0, 'LMLMH'), o = sim.f[1];   // 同武力：不会硬挡
       o.ctrl.update = () => { o.ctrl.held.guard = f.stats.unguarded > 0; };      // 挨了第一击就一直按防键（真连段里按也没用）
       const out = playString(sim, f, o, { late: 0.10, lateAt });
       return { crush: out.events.some(e => e.type === 'guardcrush'), blocked: out.guarded };
     };
-    const c5 = crush(3), c4 = crush(4);
-    ok(c5.crush && c5.blocked === 6 && !c4.crush && c4.blocked === 5, `a blocked finisher crushes the guard after exactly 5 blocked steps, not after 4 (${JSON.stringify(c5)} ${JSON.stringify(c4)})`);
-    // 中间挥空一步就重新数（复核）：已连挡 4 步时，这一步打空（对手在够不着处）→ 计数归零；同一步被挡 → 5
+    const RUN = CO.CRUSH_RUN, cY = crush(NS - RUN), cN = crush(NS - RUN + 1);
+    ok(RUN === 3 && cY.crush && cY.blocked === RUN + 1 && !cN.crush && cN.blocked === RUN, `a blocked finisher crushes the guard after exactly ${RUN} blocked steps, not after ${RUN - 1} (${JSON.stringify(cY)} ${JSON.stringify(cN)})`);
+    // 中间挥空一步就重新数（复核）：已连挡 RUN − 1 步时，这一步打空（对手在够不着处）→ 计数归零；同一步被挡 → RUN
     const runAfter = far => {
-      const sim = stage('刘备', Object.assign({}, gens['关羽'], { war: gens['刘备'].war }), far ? 6 : 1.4), f = withSeq(sim, 0, 'LMLMLHMH'), o = sim.f[1];
+      const sim = stage('刘备', Object.assign({}, gens['关羽'], { war: gens['刘备'].war }), far ? 6 : 1.4), f = withSeq(sim, 0, 'LMLMH'), o = sim.f[1];
       o.ctrl.update = () => { o.ctrl.held.guard = true; };
       f.ctrl.taps[TK['L']]++;
       until(sim, () => f.state === 'str', 0.2);
-      f.blockedRun = 4;
+      f.blockedRun = RUN - 1;
       until(sim, () => f.state !== 'str' || f.t >= D.stepMove(f.seqStr, 0, 'L').startup + D.stepMove(f.seqStr, 0, 'L').active + 0.02, 1);
       return f.blockedRun;
     };
     const bw = runAfter(true), bb = runAfter(false);
-    ok(bw === 0 && bb === 5, `a whiffed string step resets the guard-crush count (whiff → ${bw}, blocked → ${bb})`);
+    ok(bw === 0 && bb === RUN, `a whiffed string step resets the guard-crush count (whiff → ${bw}, blocked → ${bb})`);
   }
   // i. 绝技取消：打中 / 被挡时可取消，挥空不行；绝技的伤害按连击递减（下限 0.6）；任何一串 + 取消 ≤ 50 HP（武力同为 100）
   {
@@ -975,10 +993,10 @@ section(10, 'strings: rules (scripted, deterministic)', () => {
       const sim = stage(Object.assign({}, gens['吕布'], { war: 100 }), Object.assign({}, gens['吕布'], { war: 100 }), whiff ? 9 : 1.4), f = sim.f[0], o = sim.f[1];
       f.rage = 100; o.ctrl.held.guard = guard;
       let cancelled = false, tot = 0;
-      const tick = driver(sim, f, { upto: 7 });
+      const tick = driver(sim, f, { upto: FI });
       for (let k = 0; k < 60 * 4; k++) {
         tick();
-        if (f.state === 'str' && f.strIdx === 6 && f.t >= f.cp) f.ctrl.taps.special++;
+        if (f.state === 'str' && f.strIdx === FI - 1 && f.t >= f.cp) f.ctrl.taps.special++;
         sim.events.length = 0; sim.step();
         for (const e of sim.events) { if (e.type === 'strCancel') cancelled = true; if (e.type === 'hit' && e.att === 0) tot += e.dmg; }
         if (cancelled && f.state !== 'special' && k > 30) break;
@@ -997,11 +1015,11 @@ section(10, 'strings: rules (scripted, deterministic)', () => {
       for (let r = 0; r < 4; r++) {
         const sim2 = r ? stage(Object.assign({}, worldGens[e.name], { war: 100 }), Object.assign({}, gens['吕布'], { war: 100 }), 1.4) : sim, f2 = sim2.f[0];
         f2.rage = 100;
-        const tick = driver(sim2, f2, { upto: 7 });
+        const tick = driver(sim2, f2, { upto: FI });
         let tot = 0, done = false;
         for (let k = 0; k < 60 * 4 && !done; k++) {
           tick();
-          if (f2.state === 'str' && f2.strIdx === 6 && f2.t >= f2.cp) f2.ctrl.taps.special++;
+          if (f2.state === 'str' && f2.strIdx === FI - 1 && f2.t >= f2.cp) f2.ctrl.taps.special++;
           sim2.events.length = 0; sim2.step();
           for (const ev of sim2.events) { if (ev.type === 'hit' && ev.att === 0) tot += ev.dmg; }
           if (f2.state === 'idle' && k > 60) done = true;
@@ -1013,12 +1031,12 @@ section(10, 'strings: rules (scripted, deterministic)', () => {
       if (per > worst) { worst = per; worstName = e.name + ' ' + e.seq; }
     }
     D.critEnabled = true;
-    console.log(`  worst 7 steps + special cancel at equal war 100 (mean of 4, incl. weapon pow): ${worst.toFixed(1)} HP (${worstName}); ÷ pow ${worstRaw.toFixed(1)}`);
+    console.log(`  worst 4 steps + special cancel at equal war 100 (mean of 4, incl. weapon pow): ${worst.toFixed(1)} HP (${worstName}); ÷ pow ${worstRaw.toFixed(1)}`);
     ok(worst <= 50, `any string + special cancel deals <= 50 HP at equal war 100, weapon pow included (worst ${worst.toFixed(1)})`);
   }
   // j. 格开后以连段起手反击：第一击 ×1.5、不可挡，之后正常递减
   {
-    const sim = stage('刘备', Object.assign({}, gens['关羽'], { war: gens['刘备'].war }), 1.6), L = withSeq(sim, 0, 'LMLMHLMH'), R = sim.f[1];   // 同武力：不会硬挡
+    const sim = stage('刘备', Object.assign({}, gens['关羽'], { war: gens['刘备'].war }), 1.6), L = withSeq(sim, 0, 'LMLMH'), R = sim.f[1];   // 同武力：不会硬挡
     R.ctrl.taps.light++; run(sim, 0.03);
     L.ctrl.taps.parry++;
     until(sim, (s, ev) => ev && ev.type === 'parry', 0.5);
@@ -1030,7 +1048,7 @@ section(10, 'strings: rules (scripted, deterministic)', () => {
   }
   // k. 击倒（空中被打）结束连段；攻方被打（相打）结束连段
   {
-    const sim = stage('刘备', '关羽', 1.4), f = withSeq(sim, 0, 'LMLMHLMH'), o = sim.f[1];
+    const sim = stage('刘备', '关羽', 1.4), f = withSeq(sim, 0, 'LMLMH'), o = sim.f[1];
     const tick = driver(sim, f);
     let k3 = false, after = 0;
     for (let k = 0; k < 200; k++) {
@@ -1040,7 +1058,7 @@ section(10, 'strings: rules (scripted, deterministic)', () => {
       for (const e of sim.events) if (e.type === 'strStep' && e.who === 0 && k3 && e.step >= 3) after++;
     }
     ok(k3 && after === 0, `knocking the defender down mid-string ends the string (${after} steps after the knockdown)`);
-    const sim2 = stage('刘备', '关羽', 1.4), f2 = withSeq(sim2, 0, 'LMLMHLMH'), o2 = sim2.f[1];
+    const sim2 = stage('刘备', '关羽', 1.4), f2 = withSeq(sim2, 0, 'LMLMH'), o2 = sim2.f[1];
     const tick2 = driver(sim2, f2);
     let hitBack = false, after2 = 0;
     for (let k = 0; k < 200; k++) {
@@ -1083,18 +1101,18 @@ section(11, 'strings: parry breaks (scripted)', () => {
     }
     return { res, early, cd: sim.parryCd(o), o, f, sim, T };
   };
-  const seq = 'LMLMHLMH';
+  const seq = 'LMLMH', seqH = 'LMLHM';     // 五式：第 3 步轻、第 4 步中、第 5 步终结（重）；seqH 第 4 步是连段里的重步
   // （第 1 步打到前守方不在硬直中：那是站立格开，不在此列）
   for (const t of [2]) {
     const r = press(seq, t, 0.03);
     ok(!!r.res && r.res.type === 'hit' && r.early, `a hitstun parry can never break step ${t} (got ${r.res && r.res.type}, 过早 ${r.early})`);
   }
   const rows = [], bad = [];
-  for (const [target, type] of [[3, 'L'], [4, 'M'], [5, 'H'], [8, 'F']]) {
-    const sim0 = stage('刘备', '关羽', 1.4), f0 = withSeq(sim0, 0, seq), o0 = sim0.f[1];
-    const win = Math.min(o0.parryW * CO.HS_K_TYPE[type], D.stepGap(seq, target - 2) / f0.spd - CO.HS_CAP_PAD);
+  for (const [sq, target, type] of [[seq, 3, 'L'], [seq, 4, 'M'], [seqH, 4, 'H'], [seq, 5, 'F']]) {
+    const sim0 = stage('刘备', '关羽', 1.4), f0 = withSeq(sim0, 0, sq), o0 = sim0.f[1];
+    const win = Math.min(o0.parryW * CO.HS_K_TYPE[type], D.stepGap(sq, target - 2) / f0.spd - CO.HS_CAP_PAD);
     // 按键时刻按逻辑步取整（晚至多 1/60 秒）：内侧取 win − 0.02，外侧取 win + 1/60 + 0.004（取整之后仍在窗口外；都在上一击之后）
-    const inside = press(seq, target, win - 0.02), outside = press(seq, target, win + 1 / 60 + 0.004);
+    const inside = press(sq, target, win - 0.02), outside = press(sq, target, win + 1 / 60 + 0.004);
     rows.push(`step ${target} (${type}) window ${win.toFixed(3)}s: inside ${inside.res && inside.res.type}, outside ${outside.res && outside.res.type}${outside.early ? ' 过早' : ''}`);
     if (!(inside.res && inside.res.type === 'parry' && inside.res.route === 'hitstun')) bad.push('inside ' + target);
     if (!(outside.res && outside.res.type === 'hit' && outside.early && outside.cd > 1.5)) bad.push('outside ' + target);
@@ -1122,7 +1140,7 @@ section(11, 'strings: parry breaks (scripted)', () => {
   }
   // 看破之后：攻方硬直 0.6 秒（重步 0.7）、守方 0.7 秒反击窗口，并可以本人连段起手反击
   {
-    const r = press(seq, 5, 0.05);
+    const r = press(seqH, 4, 0.05);
     ok(!!r.res && r.res.type === 'parry' && r.f.state === 'parried' && near(r.f.stun, PR.STAGGER + 0.1, 1e-6), `breaking an H step staggers the attacker ${PR.STAGGER + 0.1}s (state ${r.f.state}, ${r.f.stun})`);
     ok(r.o.state === 'parryok' && near(r.o.counterUntil - r.sim.clock, PR.COUNTER_WIN, 0.03), 'the defender gets the 0.7 s counter window');
     const r2 = press(seq, 3, 0.05);
@@ -1142,40 +1160,45 @@ section(12, 'strings vs AI (balance)', () => {
   // 胜率：连段机器人（命中确认、踩准节拍）不该打垮同武力电脑，但比只会挡的强；会看破的更强
   // 看破机器人的真值约 64–66%（n 960–1600），离上限 70% 只有约 1.5σ（n 20 × 8 对时 σ ≈ 3.6）：这一项取 n ≥ 80（8 对共 640 场，σ ≈ 1.9；
   // n 40 时 σ ≈ 2.6，种子 7 换了随机数流后实测 72%，约 5% 的运行会误报）
-  const combo = set('combo', MID8), hb = set('hbguard', MID8), breaker = avg(MID8.map(([p, a]) => play('breaker', p, a, Math.max(80, n)).pct)), comboS = set('combo', STRONG), comboW = set('combo', WEAK);
+  // 连段 vs 只会挡（hbguard）：n 20 × 8 对时两者之差的 σ ≈ 5.5，一次全套快速档跑出过 36 vs 42（门槛 combo ≥ hbguard − 5）；
+  // n 80 × 8 对的真值约 44–45 vs 34–35（种子 7 / 11）。这两项取 n ≥ 40（差的 σ ≈ 3.9）
+  const nC = Math.max(40, n), combo = avg(MID8.map(([p, a]) => play('combo', p, a, nC).pct)), hb = avg(MID8.map(([p, a]) => play('hbguard', p, a, nC).pct)), breaker = avg(MID8.map(([p, a]) => play('breaker', p, a, Math.max(80, n)).pct)), comboS = set('combo', STRONG), comboW = set('combo', WEAK);
   console.log(`  vs equal mid AI: combo ${combo.toFixed(0)}%, hbguard ${hb.toFixed(0)}%, breaker ${breaker.toFixed(0)}%; combo vs STRONG ${comboS.toFixed(0)}%, vs WEAK ${comboW.toFixed(0)}%`);
   ok(combo >= hb - 5 && combo >= 30 && combo <= 65, `combo vs equal mid AI should be 30-65% and >= hbguard - 5 (${combo.toFixed(0)}% vs ${hb.toFixed(0)}%)`);
   ok(comboS >= 5 && comboS <= 40, `combo vs strong mirrors should be 5-40% (${comboS.toFixed(0)}%)`);
   ok(breaker >= 35 && breaker <= 70 && breaker >= combo, `breaker vs equal mid AI should be 35-70% and >= combo (${breaker.toFixed(0)}% vs ${combo.toFixed(0)}%)`);
   ok(comboW >= 85, `combo vs weak mirrors should be >= 85% (${comboW.toFixed(0)}%)`);
   // 电脑看破机器人的连段（电脑已见过每一步：战斗记忆 aiKnow 全知）：第一击打中的整串尝试里被看破的比例
+  // 第五版：这里量的是连段本身（节拍、迟滞）——机器人不出武技（bot.skills false），免得武技穿插进来打乱「被看破后 10 秒内迟滞」的节奏；电脑照常有武技
   const breakRate = (kind, pairs, nn) => {
-    let att = 0, brk = 0, hs = 0;
+    let att = 0, brk = 0, hs = 0, hsH = 0;
     for (const [p, a] of pairs) {
-      const know = new Map([[p, 255]]);
+      const know = new Map([[p, ALLK]]);
       let cur = false;     // 当前这一串的第一击打中了（整串尝试）
-      play(kind, p, a, nn || nb, { sim: { aiKnow: know }, onEvent(sim, e) {
+      play(kind, p, a, nn || nb, { bot: { skills: false }, sim: { aiKnow: know }, onEvent(sim, e) {
         if (e.type === 'strStep' && e.who === 0 && e.step === 0) cur = false;
         if (e.type === 'hit' && e.att === 0 && e.step === 1 && !e.guarded) { att++; cur = true; }
-        if (e.type === 'parry' && e.att === 0 && cur && e.step >= 0) { brk++; if (e.route === 'hitstun') hs++; cur = false; }
+        if (e.type === 'parry' && e.att === 0 && cur && e.step >= 0) { brk++; if (e.route === 'hitstun') { hs++; if (e.kind === 'H') hsH++; } cur = false; }
       } });
     }
-    return { att, brk, hs, pct: att ? 100 * brk / att : 0, hsPct: att ? 100 * hs / att : 0 };
+    return { att, brk, hs, hsH, pct: att ? 100 * brk / att : 0, hsPct: att ? 100 * hs / att : 0, hsHPct: att ? 100 * hsH / att : 0 };
   };
   const HI = [['关羽', '关羽'], ['吕布', '吕布'], ['张飞', '张飞'], ['赵云', '赵云']], MIDb = [['刘备', '刘备'], ['曹操', '曹操'], ['王平', '王平'], ['李傕', '李傕']], LO = [['孙乾', '孙乾'], ['简雍', '简雍']];
   const nb = Math.max(30, N);
-  // 迟滞对比（dH / bH 的硬直看破率之比，历次约 0.44–0.66，门槛 0.7）：两组各取 n ≥ 60，免得 n 40 时偶尔越过门槛
-  const nH = Math.max(60, N), bH = breakRate('combo', HI, nH), bM = breakRate('combo', MIDb), bL = breakRate('combo', LO), dH = breakRate('delay', HI, nH);
-  console.log(`  AI breaks of combo strings (steps known): war 90-100 ${bH.pct.toFixed(0)}% (${bH.brk}/${bH.att}), war 60-76 ${bM.pct.toFixed(0)}% (${bM.brk}/${bM.att}), war <= 35 ${bL.pct.toFixed(0)}% (${bL.brk}/${bL.att}); vs delay bot ${dH.pct.toFixed(0)}% (${dH.brk}/${dH.att}); hitstun breaks combo ${bH.hsPct.toFixed(0)}% vs delay ${dH.hsPct.toFixed(0)}%`);
+  // 迟滞对比（dH / bH 的硬直看破率之比，门槛 0.7）：八式时历次约 0.44–0.66。五式里一串至多一个重的连打步（C2 / C5）加一个终结技，
+  // 迟滞管不到的轻 / 中步占了大半，全部硬直看破之比升到 0.59–0.73（种子 7 / 11 / 23 / 31），贴着门槛来回跳——
+  // 所以门槛改量迟滞本来要管的那部分：重步（含重终结技）上的硬直看破，四个种子 0.52–0.58。两组各取 n ≥ 90（比值的标准差约 0.07）
+  const nH = Math.max(90, N), bH = breakRate('combo', HI, nH), bM = breakRate('combo', MIDb), bL = breakRate('combo', LO), dH = breakRate('delay', HI, nH);
+  console.log(`  AI breaks of combo strings (steps known): war 90-100 ${bH.pct.toFixed(0)}% (${bH.brk}/${bH.att}), war 60-76 ${bM.pct.toFixed(0)}% (${bM.brk}/${bM.att}), war <= 35 ${bL.pct.toFixed(0)}% (${bL.brk}/${bL.att}); vs delay bot ${dH.pct.toFixed(0)}% (${dH.brk}/${dH.att}); hitstun breaks combo ${bH.hsPct.toFixed(0)}% vs delay ${dH.hsPct.toFixed(0)}% (on H steps ${bH.hsHPct.toFixed(0)}% vs ${dH.hsHPct.toFixed(0)}%)`);
   ok(bH.pct >= 25 && bH.pct <= 55, `AI war 90-100 should break 25-55% of known full-string attempts (${bH.pct.toFixed(0)}%)`);
   ok(bM.pct >= 10 && bM.pct <= 35, `AI war 60-76 should break 10-35% (${bM.pct.toFixed(0)}%)`);
   ok(bL.brk === 0, `AI war <= 35 should never break strings (${bL.brk})`);
   // 迟滞对付的是受击硬直中按节拍的看破（§9.3）；迟滞超过 0.08 秒放人后被挡、再在举防中格开下一步，是设计里的「反制之反制」，不算在内
-  ok(dH.hsPct <= 0.7 * bH.hsPct, `delaying H steps should cut the AI's hitstun break rate by >= 30% (${dH.hsPct.toFixed(0)}% vs ${bH.hsPct.toFixed(0)}%)`);
+  ok(dH.hsHPct <= 0.7 * bH.hsHPct, `delaying H steps should cut the AI's hitstun breaks of H steps by >= 30% (${dH.hsHPct.toFixed(1)}% vs ${bH.hsHPct.toFixed(1)}%)`);
   // 规格原文（§15.2 (12)）按总看破率算「低 30%」；上面的门槛只算受击硬直中的看破（COMBAT-V4 §20 变更记录 D7，待规格方认可）。总看破率照样打印
   const relTot = bH.pct > 0 ? 1 - dH.pct / bH.pct : 0;
   console.log(`  ${relTot >= 0.3 ? 'spec text met:' : 'SPEC QUESTION (not a failure):'} total AI break rate vs the delay bot is ${(100 * relTot).toFixed(0)}% lower than vs combo (spec text >= 30%; the gate uses hitstun breaks, COMBAT-V4 §20 D7)`);
-  // 电脑对电脑：整串打满（8/8 命中）的次数（每名电脑每场）
+  // 电脑对电脑：整串打满（5/5 命中）的次数（每名电脑每场）
   // 每名电脑每场整串数约 0.6（n 600：关羽 / 吕布镜像 0.61–0.63），n 20 时 σ ≈ 0.09，离门槛 0.5 只有约 1.3σ：取 n ≥ 60（σ ≈ 0.05）
   const nf = Math.max(60, n);
   const full = pairs => { let s = 0, m = 0; for (const [a, b] of pairs) for (let i = 0; i < nf; i++) { const r = D.simulate(gens[a], gens[b]); s += r.stats[0].fullStrings + r.stats[1].fullStrings; m += 2; } return s / m; };
@@ -1183,7 +1206,8 @@ section(12, 'strings vs AI (balance)', () => {
   console.log(`  AI full strings per AI per match: war 98-100 ${fT.toFixed(2)}, mid ${fM.toFixed(2)}, weak ${fW.toFixed(2)}`);
   ok(fT >= 0.5, `top AIs should complete >= 0.5 full strings per match (${fT.toFixed(2)})`);
   ok(fM >= 0.25, `mid AIs should complete >= 0.25 full strings per match (${fM.toFixed(2)})`);
-  ok(fW <= 0.15, `weak AIs should complete <= 0.15 full strings per match (${fW.toFixed(2)})`);
+  // 五式：起手之后只剩 4 下（八式 7 下），弱电脑偶尔也能打满——八式时弱电脑约 0.03 / 场，五式约 0.15；门槛 0.15 → 0.30（仍远低于中等的 ≥ 0.25 下限之上的实测约 1）
+  ok(fW <= 0.30, `weak AIs should complete <= 0.30 full strings per match (${fW.toFixed(2)})`);
   // 电脑被挡时仍接重步（对手格开就绪时）≤ 25%；诚实：没见过的一步按中击节奏估（时刻误差 ≥ 0.03 秒）、见过的按真实节奏；
   // 看破只在挨了上一步之后才计划；电脑的见识永远是对手本场出过的步的子集
   let opp = 0, went = 0, pend = null, unk = [], kn = [], before = 0, plans = 0, overKnow = 0;
@@ -1191,17 +1215,17 @@ section(12, 'strings vs AI (balance)', () => {
     play(kind, p, a, n, {
       setup(sim) {
         const A = sim.f[1].ctrl;
-        A.onPlan = r => { plans++; const err = Math.abs(r.T - r.trueT); if (r.known) kn.push(err); else if (r.type !== 'M' && r.step !== 7) unk.push(err); if (sim.f[0].state !== 'hitstun' && sim.f[1].state !== 'hitstun') before++; };
+        A.onPlan = r => { plans++; const err = Math.abs(r.T - r.trueT); if (r.known) kn.push(err); else if (r.type !== 'M' && r.step !== FI) unk.push(err); if (sim.f[0].state !== 'hitstun' && sim.f[1].state !== 'hitstun') before++; };
       },
       onEvent(sim, e) {
         const ai = sim.f[1];
-        if (e.type === 'hit' && e.att === 1 && e.guarded && e.step >= 1 && e.step <= 7 && ai.seqStr[e.step] === 'H' && sim.parryReady(sim.f[0])) { opp++; pend = { idx: e.step, t: sim.clock }; }
+        if (e.type === 'hit' && e.att === 1 && e.guarded && e.step >= 1 && e.step <= FI && ai.seqStr[e.step] === 'H' && sim.parryReady(sim.f[0])) { opp++; pend = { idx: e.step, t: sim.clock }; }
         else if (pend && e.type === 'strStep' && e.who === 1) { if (e.step === pend.idx) went++; pend = null; }
       },
       onStep(sim) {
         if (pend && sim.clock - pend.t > 0.8) pend = null;
         const A = sim.f[1].ctrl, foe = sim.f[0];
-        if (A.known & ~foe.seenMask & 255) overKnow++;
+        if (A.known & ~foe.seenMask & ALLK) overKnow++;
       },
     });
   }
@@ -1268,8 +1292,8 @@ section(13, 'duel crits', () => {
     // 中立轻击（刘备 武力 76 → 3 + 4 × 0.52 = 5.08%）
     const base = D.critBase(76);
     SG.Random.seed(2026);      // 固定种子（§15.2 (13)）
-    const neutral = forced((sim, f, o) => { withSeq(sim, 0, 'MLMLHLML'); const e = hitOnce(sim, f, o, 'L'); return e && !e.guarded ? e.crit : null; }, 2000);
-    const counter = forced((sim, f, o) => { withSeq(sim, 0, 'MLMLHLML'); o.ctrl.taps.heavy++; o.ctrl.held.heavy = true; run(sim, 0.03); const e = hitOnce(sim, f, o, 'L'); return e && !e.guarded && e.counter ? e.crit : null; }, 2000);
+    const neutral = forced((sim, f, o) => { withSeq(sim, 0, 'MLMLH'); const e = hitOnce(sim, f, o, 'L'); return e && !e.guarded ? e.crit : null; }, 2000);
+    const counter = forced((sim, f, o) => { withSeq(sim, 0, 'MLMLH'); o.ctrl.taps.heavy++; o.ctrl.held.heavy = true; run(sim, 0.03); const e = hitOnce(sim, f, o, 'L'); return e && !e.guarded && e.counter ? e.crit : null; }, 2000);
     console.log(`  forced rolls: neutral ${(100 * neutral).toFixed(1)}% (want ${(100 * base).toFixed(1)}), counter-hit ${(100 * counter).toFixed(1)}% (want ${(100 * (base + CR.COUNTER)).toFixed(1)})`);
     ok(Math.abs(neutral - base) <= 0.015, 'neutral crit rate matches the formula within ±1.5 pp');
     ok(Math.abs(counter - (base + CR.COUNTER)) <= 0.03, 'counter-hits add +15% (within ±3 pp at n = 2000)');
@@ -1277,9 +1301,9 @@ section(13, 'duel crits', () => {
     let fc = 0, fn = 0;
     SG.Random.seed(2027);      // §15.2 (13)：固定种子、2000 次（复核：600 次时下限只差 2σ，偶尔误报）
     for (let i = 0; i < 2000; i++) {
-      const sim = stage('刘备', '刘备', 1.4), f = withSeq(sim, 0, 'LMLMHLMM');
+      const sim = stage('刘备', '刘备', 1.4), f = withSeq(sim, 0, 'LMLHM');
       const out = playString(sim, f, sim.f[1]);
-      const fin = out.events.find(e => e.type === 'hit' && e.step === 8 && !e.guarded);
+      const fin = out.events.find(e => e.type === 'hit' && e.step === NS && !e.guarded);
       if (fin) { fn++; if (fin.crit) fc++; }
     }
     console.log(`  finisher crit ${(100 * fc / fn).toFixed(1)}% of ${fn} (want ${(100 * (base + CR.FINISHER)).toFixed(1)} … +8 if a tip hit)`);
@@ -1408,7 +1432,7 @@ section(15, 'items in the duel (budget, best-in-slot sets, 15-war gap, abilities
     // dHpAdd 折进装备体力（预算里按体力算，不归「能力体力 ≤ 4」），只打印。
     // 目录里每一种单挑参数化都量（按 t / on / eff / cond / 字段分组，数值取各组最大的一份——上限关口，最强者过即全过）；
     // 装备模块会折进数值的（dHpAdd、dDmgK、dGuard、dReach、dParry.window、dGuardBreak、dSpd、dCrit）按 SG.Gear.duelMods 的同样方式折进 mods。
-    // 每格：缺省 40 对，夜间 300 对（方差大的——改动出招节奏的那几种——加到 1200 对）。关口：夜间每种 ≤ 4；缺省只抓明显超出（均值 − 2 标准误 > 4）
+    // 每格：缺省 40 对（标准误 > 3 的加到 160 对），夜间 300 对（方差大的——改动出招节奏的那几种——加到 1200 对）。关口：夜间每种 ≤ 4；缺省只抓明显超出（均值 − 2 标准误 > 4）
     {
       const foldOf = e => {
         const m = { abilities: [], abilityHp: 0 };   // 预算按玩家决定（缺省 6：回复至多 4 点，§3）
@@ -1451,6 +1475,10 @@ section(15, 'items in the duel (budget, best-in-slot sets, 15-war gap, abilities
         const stat = () => { const m = s1 / n; return { m, se: Math.sqrt(Math.max(0, s2 / n - m * m) / n), n }; };
         let st = stat();
         if (NIGHTLY && st.se > 0.6) { more(1200 - n0); st = stat(); }
+        // 快速档：改动出招节奏的那几种（速度、长度、怒气……）一开打就与对照局分岔，配对等于不配对，标准误 7–9；而且各能力共用同一批
+        // 「不带」的对照局（种子 9000 + i），对照局手气差时这几种会一起越线（第五版改了电脑的随机数流后，种子 9000–9039 的对照局均值 −20：
+        // 速度 +4% 量出 25.9±7.6、长度 +5% 24.8±9.0；同样的种子取 300 对是 2.8±3.0 / 4.4±3.2）。标准误 > 3 的加到 160 对（标准误约 4）
+        else if (!NIGHTLY && st.se > 3) { more(160 - n0); st = stat(); }
         return st;
       };
       const g80 = salt => i => ({ name: names[(i * 7 + salt) % names.length], war: 80, intel: 50, pol: 50 });
@@ -1720,6 +1748,196 @@ section(16, 'pacing, one-trick loops, and whether the AI behaves like a fighter'
     ok(valid >= 300, `enough from-neutral attacks to measure (${valid})`);
     ok(pE <= 0.6, `the AI does not respond to an attack before it can have seen it (${early} of ${valid} = ${pE.toFixed(2)}% earlier than 0.75 x its reaction time; want <= 0.6%, it was 1.8–2.1% before D16 — the remainder is the attacker's first step forward crossing one of the AI's distance thresholds: the AI knows the true distance)`);
     ok(pS >= 15 && med >= 0.75 && med <= 3, `... and it does respond once it has: ${pS.toFixed(0)}% of overheads / heavies draw a visible response before they land (median ${med.toFixed(2)} x its reaction time)`);
+  }
+});
+
+// ---------------------------------------------------------------- (17) 武技、拼刀、气势：规则（脚本化、确定性） --
+// 第五版：每员武将两式武技（Q / E，冷却），名将一式为招牌技；双方重招相撞 → 拼刀（连按出招键角力）；气势只管画面与观众。
+// 场景同 stage()，但可指定兵器（兵器定两式）；无名的测试武将没有招牌技
+function stageW(a, b, dist, wa, wb, opts) {
+  const A = typeof a === 'string' ? gens[a] || worldGens[a] : a, B = typeof b === 'string' ? gens[b] || worldGens[b] : b;
+  const la = D.lookOf(A), lb = D.lookOf(B);
+  if (wa) { la.weapon = wa; la.bow = false; }
+  if (wb) { lb.weapon = wb; lb.bow = false; }
+  const sim = new D._Sim(A, B, la, lb, opts);
+  sim.f[0].x = -dist / 2; sim.f[1].x = dist / 2;
+  sim.f[0].ctrl = manual(); sim.f[1].ctrl = manual();
+  for (const f of sim.f) { f.ctrl.held.skill1 = false; f.ctrl.held.skill2 = false; f.ctrl.taps.skill1 = 0; f.ctrl.taps.skill2 = 0; }
+  sim.running = true;
+  sim.step(); sim.events.length = 0;
+  return sim;
+}
+const GT = (name, war) => ({ name, war: war || 80, intel: 50, pol: 50 });
+section(17, 'martial skills, blade-lock and momentum: rules (scripted, deterministic)', () => {
+  const isSk = ev => ev && (ev.type === 'skill' || ev.type === 'skillNo');
+  // a. 开场 1 秒内不能用；用后冷却；skills: false 即第四版（没有武技）
+  {
+    const sim = stageW(GT('测甲'), GT('测乙'), 4, 'spear', 'sword'), A = sim.f[0];
+    ok(A.skills.length === 2 && A.skills[0].def.kind === 'thrust' && A.skills[1].def.kind === 'evade', `spear kit is thrust + evade (${A.skills.map(x => x.def.kind)})`);
+    A.ctrl.taps.skill1 = 1;
+    const e0 = until(sim, (s, ev) => isSk(ev), 0.2);
+    run(sim, D.SKILL_OPEN);
+    A.ctrl.taps.skill1 = 1;
+    const e1 = until(sim, (s, ev) => isSk(ev), 0.2);
+    until(sim, () => A.state !== 'skill', 2);
+    A.ctrl.taps.skill1 = 1;
+    const e2 = until(sim, (s, ev) => isSk(ev), 0.2);
+    console.log(`  skill gate: before ${D.SKILL_OPEN}s ${e0 && e0.type}, after ${e1 && e1.type} (${e1 && e1.name}), again at once ${e2 && e2.type} (${e2 && e2.left != null ? e2.left.toFixed(2) + ' s left' : ''})`);
+    ok(e0 && e0.type === 'skillNo', `no skills in the first ${D.SKILL_OPEN} s (${e0 && e0.type})`);
+    ok(e1 && e1.type === 'skill' && e1.kind === 'thrust', `a ready skill starts on a tap (${e1 && e1.type})`);
+    ok(e2 && e2.type === 'skillNo' && e2.left > A.skills[0].def.cd - 1.5, `a used skill is on cooldown (${e2 && e2.type}, ${e2 && e2.left})`);
+    const off = new D._Sim(GT('测甲'), GT('测乙'), D.lookOf(GT('测甲')), D.lookOf(GT('测乙')), { skills: false });
+    ok(off.f[0].skills.length === 0 && off.f[1].skills.length === 0 && !off.skillsOn, 'skills: false gives the v4 duel (no skills, no lock, no momentum)');
+  }
+  // b. 擒拿：举防 / 格开都挡不住；对方先出手的打击打断擒拿（打击胜擒拿）
+  {
+    const grabCase = (bAct) => {
+      const sim = stageW(GT('测甲'), GT('测乙'), 1.3, 'gladius', 'sword'), A = sim.f[0], B = sim.f[1];
+      run(sim, D.SKILL_OPEN);
+      if (bAct === 'guard') B.ctrl.held.guard = true;
+      if (bAct === 'light') { B.ctrl.taps.light = 1; sim.step(); sim.step(); }
+      A.ctrl.taps.skill1 = 1;
+      if (bAct === 'parry') { sim.step(); B.ctrl.taps.parry = 1; }
+      const hits = [];
+      until(sim, (s, ev) => { if (ev && ev.type === 'hit') hits.push(ev); return false; }, 0.9);
+      return { g: hits.find(h => h.att === 0 && h.grab), b: hits.find(h => h.att === 1), A, B };
+    };
+    const vg = grabCase('guard'), vp = grabCase('parry'), vl = grabCase('light');
+    console.log(`  grab: vs guard ${vg.g ? 'grabbed ' + vg.g.dmg.toFixed(1) + (vg.g.guarded ? ' (guarded!)' : '') : 'missed'}, vs parry ${vp.g ? 'grabbed' : 'missed'}, vs an earlier jab ${vl.g ? 'grabbed' : 'beaten by the jab'} (B state ${vg.B.state})`);
+    ok(vg.g && !vg.g.guarded, 'a grab beats a standing guard');
+    ok(vp.g && !vp.g.guarded, 'a grab beats a parry stance');
+    ok(!vl.g && vl.b && !vl.b.guarded, 'a strike that lands first beats the grab');
+  }
+  // c. 闪身：无敌段里来招落空（evade），之后 readT 秒内下一击「看穿」加伤
+  {
+    const sim = stageW(GT('测甲'), GT('测乙'), 1.4, 'sword', 'sword'), A = sim.f[0], B = sim.f[1];
+    run(sim, D.SKILL_OPEN);
+    B.ctrl.taps.heavy = 1; B.ctrl.held.heavy = true; sim.step(); B.ctrl.held.heavy = false;
+    A.ctrl.taps.skill1 = 1;      // 长剑：闪身 + 突刺
+    const evs = [];
+    until(sim, (s, ev) => { if (ev) evs.push(ev); return false; }, 0.6);
+    const ev = evs.find(x => x.type === 'evade'), bHit = evs.find(x => x.type === 'hit' && x.att === 1);
+    until(sim, () => A.state !== 'skill' && sim.actionable(A), 1);
+    A.ctrl.taps.light = 1;
+    const fol = until(sim, (s, x) => x && x.type === 'hit' && x.att === 0, 1.2);
+    console.log(`  evade: B's heavy ${ev ? 'evaded' : bHit ? 'hit' : 'did not connect'}; follow-up ${fol ? (fol.read ? 'read' : 'plain') + ' ' + fol.dmg.toFixed(1) : 'none'}`);
+    ok(ev && !bHit, `an evade dodges a heavy that lands in its invulnerable window (${ev ? 'evade' : 'no evade'})`);
+    ok(fol && fol.read, 'the next hit after a successful evade is a read (bonus damage)');
+  }
+  // d. 崩山：被挡也破防；起手中轻击打不断（霸体，轻击伤害 ×0.7）
+  {
+    const sim = stageW(GT('测甲'), GT('测乙'), 1.9, 'axe', 'sword'), A = sim.f[0], B = sim.f[1];
+    run(sim, D.SKILL_OPEN);
+    B.ctrl.held.guard = true;
+    A.ctrl.taps.skill1 = 1;
+    const h1 = until(sim, (s, x) => x && x.type === 'hit' && x.att === 0, 1);
+    const sim2 = stageW(GT('测甲'), GT('测乙'), 1.6, 'axe', 'sword'), A2 = sim2.f[0], B2 = sim2.f[1];
+    run(sim2, D.SKILL_OPEN);
+    A2.ctrl.taps.skill1 = 1; sim2.step(); sim2.step(); sim2.step();
+    B2.ctrl.taps.light = 1;
+    const hs = [];
+    until(sim2, (s, x) => { if (x && x.type === 'hit') hs.push(x); return false; }, 1);
+    const jab = hs.find(x => x.att === 1), slam = hs.find(x => x.att === 0 && x.sk === 'slam');
+    console.log(`  slam: on guard ${h1 ? (h1.guarded ? 'guarded' : 'hit') + (h1.breaks ? ' + guard break' : '') : 'missed'}; a jab into its startup ${jab ? (jab.armor ? 'armored' : 'interrupted it') : 'missed'}, slam then ${slam ? 'landed' : 'did not land'}`);
+    ok(h1 && h1.guarded && h1.breaks, 'a blocked slam breaks the guard');
+    ok(jab && jab.armor && slam && !slam.guarded, 'a light attack does not interrupt a slam (armor), and the slam lands');
+  }
+  // e. 突刺：追击后撤步（×chaseK、击倒）——后退走开会自动举防（背向格挡），追得上的是后撤步 / 冲刺走开 / 向后闪身
+  {
+    const sim = stageW(GT('测甲'), GT('测乙'), 1.7, 'spear', 'sword'), A = sim.f[0], B = sim.f[1];
+    run(sim, D.SKILL_OPEN);
+    A.ctrl.taps.skill1 = 1;
+    for (let k = 0; k < 6; k++) sim.step();
+    B.ctrl.held.dash = -B.face; sim.step(); B.ctrl.held.dash = 0;
+    const st = B.state;
+    const h = until(sim, (s, x) => x && x.type === 'hit' && x.att === 0, 1);
+    console.log(`  thrust vs a backstep (${st}): ${h ? (h.chase ? 'chase ' : '') + h.dmg.toFixed(1) + ' dmg, B ' + B.state : 'missed'}`);
+    ok(st === 'backstep' && h && h.chase && !h.guarded, 'a thrust into a backstep is a chase hit');
+  }
+  // f. 战吼：近身震慑（硬直）+ 削怒气
+  {
+    const sim = stageW(GT('测甲'), GT('测乙'), 1.8, 'fan', 'sword'), A = sim.f[0], B = sim.f[1];
+    run(sim, D.SKILL_OPEN);
+    B.rage = 50;
+    A.ctrl.taps.skill2 = 1;      // 扇：闪身 + 战吼
+    const r = until(sim, (s, x) => x && x.type === 'roar', 1);
+    console.log(`  roar: ${r ? 'drained ' + r.drained + ', ' + (r.dazed ? 'dazed' : 'not dazed') + ', B rage ' + B.rage.toFixed(0) : 'none'}`);
+    ok(r && r.dazed && r.drained === A.skills[1].def.drain && B.state === 'parried', 'a roar dazes a nearby idle foe and drains rage');
+  }
+  // g. 拼刀：两记重击同时打到 → 角力；连按的一方震开对方（反击窗口），另一方踉跄
+  {
+    const sim = stageW('关羽', '关羽', 2.0), A = sim.f[0], B = sim.f[1];
+    run(sim, D.SKILL_OPEN);
+    A.ctrl.taps.heavy = 1; B.ctrl.taps.heavy = 1; A.ctrl.held.heavy = true; B.ctrl.held.heavy = true;
+    sim.step(); A.ctrl.held.heavy = false; B.ctrl.held.heavy = false;
+    const lk = until(sim, (s, x) => x && x.type === 'lock', 0.6);
+    let mashAt = 0;
+    const end = until(sim, (s, x) => { if (A.state === 'lock' && s.clock >= mashAt) { A.ctrl.taps.light = 1; mashAt = s.clock + 1 / 8; } return x && x.type === 'lockEnd'; }, 2);
+    console.log(`  blade-lock: ${lk ? 'locked' : 'no lock'}; ${end ? 'winner ' + end.winner + ' (A ' + A.state + ', B ' + B.state + ')' : 'no end'}`);
+    ok(!!lk, 'two heavies meeting at once start a blade-lock');
+    ok(end && end.winner === 0 && A.state === 'parryok' && B.state === 'parried', 'the side that mashes wins the lock: winner gets a counter window, loser staggers');
+  }
+  // h. 招牌技：名将各有一式；每员武将两式、种类不同；有起手预兆（崩山 ≥ 0.4 秒、突刺 / 横扫 ≥ 0.2 秒）
+  {
+    const FAMOUS = ['吕布', '关羽', '张飞', '赵云', '马超', '典韦', '许褚', '黄忠', '太史慈', '甘宁', '孙策', '夏侯惇'];
+    const miss = FAMOUS.filter(n => { const g = gens[n]; const s = new D._Sim(g, g, D.lookOf(g), D.lookOf(g)); return !s.f[0].skills.some(x => x.def.sig); });
+    let bad = 0, total = 0;
+    for (const list of [gens, worldGens]) for (const n in list) {
+      const g = list[n], kit = D.skillKitOf(g, D.lookOf(g, g.culture), D.lookOf(g, g.culture).weapon, null);
+      total++;
+      if (kit.length !== 2 || kit[0].kind === kit[1].kind || !kit[0].name || !kit[1].name) bad++;
+    }
+    const B = D.SKILL_BASE;
+    console.log(`  kits: ${total} generals, ${bad} bad; famous without a signature: ${miss.join(', ') || 'none'}; tells slam ${B.slam.su}s, thrust ${B.thrust.su}s, sweep ${B.sweep.su}s`);
+    ok(miss.length === 0, `every famous warrior has a signature skill (${miss.join(', ')})`);
+    ok(bad === 0, `every general has two skills of different kinds (${bad} bad of ${total})`);
+    ok(B.slam.su >= 0.4 && B.thrust.su >= 0.2 && B.sweep.su >= 0.2, 'big skills have readable startups');
+  }
+});
+
+// ---------------------------------------------------------------- (18) 武技：平衡 --
+section(18, 'martial skills: balance (AI with and without skills, personas, the war gap, a skill-using player bot)', () => {
+  const n = Math.max(40, N);
+  // a. 同将：有武技仍五五开，节奏不拖（同将的时长与无武技相差 ≤ 25%）
+  const mirror = (name, sk) => { let w = 0, t = 0, ss = 0; for (let i = 0; i < n * 2; i++) { const r = D.simulate(gens[name], gens[name], { skills: sk }); if (r.winner === 0) w++; t += r.time; ss += (r.stats[0].skills || 0) + (r.stats[1].skills || 0); } return { pct: 50 * w / n, t: t / (n * 2), sk: ss / (n * 2) }; };
+  const m1 = mirror('关羽', true), m0 = mirror('关羽', false), l1 = mirror('刘备', true), l0 = mirror('刘备', false);
+  console.log(`  mirrors with / without skills: 关羽 ${m1.pct.toFixed(0)}% ${m1.t.toFixed(1)}s (skills ${m1.sk.toFixed(1)}/match) / ${m0.pct.toFixed(0)}% ${m0.t.toFixed(1)}s · 刘备 ${l1.pct.toFixed(0)}% ${l1.t.toFixed(1)}s (${l1.sk.toFixed(1)}) / ${l0.pct.toFixed(0)}% ${l0.t.toFixed(1)}s`);
+  ok(m1.pct >= 35 && m1.pct <= 65 && l1.pct >= 35 && l1.pct <= 65, `mirrors stay even with skills (${m1.pct.toFixed(0)}%, ${l1.pct.toFixed(0)}%)`);
+  ok(Math.abs(m1.t / m0.t - 1) <= 0.25 && Math.abs(l1.t / l0.t - 1) <= 0.25, `skills do not drag fights out or end them in a flash (${m1.t.toFixed(1)} vs ${m0.t.toFixed(1)} s, ${l1.t.toFixed(1)} vs ${l0.t.toFixed(1)} s)`);
+  ok(m1.sk >= 1.5 && l1.sk >= 1.5, `the AI uses its skills (${m1.sk.toFixed(1)}, ${l1.sk.toFixed(1)} per match, both sides)`);
+  // b. 武力仍是主轴：电脑对电脑 15 武力差 ≥ 75%，40 武力差 ≥ 95%
+  const gap = (wa, wb) => { let w = 0; for (let i = 0; i < n * 2; i++) { const a = GT('甲' + (i % 7), wa), b = GT('乙' + (i % 5), wb); if (D.simulate(a, b).winner === 0) w++; } return 50 * w / n; };
+  const g15 = gap(80, 65), g40 = gap(95, 55);
+  console.log(`  AI vs AI war gaps with skills: 80 vs 65 ${g15.toFixed(0)}%, 95 vs 55 ${g40.toFixed(0)}%`);
+  ok(g15 >= 75, `15 war still decides most AI duels (${g15.toFixed(0)}%)`);
+  ok(g40 >= 95, `a 40 war gap is near-certain (${g40.toFixed(0)}%)`);
+  // c. 性格：猛攻的电脑比稳守的多用武技；性格只是打法，不改武力的胜负（同武力猛攻对稳守 30–70%）
+  {
+    let sF = 0, sS = 0, wF = 0;
+    for (let i = 0; i < n * 2; i++) {
+      const a = GT('甲' + (i % 7), 80), b = GT('乙' + (i % 5), 80), sw = i % 2 === 1;
+      const sim = sw ? new D._Sim(b, a, D.lookOf(b), D.lookOf(a), { personaA: 'steady', personaB: 'fierce' }) : new D._Sim(a, b, D.lookOf(a), D.lookOf(b), { personaA: 'fierce', personaB: 'steady' });
+      sim.f[0].ctrl = new D._AI(sim.f[0]); sim.f[1].ctrl = new D._AI(sim.f[1]); sim.runToEnd();
+      const r = sim.outcome(), iF = sw ? 1 : 0;
+      sF += r.stats[iF].skills; sS += r.stats[1 - iF].skills; if (r.winner === iF) wF++;
+    }
+    const pF = 50 * wF / n;
+    console.log(`  personas at equal war 80: fierce ${(sF / n / 2).toFixed(2)} skills/match vs steady ${(sS / n / 2).toFixed(2)}; fierce wins ${pF.toFixed(0)}%`);
+    ok(sF > sS * 1.15, `a fierce AI uses more skills than a steady one (${sF} vs ${sS})`);
+    ok(pF >= 30 && pF <= 70, `personas change the style, not who wins (${pF.toFixed(0)}%)`);
+  }
+  // d. 会用武技的玩家机器人（看破 + 武技，人的反应时间）：同武力约五五；低 10–15 武力仍有机会；低 40 武力很难
+  {
+    // 每局固定种子（9000 + i）：开 / 关武技的两组是成对的同一批对局（共同随机数），差值的噪声小得多——
+    // 原先 n 40 各自取随机数，差值的标准差约 10 个百分点，「不低于关掉时 − 8」约五分之一的运行误报（实测 68/58、80/75、70/80）
+    const pb = (pw, aw, kind, sk, nn) => { let w = 0; nn = nn || n; for (let i = 0; i < nn; i++) { SG.Random.seed(9000 + i); const P = GT('甲' + (i % 7), pw), A = GT('乙' + (i % 5), aw); w += play(kind, null, null, 1, { genP: P, genA: A, bot: { skills: sk } }).pct / 100; } return 100 * w / nn; };
+    const nE = Math.max(100, 2 * N);
+    const e0 = pb(75, 75, 'breaker', true, nE), e0n = pb(75, 75, 'breaker', false, nE), m10 = pb(65, 75, 'breaker', true), m15 = pb(60, 75, 'breaker', true), m40 = pb(50, 90, 'breaker', true);
+    SG.Random.seed(SEED + 18);
+    console.log(`  breaker bot (skills on / off) vs AI: equal war 75 ${e0.toFixed(0)}% / ${e0n.toFixed(0)}%; -10 war ${m10.toFixed(0)}%, -15 war ${m15.toFixed(0)}%, -40 war ${m40.toFixed(0)}%`);
+    ok(e0 >= e0n - 8, `using skills does not hurt a careful player (${e0.toFixed(0)}% vs ${e0n.toFixed(0)}%)`);
+    ok(m10 >= 15 && m15 >= 8, `a skilled player 10-15 war down still has a real chance (${m10.toFixed(0)}%, ${m15.toFixed(0)}%)`);
+    ok(m40 <= 10, `a 40 war gap stays very hard (${m40.toFixed(0)}%)`);
   }
 });
 

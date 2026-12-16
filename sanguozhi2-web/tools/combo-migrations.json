@@ -1,0 +1,27 @@
+{
+ "note": "Changes to frozen combo entries (js/combo-data.js). tests/combos.js and `node tools/gen-combos.js check` compare the table with tests/refs/combo-data.v4.json; an entry may differ from the refs only if its name is listed under changes. Format breaks (all entries at once) are listed under formats and replace the refs.",
+ "formats": [
+  {
+   "id": "five-steps",
+   "date": "2026-12-16",
+   "from": 1,
+   "to": 2,
+   "reason": "Player request: every general's combo is 5 presses instead of 8 — easier to remember. One-time break of the freeze; the refs were regenerated.",
+   "rules": [
+    "steps 1-4 chain + step 5 the named finisher; legal strings C0-C6 in js/combos.js (46 strings)",
+    "each general keeps the finisher name; the type string keeps the first four v1 steps and the v1 finisher type where legal and not already used in the same starting faction, else the nearest legal string (SG.Combos.fromV1: later steps change first, step 1 last)",
+    "step/finisher animation variants kept where the step type is unchanged; the whole combo (types + variants) is unique (R1); finisher names stay globally unique (R4)",
+    "saves: G.combos.known masks convert per step on load (steps 1-3 copied, any of old steps 4-7 -> step 4, old finisher -> step 5, 255 -> 31); mastery stars kept; G.combos.v = 2",
+    "damage: full combo at equal war 76 with one heavy step = 24 HP (was 28 for eight steps)"
+   ],
+   "entries": 499,
+   "keptPrefixAndFinisher": 267,
+   "factionRelaxed": 0,
+   "hand": {
+    "n": 65,
+    "keptPrefixAndFinisher": 21
+   }
+  }
+ ],
+ "changes": []
+}

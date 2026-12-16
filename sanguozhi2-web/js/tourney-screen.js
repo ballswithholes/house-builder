@@ -96,7 +96,7 @@
   // 招式谱的字形（● 轻 · ◆ 中 · ▲ 重），对手未见识的步写「？」
   function glyphsOf(gen) {
     try {
-      if (SG.Combos && SG.Combos.describe) { const d = SG.Combos.describe(gen, G() ? G().player : undefined, G()); if (d && d.glyphs) return d.glyphs.slice(0, 7).join('') + '·' + d.glyphs[7]; }
+      if (SG.Combos && SG.Combos.describe) { const d = SG.Combos.describe(gen, G() ? G().player : undefined, G()); if (d && d.glyphs) return d.glyphs.slice(0, -1).join('') + '·' + d.glyphs[d.glyphs.length - 1]; }
       if (SG.Combos && SG.Combos.of) { const c = SG.Combos.of(gen); if (c && c.seq) return SG.Combos.glyphText(c.seq).replace(/ /g, ''); }
     } catch (e) { /* 无连段 */ }
     return '';
@@ -642,9 +642,10 @@
     vs.setAttribute('aria-label', m.a.name + ' 对 ' + m.b.name);
     h('div', 'sg-tny-odds', '<i style="width:' + Math.round(p * 100) + '%;background:' + esc(m.a.fc) + '"></i><b style="background:' + esc(m.b.fc) + '"></b>', el);
     const opp = m.a.mine ? m.b : m.b.mine ? m.a : m.b;
-    let seen = 8;
-    try { if (SG.Combos && SG.Combos.known && G()) { const k = SG.Combos.known(G(), opp.name, G().player); seen = 0; for (let i = 0; i < 8; i++) if (k & (1 << i)) seen++; } } catch (e) { seen = 8; }
-    h('div', 'sg-tny-oddsl', '<span>胜率约 ' + Math.round(p * 100) + '%</span><span>已见' + esc(opp.name) + '招式 ' + seen + ' / 8</span>', el);
+    const nStep = (SG.Combos && SG.Combos.N) || 5;
+    let seen = nStep;
+    try { if (SG.Combos && SG.Combos.known && G()) { const k = SG.Combos.known(G(), opp.name, G().player); seen = 0; for (let i = 0; i < nStep; i++) if (k & (1 << i)) seen++; } } catch (e) { seen = nStep; }
+    h('div', 'sg-tny-oddsl', '<span>胜率约 ' + Math.round(p * 100) + '%</span><span>已见' + esc(opp.name) + '招式 ' + seen + ' / ' + nStep + '</span>', el);
     if (!ph) h('div', 'sg-tny-glyphs', esc(glyphsOf(m.a.gen)) + '<br>' + esc(glyphsOf(m.b.gen)), el);
     const mine = m.a.mine || m.b.mine;
     const r1 = h('div', 'sg-tny-row', null, el);

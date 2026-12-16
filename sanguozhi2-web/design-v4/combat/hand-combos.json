@@ -1,10 +1,11 @@
 {
- "version": 1,
- "note": "COMBAT-V4 §11 hand-made strings. seq = 8 steps over L(轻)/M(中)/H(重); step 8 = finisher. Validated: constraints C1-C6, pairwise Hamming >= 2 (see gen-combos-proto.js).",
+ "version": 2,
+ "note": "COMBAT-V4 §11 hand-made strings, five steps (format v2): seq = 5 steps over L(轻)/M(中)/H(重); steps 1-4 chain, step 5 = the named finisher. seqV1 = the original eight-step string (v1); seq keeps its first four steps and finisher type where legal (tools/gen-combos.js migrate5, SG.Combos.fromV1). Constraints C0-C6 (js/combos.js); within a starting faction the type strings differ; the first 46 entries (by fame) have distinct type strings, all have seq + finisherVariant pairwise distinct.",
  "entries": [
   {
    "name": "吕布",
-   "seq": "MLHMHLHH",
+   "seq": "MLHMH",
+   "seqV1": "MLHMHLHH",
    "finisher": "人中吕布",
    "finisherVariant": "f_cleave",
    "why": "飞将：三个重步、重重收尾，最压迫的一套；画戟横扫",
@@ -12,7 +13,8 @@
   },
   {
    "name": "张飞",
-   "seq": "LLMHMMHH",
+   "seq": "LLMHH",
+   "seqV1": "LLMHMMHH",
    "finisher": "当阳横矛",
    "finisherVariant": "f_pierce",
    "why": "两记快刺起手，怒吼般连刺，重重收尾",
@@ -20,7 +22,8 @@
   },
   {
    "name": "关羽",
-   "seq": "MMLHMLHH",
+   "seq": "MMLHH",
+   "seqV1": "MMLHMLHH",
    "finisher": "万众取首",
    "finisherVariant": "f_pierce",
    "why": "中中起手：沉稳、威严，节奏层层加重；终结为策马一刺",
@@ -28,7 +31,8 @@
   },
   {
    "name": "马超",
-   "seq": "LMLMHLMH",
+   "seq": "LMLMH",
+   "seqV1": "LMLMHLMH",
    "finisher": "西凉锦枪",
    "finisherVariant": "f_pierce",
    "why": "轻中交替的快枪，一重之后再起",
@@ -36,7 +40,8 @@
   },
   {
    "name": "赵云",
-   "seq": "LLMLMLHM",
+   "seq": "LLMHM",
+   "seqV1": "LLMLMLHM",
    "finisher": "一身是胆",
    "finisherVariant": "f_pierce",
    "why": "四个轻步、只有一记重：精准、克制；中段收尾",
@@ -44,7 +49,8 @@
   },
   {
    "name": "孙策",
-   "seq": "MLMHLHMH",
+   "seq": "MLMHH",
+   "seqV1": "MLMHLHMH",
    "finisher": "江东席卷",
    "finisherVariant": "f_cleave",
    "why": "两个重步隔开出现，一路压上",
@@ -52,7 +58,8 @@
   },
   {
    "name": "典韦",
-   "seq": "LMMLHLHH",
+   "seq": "LMMLH",
+   "seqV1": "LMMLHLHH",
    "finisher": "双戟八十斤",
    "finisherVariant": "f_flurry",
    "why": "双戟：轻中中起手，重重收尾如双戟齐落",
@@ -60,7 +67,8 @@
   },
   {
    "name": "许褚",
-   "seq": "MLHMLHMH",
+   "seq": "MLHLH",
+   "seqV1": "MLHMLHMH",
    "finisher": "虎痴",
    "finisherVariant": "f_grab",
    "why": "力大而直：中轻重的笨重节奏反复两次，终结擒摔",
@@ -68,7 +76,8 @@
   },
   {
    "name": "张辽",
-   "seq": "LLMHLMHM",
+   "seq": "LLHMM",
+   "seqV1": "LLMHLMHM",
    "finisher": "八百破阵",
    "finisherVariant": "f_pierce",
    "why": "不停前压：轻轻起手、两个重步，以中段收尾续冲",
@@ -76,7 +85,8 @@
   },
   {
    "name": "文丑",
-   "seq": "MLLMHMHL",
+   "seq": "MLLHL",
+   "seqV1": "MLLMHMHL",
    "finisher": "河北枪雨",
    "finisherVariant": "f_flurry",
    "why": "枪雨：轻步收尾的乱刺",
@@ -84,7 +94,8 @@
   },
   {
    "name": "颜良",
-   "seq": "MMHLMHLH",
+   "seq": "MMHLH",
+   "seqV1": "MMHLMHLH",
    "finisher": "河北上将",
    "finisherVariant": "f_cleave",
    "why": "中中重的猛攻，重收",
@@ -92,7 +103,8 @@
   },
   {
    "name": "庞德",
-   "seq": "LMHLMLHH",
+   "seq": "LMHLH",
+   "seqV1": "LMHLMLHH",
    "finisher": "白马将军",
    "finisherVariant": "f_cleave",
    "why": "早出的重步、重重收尾：决死之势",
@@ -100,7 +112,8 @@
   },
   {
    "name": "甘宁",
-   "seq": "LLMLLMHL",
+   "seq": "LLMHL",
+   "seqV1": "LLMLLMHL",
    "finisher": "锦帆铃响",
    "finisherVariant": "f_flurry",
    "why": "四个轻步的游击快刀，轻步收尾",
@@ -108,7 +121,8 @@
   },
   {
    "name": "太史慈",
-   "seq": "LMLHMLMH",
+   "seq": "LMLHH",
+   "seqV1": "LMLHMLMH",
    "finisher": "神亭夺戟",
    "finisherVariant": "f_grab",
    "why": "缠斗：轻中交错，终结夺戟擒摔",
@@ -116,7 +130,8 @@
   },
   {
    "name": "黄忠",
-   "seq": "MLMHMLHM",
+   "seq": "MLMHM",
+   "seqV1": "MLMHMLHM",
    "finisher": "定军斩将",
    "finisherVariant": "f_shot",
    "why": "老将稳重的中段节奏；终结退步一箭（弓将）",
@@ -124,7 +139,8 @@
   },
   {
    "name": "孙坚",
-   "seq": "LMHMLMHL",
+   "seq": "LMHML",
+   "seqV1": "LMHMLMHL",
    "finisher": "阳人枭将",
    "finisherVariant": "f_cleave",
    "why": "古锭刀快斩，轻步收尾（一刀枭首）",
@@ -132,7 +148,8 @@
   },
   {
    "name": "兀突骨",
-   "seq": "MLHMHMLH",
+   "seq": "MLLMH",
+   "seqV1": "MLHMHMLH",
    "finisher": "藤甲碎岳",
    "finisherVariant": "f_cleave",
    "why": "笨重的骨朵：重步多、节奏慢",
@@ -140,7 +157,8 @@
   },
   {
    "name": "魏延",
-   "seq": "LMHLHMLH",
+   "seq": "LMHMH",
+   "seqV1": "LMHLHMLH",
    "finisher": "子午奇谋",
    "finisherVariant": "f_pierce",
    "why": "早出的重步与重收：奇兵突出",
@@ -148,7 +166,8 @@
   },
   {
    "name": "夏侯渊",
-   "seq": "LLMLMHLM",
+   "seq": "LMMHM",
+   "seqV1": "LLMLMHLM",
    "finisher": "三日五百",
    "finisherVariant": "f_shot",
    "why": "急行军般的轻快节奏；终结一箭",
@@ -156,7 +175,8 @@
   },
   {
    "name": "徐晃",
-   "seq": "MLMHLMHH",
+   "seq": "MLMLH",
+   "seqV1": "MLMHLMHH",
    "finisher": "长驱径入",
    "finisherVariant": "f_cleave",
    "why": "大斧：中轻中起手，重重收尾",
@@ -164,7 +184,8 @@
   },
   {
    "name": "华雄",
-   "seq": "MMLHMLLM",
+   "seq": "MMLHM",
+   "seqV1": "MMLHMLLM",
    "finisher": "汜水关前",
    "finisherVariant": "f_cleave",
    "why": "关前猛将：中中起手，中段收尾",
@@ -172,7 +193,8 @@
   },
   {
    "name": "张郃",
-   "seq": "LMLMLHML",
+   "seq": "LMLHL",
+   "seqV1": "LMLMLHML",
    "finisher": "识变数",
    "finisherVariant": "f_flurry",
    "why": "灵巧多变：轻中交替，重步在后，轻步收尾",
@@ -180,7 +202,8 @@
   },
   {
    "name": "夏侯惇",
-   "seq": "MLHLMMHH",
+   "seq": "MLLHH",
+   "seqV1": "MLHLMMHH",
    "finisher": "盲夏侯",
    "finisherVariant": "f_pierce",
    "why": "刚烈：早出重步、重重收尾",
@@ -188,7 +211,8 @@
   },
   {
    "name": "姜维",
-   "seq": "LMMHLLMM",
+   "seq": "LMLHM",
+   "seqV1": "LMMHLLMM",
    "finisher": "胆大如斗",
    "finisherVariant": "f_pierce",
    "why": "智勇兼备：中段收尾，节奏多变",
@@ -196,7 +220,8 @@
   },
   {
    "name": "周泰",
-   "seq": "MLMLHMLH",
+   "seq": "MLMMH",
+   "seqV1": "MLMLHMLH",
    "finisher": "十二创",
    "finisherVariant": "f_cleave",
    "why": "耐战：中轻反复，一重之后重收",
@@ -204,7 +229,8 @@
   },
   {
    "name": "沙摩柯",
-   "seq": "MLHMMHLH",
+   "seq": "MLHML",
+   "seqV1": "MLHMMHLH",
    "finisher": "五溪蛮锤",
    "finisherVariant": "f_cleave",
    "why": "铁蒺藜骨朵：重而野",
@@ -212,7 +238,8 @@
   },
   {
    "name": "张任",
-   "seq": "LMHMLLHM",
+   "seq": "LMHMM",
+   "seqV1": "LMHMLLHM",
    "finisher": "雁桥死节",
    "finisherVariant": "f_pierce",
    "why": "严整的枪阵：中段收尾",
@@ -220,7 +247,8 @@
   },
   {
    "name": "孟获",
-   "seq": "MMHMLLHH",
+   "seq": "MMLMH",
+   "seqV1": "MMHMLLHH",
    "finisher": "七纵七擒",
    "finisherVariant": "f_grab",
    "why": "蛮力：中中重起手，重重收尾",
@@ -228,7 +256,8 @@
   },
   {
    "name": "董卓",
-   "seq": "MLHLMHMH",
+   "seq": "MLHLL",
+   "seqV1": "MLHLMHMH",
    "finisher": "双鞬驰射",
    "finisherVariant": "f_cleave",
    "why": "膂力过人：重步多",
@@ -236,7 +265,8 @@
   },
   {
    "name": "高顺",
-   "seq": "LMLMLMHM",
+   "seq": "LMHLM",
+   "seqV1": "LMLMLMHM",
    "finisher": "陷阵营",
    "finisherVariant": "f_pierce",
    "why": "军纪严整：轻中轻中轻中的规整节拍",
@@ -244,7 +274,8 @@
   },
   {
    "name": "曹仁",
-   "seq": "MLMLHLMH",
+   "seq": "MMLLH",
+   "seqV1": "MLMLHLMH",
    "finisher": "将军天人",
    "finisherVariant": "f_cleave",
    "why": "守将：中轻反复，重收",
@@ -252,7 +283,8 @@
   },
   {
    "name": "乐进",
-   "seq": "LLHMHLMH",
+   "seq": "LLHMH",
+   "seqV1": "LLHMHLMH",
    "finisher": "每战先登",
    "finisherVariant": "f_pierce",
    "why": "先登：第三步就出重",
@@ -260,7 +292,8 @@
   },
   {
    "name": "纪灵",
-   "seq": "MLMHMLLH",
+   "seq": "MLMHL",
+   "seqV1": "MLMHMLLH",
    "finisher": "淮南上将",
    "finisherVariant": "f_cleave",
    "why": "三尖两刃刀：中段为主",
@@ -268,7 +301,8 @@
   },
   {
    "name": "文聘",
-   "seq": "MMLMHLHL",
+   "seq": "MMLHL",
+   "seqV1": "MMLMHLHL",
    "finisher": "江夏铁壁",
    "finisherVariant": "f_flurry",
    "why": "守城名将：中中起手，轻收",
@@ -276,7 +310,8 @@
   },
   {
    "name": "马腾",
-   "seq": "MLLHMLMH",
+   "seq": "MLLHM",
+   "seqV1": "MLLHMLMH",
    "finisher": "伏波之后",
    "finisherVariant": "f_pierce",
    "why": "西凉骑将",
@@ -284,7 +319,8 @@
   },
   {
    "name": "祝融",
-   "seq": "LLMLHMLL",
+   "seq": "LLHML",
+   "seqV1": "LLMLHMLL",
    "finisher": "五口飞刀",
    "finisherVariant": "f_shot",
    "why": "双刀快斩，终结掷出飞刀（远程收尾）",
@@ -292,7 +328,8 @@
   },
   {
    "name": "凌统",
-   "seq": "LMLLMHLM",
+   "seq": "LMLLH",
+   "seqV1": "LMLLMHLM",
    "finisher": "三百扶捍",
    "finisherVariant": "f_flurry",
    "why": "双刀：轻步多，中段收尾",
@@ -300,7 +337,8 @@
   },
   {
    "name": "邓艾",
-   "seq": "MLLMHLMM",
+   "seq": "MLHMM",
+   "seqV1": "MLLMHLMM",
    "finisher": "阴平裹毡",
    "finisherVariant": "f_pierce",
    "why": "奇袭：重步在中段，以两中收尾",
@@ -308,7 +346,8 @@
   },
   {
    "name": "公孙瓒",
-   "seq": "LMLHLMLM",
+   "seq": "LMMHH",
+   "seqV1": "LMLHLMLM",
    "finisher": "白马长史",
    "finisherVariant": "f_pierce",
    "why": "白马骑兵的轻快冲刺",
@@ -316,7 +355,8 @@
   },
   {
    "name": "吕蒙",
-   "seq": "LLMMHLML",
+   "seq": "LMMHL",
+   "seqV1": "LLMMHLML",
    "finisher": "刮目相待",
    "finisherVariant": "f_flurry",
    "why": "士别三日：快而隐蔽，轻步收尾",
@@ -324,7 +364,8 @@
   },
   {
    "name": "刘备",
-   "seq": "LMLMHLLM",
+   "seq": "LMHLL",
+   "seqV1": "LMLMHLLM",
    "finisher": "桃园同心",
    "finisherVariant": "f_flurry",
    "why": "双股剑：轻中交替的双剑连环",
@@ -332,7 +373,8 @@
   },
   {
    "name": "曹操",
-   "seq": "MLLMHMLM",
+   "seq": "MLHLM",
+   "seqV1": "MLLMHMLM",
    "finisher": "倚天出鞘",
    "finisherVariant": "f_pierce",
    "why": "剑：中段起落，收放有度",
@@ -340,7 +382,8 @@
   },
   {
    "name": "周瑜",
-   "seq": "LMLMHMLL",
+   "seq": "MMHLL",
+   "seqV1": "LMLMHMLL",
    "finisher": "曲有误",
    "finisherVariant": "f_flurry",
    "why": "讲究节拍的剑：最后两个轻步像拨弦",
@@ -348,7 +391,8 @@
   },
   {
    "name": "黄盖",
-   "seq": "MMLHLLMH",
+   "seq": "MMHLM",
+   "seqV1": "MMLHLLMH",
    "finisher": "赤壁火船",
    "finisherVariant": "f_cleave",
    "why": "老将：中中起手，重收",
@@ -356,7 +400,8 @@
   },
   {
    "name": "张绣",
-   "seq": "LLMHMLML",
+   "seq": "LLMLH",
+   "seqV1": "LLMHMLML",
    "finisher": "宛城之变",
    "finisherVariant": "f_flurry",
    "why": "枪：快起手，轻步收尾",
@@ -364,7 +409,8 @@
   },
   {
    "name": "周仓",
-   "seq": "MMHLLMHM",
+   "seq": "LLMMH",
+   "seqV1": "MMHLLMHM",
    "finisher": "扛刀随侍",
    "finisherVariant": "f_cleave",
    "why": "大刀：中中重",
@@ -372,7 +418,8 @@
   },
   {
    "name": "关平",
-   "seq": "MMLHLMHL",
+   "seq": "MMLHL",
+   "seqV1": "MMLHLMHL",
    "finisher": "父子同阵",
    "finisherVariant": "f_cleave",
    "why": "前四步与关羽相同（家传），后段不同",
@@ -380,7 +427,8 @@
   },
   {
    "name": "袁绍",
-   "seq": "MLMLMHLH",
+   "seq": "MLHLH",
+   "seqV1": "MLMLMHLH",
    "finisher": "四世三公",
    "finisherVariant": "f_cleave",
    "why": "名门：中轻规整，重收",
@@ -388,7 +436,8 @@
   },
   {
    "name": "诸葛亮",
-   "seq": "LMLMLHLM",
+   "seq": "LMLHM",
+   "seqV1": "LMLMLHLM",
    "finisher": "卧龙吟",
    "finisherVariant": "f_launch",
    "why": "文臣之剑：规整的轻中节拍",
@@ -396,7 +445,8 @@
   },
   {
    "name": "马岱",
-   "seq": "LMHMLLMH",
+   "seq": "LMLHH",
+   "seqV1": "LMHMLLMH",
    "finisher": "汉中追斩",
    "finisherVariant": "f_pierce",
    "why": "短戟：早出重步，重收",
@@ -404,7 +454,8 @@
   },
   {
    "name": "马克西明",
-   "seq": "MLHMLMHH",
+   "seq": "MLHMH",
+   "seqV1": "MLHMLMHH",
    "finisher": "十六连胜",
    "finisherVariant": "f_grab",
    "why": "巨人摔跤手：重步多，终结擒摔",
@@ -412,7 +463,8 @@
   },
   {
    "name": "芬恩",
-   "seq": "LMLHMLHL",
+   "seq": "LMHML",
+   "seqV1": "LMLHMLHL",
    "finisher": "菲安纳之誓",
    "finisherVariant": "f_flurry",
    "why": "神话英雄：轻快、多变",
@@ -420,7 +472,8 @@
   },
   {
    "name": "范师蔓",
-   "seq": "LLMHLMLH",
+   "seq": "LLMHH",
+   "seqV1": "LLMHLMLH",
    "finisher": "扶南大王",
    "finisherVariant": "f_cleave",
    "why": "扶南雄主：快刀起手，重收",
@@ -428,7 +481,8 @@
   },
   {
    "name": "迦梨迦罗",
-   "seq": "MLMLHLHM",
+   "seq": "MLMHM",
+   "seqV1": "MLMLHLHM",
    "finisher": "文尼大捷",
    "finisherVariant": "f_pierce",
    "why": "朱罗王：中轻节拍，中段收尾",
@@ -436,7 +490,8 @@
   },
   {
    "name": "阿尔达希尔",
-   "seq": "LMMHLHMH",
+   "seq": "LMMLH",
+   "seqV1": "LMMHLHMH",
    "finisher": "万王之王",
    "finisherVariant": "f_pierce",
    "why": "骑矛对冲：两个重步，重收（马上一刺）",
@@ -444,7 +499,8 @@
   },
   {
    "name": "纳尔奇苏斯",
-   "seq": "LLMLHMMH",
+   "seq": "LLMLH",
+   "seqV1": "LLMLHMMH",
    "finisher": "摔跤锁喉",
    "finisherVariant": "f_grab",
    "why": "摔跤手：近身缠打，终结锁喉擒摔",
@@ -452,7 +508,8 @@
   },
   {
    "name": "内敦切利扬",
-   "seq": "MLMHLLML",
+   "seq": "MLMHL",
+   "seqV1": "MLMHLLML",
    "finisher": "塔莱大捷",
    "finisherVariant": "f_flurry",
    "why": "潘地亚王：轻步收尾",
@@ -460,7 +517,8 @@
   },
   {
    "name": "康茂德",
-   "seq": "LMLLMHML",
+   "seq": "LLHML",
+   "seqV1": "LMLLMHML",
    "finisher": "左手剑",
    "finisherVariant": "f_flurry",
    "why": "角斗士皇帝：左手持剑（镜像架势），轻快的角斗节奏",
@@ -468,7 +526,8 @@
   },
   {
    "name": "塞维鲁",
-   "seq": "MMLMHLLH",
+   "seq": "MMLMH",
+   "seqV1": "MMLMHLLH",
    "finisher": "军团拥立",
    "finisherVariant": "f_pierce",
    "why": "罗马短剑重刺：维吉提乌斯「刺而不砍」",
@@ -476,7 +535,8 @@
   },
   {
    "name": "轲比能",
-   "seq": "LMHLLHMM",
+   "seq": "LMHLM",
+   "seqV1": "LMHLLHMM",
    "finisher": "鲜卑控弦",
    "finisherVariant": "f_shot",
    "why": "草原骑将：两重步、两中收尾，终结回身一箭",
@@ -484,7 +544,8 @@
   },
   {
    "name": "蹋顿",
-   "seq": "MLHLLMLH",
+   "seq": "MLLHH",
+   "seqV1": "MLHLLMLH",
    "finisher": "白狼山",
    "finisherVariant": "f_cleave",
    "why": "乌桓骨朵：中轻重起手",
@@ -492,7 +553,8 @@
   },
   {
    "name": "神功皇后",
-   "seq": "LMLLHMLM",
+   "seq": "LMMHM",
+   "seqV1": "LMLLHMLM",
    "finisher": "三韩征伐",
    "finisherVariant": "f_pierce",
    "why": "直刀：轻快、中段收尾",
@@ -500,7 +562,8 @@
   },
   {
    "name": "故国川王",
-   "seq": "LMMLHLML",
+   "seq": "LMMHH",
+   "seqV1": "LMMLHLML",
    "finisher": "平左可虑",
    "finisherVariant": "f_flurry",
    "why": "短戟：轻步收尾",
@@ -508,7 +571,8 @@
   },
   {
    "name": "巴洛马尔",
-   "seq": "MLHLMHLL",
+   "seq": "MLLHL",
+   "seqV1": "MLHLMHLL",
    "finisher": "十一族盟",
    "finisherVariant": "f_cleave",
    "why": "日耳曼战斧：重步在前，轻轻收尾（连斧）",
@@ -516,7 +580,8 @@
   },
   {
    "name": "赞提库斯",
-   "seq": "MMLHMHLH",
+   "seq": "MMLLH",
+   "seqV1": "MMLHMHLH",
    "finisher": "冰河铁骑",
    "finisherVariant": "f_pierce",
    "why": "萨尔马提亚双手长矛（kontos）：中中起手，重收",

@@ -872,3 +872,40 @@
   PD.add(HAND);
   PD.worldHand = (PD.worldHand || []).concat(Object.keys(HAND).filter(k => (PD.worldHand || []).indexOf(k) < 0));
 })();
+
+/* ==========================================================================
+   第六版：各国补充武将（research/v6）里的僧人
+   其余新增武将的文化、性别、画像年龄仍由第二阶段 (1) 的自动规则从 SG.WorldInfo 补上；
+   这里只给僧人（贵霜的论师与译经僧、安世高、维祇难、帛延）光头（hair 'bald'）、无须、披袈裟（toga）。
+   ========================================================================== */
+(function () {
+  const SG = window.SG;
+  const PD = SG.PortraitData;
+  const HAND = {};
+  function group(culture, map) { for (const k in map) HAND[k] = Object.assign({ culture }, map[k]); }
+  const monk = (o) => Object.assign({ hair: { style: 'bald', color: '#2a2220' }, beard: 'none', mustache: 'none', hat: 'none', expr: 'calm' }, o);
+
+  group('kushan', {
+    '世友': monk({ age: 60, skin: '#c8966a', face: { hollow: 0.35, len: 1.04 }, eyes: 'gentle', brows: { shape: 'thin', color: '#8a8480' }, outfit: { type: 'toga', toga: '#c8602a', color2: '#e8a050' } }),
+    '妙音': monk({ age: 55, skin: '#d0a07a', face: { hollow: 0.3 }, eyes: 'narrow', brows: 'thin', outfit: { type: 'toga', toga: '#b8502a', color2: '#d89040' } }),
+    '法救': monk({ age: 50, skin: '#c8966a', eyes: 'sleepy', brows: 'arched', outfit: { type: 'toga', toga: '#d0702e', color2: '#e8b060' } }),
+    '僧伽罗刹': monk({ age: 62, skin: '#b88a60', face: { hollow: 0.45 }, eyes: 'sleepy', brows: { shape: 'bushy', color: '#9a948c' }, outfit: { type: 'toga', toga: '#a8482a', color2: '#d08a40' } }),
+    '支娄迦谶': monk({ age: 45, skin: '#d0a07a', face: { len: 1.05 }, eyes: 'gentle', brows: 'straight', nose: 'aquiline', outfit: { type: 'toga', toga: '#c0582a', color2: '#e0a050' } }),
+    '支曜': monk({ age: 40, skin: '#d0a07a', eyes: 'normal', brows: 'thin', outfit: { type: 'toga', toga: '#c86a30', color2: '#e8b060' } }),
+    '康巨': monk({ age: 40, skin: '#d8aa84', eyes: 'round', brows: 'straight', outfit: { type: 'toga', toga: '#b85a2a', color2: '#e0a050' } }),
+    '康孟详': monk({ age: 32, skin: '#dcb08a', eyes: 'gentle', brows: 'arched', expr: 'smile', outfit: { type: 'toga', toga: '#c8662e', color2: '#e8b060' } }),
+  });
+  group('persia', {
+    // 安世高：让出王位后出家的安息太子，148 年来到洛阳
+    '安世高': monk({ age: 66, skin: '#c89070', face: { hollow: 0.4, len: 1.04 }, eyes: 'gentle', brows: { shape: 'thin', color: '#a8a29a' }, nose: 'aquiline', outfit: { type: 'toga', toga: '#b8562a', color2: '#d89848' } }),
+  });
+  group('india', {
+    '维祇难': monk({ age: 40, skin: '#8a5a38', eyes: 'sharp', brows: 'straight', outfit: { type: 'toga', toga: '#d8803a', color2: '#a8501a' }, acc: ['bigears'] }),
+  });
+  group('tarim', {
+    '帛延': monk({ age: 30, skin: '#d8a880', eyes: 'gentle', brows: 'thin', outfit: { type: 'toga', toga: '#c0602e', color2: '#e0a858' } }),
+  });
+
+  PD.add(HAND);
+  PD.worldHand = (PD.worldHand || []).concat(Object.keys(HAND).filter(k => (PD.worldHand || []).indexOf(k) < 0));
+})();

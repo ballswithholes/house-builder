@@ -288,21 +288,21 @@
           if (st.poseSeg) st.poseSeg.style.display = '';
         } catch (e) { console.error(e); clear3d(); toFallback(); }
       }
-      // 演武：他的八式连段，2.6 秒一轮
+      // 演武：他的五式连段（四式连段 + 终结技），1.8 秒一轮
       function drillPlan(gen) {
-        let seq = 'LLMHLMHH';
+        let seq = 'LLMHM';
         try { const e = SG.Combos && SG.Combos.of(gen); if (e && e.seq) seq = e.seq; } catch (err) { /* 缺省 */ }
-        const steps = [];
+        const steps = [], last = seq.length - 1;
         let li = 0;
-        for (let i = 0; i < 8; i++) {
+        for (let i = 0; i <= last; i++) {
           const t = seq[i];
-          let clip = i === 7 ? (t === 'H' ? 'special' : t === 'M' ? 'light3' : 'heavy') : t === 'L' ? STEP_CLIP.L[li++ % 2] : STEP_CLIP[t][0];
+          let clip = i === last ? (t === 'H' ? 'special' : t === 'M' ? 'light3' : 'heavy') : t === 'L' ? STEP_CLIP.L[li++ % 2] : STEP_CLIP[t][0];
           steps.push(clip);
         }
         const durs = steps.map(c => { const ci = st.fig && st.fig.clipInfo ? st.fig.clipInfo(c) : null; return ci ? ci.dur : 0.5; });
         const total = durs.reduce((a, b) => a + b, 0);
-        const k = 2.6 / Math.max(0.5, total);
-        return { steps, durs: durs.map(d => d * k), raw: durs, total: 2.6 + 0.6 };
+        const k = 1.8 / Math.max(0.5, total);
+        return { steps, durs: durs.map(d => d * k), raw: durs, total: 1.8 + 0.6 };
       }
       st._update = dt => {
         if (st.disposed || st.fallback || !st.fig) return;
@@ -320,8 +320,8 @@
           else if (P === 'drill' && st.drill) {
             const D = st.drill;
             let tt = st.t % D.total, i = 0;
-            while (i < 8 && tt > D.durs[i]) { tt -= D.durs[i]; i++; }
-            if (i >= 8) fig.setPose('idle', tt);
+            while (i < D.steps.length && tt > D.durs[i]) { tt -= D.durs[i]; i++; }
+            if (i >= D.steps.length) fig.setPose('idle', tt);
             else fig.setPose(D.steps[i], tt / D.durs[i] * D.raw[i]);
           }
           fig.update(dt);
@@ -768,17 +768,17 @@
           try { preset = SG.isTouch ? 'touch' : (SG.DuelGame && SG.DuelGame.settings ? (SG.DuelGame.settings().keys || 'v4') : 'v4'); } catch (e) { preset = 'v4'; }
           const keys = (Cb.KEYS && Cb.KEYS[preset]) || { L: 'J', M: 'K', H: 'L' };
           const L = h('div', 'sg-sk-l', null, top);
-          sec(L, '招式谱 · 八式连段', esc(keys.L + ' 轻 · ' + keys.M + ' 中 · ' + keys.H + ' 重'));
+          sec(L, '招式谱 · 五式连段', esc(keys.L + ' 轻 · ' + keys.M + ' 中 · ' + keys.H + ' 重'));
           const row = h('div', 'sg-combo', null, L);
           d.steps.forEach((s, i) => {
             const t = s.type;
-            const fin = i === 7;
+            const fin = i === d.steps.length - 1;
             const tag = s.tags.length ? s.tags[s.tags.length - 1] === '可被看破' && s.tags.length > 1 ? s.tags[0] : s.tags[0] : '';
             const el = h('div', 'sg-cstep t-' + (t === '?' ? 'u' : t) + (fin ? ' is-fin' : ''), '<kbd>' + (s.known ? esc(keys[t] || '') : '？') + '</kbd>' +
               '<span class="sg-cseal">' + esc(s.glyph) + '</span><small>' + (s.known ? ({ L: '轻', M: '中', H: '重' }[t]) + ' ' + s.dmgPct + '%' : '未见识') + '</small>' +
               (fin ? '<span class="sg-ctag is-fin">终结</span>' : tag ? '<span class="sg-ctag">' + esc(tag) + '</span>' : ''), row);
             UI().tip(el, () => s.known ? '第 ' + s.i + ' 式 · ' + esc(s.tags.join(' · ') || '终结技') : '在单挑中见识过的招式会记下来');
-            if (i < 7) h('i', 'sg-carrow', '›', row);
+            if (!fin) h('i', 'sg-carrow', '›', row);
           });
           const Rr = h('div', 'sg-sk-r', null, top);
           h('div', 'sg-fin-name', esc(d.finisher.name), Rr);

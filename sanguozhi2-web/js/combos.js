@@ -1,54 +1,77 @@
 'use strict';
 /* ==========================================================================
-   三国志-霸王的世界 · 第四版 · 招式谱（八式连段，COMBAT-V4 §8、§10–§12）
-   每名武将一串固定的 8 步 L 轻 / M 中 / H 重；第 1–7 步为连段步，第 8 步为有名字的终结技。
-   数据在 js/combo-data.js（tools/gen-combos.js 生成并冻结：SG.ComboData = { version, entries: { 姓名: 'seq|终结技|变体×8|h/g' } }）；
+   三国志-霸王的世界 · 第四版 · 招式谱（五式连段；数据格式 v2，原八式 v1 见 tools/combo-migrations.json）
+   每名武将一串固定的 5 步 L 轻 / M 中 / H 重；第 1–4 步为连段步，第 5 步为有名字的终结技（好记：四下连打 + 一记收尾）。
+   数据在 js/combo-data.js（tools/gen-combos.js 生成并冻结：SG.ComboData = { version: 2, entries: { 姓名: 'seq|终结技|变体×5|h/g' } }）；
    本文件解析数据、提供运行时兜底（未在表中的武将，如模组武将）、校验、见识（招式知识）与熟练度。
    纯逻辑，Node 可测；生成工具 tools/gen-combos.js 与运行时兜底共用这里的同一套规则（合法性、适配分、命名、变体）。
 
-   SG.Combos.of(gen | name) → { name, seq, steps: [{ type, variant }]×7, finisher: { type, variant, name }, kStr, nH, src: 'hand'|'gen'|'fallback' }
+   SG.Combos.of(gen | name) → { name, seq, steps: [{ type, variant }]×4, finisher: { type, variant, name }, kStr, nH, src: 'hand'|'gen'|'fallback' }
    SG.Combos.all() → [entry…]（表中全部，按表序）         SG.Combos.has(name)
-   SG.Combos.kStr(seq) · raw(seq) · nH(seq) · legal(seq) → '' | 违规原因 · legalSet() → 790 串 · hamming(a, b)
-   SG.Combos.fit(g, seq, cls) · classOf(gen) → 'pole'|'heavy'|'one'|'dual' · glyphs(seq, preset) → [{ type, glyph, key }]×8
-   SG.Combos.validate() → { ok, problems, n, kStrRange, legal, spare }（C1–C5、R1–R4、kStr 区间）
-   见识（§12.2，存档 G.combos = { known: { 姓名: 0..255 }, mastery: { 姓名: { s, done, onBeat, beatPract } } }）：
-     known(G, name, viewerFaction?) → bitmask（本势力武将恒为 255）   markSeen(G, name, stepIdx 0–7 | bitmask, isMask)
+   SG.Combos.kStr(seq) · raw(seq) · nH(seq) · legal(seq) → '' | 违规原因 · legalSet() → 合法的 5 步类型串 · hamming(a, b)
+   SG.Combos.key(seq, variants) → 整套招式的身份（类型 + 每步动作变体 + 终结变体）：R1 要求全表唯一
+   SG.Combos.fit(g, seq, cls) · classOf(gen) → 'pole'|'heavy'|'one'|'dual' · glyphs(seq, preset) → [{ type, glyph, key }]×5
+   SG.Combos.fromV1(seq8) → 由旧的八式串取最接近的五式串（保留前 4 步与终结类型，必要时就近改一步）
+   SG.Combos.validate() → { ok, problems, n, kStrRange, legal, capacity, spare }（C0–C6、R1–R4、kStr 区间）
+   见识（§12.2，存档 G.combos = { v: 2, known: { 姓名: 0..31 }, mastery: { 姓名: { s, done, onBeat, beatPract } } }）：
+     known(G, name, viewerFaction?) → bitmask（本势力武将恒为 FULL = 31）   markSeen(G, name, stepIdx 0–4 | bitmask, isMask)
      markAll(G, name)（俘获 / 登用）   describe(gen, viewerFaction?, G?) → 人物菜单「武艺」页的内容（§12.1）
      mastery(G, name) · addMastery(G, name, { complete, allOnBeat, vsKanpa })
-   存档：SG.MigrateV4 自动发现 migrate / init / saveKeys（INTEGRATION §6.2：COMBAT 最后迁移，旧档的见识为空）。
+   存档：SG.MigrateV4 自动发现 migrate / init / load / saveKeys（INTEGRATION §6.2：COMBAT 最后迁移，旧档的见识为空）；
+     load：八式时代（G.combos 没有 v 或 v < 2）的见识按步换算到五式（第 1–3 步照搬，旧第 4–7 步任一见过 → 第 4 步，旧终结 → 新终结），熟练星照留。
    ========================================================================== */
 (function () {
   const SG = window.SG;
 
+  // ---- 步数：4 个连段步 + 终结技 ----
+  const N = 5, FI = N - 1, FULL = (1 << N) - 1, FORMAT = 2;
+
   // ---- §8.5 伤害归一化（与 js/duel-game.js 的 STEP 表同值；tests/combos.js 断言两边一致）----
+  // 连击衰减 SCALE 按「这一击是本次连击的第几击」：五式的第 1–4 步用前 4 格，终结技取 max(FIN_FLOOR, 第 5 格)。
+  // 全中目标（同武力 76、一个重步）TARGET HP：八式时代是 28；五式更快打完、更难被看破（可看破的只剩第 3–5 步），定为 24
   const BASE = { L: 2.4, M: 3.4, H: 5.0 }, FIN = { L: 5.5, M: 6.5, H: 8.0 };
   const SCALE = [1.00, 1.00, 0.90, 0.80, 0.72, 0.65, 0.60];
-  const FIN_FLOOR = 0.75, SPECIAL_FLOOR = 0.60;
+  const FIN_FLOOR = 0.75, SPECIAL_FLOOR = 0.60, TARGET = 24;
   const scaleOf = n => SCALE[Math.min(SCALE.length, Math.max(1, n)) - 1];
-  function raw(s) { let r = 0; for (let i = 0; i < 7; i++) r += BASE[s[i]] * SCALE[i]; return r + FIN[s[7]] * FIN_FLOOR; }
-  function nH(s) { let n = 0; for (let i = 0; i < 7; i++) if (s[i] === 'H') n++; return n; }
-  function kStr(s) { return (28 / 1.31) / raw(s) * (1 + 0.04 * (nH(s) - 1)); }
+  const FIN_K = Math.max(FIN_FLOOR, scaleOf(N));
+  function raw(s) { let r = 0; for (let i = 0; i < FI; i++) r += BASE[s[i]] * SCALE[i]; return r + FIN[s[FI]] * FIN_K; }
+  function nH(s) { let n = 0; for (let i = 0; i < FI; i++) if (s[i] === 'H') n++; return n; }
+  // 归一：全中 ≈ TARGET（÷ 1.31 = 武力 76 的伤害系数）；连段里每多（少）一个重步 ±4%（重步慢、被挡破绽大，回报略高）
+  function kStr(s) { return (TARGET / 1.31) / raw(s) * (1 + 0.04 * (nH(s) - 1)); }
 
-  // ---- §10.1 合法招式谱 C1–C5 ----
+  // ---- 合法招式谱 C0–C6（五式）----
+  //   C1 起手只能 L / M · C2 第 2 步不能是 H（第 1 步之后要接得上）· C3 连段步里轻、中都要有 · C4 不能三连同类（含终结）·
+  //   C5 连段步里不能 HH（重步之间至少隔一步）· C6 整套至少一个重（连段步或终结）
   function legal(s) {
-    if (!/^[LMH]{8}$/.test(s || '')) return 'C0 format';
+    if (!new RegExp('^[LMH]{' + N + '}$').test(s || '')) return 'C0 format';
     if (s[0] === 'H') return 'C1 starter must be L or M';
     if (s[1] === 'H') return 'C2 no H at step 2';
     const n = { L: 0, M: 0, H: 0 };
-    for (let i = 0; i < 7; i++) n[s[i]]++;
-    if (n.L < 2 || n.M < 2 || n.H < 1 || n.H > 3) return 'C3 counts in steps 1-7';
-    for (let i = 0; i + 2 < 8; i++) if (s[i] === s[i + 1] && s[i] === s[i + 2]) return 'C4 triple at ' + (i + 1);
-    for (let i = 0; i < 6; i++) if (s[i] === 'H' && s[i + 1] === 'H') return 'C5 HH inside steps 1-7';
+    for (let i = 0; i < FI; i++) n[s[i]]++;
+    if (n.L < 1 || n.M < 1) return 'C3 steps 1-4 need an L and an M';
+    for (let i = 0; i + 2 < N; i++) if (s[i] === s[i + 1] && s[i] === s[i + 2]) return 'C4 triple at ' + (i + 1);
+    for (let i = 0; i + 1 < FI; i++) if (s[i] === 'H' && s[i + 1] === 'H') return 'C5 HH inside steps 1-4';
+    if (n.H < 1 && s[FI] !== 'H') return 'C6 needs at least one H';
     return '';
   }
   let ALL = null;
   function legalSet() {
     if (ALL) return ALL;
     ALL = [];
-    (function rec(p) { if (p.length === 8) { const s = p.join(''); if (!legal(s)) ALL.push(s); return; } for (const c of 'LMH') { p.push(c); rec(p); p.pop(); } })([]);
+    (function rec(p) { if (p.length === N) { const s = p.join(''); if (!legal(s)) ALL.push(s); return; } for (const c of 'LMH') { p.push(c); rec(p); p.pop(); } })([]);
     return ALL;
   }
-  function hamming(a, b) { let d = 0; for (let i = 0; i < 8; i++) if (a[i] !== b[i]) d++; return d; }
+  function hamming(a, b) { let d = 0; for (let i = 0; i < N; i++) if (a[i] !== b[i]) d++; return d; }
+  // 由八式串（v1）取五式串：前 4 步 + 原终结类型；不合法时取「改动最靠后、最少」的合法串（第 1 步最不愿改，其次终结类型）
+  const V1_W = [32, 16, 8, 4], V1_WF = 24;
+  function v1Dist(a, b) { let d = 0; for (let i = 0; i < FI; i++) if (a[i] !== b[i]) d += V1_W[i]; if (a[FI] !== b[FI]) d += V1_WF; return d; }
+  function fromV1(seq8, avoid) {
+    const want = String(seq8).slice(0, FI) + String(seq8).slice(-1);
+    if (!legal(want) && !(avoid && avoid.has(want))) return want;
+    let best = null, bd = 1e9;
+    for (const s of legalSet()) { if (avoid && avoid.has(s)) continue; const d = v1Dist(want, s); if (d < bd || (d === bd && s < best)) { bd = d; best = s; } }
+    return best || want;
+  }
 
   // ---- §10.3 适配分（兵器类、勇智政、确定性抖动）----
   const CLASS = { guandao: 'pole', snake: 'pole', ji: 'pole', spear: 'pole', poleblade: 'pole', lance: 'pole', staff: 'pole',
@@ -74,11 +97,11 @@
   function fit(g, s, cls) {
     const w = W[cls || classOf(g)] || W.one, a = ((+g.war || 50) - (+g.intel || 50)) / 100;   // 勇（武高智低）偏重
     let v = 0;
-    for (let i = 0; i < 7; i++) v += s[i] === 'H' ? w.H + 0.3 * a : w[s[i]];
-    v += 2 * w.F[s[7]] + (s[7] === 'H' ? 0.3 * a : 0);
-    let ch = 0; for (let i = 1; i < 8; i++) if (s[i] !== s[i - 1]) ch++;
+    for (let i = 0; i < FI; i++) v += s[i] === 'H' ? w.H + 0.3 * a : w[s[i]];
+    v += 2 * w.F[s[FI]] + (s[FI] === 'H' ? 0.3 * a : 0);
+    let ch = 0; for (let i = 1; i < N; i++) if (s[i] !== s[i - 1]) ch++;
     v += 0.05 * ((+g.intel || 50) / 100) * ch;                       // 智：多变
-    let per = 0; for (let i = 2; i < 8; i++) if (s[i] === s[i - 2]) per++;
+    let per = 0; for (let i = 2; i < N; i++) if (s[i] === s[i - 2]) per++;
     v += 0.04 * ((+g.pol || 50) / 100) * per;                        // 政：规整
     return v + fnv(g.name + '|' + s) / 4294967296 * 0.9;           // 确定性抖动
   }
@@ -111,7 +134,7 @@
   function variantsFor(name, seq, cls, finPin) {
     const out = [];
     let prev = '';
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < FI; i++) {
       const vs = VARIANTS[seq[i]];
       let j = fnv(name + i) % vs.length;
       if (vs[j] === prev) j = (j + 1) % vs.length;
@@ -121,17 +144,41 @@
     out.push(finPin || fl[fnv(name + 'f') % fl.length]);
     return out;
   }
+  // 整套招式的身份：类型串 + 4 个连段步的动作变体 + 终结变体（R1：全表唯一；终结技名另有 R4 全局唯一）
+  function key(seq, vars) { return seq + ':' + vars.join(','); }
+  // 某串的变体组合（连段步：相邻同类不重复；终结：本兵器类的终结变体）按确定次序列出，第 k 个
+  function chainCombos(seq) { let n = 1; for (let i = 0; i < FI; i++) n *= VARIANTS[seq[i]].length - (i > 0 && seq[i] === seq[i - 1] ? 1 : 0); return n; }
+  // 撞了身份（同串同变体）时：从本人的缺省变体出发，依次改第 4、3、2、1 步与终结变体，取第一个没被占用的组合（确定性）
+  function uniqueVariants(name, seq, cls, used, start) {
+    const base = start || variantsFor(name, seq, cls);
+    if (!used || !used.has(key(seq, base))) return base;
+    const fl = (FIN_VARIANTS[cls] || FIN_VARIANTS.one).slice();
+    if (fl.indexOf(base[FI]) < 0) fl.unshift(base[FI]);
+    const opts = [];
+    for (let i = 0; i < FI; i++) { const vs = VARIANTS[seq[i]], j0 = Math.max(0, vs.indexOf(base[i])); opts.push(vs.map((_, k) => vs[(j0 + k) % vs.length])); }
+    const f0 = fl.indexOf(base[FI]), fins = fl.map((_, k) => fl[(f0 + k) % fl.length]);
+    const radix = opts.map(o => o.length).reverse().concat([fins.length]);
+    let total = 1; for (const r of radix) total *= r;
+    for (let c = 1; c < total; c++) {
+      let x = c; const v = new Array(N);
+      for (let i = FI - 1; i >= 0; i--) { v[i] = opts[i][x % opts[i].length]; x = Math.floor(x / opts[i].length); }
+      v[FI] = fins[x % fins.length];
+      let okv = true; for (let i = 1; i < FI; i++) if (v[i] === v[i - 1]) { okv = false; break; }
+      if (okv && !used.has(key(seq, v))) return v;
+    }
+    return null;
+  }
 
   // ---- 表的解析 ----
   const cache = new Map();          // 姓名 → entry（表）
   const fallback = new Map();       // 姓名 → entry（本次运行的兜底，按首次查询的次序；不入存档）
   function table() { return (SG.ComboData && SG.ComboData.entries) || {}; }
   function mkEntry(name, seq, fin, vars, src) {
-    const v = vars && vars.length === 8 ? vars : variantsFor(name, seq, 'one');
+    const v = vars && vars.length === N ? vars : variantsFor(name, seq, 'one');
     return {
       name, seq,
-      steps: Array.from({ length: 7 }, (_, i) => ({ type: seq[i], variant: v[i] })),
-      finisher: { type: seq[7], variant: v[7], name: fin },
+      steps: Array.from({ length: FI }, (_, i) => ({ type: seq[i], variant: v[i] })),
+      finisher: { type: seq[FI], variant: v[FI], name: fin },
       kStr: kStr(seq), nH: nH(seq), src,
     };
   }
@@ -145,7 +192,18 @@
     return e;
   }
 
-  // ---- 运行时兜底（§10.4 第 5 步）：对冻结表 + 本次已发的兜底，取同势力海明距离 ≥ 2、未被占用、适配分最高的一串 ----
+  // ---- 选串（生成工具与运行时兜底共用）----
+  // 五式的类型串只有几十种，不再全表唯一（唯一的是整套身份 key：类型 + 变体）。为免人人挤在同一串上，适配分减去「这一串已有几人用」× SPREAD；
+  // 同一开局势力里不重复（R2；势力人数多过合法串数时才允许重复，relaxed）
+  const SPREAD = 0.08;
+  function pickSeq(g, cls, facSeqs, uses) {
+    const fac = new Set(facSeqs || []);
+    const cand = legalSet().map(s => [fit(g, s, cls) - SPREAD * ((uses && uses.get(s)) || 0), s]).sort((a, b) => b[0] - a[0] || (a[1] < b[1] ? -1 : 1));
+    for (const [, s] of cand) if (!fac.has(s)) return { seq: s, relaxed: false };
+    return { seq: cand[0][1], relaxed: true };
+  }
+
+  // ---- 运行时兜底（§10.4 第 5 步）：对冻结表 + 本次已发的兜底，取同势力不重复、适配分（减去用的人数）最高的一串，变体避开已有的整套身份 ----
   let takenNames = null;
   function namesTaken() {
     if (takenNames) return takenNames;
@@ -169,18 +227,20 @@
     return out;
   }
   function makeFallback(gen) {
-    const used = new Set();
-    for (const n in table()) used.add(table()[n].split('|')[0]);
-    for (const e of fallback.values()) used.add(e.seq);
-    const cls = classOf(gen), fac = factionSeqs(gen);
-    const cand = legalSet().filter(s => !used.has(s)).map(s => [fit(gen, s, cls), s]).sort((a, b) => b[0] - a[0] || (a[1] < b[1] ? -1 : 1));
-    let pick = null;
-    for (const [, s] of cand) if (fac.every(t => hamming(t, s) >= 2)) { pick = s; break; }
-    if (!pick) pick = cand.length ? cand[0][1] : 'LMLMHLMH';   // 790 串用尽（不会发生）：任取一串合法的
+    const keys = new Set(), uses = new Map();
+    for (const n in table()) { const p = table()[n].split('|'); keys.add(key(p[0], (p[2] || '').split(','))); uses.set(p[0], (uses.get(p[0]) || 0) + 1); }
+    for (const e of fallback.values()) { keys.add(key(e.seq, e.steps.map(x => x.variant).concat([e.finisher.variant]))); uses.set(e.seq, (uses.get(e.seq) || 0) + 1); }
+    const cls = classOf(gen);
+    let pick = pickSeq(gen, cls, factionSeqs(gen), uses).seq;
+    let vars = uniqueVariants(gen.name, pick, cls, keys);
+    if (!vars) {   // 这一串的变体组合用尽（要上万人才会发生）：换下一串
+      for (const s of legalSet()) { vars = uniqueVariants(gen.name, s, cls, keys); if (vars) { pick = s; break; } }
+      if (!vars) vars = variantsFor(gen.name, pick, cls);
+    }
     const taken = namesTaken();
-    const fin = finisherName(gen.name, cultureOf(gen), cls, pick[7], taken);
+    const fin = finisherName(gen.name, cultureOf(gen), cls, pick[FI], taken);
     taken.add(fin);
-    return mkEntry(gen.name, pick, fin, variantsFor(gen.name, pick, cls), 'fallback');
+    return mkEntry(gen.name, pick, fin, vars, 'fallback');
   }
 
   function of(gen) {
@@ -205,12 +265,16 @@
     const k = KEYS[preset] || KEYS.v4;
     return String(seq || '').split('').map(t => ({ type: t, glyph: GLYPH[t], key: k[t], color: COLOR[t] }));
   }
-  function glyphText(seq) { const g = String(seq).split('').map(t => GLYPH[t]); return g.slice(0, 7).join(' ') + ' · ' + g[7]; }
+  function glyphText(seq) { const g = String(seq).split('').map(t => GLYPH[t]); return g.slice(0, FI).join(' ') + ' · ' + g[FI]; }
 
   // ---- 校验（tests/combos.js 与 tools/gen-combos.js check）----
+  // C0–C6 合法；R1 整套身份（类型 + 变体）全表唯一；R2 同一开局势力的武将类型串互不相同（势力人数多于合法串数时不判）；
+  // R3 手写条目两两不同（类型串 + 终结变体）；R4 终结技名全局唯一、不与必杀 / 计策同名；kStr 区间
+  // capacity：还能容纳的整套身份数（每串的连段变体组合 × 2 个终结变体——双持类只有 2 个，取最少的算），spare = capacity − 已用
+  function capacity() { let c = 0; for (const s of legalSet()) c += chainCombos(s) * 2; return c; }
   function validate() {
     const problems = [], T = table(), names = Object.keys(T);
-    const seqs = new Map(), fins = new Map();
+    const keys = new Map(), fins = new Map(), uses = new Map();
     let kMin = 9, kMax = 0;
     const taken = new Set();
     try { for (const t of (SG.Defs && SG.Defs.tactics) || []) taken.add(t.name); } catch (e) { /* 无 */ }
@@ -221,18 +285,21 @@
       const e = parse(n);
       const why = legal(e.seq);
       if (why) problems.push(`${n} ${e.seq}: ${why}`);
-      if (seqs.has(e.seq)) problems.push(`R1 ${n} and ${seqs.get(e.seq)} share ${e.seq}`); else seqs.set(e.seq, n);
+      const vars = e.steps.map(x => x.variant).concat([e.finisher.variant]), k = key(e.seq, vars);
+      if (keys.has(k)) problems.push(`R1 ${n} and ${keys.get(k)} share the whole combo ${k}`); else keys.set(k, n);
+      uses.set(e.seq, (uses.get(e.seq) || 0) + 1);
       if (!e.finisher.name) problems.push(`${n}: no finisher name`);
       if (fins.has(e.finisher.name)) problems.push(`R4 finisher name ${e.finisher.name} used by ${n} and ${fins.get(e.finisher.name)}`); else fins.set(e.finisher.name, n);
       if (taken.has(e.finisher.name)) problems.push(`R4 finisher name ${e.finisher.name} (${n}) equals a special / tactic`);
-      for (let i = 0; i < 7; i++) if (VARIANTS[e.seq[i]].indexOf(e.steps[i].variant) < 0) problems.push(`${n}: step ${i + 1} variant ${e.steps[i].variant} not a ${e.seq[i]} variant`);
-      for (let i = 1; i < 7; i++) if (e.steps[i].variant === e.steps[i - 1].variant) problems.push(`${n}: adjacent steps ${i}/${i + 1} share variant ${e.steps[i].variant}`);
+      for (let i = 0; i < FI; i++) if (!e.steps[i] || VARIANTS[e.seq[i]].indexOf(e.steps[i].variant) < 0) problems.push(`${n}: step ${i + 1} variant ${e.steps[i] && e.steps[i].variant} not a ${e.seq[i]} variant`);
+      for (let i = 1; i < FI; i++) if (e.steps[i] && e.steps[i].variant === e.steps[i - 1].variant) problems.push(`${n}: adjacent steps ${i}/${i + 1} share variant ${e.steps[i].variant}`);
       if (ALL_FIN_VARIANTS.indexOf(e.finisher.variant) < 0) problems.push(`${n}: finisher variant ${e.finisher.variant}`);
       kMin = Math.min(kMin, e.kStr); kMax = Math.max(kMax, e.kStr);
       if (e.src === 'hand') hand.push(e);
     }
-    for (let i = 0; i < hand.length; i++) for (let j = i + 1; j < hand.length; j++) if (hamming(hand[i].seq, hand[j].seq) < 2) problems.push(`R3 hand-made ${hand[i].name} / ${hand[j].name} differ by one press`);
-    // R2：开局同势力（任一剧本）两两海明距离 ≥ 2
+    const hs = new Map();
+    for (const e of hand) { const k = e.seq + '/' + e.finisher.variant; if (hs.has(k)) problems.push(`R3 hand-made ${hs.get(k)} / ${e.name} share ${k}`); else hs.set(k, e.name); }
+    // R2：开局同势力（任一剧本）类型串互不相同
     const byFac = {};
     try {
       for (const sc of Object.values(SG.Scenarios || {})) for (const l of sc.Generals || []) {
@@ -240,42 +307,68 @@
         (byFac[p[4]] = byFac[p[4]] || new Set()).add(p[0]);
       }
     } catch (e) { /* 无剧本数据 */ }
-    let r2 = 0;
+    let r2 = 0, r2skip = 0;
+    const L = legalSet().length;
     for (const f in byFac) {
       const ns = [...byFac[f]];
-      for (let i = 0; i < ns.length; i++) for (let j = i + 1; j < ns.length; j++) if (hamming(parse(ns[i]).seq, parse(ns[j]).seq) < 2) { r2++; problems.push(`R2 faction ${f}: ${ns[i]} / ${ns[j]} differ by one press`); }
+      if (ns.length > L) { r2skip++; continue; }
+      const seen = new Map();
+      for (const n of ns) { const q = parse(n).seq; if (seen.has(q)) { r2++; problems.push(`R2 faction ${f}: ${seen.get(q)} / ${n} share ${q}`); } else seen.set(q, n); }
     }
-    return { ok: problems.length === 0, problems, n: names.length, kStrRange: [kMin, kMax], legal: legalSet().length, spare: legalSet().length - seqs.size, factions: Object.keys(byFac).length, r2 };
+    let maxUse = 0; for (const v of uses.values()) maxUse = Math.max(maxUse, v);
+    const cap = capacity();
+    return { ok: problems.length === 0, problems, n: names.length, kStrRange: [kMin, kMax], legal: L, capacity: cap, spare: cap - keys.size,
+      seqsUsed: uses.size, maxUse, factions: Object.keys(byFac).length, r2, r2skip };
   }
 
   // ---- 见识与熟练（§12.2、§12.4；存档 G.combos）----
   function store(G) {
     if (!G) return null;
-    if (!G.combos || typeof G.combos !== 'object') G.combos = { known: {}, mastery: {} };
+    if (!G.combos || typeof G.combos !== 'object') G.combos = { v: FORMAT, known: {}, mastery: {} };
     if (!G.combos.known) G.combos.known = {};
     if (!G.combos.mastery) G.combos.mastery = {};
+    if ((G.combos.v | 0) < FORMAT) upgrade(G.combos);
     return G.combos;
+  }
+  // 八式（v1，8 位）的见识换算成五式（5 位）：第 1–3 步照搬；旧第 4–7 步任一见过 → 第 4 步；旧终结（第 8 位）→ 第 5 步；全知 255 → 31。
+  // 熟练（完成次数、星）照留：同一位武将、同一套路数，只是更短
+  function maskV1(m) {
+    m = (m | 0) & 255;
+    if (m === 255) return FULL;
+    let o = m & 7;
+    if (m & 0x78) o |= 1 << 3;
+    if (m & 0x80) o |= 1 << FI;
+    return o;
+  }
+  function upgrade(st) {
+    const k = st.known || {};
+    for (const n of Object.keys(k)) { const v = maskV1(k[n]); if (v) k[n] = v; else delete k[n]; }
+    st.known = k;
+    st.v = FORMAT;
+    return st;
   }
   function genByName(G, name) { return G && G.generals ? G.generals.find(g => g.name === name) : null; }
   function known(G, name, viewerFaction) {
     G = G || SG.G;
     const vf = viewerFaction !== undefined ? viewerFaction : G ? G.player : -1;
     const g = genByName(G, name);
-    if (g && vf >= 0 && g.faction === vf) return 255;
-    const st = G && G.combos && G.combos.known;
-    return st ? (st[name] | 0) & 255 : 0;
+    if (g && vf >= 0 && g.faction === vf) return FULL;
+    const c = G && G.combos;
+    if (!c || !c.known) return 0;
+    const m = c.known[name] | 0;
+    return (c.v | 0) < FORMAT ? maskV1(m) : m & FULL;
   }
   // 见识（§12.2）：本势力武将恒为全知、不入存档（§16.3「本势力武将不存」）；markAll（俘获 / 登用）照存，日后离去也仍记得
   function markSeen(G, name, step, isMask, force) {
     G = G || SG.G;
-    if (!force) { const g = genByName(G, name); if (g && G && typeof G.player === 'number' && G.player >= 0 && g.faction === G.player) return 255; }
+    if (!force) { const g = genByName(G, name); if (g && G && typeof G.player === 'number' && G.player >= 0 && g.faction === G.player) return FULL; }
     const st = store(G); if (!st) return 0;
-    const bit = isMask ? (step & 255) : (step >= 0 && step < 8 ? 1 << step : 0);
+    const bit = isMask ? (step & FULL) : (step >= 0 && step < N ? 1 << step : 0);
     if (!bit) return st.known[name] | 0;
-    st.known[name] = ((st.known[name] | 0) | bit) & 255;
+    st.known[name] = ((st.known[name] | 0) | bit) & FULL;
     return st.known[name];
   }
-  function markAll(G, name) { return markSeen(G || SG.G, name, 255, true, true); }
+  function markAll(G, name) { return markSeen(G || SG.G, name, FULL, true, true); }
   function mastery(G, name) {
     G = G || SG.G;
     const m = G && G.combos && G.combos.mastery && G.combos.mastery[name];
@@ -302,15 +395,15 @@
     G = G || SG.G;
     const e = of(gen);
     if (!e) return null;
-    const name = e.name, mask = G ? known(G, name, viewerFaction) : 255;
+    const name = e.name, mask = G ? known(G, name, viewerFaction) : FULL;
     const war = (gen && +gen.war) || 76;
     const D = SG.DuelGame;
     const pow = D && D.WEAPONS && D.lookOf ? ((D.WEAPONS[D.lookOf(typeof gen === 'string' ? { name } : gen).weapon] || {}).pow || 1) : 1;
-    const dmgAt = (base, n) => base * e.kStr * pow * (0.55 + war / 100) * (n >= 8 ? Math.max(FIN_FLOOR, scaleOf(n)) : scaleOf(n));
+    const dmgAt = (base, n) => base * e.kStr * pow * (0.55 + war / 100) * (n >= N ? Math.max(FIN_FLOOR, scaleOf(n)) : scaleOf(n));
     const steps = [];
     let tot = 0;
-    for (let i = 0; i < 8; i++) {
-      const t = e.seq[i], fin = i === 7, base = fin ? FIN[t] : BASE[t];
+    for (let i = 0; i < N; i++) {
+      const t = e.seq[i], fin = i === FI, base = fin ? FIN[t] : BASE[t];
       const d = dmgAt(base, i + 1);
       const isKnown = !!(mask & (1 << i));
       const tags = [];
@@ -325,26 +418,28 @@
     let time = null;
     const ST = D && D.STEP;
     if (ST && D.MOVES) {
-      const allKnown = mask === 255;
+      const allKnown = mask === FULL;
       if (allKnown) {
         time = 0;
-        for (let i = 0; i < 7; i++) { const mv = i === 0 ? D.MOVES[e.seq[0]] : ST[e.seq[i]]; time += mv.startup + 0.6 * mv.active; }
-        time += ST['F' + e.seq[7]].startup;
+        for (let i = 0; i < FI; i++) { const mv = i === 0 ? D.MOVES[e.seq[0]] : ST[e.seq[i]]; time += mv.startup + 0.6 * mv.active; }
+        time += ST['F' + e.seq[FI]].startup;
       }
     }
+    const fk = mask & (1 << FI);
     return {
-      name, seq: mask === 255 ? e.seq : e.seq.split('').map((t, i) => (mask & (1 << i)) ? t : '?').join(''),
+      name, seq: mask === FULL ? e.seq : e.seq.split('').map((t, i) => (mask & (1 << i)) ? t : '?').join(''),
       glyphs: steps.map(s => s.glyph), steps,
-      finisher: { name: mask & 128 ? e.finisher.name : '？', type: mask & 128 ? e.finisher.type : '?', known: !!(mask & 128) },
-      totals: { dmgPct: Math.round(tot), allKnown: mask === 255, time, finCrit: 0.10 },
+      finisher: { name: fk ? e.finisher.name : '？', type: fk ? e.finisher.type : '?', known: !!fk },
+      totals: { dmgPct: Math.round(tot), allKnown: mask === FULL, time, finCrit: 0.10 },
       stars: G ? mastery(G, name).s : 0, mask, src: e.src,
-      hint: mask === 255 ? '' : '在单挑中见识过的招式会记下来',
+      hint: mask === FULL ? '' : '在单挑中见识过的招式会记下来',
     };
   }
 
   const Combos = {
+    N, FI, FULL, FORMAT, TARGET, FIN_K, SPREAD,
     BASE, FIN, SCALE, FIN_FLOOR, SPECIAL_FLOOR, VARIANTS, FIN_VARIANTS, ALL_FIN_VARIANTS, CLASS, W, PRE, CPRE, SUF, GLYPH, COLOR, KEYS,
-    of, all, has, raw, nH, kStr, legal, legalSet, hamming, fit, classOf, weaponKey, fnv, finisherName, variantsFor, cultureOf, scaleOf,
+    of, all, has, raw, nH, kStr, legal, legalSet, hamming, key, chainCombos, uniqueVariants, pickSeq, fromV1, capacity, maskV1, fit, classOf, weaponKey, fnv, finisherName, variantsFor, cultureOf, scaleOf,
     glyphs, glyphText, validate, known, markSeen, markAll, mastery, addMastery, describe,
     // 测试用：清空本次运行的兜底与缓存（表被替换后）
     _reset() { cache.clear(); fallback.clear(); takenNames = null; },
@@ -355,6 +450,8 @@
     // 见识与熟练是懒建的（第一次 markSeen / addMastery 时才有 G.combos）：新游戏与没见识过任何招式谱的存档不带此键（缺省即 0，§12.2）
     migrate(G) { if (G && G.combos) store(G); },
     init(G) { if (G && G.combos) store(G); },
+    // 读 v4 存档：八式时代的见识（G.combos.v 缺省 / < 2）换算到五式（store → upgrade）
+    load(G) { if (G && G.combos) store(G); },
   };
   SG.Combos = Combos;
 

@@ -153,7 +153,11 @@ section('5 formats: best-of-three final, third place, round names, too few entra
   eq(TY.podium(T).length, 3, 'podium of three');
   ok(T.rounds.every(r => r.matches.every(m => m.kind === 'bye' || m.games.length >= 1)), 'every non-bye match has its games recorded');
   const gw = january(game('world', 7)), Tw = TY.autoAll(gw);
-  eq(Tw.rounds[0].name, '预赛', 'world: a first round with fewer than S/8 matches is the play-in'); eq(Tw.rounds[1].name, '首轮', 'world: then the first round');
+  // 世界剧本的人数随武将表变化（第六版加了外域武将）：按首轮的真实对局数推出该叫「预赛」还是「首轮」
+  const w0 = Tw.rounds[0].matches.filter(m => m.a && m.b).length, playIn = Tw.S >= 16 && w0 < Tw.S * SG.TourneyData.PLAY_IN_FRACTION;
+  info('world field: S = ' + Tw.S + ', ' + w0 + ' real matches in round 1 → ' + (playIn ? 'play-in' : 'first round'));
+  if (playIn) { eq(Tw.rounds[0].name, '预赛', 'world: a first round with fewer than S/8 matches is the play-in'); eq(Tw.rounds[1].name, '首轮', 'world: then the first round'); }
+  else eq(Tw.rounds[0].name, '首轮', 'world: a full first round is named the first round');
   // 人数不足四人：停办
   const g3 = january(game('classic', 7));
   for (const x of g3.generals) if (x.faction >= 0 && x.name !== '关羽' && x.name !== '张飞' && x.name !== '吕布') x.war = Math.min(x.war, 50);

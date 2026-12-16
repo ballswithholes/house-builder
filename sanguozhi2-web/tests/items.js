@@ -115,8 +115,10 @@ section('§2a starting gear (ITEMS §8.3–§8.10)', () => {
   for (const scen of ['classic', 'world']) {
     const g = newGame(scen === 'world' ? 'roma' : 'liubei', 3, scen);
     const n = Object.keys(g.items.inst).length;
-    info(`${scen}: ${n} item instances at start (spec ≈ ${scen === 'world' ? 1500 : 500})`);
-    ok(n >= (scen === 'world' ? 1200 : 400) && n <= (scen === 'world' ? 2400 : 900), scen + ' instance count plausible');
+    // 每名武将约 4 件起始装备：上限按武将数算（第六版世界剧本由 499 人增到 794 人，约 3260 件）
+    const nGen = g.generals.length;
+    info(`${scen}: ${n} item instances at start for ${nGen} generals (${(n / nGen).toFixed(2)} each)`);
+    ok(n >= (scen === 'world' ? 1200 : 400) && n / nGen <= 5, scen + ' instance count plausible');
     const alive = g.generals.filter(x => !x.dead);
     eq(alive.filter(x => !Gear.item(x, 'weapon')).length, 0, scen + ': every general has a weapon');
     eq(alive.filter(x => !Gear.item(x, 'armour')).length, 0, scen + ': every general has armour');
