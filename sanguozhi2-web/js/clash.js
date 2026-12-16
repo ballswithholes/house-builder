@@ -3909,7 +3909,9 @@ void main() {
       const k = this.chunks.filter(c => c.si === ch.si && c.t < ch.t).length;
       x += (k % 2 ? 0.6 : -0.4) * A.dir;
       // 两军接战后中心会挤在一起：各自的飘字保持在接敌线本方一侧，免得数字叠在一起
-      const xc = this.contactLine(o), gap = 1.35;
+      // 会心一拍前后，守方的普通飘字再让开一些——那一块留给朱印与金色的「−N!」
+      const seal = this.crit && ch.si === 1 && !crit && ch.t > TL.contact - 0.05 && ch.t < this.critT + 0.9;
+      const xc = this.contactLine(o), gap = seal ? 2.75 : 1.35;
       x = A.dir > 0 ? Math.min(x, xc - gap) : Math.max(x, xc + gap);
       // 会心：金色的「−N!」，更大，落在守方前排上方（印章之下）
       if (crit) { this.hud.pop(V(xc + 1.95, 1.5, ZC), '−' + ch.amount + '!', 'crit'); return; }

@@ -604,6 +604,8 @@
     const tl = (TL && TL.melee1 && TL.contact) ? TL : { contact: 1.66, melee1: 2.56, slowW: 0.16, slowK: 0.42 };
     if (C && typeof C.tlMap === 'function' && TL) {
       try { melee = C.tlMap(TL.melee1) - C.tlMap(TL.contact); critStab = C.tlMap(TL.contact + 0.36) - C.tlMap(TL.contact); } catch (e) { /* 默认 */ }
+      // 第五版：clash.js 给出实际播放秒数（计入接敌慢镜头与会心一拍）——强奏对准会心命中的那一帧
+      if (typeof C.realT === 'function' && C.CRIT_BEAT) { try { const r = C.realT(TL.contact + C.CRIT_BEAT.hit, true) - C.realT(TL.contact, true); if (r > 0 && r < 3) critStab = r; } catch (e) { /* 默认 */ } }
     } else if (!(C && typeof C.tlMap === 'function')) {
       const sw = tl.slowW || 0, sk = tl.slowK || 1;
       melee = (tl.melee1 - tl.contact) - sw + sw / sk;

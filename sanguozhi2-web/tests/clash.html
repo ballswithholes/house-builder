@@ -319,7 +319,9 @@
           while (!(C.active && C.active.built && C.active.state === 'run') && performance.now() - t0 < 60000) await new Promise(r => setTimeout(r, 20));
           const sc = C.active;
           if (!sc) { rows.push({ name: c.name, err: 'no scene' }); await p; continue; }
+          // 定步推进期间不让场景自己走：宿主的 update 换成空函数，自驱动的那一路（独立测试页用，按 lastHost 判断）也按住
           const upd = sc.update; sc.update = () => {};
+          sc.lastHost = Infinity;
           const onChunk = sc.onChunk.bind(sc);
           const loss = [0, 0], kinds = {};
           let steps = 0, tris = 0, calls = 0, critT = null, err = null;
@@ -337,7 +339,7 @@
           } catch (e) { err = String(e && e.message || e); }
           // sc.real 自开场（t = 0）起累计；此刻刚由 run 转入淡出
           const total = +(sc.real + 0.4).toFixed(3);
-          sc.update = upd;
+          sc.update = upd; sc.lastHost = 0;
           await p;
           const base = c.base ? by[c.base] : null;
           const want = c.add !== undefined ? (base != null ? +(base + c.add).toFixed(3) : null) : c.want;
@@ -397,6 +399,7 @@
           const sc = SG.Clash.active;
           if (sc) {
             const upd = sc.update; sc.update = () => {};
+            sc.lastHost = Infinity;
             let steps = 0;
             while (sc.state === 'run' && steps < 3000) {
               if (SG.Clash._cut) SG.Clash._cut.end();
@@ -404,7 +407,7 @@
               sc.advance(1 / 30); steps++;
               if (steps % 12 === 0) { SG.Gfx.render(); await new Promise(r => setTimeout(r, 0)); }
             }
-            sc.update = upd;
+            sc.update = upd; sc.lastHost = 0;
           }
           await p;
           await new Promise(r => setTimeout(r, 120));
