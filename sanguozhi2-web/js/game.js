@@ -518,6 +518,9 @@
       const main = h('div', 'sg-title-main', '<span class="sg-title-ba">霸</span><span>王的世界</span>', hero);
       main.setAttribute('aria-hidden', 'true');
       h('div', 'sg-title-seal', '霸', hero).setAttribute('aria-hidden', 'true');
+      // 第五版：英文界面里墨书标题照旧是书法（不译），其下加一行英文名
+      for (const el of [top, main, hero.querySelector('.sg-title-seal')]) el.setAttribute('data-no-i18n', '');
+      h('div', 'sg-title-en', 'Three Kingdoms · World of the Overlord', hero).setAttribute('aria-hidden', 'true');
       h('div', 'sg-title-sub', '群雄逐鹿　·　四海归一', hero).setAttribute('aria-hidden', 'true');
       const board = h('div', 'sg-title-board', '<i class="sg-tb-beam"></i>', title);
       const menu = h('div', 'sg-title-menu', null, board);
@@ -543,6 +546,7 @@
       SG.UI.button(menu, '功业 · 图鉴', () => { choice = 4; }, { kind: 'plaque', icon: 'dossier', className: 'sg-tb-dossier', why: SG.EngageScreen && SG.EngageScreen.hall ? undefined : '开局之后在「菜单 → 卷宗」查看功业与图鉴。' });
       SG.UI.button(menu, '设　　置', () => { choice = 5; }, { kind: 'plaque', icon: 'settings' });
       SG.UI.button(menu, '操作说明', () => { choice = 2; }, { kind: 'plaque', icon: 'help' });
+      if (SG.I18n && SG.I18n.langSwitch) SG.I18n.langSwitch(menu).classList.add('sg-title-lang');   // 第五版：界面语言
       h('div', 'sg-title-foot', '第四版 · 程序生成的山河与人物　　' + (SG.isTouch ? '拖动平移 · 双指缩放 · 轻触选取' : '拖动平移 · 滚轮缩放 · WASD 移动 · Q / E 旋转'), title);
       // 游戏中「读取」：菜单记下档位后重新载入页面，这里直接读入，跳过标题
       let bootSlot = null;

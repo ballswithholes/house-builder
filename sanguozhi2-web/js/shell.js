@@ -700,7 +700,7 @@
         fx.addEventListener('pointerdown', skip);
         window.addEventListener('keydown', key, true);
         const sub = yearZh(g.year) + '年 · ' + SEASON_ZH[g.month] + ' · ' + TERM[g.month];
-        fx.innerHTML = '<div class="sg-mfx-wash"></div><div class="sg-mfx-c"><div class="sg-mfx-m">' + monthZh(g.month).split('').map((ch, i) => '<span style="--i:' + i + '">' + ch + '</span>').join('') + '</div><div class="sg-mfx-s">' + esc(sub) + '</div></div>';
+        fx.innerHTML = '<div class="sg-mfx-wash"></div><div class="sg-mfx-c"><div class="sg-mfx-m">' + Array.from(SG.I18n && SG.I18n.isEn() ? SG.I18n.tr(monthZh(g.month)) : monthZh(g.month)).map((ch, i) => '<span style="--i:' + i + '">' + ch + '</span>').join('') + '</div><div class="sg-mfx-s">' + esc(sub) + '</div></div>';
         if (reduced()) {
           fx.classList.add('is-reduced');
           sfx('ui-month', 0.7);

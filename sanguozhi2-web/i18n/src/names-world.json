@@ -1,0 +1,3336 @@
+[
+ {
+  "zh": "公孙度",
+  "kind": "person",
+  "orig": "公孫度 Gongsun Du",
+  "role": "辽东太守 → 自立辽东侯、平州牧"
+ },
+ {
+  "zh": "公孙康",
+  "kind": "person",
+  "orig": "公孫康 Gongsun Kang",
+  "role": "公孙度长子；204年嗣位辽东太守"
+ },
+ {
+  "zh": "公孙恭",
+  "kind": "person",
+  "orig": "公孫恭 Gongsun Gong",
+  "role": "公孙度次子；221年继兄为辽东太守"
+ },
+ {
+  "zh": "柳毅",
+  "kind": "person",
+  "orig": "柳毅 Liu Yi",
+  "role": "公孙度所亲吏，后任营州刺史"
+ },
+ {
+  "zh": "阳仪",
+  "kind": "person",
+  "orig": "陽儀 Yang Yi",
+  "role": "公孙度所亲吏"
+ },
+ {
+  "zh": "公孙模",
+  "kind": "person",
+  "orig": "公孫模 Gongsun Mo",
+  "role": "公孙康部将（建安中）"
+ },
+ {
+  "zh": "张敞",
+  "kind": "person",
+  "orig": "張敞 Zhang Chang",
+  "role": "公孙康部将（建安中）"
+ },
+ {
+  "zh": "王烈",
+  "kind": "person",
+  "orig": "王烈 Wang Lie",
+  "role": "平原名士，避董卓之乱至辽东"
+ },
+ {
+  "zh": "管宁",
+  "kind": "person",
+  "orig": "管寧 Guan Ning",
+  "role": "北海名士，避乱辽东三十七年"
+ },
+ {
+  "zh": "邴原",
+  "kind": "person",
+  "orig": "邴原 Bing Yuan",
+  "role": "北海名士，避乱辽东"
+ },
+ {
+  "zh": "国渊",
+  "kind": "person",
+  "orig": "國淵 Guo Yuan",
+  "role": "郑玄弟子，随管宁、邴原避乱辽东"
+ },
+ {
+  "zh": "凉茂",
+  "kind": "person",
+  "orig": "涼茂 Liang Mao",
+  "role": "曹操所任乐浪太守，被公孙度扣留"
+ },
+ {
+  "zh": "故国川王",
+  "kind": "person",
+  "orig": "고국천왕 Gogukcheon (Go Nammu)",
+  "role": "高句丽第9代王（179—197在位）"
+ },
+ {
+  "zh": "延优",
+  "kind": "person",
+  "orig": "고연우 Go Yeonu (Sansang)",
+  "role": "王弟；197年即位为山上王"
+ },
+ {
+  "zh": "发歧",
+  "kind": "person",
+  "orig": "고발기 Go Balgi",
+  "role": "新大王之子、王族"
+ },
+ {
+  "zh": "罽须",
+  "kind": "person",
+  "orig": "고계수 Go Gyesu",
+  "role": "王子（新大王之子，延优之弟）"
+ },
+ {
+  "zh": "於畀留",
+  "kind": "person",
+  "orig": "어비류 Eo Biryu",
+  "role": "中畏大夫、沛者；王后于氏亲族"
+ },
+ {
+  "zh": "左可虑",
+  "kind": "person",
+  "orig": "좌가려 Jwa Garyeo",
+  "role": "评者；王后于氏亲族"
+ },
+ {
+  "zh": "优居",
+  "kind": "person",
+  "orig": "우거 Ugeo",
+  "role": "大加（大贵族）"
+ },
+ {
+  "zh": "然人",
+  "kind": "person",
+  "orig": "연인 Yeonin",
+  "role": "主簿"
+ },
+ {
+  "zh": "乙巴素",
+  "kind": "person",
+  "orig": "을파소 Eul Paso",
+  "role": "西鸭渌谷左勿村农夫；191年拜国相"
+ },
+ {
+  "zh": "晏留",
+  "kind": "person",
+  "orig": "안류 An Yu",
+  "role": "东部人；191年四部共举，后为于台"
+ },
+ {
+  "zh": "高优娄",
+  "kind": "person",
+  "orig": "고우루 Go Uru",
+  "role": "203年继乙巴素为国相"
+ },
+ {
+  "zh": "尉仇台",
+  "kind": "person",
+  "orig": "위구태 Wigutae",
+  "role": "夫余王"
+ },
+ {
+  "zh": "简位居",
+  "kind": "person",
+  "orig": "간위거 Ganwigeo",
+  "role": "尉仇台之子，继位为夫余王"
+ },
+ {
+  "zh": "肖古王",
+  "kind": "person",
+  "orig": "초고왕 Chogo",
+  "role": "百济第5代王（166—214在位）"
+ },
+ {
+  "zh": "仇首",
+  "kind": "person",
+  "orig": "구수 Gusu",
+  "role": "肖古王长子，214年即位"
+ },
+ {
+  "zh": "真果",
+  "kind": "person",
+  "orig": "진과 Jin Gwa",
+  "role": "北部人，百济将领"
+ },
+ {
+  "zh": "古尔",
+  "kind": "person",
+  "orig": "고이왕 Goi",
+  "role": "《三国史记》称盖娄王次子、肖古王之弟；234—286在位"
+ },
+ {
+  "zh": "伐休",
+  "kind": "person",
+  "orig": "벌휴 이사금 Beolhyu Isageum",
+  "role": "斯卢（新罗）第9代王（184—196在位）"
+ },
+ {
+  "zh": "仇道",
+  "kind": "person",
+  "orig": "김구도 Kim Gudo",
+  "role": "波珍飡、左军主"
+ },
+ {
+  "zh": "仇须兮",
+  "kind": "person",
+  "orig": "구수혜 Gusuhye",
+  "role": "一吉飡、右军主"
+ },
+ {
+  "zh": "薛支",
+  "kind": "person",
+  "orig": "설지 Seolji",
+  "role": "190年代仇道为左军主"
+ },
+ {
+  "zh": "奈解",
+  "kind": "person",
+  "orig": "내해 Naehae",
+  "role": "伐休之孙（伊买之子），196年即位"
+ },
+ {
+  "zh": "昔于老",
+  "kind": "person",
+  "orig": "석우로 Seok Uro",
+  "role": "奈解之子；伊飡、舒弗邯"
+ },
+ {
+  "zh": "利音",
+  "kind": "person",
+  "orig": "이음 Ieum",
+  "role": "王子；伊伐飡、兼知内外兵马事"
+ },
+ {
+  "zh": "助贲",
+  "kind": "person",
+  "orig": "조분 Jobun",
+  "role": "伐休之孙（骨正之子），230—247在位"
+ },
+ {
+  "zh": "首露王",
+  "kind": "person",
+  "orig": "수로왕 Suro",
+  "role": "金官伽倻始祖（传42—199在位）"
+ },
+ {
+  "zh": "居登",
+  "kind": "person",
+  "orig": "거등왕 Geodeung",
+  "role": "首露王与许黄玉之子，199年嗣位"
+ },
+ {
+  "zh": "卑弥呼",
+  "kind": "person",
+  "orig": "卑弥呼 Himiko（ひみこ）",
+  "role": "倭女王，邪马台国王"
+ },
+ {
+  "zh": "难升米",
+  "kind": "person",
+  "orig": "難升米 Nashime（なしめ）",
+  "role": "大夫、率善中郎将"
+ },
+ {
+  "zh": "伊声耆",
+  "kind": "person",
+  "orig": "伊聲耆 Iseki（いせき）",
+  "role": "大夫"
+ },
+ {
+  "zh": "都市牛利",
+  "kind": "person",
+  "orig": "都市牛利 Toshi Gori（としごり）",
+  "role": "次使、率善校尉"
+ },
+ {
+  "zh": "掖邪狗",
+  "kind": "person",
+  "orig": "掖邪狗 Yakuyako（やくやこ）",
+  "role": "大夫、率善中郎将"
+ },
+ {
+  "zh": "载斯乌越",
+  "kind": "person",
+  "orig": "載斯烏越 Sashiao（さしあお）",
+  "role": "倭使"
+ },
+ {
+  "zh": "卑弥弓呼",
+  "kind": "person",
+  "orig": "卑弥弓呼 Himikuko（ひみくこ）",
+  "role": "狗奴国男王"
+ },
+ {
+  "zh": "狗古智卑狗",
+  "kind": "person",
+  "orig": "狗古智卑狗 Kukuchihiko（くくちひこ）",
+  "role": "狗奴国之官"
+ },
+ {
+  "zh": "魁头",
+  "kind": "person",
+  "orig": "Kuitou",
+  "role": "鲜卑大人（檀石槐之孙、和连兄子）"
+ },
+ {
+  "zh": "骞曼",
+  "kind": "person",
+  "orig": "Qianman",
+  "role": "鲜卑王子（和连之子）"
+ },
+ {
+  "zh": "步度根",
+  "kind": "person",
+  "orig": "Budugen",
+  "role": "鲜卑大人（魁头之弟，后继立）"
+ },
+ {
+  "zh": "扶罗韩",
+  "kind": "person",
+  "orig": "Fuluohan",
+  "role": "鲜卑大人（步度根中兄，别拥众数万）"
+ },
+ {
+  "zh": "轲比能",
+  "kind": "person",
+  "orig": "Kebineng",
+  "role": "小种鲜卑大人（后为漠南霸主）"
+ },
+ {
+  "zh": "泄归泥",
+  "kind": "person",
+  "orig": "Xieguini",
+  "role": "鲜卑大人（扶罗韩之子）"
+ },
+ {
+  "zh": "素利",
+  "kind": "person",
+  "orig": "Suli",
+  "role": "东部鲜卑大人（后为魏归义王）"
+ },
+ {
+  "zh": "弥加",
+  "kind": "person",
+  "orig": "Mijia",
+  "role": "东部鲜卑大人（后为魏归义王）"
+ },
+ {
+  "zh": "阙机",
+  "kind": "person",
+  "orig": "Queji",
+  "role": "东部鲜卑大人"
+ },
+ {
+  "zh": "沙末汗",
+  "kind": "person",
+  "orig": "Shamohan",
+  "role": "东部鲜卑亲汉王（厥机之子）"
+ },
+ {
+  "zh": "成律归",
+  "kind": "person",
+  "orig": "Chengliugui",
+  "role": "东部鲜卑王（素利之弟，摄政）"
+ },
+ {
+  "zh": "莫护跋",
+  "kind": "person",
+  "orig": "Muhuba",
+  "role": "慕容部首领（魏率义王）"
+ },
+ {
+  "zh": "丘力居",
+  "kind": "person",
+  "orig": "Qiuliju",
+  "role": "辽西乌丸大人（自称王）"
+ },
+ {
+  "zh": "蹋顿",
+  "kind": "person",
+  "orig": "Tadun",
+  "role": "乌丸大人（丘力居从子，后总摄三郡乌桓、称单于）"
+ },
+ {
+  "zh": "苏仆延",
+  "kind": "person",
+  "orig": "Supuyan",
+  "role": "辽东属国乌丸大人（峭王）"
+ },
+ {
+  "zh": "乌延",
+  "kind": "person",
+  "orig": "Wuyan",
+  "role": "右北平乌丸大人（汗鲁王）"
+ },
+ {
+  "zh": "难楼",
+  "kind": "person",
+  "orig": "Nanlou",
+  "role": "上谷乌丸大人（自称王，后称单于）"
+ },
+ {
+  "zh": "楼班",
+  "kind": "person",
+  "orig": "Louban",
+  "role": "乌丸单于（丘力居之子）"
+ },
+ {
+  "zh": "寇娄敦",
+  "kind": "person",
+  "orig": "Kouloudun",
+  "role": "右北平乌丸单于（魏时）"
+ },
+ {
+  "zh": "阎柔",
+  "kind": "person",
+  "orig": "Yan Rou",
+  "role": "汉人豪杰（后为护乌丸校尉）"
+ },
+ {
+  "zh": "普富卢",
+  "kind": "person",
+  "orig": "Pufulu",
+  "role": "代郡乌丸行单于"
+ },
+ {
+  "zh": "能臣氐",
+  "kind": "person",
+  "orig": "Nengchendi",
+  "role": "代郡乌丸首领"
+ },
+ {
+  "zh": "於夫罗",
+  "kind": "person",
+  "orig": "Yufuluo",
+  "role": "南匈奴单于（流亡中）"
+ },
+ {
+  "zh": "呼厨泉",
+  "kind": "person",
+  "orig": "Huchuquan",
+  "role": "南匈奴王族（於夫罗之弟，195年继为单于）"
+ },
+ {
+  "zh": "去卑",
+  "kind": "person",
+  "orig": "Qubei",
+  "role": "南匈奴右贤王（呼厨泉之叔）"
+ },
+ {
+  "zh": "刘豹",
+  "kind": "person",
+  "orig": "Liu Bao",
+  "role": "南匈奴左贤王（於夫罗之子，刘渊之父）"
+ },
+ {
+  "zh": "拓跋力微",
+  "kind": "person",
+  "orig": "Tuoba Liwei",
+  "role": "索头鲜卑拓跋部首领"
+ },
+ {
+  "zh": "童格罗伽",
+  "kind": "person",
+  "orig": "Tomgraka",
+  "role": "鄯善王（佉卢文书称“大王、众王之王、天子”）"
+ },
+ {
+  "zh": "陀阇迦",
+  "kind": "person",
+  "orig": "Tajaka",
+  "role": "鄯善王（佉卢文书）"
+ },
+ {
+  "zh": "贝比耶",
+  "kind": "person",
+  "orig": "Pepiya",
+  "role": "鄯善王（佉卢文书）"
+ },
+ {
+  "zh": "安国",
+  "kind": "person",
+  "orig": "Anguo",
+  "role": "于阗王"
+ },
+ {
+  "zh": "和得",
+  "kind": "person",
+  "orig": "Hede",
+  "role": "疏勒王（篡位）"
+ },
+ {
+  "zh": "阿罗多",
+  "kind": "person",
+  "orig": "Aluoduo",
+  "role": "车师后部王"
+ },
+ {
+  "zh": "壹多杂",
+  "kind": "person",
+  "orig": "Yiduoza",
+  "role": "车师后部王（曹魏时）"
+ },
+ {
+  "zh": "张恭",
+  "kind": "person",
+  "orig": "Zhang Gong",
+  "role": "敦煌郡功曹（后为西域戊己校尉）"
+ },
+ {
+  "zh": "士燮",
+  "kind": "person",
+  "orig": "士燮 Shi Xie / Sĩ Nhiếp",
+  "role": "交趾太守（187起）；后为绥南中郎将、董督七郡，降吴拜卫将军、龙编侯"
+ },
+ {
+  "zh": "士壹",
+  "kind": "person",
+  "orig": "士壹 Shi Yi / Sĩ Nhất",
+  "role": "士燮之弟；郡督邮 → 合浦太守、偏将军、都乡侯"
+ },
+ {
+  "zh": "士䵋",
+  "kind": "person",
+  "orig": "士䵋 Shi Wei / Sĩ Vĩ",
+  "role": "士燮次弟；徐闻令（徐闻属合浦郡） → 九真太守"
+ },
+ {
+  "zh": "士武",
+  "kind": "person",
+  "orig": "士武 Shi Wu / Sĩ Vũ",
+  "role": "士燮三弟；后领南海太守"
+ },
+ {
+  "zh": "儋萌",
+  "kind": "person",
+  "orig": "儋萌 Dan Meng / Đam Manh",
+  "role": "九真太守（约190年前后在任）"
+ },
+ {
+  "zh": "士徽",
+  "kind": "person",
+  "orig": "士徽 Shi Hui / Sĩ Huy",
+  "role": "士燮第三子；后为安远将军、九真太守，226年自署交趾太守抗吴"
+ },
+ {
+  "zh": "士匡",
+  "kind": "person",
+  "orig": "士匡 Shi Kuang / Sĩ Khuông",
+  "role": "士壹之子；中郎将，吕岱的师友从事"
+ },
+ {
+  "zh": "程秉",
+  "kind": "person",
+  "orig": "程秉 Cheng Bing",
+  "role": "汝南南顿人；士燮长史 → 吴太子太傅"
+ },
+ {
+  "zh": "薛综",
+  "kind": "person",
+  "orig": "薛综 Xue Zong",
+  "role": "沛郡竹邑人；吴五官中郎将、合浦/交趾太守 → 太子少傅"
+ },
+ {
+  "zh": "许靖",
+  "kind": "person",
+  "orig": "许靖 Xu Jing",
+  "role": "汝南名士（与许劭主持“月旦评”）→ 避居交趾 → 蜀汉司徒"
+ },
+ {
+  "zh": "袁徽",
+  "kind": "person",
+  "orig": "袁徽 Yuan Hui",
+  "role": "陈国名士，寄寓交州"
+ },
+ {
+  "zh": "番苗",
+  "kind": "person",
+  "orig": "番苗 Phan Miao / Phan Miêu",
+  "role": "九真郡吏、功曹番歆之弟；率众攻杀太守儋萌"
+ },
+ {
+  "zh": "李进",
+  "kind": "person",
+  "orig": "李进 Li Jin / Lý Tiến",
+  "role": "交州本地人；中平三年（186）任交州（交趾）刺史"
+ },
+ {
+  "zh": "桓晔",
+  "kind": "person",
+  "orig": "桓晔 Huan Ye",
+  "role": "名儒桓荣后裔；避乱客居交趾"
+ },
+ {
+  "zh": "朱符",
+  "kind": "person",
+  "orig": "朱符 Zhu Fu / Chu Phù",
+  "role": "交趾刺史（灵帝末—献帝初）；太尉朱儁之子"
+ },
+ {
+  "zh": "史璜",
+  "kind": "person",
+  "orig": "史璜 Shi Huang",
+  "role": "苍梧太守（任期起点不详，张津被杀前后卒于任上）"
+ },
+ {
+  "zh": "刘彦",
+  "kind": "person",
+  "orig": "刘彦 Liu Yan",
+  "role": "朱符的乡人、长吏；骑都尉"
+ },
+ {
+  "zh": "虞褒",
+  "kind": "person",
+  "orig": "虞褒 Yu Bao",
+  "role": "朱符的乡人、长吏"
+ },
+ {
+  "zh": "张津",
+  "kind": "person",
+  "orig": "张津 Zhang Jin",
+  "role": "南阳人，大将军何进的亲信 → 交阯刺史、交州牧（约197年后至建安中）"
+ },
+ {
+  "zh": "区景",
+  "kind": "person",
+  "orig": "区景 Ou Jing / Khu Cảnh",
+  "role": "张津部将 → 吴巨帐下都督"
+ },
+ {
+  "zh": "吴巨",
+  "kind": "person",
+  "orig": "吴巨 Wu Ju",
+  "role": "长沙人；刘表所遣苍梧太守，刘备旧识"
+ },
+ {
+  "zh": "赖恭",
+  "kind": "person",
+  "orig": "赖恭 Lai Gong",
+  "role": "零陵人；刘表所署交州刺史 → 蜀汉太常"
+ },
+ {
+  "zh": "牟子",
+  "kind": "person",
+  "orig": "Mouzi",
+  "role": "苍梧学者；《牟子理惑论》作者"
+ },
+ {
+  "zh": "刘熙",
+  "kind": "person",
+  "orig": "刘熙 Liu Xi",
+  "role": "北海名儒，避地交州的“征士”"
+ },
+ {
+  "zh": "许慈",
+  "kind": "person",
+  "orig": "许慈 Xu Ci",
+  "role": "南阳人；刘熙弟子 → 蜀汉博士、大长秋"
+ },
+ {
+  "zh": "步骘",
+  "kind": "person",
+  "orig": "步骘 Bu Zhi",
+  "role": "临淮淮阴人；210年孙权所遣交州刺史 → 吴丞相"
+ },
+ {
+  "zh": "吕岱",
+  "kind": "person",
+  "orig": "吕岱 Lü Dai",
+  "role": "广陵海陵人；220年起任交州刺史，平定士徽 → 吴大司马"
+ },
+ {
+  "zh": "区连",
+  "kind": "person",
+  "orig": "Khu Liên / Ou Lian",
+  "role": "日南郡象林县功曹之子 → 林邑开国之王"
+ },
+ {
+  "zh": "混盘况",
+  "kind": "person",
+  "orig": "Hun Panhuang (Hỗn Bàn Huống)",
+  "role": "扶南王（2世纪后期在位），混填后裔"
+ },
+ {
+  "zh": "盘盘",
+  "kind": "person",
+  "orig": "Hun Panpan (Bàn Bàn)",
+  "role": "混盘况中子；继位三年而死"
+ },
+ {
+  "zh": "范师蔓",
+  "kind": "person",
+  "orig": "Fan Shiman (Phạm Sư Man)",
+  "role": "扶南大将 → 扶南大王（约205—225）"
+ },
+ {
+  "zh": "范金生",
+  "kind": "person",
+  "orig": "Fan Jinsheng (Phạm Kim Sinh)",
+  "role": "范师蔓的太子"
+ },
+ {
+  "zh": "范旃",
+  "kind": "person",
+  "orig": "Fan Zhan (Phạm Chiên)",
+  "role": "范师蔓姊子、二千人将 → 篡立为扶南王（约225/230—243年后）"
+ },
+ {
+  "zh": "苏物",
+  "kind": "person",
+  "orig": "Su Wu",
+  "role": "范旃的亲人；出使天竺的扶南使者"
+ },
+ {
+  "zh": "胡维色迦",
+  "kind": "person",
+  "orig": "Huvishka",
+  "role": "贵霜皇帝（大王、王中之王、天子）"
+ },
+ {
+  "zh": "波调",
+  "kind": "person",
+  "orig": "Vasudeva I",
+  "role": "贵霜王储，后为贵霜皇帝（约191—232年）"
+ },
+ {
+  "zh": "迦腻色伽",
+  "kind": "person",
+  "orig": "Kanishka II",
+  "role": "贵霜皇帝（约232—247年）"
+ },
+ {
+  "zh": "鲁德拉辛哈",
+  "kind": "person",
+  "orig": "Rudrasimha I",
+  "role": "西部总督王朝大总督（Mahakshatrapa）"
+ },
+ {
+  "zh": "吉瓦达曼",
+  "kind": "person",
+  "orig": "Jivadaman",
+  "role": "西部总督王族（前大总督）"
+ },
+ {
+  "zh": "鲁德拉塞纳",
+  "kind": "person",
+  "orig": "Rudrasena I",
+  "role": "西部总督王朝大总督（约200—222年）"
+ },
+ {
+  "zh": "沃洛吉斯",
+  "kind": "person",
+  "orig": "Vologases IV (Walagash)",
+  "role": "安息王中之王（147—191年）"
+ },
+ {
+  "zh": "奥斯罗埃斯",
+  "kind": "person",
+  "orig": "Osroes II",
+  "role": "安息王位争夺者（约190年）"
+ },
+ {
+  "zh": "瓦加尔什",
+  "kind": "person",
+  "orig": "Vologases V / Vagharsh II of Armenia",
+  "role": "安息王子、亚美尼亚王（约180—191年），后为安息王（191—208年）"
+ },
+ {
+  "zh": "霍斯罗夫",
+  "kind": "person",
+  "orig": "Khosrov I of Armenia",
+  "role": "亚美尼亚王子，后为亚美尼亚王（191—217年）"
+ },
+ {
+  "zh": "戈契赫尔",
+  "kind": "person",
+  "orig": "Gochihr (Gōzihr)",
+  "role": "波西斯王（巴兹兰吉家族，安息藩王）"
+ },
+ {
+  "zh": "帕佩克",
+  "kind": "person",
+  "orig": "Pāpak (Bābak)",
+  "role": "克尔领主、伊斯塔克尔阿娜希塔火庙守护者"
+ },
+ {
+  "zh": "提里",
+  "kind": "person",
+  "orig": "Tīrē",
+  "role": "达拉布格尔德城堡长官（argbed），宦官"
+ },
+ {
+  "zh": "巴拉什",
+  "kind": "person",
+  "orig": "Vologases VI (Walagash/Balāsh)",
+  "role": "安息王（208—约228年）"
+ },
+ {
+  "zh": "阿尔达班",
+  "kind": "person",
+  "orig": "Artabanus IV (Ardawān)",
+  "role": "安息末代王中之王（约213—224年）"
+ },
+ {
+  "zh": "霍瓦萨克",
+  "kind": "person",
+  "orig": "Khwasak",
+  "role": "苏萨总督（215年）"
+ },
+ {
+  "zh": "梯里达底",
+  "kind": "person",
+  "orig": "Tiridates II of Armenia",
+  "role": "亚美尼亚王（217—252年）"
+ },
+ {
+  "zh": "阿尔达希尔",
+  "kind": "person",
+  "orig": "Ardashir I (Ardaxšīr)",
+  "role": "萨珊王朝开国君主（224—242年）"
+ },
+ {
+  "zh": "沙普尔",
+  "kind": "person",
+  "orig": "Shapur (son of Papak)",
+  "role": "波西斯王（约208—211年）"
+ },
+ {
+  "zh": "萨珊",
+  "kind": "person",
+  "orig": "Sāsān",
+  "role": "伊斯塔克尔阿娜希塔火庙守护者"
+ },
+ {
+  "zh": "阿布萨米亚",
+  "kind": "person",
+  "orig": "ʿAbdsamiya (Barsemius)",
+  "role": "哈特拉王（阿拉伯人之王）"
+ },
+ {
+  "zh": "萨纳特鲁克",
+  "kind": "person",
+  "orig": "Sanatruq II",
+  "role": "哈特拉王（约205—240/241年）"
+ },
+ {
+  "zh": "阿布加尔",
+  "kind": "person",
+  "orig": "Abgar VIII the Great",
+  "role": "奥斯若恩王（177—212年）"
+ },
+ {
+  "zh": "巴戴桑",
+  "kind": "person",
+  "orig": "Bardaisan (Bar Dayṣān)",
+  "role": "埃德萨宫廷哲学家、诗人、占星家"
+ },
+ {
+  "zh": "哈莫尼乌斯",
+  "kind": "person",
+  "orig": "Harmonius",
+  "role": "巴戴桑之子，叙利亚语赞美诗作者"
+ },
+ {
+  "zh": "列夫",
+  "kind": "person",
+  "orig": "Rev I the Just",
+  "role": "伊比利亚王（189—216年）"
+ },
+ {
+  "zh": "瓦切",
+  "kind": "person",
+  "orig": "Vache I of Iberia",
+  "role": "伊比利亚王（216—234年）"
+ },
+ {
+  "zh": "阿勒汗",
+  "kind": "person",
+  "orig": "ʿAlhān Nahfān",
+  "role": "萨巴与祖赖丹王"
+ },
+ {
+  "zh": "沙伊鲁姆",
+  "kind": "person",
+  "orig": "Shaʿirum Awtar",
+  "role": "萨巴王子（共治者），后为萨巴与祖赖丹王"
+ },
+ {
+  "zh": "塔兰",
+  "kind": "person",
+  "orig": "Thaʾrān Yaʿūb Yuhanʿim",
+  "role": "希木叶尔王（萨巴与祖赖丹王，约175—214年独治）"
+ },
+ {
+  "zh": "伊勒阿兹",
+  "kind": "person",
+  "orig": "Ilʿazz Yalut",
+  "role": "哈德拉毛王（约3世纪初，约225年被萨巴所俘）"
+ },
+ {
+  "zh": "加达拉特",
+  "kind": "person",
+  "orig": "GDRT (Gadarat)",
+  "role": "阿克苏姆王（阿比西尼亚人之王，约200年）"
+ },
+ {
+  "zh": "贝加特",
+  "kind": "person",
+  "orig": "BYGT (Beygat)",
+  "role": "阿克苏姆王子（“奈加什之子”）"
+ },
+ {
+  "zh": "康茂德",
+  "kind": "person",
+  "orig": "Lucius Aurelius Commodus",
+  "role": "皇帝（奥古斯都，180—192年在位）"
+ },
+ {
+  "zh": "克里安德",
+  "kind": "person",
+  "orig": "Marcus Aurelius Cleander",
+  "role": "宫廷侍从长、禁卫军长官（被释奴）"
+ },
+ {
+  "zh": "佩蒂纳克斯",
+  "kind": "person",
+  "orig": "Publius Helvius Pertinax",
+  "role": "罗马城市长官（189年起）"
+ },
+ {
+  "zh": "莱图斯",
+  "kind": "person",
+  "orig": "Quintus Aemilius Laetus",
+  "role": "禁卫军长官（190/191—193年）"
+ },
+ {
+  "zh": "埃克莱图斯",
+  "kind": "person",
+  "orig": "Eclectus",
+  "role": "宫廷侍从长（被释奴）"
+ },
+ {
+  "zh": "玛琪亚",
+  "kind": "person",
+  "orig": "Marcia Aurelia Ceionia Demetrias",
+  "role": "康茂德的情妇"
+ },
+ {
+  "zh": "塞维鲁",
+  "kind": "person",
+  "orig": "Lucius Septimius Severus",
+  "role": "上潘诺尼亚总督（191—193年；190年为执政官）"
+ },
+ {
+  "zh": "多姆娜",
+  "kind": "person",
+  "orig": "Julia Domna",
+  "role": "塞维鲁之妻"
+ },
+ {
+  "zh": "尤·莱图斯",
+  "kind": "person",
+  "orig": "Julius Laetus",
+  "role": "塞维鲁麾下将领（骑兵统帅）"
+ },
+ {
+  "zh": "尼格尔",
+  "kind": "person",
+  "orig": "Gaius Pescennius Niger",
+  "role": "叙利亚总督（190/191—193年）"
+ },
+ {
+  "zh": "阿塞利乌斯",
+  "kind": "person",
+  "orig": "Asellius Aemilianus",
+  "role": "叙利亚总督（187—190年），后任亚细亚资深执政官"
+ },
+ {
+  "zh": "阿尔拜努斯",
+  "kind": "person",
+  "orig": "Decimus Clodius Albinus",
+  "role": "不列颠总督（191/192—197年）"
+ },
+ {
+  "zh": "尤利安努斯",
+  "kind": "person",
+  "orig": "Marcus Didius Severus Julianus",
+  "role": "阿非利加资深执政官（189—190年）"
+ },
+ {
+  "zh": "阿努利努斯",
+  "kind": "person",
+  "orig": "Publius Cornelius Anullinus",
+  "role": "资深元老、塞维鲁的老上司"
+ },
+ {
+  "zh": "坎迪杜斯",
+  "kind": "person",
+  "orig": "Tiberius Claudius Candidus",
+  "role": "尼科米底亚与以弗所城市监理"
+ },
+ {
+  "zh": "卢普斯",
+  "kind": "person",
+  "orig": "Virius Lupus",
+  "role": "下日耳曼总督（约196年在任）"
+ },
+ {
+  "zh": "普登斯",
+  "kind": "person",
+  "orig": "Gaius Valerius Pudens",
+  "role": "下潘诺尼亚总督（192—193年）"
+ },
+ {
+  "zh": "马克西穆斯",
+  "kind": "person",
+  "orig": "Lucius Marius Maximus Perpetuus Aurelianus",
+  "role": "下默西亚第一意大利军团长（193年）"
+ },
+ {
+  "zh": "奇洛",
+  "kind": "person",
+  "orig": "Lucius Fabius Cilo",
+  "role": "加拉太总督（约189—192年）"
+ },
+ {
+  "zh": "卡斯图斯",
+  "kind": "person",
+  "orig": "Lucius Artorius Castus",
+  "role": "第六胜利军团长官（年代不确定）"
+ },
+ {
+  "zh": "提尼乌斯",
+  "kind": "person",
+  "orig": "Quintus Tineius Demetrius",
+  "role": "埃及长官（189年8月—190年8月在任）"
+ },
+ {
+  "zh": "鲁弗斯",
+  "kind": "person",
+  "orig": "Lucius Novius Rufus",
+  "role": "近西班牙（塔拉科）总督（约192—197年）"
+ },
+ {
+  "zh": "奥盖卢",
+  "kind": "person",
+  "orig": "Ogeilu son of Maqqai",
+  "role": "帕尔米拉将军（商队护卫）"
+ },
+ {
+  "zh": "卡拉卡拉",
+  "kind": "person",
+  "orig": "Caracalla (Lucius Septimius Bassianus)",
+  "role": "塞维鲁长子（190年两岁）"
+ },
+ {
+  "zh": "盖塔",
+  "kind": "person",
+  "orig": "Publius Septimius Geta",
+  "role": "塞维鲁次子（190年一岁）"
+ },
+ {
+  "zh": "马克里努斯",
+  "kind": "person",
+  "orig": "Marcus Opellius Macrinus",
+  "role": "律师（日后禁卫军长官、皇帝）"
+ },
+ {
+  "zh": "普劳提安",
+  "kind": "person",
+  "orig": "Gaius Fulvius Plautianus",
+  "role": "塞维鲁的同乡与亲戚"
+ },
+ {
+  "zh": "盖伦",
+  "kind": "person",
+  "orig": "Aelius (Claudius) Galenus",
+  "role": "宫廷御医、医学家"
+ },
+ {
+  "zh": "帕比尼安",
+  "kind": "person",
+  "orig": "Aemilius Papinianus",
+  "role": "法学家（日后禁卫军长官）"
+ },
+ {
+  "zh": "乌尔比安",
+  "kind": "person",
+  "orig": "Gnaeus Domitius Annius Ulpianus",
+  "role": "法学家（日后禁卫军长官）"
+ },
+ {
+  "zh": "狄奥",
+  "kind": "person",
+  "orig": "Lucius Cassius Dio",
+  "role": "元老、史学家"
+ },
+ {
+  "zh": "马克西明",
+  "kind": "person",
+  "orig": "Maximinus Thrax",
+  "role": "色雷斯农家子（日后皇帝）"
+ },
+ {
+  "zh": "戈尔迪安",
+  "kind": "person",
+  "orig": "Gordian I",
+  "role": "富有元老（日后皇帝）"
+ },
+ {
+  "zh": "德西乌斯",
+  "kind": "person",
+  "orig": "Decius",
+  "role": "潘诺尼亚人（日后皇帝）"
+ },
+ {
+  "zh": "菲利普",
+  "kind": "person",
+  "orig": "Philip the Arab",
+  "role": "阿拉伯行省人（日后皇帝）"
+ },
+ {
+  "zh": "瓦勒良",
+  "kind": "person",
+  "orig": "Valerian",
+  "role": "元老世家（日后皇帝）"
+ },
+ {
+  "zh": "玛伊莎",
+  "kind": "person",
+  "orig": "Julia Maesa",
+  "role": "多姆娜之姊"
+ },
+ {
+  "zh": "庞培亚努斯",
+  "kind": "person",
+  "orig": "Tiberius Claudius Pompeianus",
+  "role": "马可·奥勒留之婿、退隐老将"
+ },
+ {
+  "zh": "纳尔奇苏斯",
+  "kind": "person",
+  "orig": "Narcissus",
+  "role": "摔跤手、康茂德的陪练"
+ },
+ {
+  "zh": "阿根托科克斯",
+  "kind": "person",
+  "orig": "Argentocoxos",
+  "role": "喀里多尼亚首领（约208—210年）"
+ },
+ {
+  "zh": "巴洛马尔",
+  "kind": "person",
+  "orig": "Ballomar",
+  "role": "马科曼尼王（见于166—约172年）"
+ },
+ {
+  "zh": "富尔提乌斯",
+  "kind": "person",
+  "orig": "Furtius",
+  "role": "夸迪王（约172年）"
+ },
+ {
+  "zh": "伽约博马尔",
+  "kind": "person",
+  "orig": "Gaiobomarus",
+  "role": "夸迪王（213年）"
+ },
+ {
+  "zh": "阿里奥盖斯",
+  "kind": "person",
+  "orig": "Ariogaesus",
+  "role": "前夸迪王（约172—174年），流放者"
+ },
+ {
+  "zh": "赞提库斯",
+  "kind": "person",
+  "orig": "Zanticus",
+  "role": "雅济吉斯王（约174—175年）"
+ },
+ {
+  "zh": "巴纳达斯普",
+  "kind": "person",
+  "orig": "Banadaspus",
+  "role": "前雅济吉斯王（至174年）"
+ },
+ {
+  "zh": "菲利默",
+  "kind": "person",
+  "orig": "Filimer",
+  "role": "哥特王（传说，约2世纪后期）"
+ },
+ {
+  "zh": "撒罗玛提斯",
+  "kind": "person",
+  "orig": "Tiberius Julius Sauromates II",
+  "role": "博斯普鲁斯王（约172—210年）"
+ },
+ {
+  "zh": "雷斯库波",
+  "kind": "person",
+  "orig": "Tiberius Julius Rhescuporis III",
+  "role": "撒罗玛提斯二世之子（211—228年在位）"
+ },
+ {
+  "zh": "皮耶波鲁斯",
+  "kind": "person",
+  "orig": "Pieporus",
+  "role": "科斯托博契王（2世纪，年代不确定）"
+ },
+ {
+  "zh": "老盖塔",
+  "kind": "person",
+  "orig": "Publius Septimius Geta (brother of Severus)",
+  "role": "卢西塔尼亚总督（约188—191年），塞维鲁之兄"
+ },
+ {
+  "zh": "阿塔卢斯",
+  "kind": "person",
+  "orig": "Tiberius Claudius Attalus Paterclianus",
+  "role": "色雷斯总督（180年代中期；190年是否仍在任不详）"
+ },
+ {
+  "zh": "提·戈尔迪",
+  "kind": "person",
+  "orig": "Tiberius Claudius Gordianus",
+  "role": "努米底亚皇帝特使兼第三奥古斯都军团长（188年在任）"
+ },
+ {
+  "zh": "拉尔基安",
+  "kind": "person",
+  "orig": "Aulus Scantius Larcianus",
+  "role": "毛里塔尼亚廷吉塔纳总督（180—198年间）"
+ },
+ {
+  "zh": "特伦提安",
+  "kind": "person",
+  "orig": "Gaius Pomponius Bassus Terentianus",
+  "role": "下潘诺尼亚总督（约187—189年；一说192年）"
+ },
+ {
+  "zh": "巴西安",
+  "kind": "person",
+  "orig": "Julius Bassianus",
+  "role": "埃梅萨太阳神埃拉伽巴尔大祭司"
+ },
+ {
+  "zh": "格拉图斯",
+  "kind": "person",
+  "orig": "Lucius Julius Vehilius Gratus Julianus",
+  "role": "禁卫军长官（188—190年）"
+ },
+ {
+  "zh": "苏尔皮基安",
+  "kind": "person",
+  "orig": "Titus Flavius Claudius Sulpicianus",
+  "role": "元老，佩蒂纳克斯的岳父（193年城市长官）"
+ },
+ {
+  "zh": "尤维纳利斯",
+  "kind": "person",
+  "orig": "Flavius Juvenalis",
+  "role": "禁卫军长官（193年起）"
+ },
+ {
+  "zh": "维图里乌斯",
+  "kind": "person",
+  "orig": "Decimus Veturius Macrinus",
+  "role": "前廷吉塔纳总督、前埃及长官，193年禁卫军长官"
+ },
+ {
+  "zh": "拉特兰",
+  "kind": "person",
+  "orig": "Titus Sextius Magius Lateranus",
+  "role": "塞维鲁的东征统帅（195年），197年执政官"
+ },
+ {
+  "zh": "普里斯克",
+  "kind": "person",
+  "orig": "Priscus of Nicaea",
+  "role": "拜占庭守城工程师"
+ },
+ {
+  "zh": "努梅里安",
+  "kind": "person",
+  "orig": "Numerianus",
+  "role": "罗马城的启蒙教师，冒充元老为塞维鲁募兵（196—197年）"
+ },
+ {
+  "zh": "布拉",
+  "kind": "person",
+  "orig": "Bulla Felix",
+  "role": "意大利盗魁（约205—207年）"
+ },
+ {
+  "zh": "保罗",
+  "kind": "person",
+  "orig": "Julius Paulus",
+  "role": "法学家（罗马五大法学家之一）"
+ },
+ {
+  "zh": "阿维图斯",
+  "kind": "person",
+  "orig": "Gaius Julius Avitus Alexianus",
+  "role": "玛伊莎之夫，骑士军官，后任雷提亚总督、执政官"
+ },
+ {
+  "zh": "索埃米亚斯",
+  "kind": "person",
+  "orig": "Julia Soaemias Bassiana",
+  "role": "玛伊莎长女，埃拉伽巴路斯之母"
+ },
+ {
+  "zh": "马梅亚",
+  "kind": "person",
+  "orig": "Julia Avita Mamaea",
+  "role": "玛伊莎次女，塞维鲁·亚历山大之母"
+ },
+ {
+  "zh": "瓦里乌斯",
+  "kind": "person",
+  "orig": "Sextus Varius Marcellus",
+  "role": "骑士官员，索埃米亚斯之夫"
+ },
+ {
+  "zh": "普皮恩努斯",
+  "kind": "person",
+  "orig": "Marcus Clodius Pupienus Maximus",
+  "role": "元老（日后皇帝，238年）"
+ },
+ {
+  "zh": "巴尔比努斯",
+  "kind": "person",
+  "orig": "Decimus Caelius Calvinus Balbinus",
+  "role": "贵族元老（日后皇帝，238年）"
+ },
+ {
+  "zh": "提梅西修",
+  "kind": "person",
+  "orig": "Gaius Furius Sabinius Aquila Timesitheus",
+  "role": "骑士官员（日后禁卫军长官、戈尔迪安三世的岳父）"
+ },
+ {
+  "zh": "阿德文图斯",
+  "kind": "person",
+  "orig": "Marcus Oclatinius Adventus",
+  "role": "军中密探出身（日后禁卫军长官、218年执政官）"
+ },
+ {
+  "zh": "塞内西奥",
+  "kind": "person",
+  "orig": "Lucius Alfenus Senecio",
+  "role": "骑士官员（日后叙利亚、不列颠总督）"
+ },
+ {
+  "zh": "阿尼修斯",
+  "kind": "person",
+  "orig": "Quintus Anicius Faustus",
+  "role": "努米底亚皇帝特使（197—201年）"
+ },
+ {
+  "zh": "马克西米安",
+  "kind": "person",
+  "orig": "Marcus Valerius Maximianus",
+  "role": "马科曼尼战争名将，前努米底亚军团长"
+ },
+ {
+  "zh": "科马宗",
+  "kind": "person",
+  "orig": "Publius Valerius Comazon (Eutychianus)",
+  "role": "色雷斯的士兵（日后禁卫军长官、220年执政官、三任城市长官）"
+ },
+ {
+  "zh": "爱任纽",
+  "kind": "person",
+  "orig": "Irenaeus of Lugdunum",
+  "role": "卢格杜努姆主教"
+ },
+ {
+  "zh": "德尔图良",
+  "kind": "person",
+  "orig": "Quintus Septimius Florens Tertullianus",
+  "role": "迦太基的护教士、拉丁神学之父"
+ },
+ {
+  "zh": "革利免",
+  "kind": "person",
+  "orig": "Titus Flavius Clemens (Clement of Alexandria)",
+  "role": "亚历山大教理学校主持人"
+ },
+ {
+  "zh": "奥利金",
+  "kind": "person",
+  "orig": "Origenes Adamantius",
+  "role": "亚历山大的神学家（190年时五岁）"
+ },
+ {
+  "zh": "犹大亲王",
+  "kind": "person",
+  "orig": "Rabbi Judah ha-Nasi",
+  "role": "巴勒斯坦犹太社团的族长（纳西）"
+ },
+ {
+  "zh": "卡纳尔塔",
+  "kind": "person",
+  "orig": "Aurelius Canartha",
+  "role": "巴夸特人首领（180年由罗马册立）"
+ },
+ {
+  "zh": "乌克梅特",
+  "kind": "person",
+  "orig": "Ucmetius (Ucmet)",
+  "role": "马塞尼特人与巴夸特人诸族之王（173—175年）"
+ },
+ {
+  "zh": "劳斯",
+  "kind": "person",
+  "orig": "Raüs",
+  "role": "阿斯丁吉人首领（约171年）"
+ },
+ {
+  "zh": "拉普图斯",
+  "kind": "person",
+  "orig": "Raptus",
+  "role": "阿斯丁吉人首领（约171年）"
+ },
+ {
+  "zh": "阿尔特",
+  "kind": "person",
+  "orig": "Art mac Cuinn (Art Óenfer)",
+  "role": "塔拉至高王（传说，《四大师编年史》约165—195年在位）"
+ },
+ {
+  "zh": "欧甘",
+  "kind": "person",
+  "orig": "Éogan mac Ailella",
+  "role": "芒斯特王艾利尔·奥洛姆之子（传说）"
+ },
+ {
+  "zh": "麦克康",
+  "kind": "person",
+  "orig": "Lugaid mac Con",
+  "role": "流亡的王子（传说中195—225年为塔拉至高王）"
+ },
+ {
+  "zh": "科马克",
+  "kind": "person",
+  "orig": "Cormac mac Airt",
+  "role": "阿尔特之子（传说中的贤明至高王）"
+ },
+ {
+  "zh": "芬恩",
+  "kind": "person",
+  "orig": "Fionn mac Cumhaill",
+  "role": "菲安纳武士团首领（神话传说人物）"
+ },
+ {
+  "zh": "纳尔塞",
+  "kind": "person",
+  "orig": "Narseh / Narsai of Adiabene",
+  "role": "阿迪亚贝纳王"
+ },
+ {
+  "zh": "奥罗德斯",
+  "kind": "person",
+  "orig": "Orodes V of Elymais",
+  "role": "埃利迈斯王（2世纪末—3世纪初）"
+ },
+ {
+  "zh": "阿坦贝洛斯",
+  "kind": "person",
+  "orig": "Attambelos VIII of Characene",
+  "role": "卡拉塞尼王（约180—195年）"
+ },
+ {
+  "zh": "马加",
+  "kind": "person",
+  "orig": "Maga of Characene (mʾg)",
+  "role": "卡拉塞尼王子，后为卡拉塞尼王（约195—210年）"
+ },
+ {
+  "zh": "帕辛",
+  "kind": "person",
+  "orig": "Pāsīn of Gūbānān",
+  "role": "古巴南王（波西斯地方王公）"
+ },
+ {
+  "zh": "马努切赫尔",
+  "kind": "person",
+  "orig": "Manūčihr of Kunus",
+  "role": "库努斯王（波西斯地方王公）"
+ },
+ {
+  "zh": "达拉",
+  "kind": "person",
+  "orig": "Dārā of Lurwīr",
+  "role": "卢尔维尔王（波西斯地方王公）"
+ },
+ {
+  "zh": "罗达格",
+  "kind": "person",
+  "orig": "Rōdag",
+  "role": "帕佩克之妻、阿尔达希尔一世之母"
+ },
+ {
+  "zh": "拉比阿",
+  "kind": "person",
+  "orig": "Rabīʿat dhū-Āl-Thawr (RBʿT ḎʾL ṮWR)",
+  "role": "金达与盖赫坦之王"
+ },
+ {
+  "zh": "耶斯博赫",
+  "kind": "person",
+  "orig": "Aritenyesbokhe",
+  "role": "库施王（2世纪后半叶）"
+ },
+ {
+  "zh": "阿曼哈利卡",
+  "kind": "person",
+  "orig": "Amanikhalika",
+  "role": "库施王后（坎迪斯），阿里滕耶斯博赫之母"
+ },
+ {
+  "zh": "马洛顿",
+  "kind": "person",
+  "orig": "Maloton (Meleton)",
+  "role": "下努比亚总督（佩什托）"
+ },
+ {
+  "zh": "米赫拉克",
+  "kind": "person",
+  "orig": "Mihrak (Mithrak)",
+  "role": "阿巴尔萨斯与贾赫罗姆的安息王公"
+ },
+ {
+  "zh": "沙德沙普尔",
+  "kind": "person",
+  "orig": "Shādh-Shāpūr",
+  "role": "斯帕罕（伊斯法罕）领主（安息藩臣）"
+ },
+ {
+  "zh": "瓦拉赫什",
+  "kind": "person",
+  "orig": "Balāš (Walaxš), king of Kerman",
+  "role": "克尔曼王"
+ },
+ {
+  "zh": "达德温达德",
+  "kind": "person",
+  "orig": "Dād-windād",
+  "role": "阿尔达班四世的首席书记"
+ },
+ {
+  "zh": "阿巴尔萨姆",
+  "kind": "person",
+  "orig": "Abarsām (Apursām)",
+  "role": "阿尔达希尔一世的重臣"
+ },
+ {
+  "zh": "坦萨尔",
+  "kind": "person",
+  "orig": "Tansar (Tōsar)",
+  "role": "琐罗亚斯德教首席祭司（赫尔巴德之长）"
+ },
+ {
+  "zh": "法恩萨珊",
+  "kind": "person",
+  "orig": "Farn-Sāsān",
+  "role": "萨卡斯坦的末代印度—帕提亚王（约210—226年）"
+ },
+ {
+  "zh": "巴库尔",
+  "kind": "person",
+  "orig": "Bakur I of Iberia (Bacurius)",
+  "role": "伊比利亚王（234—249年）"
+ },
+ {
+  "zh": "小阿布加尔",
+  "kind": "person",
+  "orig": "Abgar IX Severus",
+  "role": "奥斯若恩王（212—214年）"
+ },
+ {
+  "zh": "帕鲁特",
+  "kind": "person",
+  "orig": "Palut",
+  "role": "埃德萨主教（约200年）"
+ },
+ {
+  "zh": "伊勒沙拉",
+  "kind": "person",
+  "orig": "Ilsharaḥ Yaḥḍub (ʾLŠRḤ YḤḌB)",
+  "role": "萨巴与祖赖丹王（3世纪上半叶）"
+ },
+ {
+  "zh": "亚兹勒",
+  "kind": "person",
+  "orig": "Yaʾzil Bayyin",
+  "role": "萨巴与祖赖丹王（与兄共治）"
+ },
+ {
+  "zh": "沙米尔",
+  "kind": "person",
+  "orig": "Shamir Yuhaḥmid",
+  "role": "祖赖丹与希木叶尔王（约230年）"
+ },
+ {
+  "zh": "阿兹巴",
+  "kind": "person",
+  "orig": "ʿDBH (ʿAzaba / ʿAdhebah)",
+  "role": "阿克苏姆王（约230—240年）"
+ },
+ {
+  "zh": "加尔马特",
+  "kind": "person",
+  "orig": "GRMT (Gärma[t])",
+  "role": "阿克苏姆王子（“奈加什之子”）"
+ },
+ {
+  "zh": "塔基达马尼",
+  "kind": "person",
+  "orig": "Takideamani",
+  "role": "库施王（3世纪上半叶）"
+ },
+ {
+  "zh": "马沙达赫尔",
+  "kind": "person",
+  "orig": "Mashadakhel",
+  "role": "库施王（3世纪上半叶）"
+ },
+ {
+  "zh": "瓦加马雷加",
+  "kind": "person",
+  "orig": "Vagamarega / Vagramarega",
+  "role": "瓦尔达克（哈瓦德）的佛教施主、地方豪族"
+ },
+ {
+  "zh": "婆湿色伽",
+  "kind": "person",
+  "orig": "Vāsiṣka (Vajheṣka)",
+  "role": "贵霜皇帝（约247—265年）"
+ },
+ {
+  "zh": "童受",
+  "kind": "person",
+  "orig": "Kumāralāta",
+  "role": "经量部论师（譬喻师）"
+ },
+ {
+  "zh": "萨蒂亚达曼",
+  "kind": "person",
+  "orig": "Satyadāman",
+  "role": "西部总督王族（总督）"
+ },
+ {
+  "zh": "鲁德拉布提",
+  "kind": "person",
+  "orig": "Rudrabhūti, the Ābhīra",
+  "role": "西部总督国大将军（senapati），阿毗罗人"
+ },
+ {
+  "zh": "桑伽达曼",
+  "kind": "person",
+  "orig": "Saṅghadāman",
+  "role": "西部总督王朝大总督（约222—223年）"
+ },
+ {
+  "zh": "达摩塞纳",
+  "kind": "person",
+  "orig": "Dāmasena",
+  "role": "西部总督王朝大总督（223—232年）"
+ },
+ {
+  "zh": "耶若室利",
+  "kind": "person",
+  "orig": "Gautamīputra Yajña Śrī Sātakarṇi",
+  "role": "百乘王朝国王"
+ },
+ {
+  "zh": "跋婆瞿波",
+  "kind": "person",
+  "orig": "Mahāsenāpati Bhavagopa",
+  "role": "百乘王朝大将军（mahasenapati）"
+ },
+ {
+  "zh": "婆薮",
+  "kind": "person",
+  "orig": "Mahāsenāpatnī Vāsu",
+  "role": "大将军跋婆瞿波之妻、石窟施主"
+ },
+ {
+  "zh": "毗阇耶",
+  "kind": "person",
+  "orig": "Vijaya Sātakarṇi",
+  "role": "百乘王朝王族，后为国王"
+ },
+ {
+  "zh": "旃陀室利",
+  "kind": "person",
+  "orig": "Candraśrī / Caṇḍa Sāti",
+  "role": "百乘王朝国王"
+ },
+ {
+  "zh": "普卢马维",
+  "kind": "person",
+  "orig": "Puḷumāvi IV",
+  "role": "百乘王朝末代国王（约217—224年）"
+ },
+ {
+  "zh": "沙迦塞纳",
+  "kind": "person",
+  "orig": "Māḍharīputra Sakasena",
+  "role": "百乘王朝国王（2世纪末）"
+ },
+ {
+  "zh": "龙树",
+  "kind": "person",
+  "orig": "Nāgārjuna",
+  "role": "中观学派创立者"
+ },
+ {
+  "zh": "昌塔穆拉",
+  "kind": "person",
+  "orig": "Vāsiṣṭhīputra Cāṃtamūla I (Śāntamūla)",
+  "role": "伊克什瓦库王朝开国君主"
+ },
+ {
+  "zh": "昌提室利",
+  "kind": "person",
+  "orig": "Cāṃtisiri (Chamtisri)",
+  "role": "伊克什瓦库王族、龙树山大塔施主"
+ },
+ {
+  "zh": "迦梨迦罗",
+  "kind": "person",
+  "orig": "Karikāla Cōḻaṉ",
+  "role": "朱罗王"
+ },
+ {
+  "zh": "通代曼",
+  "kind": "person",
+  "orig": "Toṇṭaimāṉ Iḷantiraiyaṉ",
+  "role": "建志的统治者"
+ },
+ {
+  "zh": "卡南纳尔",
+  "kind": "person",
+  "orig": "Kaṭiyalūr Uruttiraṅkaṇṇaṉār",
+  "role": "桑伽姆诗人"
+ },
+ {
+  "zh": "内敦切利扬",
+  "kind": "person",
+  "orig": "Talaiyālaṅkāṉattuc Ceruveṉṟa Neṭuñceḻiyaṉ",
+  "role": "潘地亚王"
+ },
+ {
+  "zh": "曼古迪",
+  "kind": "person",
+  "orig": "Māṅkuṭi Marutaṉār",
+  "role": "潘地亚宫廷诗人"
+ },
+ {
+  "zh": "纳基拉尔",
+  "kind": "person",
+  "orig": "Nakkīrar",
+  "role": "桑伽姆诗人"
+ },
+ {
+  "zh": "森古图万",
+  "kind": "person",
+  "orig": "Cēraṉ Ceṅkuṭṭuvaṉ",
+  "role": "哲罗王"
+ },
+ {
+  "zh": "曼塔兰",
+  "kind": "person",
+  "orig": "Yāṉaikkaṭcēy Māntaraṉ Cēral Irumpoṟai",
+  "role": "哲罗王（伊伦波赖支系）"
+ },
+ {
+  "zh": "伊兰戈",
+  "kind": "person",
+  "orig": "Iḷaṅkō Aṭikaḷ",
+  "role": "传说中《西拉帕迪卡拉姆》的作者"
+ },
+ {
+  "zh": "室利那伽",
+  "kind": "person",
+  "orig": "Siri Nāga I",
+  "role": "阿努拉德普勒国王（189—209年）"
+ },
+ {
+  "zh": "执法帝须",
+  "kind": "person",
+  "orig": "Vohārika Tissa",
+  "role": "阿努拉德普勒国王（209—231年）"
+ },
+ {
+  "zh": "无畏那伽",
+  "kind": "person",
+  "orig": "Abhaya Nāga",
+  "role": "阿努拉德普勒国王（231—240年）"
+ },
+ {
+  "zh": "迦毗罗",
+  "kind": "person",
+  "orig": "Kapila",
+  "role": "阿努拉德普勒大臣"
+ },
+ {
+  "zh": "提婆",
+  "kind": "person",
+  "orig": "Āryadeva",
+  "role": "中观学派论师"
+ },
+ {
+  "zh": "米拉塔赫马",
+  "kind": "person",
+  "orig": "Miratakhma",
+  "role": "帕拉塔王（约185—200年）"
+ },
+ {
+  "zh": "科扎纳",
+  "kind": "person",
+  "orig": "Kozana, son of Bagavharna",
+  "role": "帕拉塔王（约200—220年）"
+ },
+ {
+  "zh": "于氏",
+  "kind": "person",
+  "orig": "우씨 Queen U（于氏）",
+  "role": "故国川王王后（180年立）→ 山上王王后 → 王太后"
+ },
+ {
+  "zh": "明临於漱",
+  "kind": "person",
+  "orig": "명림어수 Myeongnim Eosu（明臨於漱）",
+  "role": "国相（230—254）"
+ },
+ {
+  "zh": "密友",
+  "kind": "person",
+  "orig": "밀우 Mil-u（密友）",
+  "role": "东部人；东川王的护卫将领"
+ },
+ {
+  "zh": "纽由",
+  "kind": "person",
+  "orig": "뉴유 Nyu Yu（紐由）",
+  "role": "东部人；诈降刺杀魏将的勇士"
+ },
+ {
+  "zh": "刘屋句",
+  "kind": "person",
+  "orig": "유옥구 Yu Okgu（劉屋句）",
+  "role": "下部人；东川王的将领"
+ },
+ {
+  "zh": "驳位居",
+  "kind": "person",
+  "orig": "박위거 Bak Wigeo（駮位居）",
+  "role": "古雏加；拔奇（发歧）之子"
+ },
+ {
+  "zh": "位居",
+  "kind": "person",
+  "orig": "위거 Wigeo（位居）",
+  "role": "夫余大使（3世纪中叶执政）"
+ },
+ {
+  "zh": "沾解",
+  "kind": "person",
+  "orig": "첨해 이사금 Cheomhae（沾解）",
+  "role": "新罗第12代王（247—261在位）"
+ },
+ {
+  "zh": "味邹",
+  "kind": "person",
+  "orig": "미추 이사금 Michu（味鄒）",
+  "role": "新罗第13代王（262—284在位），金氏首位国王"
+ },
+ {
+  "zh": "忠萱",
+  "kind": "person",
+  "orig": "충훤 Chunghwon（忠萱）",
+  "role": "伊伐飡（奈解尼师今时）"
+ },
+ {
+  "zh": "连珍",
+  "kind": "person",
+  "orig": "연진 Yeonjin（連珍）",
+  "role": "伊伐飡、知兵马事"
+ },
+ {
+  "zh": "真忠",
+  "kind": "person",
+  "orig": "진충 Jin Chung（眞忠）",
+  "role": "左将 → 右辅（古尔王时）"
+ },
+ {
+  "zh": "真勿",
+  "kind": "person",
+  "orig": "진물 Jin Mul（眞勿）",
+  "role": "左将（247年起）"
+ },
+ {
+  "zh": "麻品",
+  "kind": "person",
+  "orig": "마품왕 Mapum（麻品）",
+  "role": "金官伽倻第3代王（传253—291在位）"
+ },
+ {
+  "zh": "神功皇后",
+  "kind": "person",
+  "orig": "神功皇后 Jingū-kōgō／息長帯比売 Okinagatarashi-hime",
+  "role": "仲哀天皇皇后、摄政（《日本书纪》传201—269年）"
+ },
+ {
+  "zh": "仲哀天皇",
+  "kind": "person",
+  "orig": "仲哀天皇 Chūai-tennō／足仲彦 Tarashinakatsuhiko",
+  "role": "第14代天皇（《日本书纪》传192—200年在位）"
+ },
+ {
+  "zh": "武内宿祢",
+  "kind": "person",
+  "orig": "武内宿禰 Takenouchi no Sukune",
+  "role": "传说中的大臣（景行至仁德五朝）"
+ },
+ {
+  "zh": "忍熊王",
+  "kind": "person",
+  "orig": "忍熊王 Oshikuma no Miko",
+  "role": "仲哀天皇之子"
+ },
+ {
+  "zh": "田油津媛",
+  "kind": "person",
+  "orig": "田油津媛 Taburatsu-hime",
+  "role": "筑紫山门县的女首领"
+ },
+ {
+  "zh": "琐奴",
+  "kind": "person",
+  "orig": "Suonu（瑣奴）",
+  "role": "轲比能部下的别小帅"
+ },
+ {
+  "zh": "郁筑鞬",
+  "kind": "person",
+  "orig": "Yuzhujian（鬱築鞬）",
+  "role": "轲比能的女婿、部落首领"
+ },
+ {
+  "zh": "蒲头",
+  "kind": "person",
+  "orig": "Putou（蒲頭）",
+  "role": "西部鲜卑首领"
+ },
+ {
+  "zh": "修武卢",
+  "kind": "person",
+  "orig": "Xiuwulu（修武盧）",
+  "role": "代郡乌丸首领"
+ },
+ {
+  "zh": "骨进",
+  "kind": "person",
+  "orig": "Gujin（骨進）",
+  "role": "乌丸王"
+ },
+ {
+  "zh": "护留",
+  "kind": "person",
+  "orig": "Huliu（護留）",
+  "role": "辽西乌丸都督、率众王"
+ },
+ {
+  "zh": "阿罗槃",
+  "kind": "person",
+  "orig": "Aluopan（阿羅槃）",
+  "role": "右北平乌丸首领（寇娄敦之弟）"
+ },
+ {
+  "zh": "诘汾",
+  "kind": "person",
+  "orig": "Tuoba Jiefen（拓跋詰汾）",
+  "role": "拓跋部首领（传说）"
+ },
+ {
+  "zh": "窦宾",
+  "kind": "person",
+  "orig": "Dou Bin（竇賓）",
+  "role": "没鹿回部大人"
+ },
+ {
+  "zh": "蔡琰",
+  "kind": "person",
+  "orig": "Cai Yan（Cai Wenji）",
+  "role": "蔡邕之女，诗人、音乐家"
+ },
+ {
+  "zh": "仓慈",
+  "kind": "person",
+  "orig": "Cang Ci（倉慈）",
+  "role": "曹魏敦煌太守（太和中）"
+ },
+ {
+  "zh": "张就",
+  "kind": "person",
+  "orig": "Zhang Jiu（張就）",
+  "role": "敦煌功曹张恭之子；后为金城太守"
+ },
+ {
+  "zh": "钱博",
+  "kind": "person",
+  "orig": "Qian Bo（錢博）",
+  "role": "高凉贼帅 → 高凉西部都尉"
+ },
+ {
+  "zh": "戴良",
+  "kind": "person",
+  "orig": "Dai Liang（戴良）",
+  "role": "孙吴将军、交州刺史（226）"
+ },
+ {
+  "zh": "陈时",
+  "kind": "person",
+  "orig": "Chen Shi（陳時）",
+  "role": "孙吴交阯太守（226）"
+ },
+ {
+  "zh": "陆凯",
+  "kind": "person",
+  "orig": "Lu Kai（陸凱）",
+  "role": "孙吴儋耳太守 → 左丞相"
+ },
+ {
+  "zh": "襄平",
+  "kind": "city",
+  "orig": "襄平 Xiangping",
+  "modern": "中国辽宁省辽阳市"
+ },
+ {
+  "zh": "玄菟",
+  "kind": "city",
+  "orig": "玄菟 Xuantu",
+  "modern": "中国辽宁省沈阳市浑南区上伯官屯古城（一说抚顺劳动公园古城）"
+ },
+ {
+  "zh": "乐浪",
+  "kind": "city",
+  "orig": "樂浪 Lelang / 낙랑 Nangnang",
+  "modern": "朝鲜平壤市乐浪区域（大同江南岸）"
+ },
+ {
+  "zh": "国内城",
+  "kind": "city",
+  "orig": "國內城 Gungnae-seong 국내성",
+  "modern": "中国吉林省集安市"
+ },
+ {
+  "zh": "沃沮",
+  "kind": "city",
+  "orig": "東沃沮 Dong-okjeo 동옥저",
+  "modern": "朝鲜咸镜南道咸兴一带（盖马大山之东）"
+ },
+ {
+  "zh": "夫余",
+  "kind": "city",
+  "orig": "夫餘 Buyeo 부여",
+  "modern": "中国吉林省吉林市东团山·南城子古城（松花江畔）"
+ },
+ {
+  "zh": "东濊",
+  "kind": "city",
+  "orig": "濊 Ye / 동예 Dongye",
+  "modern": "韩国江原道江陵市（《三国史记·地理志》所称濊国故地）"
+ },
+ {
+  "zh": "慰礼城",
+  "kind": "city",
+  "orig": "慰禮城 Wiryeseong 위례성",
+  "modern": "韩国首尔市松坡区风纳土城"
+ },
+ {
+  "zh": "目支",
+  "kind": "city",
+  "orig": "目支國 Mokji-guk 목지국",
+  "modern": "韩国忠清南道天安市稷山一带（主流说；另有牙山、礼山、益山、罗州诸说）"
+ },
+ {
+  "zh": "徐罗伐",
+  "kind": "city",
+  "orig": "徐羅伐 Seorabeol 서라벌",
+  "modern": "韩国庆尚北道庆州市月城"
+ },
+ {
+  "zh": "金官",
+  "kind": "city",
+  "orig": "金官加耶 Geumgwan Gaya 금관가야",
+  "modern": "韩国庆尚南道金海市凤凰洞遗迹"
+ },
+ {
+  "zh": "伊都",
+  "kind": "city",
+  "orig": "伊都国 Ito-koku いとこく",
+  "modern": "日本福冈县糸岛市三云·井原遗迹"
+ },
+ {
+  "zh": "投马",
+  "kind": "city",
+  "orig": "投馬国 Tsuma-koku つまこく",
+  "modern": "日本冈山县仓敷市楯筑遗迹一带（吉备）"
+ },
+ {
+  "zh": "邪马台",
+  "kind": "city",
+  "orig": "邪馬台国 Yamatai-koku やまたいこく",
+  "modern": "日本奈良县樱井市缠向遗迹（三轮山西北麓）"
+ },
+ {
+  "zh": "狗奴",
+  "kind": "city",
+  "orig": "狗奴国 Kuna-koku くなこく",
+  "modern": "日本爱知县清须市朝日遗迹（东海最大的弥生环濠聚落）"
+ },
+ {
+  "zh": "夷洲",
+  "kind": "city",
+  "orig": "夷洲 Yizhou (Taiwan)",
+  "modern": "台湾新北市八里区十三行遗址（淡水河口南岸）"
+ },
+ {
+  "zh": "弹汗山",
+  "kind": "city",
+  "orig": "Danhan Mountain",
+  "modern": "河北尚义—内蒙古商都、兴和一带（东洋河上源）"
+ },
+ {
+  "zh": "饶乐水",
+  "kind": "city",
+  "orig": "Raole River (Xar Moron)",
+  "modern": "内蒙古赤峰一带，西拉木伦河—老哈河流域"
+ },
+ {
+  "zh": "柳城",
+  "kind": "city",
+  "orig": "Liucheng",
+  "modern": "辽宁朝阳"
+ },
+ {
+  "zh": "宁城",
+  "kind": "city",
+  "orig": "Ningcheng (Shanggu)",
+  "modern": "河北张家口（一说怀来）"
+ },
+ {
+  "zh": "美稷",
+  "kind": "city",
+  "orig": "Meiji",
+  "modern": "内蒙古准格尔旗纳林古城"
+ },
+ {
+  "zh": "平阳",
+  "kind": "city",
+  "orig": "Pingyang",
+  "modern": "山西临汾"
+ },
+ {
+  "zh": "阴山",
+  "kind": "city",
+  "orig": "Yin Mountains",
+  "modern": "内蒙古包头以北、达茂—固阳一带"
+ },
+ {
+  "zh": "丁零",
+  "kind": "city",
+  "orig": "Dingling",
+  "modern": "俄罗斯布里亚特—蒙古北部色楞格河流域"
+ },
+ {
+  "zh": "坚昆",
+  "kind": "city",
+  "orig": "Jiankun (Kyrgyz)",
+  "modern": "俄罗斯米努辛斯克盆地"
+ },
+ {
+  "zh": "敦煌",
+  "kind": "city",
+  "orig": "Dunhuang",
+  "modern": "甘肃敦煌"
+ },
+ {
+  "zh": "伊吾",
+  "kind": "city",
+  "orig": "Yiwu (Hami)",
+  "modern": "新疆哈密"
+ },
+ {
+  "zh": "楼兰",
+  "kind": "city",
+  "orig": "Kroraina (LA)",
+  "modern": "新疆若羌县罗布泊西北楼兰古城"
+ },
+ {
+  "zh": "鄯善",
+  "kind": "city",
+  "orig": "Kuhani / Yuni",
+  "modern": "新疆若羌县（扜泥城的位置有若羌、楼兰LA、米兰等说）"
+ },
+ {
+  "zh": "精绝",
+  "kind": "city",
+  "orig": "Cadota (Niya)",
+  "modern": "新疆民丰县北尼雅遗址"
+ },
+ {
+  "zh": "于阗",
+  "kind": "city",
+  "orig": "Khotan",
+  "modern": "新疆和田（约特干遗址）"
+ },
+ {
+  "zh": "疏勒",
+  "kind": "city",
+  "orig": "Kashgar",
+  "modern": "新疆喀什"
+ },
+ {
+  "zh": "龟兹",
+  "kind": "city",
+  "orig": "Kucha",
+  "modern": "新疆库车（皮朗古城）"
+ },
+ {
+  "zh": "焉耆",
+  "kind": "city",
+  "orig": "Karasahr (Agni)",
+  "modern": "新疆焉耆（博格达沁古城）"
+ },
+ {
+  "zh": "交河",
+  "kind": "city",
+  "orig": "Jiaohe (Yarkhoto)",
+  "modern": "新疆吐鲁番交河故城"
+ },
+ {
+  "zh": "车师后部",
+  "kind": "city",
+  "orig": "Jushi Further Kingdom",
+  "modern": "新疆吉木萨尔县南"
+ },
+ {
+  "zh": "乌孙",
+  "kind": "city",
+  "orig": "Wusun (Chigu)",
+  "modern": "吉尔吉斯斯坦伊塞克湖东岸（一说纳伦河上游）"
+ },
+ {
+  "zh": "康居",
+  "kind": "city",
+  "orig": "Kangju",
+  "modern": "乌兹别克斯坦塔什干一带（卑阗城的位置未定）"
+ },
+ {
+  "zh": "大宛",
+  "kind": "city",
+  "orig": "Dayuan (Ferghana)",
+  "modern": "费尔干纳盆地（卡散赛或苦盏）"
+ },
+ {
+  "zh": "番禺",
+  "kind": "city",
+  "orig": "番禺 Panyu",
+  "modern": "中国广东省广州市越秀区（南越国宫署遗址一带）"
+ },
+ {
+  "zh": "苍梧",
+  "kind": "city",
+  "orig": "广信 Guangxin (Cangwu)",
+  "modern": "中国广西梧州市（一说广东封开县）——漓水与郁水（西江）交汇处"
+ },
+ {
+  "zh": "合浦",
+  "kind": "city",
+  "orig": "合浦 Hepu",
+  "modern": "中国广西北海市合浦县廉州镇草鞋村汉城遗址"
+ },
+ {
+  "zh": "交趾",
+  "kind": "city",
+  "orig": "羸楼 Luy Lâu (Giao Chỉ)",
+  "modern": "越南北宁省顺成县清姜社羸楼古城（河内以东约30公里）"
+ },
+ {
+  "zh": "九真",
+  "kind": "city",
+  "orig": "胥浦 Tư Phố (Cửu Chân)",
+  "modern": "越南清化省清化市西北（马江下游）"
+ },
+ {
+  "zh": "日南",
+  "kind": "city",
+  "orig": "西卷 Tây Quyển (Nhật Nam)",
+  "modern": "越南广治省东河市一带"
+ },
+ {
+  "zh": "象林",
+  "kind": "city",
+  "orig": "象林 Tượng Lâm",
+  "modern": "越南广南省维川县茶荞（会安西南）"
+ },
+ {
+  "zh": "特牧",
+  "kind": "city",
+  "orig": "Vyādhapura（毗耶陀补罗，“猎人之城”）",
+  "modern": "柬埔寨波萝勉省巴普农县（巴普农山附近）"
+ },
+ {
+  "zh": "喔㕭",
+  "kind": "city",
+  "orig": "Óc Eo",
+  "modern": "越南安江省梭山县喔㕭社（巴提山下）"
+ },
+ {
+  "zh": "顿逊",
+  "kind": "city",
+  "orig": "Tun Sun / Dunxun",
+  "modern": "克拉地峡（取东岸春蓬府考山三乔古港；中文维基比定为缅甸丹那沙林）"
+ },
+ {
+  "zh": "金邻",
+  "kind": "city",
+  "orig": "Jinlin / Chin Lin（“金地” Suvarṇabhūmi）",
+  "modern": "泰国素攀武里府乌通古城（Wheatley 说；另有佛统、叻丕及缅甸直通—马达班诸说）"
+ },
+ {
+  "zh": "狼牙修",
+  "kind": "city",
+  "orig": "Langkasuka",
+  "modern": "泰国北大年府耶冷县古城遗址（距海约15公里）"
+ },
+ {
+  "zh": "富楼沙",
+  "kind": "city",
+  "orig": "Puruṣapura",
+  "modern": "巴基斯坦白沙瓦"
+ },
+ {
+  "zh": "蓝氏城",
+  "kind": "city",
+  "orig": "Bactra",
+  "modern": "阿富汗巴尔赫"
+ },
+ {
+  "zh": "迦毕试",
+  "kind": "city",
+  "orig": "Kāpiśī",
+  "modern": "阿富汗贝格拉姆"
+ },
+ {
+  "zh": "塔克西拉",
+  "kind": "city",
+  "orig": "Takṣaśilā",
+  "modern": "巴基斯坦塔克西拉（锡尔卡普遗址）"
+ },
+ {
+  "zh": "秣菟罗",
+  "kind": "city",
+  "orig": "Mathurā",
+  "modern": "印度北方邦马图拉"
+ },
+ {
+  "zh": "撒马尔罕",
+  "kind": "city",
+  "orig": "Marakanda",
+  "modern": "乌兹别克斯坦撒马尔罕（阿弗拉西阿卜）"
+ },
+ {
+  "zh": "乌贾因",
+  "kind": "city",
+  "orig": "Ujjayinī",
+  "modern": "印度中央邦乌贾因"
+ },
+ {
+  "zh": "巴里加扎",
+  "kind": "city",
+  "orig": "Barygaza (Bharukaccha)",
+  "modern": "印度古吉拉特邦布罗奇"
+ },
+ {
+  "zh": "泰西封",
+  "kind": "city",
+  "orig": "Ctesiphon / Seleucia",
+  "modern": "伊拉克萨尔曼帕克"
+ },
+ {
+  "zh": "埃克巴坦那",
+  "kind": "city",
+  "orig": "Ecbatana",
+  "modern": "伊朗哈马丹"
+ },
+ {
+  "zh": "和椟城",
+  "kind": "city",
+  "orig": "Hekatompylos",
+  "modern": "伊朗达姆甘西南沙赫雷库米斯"
+ },
+ {
+  "zh": "木鹿",
+  "kind": "city",
+  "orig": "Merv (Margiana)",
+  "modern": "土库曼斯坦马雷附近梅尔夫遗址"
+ },
+ {
+  "zh": "苏萨",
+  "kind": "city",
+  "orig": "Susa (Elymais)",
+  "modern": "伊朗胡齐斯坦舒什"
+ },
+ {
+  "zh": "查拉克斯",
+  "kind": "city",
+  "orig": "Charax Spasinou",
+  "modern": "伊拉克巴士拉以北（杰贝勒海亚巴尔）"
+ },
+ {
+  "zh": "阿尔贝拉",
+  "kind": "city",
+  "orig": "Arbela (Adiabene)",
+  "modern": "伊拉克埃尔比勒"
+ },
+ {
+  "zh": "伊斯塔克尔",
+  "kind": "city",
+  "orig": "Istakhr (Persis)",
+  "modern": "伊朗法尔斯省波斯波利斯以北"
+ },
+ {
+  "zh": "达拉布",
+  "kind": "city",
+  "orig": "Darabgerd",
+  "modern": "伊朗法尔斯省达拉布西南"
+ },
+ {
+  "zh": "阿尔塔沙特",
+  "kind": "city",
+  "orig": "Artaxata (Artashat)",
+  "modern": "亚美尼亚阿尔塔沙特（霍尔维拉普附近）"
+ },
+ {
+  "zh": "哈特拉",
+  "kind": "city",
+  "orig": "Hatra (Ḥaṭrā)",
+  "modern": "伊拉克尼尼微省哈特尔"
+ },
+ {
+  "zh": "埃德萨",
+  "kind": "city",
+  "orig": "Edessa (Urhay)",
+  "modern": "土耳其尚勒乌尔法"
+ },
+ {
+  "zh": "姆茨赫塔",
+  "kind": "city",
+  "orig": "Mtskheta (Armazi)",
+  "modern": "格鲁吉亚姆茨赫塔"
+ },
+ {
+  "zh": "马里卜",
+  "kind": "city",
+  "orig": "Maryab (Mārib)",
+  "modern": "也门马里卜（旧城）"
+ },
+ {
+  "zh": "扎法尔",
+  "kind": "city",
+  "orig": "Ẓafār (Raydān)",
+  "modern": "也门伊卜省雅里姆附近"
+ },
+ {
+  "zh": "沙布瓦",
+  "kind": "city",
+  "orig": "Shabwat",
+  "modern": "也门舍卜沃省沙布瓦遗址"
+ },
+ {
+  "zh": "阿克苏姆",
+  "kind": "city",
+  "orig": "Aksum",
+  "modern": "埃塞俄比亚提格雷州阿克苏姆"
+ },
+ {
+  "zh": "罗马",
+  "kind": "city",
+  "orig": "Roma",
+  "modern": "意大利罗马"
+ },
+ {
+  "zh": "卢格杜努姆",
+  "kind": "city",
+  "orig": "Lugdunum",
+  "modern": "法国里昂"
+ },
+ {
+  "zh": "科洛尼亚",
+  "kind": "city",
+  "orig": "Colonia Claudia Ara Agrippinensium",
+  "modern": "德国科隆"
+ },
+ {
+  "zh": "伦迪尼乌姆",
+  "kind": "city",
+  "orig": "Londinium",
+  "modern": "英国伦敦"
+ },
+ {
+  "zh": "埃博拉库姆",
+  "kind": "city",
+  "orig": "Eboracum",
+  "modern": "英国约克"
+ },
+ {
+  "zh": "卡农图姆",
+  "kind": "city",
+  "orig": "Carnuntum",
+  "modern": "奥地利彼得罗内尔—卡农图姆"
+ },
+ {
+  "zh": "西尔米乌姆",
+  "kind": "city",
+  "orig": "Sirmium",
+  "modern": "塞尔维亚斯雷姆斯卡米特罗维察"
+ },
+ {
+  "zh": "拜占庭",
+  "kind": "city",
+  "orig": "Byzantium",
+  "modern": "土耳其伊斯坦布尔"
+ },
+ {
+  "zh": "安基拉",
+  "kind": "city",
+  "orig": "Ancyra",
+  "modern": "土耳其安卡拉"
+ },
+ {
+  "zh": "以弗所",
+  "kind": "city",
+  "orig": "Ephesus",
+  "modern": "土耳其塞尔丘克"
+ },
+ {
+  "zh": "安条克",
+  "kind": "city",
+  "orig": "Antiochia ad Orontem",
+  "modern": "土耳其安塔基亚"
+ },
+ {
+  "zh": "帕尔米拉",
+  "kind": "city",
+  "orig": "Palmyra / Tadmor",
+  "modern": "叙利亚塔德穆尔"
+ },
+ {
+  "zh": "亚历山大",
+  "kind": "city",
+  "orig": "Alexandria",
+  "modern": "埃及亚历山大港"
+ },
+ {
+  "zh": "迦太基",
+  "kind": "city",
+  "orig": "Carthago",
+  "modern": "突尼斯迦太基"
+ },
+ {
+  "zh": "塔拉科",
+  "kind": "city",
+  "orig": "Tarraco",
+  "modern": "西班牙塔拉戈纳"
+ },
+ {
+  "zh": "喀里多尼亚",
+  "kind": "city",
+  "orig": "Caledonia",
+  "modern": "英国苏格兰泰赛德—斯特拉思莫尔一带"
+ },
+ {
+  "zh": "马科曼尼",
+  "kind": "city",
+  "orig": "Marcomanni (Boiohaemum)",
+  "modern": "捷克波希米亚中部"
+ },
+ {
+  "zh": "夸迪",
+  "kind": "city",
+  "orig": "Quadi",
+  "modern": "斯洛伐克西部瓦赫河谷"
+ },
+ {
+  "zh": "雅济吉斯",
+  "kind": "city",
+  "orig": "Iazyges",
+  "modern": "匈牙利大平原（多瑙河—蒂萨河之间）"
+ },
+ {
+  "zh": "哥特",
+  "kind": "city",
+  "orig": "Gothi (Wielbark / Masłomęcz group)",
+  "modern": "波兰赫鲁别舒夫盆地（马斯沃门奇）"
+ },
+ {
+  "zh": "科斯托博契",
+  "kind": "city",
+  "orig": "Costoboci / Dacia libera",
+  "modern": "罗马尼亚摩尔达维亚北部"
+ },
+ {
+  "zh": "潘提卡彭",
+  "kind": "city",
+  "orig": "Panticapaeum",
+  "modern": "克里米亚刻赤"
+ },
+ {
+  "zh": "奄蔡",
+  "kind": "city",
+  "orig": "Alani",
+  "modern": "俄罗斯顿河—伏尔加河间草原（卡尔梅克一带）"
+ },
+ {
+  "zh": "埃梅里塔",
+  "kind": "city",
+  "orig": "Augusta Emerita",
+  "modern": "西班牙梅里达"
+ },
+ {
+  "zh": "科尔杜巴",
+  "kind": "city",
+  "orig": "Colonia Patricia Corduba",
+  "modern": "西班牙科尔多瓦"
+ },
+ {
+  "zh": "纳尔博",
+  "kind": "city",
+  "orig": "Colonia Narbo Martius",
+  "modern": "法国纳博讷"
+ },
+ {
+  "zh": "莫贡提亚",
+  "kind": "city",
+  "orig": "Mogontiacum",
+  "modern": "德国美因茨"
+ },
+ {
+  "zh": "阿昆库姆",
+  "kind": "city",
+  "orig": "Aquincum",
+  "modern": "匈牙利布达佩斯"
+ },
+ {
+  "zh": "维米纳基",
+  "kind": "city",
+  "orig": "Viminacium",
+  "modern": "塞尔维亚科斯托拉茨"
+ },
+ {
+  "zh": "阿普卢姆",
+  "kind": "city",
+  "orig": "Apulum",
+  "modern": "罗马尼亚阿尔巴尤利亚"
+ },
+ {
+  "zh": "诺维",
+  "kind": "city",
+  "orig": "Novae",
+  "modern": "保加利亚斯维什托夫"
+ },
+ {
+  "zh": "菲利波利斯",
+  "kind": "city",
+  "orig": "Philippopolis (Trimontium)",
+  "modern": "保加利亚普罗夫迪夫"
+ },
+ {
+  "zh": "阿奎莱亚",
+  "kind": "city",
+  "orig": "Aquileia",
+  "modern": "意大利阿奎莱亚"
+ },
+ {
+  "zh": "莱普提斯",
+  "kind": "city",
+  "orig": "Lepcis Magna",
+  "modern": "利比亚胡姆斯附近"
+ },
+ {
+  "zh": "锡尔塔",
+  "kind": "city",
+  "orig": "Cirta (with Lambaesis)",
+  "modern": "阿尔及利亚君士坦丁"
+ },
+ {
+  "zh": "约尔",
+  "kind": "city",
+  "orig": "Caesarea Mauretaniae (Iol)",
+  "modern": "阿尔及利亚舍尔沙勒"
+ },
+ {
+  "zh": "廷吉斯",
+  "kind": "city",
+  "orig": "Tingis",
+  "modern": "摩洛哥丹吉尔"
+ },
+ {
+  "zh": "巴夸特",
+  "kind": "city",
+  "orig": "Baquates",
+  "modern": "摩洛哥中阿特拉斯山北麓（非斯—塞夫鲁一带）"
+ },
+ {
+  "zh": "底比斯",
+  "kind": "city",
+  "orig": "Thebae (Diospolis Magna) / Coptos",
+  "modern": "埃及卢克索"
+ },
+ {
+  "zh": "马扎卡",
+  "kind": "city",
+  "orig": "Caesarea Mazaca",
+  "modern": "土耳其开塞利"
+ },
+ {
+  "zh": "波斯特拉",
+  "kind": "city",
+  "orig": "Bostra",
+  "modern": "叙利亚布斯拉"
+ },
+ {
+  "zh": "凯撒利亚",
+  "kind": "city",
+  "orig": "Caesarea Maritima",
+  "modern": "以色列凯撒利亚"
+ },
+ {
+  "zh": "埃梅萨",
+  "kind": "city",
+  "orig": "Emesa",
+  "modern": "叙利亚霍姆斯"
+ },
+ {
+  "zh": "尼西比斯",
+  "kind": "city",
+  "orig": "Nisibis",
+  "modern": "土耳其努赛宾"
+ },
+ {
+  "zh": "塔拉",
+  "kind": "city",
+  "orig": "Temair (Tara)",
+  "modern": "爱尔兰米斯郡塔拉山"
+ },
+ {
+  "zh": "汪达尔",
+  "kind": "city",
+  "orig": "Astingi / Hasdingi",
+  "modern": "乌克兰外喀尔巴阡—罗马尼亚西北部（上蒂萨河）"
+ },
+ {
+  "zh": "雷伊",
+  "kind": "city",
+  "orig": "Rhagae / Arsacia (Ray)",
+  "modern": "伊朗德黑兰南郊雷伊"
+ },
+ {
+  "zh": "尼萨",
+  "kind": "city",
+  "orig": "Nisa / Mithradatkert",
+  "modern": "土库曼斯坦阿什哈巴德以西约18公里"
+ },
+ {
+  "zh": "克尔曼",
+  "kind": "city",
+  "orig": "Carmania (Kerman)",
+  "modern": "伊朗克尔曼"
+ },
+ {
+  "zh": "斯帕罕",
+  "kind": "city",
+  "orig": "Spahan / Aspadana",
+  "modern": "伊朗伊斯法罕"
+ },
+ {
+  "zh": "扎兰季",
+  "kind": "city",
+  "orig": "Zarang (Drangiana / Sakastan)",
+  "modern": "阿富汗尼姆鲁兹省扎兰季附近"
+ },
+ {
+  "zh": "法奥",
+  "kind": "city",
+  "orig": "Qaryat al-Faw (Qaryat dhāt Kahl)",
+  "modern": "沙特阿拉伯瓦迪达瓦西尔以南"
+ },
+ {
+  "zh": "阿杜利斯",
+  "kind": "city",
+  "orig": "Adulis",
+  "modern": "厄立特里亚祖拉附近"
+ },
+ {
+  "zh": "麦罗埃",
+  "kind": "city",
+  "orig": "Meroë (Medewi)",
+  "modern": "苏丹尼罗河州贝格拉维亚"
+ },
+ {
+  "zh": "纳帕塔",
+  "kind": "city",
+  "orig": "Napata (Jebel Barkal)",
+  "modern": "苏丹北方州卡里迈"
+ },
+ {
+  "zh": "卡拉诺格",
+  "kind": "city",
+  "orig": "Karanog",
+  "modern": "埃及下努比亚，今没于纳赛尔湖"
+ },
+ {
+  "zh": "加巴拉",
+  "kind": "city",
+  "orig": "Kabalaka / Gabala",
+  "modern": "阿塞拜疆加巴拉区丘胡尔加巴拉村"
+ },
+ {
+  "zh": "派坦",
+  "kind": "city",
+  "orig": "Pratiṣṭhāna (Paithan)",
+  "modern": "印度马哈拉施特拉邦奥兰加巴德以南派坦"
+ },
+ {
+  "zh": "纳西克",
+  "kind": "city",
+  "orig": "Nāsika / Govardhana (Nashik)",
+  "modern": "印度马哈拉施特拉邦纳西克"
+ },
+ {
+  "zh": "阿马拉瓦蒂",
+  "kind": "city",
+  "orig": "Dhānyakaṭaka (Amaravati)",
+  "modern": "印度安得拉邦古恩图尔县阿马拉瓦蒂（达拉尼科塔）"
+ },
+ {
+  "zh": "乌赖尤尔",
+  "kind": "city",
+  "orig": "Uṟaiyūr",
+  "modern": "印度泰米尔纳德邦蒂鲁吉拉帕利城区"
+ },
+ {
+  "zh": "普哈尔",
+  "kind": "city",
+  "orig": "Puhār / Kāvirippūmpaṭṭiṉam",
+  "modern": "印度泰米尔纳德邦默伊拉杜赖县普姆普哈尔"
+ },
+ {
+  "zh": "建志",
+  "kind": "city",
+  "orig": "Kāñcipuram",
+  "modern": "印度泰米尔纳德邦康契普拉姆"
+ },
+ {
+  "zh": "马杜赖",
+  "kind": "city",
+  "orig": "Maturai (Madurai)",
+  "modern": "印度泰米尔纳德邦马杜赖"
+ },
+ {
+  "zh": "穆济里斯",
+  "kind": "city",
+  "orig": "Muziris (Muciri)",
+  "modern": "印度喀拉拉邦科东加卢尔附近帕塔南遗址"
+ },
+ {
+  "zh": "阿努拉陀",
+  "kind": "city",
+  "orig": "Anurādhapura",
+  "modern": "斯里兰卡北中央省阿努拉德普勒"
+ },
+ {
+  "zh": "朱纳格特",
+  "kind": "city",
+  "orig": "Girinagara (Junagadh)",
+  "modern": "印度古吉拉特邦朱纳格特"
+ },
+ {
+  "zh": "帕拉丹",
+  "kind": "city",
+  "orig": "Pāradān (Paradene)",
+  "modern": "巴基斯坦俾路支省洛拉莱一带"
+ },
+ {
+  "zh": "坎大哈",
+  "kind": "city",
+  "orig": "Alexandria in Arachosia (Kandahar)",
+  "modern": "阿富汗坎大哈旧城"
+ },
+ {
+  "zh": "巴格兰",
+  "kind": "city",
+  "orig": "Bagolango (Surkh Kotal, Baghlan)",
+  "modern": "阿富汗巴格兰省普勒胡姆里附近苏尔赫科塔尔遗址"
+ },
+ {
+  "zh": "迦湿弥罗",
+  "kind": "city",
+  "orig": "Kaśmīra",
+  "modern": "印度查谟和克什米尔斯利那加附近"
+ },
+ {
+  "zh": "憍赏弥",
+  "kind": "city",
+  "orig": "Kauśāmbī (Kosam)",
+  "modern": "印度北方邦憍赏弥县科萨姆"
+ },
+ {
+  "zh": "华氏城",
+  "kind": "city",
+  "orig": "Pāṭaliputra",
+  "modern": "印度比哈尔邦巴特那"
+ },
+ {
+  "zh": "耽摩栗底",
+  "kind": "city",
+  "orig": "Tāmralipti",
+  "modern": "印度西孟加拉邦坦卢克"
+ },
+ {
+  "zh": "摩诃伽摩",
+  "kind": "city",
+  "orig": "Mahāgāma (Ruhuna)",
+  "modern": "斯里兰卡南部省蒂瑟默哈拉默"
+ },
+ {
+  "zh": "巴巴里孔",
+  "kind": "city",
+  "orig": "Barbarikon",
+  "modern": "巴基斯坦信德省卡拉奇以东（班博尔一带）"
+ },
+ {
+  "zh": "对马",
+  "kind": "city",
+  "orig": "対馬国 Tsushima-no-kuni",
+  "modern": "日本长崎县对马市（浅茅湾一带）"
+ },
+ {
+  "zh": "北沃沮",
+  "kind": "city",
+  "orig": "북옥저 Buk-Okjeo（置溝婁）",
+  "modern": "中国吉林省珲春市一带（一说俄罗斯滨海边疆区南部）"
+ },
+ {
+  "zh": "挹娄",
+  "kind": "city",
+  "orig": "挹婁 Yilou",
+  "modern": "俄罗斯滨海边疆区（乌苏里斯克一带）"
+ },
+ {
+  "zh": "汉林",
+  "kind": "city",
+  "orig": "Halin / Halingyi",
+  "modern": "缅甸实皆省瑞冒附近"
+ },
+ {
+  "zh": "毗湿奴城",
+  "kind": "city",
+  "orig": "Beikthano（Viṣṇu City）",
+  "modern": "缅甸马圭省东敦枝附近"
+ },
+ {
+  "zh": "室利差呾罗",
+  "kind": "city",
+  "orig": "Sri Ksetra（Śrī Kṣetra）",
+  "modern": "缅甸勃固省卑谬（和摩沙）"
+ },
+ {
+  "zh": "公孙度",
+  "kind": "faction",
+  "ruler": "公孙度",
+  "orig": "公孫度 Gongsun Du"
+ },
+ {
+  "zh": "高句丽",
+  "kind": "faction",
+  "ruler": "故国川王",
+  "orig": "고구려 Goguryeo"
+ },
+ {
+  "zh": "夫余",
+  "kind": "faction",
+  "ruler": "尉仇台",
+  "orig": "부여 Buyeo"
+ },
+ {
+  "zh": "百济",
+  "kind": "faction",
+  "ruler": "肖古王",
+  "orig": "백제 Baekje"
+ },
+ {
+  "zh": "新罗",
+  "kind": "faction",
+  "ruler": "伐休",
+  "orig": "신라 Silla / 사로국 Saro-guk"
+ },
+ {
+  "zh": "伽倻",
+  "kind": "faction",
+  "ruler": "首露王",
+  "orig": "금관가야 Geumgwan Gaya"
+ },
+ {
+  "zh": "邪马台",
+  "kind": "faction",
+  "ruler": "卑弥呼",
+  "orig": "邪馬台国 Yamatai-koku（やまたいこく）"
+ },
+ {
+  "zh": "狗奴",
+  "kind": "faction",
+  "ruler": "卑弥弓呼",
+  "orig": "狗奴国 Kuna-koku（くなこく）"
+ },
+ {
+  "zh": "鲜卑",
+  "kind": "faction",
+  "ruler": "魁头",
+  "orig": "Xianbei (Kuitou)"
+ },
+ {
+  "zh": "东部鲜卑",
+  "kind": "faction",
+  "ruler": "素利",
+  "orig": "Eastern Xianbei"
+ },
+ {
+  "zh": "乌桓",
+  "kind": "faction",
+  "ruler": "丘力居",
+  "orig": "Wuhuan"
+ },
+ {
+  "zh": "南匈奴",
+  "kind": "faction",
+  "ruler": "於夫罗",
+  "orig": "Southern Xiongnu"
+ },
+ {
+  "zh": "鄯善",
+  "kind": "faction",
+  "ruler": "童格罗伽",
+  "orig": "Kroraina"
+ },
+ {
+  "zh": "于阗",
+  "kind": "faction",
+  "ruler": "安国",
+  "orig": "Khotan"
+ },
+ {
+  "zh": "疏勒",
+  "kind": "faction",
+  "ruler": "和得",
+  "orig": "Kashgar (Shule)"
+ },
+ {
+  "zh": "车师",
+  "kind": "faction",
+  "ruler": "阿罗多",
+  "orig": "Jushi (Further Kingdom)"
+ },
+ {
+  "zh": "士燮",
+  "kind": "faction",
+  "ruler": "士燮",
+  "orig": "士燮 Shi Xie / Sĩ Nhiếp"
+ },
+ {
+  "zh": "朱符",
+  "kind": "faction",
+  "ruler": "朱符",
+  "orig": "朱符 Zhu Fu / Chu Phù"
+ },
+ {
+  "zh": "林邑",
+  "kind": "faction",
+  "ruler": "区连",
+  "orig": "Lâm Ấp / Linyi (proto-Champa)"
+ },
+ {
+  "zh": "扶南",
+  "kind": "faction",
+  "ruler": "混盘况",
+  "orig": "Funan / Phù Nam"
+ },
+ {
+  "zh": "贵霜",
+  "kind": "faction",
+  "ruler": "胡维色迦",
+  "orig": "Kushan Empire"
+ },
+ {
+  "zh": "西总督",
+  "kind": "faction",
+  "ruler": "鲁德拉辛哈",
+  "orig": "Western Satraps (Kardamaka dynasty)"
+ },
+ {
+  "zh": "安息",
+  "kind": "faction",
+  "ruler": "沃洛吉斯",
+  "orig": "Parthian (Arsacid) Empire"
+ },
+ {
+  "zh": "波西斯",
+  "kind": "faction",
+  "ruler": "戈契赫尔",
+  "orig": "Persis (Bazrangids)"
+ },
+ {
+  "zh": "伊比利亚",
+  "kind": "faction",
+  "ruler": "列夫",
+  "orig": "Kingdom of Iberia (Kartli)"
+ },
+ {
+  "zh": "哈特拉",
+  "kind": "faction",
+  "ruler": "阿布萨米亚",
+  "orig": "Kingdom of Hatra (ʿArab)"
+ },
+ {
+  "zh": "奥斯若恩",
+  "kind": "faction",
+  "ruler": "阿布加尔",
+  "orig": "Kingdom of Osroene (Edessa)"
+ },
+ {
+  "zh": "萨巴",
+  "kind": "faction",
+  "ruler": "阿勒汗",
+  "orig": "Kingdom of Sabaʾ"
+ },
+ {
+  "zh": "希木叶尔",
+  "kind": "faction",
+  "ruler": "塔兰",
+  "orig": "Ḥimyarite Kingdom"
+ },
+ {
+  "zh": "哈德拉毛",
+  "kind": "faction",
+  "ruler": "伊勒阿兹",
+  "orig": "Kingdom of Ḥaḍramawt"
+ },
+ {
+  "zh": "阿克苏姆",
+  "kind": "faction",
+  "ruler": "加达拉特",
+  "orig": "Kingdom of Aksum"
+ },
+ {
+  "zh": "罗马",
+  "kind": "faction",
+  "ruler": "康茂德",
+  "orig": "Imperium Romanum"
+ },
+ {
+  "zh": "喀里多尼亚",
+  "kind": "faction",
+  "ruler": "阿根托科克斯",
+  "orig": "Caledonii"
+ },
+ {
+  "zh": "马科曼尼",
+  "kind": "faction",
+  "ruler": "巴洛马尔",
+  "orig": "Marcomanni & Quadi"
+ },
+ {
+  "zh": "雅济吉斯",
+  "kind": "faction",
+  "ruler": "赞提库斯",
+  "orig": "Iazyges"
+ },
+ {
+  "zh": "哥特",
+  "kind": "faction",
+  "ruler": "菲利默",
+  "orig": "Gutones / Gothi"
+ },
+ {
+  "zh": "博斯普鲁斯",
+  "kind": "faction",
+  "ruler": "撒罗玛提斯",
+  "orig": "Regnum Bospori"
+ },
+ {
+  "zh": "巴夸特",
+  "kind": "faction",
+  "ruler": "卡纳尔塔",
+  "orig": "Baquates (gentes Baquatium et Macennitum)"
+ },
+ {
+  "zh": "汪达尔",
+  "kind": "faction",
+  "ruler": "劳斯",
+  "orig": "Astingi / Hasdingi"
+ },
+ {
+  "zh": "爱尔兰",
+  "kind": "faction",
+  "ruler": "阿尔特",
+  "orig": "Ériu / Hibernia — Kingship of Tara"
+ },
+ {
+  "zh": "阿迪亚贝纳",
+  "kind": "faction",
+  "ruler": "纳尔塞",
+  "orig": "Kingdom of Adiabene (Ḥadyab)"
+ },
+ {
+  "zh": "卡拉塞尼",
+  "kind": "faction",
+  "ruler": "阿坦贝洛斯",
+  "orig": "Characene / Mesene (Mayshan)"
+ },
+ {
+  "zh": "埃利迈斯",
+  "kind": "faction",
+  "ruler": "奥罗德斯",
+  "orig": "Kingdom of Elymais"
+ },
+ {
+  "zh": "金达",
+  "kind": "faction",
+  "ruler": "拉比阿",
+  "orig": "Kingdom of Kinda (Kiddat) and Qaḥṭān"
+ },
+ {
+  "zh": "库施",
+  "kind": "faction",
+  "ruler": "耶斯博赫",
+  "orig": "Kingdom of Kush (Meroë)"
+ },
+ {
+  "zh": "百乘",
+  "kind": "faction",
+  "ruler": "耶若室利",
+  "orig": "Sātavāhana dynasty"
+ },
+ {
+  "zh": "朱罗",
+  "kind": "faction",
+  "ruler": "迦梨迦罗",
+  "orig": "Early Cholas"
+ },
+ {
+  "zh": "潘地亚",
+  "kind": "faction",
+  "ruler": "内敦切利扬",
+  "orig": "Early Pandyan kingdom"
+ },
+ {
+  "zh": "哲罗",
+  "kind": "faction",
+  "ruler": "森古图万",
+  "orig": "Chera dynasty (Sangam age)"
+ },
+ {
+  "zh": "师子国",
+  "kind": "faction",
+  "ruler": "室利那伽",
+  "orig": "Anuradhapura Kingdom (Sri Lanka)"
+ },
+ {
+  "zh": "帕拉塔",
+  "kind": "faction",
+  "ruler": "米拉塔赫马",
+  "orig": "Pāratarājas"
+ },
+ {
+  "zh": "拓跋",
+  "kind": "faction",
+  "ruler": "诘汾",
+  "orig": "Tuoba (Tabγač) Xianbei"
+ },
+ {
+  "zh": "中原",
+  "kind": "region"
+ },
+ {
+  "zh": "辽东与朝鲜",
+  "kind": "region"
+ },
+ {
+  "zh": "倭国",
+  "kind": "region"
+ },
+ {
+  "zh": "塞北",
+  "kind": "region"
+ },
+ {
+  "zh": "西域",
+  "kind": "region"
+ },
+ {
+  "zh": "交州与南海",
+  "kind": "region"
+ },
+ {
+  "zh": "天竺与贵霜",
+  "kind": "region"
+ },
+ {
+  "zh": "南天竺与师子国",
+  "kind": "region"
+ },
+ {
+  "zh": "波斯",
+  "kind": "region"
+ },
+ {
+  "zh": "阿拉伯",
+  "kind": "region"
+ },
+ {
+  "zh": "非洲",
+  "kind": "region"
+ },
+ {
+  "zh": "罗马",
+  "kind": "region"
+ },
+ {
+  "zh": "蛮族",
+  "kind": "region"
+ }
+]

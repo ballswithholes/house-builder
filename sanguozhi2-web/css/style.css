@@ -3994,3 +3994,28 @@ html.sg-short .sg-tny-vig { height: 96px; margin: 8px 10px 0; }
 html.sg-short .sg-tny-edict { font-size: 1.1rem; }
 html.sg-short .sg-tny-hr { grid-template-columns: 2rem 6rem 1.3fr 1fr 1fr; }
 html.sg-short .sg-tny-hr > span:last-child { display: none; }
+
+/* ==========================================================================
+   第五版 · 英文界面（js/i18n.js；html.sg-en）
+   中文排版用的字距（.3em–.6em）放在英文上会把单词拉散：英文时一律取消（书法标题等不译的元素除外）；
+   英文比中文长：按钮、页签、徽记的字号略收，允许换行
+   ========================================================================== */
+html.sg-en body *:not([data-no-i18n]):not([data-no-i18n] *) { letter-spacing: normal !important; }
+html.sg-en .sg-btn { font-size: .94em; }
+html.sg-en .sg-menu-nav .sg-btn.sg-menu-item { font-size: 1rem; }
+html.sg-en .sg-title.v4 .sg-title-sub { font-size: clamp(.9rem, 1.3vw, 1.15rem); }
+.sg-title-en { display: none; }
+html.sg-en .sg-title-en { display: block; margin: .55rem 0 0 .3rem; font-family: var(--f-display); font-size: clamp(.95rem, 1.6vw, 1.4rem); color: var(--ink-1, #2a2420); font-variant: small-caps; }
+/* 语言开关：中文 · English */
+.sg-lang-switch { display: flex; gap: 0; align-self: center; margin: .5rem auto 0; border: 1px solid rgba(214, 178, 110, .55); border-radius: 999px; overflow: hidden; background: rgba(20, 12, 8, .45); }
+.sg-lang-switch button { appearance: none; border: 0; margin: 0; padding: .32rem .9rem; min-height: 32px; font: inherit; font-size: .9rem; color: #d9c4a0; background: transparent; cursor: pointer; letter-spacing: normal; }
+.sg-lang-switch button + button { border-left: 1px solid rgba(214, 178, 110, .4); }
+.sg-lang-switch button.is-on { background: linear-gradient(#b9432f, #8f2c1f); color: #fff3df; }
+.sg-lang-switch button:focus-visible { outline: 2px solid #f3c969; outline-offset: -2px; }
+.sg-menu-nav .sg-lang-switch { margin: .6rem .4rem 0; align-self: stretch; }
+.sg-menu-nav .sg-lang-switch button { flex: 1; }
+html.sg-short .sg-title-menu .sg-lang-switch { margin-top: .3rem; }
+html.sg-short .sg-lang-switch button { min-height: 28px; padding: .2rem .7rem; font-size: .82rem; }
+/* 英文：月份大字是整个英文月名（逐字母写出） */
+html.sg-en .sg-mfx-m { font-size: 5.5rem; letter-spacing: .02em !important; }
+html.sg-en .sg-monthfx.is-write .sg-mfx-m span { animation-delay: calc(var(--i) * 90ms); }

@@ -417,7 +417,10 @@
     const max = opts.max === undefined ? 8 : opts.max;
     const used = new Set();
     let n = 0;
-    return html.split(/(<[^>]*>|&[#\w]+;)/).map((seg, i) => {
+    // 英文界面：头像都放到句首，句子本身不被头像切开，才能整句翻译
+    const en = SG.I18n && SG.I18n.isEn && SG.I18n.isEn();
+    const lead = [];
+    const out = html.split(/(<[^>]*>|&[#\w]+;)/).map((seg, i) => {
       if (i % 2 === 1 || !seg) return seg;
       return seg.replace(idx.re, (m, off, str) => {
         const e = idx.map.get(m);
@@ -435,9 +438,11 @@
         } else if (only && !only.has(m)) return m;
         used.add(m);
         n++;
+        if (en) { lead.push(UI.face(gen)); return m; }
         return UI.face(gen) + m;
       });
     }).join('');
+    return lead.length ? lead.join('') + out : out;
   };
 
   // 重新触发一次 CSS 动画类（如单挑的 .sg-duel-vs.is-hit）
@@ -671,7 +676,10 @@
     while ((n = walker.nextNode())) texts.push(n);
     const parts = [];
     let total = 0;
+    // 第五版：英文界面时先整句译好再逐字打出（否则页面翻译只看到打了一半的中文片段）
+    const T = SG.I18n && SG.I18n.isEn && SG.I18n.isEn() ? SG.I18n.tr : null;
     for (const t of texts) {
+      if (T && t.nodeType === 3 && /[㐀-鿿]/.test(t.data)) t.data = T(t.data);
       if (t.nodeType === 1) {
         t.style.visibility = 'hidden';
         parts.push({ face: t, start: total, shown: 0 });

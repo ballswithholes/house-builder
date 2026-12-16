@@ -1,7 +1,7 @@
 'use strict';
 /* ==========================================================================
    tests/settings.js — 设置登记表（UI-V4 §7、§19.1；INTEGRATION §10.1）
-   总表 53 行（编号唯一、行号 1–53、六页）；拥有者模块以桩代替后全部登记；默认值；经由假 localStorage 往返；
+   总表 54 行（编号唯一、行号 1–54、六页）；拥有者模块以桩代替后全部登记；默认值；经由假 localStorage 往返；
    损坏的 JSON → 默认值；抛错的存储（隐私模式）→ 内存值；export / import 恒等；reset(tab)；非法值被拒；
    拥有者未载入 → 该行不登记不显示；仅触屏 / 仅桌面的行；apply 即时生效；文字速度与长按时长的换算。
    用法：node tests/settings.js        退出码 = 失败数
@@ -59,17 +59,17 @@ function boot(storage, opts) {
 }
 
 // ------------------------------------------------------------------------------------------------- 1 --
-section('1 the table: 53 rows, unique ids, rows 1–53, six tabs', () => {
+section('1 the table: 54 rows, unique ids, rows 1–54, six tabs', () => {
   const SG = boot(fakeStorage());
   const T = SG.UISettings.TABLE;
-  eq(T.length, 53, 'UI-V4 §7 + INTEGRATION §10.1: 53 rows');
-  eq(new Set(T.map(r => r.id)).size, 53, 'ids unique');
-  eq(T.map(r => r.row).sort((a, b) => a - b).join(), Array.from({ length: 53 }, (_, i) => i + 1).join(), 'row numbers 1..53');
+  eq(T.length, 54, "UI-V4 §7 + INTEGRATION §10.1 + v5 language: 54 rows");
+  eq(new Set(T.map(r => r.id)).size, 54, 'ids unique');
+  eq(T.map(r => r.row).sort((a, b) => a - b).join(), Array.from({ length: 54 }, (_, i) => i + 1).join(), 'row numbers 1..54');
   eq(SG.UISettings.TABS.join(), 'audio,video,game,camera,controls,access', 'six tabs');
   ok(T.every(r => SG.UISettings.TABS.indexOf(r.tab) >= 0), 'every row on a known tab');
   const counts = {};
   for (const r of T) counts[r.tab] = (counts[r.tab] || 0) + 1;
-  eq(JSON.stringify(counts), JSON.stringify({ audio: 10, video: 7, game: 13, camera: 7, controls: 8, access: 8 }), 'rows per tab');
+  eq(JSON.stringify(counts), JSON.stringify({ audio: 10, video: 7, game: 14, camera: 7, controls: 8, access: 8 }), 'rows per tab');
   ok(T.filter(r => r.owner === 'ui').length >= 30, 'UI owns most rows');
   ok(T.every(r => r.owner === 'ui' ? SG.Settings.has(r.id) : true), 'every UI row is defined at load');
   // every UI row has a default in the one config place
@@ -77,7 +77,7 @@ section('1 the table: 53 rows, unique ids, rows 1–53, six tabs', () => {
 });
 
 // ------------------------------------------------------------------------------------------------- 2 --
-section('2 with every owner stubbed all 53 rows are registered; ordered by tab and row', () => {
+section('2 with every owner stubbed all 54 rows are registered; ordered by tab and row', () => {
   const SG = boot(fakeStorage(), { owners: true });
   const R = SG.Settings;
   const missing = SG.UISettings.TABLE.filter(r => !R.has(r.id)).map(r => r.id);

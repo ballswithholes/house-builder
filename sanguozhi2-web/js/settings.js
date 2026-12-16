@@ -2,7 +2,7 @@
 /* ==========================================================================
    三国志-霸王的世界 · 第四版 · 设置（UI-V4 §7；INTEGRATION §10.1）
    SG.Settings 登记表本身在 js/registry.js（W0）；本文件：
-     1. 设置的总表 SG.UISettings.TABLE —— UI-V4 §7 的 53 行（加 ITEMS 的「阵斩」）：行号、页、编号、拥有者、存储键。
+     1. 设置的总表 SG.UISettings.TABLE —— UI-V4 §7 的 53 行（加 ITEMS 的「阵斩」）+ 第五版第 54 行「语言 Language」：行号、页、编号、拥有者、存储键。
         每行的默认值只写在这里（界面的行）或拥有者模块里（音频、单挑……）；玩家要改的默认值都在 DEFAULTS 一处。
      2. 登记界面自己的行（存于 localStorage 'sanguozhi2_ui_v4'），带即时生效的 apply；
      3. 「桥接行」：拥有者模块已载入、却没有自己登记的行（攻击画面 = SG.Clash.mode、单挑键位 = sanguozhi2_duel_v4……），
@@ -62,6 +62,7 @@
     'ui.flash': 'normal',      // 47 闪光
     'ui.duelSpeed': '100',     // 48 单挑速度（duel-game 读；武林大会亲自出战不受影响）
     'ui.subPlate': 'clear',    // 50 字幕底板
+    'ui.lang': 'zh',           // 54 界面语言（js/i18n.js）
     // 拥有者的行：拥有者模块没登记时由本文件桥接（默认值与拥有者相同）
     'fx.quality': 'auto',      // 11 画质（CITY-VIEW / DOMESTIC-FX 的键 sanguozhi2_fx_v4.quality）
     'fx.domestic': 'smart',    // 19 内政演出（DOMESTIC-FX）
@@ -97,6 +98,7 @@
     [46, 'access', 'ui.colorAid', '色觉辅助', 'ui'], [47, 'access', 'ui.flash', '闪光', 'ui'], [48, 'access', 'ui.duelSpeed', '单挑速度', 'ui'],
     [49, 'access', 'audio.readAloud', '朗读', 'audio'], [50, 'access', 'ui.subPlate', '字幕底板', 'ui'],
     [51, 'game', 'engage.delegate', '内政委任', 'engage'], [52, 'game', 'engage.festivalMemory', '节庆照此办理', 'engage'], [53, 'game', 'tourney.entry', '武林大会', 'tourney'],
+    [54, 'game', 'ui.lang', '语言 Language', 'ui'],
   ].map(([row, tab, id, label, owner]) => ({ row, tab, id, label, owner }));
 
   // 拥有者模块是否载入（未载入：该行不显示）
@@ -164,6 +166,7 @@
     'ui.subPlate': v => htmlClass('sg-sub-solid', v === 'solid'),
     'ui.touchSize': v => htmlClass('sg-touch-big', v === 'big'),
     'ui.hand': v => htmlClass('sg-lefty', v === 'left'),
+    'ui.lang': v => { try { if (SG.I18n) (SG.I18n.applySetting || SG.I18n.setLang)(v); } catch (e) { /* 忽略 */ } },
     'ui.textScale': v => { htmlVar('--sg-text-k', String((+v || 100) / 100)); try { if (SG.UI && SG.UI.rescale) SG.UI.rescale(); } catch (e) { /* 忽略 */ } },
     'ui.labels': () => { try { const s = SG.Game && SG.Game.strategy; if (s && s.refreshAll && s.hud) s.refreshAll(); } catch (e) { /* 忽略 */ } },
   };
@@ -179,6 +182,7 @@
     { id: 'ui.motion', tab: 'video', row: 15, label: '界面动效', sub: '精简 = 无环境动画', type: 'seg', options: seg([['full', '完整'], ['lite', '精简'], ['off', '关']]) },
     { id: 'ui.particles', tab: 'video', row: 16, label: '季节粒子', sub: '花瓣、萤火、落叶、飞雪', type: 'toggle' },
     { id: 'ui.labels', tab: 'video', row: 17, label: '地图城名', type: 'seg', options: seg([['all', '全部'], ['near', '我方与邻近'], ['sel', '仅选中']]) },
+    { id: 'ui.lang', tab: 'game', row: 54, order: 17.5, label: '语言 Language', sub: '界面文字的语言 · Interface language', type: 'seg', options: seg([['zh', '中文'], ['en', 'English']]) },
     { id: 'ui.ceremony', tab: 'game', row: 20, label: '仪式动画', sub: '授官、神兵揭晓、换月、颁奖', type: 'seg', options: seg([['full', '完整'], ['short', '简']]) },
     { id: 'ui.aiSpeed', tab: 'game', row: 21, label: '电脑回合速度', sub: '战场上电脑的行动与委任', type: 'seg', options: seg([['normal', '正常'], ['fast', '快'], ['vfast', '极快']]) },
     { id: 'ui.duelWatch', tab: 'game', row: 22, label: '单挑观战', sub: '电脑之间的单挑（战场、武林大会）', type: 'seg', options: seg([['watch', '观看'], ['highlights', '精彩片段'], ['result', '只看结果']]) },

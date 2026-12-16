@@ -5,6 +5,11 @@ A 3D browser remake of Namco's Famicom strategy game 三国志II 霸王的大陆
 characters, soldiers, portraits, music and sound — is generated in code. Open
 `index.html`; there is no build step and no network access.
 
+The interface can be switched to **English**: the 中文 · English switch on the
+title screen and in the in-game menu, the 语言 Language row in 设置 → 游戏, or
+`index.html?lang=en`. The game itself stays in Chinese; `js/i18n.js` swaps the
+text on the page and on canvases using the dictionary in `js/i18n-en.js`.
+
 ## Scenarios
 
 - **董卓专横 · 中原** — the original 190 AD campaign: 38 cities, 18 warlords,
@@ -46,7 +51,12 @@ characters, soldiers, portraits, music and sound — is generated in code. Open
 - **Battlefield AI** (v5): the computer plans its whole side each action — it
   focuses targets, guards its commander, holds gates and pulls back mauled units;
   warriors attack and duel, strategists use tactics. When an enemy officer
-  challenges a unit you command in person, you choose whether to accept the duel.
+  challenges a unit you command in person, you choose whether to accept the duel;
+  under 委任 your officers only accept duels they are clearly favoured in (a ruler
+  needs 5 more 武力 than the challenger, a commander 2). 火计 and 落石 do about 1.3×
+  a normal attack on average (`Balance.Tactic1K`) and weaken when the caster's own
+  unit is small. In a watched clash, the third and later attacks of an enemy phase
+  play 1.6× faster.
 - **Smooth 3D models** (`js/figure.js`): skinned generals, soldiers and horses
   in a Dynasty Warriors-like style, with layered armour, capes, plumes and
   signature weapons (青龙偃月刀, 丈八蛇矛, 方天画戟 …); faces match the portraits;
@@ -88,9 +98,26 @@ characters, soldiers, portraits, music and sound — is generated in code. Open
 - `node tests/engage.js`, `tests/tourney.js`, `tests/city-layout.js`, `tests/titles.js`,
   `tests/items.js`, `tests/econ.js`, `tests/save-v4.js` — the v4/v5 systems;
   `node tests/v4-all.js` runs their cross-system gates.
+- `node tests/run-all.js` runs every Node suite (`-j N` in parallel, `--only a,b`).
 - Browser test pages in `tests/*.html` (figures, portraits, clash, specials,
   duel, music, world map, battle view, UI). `node tests/gen-world-cities.js`
   refreshes the world map page's city list from `js/world-data.js`.
 
 Design notes: `DESIGN-V3.md` (v3 features), `DESIGN-V2.md` (v2 features),
 `CONTRACT.md` (module APIs), `UI-CLASSES.md` (UI classes).
+
+## English translation
+
+The English text lives in `i18n/` (format, style and glossary in
+`i18n/GLOSSARY.md`). After changing Chinese text in the game:
+
+1. `node tools/i18n-extract.js` — collect every Chinese string into `i18n/strings.json`
+   (needs `acorn`; set `I18N_NODE_MODULES` to a folder that has it).
+2. `node tools/i18n-chunks.js` — put untranslated strings into new `i18n/src/chunk-NN.json` batches.
+3. Translate each batch into `i18n/en/chunk-NN-*.json`; `node tools/i18n-check.js NN`
+   reports missing keys, broken placeholders and leftover Chinese. Hand fixes go in
+   `i18n/en/extra.json`; names are in `names-han.json` (`tools/i18n-names.js`) and `names-world.json`.
+4. `node tools/i18n-build.js` — regenerate `js/i18n-en.js`.
+
+In the English interface, `SG.I18n.missing()` in the browser console lists text that
+had no full translation and was pieced together word by word.

@@ -141,6 +141,7 @@
         }, { kind: 'ghost', icon: ic, className: 'sg-menu-item', sound: 'paper' });
         navBtns[id] = b;
       }
+      if (SG.I18n && SG.I18n.langSwitch) SG.I18n.langSwitch(nav).classList.add('sg-menu-lang');   // 第五版：界面语言（游戏中、标题画面都在）
       h('div', 'sg-menu-navsp', null, nav);
       if (!fromTitle) {
         UI().button(nav, '返回标题', () => MenuScreen.toTitle(), { kind: 'ghost', icon: 'gate', className: 'sg-menu-item is-exit', sound: 'paper' });

@@ -34,6 +34,8 @@
 (function () {
   const SG = window.SG;
   const esc = s => (SG.esc ? SG.esc(s) : String(s));
+  // 印章小字：名字的第一个字；英文界面取译名的首字母
+  const glyph = name => { name = String(name || ''); if (SG.I18n && SG.I18n.isEn && SG.I18n.isEn()) { const e = SG.I18n.tr(name).replace(/^[^A-Za-z0-9]+/, ''); if (e && !/[㐀-鿿]/.test(e[0])) return e[0].toUpperCase(); } return name.charAt(0); };
   const G = () => SG.G, E = () => SG.Engage, UI = () => SG.UI, D = () => SG.EngageData;
   const live = () => { const g = G(); return !!(E() && E().enabled !== false && g && g.engage && g.player >= 0 && g.playerFaction); };
   const isShort = () => document.documentElement.classList.contains('sg-short');
@@ -879,7 +881,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
           const p = projDef(x.id), done = x.why === '已建成', cur = now && now.p.id === x.id;
           const b = h('button', 'sg-eng-row' + (sel && sel.id === x.id ? ' is-sel' : '') + (x.ok ? '' : ' is-off'), null, list);
           b.type = 'button';
-          b.innerHTML = '<span class="sg-eng-glyph' + (done ? ' is-done' : '') + '" style="--gc:' + (PROJ_COL[p.anchor] || 'var(--ochre)') + '">' + (done ? icon('check', 24) : esc(p.name.charAt(p.name.length > 2 ? 2 : 0))) + '</span>' +
+          b.innerHTML = '<span class="sg-eng-glyph' + (done ? ' is-done' : '') + '" style="--gc:' + (PROJ_COL[p.anchor] || 'var(--ochre)') + '">' + (done ? icon('check', 24) : esc(SG.I18n && SG.I18n.isEn && SG.I18n.isEn() ? glyph(x.name) : p.name.charAt(p.name.length > 2 ? 2 : 0))) + '</span>' +
             '<span class="sg-eng-row-main"><b>' + esc(x.name) + '</b><small>' + esc(projFxLines(p).slice(0, 2).join('、')) + '</small></span>' +
             '<span class="sg-eng-row-right">' + (done ? '<span class="sg-eng-good">已建成</span>' : cur ? '<span>营建中</span>' : '<b>' + icon('gold', 16) + ' ' + n0(x.cost) + '</b><span>约 ' + x.months + ' 个月</span>') + '</span>';
           b.addEventListener('click', () => { sel = x; sfx('ui-press-paper'); drawList(); drawDet(); });
@@ -954,7 +956,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
           const tc = cityOf(t.city);
           const b = h('button', 'sg-eng-row' + (sel && sel.city === t.city ? ' is-sel' : ''), null, list);
           b.type = 'button';
-          b.innerHTML = '<span class="sg-eng-glyph" style="--gc:' + (fac(t.owner) ? fac(t.owner).color : 'var(--ochre)') + '">' + esc(tc.name.charAt(0)) + '</span>' +
+          b.innerHTML = '<span class="sg-eng-glyph" style="--gc:' + (fac(t.owner) ? fac(t.owner).color : 'var(--ochre)') + '">' + esc(glyph(tc.name)) + '</span>' +
             '<span class="sg-eng-row-main"><b>' + esc(tc.name) + (t.foreign ? ' <span class="sg-eng-tag" style="--tc:var(--teal)">异域</span>' : '') + (t.own ? ' <span class="sg-eng-tag" style="--tc:var(--jade)">己城</span>' : '') + '</b><small>' + esc(facName(t.owner)) + ' · ' + t.hops + ' 程' + (t.sea ? ' · 海路' : '') + ' · 利 ' + pc(t.margin) + ' · 险 ' + pc(t.risk) + '</small></span>' +
             '<span class="sg-eng-row-right"><b class="' + (t.expected >= 0 ? 'sg-eng-good' : 'sg-eng-bad') + '">' + sgn(expect(t, Math.min(t.invest, invMax()))) + '</b><span>' + t.months + ' 个月</span></span>';
           b.addEventListener('click', () => { sel = t; sfx('ui-press-paper'); drawList(); drawDet(); });
@@ -1090,10 +1092,10 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
         if (t === 'projects') {
           for (const c of g.citiesOf(f)) {
             const now = projNow(c), done = EE.projects(c);
-            h('div', 'sg-eng-row is-static', '<span class="sg-eng-glyph" style="--gc:var(--jade)">' + esc(c.name.charAt(0)) + '</span><span class="sg-eng-row-main"><b>' + esc(c.name) + '</b><small>' +
+            h('div', 'sg-eng-row is-static', '<span class="sg-eng-glyph" style="--gc:var(--jade)">' + esc(glyph(c.name)) + '</span><span class="sg-eng-row-main"><b>' + esc(c.name) + '</b><small>' +
               (now ? '营建中：' + esc(now.name) + '（' + Math.round(now.v * 100) + '%，约 ' + now.months + ' 个月' + (now.sup ? '，监工 ' + esc(now.sup.name) : '') + '）' : '眼下没有工程') + '</small>' +
               (now ? '<span class="sg-eng-bar" style="--v:' + now.v.toFixed(3) + '"><i></i></span>' : '') + '</span>' +
-              '<span class="sg-eng-row-right"><span class="sg-eng-seals">' + done.map(id => { const p = projDef(id); return '<span class="sg-eng-pseal" title="' + esc(EE.projectName(id, famOf(c))) + '" style="--tc:' + (PROJ_COL[p.anchor] || 'var(--ochre)') + '">' + esc(p.name.charAt(p.name.length > 2 ? 2 : 0)) + '</span>'; }).join('') + '</span><span>已建 ' + done.length + ' 项</span></span>', list);
+              '<span class="sg-eng-row-right"><span class="sg-eng-seals">' + done.map(id => { const p = projDef(id); return '<span class="sg-eng-pseal" title="' + esc(EE.projectName(id, famOf(c))) + '" style="--tc:' + (PROJ_COL[p.anchor] || 'var(--ochre)') + '">' + esc(SG.I18n && SG.I18n.isEn && SG.I18n.isEn() ? glyph(x.name) : p.name.charAt(p.name.length > 2 ? 2 : 0)) + '</span>'; }).join('') + '</span><span>已建 ' + done.length + ' 项</span></span>', list);
           }
         } else if (t === 'caravans') {
           const way = EE.caravans(f), back = g.engage.caravans.filter(x => x.back && x.f === f).slice(-10).reverse();
@@ -1656,7 +1658,7 @@ html.sg-short .sg-eng-vic-t { font-size: 1.6rem; }
           const grid = h('div', 'sg-eng-grid', null, P);
           for (const a of xs) {
             const def = d.achievements.find(x => x.id === a.id) || {}, m = md[a.id];
-            h('div', 'sg-eng-feat' + (a.done ? ' is-done' : '') + (m ? ' is-medal' : ''), '<span class="sg-eng-feat-seal">' + esc(a.name.charAt(0)) + '</span><b>' + esc(a.name) + '</b>' +
+            h('div', 'sg-eng-feat' + (a.done ? ' is-done' : '') + (m ? ' is-medal' : ''), '<span class="sg-eng-feat-seal">' + esc(glyph(a.name)) + '</span><b>' + esc(a.name) + '</b>' +
               '<small>' + esc(achDesc(def)) + ' · 声望 +' + a.prestige + (a.done && a.month ? ' · ' + ymText(a.month) : '') + (m ? ' · <span style="color:var(--gold-lo)" class="sg-keepc">勋章 ×' + (m.n | 0) + '</span>' : '') + '</small>', grid);
           }
         }
@@ -1876,7 +1878,7 @@ html.sg-short .sg-eng-ledger .sg-bbar { min-width: 20px; }
     const now = mine ? projNow(c) : null;
     if (now) parts.push('<b>营建</b><span class="t">' + esc(now.name) + '</span>' + UI().brushBar(now.v, 'var(--jade)') + '<span>' + now.months + ' 月</span>');
     const done = EE.projects(c);
-    if (done.length) parts.push((now ? '' : '<b>营建</b>') + '<span class="sg-eng-seals">' + done.slice(0, now ? 4 : 9).map(id => { const p = projDef(id); return p ? '<span class="sg-eng-pseal" title="' + esc(EE.projectName(id, famOf(c))) + '" style="--tc:' + (PROJ_COL[p.anchor] || 'var(--ochre)') + '">' + esc(p.name.charAt(p.name.length > 2 ? 2 : 0)) + '</span>' : ''; }).join('') + '</span>');
+    if (done.length) parts.push((now ? '' : '<b>营建</b>') + '<span class="sg-eng-seals">' + done.slice(0, now ? 4 : 9).map(id => { const p = projDef(id); return p ? '<span class="sg-eng-pseal" title="' + esc(EE.projectName(id, famOf(c))) + '" style="--tc:' + (PROJ_COL[p.anchor] || 'var(--ochre)') + '">' + esc(SG.I18n && SG.I18n.isEn && SG.I18n.isEn() ? glyph(x.name) : p.name.charAt(p.name.length > 2 ? 2 : 0)) + '</span>' : ''; }).join('') + '</span>');
     if (mine) {
       const cv = EE.caravans(c.owner).filter(x => x.from === c.id && !x.back).length, ex = EE.expeditions(c.owner).filter(x => x.from === c.id && !x.back).length;
       if (cv) parts.push(icon('caravan', 18) + '<span title="在途的商队"><span class="w">商队 </span>' + cv + '</span>');
