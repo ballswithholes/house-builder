@@ -11,13 +11,15 @@
      SG.Voice.say(gen, cue, opts) → Promise<{ dur, text, zh, lingua } | null>
          gen：武将对象 / 姓名 / 'herald' / 'merchant'；opts：{ pri, pan, side, scene: 'strategy'|'battle'|'duel', force, subtitle = true,
                auto（委任 / 快速 / 电脑回合：只放 pri ≥ 2 且只放玩家一方或敌方主将）, player（说话人属于玩家一方）, commander,
-               vars: { city }（模板台词）, onStart(dur) }；片段结束时兑现；被丢弃 / 关闭时为 null
+               vars: { city }（模板台词）, onStart(dur), waitMs（等片段的上限，缺省 120 ms）, noCry（片段不到时只出字幕，不用喊叫顶替）,
+               alive()（片段载入后再问一次：假 = 调用方已换了人，不说） }；片段结束时兑现；被丢弃 / 关闭时为 null
      SG.Voice.cry(gen, kind, opts)            程序化用力声（§B5：light heavy charge hurt knockout shout roar …）
      SG.Voice.crowd(kind, n, opts)           军队群呼（charge cheer dismay）
      SG.Voice.profile(gen | 'herald' | 'merchant', lingua?) → { lingua, voice, pack, sex, age, band, temper, ruler, pitchK, rate,
          presence: { f, q, gain }, body, grit, tremolo, pan, space }   纯函数（测试用）
      SG.Voice.linguaOf(gen) / pickLine(gen, cue, opts) → { lingua, cue, variant, text, zh, cry, pack, clipId }（纯函数）
      SG.Voice.preload(speakers | linguas[, { battle }]) → Promise（说话人 → 只载他用的那个包；语言编号 → 该语言的全部包）
+     SG.Voice.prime(gen, cue = 'sig') → Promise<bool>  先载入并解码这句的片段（选君主试听：号令响时就开始，名句一到就能放）
      SG.Voice.settings（§B10.4）  SG.Voice.busy  SG.Voice.log（最近 200 条决定）
      SG.Voice.hooks                          把人声接到现有的指令与战斗事件上（SG.Events 'command' / 'month.phase' /
                                              'faction.succession'，BattleController / BattleView / Clash / DuelGame 的公开方法外包一层；
@@ -842,18 +844,39 @@
       if (line.cryAfter && line.cry) setTimeout(() => { const b = cryBuffer(prof, line.cry, 0); if (b) playBuffer(b, prof, Object.assign({}, opts, { cryRate: true }), def, { cue: '~' + line.cry }); }, Math.max(0, r.dur * 1000 - 60));
       setTimeout(() => resolve({ dur: r.dur, text: line.text, zh: line.zh, lingua: line.lingua, cue: line.cue, variant: line.variant }), r.dur * 1000);
     };
+    // opts.noCry (the ruler preview): a spoken line whose clip is not there is shown as a subtitle only, never replaced by a
+    // procedural cry (a shout standing in for a sentence sounds like noise)
+    const quiet = why => { note({ cue, speaker, action: 'drop', why, pack: line.pack }); if (line.text) subtitle(prof, line, clamp(String(line.text).length * 0.09, 1.6, 4), opts); resolve(null); };
     // procedural cry lines, or no pack: the category cry right away
-    if (!line.clipId || !line.pack) { finish(cryBuffer(prof, line.cry || 'hm', line.variant), true); return; }
+    if (!line.clipId || !line.pack) { if (opts.noCry && !line.cry) { quiet('no clip'); return; } finish(cryBuffer(prof, line.cry || 'hm', line.variant), true); return; }
     const key = line.pack + '|' + line.clipId;
     if (decoded.has(key)) { finish(decoded.get(key), false); return; }
-    // not decoded yet: wait ≤ 120 ms (pack load + decode), else the cry plays and the subtitle shows (§B7.3)
+    // not decoded yet: wait ≤ 120 ms (pack load + decode; opts.waitMs overrides), else the cry plays and the subtitle shows (§B7.3)
     let settled = false;
-    const timer = setTimeout(() => { if (settled) return; settled = true; note({ cue, action: 'late', pack: line.pack }); finish(cryBuffer(prof, line.cry || catCry(def), line.variant), true); }, VD.RULES.decodeWaitMs);
+    const late = () => { if (opts.noCry) quiet('late'); else { note({ cue, action: 'late', pack: line.pack }); finish(cryBuffer(prof, line.cry || catCry(def), line.variant), true); } };
+    const timer = setTimeout(() => { if (settled) return; settled = true; late(); }, opts.waitMs != null ? opts.waitMs : VD.RULES.decodeWaitMs);
     loadPack(line.pack).then(ok => { if (!ok) return null; fixClip(line); return line.clipId ? decodeClip(line.pack, line.clipId) : null; }).then(buf => {
       if (settled) return;
       settled = true; clearTimeout(timer);
-      if (buf) finish(buf, false); else finish(cryBuffer(prof, line.cry || catCry(def), line.variant), true);
+      // opts.alive(): the caller has moved on while the clip loaded (another ruler hovered) → say nothing
+      if (opts.alive && !opts.alive()) { note({ cue, speaker, action: 'drop', why: 'stale' }); resolve(null); return; }
+      if (buf) finish(buf, false); else if (opts.noCry) quiet('no clip'); else finish(cryBuffer(prof, line.cry || catCry(def), line.variant), true);
     });
+  }
+  // prime(gen, cue = 'sig'): load the speaker's pack and decode the clip the line will use, so a later say() starts at once.
+  // → Promise<boolean> (true = decoded). Only for cues whose clip does not rotate (the signature line), so it moves no counters.
+  function prime(x, cue) {
+    try {
+      cue = cue || 'sig';
+      init();
+      if (!probed) probe();
+      if (settings.language === 'off' || settings.volume <= 0 || !x) return Promise.resolve(false);
+      const line = pickLine(x, cue, { variant: 0 });
+      if (!line || !line.pack || !line.clipId) return Promise.resolve(false);
+      if (decoded.has(line.pack + '|' + line.clipId)) return Promise.resolve(true);
+      return loadPack(line.pack).then(ok => { if (!ok) return null; fixClip(line); return line.clipId ? decodeClip(line.pack, line.clipId) : null; })
+        .then(b => !!b, () => false);
+    } catch (e) { return Promise.resolve(false); }
   }
   // a clip the QA gate dropped (tools/voice-build/qa.py): another variant of the cue, else the cue's fallback chain in the same pack
   function fixClip(line) {
@@ -1546,7 +1569,7 @@
 
   // ---------------------------------------------------------------- export --
   const Voice = {
-    init, say, cry, crowd, readAloud, profile, linguaOf, linguaRaw, usableLingua, pickLine, preload, settings, log, hooks: Hooks, distinctRate,
+    init, say, cry, crowd, readAloud, profile, linguaOf, linguaRaw, usableLingua, pickLine, preload, prime, settings, log, hooks: Hooks, distinctRate,
     loadPack, decodeClip, onClashContact, codec: null, clashCtx: null, warmBattle, warmDuel, warmCrowd, warmCries,
     get busy() { const t = now(); return active.some(a => a.end > t); },
     get active() { const t = now(); return active.filter(a => a.end > t).map(a => ({ cue: a.cue, pri: a.pri, side: a.side, scene: a.scene, left: +(a.end - t).toFixed(2) })); },

@@ -738,19 +738,33 @@
   }
   // 选君主画面（§A3）：悬停 / 点按 → 号令；停留 1.2 秒 → 他的地图曲（0.8 秒交叉）与名句
   let previewTimer = 0;
+  let previewTok = 0;             // 每次试听 / 停止 +1：迟到的名句发现自己过时就不说
   let previewPrev = null;         // 第一次试听之前在放的曲目 { kind, culture }（stopPreview(true) 时放回）
   function previewRulerImpl(who) {
     const name = typeof who === 'string' ? who : who && who.name;
+    const tok = ++previewTok;
     if (previewTimer) { clearTimeout(previewTimer); previewTimer = 0; }
     if (!name) return;
+    const alive = () => tok === previewTok;
     // 停留 0.3 秒才奏号令（列表上快速划过不连响），再过 1.2 秒换成他的地图乐章并说出他的名句
     previewTimer = setTimeout(() => {
       fanfareImpl(name, { duck: 0.35 });
+      // 名句的语音包趁号令这 1.2 秒先载入、解码。第一次悬停时包还没到：以前只等 120 毫秒，等不到就用程序化喊叫顶替，
+      // 听起来像一阵噪声，第二次悬停才是真声。现在等片段到了再说（最多再等 4 秒），等不到只出字幕，不放喊叫
+      let ready = null;
+      try { if (SG.Voice && SG.Voice.prime) ready = SG.Voice.prime(name, 'sig'); } catch (e) { ready = null; }
       previewTimer = setTimeout(() => {
         previewTimer = 0;
         if (!previewPrev || !previewSuite) previewPrev = { kind: Sfx.musicKind, culture: Sfx.culture };
         musicImpl('map', { suite: name });
-        try { if (SG.Voice) SG.Voice.say(name, 'sig', { force: true, scene: 'strategy' }); } catch (e) { /* 忽略 */ }
+        let said = false;
+        const speak = () => {
+          if (said || !alive()) return;
+          said = true;
+          try { if (SG.Voice) SG.Voice.say(name, 'sig', { force: true, scene: 'strategy', waitMs: 1500, noCry: true, alive }); } catch (e) { /* 忽略 */ }
+        };
+        if (!ready || typeof ready.then !== 'function') speak();
+        else { ready.then(speak, speak); setTimeout(speak, 4000); }
       }, 1200);
     }, 300);
   }
@@ -916,6 +930,7 @@
     // stopPreview(restore)：取消尚未奏出的试听；restore 为真（玩家退出选君主画面，未开局）时放回试听之前的曲目（标题曲）
     stopPreview(restore) {
       try {
+        previewTok++;
         if (previewTimer) { clearTimeout(previewTimer); previewTimer = 0; }
         const prev = previewPrev, owned = !!previewSuite && Sfx.musicKind === 'map';
         previewPrev = null; previewSuite = null;
