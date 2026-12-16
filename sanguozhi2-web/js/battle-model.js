@@ -1596,10 +1596,10 @@
     minGain: 1,                         // 最好的一手不足此数就收手（行动点不能留到明天，正收益的手都出）
     // 局势：攻方的急迫度 urg（第 urgFrom 日起，到 urgTo 日为 1；断粮在即同样）、守方的出击意愿 aggr（实力占优或自己先断粮）
     urgFrom: 7, urgTo: 18, starveDays: 5, sallyAdv: 1.35, sallyBand: 0.5, beaten0: 0.7, beaten1: 0.45,   // beaten0 / beaten1 见下面的 lost
-    gainAtk: 1.4, gainUrg: 0.9, lossAtk: 1.0, lossUrg: 0.35,      // 攻方必须在期限内打下来，杀敌看得比自损重
+    gainAtk: 1.4, gainUrg: 0.9, lossAtk: 1.0, lossUrg: 0.35,       // 攻方必须在期限内打下来，杀敌看得比自损重
     gainDef: 1.0, gainAggr: 0.4, lossDef: 1.2, lossAggr: 0.25, lossBreach: 0.8,    // 守方拖到期限就赢，先顾自己
     // 敌方回应（下一次敌方行动里我军会挨的打）的权重：集结 / 固守时全额，全军压上 / 出击时打折
-    riskHold: 1.25, riskGo: 0.25, riskUrg: 0.85, riskHoldDef: 1.3, riskGoDef: 0.7, iso: 1, postStay: 0.5,   // iso：孤军深入（能打到我的敌军多于能接应的友军）时加重
+    riskHold: 1.25, riskGo: 0.25, riskUrg: 0.85, riskHoldDef: 1.0, riskGoDef: 0.7, iso: 1, postStay: 0.5,   // iso：孤军深入（能打到我的敌军多于能接应的友军）时加重
     ready0: 0.5, ready1: 0.8, readySlack: 2, commitDay0: 5, commitDay1: 11,   // 攻方：已到位的战力比例 / 日子 → 压上的程度
     focus0: 0.45, focus1: 1.05, focusCmd: 1.4, focRest: 0.3, focGo: 0.75, focUrg: 0.8, cmdUrg: 0.7, mauled: 0.35,   // 被集火打溃的风险：一轮里可能挨的伤害占兵力（或士气）的比例；压上后只有残部（兵力不足出阵时的 mauled）还全额计
     cmdW: 1.6, cmdWFoe: 1.3, cmdLoss: 6000, cmdLossK: 0.5,        // 主将：兵力更值钱；我方主将溃散 = 输掉全军
@@ -1609,14 +1609,14 @@
     burnK: 1.2, burn2: 1.6, confK: 0.9, confBase: 0.35, confSpare: 0.5, inspIdle: 0.4,
     progress: 30, progUrg: 2, progGo: 1, progCmd: 0.35, progCap: 60, progMax: 60,   // 向敌军身边空位逼近：每点移动力值多少
     biasDiv: 150, biasMax: 3, biasCmd: 1.5,                       // 优先逼近打得动的目标、敌主将
-    expose: 0.05, exposeFear: 0.5, accLimit: 30, castleNear: 8, castleFar: 24, castleIdle: 0.03, castleOpen: 2.5, cmdHome: 0.5, reseal: 0.15, home: 3, gateHold: 120,   // 守方：主将身边的空位（× 主将溃散的代价；敌将单挑能赢主将时更重）、本城无人（敌军离本城的路程）
+    expose: 0.05, exposeFear: 0.5, accLimit: 30, castleNear: 8, castleFar: 24, castleIdle: 0.03, castleOpen: 2.5, cmdHome: 0.5, reseal: 0.15, home: 3,   // 守方：主将身边的空位（× 主将溃散的代价；敌将单挑能赢主将时更重）、本城无人（敌军离本城的路程）
     terrain: 30, moveCost: 2, win: 6000,
     spFloor: 260, spK: 0.9, spHold: [1.45, 1.25, 1.05], tacFloor: 60, tacK: 0.9,   // 必杀（每战一次，前期留着）与习得的计策
     formH: 2.5, formMin: 120,                                     // 变阵：今后几轮近战收支的改善至少值这么多才花一次行动
     // 用兵的偏好（第二轮）：期望值之外的「性格」。普通攻击是主干，计策是谋士的本行：lean =（智 − 武）/ leanDiv ∈ [−1, 1]，
     // 武将（−1）/ 文武兼备（0）/ 谋士（+1）各自给普通攻击、计策的效用乘一个系数；必杀是招牌，略加
     leanDiv: 25, docAtkW: 2.1, docAtk: 1.65, docAtkS: 1.3, docTacW: 0.2, docTac: 0.4, docTacS: 0.9, docSp: 1,
-    tacRep: 0.4, tacRepMin: 600, tacDay: 0.55, tacSelf: 0.5, tacCost: 3000, tacCostS: 0.3, tacCostDef: 0.5, tacCostDay: 0.25, tacCostSelf: 0.8, tacCostSelfDef: 0, inspFloor: 60, docPress: 1, docPressDef: 0.6,          // 同一天对同一目标再用同一计策：每用过一次 ×tacRep，且期望值要高出 tacRepMin / tacRep 才再用（补刀）；本方当天每用过一次计策，其后的计策 ×tacDay；同一人连着用计，每次 ×tacSelf；武将用计另有门槛 tacCost（未折算的期望值不到就不用，文武兼备者一半，谋士 tacCostS；守方 ×tacCostDef——攻方有路可走，应当上去打；当天每用过一次 +tacCostDay，自己连着用一次 +tacCostSelf）；激励折算后不足 inspFloor 不用——不拿计策填空
+    tacRep: 0.4, tacRepMin: 600, tacDay: 0.55, tacSelf: 0.5, tacCost: 3000, tacCostS: 0.4, tacCostDef: 0.5, tacCostDay: 0.25, tacCostSelf: 0.8, tacCostSelfDef: 0, inspFloor: 150, docPress: 1, docPressDef: 0.6,          // 同一天对同一目标再用同一计策：每用过一次 ×tacRep，且期望值要高出 tacRepMin / tacRep 才再用（补刀）；本方当天每用过一次计策，其后的计策 ×tacDay；同一人连着用计，每次 ×tacSelf；武将用计另有门槛 tacCost（未折算的期望值不到就不用，文武兼备者一半，谋士 tacCostS；守方 ×tacCostDef——攻方有路可走，应当上去打；当天每用过一次 +tacCostDay，自己连着用一次 +tacCostSelf）；激励折算后不足 inspFloor 不用——不拿计策填空
     // 单挑是一场战斗里的高光，不是每回合的例行公事：武力够（duelWar0 → duelWar1）、目标要紧（敌主将 1、把门的 duelGate、其余 duelPlain）；
     // 本方每发起过一次 ×duelSideK，自己每发起过一次 ×duelAskK，被拒过一次 ×duelNoK（再找同一人 ×duelNoSame）
     duelWar0: 70, duelWar1: 90, duelWarMin: 0.05, duelGate: 0.8, duelPlain: 0.6, duelSideK: 0.5, duelAskK: 0.6, duelNoK: 0.12, duelNoSame: 0.2,
@@ -1844,6 +1844,7 @@
       let o = 0;
       for (const x of mine) if (x !== cmd) o += x.apK;
       cmd.bold = lost >= 0.5 || (cmd.apK >= 1.25 * o / (nm - 1) && cmd.troops >= 0.6 * (cmd.u.troops0 || cmd.troops));
+      if (side === 0 && !cmd.bold && cmd.dA > 1) cmd.dA = 1;   // 压后的攻方主将不因「好战」而往前凑
     }
     // 用兵的偏好：同一天对同一目标重复同一计策的折扣（rF 火计、rC 混乱、rR 落石）；各部队发起单挑的兴致 dq
     // 紧要关头放开手脚（press）：攻方败局已定、或期限过半之后；守方在敌军踏上城门 / 进了城内时。此时计策的折扣按 docPress / docPressDef 收回
@@ -2169,7 +2170,6 @@
           if (s < 0 && reseal && u !== cmd) s *= A.reseal;
           v += s;
           v -= homeK * (S.toCastle[j] - S.toCastle[i0]);   // 没事不往城外溜达（出城打的收益远大于这一项）
-          if (u !== cmd) v += A.gateHold * ((S.choke[j] && j !== S.castle ? 1 : 0) - (S.choke[i0] && i0 !== S.castle ? 1 : 0));   // 守在城门上，不是门后：门让给敌军，地形加成就成了他的
         }
         return v - (burnCost(u, j) - b0) + A.terrain * (tb(j) - tb0) - A.moveCost;
       };

@@ -407,6 +407,10 @@ const tiers = [nn.slice(0, third), nn.slice(third, nn.length - third), nn.slice(
 const tierWin = tiers.map(t => t.filter(r => r.win).length / Math.max(1, t.length));
 console.log('-- new vs new by attacker strength (power ratio terciles) --');
 tiers.forEach((t, i) => console.log(`  ratio ${t.length ? t[0].sp.ratio.toFixed(2) : '-'}–${t.length ? t[t.length - 1].sp.ratio.toFixed(2) : '-'}: atk win ${pct(t.filter(r => r.win).length, t.length)} (${t.length} battles), days ${avg(t, r => r.days).toFixed(1)}`));
+{ const c = {}; for (const r of tiers[2]) { const k = r.reason + (r.win ? '' : ' [' + r.last.split(':')[0] + ']'); c[k] = (c[k] || 0) + 1; } console.log('  top tercile endings: ' + Object.keys(c).sort((a, b) => c[b] - c[a]).map(x => x + ' ×' + c[x]).join('  ')); }
+// 参考：各配对按同样的三档看胜率（规则本身让战力比在多大程度上决定胜负）
+const tierOf = k => { const l = res[k].filter(r => !r.error).slice().sort((a, b) => a.sp.ratio - b.sp.ratio), t = Math.floor(l.length / 3); return [l.slice(0, t), l.slice(t, l.length - t), l.slice(l.length - t)].map(x => pct(x.filter(r => r.win).length, x.length)).join(' / '); };
+console.log('  same terciles, all pairings: ' + PAIRS.map((p, k) => p.name.trim().replace(/\s+/g, ' ') + ' ' + tierOf(k)).join(' | '));
 const q = (a, p) => { if (!a.length) return 0; const b = a.slice().sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(b.length * p))]; };
 const tm = a => `mean ${avg(a, x => x).toFixed(3)} ms, 99% ${q(a, 0.99).toFixed(3)}, 99.9% ${q(a, 0.999).toFixed(3)}, worst ${(a.length ? Math.max(...a) : 0).toFixed(3)} ms over ${a.length}`;
 console.log('-- decision time per action --');
