@@ -447,9 +447,9 @@
   };
   const FAM = {
     hua: {
-      zh: '华夏', ground: '#93a763', ground2: '#a9b06c', yard: '#c6b68c', pave: '#b9ad92', road: '#b3a587', soil: '#a58556', shore: '#d2c294', hill: '#7f9c6a', hill2: '#8fa6a0', fog: '#dde6d6',
+      zh: '华夏', ground: '#93a763', ground2: '#a9b06c', yard: '#c9b88c', pave: '#aca794', road: '#b3a587', soil: '#a58556', shore: '#d2c294', hill: '#7f9c6a', hill2: '#8fa6a0', fog: '#dde6d6',
       wall: '#e4dac4', wall2: '#cdbf9f', base: '#a39c90', trim: '#7a3a2a', door: '#8a3226', accent: '#a8382a', fascia: '#8a3226', cap: '#5d6a80',
-      roof: 'han', roofPal: SLATE, frame: true, lift: 0.4, cwall: { kind: 'rammed', c: '#cdbf9c', c2: '#b9aa88', brick: '#a9a59c' },
+      roof: 'han', roofPal: SLATE, frame: true, lift: 0.4, cwall: { kind: 'rammed', c: '#c9ab78', c2: '#b99a68', brick: '#a9a59c' },
       trees: ['tree_huai', 'tree_poplar', 'tree_willow'], treeIn: ['tree_huai', 'tree_blossom'], crops: ['wheat', 'millet', 'veg', 'wheat', 'fallow', 'millet'],
     },
     han3: {
@@ -1269,6 +1269,13 @@
     for (const sx of [-1, 1]) K.lantern(sx * (aw / 2 + 0.9), Math.min(gh - 0.6, 3.6), zf + 0.5, 0.26);
     if (s >= 4 && o.primary) for (const sx of [-1, 1]) K.lantern(sx * (aw / 2 + 2.4), Math.min(gh - 0.6, 3.6), zf + 0.5, 0.24);
     if (s >= 2) for (const sx of [-1, 1]) { flag(M, sx * (gw / 2 - 0.5), gh, t / 2 - 0.9, 3.4, K.color, { len: 1.6, fh: 1.0 }); K.top(gh + 3.8); }
+  }
+  /** 护城河 / 环壕最远伸到墙心线外多少米（按第五阶算；没有 = 0）：城外的田要让开这一圈。 */
+  function moatReach(S, W) {
+    const cw = S.cwall, pal = cw.kind === 'palisade', wag = cw.kind === 'wagon', canal = W.shape === 'canal';
+    if (!(cw.moat || S.family === 'hua' || W.shape === 'moat' || canal)) return 0;
+    const t = pal || wag ? 0.6 : WALL_T[4], bankH = (cw.bank || W.shape === 'hill') ? (pal ? 2.4 : 1.6) : 0, moat = canal ? 5 : 4.5;
+    return (pal ? 2.5 + bankH * 1.6 : t / 2 + 3 + bankH * 1.8) + (canal ? 1 : 0) + moat + 0.6;
   }
   /**
    * 整圈城墙。W = 布局的 walls（地块坐标：x 向东、z 向北）；输出的几何体已在场景坐标（x, y, −z）。
@@ -2120,10 +2127,27 @@
     const Pv = new LP.MeshBuilder(seed + 9); Pv.ink = 0; Pv.aoStrength = 0; Pv.jitter = 0;
     const yardC = toC(S.yard), W = L.walls, rect = CLy.isRect(W.shape);
     const q = (x0, z0, x1, z1, y, col) => Pv.quad([x0, y, -z0], [x0, y, -z1], [x1, y, -z1], [x1, y, -z0], [0, 1, 0], col);
-    if (rect) { const n = 6; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x0 = lerp(-W.rx, W.rx, i / n), x1 = lerp(-W.rx, W.rx, (i + 1) / n), z0 = lerp(-W.rz, W.rz, j / n), z1 = lerp(-W.rz, W.rz, (j + 1) / n); q(x0, z0, x1, z1, 0.015, P.shade(P.mix(yardC, g1, 0.25 * hash2(i, j, seed)), 0.97 + 0.06 * hash2(j, i, seed + 1))); } }
-    else { const n = 24, rings = [0, 0.45, 0.8, 1.0]; for (let k = 0; k + 1 < rings.length; k++) for (let i = 0; i < n; i++) { const a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2, r0 = rings[k], r1 = rings[k + 1]; const pt = (a, r) => [Math.cos(a) * W.rx * r, 0.015, -Math.sin(a) * W.rz * r]; const col = P.shade(P.mix(yardC, g1, 0.25 * hash2(i, k, seed)), 0.97 + 0.06 * hash2(k, i, seed + 1)); if (k === 0) Pv.triangleFacing(pt(a0, 0), pt(a0, r1), pt(a1, r1), [0, 1, 0], col); else Pv.quad(pt(a0, r0), pt(a0, r1), pt(a1, r1), pt(a1, r0), [0, 1, 0], col); } }
+    // 城内的地：顶点着色的细网格（踩实的土与草斑由噪声慢慢过渡，不是一格一格的棋盘）；城越大草越少
+    const grassK = lvl >= 3 ? 0.22 : lvl >= 2 ? 0.34 : 0.55, wornC = P.shade(yardC, 0.9);
+    const yardAt = (x, z) => {
+      const n = vnoise(x * 0.07 + 5, z * 0.07, seed + 21) * 0.65 + vnoise(x * 0.23, z * 0.23 + 9, seed + 22) * 0.35, w = vnoise(x * 0.11 + 31, z * 0.11 + 7, seed + 24);
+      const e = rect ? Math.max(Math.abs(x) / W.rx, Math.abs(z) / W.rz) : Math.hypot(x / W.rx, z / W.rz);   // 墙根少有人走：草多
+      let c = P.mix(yardC, g1, clamp(clamp(n * 1.9 - 0.85, 0, 1) * grassK + smooth(0.7, 0.98, e) * (0.25 + 0.5 * n) * (grassK + 0.25), 0, 0.8));
+      c = P.mix(c, wornC, clamp(w * 2 - 1.1, 0, 1) * 0.7);
+      return P.shade(c, 0.96 + 0.08 * vnoise(x * 0.5 + 3, z * 0.5, seed + 23));
+    };
+    const yv = (x, z) => Pv.addVertex([x, 0.015, -z], [0, 1, 0], yardAt(x, z));
+    if (rect) {
+      const n = 12, id = [];
+      for (let j = 0; j <= n; j++) { id.push([]); for (let i = 0; i <= n; i++) id[j].push(yv(lerp(-W.rx, W.rx, i / n), lerp(-W.rz, W.rz, j / n))); }
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = id[j][i], b = id[j][i + 1], c = id[j + 1][i + 1], d = id[j + 1][i]; Pv.addTri(a, b, c); Pv.addTri(a, c, d); }
+    } else {
+      const n = 28, rings = [0.22, 0.45, 0.66, 0.84, 1.0], c0 = yv(0, 0), id = [];
+      for (let k = 0; k < rings.length; k++) { id.push([]); for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; id[k].push(yv(Math.cos(a) * W.rx * rings[k], Math.sin(a) * W.rz * rings[k])); } }
+      for (let i = 0; i < n; i++) { const j = (i + 1) % n; Pv.addTri(c0, id[0][i], id[0][j]); for (let k = 0; k + 1 < rings.length; k++) { Pv.addTri(id[k][i], id[k + 1][i], id[k + 1][j]); Pv.addTri(id[k][i], id[k + 1][j], id[k][j]); } }
+    }
     const paved = lvl >= 2, streetC = paved ? toC(S.pave) : toC(S.road), edgeC = paved ? P.shade(toC(S.pave), 0.86) : P.shade(toC(S.road), 0.92);
-    const strip = (ax, az, bx, bz, w, y, col, edge) => {
+    const strip = (ax, az, bx, bz, w, y, col, edge, detail) => {
       const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz); if (len < 0.1) return;
       const ux = dx / len, uz = dz / len, px = -uz, pz = ux, n = Math.max(1, Math.round(len / 9));
       for (let i = 0; i < n; i++) {
@@ -2131,18 +2155,26 @@
         Pv.quad([x0 - px * w / 2, y, -(z0 - pz * w / 2)], [x0 + px * w / 2, y, -(z0 + pz * w / 2)], [x1 + px * w / 2, y, -(z1 + pz * w / 2)], [x1 - px * w / 2, y, -(z1 - pz * w / 2)], [0, 1, 0], c);
         if (edge) for (const s of [-1, 1]) Pv.quad([x0 + s * px * w / 2, y + 0.004, -(z0 + s * pz * w / 2)], [x0 + s * px * (w / 2 - 0.35), y + 0.004, -(z0 + s * pz * (w / 2 - 0.35))], [x1 + s * px * (w / 2 - 0.35), y + 0.004, -(z1 + s * pz * (w / 2 - 0.35))], [x1 + s * px * w / 2, y + 0.004, -(z1 + s * pz * w / 2)], [0, 1, 0], edge);
       }
+      if (detail === 'slabs') {           // 石板的横缝，隔几块错开半幅
+        const m = Math.floor(len / 3.1), jc = P.shade(col, 0.86), hw = w / 2 - 0.4;
+        for (let i = 1; i < m; i++) { const d = i * len / m, cx = ax + ux * d, cz = az + uz * d, a0 = i % 2 ? -hw : -hw * 0.1, a1 = i % 2 ? hw * 0.1 : hw; Pv.quad([cx + px * a0 - ux * 0.07, y + 0.006, -(cz + pz * a0 - uz * 0.07)], [cx + px * a1 - ux * 0.07, y + 0.006, -(cz + pz * a1 - uz * 0.07)], [cx + px * a1 + ux * 0.07, y + 0.006, -(cz + pz * a1 + uz * 0.07)], [cx + px * a0 + ux * 0.07, y + 0.006, -(cz + pz * a0 + uz * 0.07)], [0, 1, 0], jc); }
+        const mc = P.shade(col, 0.9); Pv.quad([ax - px * 0.06, y + 0.005, -(az - pz * 0.06)], [ax + px * 0.06, y + 0.005, -(az + pz * 0.06)], [bx + px * 0.06, y + 0.005, -(bz + pz * 0.06)], [bx - px * 0.06, y + 0.005, -(bz - pz * 0.06)], [0, 1, 0], mc);
+      } else if (detail === 'ruts') {     // 土路上的两道车辙
+        const rc = P.shade(col, 0.88);
+        for (const o of [-0.75, 0.75]) Pv.quad([ax + px * (o - 0.11), y + 0.005, -(az + pz * (o - 0.11))], [ax + px * (o + 0.11), y + 0.005, -(az + pz * (o + 0.11))], [bx + px * (o + 0.11), y + 0.005, -(bz + pz * (o + 0.11))], [bx + px * (o - 0.11), y + 0.005, -(bz + pz * (o - 0.11))], [0, 1, 0], rc);
+      }
     };
-    for (const line of L.streets || []) for (let i = 0; i + 1 < line.length; i++) strip(line[i][0], line[i][1], line[i + 1][0], line[i + 1][1], L.streetW || 6, 0.028, streetC, edgeC);
+    for (const line of L.streets || []) for (let i = 0; i + 1 < line.length; i++) strip(line[i][0], line[i][1], line[i + 1][0], line[i + 1][1], L.streetW || 6, 0.028, streetC, edgeC, paved ? 'slabs' : 'ruts');
     const roads = [];
     for (const g of W.gates || []) {
       const v = CLy.SIDE_VEC[g.side] || [0, -1];
       // 城内：从城门接到最近的街；城外：一直出地块（临水一侧到岸为止）
       let near = null, nd = 1e9;
       for (const line of L.streets || []) for (const p of line) { const d2 = Math.hypot(p[0] - g.x, p[1] - g.z); if (d2 < nd) { nd = d2; near = p; } }
-      if (near && nd > 1) strip(g.x, g.z, near[0], near[1], L.streetW || 6, 0.027, streetC, edgeC);
+      if (near && nd > 1) strip(g.x, g.z, near[0], near[1], L.streetW || 6, 0.027, streetC, edgeC, paved ? 'slabs' : 'ruts');
       const wet = wv && v[0] === wv[0] && v[1] === wv[1], endD = wet ? SH - 4 - Math.abs(g.x * v[0] + g.z * v[1]) : 190;
       const ex = g.x + v[0] * endD, ez = g.z + v[1] * endD;
-      strip(g.x, g.z, ex, ez, opts.roads ? 5.6 : 4.6, 0.026, opts.roads ? toC(S.pave) : P.mix(toC(S.road), g0, 0.15), opts.roads ? P.shade(toC(S.pave), 0.84) : null);
+      strip(g.x, g.z, ex, ez, opts.roads ? 5.6 : 4.6, 0.026, opts.roads ? toC(S.pave) : P.mix(toC(S.road), g0, 0.15), opts.roads ? P.shade(toC(S.pave), 0.84) : null, opts.roads ? 'slabs' : 'ruts');
       roads.push({ ax: g.x, az: g.z, bx: ex, bz: ez, side: g.side });
     }
     const paving = Pv.toGeometry();
@@ -2202,7 +2234,7 @@
   function disposeCache() { for (const g of GEO_CACHE.values()) if (g && g.dispose) g.dispose(); GEO_CACHE.clear(); }
 
   SG.CityKit = {
-    FAMILIES: Object.keys(FAM), FAM, style, building, walls, house, houseTier, fieldTile, project, PROJECTS, landmark, scaffold, cottage, person, soldier, animal, boat, terrain,
+    FAMILIES: Object.keys(FAM), FAM, style, building, walls, moatReach, house, houseTier, fieldTile, project, PROJECTS, landmark, scaffold, cottage, person, soldier, animal, boat, terrain,
     prop: (name, opts) => Props.geometry(name, opts || {}), RECIPES: Object.keys(REC), disposeCache, WATER_Y, RIVER_W,
     WALL_H, PAL_H, strHash,
   };

@@ -254,11 +254,30 @@ planFor(u) / planAction(u) kept for old callers: the best move + action for that
   `'formation'` is a formation change after the move, at the player's cost (one action).
 - `SG.BattleModel.aiLegacy = true` restores the v4 AI exactly: `planFor` / `planAction`
   use the old logic, `aiPhase` / `aiRunPhase` the old unit order, `aiNext()` returns null.
+- On top of the expected value sits a preference layer ("doctrine", still AI choice only,
+  no rule touched): plain attacks are the backbone; `lean = (智 − 武) / AI.leanDiv`
+  makes strategists favour tactics and warriors attacks and duels (`AI.doc*` weights,
+  `AI.tacCost*` price a tactic must be worth); using the same tactic on the same target
+  again on the same day is discounted (`AI.tacRep*`, `AI.tacDay`); duel challenges are
+  kept for moments that matter and for strong duelists, and a refused or lost challenge
+  makes that general far less likely to ask again (`AI.duel*`); an attacker whose battle
+  is lost stops avoiding contact so the battle resolves (`AI.spent*`, `AI.lostCmd` —
+  there is no withdraw order in the rules); a defender far ahead in the field comes out
+  to finish (`AI.finish*`).
 - Tunables: `SG.BattleModel.AI` (utility weights, all in "troops"; see the comment above
   it in `battle-model.js`). Static per-map caches live on the model as the non-enumerable
   `_aiS`.
+- AI memory (not rule state, never read by the rules): `_aiS.rep` / `_aiS.duelN` (tactics
+  used today per target, challenges started per side) and `unit._aiMem = { ask, no, noT,
+  ts, tsDay }` (challenges asked / refused, tactic streak). A plan returned by `aiNext()`
+  or `planAction()` is only counted once the model shows it was executed, so asking again
+  for the same position changes nothing. A unit object carried into another battle should
+  not keep `_aiMem` (battles build fresh units today).
 - `tests/battle-ai.js` (Node) plays the same setups with legacy / new AI on either side
-  and gates on win rates, stalls, decision time and legality of every plan.
+  and gates on win rates, day-30 endings (≤ 10 % per pairing), strength terciles, decision
+  time, legality of every plan, the action mix (attacks ≥ tactics), character by general
+  type, duel challenges per battle and same-day repeats. Options: `--n=`, `--verbose`,
+  `--pairs=1,3` (only those pairings), `--ai=key:value,…` (temporary `AI` overrides).
 
 ## `audio.js`
 

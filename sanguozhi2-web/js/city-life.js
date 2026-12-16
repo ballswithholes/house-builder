@@ -40,13 +40,14 @@
       this.boats = LP.instances(Kit.boat(S), cap.boats, { dynamic: true, castShadow: false, outlineOpts: inkOpts });
       this.blobs = new LP.BlobShadows(cap.people + cap.soldiers + cap.animals * 2 + 2);
       // 炊烟、飞鸟：自带的小材质（半透明 / 纯色），各一次绘制
-      this.smokeGeo = new THREE.IcosahedronGeometry(1, 0);
+      this.smokeGeo = new THREE.IcosahedronGeometry(1, 1);      // 细分一次：轮廓是圆的，不是六边形的片
       this.smokeMat = new THREE.MeshBasicMaterial({ color: 0xf2eee6, transparent: true, opacity: 0.34, depthWrite: false, fog: true });
       this.smoke = new THREE.InstancedMesh(this.smokeGeo, this.smokeMat, cap.smoke); this.smoke.count = 0; this.smoke.frustumCulled = false; this.smoke.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       const bg = new THREE.BufferGeometry();
-      bg.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.25, -0.9, 0.1, -0.2, 0, 0, -0.15, 0, 0, 0.25, 0, 0, -0.15, 0.9, 0.1, -0.2], 3));
+      // 细长的两翼 + 一条身子（从上往下看是一只「人」字，不是一块黑瓦片）
+      bg.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.1, -0.95, 0.12, -0.16, 0, 0, -0.1, 0, 0, 0.1, 0, 0, -0.1, 0.95, 0.12, -0.16, 0, 0, 0.34, -0.07, 0, 0, 0.07, 0, 0, -0.07, 0, 0, 0, 0, -0.36, 0.07, 0, 0], 3));
       this.birdGeo = bg;
-      this.birdMat = new THREE.MeshBasicMaterial({ color: 0x2e2a2c, side: THREE.DoubleSide, fog: true });
+      this.birdMat = new THREE.MeshBasicMaterial({ color: 0xf1ede2, side: THREE.DoubleSide, fog: true });
       this.birds = new THREE.InstancedMesh(bg, this.birdMat, cap.birds); this.birds.count = 0; this.birds.frustumCulled = false; this.birds.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       for (const m of [this.body, this.head, this.soldiers, ...this.animals, this.boats, this.blobs.mesh, this.smoke, this.birds]) { m.frustumCulled = false; this.group.add(m); }
       // 出入城的车（只在桌面档）
@@ -145,7 +146,7 @@
       for (const p of src) for (let k = 0; k < 4; k++) this.puffs.push({ x: p[0], y: p[1], z: p[2], age: k / 4 + rnd.nextDouble() * 0.1, sway: rnd.nextDouble() * 6 });
       // 鸟
       this.flock = [];
-      for (let i = 0; i < cap.birds; i++) this.flock.push({ a: rnd.nextDouble() * 6.28, r: 14 + rnd.nextDouble() * 10, h: 26 + rnd.nextDouble() * 8, v: 0.22 + rnd.nextDouble() * 0.06, phase: rnd.nextDouble() * 6 });
+      for (let i = 0; i < cap.birds; i++) this.flock.push({ a: rnd.nextDouble() * 6.28, r: 16 + rnd.nextDouble() * 14, h: 15 + rnd.nextDouble() * 6, v: 0.2 + rnd.nextDouble() * 0.06, phase: rnd.nextDouble() * 6 });
       this.flockC = [(rnd.nextDouble() - 0.5) * 50, (rnd.nextDouble() - 0.5) * 50];
       this.cartT = rnd.nextDouble();
       return this;
@@ -240,7 +241,7 @@
       for (let i = 0; i < F.length; i++) {
         const b = F[i]; b.a += b.v * dt;
         const x = this.flockC[0] + Math.cos(b.a) * b.r, z = this.flockC[1] + Math.sin(b.a) * b.r, flap = 0.55 + 0.45 * Math.sin(this.t * 7 + b.phase);
-        put(this.birds, i, x, b.h + Math.sin(this.t * 0.5 + b.phase) * 1.2, z, -b.a, quiet ? 0.0001 : 1.3, quiet ? 0.0001 : flap * 4, quiet ? 0.0001 : 1.3);
+        put(this.birds, i, x, b.h + Math.sin(this.t * 0.5 + b.phase) * 1.2, z, -b.a, quiet ? 0.0001 : 0.95, quiet ? 0.0001 : flap * 3, quiet ? 0.0001 : 0.95);
       }
       this.birds.count = F.length; this.birds.instanceMatrix.needsUpdate = true;
       this.shown = shown;

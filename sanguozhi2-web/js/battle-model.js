@@ -1377,6 +1377,9 @@
     //   tac1Expect(u, t, target)    火计 / 落石命中时的期望伤害（与 useTactic1 同式）
     // 估值只用期望（atkPower / defFactor / tacticChance / spPlan + specialValue / tacticValue …），不取 SG.Random；
     // 只看得到玩家也看得到的东西（位置、兵力、士气、能力），规则与数值一概不动。参数在 BattleModel.AI。
+    // 效用之外还有一层「用兵的偏好」（第二轮，仍然只是电脑的取舍）：普通攻击是主干、谋士偏计策、猛将偏攻击与单挑，
+    // 同一天对同一目标重复用计不讨好，单挑留给要紧的时刻，败局已定的攻方不再绕圈而是拼到底。为此电脑记着自己出过的手：
+    // m._aiS（当天用过的计、本方发起单挑的次数）与部队的 _aiMem（连着用计的次数、发起 / 被拒的单挑）；都不是规则状态。
     // BattleModel.aiLegacy = true：planFor / planAction / aiRunPhase 与控制器的行动次序完全回到第四版（对照测试用）。
     aiFormation(u) {
       let best = 0; let score = -1;
@@ -1584,11 +1587,18 @@
   //   敌方回应 敌军下一轮走得到、打得到的范围里，我军各部会挨的打（近战、火计、敌将来单挑），取敌方行动点数那么多路；
   //           一轮里可能被打溃的部队、主将另加重；把守城门 / 本城的守军多半不离位，要挪窝才打得到的打折
   //   攻方    向「能出手的位置」逼近（按移动力的洪泛，友军占着的格子更贵——后队从旁边绕上去）；到位的战力不足时不进敌军的打击范围
-  //           （commit：到位比例 / 日子 / 急迫度），压上之后风险打折；临近期限或断粮时更急（urg）；被打残后（beaten）退到够不着的地方保住残部；
+  //           （commit：到位比例 / 日子 / 急迫度），压上之后风险打折；临近期限或断粮时更急（urg）；个别被打残的部队（mauled）退到够不着的地方；全军败局已定时见下面的「败局」；
   //           主将不是全军最强就压后，自己被打残后（cmdFit）再急也不往前凑；攻入本城、挑落敌主将的路一通就走
   //   守方    主将坐镇本城，其余把城门 / 城内的要道堵到敌军走不到主将身边（structure：敌军到主将身边各空位的路程，敌将单挑能赢时更重）；
   //           把门的被打残而身后有生力军时轮换；实力明显占优或自己先断粮时（aggr）出城打，否则不远离本城（home）
   //   带冲锋的必杀按冲到的落点算位置分，不按出手的位置
+  // 第二轮（用兵的偏好，只改电脑的取舍、不动规则）：按规则火计的期望伤害约为普通攻击的三倍、没有反击也没有代价，纯按期望值电脑就只会隔着放计。
+  //   偏好   普通攻击是主干：武将 / 文武兼备 / 谋士（按智 − 武）给攻击、计策各乘一个系数；不是本行的武将用计另有门槛（tacCost，按未折算的期望值比），
+  //          同一天对同一目标重复、本方当天已用过、自己连着用，都越来越不划算；紧要关头（攻方期限过半或败局已定，守方城门 / 城内进了敌军）放开
+  //   单挑   是一场战斗里的高光：武力够、目标要紧才发起；本方发起过、自己发起过、被拒绝过，兴致依次大减
+  //   败局   攻方实力比跌破 beaten0 且兵力折损过半（lost）：规则里没有撤退，不再躲到期限，主将带残部上前把仗打完；守方占压倒优势（crip）时出城收拾残敌
+  //          压后的攻方主将到了后期（urg）几乎不再顾虑被集火（cmdUrg 0.9、progCmd 0.6）——带着全军最完整的一队在后面看着部下拼光，拖到期限照样是输
+  //   记性   m._aiS（当天对谁用过什么计、本方发起单挑的次数）与部队的 _aiMem（连着用计的次数、发起 / 被拒的单挑）——aiNote 记下、aiSettle 在下一次估值时确认已执行
   // 每一手重新算一遍：静态地图缓存在 m._aiS，洪泛用桶队列，一手约 0.5 ms（Node）
   BattleModel.aiLegacy = false;   // true：电脑回到第四版的走法（planFor / planAction 的旧逻辑、控制器的旧次序）
   // 参数。效用一律折算成兵力：「多杀敌一人」值 gain，「自己少损一人」值 loss，其余各项按下面的系数折进来
@@ -1601,13 +1611,13 @@
     // 敌方回应（下一次敌方行动里我军会挨的打）的权重：集结 / 固守时全额，全军压上 / 出击时打折
     riskHold: 1.25, riskGo: 0.25, riskUrg: 0.85, riskHoldDef: 1.0, riskGoDef: 0.7, iso: 1, postStay: 0.5,   // iso：孤军深入（能打到我的敌军多于能接应的友军）时加重
     ready0: 0.5, ready1: 0.8, readySlack: 2, commitDay0: 5, commitDay1: 11,   // 攻方：已到位的战力比例 / 日子 → 压上的程度
-    focus0: 0.45, focus1: 1.05, focusCmd: 1.4, focRest: 0.3, focGo: 0.75, focUrg: 0.8, cmdUrg: 0.7, mauled: 0.35,   // 被集火打溃的风险：一轮里可能挨的伤害占兵力（或士气）的比例；压上后只有残部（兵力不足出阵时的 mauled）还全额计
+    focus0: 0.45, focus1: 1.05, focusCmd: 1.4, focRest: 0.3, focGo: 0.75, focUrg: 0.8, cmdUrg: 0.9, mauled: 0.35,   // 被集火打溃的风险：一轮里可能挨的伤害占兵力（或士气）的比例；压上后只有残部（兵力不足出阵时的 mauled）还全额计
     cmdW: 1.6, cmdWFoe: 1.3, cmdLoss: 6000, cmdLossK: 0.5,        // 主将：兵力更值钱；我方主将溃散 = 输掉全军
     rvStrike: 1.0, rvGate: 500, routProg: 0.35,                   // 击溃一支敌军的额外价值：少了它的打击、打开它堵着的门；未击溃时按进度给一部分
     moraleAtk: 2, moraleRout: 0.10,                               // 士气的价值：攻击力系数 + 离士气崩溃的远近
     duelMin: 0.58, duelVsCmd: 0.5, duelCmd: 0.85, duelUrg: 0.1, duelFear: 0.6, duelSide: 0.5, declRout: 0.7,   // 单挑：最低胜算、敌将来挑的估计
     burnK: 1.2, burn2: 1.6, confK: 0.9, confBase: 0.35, confSpare: 0.5, inspIdle: 0.4,
-    progress: 30, progUrg: 2, progGo: 1, progCmd: 0.35, progCap: 60, progMax: 60,   // 向敌军身边空位逼近：每点移动力值多少
+    progress: 30, progUrg: 2, progGo: 1, progCmd: 0.6, progCap: 60, progMax: 60,   // 向敌军身边空位逼近：每点移动力值多少
     biasDiv: 150, biasMax: 3, biasCmd: 1.5,                       // 优先逼近打得动的目标、敌主将
     expose: 0.05, exposeFear: 0.5, accLimit: 30, castleNear: 8, castleFar: 24, castleIdle: 0.03, castleOpen: 2.5, cmdHome: 0.5, reseal: 0.15, home: 3,   // 守方：主将身边的空位（× 主将溃散的代价；敌将单挑能赢主将时更重）、本城无人（敌军离本城的路程）
     terrain: 30, moveCost: 2, win: 6000,
@@ -1616,7 +1626,7 @@
     // 用兵的偏好（第二轮）：期望值之外的「性格」。普通攻击是主干，计策是谋士的本行：lean =（智 − 武）/ leanDiv ∈ [−1, 1]，
     // 武将（−1）/ 文武兼备（0）/ 谋士（+1）各自给普通攻击、计策的效用乘一个系数；必杀是招牌，略加
     leanDiv: 25, docAtkW: 2.1, docAtk: 1.65, docAtkS: 1.3, docTacW: 0.2, docTac: 0.4, docTacS: 0.9, docSp: 1,
-    tacRep: 0.4, tacRepMin: 600, tacDay: 0.55, tacSelf: 0.5, tacCost: 3000, tacCostS: 0.4, tacCostDef: 0.5, tacCostDay: 0.25, tacCostSelf: 0.8, tacCostSelfDef: 0, inspFloor: 150, docPress: 1, docPressDef: 0.6,          // 同一天对同一目标再用同一计策：每用过一次 ×tacRep，且期望值要高出 tacRepMin / tacRep 才再用（补刀）；本方当天每用过一次计策，其后的计策 ×tacDay；同一人连着用计，每次 ×tacSelf；武将用计另有门槛 tacCost（未折算的期望值不到就不用，文武兼备者一半，谋士 tacCostS；守方 ×tacCostDef——攻方有路可走，应当上去打；当天每用过一次 +tacCostDay，自己连着用一次 +tacCostSelf）；激励折算后不足 inspFloor 不用——不拿计策填空
+    tacRep: 0.4, tacRepMin: 600, tacDay: 0.55, tacSelf: 0.5, tacCost: 3000, tacCostS: 0.4, tacCostDef: 0.5, tacCostDay: 0.25, tacCostSelf: 0.8, tacCostSelfDef: 0, tacCostWall: 0.6, inspFloor: 150, docPress: 1, docPressDef: 0.4,          // 同一天对同一目标再用同一计策：每用过一次 ×tacRep，且期望值要高出 tacRepMin / tacRep 才再用（补刀）；本方当天每用过一次计策，其后的计策 ×tacDay；同一人连着用计，每次 ×tacSelf；武将用计另有门槛 tacCost（未折算的期望值不到就不用，文武兼备者一半，谋士 tacCostS；守方 ×tacCostDef——攻方有路可走，应当上去打；当天每用过一次 +tacCostDay，自己连着用一次 +tacCostSelf；目标据守城门 / 本城时近战事倍功半，门槛 ×tacCostWall）；激励折算后不足 inspFloor 不用——不拿计策填空
     // 单挑是一场战斗里的高光，不是每回合的例行公事：武力够（duelWar0 → duelWar1）、目标要紧（敌主将 1、把门的 duelGate、其余 duelPlain）；
     // 本方每发起过一次 ×duelSideK，自己每发起过一次 ×duelAskK，被拒过一次 ×duelNoK（再找同一人 ×duelNoSame）
     duelWar0: 70, duelWar1: 90, duelWarMin: 0.05, duelGate: 0.8, duelPlain: 0.6, duelSideK: 0.5, duelAskK: 0.6, duelNoK: 0.12, duelNoSame: 0.2,
@@ -2214,13 +2224,13 @@
             if (u.fire && ter[e.i] !== Terrain.River) {
               const d = Math.min(T, cmD[q]), pR = e.morale <= 10 ? 1 : routChance(T, cmD[q]);
               const v0 = p * (wG * e.w * d + routGain(e, d, 10, pR) + pR * kill + (1 - pR) * (wG * moraleVal(e, 10) + A.burnK * Math.max(30, (T - d) / 12))), v = v0 * u.dT * e.rF;
-              if (v0 >= tacMin && v0 >= repMin(e.rF) && v > aV) { aV = v; aKind = 'tactic'; aT = e; aTac = T_FIRE; }
+              if (v0 >= tacMin * (S.choke[e.i] ? A.tacCostWall : 1) && v0 >= repMin(e.rF) && v > aV) { aV = v; aKind = 'tactic'; aT = e; aTac = T_FIRE; }
             }
             if (canRock && ter[j] === Terrain.Hill) {
               if (cmR[q] < 0) cmR[q] = m.tac1Expect(u.u, T_ROCK, e.u);
               const d = Math.min(T, cmR[q]), pR = e.morale <= 10 ? 1 : routChance(T, cmR[q]);
               const v0 = p * (wG * e.w * d + routGain(e, d, 10, pR) + pR * kill + (1 - pR) * wG * moraleVal(e, 10)), v = v0 * u.dT * e.rR;
-              if (v0 >= tacMin && v0 >= repMin(e.rR) && v > aV) { aV = v; aKind = 'tactic'; aT = e; aTac = T_ROCK; }
+              if (v0 >= tacMin * (S.choke[e.i] ? A.tacCostWall : 1) && v0 >= repMin(e.rR) && v > aV) { aV = v; aKind = 'tactic'; aT = e; aTac = T_ROCK; }
             }
           }
           if (canConf) {
@@ -2228,7 +2238,7 @@
             const ph = (side === 0 ? 2 : 1) - m.confusedPhases(e.u);
             if (ph > 0) {
               const v0 = cmP[myFire(u, e)] * ph * A.confK * Math.max(thr[e.k], A.confBase * e.apK) * (nActE > apE ? A.confSpare : 1), v = v0 * u.dT * e.rC;
-              if (v0 >= tacMin && v0 >= repMin(e.rC) && v > aV) { aV = v; aKind = 'tactic'; aT = e; aTac = T_CONF; }
+              if (v0 >= tacMin * (S.choke[e.i] ? A.tacCostWall : 1) && v0 >= repMin(e.rC) && v > aV) { aV = v; aKind = 'tactic'; aT = e; aTac = T_CONF; }
             }
           }
         }
