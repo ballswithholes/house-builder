@@ -962,6 +962,13 @@ function fightAI(Mdl, st, check) {
           if (act.special && sp !== act.special) throw new Error('planned special ' + act.special.name + ' but default resolves to ' + sp.name);
           const tg = act.target;
           const ref = tg && tg.side !== u.side ? refAction(Mdl, u, tg, sp) : 0;
+          // 暗杀的期望伤害 = 得手概率 × 目标兵力 + 失手时的伤害（specialPlan 是纯计算，不取随机数）。
+          // 实际结果要么整队溃散、要么很小：一百来次里得手八九次，均值由这几次决定（一次得手可达普通攻击的几十倍），所以判定用期望，实际值只打印。
+          let assnExp = -1;
+          if (ref > 0 && sp.pool && sp.kind === 'assassinate') {
+            const pl = Mdl.specialPlan(u, tg);
+            if (pl && pl.kill) { let fail = 0; for (const h of pl.dmg) if (h.onFail && h.unit === pl.kill.unit) fail += h.amt; assnExp = pl.kill.p * pl.kill.unit.troops + (1 - pl.kill.p) * Math.min(pl.kill.unit.troops, fail); }
+          }
           const r = Mdl.useSpecial(u, act.target);
           if (!r.sp || u.spUsed.indexOf(sp.id) < 0) throw new Error('planned special not used: ' + u.gen.name + ' ' + r.why);
           st.dmg += r.dmg;
@@ -969,7 +976,7 @@ function fightAI(Mdl, st, check) {
             st.pool++;
             st.poolTier[sp.tier] = (st.poolTier[sp.tier] || 0) + 1;
             if (ref > 0 && r.dmg > 0 && DMG_KINDS.indexOf(sp.kind) >= 0) (st.poolRatio[sp.tier] = st.poolRatio[sp.tier] || []).push(r.dmg / ref);
-            if (ref > 0 && sp.kind === 'assassinate') { st.assn.push(r.dmg / ref); if (r.killed) st.assnKill++; }
+            if (ref > 0 && sp.kind === 'assassinate') { st.assn.push(r.dmg / ref); if (r.killed) st.assnKill++; if (assnExp >= 0) { st.assnExp += assnExp; st.assnRef += ref; st.assnDmg += r.dmg; } }
           } else st.sig++;
           if (check) checkSpecialResult(r, 'special ' + sp.name);
         }
@@ -981,7 +988,7 @@ function fightAI(Mdl, st, check) {
   }
   if (Mdl.result === 0) throw new Error('battle never ended');
 }
-function newStats() { return { n: 0, w: 0, days: 0, dmg: 0, atk: [], oldTac: 0, newTac: 0, byTac: {}, sig: 0, pool: 0, poolTier: {}, poolRatio: {}, assn: [], assnKill: 0, outcomes: [] }; }
+function newStats() { return { n: 0, w: 0, days: 0, dmg: 0, atk: [], oldTac: 0, newTac: 0, byTac: {}, sig: 0, pool: 0, poolTier: {}, poolRatio: {}, assn: [], assnKill: 0, assnExp: 0, assnRef: 0, assnDmg: 0, outcomes: [] }; }
 function levelHist(gens) { const h = {}; for (const x of gens) h[x.level] = (h[x.level] || 0) + 1; return Object.keys(h).sort((a, b) => a - b).map(k => 'L' + k + ':' + h[k]).join(' '); }
 // 习得的招式不超出格数与等阶上限
 function checkCaps(x, where) {
@@ -1570,10 +1577,13 @@ try {
   const all = {};
   for (const key of ['35:true', '95:true']) for (const t of Object.keys(results[key].poolRatio)) all[t] = (all[t] || []).concat(results[key].poolRatio[t]);
   const tierLine = Object.keys(all).sort().map(t => `T${t} ${median(all[t]).toFixed(2)} (n${all[t].length})`).join(', ');
-  let assn = [], assnKill = 0;
-  for (const key of Object.keys(results)) { assn = assn.concat(results[key].assn); assnKill += results[key].assnKill; }
-  const assnLine = assn.length ? `; learned assassinate realised dmg / normal attack mean ${(assn.reduce((a, b) => a + b, 0) / assn.length).toFixed(2)} (n${assn.length}, ${assnKill} kills)` : '';
-  if (assn.length >= 10 && !(assn.reduce((a, b) => a + b, 0) / assn.length <= 2.2)) throw new Error('learned assassinate too strong in battle: ' + assnLine);
+  let assn = [], assnKill = 0, assnExp = 0, assnRef = 0, assnDmg = 0;
+  for (const key of Object.keys(results)) { const R = results[key]; assn = assn.concat(R.assn); assnKill += R.assnKill; assnExp += R.assnExp; assnRef += R.assnRef; assnDmg += R.assnDmg; }
+  // 判定：全部暗杀的期望伤害之和 ÷ 同一批部队同一时刻普通攻击之和 ≤ 2.2（与其他学来的必杀同一量级）。
+  // 实际值（逐次比值的均值、总量之比）只作参考：它们随得手次数大起大落（同一套规则与电脑，8 次得手 2.13、11 次得手 3.81）。
+  const assnEV = assnRef > 0 ? assnExp / assnRef : 0;
+  const assnLine = assn.length ? `; learned assassinate expected dmg / normal attack ${assnEV.toFixed(2)} (n${assn.length}; realised: ${assnKill} kills, total ratio ${(assnDmg / Math.max(1, assnRef)).toFixed(2)}, mean of ratios ${(assn.reduce((a, b) => a + b, 0) / assn.length).toFixed(2)})` : '';
+  if (assn.length >= 10 && !(assnEV <= 2.2)) throw new Error('learned assassinate too strong in battle: ' + assnLine);
   for (const t of Object.keys(all)) if (all[t].length >= 10 && !(median(all[t]) >= [0, 1.1, 1.3, 1.6, 1.8][t] && median(all[t]) <= [0, 2.0, 2.3, 2.7, 3.1][t])) throw new Error('in-battle learned special ratio for tier ' + t + ' = ' + median(all[t]).toFixed(2));
   console.log('(7g) tactical balance, 160 battles per row (same seeds and armies, progression OFF vs ON):\n' + rows.join('\n') + '\n  learned special damage / normal attack in battle: ' + tierLine + assnLine);
 } catch (e) {

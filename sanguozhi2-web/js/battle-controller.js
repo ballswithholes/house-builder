@@ -771,13 +771,33 @@
 
     // 单挑：玩家一方参与且未委任时进入格斗画面（SG.DuelGame.perform：应战判定 → 格斗 → Mdl.duelFinish → 溃散）；
     // 电脑对电脑 / 委任时照旧 Mdl.duel() + 单挑对话框。格斗画面出错时退回脚本单挑 + 旧对话框。
+    // 敌将向玩家亲自指挥的部队挑战：由玩家决定是否应战（关掉窗口 = 拒绝）
+    async askDuel(a, b) {
+      const wa = a.gen.war, wb = b.gen.war;
+      const odds = wb >= wa + 8 ? '我方武力占优' : wb >= wa - 8 ? '双方旗鼓相当' : '敌将武力占优';
+      const info = SG.esc(a.gen.name) + '（武 ' + wa + '）向 ' + SG.esc(b.gen.name) + '（武 ' + wb + '）挑战——' + odds + '。'
+        + '<br><span class="sg-muted">落败的一方部队溃散' + (b.commander ? '；' + SG.esc(b.gen.name) + '是主将，落败则此战告负' : '') + '。</span>';
+      const r = await UI().choose('敌将挑战', [
+        item('应战', '单挑定胜负', true, '胜者士气大振，败者部队溃散。'),
+        item('拒绝', '本部士气 −12', true, '不与之战：本部士气下降 12，敌部士气上升 8。'),
+      ], info, 560);
+      return r === 0;
+    }
     async doDuel(a, b) {
       const Mdl = this.M, V = this.V, DG = SG.DuelGame;
+      // 第五版：应战只判定一次，格斗画面、速算与配音共用这个结果（此前配音的钩子会把应战规则另掷一遍：拒绝时士气扣两次，台词也可能与结果不符）。
+      // 被挑战的是玩家亲自指挥的部队时由玩家决定（必须应战的挑战除外）；电脑与委任照旧按规则。
+      let answer;
+      if (b.side === this.playerSide && !this.autoPlayer && !(Mdl.duelMustAccept && Mdl.duelMustAccept(a, b))) {
+        try { answer = await this.askDuel(a, b); } catch (e) { console.error(e); answer = undefined; }
+      }
+      const accepted = Mdl.duelAccepts(a, b, answer);
+      try { if (typeof this.onDuelAnswer === 'function') this.onDuelAnswer(a, b, accepted); } catch (e) { console.error(e); }
       let fight = false;
       try { fight = !!(DG && typeof DG.perform === 'function' && typeof DG.shouldPlay === 'function' && DG.shouldPlay(this, a, b)); } catch (e) { console.error(e); }
       if (fight) {
         try {
-          await DG.perform(this, a, b);
+          await DG.perform(this, a, b, { accepted });
           for (const x of Mdl.units) V.refresh(x);
           this.updateHud();
           return;
@@ -793,7 +813,7 @@
           return;
         }
       }
-      const res = Mdl.duel(a, b);
+      const res = Mdl.duel(a, b, accepted);
       if (!res.accepted) {
         await UI().say(b.gen.name + '：哼，匹夫之勇，不足与战！\n（' + b.gen.name + '拒绝单挑，其部士气下降）', b.gen.name, sideColor(b.side));
         for (const x of Mdl.units) V.refresh(x);

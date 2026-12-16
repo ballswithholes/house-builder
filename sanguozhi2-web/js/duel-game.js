@@ -7591,7 +7591,10 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
   async function perform(bc, a, b, extra) {
     const Mdl = bc.M, V = bc.V, UI = SG.UI;
     const refresh = () => { if (V && typeof V.refresh === 'function') for (const x of Mdl.units) { try { V.refresh(x); } catch (e) { console.error(e); } } };
-    if (!Mdl.duelAccepts(a, b)) {
+    // extra.accepted（第五版）：控制器已经判定过应战与否（玩家的选择或规则），这里不再判定第二次
+    const accepted = extra && typeof extra.accepted === 'boolean' ? extra.accepted : Mdl.duelAccepts(a, b);
+    if (extra && 'accepted' in extra) { extra = Object.assign({}, extra); delete extra.accepted; }
+    if (!accepted) {
       if (UI && UI.say) await UI.say(b.gen.name + '：哼，匹夫之勇，不足与战！\n（' + b.gen.name + '拒绝单挑，其部士气下降）', b.gen.name, sideColorOf(b.side));
       refresh();
       if (typeof bc.updateHud === 'function') bc.updateHud();

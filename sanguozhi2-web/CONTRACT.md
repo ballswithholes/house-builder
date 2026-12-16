@@ -289,6 +289,17 @@ planFor(u) / planAction(u) kept for old callers: the best move + action for that
   type, duel challenges per battle and same-day repeats. Options: `--n=`, `--verbose`,
   `--pairs=1,3` (only those pairings), `--ai=key:value,…` (temporary `AI` overrides).
 
+### v5 duel challenges
+
+`BattleController.doDuel(a, b)` decides acceptance exactly once and hands the result
+to everything else: `Mdl.duelAccepts(a, b, answer?)` (the v1 rule, with side effects on
+morale; `answer` true / false replaces the dice), then `DuelGame.perform(bc, a, b,
+{ accepted })` or `Mdl.duel(a, b, accepted)`, and `bc.onDuelAnswer(a, b, accepted)`
+(set by `voice.js` for the accept / refuse line — it must not call `duelAccepts`
+itself). When `b` is a unit the player commands in person, `askDuel(a, b)` asks the
+player (closing the dialog refuses); 委任 and the computer keep the rule.
+`Mdl.duelMustAccept(a, b)` is true for challenges that cannot be refused (duel-lure gear).
+
 ## `audio.js`
 
 `SG.Sfx`: `init()`, `unlock()` (create/resume the AudioContext; call from the

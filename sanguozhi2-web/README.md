@@ -44,7 +44,9 @@ characters, soldiers, portraits, music and sound — is generated in code. Open
 - **武林大会** (v5): each January the realm's best duelists meet in a stadium; enter
   your generals, fight or watch the bracket, and win gold, items and renown.
 - **Battlefield AI** (v5): the computer plans its whole side each action — it
-  focuses targets, guards its commander, holds gates and pulls back mauled units.
+  focuses targets, guards its commander, holds gates and pulls back mauled units;
+  warriors attack and duel, strategists use tactics. When an enemy officer
+  challenges a unit you command in person, you choose whether to accept the duel.
 - **Smooth 3D models** (`js/figure.js`): skinned generals, soldiers and horses
   in a Dynasty Warriors-like style, with layered armour, capes, plumes and
   signature weapons (青龙偃月刀, 丈八蛇矛, 方天画戟 …); faces match the portraits;

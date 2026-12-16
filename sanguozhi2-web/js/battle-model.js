@@ -711,9 +711,12 @@
     }
 
     // 单挑：是否应战（拒绝时双方士气变化）。随机数调用与第一版 duel() 完全相同
-    duelAccepts(a, b) {
-      if (gearBattle() && SG.Items.duelLure && SG.Items.duelLure(a.gen)) return true;   // 第四版 ITEMS §7.2 小霸王兜鍪：持有者的挑战必定应战（不取随机数）
-      const ok = b.gen.war >= a.gen.war - 8 || SG.Random.value() < 0.25 || (b.commander && SG.Random.value() < 0.4);
+    // 第五版：answer（可缺省）= true / false —— 被挑战的是玩家亲自指挥的部队时由玩家决定（不取随机数）；电脑与委任照旧按规则。
+    // 一次挑战只调用一次（有副作用：拒绝时改士气）；控制器把结果传给格斗画面、duel() 与配音。
+    duelMustAccept(a, b) { return !!(gearBattle() && SG.Items.duelLure && SG.Items.duelLure(a.gen)); }   // 第四版 ITEMS §7.2 小霸王兜鍪：持有者的挑战必定应战
+    duelAccepts(a, b, answer) {
+      if (gearBattle() && SG.Items.duelLure && SG.Items.duelLure(a.gen)) return true;   // 必定应战（不取随机数）
+      const ok = answer === true || answer === false ? answer : (b.gen.war >= a.gen.war - 8 || SG.Random.value() < 0.25 || (b.commander && SG.Random.value() < 0.4));
       if (!ok) { b.morale = Math.max(0, b.morale - 12); a.morale = Math.min(100, a.morale + 8); }
       return ok;
     }
@@ -733,9 +736,9 @@
       this.checkEnd();
       return { accepted: true, rounds: rounds || [], winner: winnerIsA ? 0 : 1, slain };
     }
-    duel(a, b) {
+    duel(a, b, accepted) {   // accepted（可缺省）：控制器已经判定过应战与否时传入，不再判定第二次
       const r = { accepted: false, rounds: [], winner: 0 };
-      r.accepted = this.duelAccepts(a, b);
+      r.accepted = typeof accepted === 'boolean' ? accepted : this.duelAccepts(a, b);
       if (!r.accepted) return r;
       let hpA = 100, hpB = 100;
       for (let i = 0; i < 30 && hpA > 0 && hpB > 0; i++) {

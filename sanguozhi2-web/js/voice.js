@@ -1421,11 +1421,16 @@
       const pair = y && y.gen ? [x.gen, y.gen] : undefined;
       if (pair && SG.DuelGame && SG.DuelGame.enabled !== false) warmDuel(x.gen, y.gen);
       say(x.gen, 'duel', unitOpts(this, x, { pri: 3, pair }));
-      try {
-        const acc = this.M && typeof this.M.duelAccepts === 'function' ? this.M.duelAccepts(x, y) : true;
-        setTimeout(() => say(y.gen, acc ? 'duel.accept' : 'duel.refuse', unitOpts(this, y, { pri: acc ? 3 : 2, pair })), 1500);
-      } catch (e) { /* 忽略 */ }
+      this.__duelSaidAt = Date.now();
     }, function () { if (Hooks.on.battle && battle.bc) warmBattle(null); });
+    // 应战 / 拒绝的台词：doDuel 判定之后回调（第五版）。此前在上面的钩子里另调一次 M.duelAccepts——那是带随机数与副作用的规则，
+    // 等于每次挑战掷两遍：拒绝时士气扣两次，台词也可能与真正的结果不符。
+    P.onDuelAnswer = function (x, y, acc) {
+      if (!Hooks.on.battle || !x || !x.gen || !y || !y.gen) return;
+      const pair = [x.gen, y.gen], self = this;
+      const wait = Math.max(0, 1500 - (Date.now() - (this.__duelSaidAt || 0)));   // 挑战台词出口 1.5 秒后再答话（玩家考虑过的时间算在内）
+      setTimeout(() => { try { say(y.gen, acc ? 'duel.accept' : 'duel.refuse', unitOpts(self, y, { pri: acc ? 3 : 2, pair })); } catch (e) { /* 忽略 */ } }, wait);
+    };
     const BV = SG.BattleView;
     if (BV && BV.prototype) {
       wrap(BV.prototype, 'moveUnit', function (a) {
