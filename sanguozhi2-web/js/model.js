@@ -80,7 +80,7 @@
   const TMP_SUFFIX = '.tmp';
   function slotKey(slot) { return slot === 'auto' || slot === undefined || slot === null ? SAVE_KEY : SLOT_PREFIX + slot; }
   // 第四版的顶层存档字段（INTEGRATION §6.1）；各模块可再登记（GameState.addSaveKey）
-  const SAVE_KEYS = new Set(['items', 'officeSeq', 'engage', 'tourney', 'combos', 'comboSeen', 'comboMastery', 'fxStages', 'aiBudget', 'playMs']);
+  const SAVE_KEYS = new Set(['items', 'officeSeq', 'engage', 'tourney', 'combos', 'comboSeen', 'comboMastery', 'fxStages', 'aiBudget', 'playMs', 'difficulty']);
   const CORE_KEYS = new Set(['version', 'scenario', 'year', 'month', 'player', 'tokens', 'seed', 'cities', 'generals', 'factions', 'alliance', 'log']);
   function emit(name, a, b, c) { const E = SG.Events; if (E) E.emit(name, a, b, c); }
   // 当前剧本的键：'classic' | 'world'
@@ -188,6 +188,12 @@
           land: parseInt(p[4], 10), industry: parseInt(p[5], 10), town: parseInt(p[6], 10), population: parseInt(p[7], 10),
           gold: parseInt(p[8], 10), food: parseInt(p[9], 10),
         }));
+        // 第五版：开局金粮（Balance.Start；空城同样，攻下后是战利品）
+        if (Balance.Start) {
+          const c = g.cities[g.cities.length - 1], St = Balance.Start;
+          c.gold = Math.max(Math.round(c.gold * St.GoldK), St.GoldMin);
+          c.food = Math.max(Math.round(c.food * St.FoodK), St.FoodMin);
+        }
       }
       for (const line of ScenarioData.Factions) {
         const p = line.split('|');
@@ -200,7 +206,10 @@
           faction: p[4] === '-' ? -1 : g.factionByKey(p[4]).id, city: g.cityByKey(p[5]).id,
           loyalty: parseInt(p[6], 10), troops: parseInt(p[7], 10), hidden: p[8] === '1',
         });
-        gen.training = gen.faction >= 0 ? 55 + SG.Random.rangeInt(0, 20) : 40;
+        // 第五版：开局训练度与兵力见 Balance.Start（取随机数的次数与旧版相同）
+        const St = Balance.Start;
+        gen.training = gen.faction >= 0 ? (St ? St.TrainBase : 55) + SG.Random.rangeInt(0, St ? St.TrainSpread : 20) : 40;
+        if (St && gen.faction >= 0) gen.troops = Math.max(gen.troops, Math.round(SG.maxTroops(gen) * St.TroopFill));
         Progress.ensure(gen);
         g.generals.push(gen);
       }
@@ -804,6 +813,46 @@
       return `${g.name}征得新兵 ${troops} 人（花费 ${cost} 金）。`;
     },
 
+    // 第五版：全城征兵 / 全城操练——一枚令牌为城中所有武将下令（城多将多之后不必逐人点；电脑同样用它）。
+    //   每人仍照单人指令的规则与上限（每人至多花 RecruitGoldMax），金不够时先补武力高的；逐人写结果记录（Commands.record）。
+    //   recruitCityPlan(c, budget?) → { list: [{ gen, troops, cost }], gens, troops, cost }（只算不动）
+    //   recruitCity(c, budget?) → { gens, troops, cost, text }      trainCity(c) → { gens, text }
+    recruitCityPlan(c, budget) {
+      const tpg0 = Balance.TroopsPerGold;
+      let gold = Math.max(0, Math.floor(budget === undefined || budget === null ? c.gold : Math.min(budget, c.gold)));
+      let pop = M.idiv(c.population, 10);
+      const list = [];
+      const offs = G().officersIn(c).filter(o => o.troops < SG.maxTroops(o)).sort((a, b) => b.war - a.war || a.id - b.id);
+      for (const o of offs) {
+        const tpg = econ().troopsPerGold(c, o);
+        const g1 = Math.min(gold, Balance.RecruitGoldMax);
+        const byGold = tpg === tpg0 ? g1 * tpg0 : Math.floor(g1 * tpg);
+        const troops = Math.max(0, Math.min(SG.maxTroops(o) - o.troops, byGold, pop));
+        if (troops <= 0) continue;
+        const cost = Math.ceil(troops / tpg);
+        list.push({ gen: o, troops, cost });
+        gold -= cost; pop -= troops;
+      }
+      let troops = 0, cost = 0;
+      for (const x of list) { troops += x.troops; cost += x.cost; }
+      return { list, gens: list.length, troops, cost };
+    },
+    recruitCity(c, budget) {
+      const plan = Commands.recruitCityPlan(c, budget);
+      let troops = 0, cost = 0, gens = 0;
+      for (const x of plan.list) {
+        const before = x.gen.troops, gb = c.gold;
+        Commands.recruit(c, x.gen, x.troops);
+        if (x.gen.troops > before) { gens++; troops += x.gen.troops - before; cost += gb - c.gold; }
+      }
+      return { gens, troops, cost, text: gens ? `${c.name}全城征兵：${gens} 位武将共征得新兵 ${troops} 人（花费 ${cost} 金）。` : '无法征兵（金、人口或带兵上限不足）。' };
+    },
+    trainCity(c) {
+      let gens = 0;
+      for (const o of G().officersIn(c)) if (o.troops > 0 && o.training < 100) { Commands.train(o); gens++; }
+      return { gens, text: gens ? `${c.name}全城操练：${gens} 支部队训练度提高。` : '城中没有需要操练的部队。' };
+    },
+
     // ---------------------------------------------------------- 训练 --
     train(g) {
       const c = G().cities[g.city];
@@ -938,7 +987,7 @@
       const m = G().month;
       let baseP = 12;
       if (m >= 7 && m <= 9) baseP = 8; else if (m >= 4 && m <= 6) baseP = 16;
-      return baseP;
+      return baseP * (Balance.FoodPriceK || 1);
     },
     // 第四版：城中商才的折扣 t（ITEMS §3.4；买价 × (1 − t)、卖价 × (1 + t)）
     buyPrice(c) { const p = Commands.foodPrice(), t = econ().tradeK(c); return t > 0 ? p * (1 - t) : p; },

@@ -44,7 +44,7 @@
     DevelopPolDiv: 6,       // 政治 / 6 的额外增量
     StatMax: 999,           // 土地 / 产业 / 町 上限
     TrainBase: 8,
-    TroopsPerGold: 5,       // 征兵：每 1 金得兵 5 人
+    TroopsPerGold: 20,      // 征兵：每 1 金得兵 20 人（第五版：原 5——一座中等城每月的金只够补 300 兵，仗打不起来）
     RecruitGoldMax: 500,    // 单次征兵最多花费
     GeneralTroopBase: 1000, // 武将带兵上限 = Base + 武力 × PerWar
     GeneralTroopPerWar: 40,
@@ -52,9 +52,11 @@
     RewardLoyalty: 8,
 
     // ---- 月度收支 ----
+    // 第五版（玩家意见：各方开局与日常的兵、金、粮都要够用）：金的收入不动（宝物、官爵、营建的价钱都按它定的），
+    // 改为兵便宜（TroopsPerGold 5 → 20）、收成翻两番（FoodPerLand 2.2 → 9：原先秋收只够养开局兵力的五分之一，一年内天下兵力跌到二成）
     GoldPerIndustry: 0.12,  // 每月金收入 = 产业 × 系数 + 町 × 系数
     GoldPerTown: 0.05,
-    FoodPerLand: 2.2,       // 秋收（7 月）粮收入 = 土地 × 系数
+    FoodPerLand: 9,         // 秋收（7 月）粮收入 = 土地 × 系数
     HarvestMonth: 7,
     TroopsPerFood: 40,      // 每月每 40 兵消耗 1 粮
     SalaryPerGeneral: 2,
@@ -75,6 +77,15 @@
     AllianceMonths: 12,
     AllianceGift: 200,
     PlayerGraceMonths: 3,     // 开局若干个月内电脑不会进攻玩家
+
+    // ---- 第五版：开局（玩家与电脑一视同仁；GameState.newGame 读）----
+    Start: Object.freeze({
+      GoldK: 2, GoldMin: 1000,      // 每城的金 = max(剧本 × GoldK, GoldMin)
+      FoodK: 1.5, FoodMin: 9000,    // 每城的粮 = max(剧本 × FoodK, FoodMin)
+      TroopFill: 1,                 // 势力武将的兵力至少 = 带兵上限 × TroopFill（剧本给得更多的照旧）
+      TrainBase: 60, TrainSpread: 20,   // 训练度 = TrainBase + 0…TrainSpread
+    }),
+    FoodPriceK: 1,            // 粮价倍率（每 100 粮：平时 12 金，秋收后 8，青黄不接 16）
 
     // ---- 第四版：军队会心（COMBAT-V4 §2.3；公式在 js/battle-math.js 的 SG.Mods.critChance / critK）----
     CritBase: 0.02,           // 基础会心率

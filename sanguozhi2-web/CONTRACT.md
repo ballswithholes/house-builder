@@ -166,6 +166,39 @@ setup = { attacker, defender, src, target, atk: [], def: [], atkFood, atkGold,
 `SG.StrategyAI`: `endMonth()` → news string array; `runAI(news)` → array of setups
 attacking the player (battles the player must fight).
 
+### v5: faction-level AI, starting conditions, difficulty
+
+`runAI` plans once per faction per month (`planFaction`, in `strategy-ai.js`) instead of
+city by city; `StrategyAI.legacy = true` switches back to the v3/v4 per-city AI. The AI
+does not cheat: same tokens, same `Commands` and formulas, no sight of hidden officers.
+
+- Stages, in token priority: diplomacy (peer alliances, coalition against a runaway
+  leader, tribute alliances from one- and two-city states) → defence (recruit, urgent
+  reinforcement, ruler relocation) → attacks (expected outcome of `Conquest.autoResolve`
+  including city defence; multi-wave assaults; garrison left behind must hold) → staging
+  (recruit at the front, ship gold forward) → redeploy the rear to the front → people
+  (hire, reward, search) → plots (`persuade` / `discord` against wavering enemy officers)
+  → food → drill and develop.
+- Endgame: sieges of attrition when rich and clearly larger, and "ambition" — a faction
+  with nothing left to fight stops honouring mere friendly relations with weaker AI
+  neighbours (pacts with the player are always kept; formal alliances run to expiry).
+- Pace: after taking an occupied city a faction consolidates for `AI.rest[difficulty]`
+  months (6 / 4 / 1); larger realms need a clearer edge (`AI.sprawl`).
+- Tunables and counters: `StrategyAI.AI` (`AI.stats` counts attacks, sieges, plots …).
+- Saved AI state lives on the objects it concerns: `general.aiMoved`, `faction.aiWon`,
+  `faction.aiPlot` (month indexes) and `G.difficulty` (`'easy' | 'normal' | 'hard'`,
+  a registered save key; chosen in `Game.chooseDifficulty`, `?diff=` for quick start).
+- `Conquest.autoResolve`: city defence multiplier is `1 + cityDefense / 200`, and a
+  battle ends once one side clearly breaks after three rounds (no more fighting to
+  mutual annihilation).
+- `Commands.recruitCityPlan(c, budget?)`, `recruitCity(c, budget?)`, `trainCity(c)`: one
+  token recruits for / drills every officer in a city (used by the AI and offered to the
+  player as 全城征兵 / 全城操练).
+- `Balance.Start` (`data.js`): every faction officer starts with a full command and
+  training 60–80; every city starts with at least 1000 gold / 9000 food. Troops cost
+  1 gold per 20 (`TroopsPerGold`), harvest is `land × 9` (`FoodPerLand`); gold income is
+  unchanged so item, title and project prices keep their meaning.
+
 ## `battle-model.js`
 
 `SG.BUnit` class: fields `gen, side, x, y, morale, formation, acted, confused,

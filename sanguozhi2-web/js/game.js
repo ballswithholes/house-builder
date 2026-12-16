@@ -428,6 +428,7 @@
           SG.ScenarioData = scenarioOf('classic');
           await this.ensureMap('classic');
           SG.G = SG.GameState.newGame(quick, 'classic');
+          { const d = new URLSearchParams(location.search).get('diff'); if (d === 'easy' || d === 'hard') SG.G.difficulty = d; }
           preloadPortraits();
           rig.desiredYaw = 0;
           rig.inputEnabled = true;
@@ -472,7 +473,7 @@
       }
       const hasAny = !!(newest || info || (GS.listSaves && GS.listSaves().length));
       SG.UI.button(menu, '读取记录', () => { choice = 3; }, { kind: 'plaque', icon: 'load', why: hasAny || legacy ? null : '还没有记录。' });
-      SG.UI.button(menu, '功业 · 图鉴', () => { choice = 4; }, { kind: 'plaque', icon: 'dossier', className: 'sg-tb-dossier', why: '开局之后在「菜单 → 卷宗」查看功业与图鉴。' });
+      SG.UI.button(menu, '功业 · 图鉴', () => { choice = 4; }, { kind: 'plaque', icon: 'dossier', className: 'sg-tb-dossier', why: SG.EngageScreen && SG.EngageScreen.hall ? undefined : '开局之后在「菜单 → 卷宗」查看功业与图鉴。' });
       SG.UI.button(menu, '设　　置', () => { choice = 5; }, { kind: 'plaque', icon: 'settings' });
       SG.UI.button(menu, '操作说明', () => { choice = 2; }, { kind: 'plaque', icon: 'help' });
       h('div', 'sg-title-foot', '第四版 · 程序生成的山河与人物　　' + (SG.isTouch ? '拖动平移 · 双指缩放 · 轻触选取' : '拖动平移 · 滚轮缩放 · WASD 移动 · Q / E 旋转'), title);
@@ -511,6 +512,7 @@
         }
         if (choice === 4 || choice === 5) {
           if (choice === 5 && SG.SettingsScreen) await SG.SettingsScreen.open();
+          if (choice === 4 && SG.EngageScreen && SG.EngageScreen.hall) { try { await SG.EngageScreen.hall('feats', { fromTitle: true }); } catch (e) { console.error(e); } }   // 功业 · 图鉴（ENGAGEMENT §16.5）
           choice = -1;
           last = performance.now();
           continue;
@@ -587,9 +589,31 @@
       const f0 = sid === 'world' && SG.ScenarioData.Regions ? await this.pickRulerByRegion() : await this.pickRulerList();
       this.map.select(-1);
       if (!f0) return false;
+      const diff = await this.chooseDifficulty();
+      if (!diff) return false;
       SG.G = SG.GameState.newGame(f0.key, sid);
+      SG.G.difficulty = diff;
       preloadPortraits();
       return true;
+    },
+
+    // ---------------------------------------------------------- 选择难度 --
+    // 第五版：电脑各家的章法相同（不作弊），难度只调它们对玩家的手松手紧与扩张的快慢（StrategyAI：graceMonths、rest、sprawl、用计）。
+    // → 'easy' | 'normal' | 'hard' | null（取消）；记住上次的选择
+    async chooseDifficulty() {
+      const KEY = 'sg2.difficulty';
+      let last = 'normal';
+      try { const v = window.localStorage.getItem(KEY); if (v === 'easy' || v === 'hard') last = v; } catch (e) { /* 忽略 */ }
+      const list = [
+        { id: 'easy', name: '从容', sub: '开局九个月无人来犯', desc: '诸侯扩张较慢，不对你用离间、拉拢之计，没有十足把握不来攻城。适合初次上手。' },
+        { id: 'normal', name: '寻常', sub: '开局三个月无人来犯', desc: '诸侯各按性格用兵：会集结、合围、结盟、纳贡，也会离间拉拢你麾下忠诚不高的武将。' },
+        { id: 'hard', name: '争霸', sub: '开局一个月后即可能被攻', desc: '诸侯连战不休、扩张不设限，更敢于攻打你的城池。' },
+      ];
+      const items = list.map(d => item(`<span class="sg-scen-name">${d.name}</span>` + (d.id === last ? '　<small style="opacity:.6">上次所选</small>' : ''), d.sub, true, d.desc));
+      const r = await UI().choose('选择难度', items, '电脑与你用同样的令牌、指令与公式；难度只决定它们的手松手紧。', 760);
+      if (r < 0) return null;
+      try { window.localStorage.setItem(KEY, list[r].id); } catch (e) { /* 忽略 */ }
+      return list[r].id;
     },
 
     _focusCapital(g, f, dist) {

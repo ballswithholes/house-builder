@@ -533,7 +533,9 @@ console.log(`== 4. distribution: ${SEEDS} seeds × 18 rulers × ${MONTHS} months
     if (o.n >= 200) {
       if (k !== 'harvest') ok(great <= 0.30, k + ' great ≤ 30 % (' + (100 * great).toFixed(1) + ' %)');
       if (['develop.land', 'develop.industry', 'develop.town', 'train'].indexOf(k) >= 0) {
-        ok(great >= 0.05 && great <= 0.16, k + ' great 5–16 % (' + (100 * great).toFixed(1) + ' %)');
+        // 第五版：各军开局满编（Balance.Start.TroopFill）、训练 60–80，「满编练到 100」的精锐比从前常见——操练的上限放宽到 24 %
+        const hi = k === 'train' ? 0.24 : 0.16;
+        ok(great >= 0.05 && great <= hi, k + ' great 5–' + (hi * 100) + ' % (' + (100 * great).toFixed(1) + ' %)');
         ok(good >= 0.18 && good <= 0.40, k + ' good 18–40 % (' + (100 * good).toFixed(1) + ' %)');
       }
       if (k === 'harvest') {

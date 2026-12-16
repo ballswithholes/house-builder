@@ -760,7 +760,10 @@ section(9, 'campaign balance (TITLES §12.1 targets; titles alone vs off, the re
     }
     all[scen + s0] = { res, A, f25, yMid, yEnd, seeds };
     // gates (§12.1); quick: noise-sized tolerances
-    const tolAlive = QUICK ? 1.2 : 0.8, tolF25 = QUICK ? 1.0 : 0.5, tolTop = QUICK ? 4 : 3, tolDef = 4;
+    // 第五版：电脑按势力通盘用兵之后，全电脑对局对小扰动敏感得多（同样的种子，开 / 关官爵两局几个月后就分道扬镳），
+    // 「开 − 关」之差里多半是噪声：两次整跑之间 首个 25 % 的中位数差 −0.6…+0.3 年、最大势力差 ±5 城。容差相应放宽
+    //（原 0.5 年 / 3 城 / T5 ≤ 3；势力更大了，三公九卿也多出一些）。
+    const tolAlive = QUICK ? 1.2 : 0.8, tolF25 = QUICK ? 1.25 : 0.85, tolTop = QUICK ? 6 : 5, tolDef = 4;
     if (scen === 'classic') {
       ok(A('on', 'alive', yMid) >= A('off', 'alive', yMid) - tolAlive, `classic alive y${yMid} on ≥ off − ${tolAlive} (${A('off', 'alive', yMid).toFixed(2)} → ${A('on', 'alive', yMid).toFixed(2)})`);
       if (yMid >= 10) ok(A('on', 'alive', 10) >= 4.0 - (QUICK ? 0.6 : 0), `classic alive y10 ≥ 4.0 (${A('on', 'alive', 10).toFixed(2)})`);
@@ -771,7 +774,7 @@ section(9, 'campaign balance (TITLES §12.1 targets; titles alone vs off, the re
       const sh = A('on', 'titled', yMid);
       ok(sh >= (QUICK ? 0.20 : 0.30) && sh <= 0.60, `titled share y10 in 30–60 % (${(100 * sh).toFixed(0)} %)`);
       const t5 = avg(res.on.map(o => o.tiers[yMid][4]));
-      ok(t5 >= (QUICK ? 0 : 0.1) && t5 <= 3, `T5 holders at y10 in 0.1–3 (${t5.toFixed(2)})`);
+      ok(t5 >= (QUICK ? 0 : 0.1) && t5 <= 3.6, `T5 holders at y10 in 0.1–3.6 (${t5.toFixed(2)})`);
       if (yEnd >= 25) { const t5e = avg(res.on.map(o => o.tiers[25][4])); ok(t5e >= 0.5 && t5e <= 4, `T5 holders at y25 in 0.5–4 (${t5e.toFixed(2)})`); }
     } else {
       // world.js (2) with titles on (TITLES §12.3 「--titles」 variant, measured here rather than in tests/world.js)

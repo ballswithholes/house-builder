@@ -22,6 +22,13 @@ characters, soldiers, portraits, music and sound — is generated in code. Open
 
 ## Features
 
+- **Computer rulers that plan** (v5): each ruler budgets its command tokens across
+  the whole realm every month — it defends threatened cities, masses officers and gold
+  at the front, attacks in waves only when the expected battle is worth it, besieges
+  what it cannot storm, allies against a runaway leader, buys peace when weak, and
+  lures away wavering enemy officers. Three difficulty levels (从容 / 寻常 / 争霸)
+  change how hard they press you, not the rules. Everyone starts with full armies
+  and enough gold and food; 全城征兵 / 全城操练 recruit or drill a whole city with one token.
 - **Smooth 3D models** (`js/figure.js`): skinned generals, soldiers and horses
   in a Dynasty Warriors-like style, with layered armour, capes, plumes and
   signature weapons (青龙偃月刀, 丈八蛇矛, 方天画戟 …); faces match the portraits;

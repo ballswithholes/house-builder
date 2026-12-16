@@ -85,7 +85,8 @@
     autoResolve(s) {
       const g = G();
       if (s.def.length === 0 || s.def.every(d => d.troops <= 0)) { s.attackerWon = true; s.summary = s.target.name + '无人防守，不战而下。'; emit('conquest.resolved', s); return; }
-      const defK = 1 + SG.cityDefense(s.target) / 160;
+      // 第五版：城防 ÷ 200（原 ÷ 160；町开发到顶时守方 ×1.64，后期谁也攻不动）；分出高下就收兵（见下）
+      const defK = StrategyAI.legacy ? 1 + SG.cityDefense(s.target) / 160 : cityDefK(s.target);
       let pa = Seq.sum(s.atk, powerOf), pd = Seq.sum(s.def, powerOf) * defK;
       for (let round = 0; round < 12; round++) {
         const ra = pa / Math.max(1, pa + pd);
@@ -98,8 +99,11 @@
           a.troops = Math.max(0, a.troops - M.roundToInt(a.troops * 0.16 * (1 - ra) * 2 * SG.Random.rangeFloat(0.7, 1.3)));
         }
         for (const x of s.atk.concat(s.def)) if (x.troops < 80) { x.troops = 0; s.routed.add(x.id); }
-        pa = Seq.sum(s.atk, powerOf); pd = Seq.sum(s.def, powerOf) * (1 + SG.cityDefense(s.target) / 160);
+        pa = Seq.sum(s.atk, powerOf); pd = Seq.sum(s.def, powerOf) * defK;
         if (pa <= 1 || pd <= 1) break;
+        // 第五版：打满 3 轮后，守方不支（城破）或攻方不支（撤兵）即止——原先无论胜负都打满 12 轮，胜者也要把败者磨到近乎全灭、
+        // 自己再折三成，势均力敌的一战双方各剩一成，于是谁也不敢出征
+        if (!StrategyAI.legacy && round >= 2 && (pd < pa * AI.breakDef || pa < pd * AI.breakAtk)) break;
       }
       s.attackerWon = pd < pa * 0.6 || s.def.every(d => d.troops <= 0);
       s.summary = `${g.factions[s.attacker].name}军${s.attackerWon ? '攻陷了' : '未能攻下'}${s.target.name}！`;
@@ -544,6 +548,8 @@
       const playerBattles = [];
       for (const f of g.factions.slice()) {
         if (!f.alive || f.id === g.player) continue;
+        // 第五版：势力级的规划（planFaction，见文件末尾）；StrategyAI.legacy = true 时走第三版逐城各自为政的旧电脑（对照测试用）
+        if (!StrategyAI.legacy) { planFaction(f.id, playerBattles, news); continue; }
         let tokens = g.tokensFor(f.id);
         const cities = Seq.orderBy(g.citiesOf(f.id), c => -threat(c, f.id));
         for (const c of cities) {
@@ -555,6 +561,9 @@
       }
       return playerBattles;
     },
+    legacy: false,
+    // 第五版电脑的可调参数与本月统计（tests 读）
+    get AI() { return AI; },
 
     // 月末排队、待玩家应战的电脑进攻，在轮到它时重新核对（同月先结算的进攻可能已使城池易主、守军溃散或被俘）。
     // 返回 true：仍是对玩家的进攻（守军已按城中现有武将重建），交玩家应战。
@@ -679,6 +688,597 @@
       }
     }
     return Math.max(1, used);
+  }
+
+
+  // ====================================================================== 第五版：势力级的电脑 ==
+  // 玩家意见「电脑太笨」。第三版的电脑逐城各自为政：每城每月至多补一名武将的兵、从不调粮调金、出征只看兵力比、
+  // 得胜后倾巢入驻新城而老城空虚（一年里各城反复易手，天下兵力跌到二成，此后金堆成山也不再用）。
+  // 现在每个势力每月做一次通盘规划，令牌按轻重缓急花：
+  //   1 守  受威胁的城先补兵，不够就从后方 / 富余的前线调将；君主不留在守不住的城里
+  //   2 攻  对每座可打的邻城估算「期望战果」（与自动结算同一条公式的期望值，含城防），按 城的价值 − 预计损失 取最好的一战；
+  //         出征后老城仍须挡得住其余邻敌（留守），兵力分散在几座城时分几路先后攻打同一座城
+  //   3 备  本月打不下的，选定下一个目标，在邻着它的城里集结：征兵、训练，把后方的将调上来
+  //   4 人  登用在野、搜索隐士、赏赐忠诚低的武将
+  //   5 粮  缺粮的城先从富余的城调粮，再不够才买；后方多出来的金送往前线
+  //   6 政  余下的令牌开发（缺粮先垦田，其余重产业）
+  //   7 交  腹背受敌时与次要的邻国结盟；一家独大（含玩家）时其余各家联手并优先打它；
+  //         一两座城的小国向压得过自己的强邻纳贡求盟（事大；结盟不把对方锁得无仗可打）
+  //   8 谋  拉拢邻敌里动摇的武将，拉不动的先离间（对玩家：全体电脑合计每月至多一次，简单难度不用）
+  // 收官：家底厚（余金够重征全军）时不惜兵，对补不过来的对手轮番围攻（一战拿不下也打）；后方的将不限路程调上前线，
+  //       俘来、登用来的空手将到前线补兵；已无仗可打而邻国只是「交好」时，强的一方不再受其约束（霸业；对玩家仍守约）。
+  // 节奏：攻下一座有主的城后整顿几个月才再攻城（AI.rest，按难度 6 / 4 / 1）；城越多出征越要有把握（AI.sprawl）。
+  //       全电脑对局实测（经典 16 局 × 25 年，寻常难度）：5 年后约 7 家、10 年后约 4.5 家、25 年后 2–3 家，年均 20 场攻城，
+  //       兵力维持在带兵上限的 45–80 %（第四版：一年内 18 → 12 家后停滞，兵力常年两成）。
+  // 电脑不作弊：同样的令牌、同样的指令与公式（Commands）、看不到隐士（搜索仍凭 aiSearchP 的概率）。
+  // 性格（persona）：由君主的武力、人望与德得出的「胆」，决定留守的宽紧与出战的把握——董卓、曹操敢打，刘表、韩馥守成。
+  // 难度（g.difficulty，随存档）：'easy' 从容 / 'normal' 寻常 / 'hard' 争霸——只调对玩家的手松手紧与扩张的快慢，公式不变。
+  const AI = {
+    breakDef: 0.6, breakAtk: 0.55,   // 自动结算：守方战力 < 攻方 × breakDef 城破；攻方 < 守方 × breakAtk 撤兵（打满 3 轮后）
+    winRounds: 9,           // 期望战果：几轮之内分出胜负才出征（轮数越少把握越大、损失越小；随胆略 ±1）
+    winRoundsMin: 5, sprawl: 8, sprawlEasy: 5,   // 每多 sprawl 座城，出征要求的把握加一档（轮数 −1，不低于 winRoundsMin）
+    winRoundsPlayer: 6,     // 打玩家的城（战术战斗，胜负不由公式定）要更有把握
+    holdK: 0.62,            // 出征后老城的守备 ≥ 其余邻敌最大出击战力 × holdK（随胆略浮动 ±0.15）
+    maxWaves: 3,            // 分路攻打同一座城的路数上限
+    minSquadTroops: 600,
+    fillTo: 0.92,           // 征兵补到带兵上限的这个比例
+    foodMonthsMin: 4,       // 城中存粮少于几个月军粮时调粮 / 买粮
+    foodMonthsKeep: 10,     // 调粮 / 卖粮后至少留几个月
+    rewardBelow: 62,        // 忠诚低于此的武将要赏
+    trainBelow: 72,
+    coalitionShare: 0.3,    // 某势力占全图城数达此比例且 ≥ 2 倍于己时，视为公敌
+    lossDiv: 6000,          // 出征的价值里，每折损这么多兵扣 1 分（库里的金够把全军重征几遍时，按倍数放宽：兵是金换来的）
+    siegeCities: 4,         // 围攻：城数 ≥ 对手的这么多倍、金又充裕时，明知一战拿不下也轮番攻打（对手补不过来）
+    rest: { easy: 6, normal: 4, hard: 1 },   // 整顿：攻下一座有主的城后，隔这么多个月才再攻城（空城与围攻不限）——一家一年至多拿下 12 / rest 座
+    tributeCities: 2,       // 事大：城数不超过此的小国向压得过自己的强邻纳贡求盟
+    plotP: 0.22,            // 拉拢：成功率不低于此才动手；否则先离间
+    stats: { attacks: 0, wins: 0, recruits: 0, moves: 0, develops: 0, transports: 0, buys: 0, hires: 0, rewards: 0, allies: 0, persuades: 0, discords: 0, sieges: 0, tributes: 0, trains: 0 },
+  };
+  // 武将上次被电脑调动的月序（记在武将身上 aiMoved，随存档）——三个月内不再调动，免得各城的轻重一变就来回奔波
+  function recentlyMoved(o) { return o.aiMoved !== undefined && G().monthIndex - o.aiMoved < 3; }
+  function noteMoved(o) { o.aiMoved = G().monthIndex; }
+  // 本月已有电脑对玩家用过计（合计每月至多一次；记在玩家势力上 aiPlot，随存档）
+  function plottedThisMonth() { const g = G(); const pf = g.factions[g.player]; return !!pf && pf.aiPlot === g.monthIndex; }
+  function notePlot() { const g = G(); const pf = g.factions[g.player]; if (pf) pf.aiPlot = g.monthIndex; }
+  let IDX = null;   // 城编号 → 在城的本势力武将（一次遍历；局面改变后重建）
+  function reindex() {
+    const g = G(); const n = g.cities.length; const mi = g.monthIndex;
+    const by = new Array(n);
+    for (let i = 0; i < n; i++) by[i] = [];
+    for (const x of g.generals) {
+      if (x.dead || x.faction < 0) continue;
+      if ((x.away && x.away.until > mi) || (x.injury && x.injury.away && x.injury.until > mi)) continue;
+      const c = g.cities[x.city];
+      if (c && c.owner === x.faction) by[x.city].push(x);
+    }
+    IDX = by;
+  }
+  function offs(c) { return IDX[c.id]; }
+  // 霸业：势力 f 已无仗可打（邻国不是盟友就是交好）而自己不弱于邻国时，不再受「交好 / 盟约不相攻」的约束（对玩家仍守约；
+  // 正式同盟也守到期满）。出征时 ENGAGEMENT 的攻城钩子照常按背约结算（德、声望）。否则天下只剩两三家时会永远和下去。
+  let ambit = -1;
+  function peaceful(o, f) { return noAttack(o, f) && !(ambit === f && o !== G().player); }
+  function hostile(o, f) { const g = G(); return o >= 0 && o !== f && !g.allied(o, f) && !peaceful(o, f); }
+  function cityDefK(c) { return 1 + SG.cityDefense(c) / 200; }
+  // o 除了 except 之外是否还有可打的邻居（敌国或空城）——结盟不该把一方锁得无仗可打
+  function hasOtherFoe(o, except) {
+    const g = G();
+    for (const c of g.citiesOf(o)) for (const j of c.links) { const w = g.cities[j].owner; if (w !== o && w !== except && (w < 0 || hostile(w, o))) return true; }
+    return false;
+  }
+  function discordChance(a, t) { return SG.Econ && SG.Econ.discordP ? SG.Econ.discordP(a, t) : M.clamp(0.4 + (a.intel - t.intel) / 100, 0.1, 0.9); }
+  function troopsAt(c) { let s = 0; for (const o of offs(c)) s += o.troops; return s; }
+  // 一座城一次出征拿得出的战力（至多 5 人）
+  function strike(c) {
+    const ps = [];
+    for (const o of offs(c)) if (o.troops > 0) ps.push(powerOf(o));
+    ps.sort((a, b) => b - a);
+    let s = 0;
+    for (let i = 0; i < ps.length && i < Balance.MaxSortieGenerals; i++) s += ps[i];
+    return s;
+  }
+  // 守城战力：出战的守将（君主优先，其余按兵力，至多 5 人；与 pickDefenders 相同）× 城防；skip = 不在城的武将（Set）
+  function defenders(c, skip) {
+    const g = G();
+    const list = skip ? offs(c).filter(o => !skip.has(o)) : offs(c).slice();
+    list.sort((a, b) => (g.isRuler(b) ? 99999 : b.troops) - (g.isRuler(a) ? 99999 : a.troops));
+    return list.slice(0, Balance.MaxSortieGenerals);
+  }
+  function garrison(c, skip) { let s = 0; for (const o of defenders(c, skip)) s += powerOf(o); return s * cityDefK(c); }
+  // 邻敌一次出击的最大战力（except：不计这座城——正要去打的目标）
+  function danger(c, f, except) {
+    const g = G(); let d = 0;
+    for (const j of c.links) {
+      const n = g.cities[j];
+      if (n === except || !hostile(n.owner, f)) continue;
+      const s = strike(n);
+      if (s > d) d = s;
+    }
+    return d;
+  }
+  // 自动结算（Conquest.autoResolve）的期望值：pd 已含城防。→ { win, margin = 战后 守 / 攻, a, d = 双方剩余比例 }
+  function expect(pa, pd) {
+    if (!(pd > 1)) return { win: true, rounds: 0, a: 1, d: 0 };
+    if (!(pa > 1)) return { win: false, rounds: 0, a: 0, d: 1 };
+    let a = pa, d = pd, r = 0;
+    for (; r < 12; r++) {
+      const ra = a / (a + d);
+      const nd = d * (1 - 0.32 * ra), na = a * (1 - 0.32 * (1 - ra));
+      a = na; d = nd;
+      if (a <= 1 || d <= 1) { r++; break; }
+      if (r >= 2 && (d < a * AI.breakDef || a < d * AI.breakAtk)) { r++; break; }
+    }
+    return { win: d < a * 0.6, rounds: r, a: a / pa, d: d / pd };
+  }
+  // 君主的性格：胆 0.2–0.95
+  function persona(f) {
+    const g = G(); const fa = g.factions[f]; const r = g.generals[fa.ruler];
+    const bold = M.clamp(0.25 + (r ? r.war : 60) / 250 + fa.fame / 250 - fa.virtue / 500, 0.2, 0.95);
+    // 尾大不掉：城越多，越要有十足把握才出征（战线长、要守的多）——给后起的势力（和玩家）留出追赶的时间；困难难度不设此限
+    const d = diff(), over = d === 'hard' ? 0 : Math.floor(g.cityCount(f) / (d === 'easy' ? AI.sprawlEasy : AI.sprawl));
+    return { bold, holdK: AI.holdK + (0.6 - bold) * 0.3, rounds: Math.max(AI.winRoundsMin, AI.winRounds + (bold > 0.72 ? 1 : bold < 0.5 ? -1 : 0) - over) };
+  }
+  function cityWorth(c) { return (c.land + c.industry * 1.5 + c.town) / 700; }
+  // 难度（g.difficulty：'easy' | 'normal' | 'hard'；缺省 normal）
+  function diff() { const g = G(); return g.difficulty === 'easy' || g.difficulty === 'hard' ? g.difficulty : 'normal'; }
+  function graceMonths() { const d = diff(); return d === 'easy' ? Balance.PlayerGraceMonths * 3 : d === 'hard' ? 1 : Balance.PlayerGraceMonths; }
+
+  // 从 S 出征 T 的人选（按战力；君主在有别人可派时不出城；至少留一人；留守须挡得住其余邻敌）→ 武将数组或 null
+  function squadFor(f, S, T, P, gone) {
+    const g = G();
+    const all = offs(S);
+    const avail = all.filter(o => !o.moved && o.troops > AI.minSquadTroops && !(gone && gone.has(o))).sort((a, b) => powerOf(b) - powerOf(a));
+    if (!avail.length) return null;
+    const loneRuler = g.scenario === 'world' && all.length === 1;
+    const squad = [];
+    for (const o of avail) {
+      if (squad.length >= Balance.MaxSortieGenerals) break;
+      if (g.isRuler(o) && (avail.length > 1 || loneRuler)) continue;
+      squad.push(o);
+    }
+    const out = new Set(gone || []);
+    for (const o of squad) out.add(o);
+    if (out.size === all.length && squad.length > 1) { out.delete(squad.pop()); }
+    else if (out.size === all.length && gone && gone.size) return null;
+    const dg = danger(S, f, T);
+    if (dg > 0) {
+      const need = dg * P.holdK;
+      while (squad.length > 0 && garrison(S, out) < need) out.delete(squad.pop());
+    }
+    return squad.length ? squad : null;
+  }
+
+  // 一座目标城的作战方案：从各邻城分路进攻（最强的一路在前），逐路按期望结算，直到拿下或无路可派
+  // → { T, waves: [{ S, squad, pa }], win, value, loss } 或 null
+  function planTarget(f, T, sources, P, leader) {
+    const g = G();
+    const vsPlayer = T.owner === g.player;
+    const empty = T.owner < 0 || troopsAt(T) === 0;
+    const waves = [];
+    for (const S of sources) {
+      // 一座城可以先后派出几路（每路至多 5 人）：兵集结在一座城里时照样能轮番攻打
+      const gone = new Set();
+      for (let k = 0; k < (empty || vsPlayer ? 1 : 2); k++) {
+        const squad = squadFor(f, S, T, P, gone);
+        if (!squad) break;
+        let pa = 0, tr = 0;
+        for (const o of squad) { pa += powerOf(o); tr += o.troops; gone.add(o); }
+        waves.push({ S, squad, pa, tr });
+      }
+    }
+    if (!waves.length) return null;
+    waves.sort((a, b) => b.pa - a.pa);
+    let worth = cityWorth(T) + 0.6;
+    const own = T.links.filter(j => g.cities[j].owner === f).length;
+    let newFoes = 0, foeStrike = 0;
+    for (const j of T.links) { const n = g.cities[j]; if (n.owner !== T.owner && hostile(n.owner, f)) { newFoes++; foeStrike = Math.max(foeStrike, strike(n)); } }
+    worth += 0.25 * own - 0.15 * newFoes;
+    if (T.owner >= 0 && g.cityCount(T.owner) === 1) worth += 1.5;            // 灭国：俘虏可登用
+    if (leader >= 0 && T.owner === leader) worth += 1.0;                      // 公敌
+    worth /= 1 + Math.max(-0.5, aiTargetK(f, T));
+    if (empty) {
+      const w = waves[0];
+      // 空城只派一人，但要挑守得住的：邻敌越强，越要派兵多的
+      const one = w.squad.slice(0, 1);
+      return { T, waves: [{ S: w.S, squad: one, pa: powerOf(one[0]), tr: one[0].troops }], win: true, value: worth + 1.2, loss: 0, empty: true };
+    }
+    const need = Math.max(3, Math.round((vsPlayer ? AI.winRoundsPlayer + (diff() === 'hard' ? 1 : diff() === 'easy' ? -1 : 0) : P.rounds) / (1 + Math.max(0, needK(f, T)))));
+    // 守方的全部武将（一路只对上前 5 人，下一路对上剩下兵最多的 5 人）
+    const dk = cityDefK(T);
+    const defs = offs(T).map(o => ({ t: o.troops, k: o.troops > 0 ? powerOf(o) / o.troops : 0, ruler: g.isRuler(o) }));
+    let loss = 0, kill = 0, used = [], siege = 0;
+    const lossDiv = P.lossDiv || AI.lossDiv;
+    const maxW = vsPlayer ? 1 : AI.maxWaves;
+    for (let i = 0; i < waves.length && i < maxW; i++) {
+      const w = waves[i];
+      defs.sort((a, b) => (b.ruler ? 99999 : b.t) - (a.ruler ? 99999 : a.t));
+      const top = defs.slice(0, Balance.MaxSortieGenerals);
+      let pd = 0;
+      for (const d of top) pd += d.t * d.k;
+      pd *= dk;
+      const e = expect(w.pa, pd);
+      used.push(w);
+      loss += w.tr * (1 - e.a);
+      for (const d of top) kill += d.t * (1 - e.d);
+      if (i === 0) siege = kill / 14000 - loss / lossDiv;   // 只打头一路的得失（围攻用）
+      if (e.win && e.rounds <= need) {
+        // 拿下之后守得住吗：入城的残部 × 城防 对 新邻敌的最大出击
+        const hold = w.pa * e.a * dk;
+        let value = worth - loss / lossDiv + kill / 14000;
+        if (foeStrike > 0 && hold < foeStrike * 0.5) value -= 0.8;
+        return { T, waves: used, win: true, value, loss, rounds: e.rounds };
+      }
+      for (const d of top) d.t *= e.d;
+    }
+    return { T, waves: used, win: false, value: 0, loss, siege, pa: waves[0].pa, pd: garrison(T) };
+  }
+
+  function planFaction(f, playerBattles, news) {
+    const g = G();
+    let tokens = g.tokensFor(f);
+    if (tokens <= 0) return;
+    const St = AI.stats;
+    const fa = g.factions[f];
+    const P = persona(f);
+    const AIB = SG.AIBudget;
+    const AB = Balance.AIBudget || { ReserveBase: 150, ReservePerOfficer: 8 };
+    reindex();
+    let my = g.citiesOf(f);
+    if (!my.length) return;
+    const nCities = my.length;
+    // ---- 钱：每城留一份保留金；自由支出（官爵、装备、营建、节庆）的钱袋不动 ----
+    const reserveOf = c => AB.ReserveBase + AB.ReservePerOfficer * offs(c).length;
+    let spare = -(AIB && AIB.purseOf ? AIB.purseOf(f) || 0 : 0);
+    for (const c of my) spare += c.gold - reserveOf(c);
+    const canPay = (c, amt) => amt > 0 && c.gold - amt >= reserveOf(c) && spare >= amt;
+    const room = c => Math.floor(Math.max(0, Math.min(c.gold - reserveOf(c), spare)));
+    // 家底：库里的余金够把全军重征几遍（0–3）。越富越不惜兵——兵折了能补，城打下来是长久的
+    let wealth = 0;
+    { let cap = 0; for (const c of my) for (const o of offs(c)) cap += SG.maxTroops(o); wealth = M.clamp(Math.max(0, spare) * Balance.TroopsPerGold / Math.max(1, cap), 0, 3); }
+    P.lossDiv = AI.lossDiv * (1 + 2 * wealth);
+    const refillK = wealth >= 0.25 ? 1 : wealth * 4;
+    // 围攻的条件：金够重征全军一遍以上，且城数 ≥ 对手 siegeCities 倍；或金够两遍、城与兵都明显多于对手（两强相持时由富的一方耗）
+    let myTroops = 0; for (const c of my) myTroops += troopsAt(c);
+    const facTroops = o => { let t = 0; for (const c of g.citiesOf(o)) t += troopsAt(c); return t; };
+    const outmatch = o => o >= 0 && wealth >= 1 && (nCities >= AI.siegeCities * Math.max(1, g.cityCount(o)) || (wealth >= 2 && nCities >= 1.25 * g.cityCount(o) && myTroops >= 1.2 * facTroops(o)));
+    // ---- 公敌：一家独大时（含玩家），其余各家优先打它、彼此结盟 ----
+    let leader = -1;
+    {
+      const total = g.cities.length; let best = 0;
+      for (const x of g.factions) { if (!x.alive || x.id === f) continue; const n = g.cityCount(x.id); if (n > best) { best = n; leader = x.id; } }
+      if (!(best >= total * AI.coalitionShare && best >= nCities * 2)) leader = -1;
+    }
+    const grace = g.monthIndex < ScenarioData.StartYear * 12 + ScenarioData.StartMonth + graceMonths();
+    // 霸业（见 hostile）：没有任何可打的邻居，而交好的邻国里有不比自己强的
+    ambit = -1;
+    {
+      let any = false, soft = false;
+      for (const c of my) for (const j of c.links) {
+        const o = g.cities[j].owner;
+        if (o === f) continue;
+        if (o < 0 || hostile(o, f)) { any = true; break; }
+        if (o !== g.player && !g.allied(o, f) && g.cityCount(o) <= nCities) soft = true;
+      }
+      if (!any && soft) ambit = f;
+    }
+    const canTarget = n => n.owner !== f && !(n.owner >= 0 && g.allied(n.owner, f)) && !(grace && n.owner === g.player) && !(n.owner >= 0 && peaceful(n.owner, f)) && !cityProtected(n, f) && !(ambit === f && n.owner >= 0 && g.cityCount(n.owner) > nCities);
+    const isFront = c => c.links.some(j => hostile(g.cities[j].owner, f));
+    const econKeep = nCities >= 3 ? 1 + M.idiv(tokens, 4) : tokens >= 3 ? 1 : 0;   // 留给内政的令牌
+    let milTokens = tokens - econKeep;
+    const spend = mil => { tokens--; if (mil) milTokens--; };
+    const facFood = () => { let fd = 0, tr = 0; for (const c of my) { fd += c.food; tr += troopsAt(c); } return fd / Math.max(1, tr / Balance.TroopsPerFood); };
+
+    // 给 c 全城征兵（一枚令牌；Commands.recruitCity：先补武力高的，花到保留金为止）→ 是否补了
+    const recruitAt = c => {
+      if (!offs(c).some(o => o.troops < SG.maxTroops(o) * AI.fillTo)) return false;
+      const budget = room(c);
+      if (budget < 60) return false;
+      const r = Commands.recruitCity(c, budget);
+      if (!(r.troops > 0)) return false;
+      spare -= r.cost;
+      St.recruits++;
+      return true;
+    };
+    // 从别的城调一名武将到 to（不动君主；调出后那座城仍须守得住）→ 是否调了
+    //   urgent：救急，只看 4 步之内的城；否则不限路程（后方再远也该上前线——原先只看 4 步，天下将定时大半武将闲在后方）
+    //   后方城至少留一人，留理政最好的（开发靠他）；前线城不动太守
+    const reinforce = (to, onlyRear, urgent) => {
+      let best = null, bp = 0;
+      for (const r of g.routesFrom(to, f)) {
+        const c = r.city;
+        if (urgent && r.hops > 4) break;
+        const fr = isFront(c);
+        if (onlyRear && fr) continue;
+        const list = offs(c);
+        if (list.length <= 1) continue;
+        const dg = fr ? danger(c, f) : 0;
+        let keep = null;   // 后方：留下理政最好的一人
+        if (!fr) for (const o of list) if (!keep || o.pol > keep.pol) keep = o;
+        for (const o of list) {
+          if (o.moved || g.isRuler(o) || o === keep || (fr && o.id === c.governor)) continue;
+          if (!urgent && recentlyMoved(o)) continue;
+          if (fr && garrison(c, new Set([o])) < dg * (P.holdK + 0.25)) continue;
+          // 没兵的将按「到了前线补满后」的战力折算（库里有金才算）：俘来、登用来的将不能永远空着手闲在后方
+          const full = SG.maxTroops(o), pw = o.troops >= full * 0.5 ? powerOf(o) : powerOf(o) + (full * 0.6 - o.troops) * refillK * (0.55 + o.war / 220);
+          const p = pw / (1 + Math.min(r.hops, 8) * 0.08);
+          if (p < 300) continue;
+          if (p > bp) { bp = p; best = o; }
+        }
+      }
+      if (!best) return false;
+      Commands.move(best, to);
+      noteMoved(best);
+      St.moves++;
+      reindex();
+      return true;
+    };
+
+    // ---- 0 外交：腹背受敌或有公敌时，向次要的邻国求盟（每 4 个月考虑一次）----
+    if (tokens > 1 && (g.monthIndex + f) % 4 === 0) {
+      const foes = new Map();   // 邻国 → 它压在我边境上的战力
+      let mine = 0;
+      for (const c of my) {
+        mine += strike(c);
+        for (const j of c.links) { const n = g.cities[j]; if (hostile(n.owner, f)) foes.set(n.owner, (foes.get(n.owner) || 0) + strike(n)); }
+      }
+      if (foes.size >= 2 || (leader >= 0 && foes.size >= 1)) {
+        let sum = 0; for (const v of foes.values()) sum += v;
+        if (sum > mine * 0.9 || leader >= 0) {
+          // 与最强的非公敌邻国结盟（它若是玩家则不主动求盟：玩家自己来谈）
+          let pick = -1, pv = 0;
+          for (const [o, v] of foes) if (o !== leader && o !== g.player && v > pv && hasOtherFoe(o, f)) { pv = v; pick = o; }
+          if (pick >= 0 && foes.size >= 2) {
+            const from = my.slice().sort((a, b) => b.gold - a.gold)[0];
+            const gift = Math.min(Balance.AllianceGift, room(from));
+            if (gift >= 100) {
+              const before = from.gold;
+              Commands.ally(from, f, pick, gift, null);
+              spare -= before - from.gold;
+              St.allies++; spend(false);
+            }
+          }
+        }
+      }
+    }
+
+    // ---- 0b 事大：一两座城的小国，邻着压得过自己的大国时纳贡求盟（盟约只剩两个月时提前续；不找玩家——玩家自己来谈）----
+    if (tokens > 0 && nCities <= AI.tributeCities && (g.monthIndex + f) % 2 === 0) {
+      let big = -1, bk = 0, from = null;
+      const nf = g.factions.length;
+      for (const c of my) {
+        const ga = Math.max(1, garrison(c));
+        for (const j of c.links) {
+          const n = g.cities[j], o = n.owner;
+          if (o < 0 || o === f || o === g.player || noAttack(o, f) || g.cityCount(o) <= nCities || !hasOtherFoe(o, f)) continue;
+          const until = g.alliance[o * nf + f] || 0;
+          if (until - g.monthIndex > 2 || (g.allied(o, f) && until <= g.monthIndex)) continue;   // 盟约还长，或另有盟约（ENGAGEMENT）
+          const k = strike(n) / ga;
+          if (k > 0.9 && k > bk) { bk = k; big = o; from = c; }
+        }
+      }
+      if (big >= 0) {
+        const gift = Math.min(Balance.AllianceGift, Math.floor(Math.max(0, from.gold - 50)));
+        if (gift >= 50) { Commands.ally(from, f, big, gift, null); St.allies++; St.tributes++; spend(false); }
+      }
+    }
+
+    // ---- 1 守：受威胁的城（邻敌一次出击压得过守备）先补兵，再调援军；君主不留在守不住的前线 ----
+    {
+      const hot = [];
+      for (const c of my) { const dg = danger(c, f); if (dg <= 0) continue; const ga = garrison(c); if (ga < dg * 0.95) hot.push({ c, k: dg / Math.max(1, ga), dg }); }
+      hot.sort((a, b) => b.k * cityWorth(b.c) - a.k * cityWorth(a.c));
+      for (const h of hot) {
+        let n = 0;
+        while (milTokens > 0 && n < 3 && garrison(h.c) < h.dg * 0.95) {
+          if (recruitAt(h.c)) { spend(true); n++; continue; }
+          if (reinforce(h.c, false, true)) { spend(true); n++; continue; }
+          break;
+        }
+        // 君主：城守不住（守备不及来敌一半）而别处有更安全的己方城时移驾
+        const ruler = g.ruler(f);
+        if (tokens > 0 && ruler.city === h.c.id && !ruler.moved && nCities > 1 && garrison(h.c) < h.dg * 0.5) {
+          let safe = null, sv = 0;
+          for (const r of g.routesFrom(h.c, f)) { const dg2 = danger(r.city, f); const v = dg2 <= 0 ? 9 : garrison(r.city) / dg2; if (v > sv && v > 1) { sv = v; safe = r.city; } }
+          if (safe && offs(h.c).length > 1) { Commands.move(ruler, safe); St.moves++; reindex(); spend(true); }
+        }
+      }
+    }
+
+    // ---- 2 攻：取 价值 − 损失 最好的一战；打完重排（上一战的结果会改变局面）----
+    let objective = null;   // 本月打不下的最好目标（下一步在它旁边集结）
+    let attackedPlayer = false, attacks = 0, sieges = 0;
+    const maxSieges = Math.max(1, milTokens >> 1);   // 围攻至多用一半军令，余下的留给征兵
+    for (let guard = 0; guard < 8 && tokens > 0; guard++) {
+      if (milTokens <= 0 && attacks > 0) break;
+      my = g.citiesOf(f);
+      const targets = new Map();   // 目标城 → 可出兵的己方邻城
+      for (const c of my) for (const j of c.links) { const n = g.cities[j]; if (canTarget(n)) { if (!targets.has(n)) targets.set(n, []); targets.get(n).push(c); } }
+      let best = null, bestSiege = null; objective = null;
+      const foodOk = facFood() > 3;
+      const resting = fa.aiWon !== undefined && g.monthIndex - fa.aiWon < AI.rest[diff()];   // 整顿中：只取空城
+      for (const [T, sources] of targets) {
+        if (T.owner === g.player && attackedPlayer) continue;
+        const op = planTarget(f, T, sources, P, leader);
+        if (!op) continue;
+        if (op.win) { if (resting && !op.empty) { if (!objective) objective = { T, S: op.waves[0].S, k: 0 }; continue; } if (op.value > 0.35 && (!best || op.value > best.value)) best = op; }
+        else if (op.pd > 0) {
+          const k = op.pa / op.pd * (cityWorth(T) + 0.6); if (!objective || k > objective.k) objective = { T, S: op.waves[0].S, k };
+          if (op.siege > 0.05 && outmatch(T.owner) && (!bestSiege || op.siege > bestSiege.siege)) bestSiege = op;
+        }
+      }
+      // 围攻：没有拿得下的城，但家大业大、对手补不过来——轮番攻打，耗到城破
+      if (!best && bestSiege && sieges < maxSieges && foodOk) { best = bestSiege; best.waves = best.waves.slice(0, 1); sieges++; St.sieges++; }
+      if (!best || (!foodOk && !best.empty)) break;
+      const w = best.waves[0];
+      let sum = 0; for (const o of w.squad) sum += o.troops;
+      const food = Math.min(M.idiv(w.S.food, 2), M.idiv(sum, 8) + 200);
+      if (!best.empty && food < M.idiv(sum, 20)) { objective = objective || { T: best.T, S: w.S, k: 0 }; break; }
+      const s = Conquest.prepare(f, w.S, best.T, w.squad, food, 0);
+      spend(true); attacks++; St.attacks++;
+      if (best.T.owner === g.player && !best.empty) { playerBattles.push(s); attackedPlayer = true; fa.aiWon = g.monthIndex; }
+      else { const had = s.def.length > 0; resolveAI(s, news); if (s.attackerWon) { St.wins++; if (had) fa.aiWon = g.monthIndex; } }
+      if (!g.factions[f].alive) return;
+      reindex();
+    }
+    my = g.citiesOf(f);
+    if (!my.length) return;
+
+    // ---- 3 备：前线与集结城征兵（先集结城，再按来敌的大小）----
+    {
+      const order = [];
+      for (const c of my) { const dg = danger(c, f); if (dg > 0 || (objective && objective.S === c)) order.push({ c, k: (objective && objective.S === c ? 1e9 : 0) + dg }); }
+      order.sort((a, b) => b.k - a.k);
+      const fm = facFood();
+      for (const x of order) {
+        while (milTokens > 0 && fm > 5 && recruitAt(x.c)) spend(true);
+        if (milTokens <= 0) break;
+      }
+      // 前线缺金而后方有余：送金（每月 1–3 趟：税收各归各城，前线的金花得快，后方的金用不上）
+      if (order.length) {
+        const lack = c => { let n = 0; for (const o of offs(c)) n += Math.max(0, SG.maxTroops(o) * AI.fillTo - o.troops); return Math.ceil(n / Balance.TroopsPerGold); };   // 补满还差多少金
+        const maxSend = nCities >= 8 ? 3 : nCities >= 4 ? 2 : 1;
+        const got = new Set();
+        for (let n = 0; n < maxSend && tokens > 1; n++) {
+          const poor = order.find(x => !got.has(x.c) && lack(x.c) > 100 && x.c.gold - reserveOf(x.c) < lack(x.c) * 0.6);
+          if (!poor) break;
+          got.add(poor.c);
+          const want = lack(poor.c) - Math.max(0, poor.c.gold - reserveOf(poor.c));
+          let rich = null, rv = 0;
+          for (const r of g.routesFrom(poor.c, f)) { const c = r.city; const v = c.gold - reserveOf(c) - (isFront(c) ? lack(c) : 0) - 60; if (v > rv) { rv = v; rich = c; } }
+          if (!(rich && rv >= 100)) continue;
+          Commands.transport(rich, poor.c, Math.floor(Math.min(rv, want + 150)), 0); St.transports++; spend(false);
+        }
+      }
+    }
+
+    // ---- 4 调：后方的将上前线（集结城优先，其次守备最吃紧的前线）；每月至多调 2–4 人 ----
+    {
+      let moves = 0;
+      const maxMoves = Math.max(1, Math.min(4, M.idiv(nCities, 2)));
+      const fronts = my.filter(isFront);
+      if (fronts.length && (fronts.length < my.length || objective)) {
+        const want = c => { const dg = danger(c, f); return (objective && objective.S === c ? 4 : 0) + dg / Math.max(1, garrison(c)); };
+        fronts.sort((a, b) => want(b) - want(a));
+        for (const to of fronts) {
+          while (tokens > 0 && moves < maxMoves && reinforce(to, !(objective && objective.S === to))) { spend(milTokens > 0); moves++; }
+          if (tokens <= 0 || moves >= maxMoves) break;
+        }
+      }
+    }
+
+    // ---- 5 人：登用在野、赏赐、搜索 ----
+    for (const c of my) {
+      if (tokens <= 0) break;
+      const list = offs(c);
+      if (!list.length) continue;
+      const gov = c.governor >= 0 && list.some(o => o.id === c.governor) ? g.generals[c.governor] : list[0];
+      const free = Seq.first(g.freeFoundIn(c.id));
+      if (free != null) { const best = list.slice().sort((a, b) => b.intel - a.intel)[0]; if (Commands.hire(free, best, f, c.id)) { St.hires++; reindex(); } spend(false); continue; }
+      const low = list.filter(o => !g.isRuler(o) && o.loyalty < AI.rewardBelow).sort((a, b) => a.loyalty - b.loyalty)[0];
+      if (low && canPay(c, Balance.RewardGold) && (low.loyalty < 45 || low.war + low.intel + low.pol >= 170)) { Commands.reward(c, low); spare -= Balance.RewardGold; St.rewards++; spend(false); continue; }
+      if (SG.Random.value() < aiSearchP(c, f) && g.generals.some(x => x.city === c.id && x.hidden && SG.isFree(x))) {
+        Commands.search(c, gov);
+        if (Commands.searchFound != null) { if (Commands.hire(Commands.searchFound, gov, f, c.id)) { St.hires++; reindex(); } }
+        spend(false);
+      }
+    }
+
+    // ---- 5b 谋：拉拢邻敌里动摇的武将，拉不动的先离间（每月 1–2 次；对玩家：全体电脑合计每月至多一次，简单难度不用）----
+    {
+      let plots = 0;
+      const maxPlots = tokens >= 6 ? 2 : 1;
+      for (const c of my) {
+        if (tokens <= 1 || plots >= maxPlots) break;
+        if (!isFront(c)) continue;
+        let agent = null;
+        for (const o of offs(c)) if (!o.moved && o.intel >= 70 && (!agent || o.intel > agent.intel)) agent = o;
+        if (!agent) continue;
+        let pt = null, pv = 0, dt = null, dv = 0;
+        for (const j of c.links) {
+          const n = g.cities[j];
+          if (!hostile(n.owner, f)) continue;
+          if (n.owner === g.player && (grace || diff() === 'easy' || plottedThisMonth())) continue;
+          for (const x of g.officersIn(n)) {
+            if (g.isRuler(x)) continue;
+            const worth = 0.5 + powerOf(x) / 4000 + (x.intel + x.pol) / 400;
+            const p = Commands.persuadeChance(agent, x, f);
+            if (p >= AI.plotP && p * worth > pv) { pv = p * worth; pt = x; }
+            if (x.loyalty > 45 && x.loyalty < 92) { const dp = discordChance(agent, x); if (dp >= 0.45 && dp * worth > dv) { dv = dp * worth; dt = x; } }
+          }
+        }
+        const target = pt || dt;
+        if (!target) continue;
+        const from = target.faction, vsP = from === g.player, an = g.factions[f].name;
+        if (vsP) notePlot();
+        agent.moved = true;
+        if (pt) {
+          const tc = g.cities[target.city];
+          Commands.persuade(agent, target, f);
+          St.persuades++;
+          if (target.faction === f) {
+            const gave = tc.owner === f;
+            if (vsP) news.push(`${target.name}被${an}的${agent.name}拉拢，${gave ? '献出' + tc.name : '率部'}投敌！`);
+            g.addLog(`${target.name}${gave ? '献' + tc.name : ''}投奔了${an}。`);
+            if (!g.factions[f].alive) return;
+            reindex(); my = g.citiesOf(f);
+          } else if (vsP) news.push(`${an}的${agent.name}前来拉拢${target.name}，被严词拒绝。`);
+        } else {
+          const before = target.loyalty;
+          Commands.discord(agent, target);
+          St.discords++;
+          if (vsP) news.push(target.loyalty < before ? `${an}的${agent.name}施离间计，${target.name}的忠诚下降了 ${before - target.loyalty}（现为 ${target.loyalty}）。` : `${target.name}识破了${an}军${agent.name}的离间之计。`);
+        }
+        spend(false); plots++;
+      }
+    }
+
+    // ---- 6 粮：缺粮的城先调后买；粮多金少时卖一些 ----
+    for (const c of my) {
+      if (tokens <= 0) break;
+      const eat = Math.max(1, troopsAt(c) / Balance.TroopsPerFood);
+      if (c.food / eat >= AI.foodMonthsMin) continue;
+      let donor = null, dv = 0;
+      for (const r of g.routesFrom(c, f)) { const d = r.city; const e2 = Math.max(1, troopsAt(d) / Balance.TroopsPerFood); const v = d.food - e2 * AI.foodMonthsKeep; if (v > dv) { dv = v; donor = d; } }
+      const needFood = Math.ceil(eat * 8);
+      if (donor && dv >= needFood * 0.5) { Commands.transport(donor, c, 0, Math.min(dv, needFood * 2)); St.transports++; spend(false); continue; }
+      const gold = Math.min(room(c), Math.ceil(needFood * Commands.buyPrice(c) / 100));
+      if (gold >= 40) { Commands.buyFood(c, gold); spare -= gold; St.buys++; spend(false); }
+    }
+
+    // ---- 7 政：训练前线、开发（缺粮先垦田；其余取最低的一项，产业略优先）----
+    {
+      const fm = facFood();
+      const order = my.map(c => {
+        const list = offs(c);
+        let pol = 0, who = null;
+        for (const o of list) if (o.pol > pol) { pol = o.pol; who = o; }
+        return { c, who, pol, front: isFront(c) };
+      }).filter(x => x.who).sort((a, b) => (b.pol + (b.front ? 0 : 15)) - (a.pol + (a.front ? 0 : 15)));
+      let guard = 0;
+      while (tokens > 0 && guard++ < 24) {
+        let did = false;
+        for (const x of order) {
+          if (tokens <= 0) break;
+          const c = x.c;
+          // 前线：有令牌先练兵
+          if (x.front && (guard === 1)) {
+            if (offs(c).some(o => o.troops > 800 && o.training < AI.trainBelow)) { Commands.trainCity(c); St.trains++; spend(false); did = true; continue; }
+          }
+          if (!canPay(c, Balance.DevelopCost)) continue;
+          const cap = Balance.StatMax;
+          let k;
+          if (fm < 14 && c.land < cap) k = DevKind.Land;
+          else {
+            const a = c.land >= cap ? 9e9 : c.land * 1.05, b = c.industry >= cap ? 9e9 : c.industry * 0.9, t = c.town >= cap ? 9e9 : c.town * 1.1;
+            if (Math.min(a, b, t) >= 9e9) continue;
+            k = b <= a && b <= t ? DevKind.Industry : a <= t ? DevKind.Land : DevKind.Town;
+          }
+          Commands.develop(c, x.who, k);
+          spare -= Balance.DevelopCost; St.develops++; spend(false); did = true;
+        }
+        if (!did) break;
+      }
+    }
   }
 
   function isNear(t) { const g = G(); return t.links.some(i => g.cities[i].owner === g.player); }

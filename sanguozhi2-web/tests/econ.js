@@ -441,9 +441,11 @@ section('7 Commands → SG.Econ, Commands.lastResult records (DOMESTIC-FX §3.2)
   eq(r.after - r.before, r.gain, 'develop gain = after − before'); eq(r.g0, r.gain, 'no modifiers: gain = g0'); eq(r.city, c.id, 'develop city'); eq(r.gen, gov.id, 'develop gen');
   ok(['normal', 'good', 'great'].indexOf(r.tier) >= 0, 'develop tier set (' + r.tier + ')');
   eq(r.cost, B.DevelopCost, 'develop cost');
-  const w = g.generals.find(x => x.faction === g.player && x.city === c.id && x.troops < SG.maxTroops(x));
+  // 第五版：开局各将满编（Balance.Start.TroopFill），先腾出 1000 人的空额；征兵价按 Balance.TroopsPerGold
+  const w = g.generals.find(x => x.faction === g.player && x.city === c.id);
+  w.troops = Math.max(0, SG.maxTroops(w) - 1000);
   C.recruit(c, w, 500); r = C.lastResult;
-  eq(r.cmd, 'recruit', 'recruit record'); eq(r.n, 500, 'recruit n'); eq(r.after - r.before, 500, 'recruit troops'); eq(r.cost, 100, 'recruit cost 500 / 5');
+  eq(r.cmd, 'recruit', 'recruit record'); eq(r.n, 500, 'recruit n'); eq(r.after - r.before, 500, 'recruit troops'); eq(r.cost, Math.ceil(500 / B.TroopsPerGold), 'recruit cost 500 / TroopsPerGold');
   eq(r.cityAfter - r.cityBefore, 500, 'recruit city troops');
   C.train(w); r = C.lastResult; eq(r.cmd, 'train', 'train record'); ok(r.after >= r.before, 'train after ≥ before');
   C.search(c, gov); r = C.lastResult; eq(r.cmd, 'search', 'search record'); ok(['talent', 'gold', 'food', 'none', 'item'].indexOf(r.outcome) >= 0, 'search outcome ' + r.outcome);
