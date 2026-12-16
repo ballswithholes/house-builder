@@ -27,7 +27,10 @@ characters, soldiers, portraits, music and sound — is generated in code. Open
   at the front, attacks in waves only when the expected battle is worth it, besieges
   what it cannot storm, allies against a runaway leader, buys peace when weak, and
   lures away wavering enemy officers. Three difficulty levels (从容 / 寻常 / 争霸)
-  change how hard they press you, not the rules. Everyone starts with full armies
+  change how hard they press you, not the rules: nobody attacks you for the first
+  two years / one year / three months, and after an attack the others hold off for
+  six / three / zero months — while the rulers fight each other from the start, so
+  the quiet year is for recruiting, allying and expanding. Everyone starts with full armies
   and enough gold and food; 全城征兵 / 全城操练 recruit or drill a whole city with one token.
 - **A world to govern, not only to conquer** (v5): 营建 projects, 通商 caravans, 探索
   expeditions, 邦交 (gifts, alliances, marriages, trade pacts, tribute), event cards

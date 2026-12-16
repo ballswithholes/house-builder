@@ -35,6 +35,7 @@ const SUITES = [
   ['move', 'tests/move.js', [], [], 'v3'],
   ['world', 'tests/world.js', [], [], 'v3'],
   ['duel-bots', 'tests/duel-bots.js', ['--quick'], [], 'COMBAT'],
+  ['battle-ai', 'tests/battle-ai.js', [], [], 'v5 战场电脑'],                  // 新旧电脑四种配对；胜率、行动构成、单挑、决策耗时（约 1 分钟）
   // ---- v4 workstreams (skip until they land)
   ['items', 'tests/items.js', ['--quick'], ['--full'], 'ITEMS'],          // --full: classic 40 × 20 y, world 10 × 20 y (ITEMS §17.4)
   ['titles', 'tests/titles.js', ['--quick'], ['--nightly'], 'TITLES'],   // --nightly: the second 48-seed set and the world years (TITLES §12.1)

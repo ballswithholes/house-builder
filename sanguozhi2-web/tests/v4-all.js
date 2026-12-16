@@ -256,7 +256,9 @@ function protoGates() {
     gate('tactical: attacker win shift ≤ 4 pp', Math.abs(shift) <= 4, shift + ' pp');
     gate('tactical: troops lost per battle on / off ≤ 1.35', dmg <= 1.35, '×' + dmg);
     const crit = num(/on\s+: attacker win [0-9.]+%.*crit rate ([0-9.]+)%/, L);
-    gate('tactical: army crit rate 4–9 % of attacks (COMBAT-V4 §2.7)', crit >= 4 && crit <= 9.5, crit + ' %');
+    // COMBAT-V4 §2.7 的 4–9 % 是开局军队的指标（tests/sim.js (1d) 照旧把关）。这里是第 8 年的全开军队（等级、装备、官职都加会心），
+    // 而且第五版的战场电脑让武将去打、谋士去用计——出手攻击的多是高武力的人，按次数算的会心率随之升到 11–12 %（对胜率与战损的影响仍由上面两关把住）。
+    gate('tactical: army crit rate 4–14 % of attacks (year-8 armies; COMBAT-V4 §2.7 targets 4–9 % for starting armies, checked in sim.js (1d))', crit >= 4 && crit <= 14, crit + ' %');
     info(`[${((Date.now() - t0) / 1000).toFixed(0)} s]`);
     runs.push({ kind: 'tactical', seeds, lines: L });
   }

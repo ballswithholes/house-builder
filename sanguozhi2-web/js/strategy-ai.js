@@ -730,6 +730,9 @@
     lossDiv: 6000,          // 出征的价值里，每折损这么多兵扣 1 分（库里的金够把全军重征几遍时，按倍数放宽：兵是金换来的）
     siegeCities: 4,         // 围攻：城数 ≥ 对手的这么多倍、金又充裕时，明知一战拿不下也轮番攻打（对手补不过来）
     opening: { easy: 9, normal: 6, hard: 3 },   // 开局：这么多个月内群雄各自经营，只取空城，不攻有主的城（否则开局第一个月就有三家被灭，玩家还没动手天下已变）
+    settle: 3,              // 安顿：开局这么多个月内电脑连空城也不取（玩家可以先手占邻近的空城；全电脑的测试局面里各家也因此晚三个月才接壤）
+    grace: { easy: 24, normal: 12, hard: 3 },   // 对玩家的开局保护：这么多个月内电脑不进攻、不拉拢玩家（从容两年、寻常一年、争霸一季）；群雄之间照常相争，保护期满时邻国已经长大
+    breather: { easy: 6, normal: 3, hard: 0 },   // 喘息：有一家攻打过玩家之后，这么多个月内各家都不再来攻（争霸不限）——否则小国在保护期满的当月被几家轮番攻灭，玩家无从应对
     rest: { easy: 6, normal: 4, hard: 1 },   // 整顿：攻下一座有主的城后，隔这么多个月才再攻城（空城与围攻不限）——一家一年至多拿下 12 / rest 座
     tributeCities: 2,       // 事大：城数不超过此的小国向压得过自己的强邻纳贡求盟
     plotP: 0.22,            // 拉拢：成功率不低于此才动手；否则先离间
@@ -822,7 +825,7 @@
   function cityWorth(c) { return (c.land + c.industry * 1.5 + c.town) / 700; }
   // 难度（g.difficulty：'easy' | 'normal' | 'hard'；缺省 normal）
   function diff() { const g = G(); return g.difficulty === 'easy' || g.difficulty === 'hard' ? g.difficulty : 'normal'; }
-  function graceMonths() { const d = diff(); return d === 'easy' ? Balance.PlayerGraceMonths * 3 : d === 'hard' ? 1 : Balance.PlayerGraceMonths; }
+  function graceMonths() { const v = AI.grace[diff()]; return v === undefined ? Balance.PlayerGraceMonths : v; }
 
   // 从 S 出征 T 的人选（按战力；君主在有别人可派时不出城；至少留一人；留守须挡得住其余邻敌）→ 武将数组或 null
   function squadFor(f, S, T, P, gone) {
@@ -950,6 +953,9 @@
       if (!(best >= total * AI.coalitionShare && best >= nCities * 2)) leader = -1;
     }
     const grace = g.monthIndex < ScenarioData.StartYear * 12 + ScenarioData.StartMonth + graceMonths();
+    const settling = g.monthIndex < ScenarioData.StartYear * 12 + ScenarioData.StartMonth + AI.settle;   // 安顿：空城也不取
+    const pfac = g.factions[g.player];
+    const breathing = !!pfac && pfac.aiHit !== undefined && g.monthIndex - pfac.aiHit < (AI.breather[diff()] || 0);   // 喘息：刚有人攻打过玩家
     // 霸业（见 hostile）：没有任何可打的邻居，而交好的邻国里有不比自己强的
     ambit = -1;
     {
@@ -962,7 +968,7 @@
       }
       if (!any && soft) ambit = f;
     }
-    const canTarget = n => n.owner !== f && !(n.owner >= 0 && g.allied(n.owner, f)) && !(grace && n.owner === g.player) && !(n.owner >= 0 && peaceful(n.owner, f)) && !cityProtected(n, f) && !(ambit === f && n.owner >= 0 && g.cityCount(n.owner) > nCities);
+    const canTarget = n => n.owner !== f && !(settling && n.owner < 0) && !(n.owner >= 0 && g.allied(n.owner, f)) && !((grace || breathing) && n.owner >= 0 && n.owner === g.player) && !(n.owner >= 0 && peaceful(n.owner, f)) && !cityProtected(n, f) && !(ambit === f && n.owner >= 0 && g.cityCount(n.owner) > nCities);
     const isFront = c => c.links.some(j => hostile(g.cities[j].owner, f));
     const econKeep = nCities >= 3 ? 1 + M.idiv(tokens, 4) : tokens >= 3 ? 1 : 0;   // 留给内政的令牌
     let milTokens = tokens - econKeep;
@@ -1119,7 +1125,7 @@
       if (!best.empty && food < M.idiv(sum, 20)) { objective = objective || { T: best.T, S: w.S, k: 0 }; break; }
       const s = Conquest.prepare(f, w.S, best.T, w.squad, food, 0);
       spend(true); attacks++; St.attacks++;
-      if (best.T.owner === g.player && !best.empty) { playerBattles.push(s); attackedPlayer = true; fa.aiWon = g.monthIndex; }
+      if (best.T.owner === g.player && !best.empty) { playerBattles.push(s); attackedPlayer = true; fa.aiWon = g.monthIndex; if (pfac) pfac.aiHit = g.monthIndex; }
       else { const had = s.def.length > 0; resolveAI(s, news); if (s.attackerWon) { St.wins++; if (had) fa.aiWon = g.monthIndex; } }
       if (!g.factions[f].alive) return;
       reindex();

@@ -605,9 +605,9 @@
       let last = 'normal';
       try { const v = window.localStorage.getItem(KEY); if (v === 'easy' || v === 'hard') last = v; } catch (e) { /* 忽略 */ }
       const list = [
-        { id: 'easy', name: '从容', sub: '开局九个月无人来犯', desc: '诸侯扩张较慢，不对你用离间、拉拢之计，没有十足把握不来攻城。适合初次上手。' },
-        { id: 'normal', name: '寻常', sub: '开局三个月无人来犯', desc: '诸侯各按性格用兵：会集结、合围、结盟、纳贡，也会离间拉拢你麾下忠诚不高的武将。' },
-        { id: 'hard', name: '争霸', sub: '开局一个月后即可能被攻', desc: '诸侯连战不休、扩张不设限，更敢于攻打你的城池。' },
+        { id: 'easy', name: '从容', sub: '开局两年无人来犯', desc: '诸侯扩张较慢，不对你用离间、拉拢之计，没有十足把握不来攻城；来攻一次之后半年内各家都不再犯。适合初次上手。' },
+        { id: 'normal', name: '寻常', sub: '开局一年无人来犯', desc: '诸侯各按性格用兵：会集结、合围、结盟、纳贡，也会离间拉拢你麾下忠诚不高的武将。这一年里邻国照样壮大——趁早征兵、结盟、扩张。' },
+        { id: 'hard', name: '争霸', sub: '开局三个月后即可能被攻', desc: '诸侯连战不休、扩张不设限，更敢于攻打你的城池，几家可以轮番来攻。' },
       ];
       const items = list.map(d => item(`<span class="sg-scen-name">${d.name}</span>` + (d.id === last ? '　<small style="opacity:.6">上次所选</small>' : ''), d.sub, true, d.desc));
       const r = await UI().choose('选择难度', items, '电脑与你用同样的令牌、指令与公式；难度只决定它们的手松手紧。', 760);

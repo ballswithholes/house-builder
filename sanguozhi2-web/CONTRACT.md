@@ -184,13 +184,23 @@ does not cheat: same tokens, same `Commands` and formulas, no sight of hidden of
   neighbours (pacts with the player are always kept; formal alliances run to expiry).
 - Pace: after taking an occupied city a faction consolidates for `AI.rest[difficulty]`
   months (6 / 4 / 1); larger realms need a clearer edge (`AI.sprawl`).
-- Opening: for the first `AI.opening[difficulty]` months (9 / 6 / 3) nobody attacks an
-  occupied city — rulers only take empty ones — so no faction is gone before the
-  player's first turns. States of one or two cities may buy protection from up to two
+- Opening: for the first `AI.settle` months (3) the computer takes no city at all, not
+  even an empty one (the player gets first pick of empty neighbours); until
+  `AI.opening[difficulty]` months (9 / 6 / 3) nobody attacks an occupied city — rulers
+  only take empty ones — so no faction is gone before the player's first turns. States of one or two cities may buy protection from up to two
   stronger neighbours a month (`AI.tributeCities`).
+- The player: nobody attacks or plots against the player for the first
+  `AI.grace[difficulty]` months (24 / 12 / 3; the legacy v3 AI still uses
+  `Balance.PlayerGraceMonths`). After any ruler attacks the player, every ruler leaves
+  the player alone for `AI.breather[difficulty]` months (6 / 3 / 0; `faction.aiHit` on
+  the player's faction holds the month). Measured with a scripted player who only
+  refills troops and drills, never expands, allies or fights tactically (18 rulers × 2
+  seeds, battles auto-resolved): survival after 1 / 3 / 5 years is 100 / 53 / 44 % on
+  normal, 100 / 81 / 69 % on easy, 67 / 42 / 39 % on hard; a player who does nothing at
+  all on normal: 100 / 31 / 3 %.
 - Tunables and counters: `StrategyAI.AI` (`AI.stats` counts attacks, sieges, plots …).
 - Saved AI state lives on the objects it concerns: `general.aiMoved`, `faction.aiWon`,
-  `faction.aiPlot` (month indexes) and `G.difficulty` (`'easy' | 'normal' | 'hard'`,
+  `faction.aiPlot`, `faction.aiHit` (month indexes) and `G.difficulty` (`'easy' | 'normal' | 'hard'`,
   a registered save key; chosen in `Game.chooseDifficulty`, `?diff=` for quick start).
 - `Conquest.autoResolve`: city defence multiplier is `1 + cityDefense / 200`, and a
   battle ends once one side clearly breaks after three rounds (no more fighting to

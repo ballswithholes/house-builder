@@ -201,6 +201,7 @@ function runBattle(seed, pr, stats) {
                 const n = new Set(res.hits.map(h => h.unit)).size;
                 stats.ratio.push(res.dmg / ref); stats.ratio1.push(res.dmg / n / ref);
                 (stats.byKind[sp.kind] = stats.byKind[sp.kind] || []).push(res.dmg / ref);
+                (stats.byKind1[sp.kind] = stats.byKind1[sp.kind] || []).push(res.dmg / n / ref);
               }
             }
             if (sp.kind === 'assassinate') stats.assassin.push(res.killed ? 1 : 0);
@@ -222,7 +223,7 @@ const reasons = {};
 for (let seed = 1; seed <= 40; seed++) {
   const pr = pairs[seed % pairs.length];
   try {
-    const st = { specials: 0, spDmg: [], atkDmg: [], ratio: [], ratio1: [], byKind: {}, kinds: {}, assassin: [] };
+    const st = { specials: 0, spDmg: [], atkDmg: [], ratio: [], ratio1: [], byKind: {}, byKind1: {}, kinds: {}, assassin: [] };
     const { g, s, Mdl } = runBattle(seed, pr, st);
     bdays += Mdl.day; if (Mdl.result === 1) bw++; else bl++;
     bsp += st.specials;
@@ -247,7 +248,7 @@ try {
   const runs = {};
   for (const on of [false, true]) {
     BattleModel.specialsEnabled = on;
-    const r = runs[on] = { w: 0, n: 0, days: 0, timeout: 0, st: { specials: 0, spDmg: [], atkDmg: [], ratio: [], ratio1: [], byKind: {}, kinds: {}, assassin: [] }, reasons: {} };
+    const r = runs[on] = { w: 0, n: 0, days: 0, timeout: 0, st: { specials: 0, spDmg: [], atkDmg: [], ratio: [], ratio1: [], byKind: {}, byKind1: {}, kinds: {}, assassin: [] }, reasons: {} };
     for (let seed = 1; seed <= 200; seed++) {
       const pr = pairs2[seed % pairs2.length];
       const { Mdl } = runBattle(1000 + seed, pr, r.st);
@@ -268,6 +269,7 @@ try {
   console.log(`  same unit, same moment: special damage = ${ratio.toFixed(2)}x its own normal action (median over ${on.st.ratio.length} uses; per unit hit ${ratio1.toFixed(2)}x)`);
   console.log('    (normal action = one normal attack on the same target for war-based specials, best of attack / fire tactic for intel-based; target 1.8-2.5; specials take no counter-attack)');
   console.log('    by kind (median): ' + Object.keys(on.st.byKind).sort().map(k => k + ' ' + median(on.st.byKind[k]).toFixed(2)).join(', '));
+  console.log('    by kind, per unit hit (median): ' + Object.keys(on.st.byKind1).sort().map(k => k + ' ' + median(on.st.byKind1[k]).toFixed(2)).join(', '));
   console.log('  kinds used: ' + Object.keys(on.st.kinds).sort((a, b) => on.st.kinds[b] - on.st.kinds[a]).map(k => k + '×' + on.st.kinds[k]).join(' '));
   if (on.st.assassin.length) console.log(`  assassinations: ${on.st.assassin.filter(x => x).length}/${on.st.assassin.length} succeeded`);
   const dw = Math.abs(runs[true].w - runs[false].w) / runs[true].n;
@@ -276,9 +278,12 @@ try {
   if (!(ratio >= 1.6 && ratio <= 2.6)) throw new Error('special/attack damage ratio out of range: ' + ratio.toFixed(2));
   if (!(ratio1 >= 1.0 && ratio1 <= 2.4)) throw new Error('special/attack per-unit ratio out of range: ' + ratio1.toFixed(2));
   // 各机制的实战中位数（样本 ≥ 25 才判定；实战里常有补刀、残兵，单项波动大，故区间比设计目标宽）
+  // 第五版：战场 AI 会把范围技（水、火、雷）瞄准扎堆的敌军（多是城内三队，而城内的普通攻击本来就打折），
+  // 总伤害随命中队数成倍增加。所以下限看总伤害（这一手要值得用），上限看每队所受（哪一队都不该一手吃掉 3 倍普通攻击）。
+  // 只打一队的机制两个数相同，判定与以前一样；范围技在固定局面下的总量仍由 (5b) 把关。
   for (const k of Object.keys(on.st.byKind)) if (on.st.byKind[k].length >= 25) {
-    const m = median(on.st.byKind[k]);
-    if (!(m >= 1.3 && m <= 3.0)) throw new Error('in-battle median for ' + k + ' out of range: ' + m.toFixed(2));
+    const m = median(on.st.byKind[k]), m1 = median(on.st.byKind1[k]);
+    if (!(m >= 1.3 && m1 <= 3.0)) throw new Error('in-battle median for ' + k + ' out of range: total ' + m.toFixed(2) + ', per unit hit ' + m1.toFixed(2));
   }
   if (runs[true].timeout > runs[false].timeout + 30) throw new Error('specials made many more battles time out');
 } catch (e) {
@@ -347,7 +352,7 @@ try {
   const runs = {};
   for (const on of [false, true]) {
     BattleModel.critEnabled = on;
-    const r = runs[on] = { w: 0, n: 0, days: 0, timeout: 0, xpCrits: 0, st: { specials: 0, spDmg: [], atkDmg: [], ratio: [], ratio1: [], byKind: {}, kinds: {}, assassin: [],
+    const r = runs[on] = { w: 0, n: 0, days: 0, timeout: 0, xpCrits: 0, st: { specials: 0, spDmg: [], atkDmg: [], ratio: [], ratio1: [], byKind: {}, byKind1: {}, kinds: {}, assassin: [],
       crit: { att: 0, n: 0, p: 0, dmg: 0, extra: 0, hiA: 0, hiC: 0, loA: 0, loC: 0 } } };
     for (let seed = 1; seed <= 300; seed++) {
       const { Mdl } = runBattle(1000 + seed, pairs2[seed % pairs2.length], r.st);
