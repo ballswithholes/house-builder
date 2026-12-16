@@ -1476,7 +1476,7 @@
       return d * M.clamp(target.troops / 2500, 0.4, 1.4) / this.modK(target, 'def') * this.tacK(u, target);
     }
     // 本方此刻最好的一手；没有值得出的手（或 aiLegacy 开着——旧走法是逐个单位的，用 aiRunPhase / planFor）时为 null
-    aiNext() { return BattleModel.aiLegacy ? null : aiPlan(this, null, false, false); }
+    aiNext() { if (BattleModel.aiLegacy) return null; const p = aiPlan(this, null, false, false); aiNote(this, p); return p; }
     // 照计划结算一手。移动后分出胜负（攻入本城）时不再行动、不扣行动点，与控制器相同
     aiExec(plan) {
       const u = plan.unit, out = { plan, res: null };
@@ -1547,6 +1547,7 @@
       let b = u._ai;
       u._ai = null;
       if (!b || !aiStill(this, u, b)) b = this.canAct(u) ? aiPlan(this, u, true, true) : null;
+      aiNote(this, b);
       if (!b || b.kind === 'none') return plan;
       plan.kind = b.kind; plan.target = b.target; plan.tactic = b.tactic; plan.value = b.value;
       if (b.kind === 'special') { plan.special = b.special; u.spPick = b.special ? b.special.id : null; }   // 旧控制器不传编号（同第四版）
@@ -1594,7 +1595,7 @@
   BattleModel.AI = {
     minGain: 1,                         // 最好的一手不足此数就收手（行动点不能留到明天，正收益的手都出）
     // 局势：攻方的急迫度 urg（第 urgFrom 日起，到 urgTo 日为 1；断粮在即同样）、守方的出击意愿 aggr（实力占优或自己先断粮）
-    urgFrom: 7, urgTo: 18, starveDays: 5, sallyAdv: 1.35, sallyBand: 0.5, beaten0: 0.7, beaten1: 0.45,
+    urgFrom: 7, urgTo: 18, starveDays: 5, sallyAdv: 1.35, sallyBand: 0.5, beaten0: 0.7, beaten1: 0.45,   // beaten0 / beaten1 见下面的 lost
     gainAtk: 1.4, gainUrg: 0.9, lossAtk: 1.0, lossUrg: 0.35,      // 攻方必须在期限内打下来，杀敌看得比自损重
     gainDef: 1.0, gainAggr: 0.4, lossDef: 1.2, lossAggr: 0.25,    // 守方拖到期限就赢，先顾自己
     // 敌方回应（下一次敌方行动里我军会挨的打）的权重：集结 / 固守时全额，全军压上 / 出击时打折
@@ -1608,10 +1609,22 @@
     burnK: 1.2, burn2: 1.6, confK: 0.9, confBase: 0.35, confSpare: 0.5, inspIdle: 0.4,
     progress: 30, progUrg: 2, progGo: 1, progCmd: 0.35, progCap: 60, progMax: 60,   // 向敌军身边空位逼近：每点移动力值多少
     biasDiv: 150, biasMax: 3, biasCmd: 1.5,                       // 优先逼近打得动的目标、敌主将
-    expose: 0.05, exposeFear: 0.5, accLimit: 30, castleNear: 8, castleFar: 24, castleIdle: 0.03, cmdHome: 0.5, reseal: 0.15, home: 3,   // 守方：主将身边的空位（× 主将溃散的代价；敌将单挑能赢主将时更重）、本城无人（敌军离本城的路程）
+    expose: 0.05, exposeFear: 0.5, accLimit: 30, castleNear: 8, castleFar: 24, castleIdle: 0.03, castleOpen: 2.5, cmdHome: 0.5, reseal: 0.15, home: 3,   // 守方：主将身边的空位（× 主将溃散的代价；敌将单挑能赢主将时更重）、本城无人（敌军离本城的路程）
     terrain: 30, moveCost: 2, win: 6000,
     spFloor: 260, spK: 0.9, spHold: [1.45, 1.25, 1.05], tacFloor: 60, tacK: 0.9,   // 必杀（每战一次，前期留着）与习得的计策
     formH: 2.5, formMin: 120,                                     // 变阵：今后几轮近战收支的改善至少值这么多才花一次行动
+    // 用兵的偏好（第二轮）：期望值之外的「性格」。普通攻击是主干，计策是谋士的本行：lean =（智 − 武）/ leanDiv ∈ [−1, 1]，
+    // 武将（−1）/ 文武兼备（0）/ 谋士（+1）各自给普通攻击、计策的效用乘一个系数；必杀是招牌，略加
+    leanDiv: 25, docAtkW: 1.9, docAtk: 1.5, docAtkS: 1.2, docTacW: 0.2, docTac: 0.4, docTacS: 0.9, docSp: 1.25,
+    tacRep: 0.4, tacDay: 0.55, tacSelf: 0.6, tacMin: 60, inspFloor: 60,          // 同一天对同一目标再用同一计策：每用过一次 ×tacRep；本方当天每用过一次计策，其后的计策 ×tacDay；同一人连着用计，每次 ×tacSelf；折算后不足 tacMin（激励 inspFloor）的不用——不拿计策填空
+    // 单挑是一场战斗里的高光，不是每回合的例行公事：武力够（duelWar0 → duelWar1）、目标要紧（敌主将 1、把门的 duelGate、其余 duelPlain）；
+    // 本方每发起过一次 ×duelSideK，自己每发起过一次 ×duelAskK，被拒过一次 ×duelNoK（再找同一人 ×duelNoSame）
+    duelWar0: 70, duelWar1: 90, duelWarMin: 0.05, duelGate: 0.7, duelPlain: 0.5, duelSideK: 0.45, duelAskK: 0.6, duelNoK: 0.25, duelNoSame: 0.2,
+    // 攻方败局已定（lost = 实力比跌破 beaten0 → beaten1，且兵力折损到 spent0 → spent1）：规则里没有撤退，拖到期限也是输——
+    // 主将溃散的代价按 lostCmd 打掉，全军上前决战，把仗打完
+    spent0: 0.6, spent1: 0.35, lostCmd: 0.9,
+    // 守方在场上占压倒优势（实力比 finishAdv 起，再高 finishBand 时全额）：出城收拾残敌，主将身边空位的顾虑按 finishK 打折
+    finishAdv: 2.0, finishBand: 1.0, finishK: 0.7,
   };
   const T_FIRE = Defs.tactics.find(t => t.kind === TacticKind.Fire), T_ROCK = Defs.tactics.find(t => t.kind === TacticKind.Rockfall);
   const T_CONF = Defs.tactics.find(t => t.kind === TacticKind.Confuse), T_INSP = Defs.tactics.find(t => t.kind === TacticKind.Inspire);
@@ -1731,8 +1744,10 @@
     return d;
   }
   function aiUnit(m, S, u, i) {
-    const g = u.gen, df = m.defFactor(u);
+    const g = u.gen, df = m.defFactor(u), A = BattleModel.AI;
+    const lean = M.clamp((g.intel - g.war) / A.leanDiv, -1, 1), lw = lean < 0 ? -lean : 0, ls = lean > 0 ? lean : 0;
     return {
+      dA: A.docAtk + (A.docAtkW - A.docAtk) * lw + (A.docAtkS - A.docAtk) * ls, dT: A.docTac + (A.docTacW - A.docTac) * lw + (A.docTacS - A.docTac) * ls, dq: 0, rF: 1, rC: 1, rR: 1,
       u, i, x: u.x, y: u.y, k: 0, mob: u.mobility, apK: m.atkPower(u) * Balance.DamageK, df, dfB: df / S.tdef[i], ck: m.modK(u, 'counter'), cm: 1,
       troops: u.troops, morale: u.morale, war: g.war, intel: g.intel, cmd: !!u.commander, w: 1, rv: 0, bold: false,
       fire: !!T_FIRE && g.intel >= T_FIRE.reqInt, acts: true, post: false, F: null, G: null, sd: null, sf: null, D0: 0, F0: 0, pr0: 999, mauled: false,
@@ -1750,10 +1765,34 @@
     return false;
   }
 
+  // 电脑自己的记性（不是规则的一部分，存在 m._aiS / 部队的 _aiMem 上）：当天对谁用过什么计策、各人连着用了几次计、谁发起过单挑、被谁拒绝过。
+  // aiNote 记下刚定的一手；下一次估值时 aiSettle 看它是否已执行（行动点少了，或已换了一轮）——同一局面被再问一遍不算
+  function aiNote(m, p) {
+    const S = m._aiS;
+    if (S) S.last = p && p.kind !== 'none' && p.kind !== 'formation' ? { unit: p.unit, kind: p.kind, target: p.target, name: p.tactic ? p.tactic.name : '', day: m.day, side: m.side, ap: m.ap } : null;
+  }
+  function aiSettle(m, S) {
+    if (!S.rep) { S.rep = []; S.duelN = [0, 0]; S.last = null; S.repDay = -1; S.repSide = -1; }
+    if (S.repDay !== m.day || S.repSide !== m.side) { S.rep.length = 0; S.repDay = m.day; S.repSide = m.side; }
+    const L = S.last;
+    if (!L) return;
+    const same = L.day === m.day && L.side === m.side;
+    if (same && m.ap >= L.ap && !L.unit.acted) return;
+    S.last = null;
+    const d = L.unit._aiMem || (L.unit._aiMem = { ask: 0, no: 0, noT: null, ts: 0 });
+    if (L.kind === 'tactic') { d.ts++; if (same) S.rep.push(L.name, L.target); return; }
+    d.ts = 0;   // 连着用计的次数：打一仗（攻击 / 必杀 / 单挑）就清零
+    if (L.kind !== 'duel') return;
+    S.duelN[L.side]++;
+    d.ask++;
+    if (L.unit.alive && L.target && L.target.alive) { d.no++; d.noT = L.target; }   // 双方都还在：对方没有应战
+  }
+
   // 本方最好的一手。only：只考虑这一支部队（旧接口）；noMove：不移动；noForm：不考虑变阵
   function aiPlan(m, only, noMove, noForm) {
     if (m.result !== 0 || m.ap <= 0) return null;
     const A = BattleModel.AI, S = aiStatic(m);
+    aiSettle(m, S);
     S.used = 0;
     const H = S.H, N = S.N, nb = S.nb, tdef = S.tdef, ter = S.ter, cost = S.cost, occ = S.occ, burn = S.burn, pv = S.pv, src = S.src;
     const side = m.side, es = 1 - side, CR = Balance.CounterRatio, clamp01 = M.clamp01;
@@ -1777,25 +1816,40 @@
     const left = Balance.BattleDays - m.day + 1;
     const foodDays = m.food[side] / Math.max(1, M.idiv(Tm, Balance.BattleFoodPerTroops));
     let urg = 0, aggr = 0;
-    // 攻方已被打残（实力比跌到 beaten0 以下，beaten1 时为 1）：不再硬拼，退到够不着的地方等期限——没有撤退的指令，保住残部就是撤退
-    const beaten = side === 0 ? clamp01((A.beaten0 - adv) / (A.beaten0 - A.beaten1)) : 0;
+    // 攻方败局已定（lost）：实力比跌破 beaten0（beaten1 时为 1）而且兵力折损过半。规则里没有撤退的指令（玩家也一样），
+    // 躲到期限同样是输，还白白拖上十几天——所以不再保主将，全军上前决战，把这一仗打完。
+    // 守方占压倒优势（crip）：出城收拾残敌
+    let Tm0 = 0;
+    for (const u of m.units) if (u.side === side) Tm0 += u.troops0 || 0;
+    const lost = side === 0 ? clamp01((A.beaten0 - adv) / (A.beaten0 - A.beaten1)) * clamp01((A.spent0 - Tm / Math.max(1, Tm0)) / (A.spent0 - A.spent1)) : 0;
+    const crip = side === 1 ? clamp01((adv - A.finishAdv) / A.finishBand) : 0;
     if (side === 0) {
       urg = clamp01((m.day - A.urgFrom) / (A.urgTo - A.urgFrom));
       if (foodDays < left) urg = Math.max(urg, clamp01(1 - (foodDays - 1) / A.starveDays));
-      urg *= 1 - beaten;
+      if (lost > urg) urg = lost;
     } else {
       aggr = clamp01((adv - A.sallyAdv) / A.sallyBand);
       if (foodDays + 3 < left) aggr = Math.max(aggr, clamp01(1 - (foodDays - 1) / A.starveDays));   // 撑不到期限：只能打出去
     }
     const wG = side === 0 ? A.gainAtk + A.gainUrg * urg : A.gainDef + A.gainAggr * aggr;
     const wL = side === 0 ? A.lossAtk - A.lossUrg * urg : A.lossDef - A.lossAggr * aggr;
-    const VL = A.cmdLoss + A.cmdLossK * Tm, VW = A.win + A.cmdLossK * Te;
-    for (const x of mine) { x.w = x.cmd ? A.cmdW : 1; x.rv = x.cmd ? VL : m.routBonus(x.u) + A.rvStrike * x.apK + (side === 1 && S.choke[x.i] ? A.rvGate : 0); x.mauled = x.troops < A.mauled * (x.u.troops0 || x.troops); }
+    const VL = (A.cmdLoss + A.cmdLossK * Tm) * (1 - A.lostCmd * lost), VW = A.win + A.cmdLossK * Te;
+    for (const x of mine) { x.w = x.cmd ? A.cmdW : 1; x.rv = x.cmd ? VL : m.routBonus(x.u) + A.rvStrike * x.apK + (side === 1 && S.choke[x.i] ? A.rvGate : 0); x.mauled = lost < 0.5 && x.troops < A.mauled * (x.u.troops0 || x.troops); }
     for (const e of foes) { e.w = e.cmd ? A.cmdWFoe : 1; e.rv = e.cmd ? m.routBonus(e.u) + VW : m.routBonus(e.u) + A.rvStrike * e.apK + (S.choke[e.i] ? A.rvGate : 0); }
     if (cmd && nm > 1) {   // 主将是全军最强、兵力尚足时照常上阵，否则压后
       let o = 0;
       for (const x of mine) if (x !== cmd) o += x.apK;
-      cmd.bold = cmd.apK >= 1.25 * o / (nm - 1) && cmd.troops >= 0.6 * (cmd.u.troops0 || cmd.troops);
+      cmd.bold = lost >= 0.5 || (cmd.apK >= 1.25 * o / (nm - 1) && cmd.troops >= 0.6 * (cmd.u.troops0 || cmd.troops));
+    }
+    // 用兵的偏好：同一天对同一目标重复同一计策的折扣（rF 火计、rC 混乱、rR 落石）；各部队发起单挑的兴致 dq
+    const repL = S.rep, tacDay = Math.pow(A.tacDay, repL.length >> 1);
+    const repK = (name, tg) => { let n = 0; for (let q = 0; q < repL.length; q += 2) if (repL[q] === name && repL[q + 1] === tg) n++; return n ? tacDay * Math.pow(A.tacRep, n) : tacDay; };
+    for (const e of foes) { e.rF = T_FIRE ? repK(T_FIRE.name, e.u) : 1; e.rC = T_CONF ? repK(T_CONF.name, e.u) : 1; e.rR = T_ROCK ? repK(T_ROCK.name, e.u) : 1; }
+    const duelSide = Math.pow(A.duelSideK, S.duelN[side]);
+    for (const x of mine) {
+      const d = x.u._aiMem;
+      x.dq = Math.max(A.duelWarMin, clamp01((x.war - A.duelWar0) / (A.duelWar1 - A.duelWar0))) * (d ? Math.pow(A.duelAskK, d.ask) * Math.pow(A.duelNoK, d.no) : 1);
+      if (d && d.ts > 0) x.dT *= Math.pow(A.tacSelf, d.ts);   // 连着用计：越用越不新鲜
     }
     // 士气变化 dm 对部队 x 的价值
     const moraleVal = (x, dm) => { if (dm <= 0) return 0; const mo = Math.max(20, x.morale); return dm * (x.apK * A.moraleAtk / (150 + x.morale) + x.troops * A.moraleRout * 20 / (mo * mo)); };
@@ -1899,7 +1953,7 @@
 
     // ---- 逼近：各敌军身边的空位（近战）、二格内的空位（火计）到各格的移动力；优先打得动的目标与敌主将 ----
     const useProg = side === 0 || aggr > 0;
-    const bias = new Float64Array(nm * nf);
+    const bias = new Float64Array(nm * nf), pf = new Uint8Array(nm * nf);   // pf：u 对 e 更愿意用火计（按偏好折算后仍高过近战）
     if (useProg) {
       // 友军占着的格子只能穿过、不能停：按「该格花费 ×2 + 1」计，前面堵着时后队会从旁边绕上去，而不是排成一列干等
       const costP = S.costP;
@@ -1917,8 +1971,8 @@
         e.sf = ns ? aiFloodRev(S, aiBuf(S), src, ns, A.progMax, occ, 2, costP) : null;
       }
       for (const x of mine) for (const e of foes) {
-        let g = Math.min(e.troops, x.apK / e.df);
-        if (x.fire && ter[e.i] !== Terrain.River) { const q = myFire(x, e); g = Math.max(g, cmP[q] * Math.min(e.troops, cmD[q])); }
+        let g = Math.min(e.troops, x.apK / e.df) * x.dA;
+        if (x.fire && ter[e.i] !== Terrain.River) { const q = myFire(x, e), gf = cmP[q] * Math.min(e.troops, cmD[q]) * x.dT; if (gf > g) { g = gf; pf[x.k * nf + e.k] = 1; } }
         const pw = aiDuelP(x.war, e.war);
         if (!x.cmd && pw >= A.duelMin) g = Math.max(g, 0.5 * (e.war >= x.war - 8 ? 1 : e.cmd ? 0.55 : 0.25) * pw * (e.troops + e.rv));
         bias[x.k * nf + e.k] = -(Math.min(A.biasMax, g / A.biasDiv) + (e.cmd ? A.biasCmd : 0));
@@ -1931,7 +1985,7 @@
       for (const e of foes) {
         const d0 = Math.abs(jx - e.x) + Math.abs(jy - e.y);
         let d = d0 === 1 ? 0 : e.sd ? e.sd[j] : 999;
-        if (d > 0 && u.fire && ter[e.i] !== Terrain.River) { const f = d0 <= 2 ? 0 : e.sf ? e.sf[j] : 999; if (f < d) d = f; }
+        if (d > 0 && pf[u.k * nf + e.k]) { const f = d0 <= 2 ? 0 : e.sf ? e.sf[j] : 999; if (f < d) d = f; }
         if (!raw) d += bias[u.k * nf + e.k];
         if (d < best) best = d;
       }
@@ -1955,13 +2009,12 @@
       commit = clamp01(Math.max(((tot > 0 ? rs / tot : 1) - A.ready0) / (A.ready1 - A.ready0), (m.day - A.commitDay0) / (A.commitDay1 - A.commitDay0), urg));
       if (S.memoDay === m.day && S.memoSide === side) commit = Math.max(commit, S.memoCommit);   // 同一轮里只升不降
       S.memoDay = m.day; S.memoSide = side; S.memoCommit = commit;
-      commit *= 1 - beaten;
     }
     const go = side === 0 ? commit : aggr;
     const lam = side === 0 ? (A.riskHold + (A.riskGo - A.riskHold) * commit) * (1 - A.riskUrg * urg) : A.riskHoldDef + (A.riskGoDef - A.riskHoldDef) * aggr;
     // 被集火打溃的风险：主将与残部全额，其余部队压上后打折
     // 主将的风险随急迫度打折，但只在他兵力尚足时（cmdFit：剩 45% 以上全额，20% 以下不打折——残兵的主将上去也打不动，丢了却全盘皆输）
-    const cmdFit = cmd ? clamp01((cmd.troops / Math.max(1, cmd.u.troops0 || cmd.troops) - 0.2) / 0.25) : 1;
+    const cmdFit = cmd ? Math.max(lost, clamp01((cmd.troops / Math.max(1, cmd.u.troops0 || cmd.troops) - 0.2) / 0.25)) : 1;
     const focW = x => x.cmd ? 1 - A.cmdUrg * urg * cmdFit : (x.mauled ? 1 : 1 - A.focGo * go) * (1 - A.focUrg * urg);
     const cmdKW = 1 - A.cmdUrg * urg * cmdFit;
     let focMax0 = 0, focSum0 = 0;
@@ -1980,8 +2033,9 @@
       if (useStruct) { const pw = aiDuelP(e.war, cmd.war); if (pw >= A.duelVsCmd - 0.05) fear = Math.max(fear, (cmd.war >= e.war - 8 ? 1 : 0.55) * pw); }
     }
     // 主将身边：只要有一处空位敌军走得到，敌将就能来单挑（wExpD，取最近的一处）；每多一处，多挨一路近战（wExpS）
-    const wExpD = useStruct ? VL * A.exposeFear * fear : 0, wExpS = useStruct ? VL * A.expose * (1 + 2 * (1 - cmd.troops / Math.max(1, cmd.u.troops0 || cmd.troops))) : 0;
-    const castlePen = VL * (near <= A.castleNear ? 1 : Math.max(A.castleIdle, 1 - (near - A.castleNear) / (A.castleFar - A.castleNear)));
+    const finK = 1 - A.finishK * crip;
+    const wExpD = useStruct ? VL * A.exposeFear * fear * finK : 0, wExpS = useStruct ? VL * A.expose * (1 + 2 * (1 - cmd.troops / Math.max(1, cmd.u.troops0 || cmd.troops))) * finK : 0;
+    const castlePen = VL * A.castleOpen * (near <= A.castleNear ? 1 : Math.max(A.castleIdle, 1 - (near - A.castleNear) / (A.castleFar - A.castleNear)));
     const structure = (acc, cmdTile, held, skip) => {
       let s = cmdTile !== S.castle ? -VL * A.cmdHome : 0;   // 守方主将坐镇本城（地形防御最高、火计只吃六成），不出去周旋
       const c4 = cmdTile << 2;
@@ -2087,7 +2141,7 @@
         const fu = routP(u, topSum(sc, nf, apE)) * u.rv * fwU, fm = fu > focAltMax ? fu : focAltMax;
         return lam * (topSum(sc2, nf, apE) + iso) + fm + A.focRest * (focAltSum + fu - fm) + cmdKW * ck;
       };
-      const wp = !useProg ? 0 : side === 0 ? A.progress * (1 + A.progGo * commit + A.progUrg * urg) * (u.cmd && !u.bold ? A.progCmd + (1 - A.progCmd) * urg * cmdFit : 1) : u.cmd ? 0 : A.progress * aggr;
+      const wp = !useProg ? 0 : side === 0 ? A.progress * (1 + A.progGo * commit + A.progUrg * urg) * (u.cmd && !u.bold ? A.progCmd + (1 - A.progCmd) * urg * cmdFit : 1) : u.cmd ? 0 : A.progress * aggr * (1 + crip);
       const p0 = wp > 0 ? Math.min(prog(u, i0, false), A.progCap) : 0, b0 = burnCost(u, i0), tb0 = tb(i0);
       // 离开咽喉（城门）时，若还有未行动的生力军能立刻补上，阵脚的损失只算一小部分（轮换）
       const reseal = useStruct && S.choke[i0] && m.ap >= 2 && mine.some(y => y !== u && !y.cmd && m.canAct(y.u) && dist(y.i, i0) <= y.mob && (i0 === S.castle || y.troops > u.troops * 1.3));
@@ -2112,6 +2166,7 @@
       let aV = 0, aKind = 'none', aT = null, aTac = null;
       const canRock = !!T_ROCK && u.intel >= T_ROCK.reqInt, canConf = !!T_CONF && u.intel >= T_CONF.reqInt, canInsp = !!T_INSP && u.intel >= T_INSP.reqInt;
       const lure = !!(GB && SG.Items.duelLure && SG.Items.duelLure(u.u.gen));
+      const inspRep = canInsp ? repK(T_INSP.name, u.u) : 1;
       const actAt = j => {
         aV = 0; aKind = 'none'; aT = null; aTac = null;
         const jx = (j / H) | 0, jy = j - jx * H, tj = tdef[j];
@@ -2125,7 +2180,7 @@
             const pR = Math.max(routChance(T, dRaw), pGE(dRaw, (e.morale - 0.5) * Math.max(200, T) / 40));
             const cRaw = e.apK * CR * e.ck / (u.dfB * tj), c = Math.min(u.troops, cRaw);
             const lose = wL * u.w * c + routChance(u.troops, cRaw) * u.rv + moraleVal(u, c * 30 / Math.max(200, u.troops));
-            const v = wG * e.w * d + routGain(e, d, dm, pR) + pR * kill + (1 - pR) * (wG * moraleVal(e, dm) - lose) + (d > c ? moraleVal(u, Math.min(3, 100 - u.morale)) : 0);
+            const v = (wG * e.w * d + routGain(e, d, dm, pR) + pR * kill + (1 - pR) * (wG * moraleVal(e, dm) - lose) + (d > c ? moraleVal(u, Math.min(3, 100 - u.morale)) : 0)) * u.dA;
             if (v > aV) { aV = v; aKind = 'attack'; aT = e; aTac = null; }
             // 单挑：败者全军溃散。胜算不够不打；对方可能不应战（士气 −12）
             const pw = aiDuelP(u.war, e.war);
@@ -2135,7 +2190,9 @@
               const win = wG * e.w * T + e.rv + kill + moraleVal(u, Math.min(15, 100 - u.morale)) + A.duelSide * mvFoes;
               const loss = wL * u.w * u.troops + u.rv + A.duelSide * mvMine;
               const decl = wG * moraleVal(e, Math.min(12, e.morale)) + moraleVal(u, Math.min(8, 100 - u.morale)) + (e.morale <= 12 ? A.declRout * (wG * T + e.rv) : 0);
-              const dv = pa * (pw * win - (1 - pw) * loss) + (1 - pa) * decl;
+              // 兴致：敌主将不打折（本方的次数按一半计），把门的、其余的依次降低；刚拒绝过自己的人不再找
+              const dn = u.u._aiMem;
+              const dv = (pa * (pw * win - (1 - pw) * loss) + (1 - pa) * decl) * u.dq * (e.cmd ? Math.sqrt(duelSide) : duelSide * (S.choke[e.i] ? A.duelGate : A.duelPlain)) * (dn && dn.noT === e.u ? A.duelNoSame : 1);
               if (dv > aV) { aV = dv; aKind = 'duel'; aT = e; aTac = null; }
             }
           }
@@ -2143,22 +2200,22 @@
             const q = myFire(u, e), p = cmP[q];
             if (u.fire && ter[e.i] !== Terrain.River) {
               const d = Math.min(T, cmD[q]), pR = e.morale <= 10 ? 1 : routChance(T, cmD[q]);
-              const v = p * (wG * e.w * d + routGain(e, d, 10, pR) + pR * kill + (1 - pR) * (wG * moraleVal(e, 10) + A.burnK * Math.max(30, (T - d) / 12)));
-              if (v > aV) { aV = v; aKind = 'tactic'; aT = e; aTac = T_FIRE; }
+              const v = p * (wG * e.w * d + routGain(e, d, 10, pR) + pR * kill + (1 - pR) * (wG * moraleVal(e, 10) + A.burnK * Math.max(30, (T - d) / 12))) * u.dT * e.rF;
+              if (v >= A.tacMin && v > aV) { aV = v; aKind = 'tactic'; aT = e; aTac = T_FIRE; }
             }
             if (canRock && ter[j] === Terrain.Hill) {
               if (cmR[q] < 0) cmR[q] = m.tac1Expect(u.u, T_ROCK, e.u);
               const d = Math.min(T, cmR[q]), pR = e.morale <= 10 ? 1 : routChance(T, cmR[q]);
-              const v = p * (wG * e.w * d + routGain(e, d, 10, pR) + pR * kill + (1 - pR) * wG * moraleVal(e, 10));
-              if (v > aV) { aV = v; aKind = 'tactic'; aT = e; aTac = T_ROCK; }
+              const v = p * (wG * e.w * d + routGain(e, d, 10, pR) + pR * kill + (1 - pR) * wG * moraleVal(e, 10)) * u.dT * e.rR;
+              if (v >= A.tacMin && v > aV) { aV = v; aKind = 'tactic'; aT = e; aTac = T_ROCK; }
             }
           }
           if (canConf) {
             // 混乱：攻方施展令守军失去 2 次行动，守方施展令攻军失去 1 次；敌方行动点本就不够用时打折
             const ph = (side === 0 ? 2 : 1) - m.confusedPhases(e.u);
             if (ph > 0) {
-              const v = cmP[myFire(u, e)] * ph * A.confK * Math.max(thr[e.k], A.confBase * e.apK) * (nActE > apE ? A.confSpare : 1);
-              if (v > aV) { aV = v; aKind = 'tactic'; aT = e; aTac = T_CONF; }
+              const v = cmP[myFire(u, e)] * ph * A.confK * Math.max(thr[e.k], A.confBase * e.apK) * (nActE > apE ? A.confSpare : 1) * u.dT * e.rC;
+              if (v >= A.tacMin && v > aV) { aV = v; aKind = 'tactic'; aT = e; aTac = T_CONF; }
             }
           }
         }
@@ -2171,7 +2228,8 @@
             if (x.F0 > 0 && x.morale < 60) v += (routP(x, x.F0) - routP(x, Math.max(Math.min(x.F0, x.D0 / Math.max(1, x.troops - 49)), x.F0 * x.morale / (x.morale + g)))) * x.rv * focW(x);
           }
           if (!(R0 > 0)) v *= A.inspIdle;
-          if (v > aV) { aV = v; aKind = 'tactic'; aT = u; aTac = T_INSP; }
+          v *= u.dT * inspRep;
+          if (v >= A.inspFloor && v > aV) { aV = v; aKind = 'tactic'; aT = u; aTac = T_INSP; }
         }
       };
 
@@ -2216,7 +2274,7 @@
       if (sps.length) {
         let hold = m.day >= 20 ? A.spHold[2] : m.day >= 10 ? A.spHold[1] : A.spHold[0];
         if (U.troops < m.maxTroopsOf(U) * 0.3 || U.morale < 30 || urg > 0.5 || routP(u, u.F0) > 0.3) hold = Math.min(hold, 1);
-        const need = Math.max(A.spFloor, hold * actBest / wG);
+        const need = Math.max(A.spFloor, hold * actBest / (wG * Math.max(u.dA, u.dT)));
         try {
           for (const sp of sps) {
             const selfish = sp.kind === 'roar' || sp.kind === 'rally' || sp.kind === 'command' || sp.kind === 'fortify' || sp.kind === 'haste' || sp.kind === 'heal';
@@ -2225,7 +2283,7 @@
                 at(j);
                 for (const t of m.targetsOf(U, sp)) {
                   const V = m.specialValue(U, m.spPlan(U, sp, t));
-                  if (V >= need) take(pv[j] + wG * V * A.spK, u, j, 'special', t, null, sp, -1);
+                  if (V >= need) take(pv[j] + wG * V * A.spK * A.docSp, u, j, 'special', t, null, sp, -1);
                 }
               }
             } else {
@@ -2239,7 +2297,7 @@
                 // 突击类的招式会把部队带到目标身边：位置分按落脚的那一格算（不然主将会一头扎进敌阵）
                 let pos = pv[j];
                 if (pl.move) { const L = pl.move.to.x * H + pl.move.to.y; pos = L === i0 ? 0 : pv[L] !== -Infinity ? pv[L] : posAt(L); }
-                take(pos + wG * V * A.spK, u, j, 'special', e.u, null, sp, -1);
+                take(pos + wG * V * A.spK * A.docSp, u, j, 'special', e.u, null, sp, -1);
               }
             }
           }
@@ -2260,7 +2318,9 @@
               if (!m.tacticUsable(U, t).ok) continue;
               for (const tg of m.newTacticTargets(U, t)) {
                 const V = m.tacticValue(U, t, tg);
-                if (V >= A.tacFloor) take(pv[j] + wG * V * A.tacK, u, j, 'tactic', tg, t, null, -1);
+                if (V < A.tacFloor) continue;
+                const w = wG * V * A.tacK * u.dT * repK(t.name, tg);
+                if (w >= A.tacMin) take(pv[j] + w, u, j, 'tactic', tg, t, null, -1);
               }
             }
           }
@@ -2273,7 +2333,7 @@
         let out = 0;
         for (const e of foes) {
           const d0 = Math.abs(jx - e.x) + Math.abs(jy - e.y);
-          if (d0 === 1 || (e.sd && e.sd[j] <= u.mob)) out = Math.max(out, Math.min(e.troops, u.apK / e.df) * (u.fire && cmP[myFire(u, e)] * cmD[myFire(u, e)] > u.apK / e.df ? 0.3 : 1));
+          if (d0 === 1 || (e.sd && e.sd[j] <= u.mob)) out = Math.max(out, Math.min(e.troops, u.apK / e.df) * (u.fire && u.dT * cmP[myFire(u, e)] * cmD[myFire(u, e)] > u.dA * u.apK / e.df ? 0.3 : 1));
         }
         if (inn > 0 || out > 0) for (let f = 0; f < Defs.formations.length; f++) {
           if (f === U.formation || !m.formationAllowed(U, f)) continue;

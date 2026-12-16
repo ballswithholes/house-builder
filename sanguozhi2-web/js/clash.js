@@ -62,19 +62,71 @@
 
   // ------------------------------------------------------------ 时间轴 --
   // 单位：秒（speed = 1）。接敌后有一小段慢镜头（slowW 秒内以 slowK 倍速推进）。
+  // 第四版（COMBAT-V4 §1.3）：整体放慢约 23%（3.96 → 4.86 秒，含淡入淡出），多出的时间主要给冲锋与混战——混战才是「这一仗」。
   const TL = {
-    march1: 0.62,        // 入场结束
-    aim: 0.34,           // 弓手举弓
-    volley: [0.46, 0.6], // 左 / 右方放箭
-    flight: 0.6,         // 箭的飞行时间
-    charge0: 1.06,       // 冲锋开始
-    contact: 1.66,       // 接敌
-    slowW: 0.16, slowK: 0.42,
-    melee1: 2.56,        // 混战结束
-    regroup1: 3.08,      // 收队完成（结果画面）
-    end: 3.34,           // 自然结束（之后淡出）
+    march1: 0.70,        // 入场结束
+    aim: 0.38,           // 弓手举弓
+    volley: [0.52, 0.68], // 左 / 右方放箭
+    flight: 0.66,        // 箭的飞行时间
+    charge0: 1.20,       // 冲锋开始
+    contact: 1.92,       // 接敌
+    slowW: 0.24, slowK: 0.40,
+    melee1: 3.18,        // 混战结束
+    regroup1: 3.80,      // 收队完成（结果画面）
+    end: 4.10,           // 自然结束（之后淡出）
   };
+  // 第三版的时间轴标记。COMBAT-V4 §1.4：代码里相对标记写死的偏移（接敌 +0.3、混战结束 −0.2 ……）一律仍按第三版的时刻写、
+  // 经 tlMap 分段线性换算到第四版（各段伸缩比见 §1.3），不逐个重调；士兵动作片段的播放速率不变（更长的混战里多挥几下）。
+  const TL3 = { march1: 0.62, charge0: 1.06, contact: 1.66, melee1: 2.56, regroup1: 3.08, end: 3.34 };
+  const TL_SEG = ['march1', 'charge0', 'contact', 'melee1', 'regroup1', 'end'];
+  // 第三版时刻 → 第四版时刻：[0,march1] [march1,charge0] [charge0,contact] [contact,melee1] [melee1,regroup1] [regroup1,end]，超出 end 按最后一段外推
+  function tlMap(t3) {
+    let a3 = 0, a4 = 0;
+    for (let i = 0; i < TL_SEG.length; i++) {
+      const b3 = TL3[TL_SEG[i]], b4 = TL[TL_SEG[i]];
+      if (t3 <= b3 || i === TL_SEG.length - 1) return a4 + (t3 - a3) * (b4 - a4) / (b3 - a3);
+      a3 = b3; a4 = b4;
+    }
+    return t3;
+  }
+  // 「标记 + 第三版偏移」→ 第四版时刻（at.contact(0.3) = tlMap(TL3.contact + 0.3)）
+  const at = {
+    march: d => tlMap(TL3.march1 + d), charge: d => tlMap(TL3.charge0 + d), contact: d => tlMap(TL3.contact + d),
+    melee: d => tlMap(TL3.melee1 + d), regroup: d => tlMap(TL3.regroup1 + d),
+  };
+  // 会心一拍（COMBAT-V4 §2.6）：接敌后 [t0, t1]（第四版时间轴，秒）以 k 倍速推进——0.12 / 0.22 ≈ 0.55 秒，比平常多约 0.43 秒；
+  // hit = 武将一击落下的一刻（这一拍的起点：兵器劈到 → 时间放慢，金色笔触扫过、前排被震飞、印章落下都在慢镜头里）；
+  // share = 守方损失中记在这一击上的份额（金色「−N!」）
+  const CRIT_BEAT = { t0: 0.30, t1: 0.42, k: 0.22, hit: 0.30, share: 0.35 };
+  // 慢镜头窗 [起, 止, 倍率]（时间轴时刻，互不重叠、按时间排序）
+  function slowWindows(crit) {
+    const w = [[TL.contact, TL.contact + TL.slowW, TL.slowK]];
+    if (crit) w.push([TL.contact + CRIT_BEAT.t0, TL.contact + CRIT_BEAT.t1, CRIT_BEAT.k]);
+    return w;
+  }
+  // 时间轴时刻 → 实际播放秒数（speed = 1，不含淡入淡出）；crit：是否带会心一拍
+  function realT(t, crit) {
+    let r = t;
+    for (const w of slowWindows(crit)) r += (clamp(t, w[0], w[1]) - w[0]) * (1 / w[2] - 1);
+    return r;
+  }
+  // 自时刻 t 起推进 dt 秒（已乘速度）后的时刻：慢镜头窗内按其倍率，跨越窗口边界时分段计算
+  // （帧率很低、一步很长时也不会整个跨过慢镜头——会心一拍只有 0.12 秒宽）
+  function stepT(t, dt, wins) {
+    for (let guard = 0; dt > 1e-9 && guard < 8; guard++) {
+      let k = 1, edge = Infinity;
+      for (const w of wins) {
+        if (t >= w[0] && t < w[1]) { k = w[2]; edge = w[1]; break; }
+        if (t < w[0] && w[0] < edge) edge = w[0];
+      }
+      const room = (edge - t) / k;
+      if (dt < room) { t += dt * k; dt = 0; } else { t = edge; dt -= room; }
+    }
+    return t;
+  }
   const FADE_IN = 0.2, FADE_OUT = 0.2, SKIP_HOLD = 0.4;
+  const PUSH_MAX = 1.2;      // 混战中接敌线向败方一侧推移的最大距离（约两排）
+  const SURGE_D = 0.16;      // 每次推移（一步）的时长
   const ENTER_DX = 1.8;      // 入场时从队形位置后方多远跑进来（第三版：人物按位移换算步频，距离缩短以免滑步）
   const ZC = -0.55;          // 两军纵深中心（three z）
   const FRONT = 2.05;        // 列阵时前排离中线的距离
@@ -194,6 +246,8 @@
   const FIG_S = 0.5;
   const BACK = 0.6, GBACK = 0.45;          // 收队时步兵 / 武将后撤的距离
   const FLAG_GRIP = new THREE.Vector3(-0.2, 1.12, 0.24), FLAG_DIR = new THREE.Vector3(0.04, 1, 0.1);   // 旗手持杆（人物局部坐标，米）
+  // 溃散时旗帜倒下：旗杆自竖直倒向身后拖着（握点放低），帅旗同样向后倾倒
+  const FLAG_GRIP_LOW = new THREE.Vector3(-0.22, 0.98, 0.1), FLAG_DROP = new THREE.Vector3(-0.22, 0.34, -1).normalize();
   function uniq(a) { return a.filter((v, i) => a.indexOf(v) === i); }
   function mixHex(a, b, k) { return '#' + SG.Gfx.color(a).lerp(SG.Gfx.color(b), k).getHexString(); }
   const WOOD = C(0.43, 0.3, 0.17), GOLD = C(0.88, 0.7, 0.28);
@@ -318,9 +372,74 @@
     else if (kind === 'slash') { o.side = THREE.DoubleSide; o.map = slashTexture(); }
     else if (kind === 'shock') o.map = SG.Gfx.ringTexture;
     else if (kind === 'bolt') o.vertexColors = true;
+    // 会心的金色笔触：普通混合（墨色的边要压得住底色，不能用加色），贴图自带金 / 墨两色
+    else if (kind === 'brush') { o.side = THREE.DoubleSide; o.map = brushTexture(); o.blending = THREE.NormalBlending; }
     const m = new THREE.MeshBasicMaterial(o);
     m.userData.fxKind = kind;
     return m;
+  }
+  // 笔触贴图（会心的金色斩痕）：u = 沿笔画（0 起笔 → 1 收笔），v = 笔画宽度方向。
+  // 一笔干刷：中间是暖金、金白的笔芯，两侧压墨边，沿笔画有飞白（笔毛拉出的细缝），起笔圆、收笔散成几缕
+  function brushTexture() {
+    if (MATS.brushTex) return MATS.brushTex;
+    const W = 256, Hh = 64, cv = document.createElement('canvas');
+    cv.width = W; cv.height = Hh;
+    const g = cv.getContext('2d'), img = g.createImageData(W, Hh);
+    const rnd = SG.SeededRandom(0x51ed);
+    // 每一行（一根笔毛）的墨量与收笔位置
+    const hair = [], endU = [];
+    for (let y = 0; y < Hh; y++) {
+      const edge = Math.abs((y + 0.5) / Hh - 0.5) * 2;
+      hair.push(0.62 + 0.38 * rnd.nextDouble());
+      endU.push(1 - (0.03 + rnd.nextDouble() * 0.3) * (0.35 + 0.65 * edge) - (rnd.nextDouble() < 0.16 ? rnd.nextDouble() * 0.25 : 0));
+    }
+    // 相邻几行平滑一下：笔毛成缕而不是一行一个样
+    const smooth = a => a.map((v, i) => (a[Math.max(0, i - 1)] + v * 2 + a[Math.min(a.length - 1, i + 1)]) / 4);
+    const hairS = smooth(hair), endS = smooth(endU);
+    const ss = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+    for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
+      const u = (x + 0.5) / W, v = (y + 0.5) / Hh, e = Math.abs(v - 0.5) * 2;
+      // 笔画的宽度：起笔处鼓、往后略收
+      const half = 0.94 * (0.55 + 0.45 * Math.sin(Math.min(1, u * 5) * Math.PI / 2)) * (1 - 0.3 * u);
+      let a = 1 - ss(half - 0.12, half, e);
+      a *= ss(0, 0.035, u) * (1 - ss(endS[y] - 0.07, endS[y], u));
+      // 飞白：越往后笔越干
+      const dry = hairS[y] - u * 0.42 + Math.sin(u * 37 + y * 1.7) * 0.05;
+      a *= ss(0.18, 0.5, dry);
+      // 颜色：墨边 → 暖金 → 金白笔芯
+      const k = clamp01(e / Math.max(0.05, half));
+      const ink = ss(0.62, 0.95, k), core = 1 - ss(0.0, 0.5, k);
+      const r = lerp(lerp(0.98, 1.0, core), 0.2, ink), gg = lerp(lerp(0.74, 0.94, core), 0.11, ink), b = lerp(lerp(0.26, 0.66, core), 0.06, ink);
+      const i = (y * W + x) * 4;
+      img.data[i] = Math.round(255 * r); img.data[i + 1] = Math.round(255 * gg); img.data[i + 2] = Math.round(255 * b); img.data[i + 3] = Math.round(255 * clamp01(a));
+    }
+    g.putImageData(img, 0, 0);
+    const t = new THREE.CanvasTexture(cv);
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+    MATS.brushTex = t;
+    return t;
+  }
+  // 弧形笔画的几何：圆心在原点、位于 x-y 平面，自角 a0 画到 a1（弧度），半径 r、笔宽 w；
+  // uv.x 沿笔画、uv.y 横向。索引按笔画顺序排列——setDrawRange 即可「一笔写出」
+  function strokeGeo(r, w, a0, a1, N) {
+    const pos = [], uv = [], idx = [];
+    for (let i = 0; i <= N; i++) {
+      const u = i / N, a = a0 + (a1 - a0) * u, ca = Math.cos(a), sa = Math.sin(a);
+      pos.push(ca * (r - w / 2), sa * (r - w / 2), 0, ca * (r + w / 2), sa * (r + w / 2), 0);
+      uv.push(u, 0, u, 1);
+      if (i < N) { const k = i * 2; idx.push(k, k + 1, k + 3, k, k + 3, k + 2); }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    g.userData.segs = N;
+    return g;
+  }
+  // 兵器拖影的材质（顶点色带透明度，加色混合；两员武将共用、常驻）
+  function trailMaterial() {
+    if (!MATS.trail) MATS.trail = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+    return MATS.trail;
   }
   // 斩光贴图：u = 径向（0 内缘 → 1 外缘），v = 沿弧（0 → 1）。外缘内侧一道亮芯，内缘柔和渐隐，两端渐隐
   function slashTexture() {
@@ -736,6 +855,65 @@ void main() {
     }
     clear() { this.parts.length = 0; this.geometry.setDrawRange(0, 0); }
     dispose() { this.geometry.dispose(); }     // 材质常驻（见 particleMaterial）
+  }
+
+  // ======================================================= 兵器拖影 --
+  // 武将挥动兵器时刃口扫过的一道淡光（带状网格，外缘亮、向内渐隐，随时间轴淡出——慢镜头里自然拖得更久）。
+  // 每帧取刃尖 / 刃根的世界坐标；采样之间用 Catmull-Rom 细分，帧率低时也是圆弧而不是折线。
+  function crom(a, b, c, d, u) { return 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u); }
+  class Trail {
+    constructor() {
+      const N = this.max = 40;      // 细分后的最多节数
+      this.pos = new Float32Array(N * 2 * 3);
+      this.col = new Float32Array(N * 2 * 4);
+      const idx = [];
+      for (let i = 0; i < N - 1; i++) { const k = i * 2; idx.push(k, k + 1, k + 3, k, k + 3, k + 2); }
+      const g = this.geometry = new THREE.BufferGeometry();
+      this.aPos = new THREE.BufferAttribute(this.pos, 3); this.aPos.setUsage(THREE.DynamicDrawUsage);
+      this.aCol = new THREE.BufferAttribute(this.col, 4); this.aCol.setUsage(THREE.DynamicDrawUsage);
+      g.setAttribute('position', this.aPos);
+      g.setAttribute('color', this.aCol);
+      g.setIndex(idx);
+      g.setDrawRange(0, 0);
+      this.mesh = new THREE.Mesh(g, trailMaterial());
+      this.mesh.frustumCulled = false;
+      this.mesh.renderOrder = 13;
+      this.samples = [];            // { t, tip, base, r, g, b, a }
+      this.life = 0.17;             // 拖影留存的时间（时间轴秒）
+    }
+    // 记一个采样：t 时间轴时刻，tip / base 刃尖与刃根（世界坐标），a 强度（0–1）
+    push(t, tip, base, color, a) {
+      const S = this.samples, last = S[S.length - 1];
+      if (last && last.tip.distanceToSquared(tip) < 0.0006) { last.a = Math.max(last.a, a); return; }
+      S.push({ t, tip: tip.clone(), base: base.clone(), r: color.r, g: color.g, b: color.b, a });
+      if (S.length > 14) S.shift();
+    }
+    update(t) {
+      const S = this.samples;
+      while (S.length && (t - S[0].t > this.life || S[0].t > t + 1e-6)) S.shift();
+      const n = S.length;
+      if (n < 2) { this.geometry.setDrawRange(0, 0); return; }
+      const SUB = 3, P = this.pos, Cc = this.col;
+      let k = 0;
+      const put = (i, u) => {
+        const a = S[Math.max(0, i - 1)], b = S[i], c = S[Math.min(n - 1, i + 1)], d = S[Math.min(n - 1, i + 2)];
+        const tx = crom(a.tip.x, b.tip.x, c.tip.x, d.tip.x, u), ty = crom(a.tip.y, b.tip.y, c.tip.y, d.tip.y, u), tz = crom(a.tip.z, b.tip.z, c.tip.z, d.tip.z, u);
+        const bx = crom(a.base.x, b.base.x, c.base.x, d.base.x, u), by = crom(a.base.y, b.base.y, c.base.y, d.base.y, u), bz = crom(a.base.z, b.base.z, c.base.z, d.base.z, u);
+        const age = t - lerp(b.t, c.t, u), f = Math.pow(clamp01(1 - age / this.life), 1.5) * lerp(b.a, c.a, u);
+        // 只取靠刃尖的一段（握把一侧不发光）
+        P[k * 6] = lerp(tx, bx, 0.6); P[k * 6 + 1] = lerp(ty, by, 0.6); P[k * 6 + 2] = lerp(tz, bz, 0.6);
+        P[k * 6 + 3] = tx; P[k * 6 + 4] = ty; P[k * 6 + 5] = tz;
+        Cc[k * 8] = b.r; Cc[k * 8 + 1] = b.g; Cc[k * 8 + 2] = b.b; Cc[k * 8 + 3] = 0;
+        Cc[k * 8 + 4] = b.r; Cc[k * 8 + 5] = b.g; Cc[k * 8 + 6] = b.b; Cc[k * 8 + 7] = f;
+        k++;
+      };
+      for (let i = 0; i < n - 1 && k < this.max - SUB; i++) for (let j = 0; j < SUB; j++) put(i, j / SUB);
+      put(n - 2, 1);
+      this.geometry.setDrawRange(0, (k - 1) * 6);
+      this.aPos.needsUpdate = true; this.aCol.needsUpdate = true;
+    }
+    clear() { this.samples.length = 0; this.geometry.setDrawRange(0, 0); }
+    dispose() { this.geometry.dispose(); }     // 材质常驻（trailMaterial）
   }
 
   // ======================================================= 地形 --
@@ -2576,6 +2754,12 @@ void main() {
       if (d0 < ACC_DIST) pickAccents(this.A, this.D);
       this.special = opts.special && opts.special.name ? { name: String(opts.special.name), color: hexOf(opts.special.color || '#ffd24d'), kind: specKind(opts.special), cry: opts.special.cry || null } : null;
       this.playerSide = opts.playerSide === 0 || opts.playerSide === 1 ? opts.playerSide : null;
+      // 会心一击（COMBAT-V4 §2.6）：opts.crit = { side, k }。只有攻方的一击会会心，攻方永远在左（armies[0]）；k 为伤害倍率（仅记录）
+      this.crit = opts.crit ? { k: +opts.crit.k || 1.5 } : null;
+      this.wins = slowWindows(!!this.crit);
+      this.critT = TL.contact + CRIT_BEAT.hit;
+      this.fleeT1 = at.regroup(0.25);     // 溃兵跑出画面的时刻
+      this.gFleeT1 = at.regroup(0.3);     // 溃军武将
       this.speed = Math.max(0.1, (+SG.Clash.speed || 1) * (+opts.speed || 1));
       const seed = hashStr(this.A.name + '|' + this.D.name + '|' + this.A.before + '|' + this.D.before + '|' + this.kind);
       this.rnd = SG.SeededRandom(seed);
@@ -2717,6 +2901,8 @@ void main() {
           fallT: Infinity, fallKind: 'melee', fallDir: rnd.nextDouble() < 0.72 ? 1 : -1, kb: 0,
           hits: [], flash: 0, shotDelay: rnd.nextDouble() * 0.1,
           type: 'spear', cid: 0, fig: null, flag: null, acts: null, colKey: '',
+          // 时间轴上各人的时刻（第四版；见 markSoldiers）与随接敌线推移的比例
+          m1: 0, c0: 0, c1: 0, mEnd: 0, b1: 0, back: BACK, sd: 0, sk: 0,
         };
         soldiers.push(s);
         return s;
@@ -2746,12 +2932,15 @@ void main() {
       const general = {
         x0: xFront + dir * (minAll - 1.2), z0: ZC - 0.3, ed: 0.1,
         p0: rnd.nextDouble() * 6, fallT: Infinity,
+        lead: false, cx: 0, cz: 0, sk: 0,      // lead：会心时冲到前排的武将（cx / cz 为其一击时的位置）
       };
+      let maxL = 0, maxFile = 0;
+      for (const s of soldiers) { maxL = Math.max(maxL, Math.abs(s.l)); if (s.role !== 'arch') maxFile = Math.max(maxFile, s.file); }
       return {
-        si, dir, info, n, soldiers, general, xFront, minAll,
+        si, dir, info, n, soldiers, general, xFront, minAll, maxL, maxFile,
         routed: info.before > 0 && info.after <= 0,
         brace: info.formation === 0 || info.formation === 7,
-        chargeDX: 0, genDX: 0, cheer: false,
+        chargeDX: 0, genDX: 0, cheer: false, shout: false, held: false,
       };
     }
 
@@ -2766,6 +2955,68 @@ void main() {
       for (const A of this.armies) A.genDX = Math.min(0.9, A.chargeDX * 0.4);
       this.xc = xc;
       L.cheer = R.routed && !L.routed; R.cheer = L.routed && !R.routed;
+      this.planMelee();
+      this.markSoldiers();
+    }
+    // 战局（第四版修订）：让人看得出谁占上风。按双方损失比例定出优势 adv（+1 = 攻方大胜，−1 = 守方大胜）；
+    // 混战中接敌线分一到三步向败方一侧推移（胜方齐攻压上、败方招架着后退，推移总距离与 |adv| 成正比），
+    // 收尾：溃散的一方掉头奔逃、旗帜倒下，胜方欢呼；都没溃散时各自收队，占优（或势均力敌）的一方举兵器呐喊，吃亏的一方举盾收拢
+    planMelee() {
+      const [L, R] = this.armies;
+      // 攻方自己溃散（或一兵未损对方）时没有会心一拍可演：按普通的一场播放
+      if (this.crit && (L.routed || !(R.info.loss > 0))) { this.crit = null; this.wins = slowWindows(false); }
+      const fr = A => (A.info.before > 0 ? A.info.loss / A.info.before : 0);
+      let adv = (fr(R) - fr(L)) * 3.4;
+      adv = Math.sign(adv) * Math.pow(Math.min(1, Math.abs(adv)), 0.8);
+      if (L.routed && R.routed) adv = 0; else if (R.routed) adv = 1; else if (L.routed) adv = -1;
+      this.adv = adv;
+      const mag = Math.abs(adv), sgn = adv >= 0 ? 1 : -1;
+      const n = mag < 0.12 ? 0 : mag < 0.4 ? 1 : mag < 0.78 ? 2 : 3;
+      // 推移安排在接敌慢镜头（与会心一拍）之后、混战结束之前，各步均匀错开
+      const s0 = TL.contact + (this.crit ? CRIT_BEAT.t1 + 0.04 : TL.slowW + 0.08), s1 = TL.melee1 - 0.06;
+      this.surges = [];
+      for (let i = 0; i < n; i++) this.surges.push({ t0: s0 + (i + 0.5) / n * (s1 - s0) - SURGE_D / 2, dx: sgn * PUSH_MAX * mag / n });
+      const none = !L.routed && !R.routed;
+      L.shout = none && adv > -0.2; R.shout = none && adv < 0.2;
+      L.held = none && !L.shout; R.held = none && !R.shout;
+      for (const A of this.armies) {
+        const win = A.dir * sgn > 0;        // 本方是推进的一方
+        A.win = n > 0 && win; A.lose = n > 0 && !win;
+        A.general.sk = n > 0 ? 0.5 : 0;
+      }
+      // 会心：攻方武将自 charge0 起冲到前排，在靠镜头一侧的阵角挥出这一击
+      if (this.crit && !L.routed) {
+        const G = L.general;
+        G.lead = true;
+        G.cx = this.xc - 0.27 - 0.5;
+        G.cz = ZC + Math.max(L.maxL, 0.6) + 0.95;
+        G.sk = 1;
+        G.pathS = u => 0.25 * u + 0.75 * sm(u);       // 沿路径的进度（起步快、到位前收住——随即勒马人立）
+        G.pathLen = Math.hypot(G.cx - G.x0, G.cz - G.z0) * 1.06;
+      }
+    }
+    // 每名士兵在时间轴上的时刻（入场结束、冲锋起止、混战结束、收队完成）与随接敌线推移的比例——pose 里反复用到，先算好
+    markSoldiers() {
+      const rnd = this.rnd;
+      for (const A of this.armies)
+        for (const s of A.soldiers) {
+          s.m1 = at.march(s.ed * 0.5);
+          s.c0 = at.charge(s.cd); s.c1 = at.contact(s.cd * 0.35);
+          // 溃散：后排先垮（掉头就跑），前排最后脱身
+          if (A.routed) s.mEnd = s.role === 'arch' ? TL.melee1 - 0.2 + rnd.nextDouble() * 0.06 : TL.melee1 - 0.15 + 0.22 * (1 - Math.min(s.file, A.maxFile) / Math.max(1, A.maxFile)) + rnd.nextDouble() * 0.05;
+          else s.mEnd = at.melee(s.rd);
+          // 收队：占优的一方只退小半步（随即举兵器），其余退一步
+          s.back = A.shout && !A.held && this.adv * A.dir > 0.2 ? BACK * 0.5 : BACK;
+          s.b1 = at.regroup(-0.04) - (s.back < BACK ? 0.12 : 0);
+          s.sd = s.role === 'arch' ? 0.05 : Math.min(s.file, 6) * 0.018 + rnd.nextDouble() * 0.025;
+          s.sk = s.role === 'arch' ? (A.lose ? 0.5 : 0) : (A.lose ? 1 - 0.07 * Math.min(s.file, 6) : 1);
+        }
+    }
+    // 接敌线在时刻 t 的推移量（世界 x；正 = 向守方一侧）。d：该士兵的起步延迟
+    lineShift(t, d) {
+      let x = 0;
+      for (const g of this.surges) x += g.dx * sm(seg(t, g.t0 + d, g.t0 + d + SURGE_D));
+      return x;
     }
 
     // 士兵群（实例化）、旗手、武将与战马、帅旗、箭
@@ -2822,6 +3073,12 @@ void main() {
         G.flag.mesh.matrix.makeRotationY(Math.PI).setPosition(0, 3.96, 0);
         G.pole.add(G.flag.mesh);
         this.own.push(G.flag);
+        // 兵器拖影（挥动时才有采样；一次绘制）
+        G.trail = new Trail();
+        scene.add(G.trail.mesh);
+        this.own.push(G.trail);
+        // 会心的一击：长枪 / 矛类用突刺（light3），其余用重劈（heavy）——COMBAT-V4 §2.6
+        { const wi = G.fig.weaponInfo || {}; G.thrust = /^(spear|lance|snake|pilum|yajiao|hutou|bawang)$/.test(String(wi.id || '')) || /[枪矛]/.test(String(wi.name || '')); }
         yield;
       }
       // 箭（特殊箭雨染成必杀技颜色并发光）
@@ -2872,12 +3129,20 @@ void main() {
         if (!A.routed) k = Math.min(k, A.n - 2);
         k = Math.max(0, k);
         const special = this.special && A.si === 1 ? this.special : null;
-        const shareSpec = special ? 0.45 : 0, shareArrow = special && special.kind === 'volley' ? 0 : (special ? 0.12 : 0.2);
-        let kSpec = special ? Math.round(k * 0.45) : 0;
+        // 会心一击（守方）：5–8 名前排被这一击震飞（兵少、损失小时相应减少，但总要看得出是重重的一击）
+        const crit = this.crit && A.si === 1 && info.loss > 0 && this.armies[0].general.lead ? this.crit : null;
+        const shareCrit = crit ? CRIT_BEAT.share : 0;
+        let kCrit = 0;
+        if (crit) {
+          kCrit = Math.max(0, Math.min(clamp(Math.round(k * 0.55), 5, 8), Math.max(k, Math.floor(A.n * 0.35)), A.n - 2));
+          k = Math.max(k, kCrit);
+        }
+        const shareSpec = special ? 0.45 : 0, shareArrow = (special && special.kind === 'volley' ? 0 : (special ? 0.12 : 0.2)) * (1 - shareCrit);
+        let kSpec = special ? Math.min(k - kCrit, Math.round(k * 0.45)) : 0;
         const incoming = this.arrows.filter(r => r.E === A && !r.spec);
         let kArrow = Math.min(Math.round(k * shareArrow + 0.25), Math.floor(incoming.length / 2), 3);
-        if (k - kSpec - kArrow < 0) kArrow = Math.max(0, k - kSpec);
-        const kMelee = k - kSpec - kArrow;
+        if (k - kSpec - kCrit - kArrow < 0) kArrow = Math.max(0, k - kSpec - kCrit);
+        const kMelee = k - kSpec - kCrit - kArrow;
         // 选人：箭伤落在中后排步兵 / 弓手，混战伤亡集中在前排
         const pool = A.soldiers.slice();
         const pick = (score) => {
@@ -2885,7 +3150,9 @@ void main() {
           for (let i = 0; i < pool.length; i++) { const v = score(pool[i]) + rnd.nextDouble() * 0.9; if (v > bs) { bs = v; best = i; } }
           return best >= 0 ? pool.splice(best, 1)[0] : null;
         };
-        const melee = [], arrowC = [], specC = [];
+        const melee = [], arrowC = [], specC = [], critC = [];
+        // 会心：最前排、靠武将那一侧（靠镜头的阵角）的人先选
+        for (let i = 0; i < kCrit; i++) { const s = pick(s => (s.role === 'inf' ? 3 : -2) - s.file * 1.3 + (s.l / Math.max(0.5, A.maxL)) * 0.5); if (s) critC.push(s); }
         for (let i = 0; i < kSpec; i++) { const s = pick(s => (s.role === 'inf' ? 2 : 0) - s.file * 0.5); if (s) specC.push(s); }
         for (let i = 0; i < kMelee; i++) { const s = pick(s => (s.role === 'inf' ? 2.5 : s.role === 'flag' ? -1 : 0) - s.file * 0.9); if (s) melee.push(s); }
         for (let i = 0; i < kArrow; i++) { const s = pick(s => (s.role === 'flag' ? -3 : 0) + (s.file > 0 ? 1 : 0)); if (s) arrowC.push(s); }
@@ -2910,11 +3177,21 @@ void main() {
             }
           });
         }
-        const m0 = TL.contact + 0.08, m1 = TL.melee1 - 0.2;
+        // 会心：自武将一侧沿前排依次被震飞（慢镜头里像一道波浪推过去）
+        if (crit) {
+          critC.sort((a, b) => b.l - a.l);
+          critC.forEach((s, i) => {
+            s.fallT = this.critT + 0.004 + i * 0.009 + rnd.nextDouble() * 0.006;
+            s.fallKind = 'blast'; s.kb = 1.3 + rnd.nextDouble() * 1.1; s.fallDir = 1; s.crit = true;
+          });
+        }
+        const m0 = at.contact(0.08), m1 = Math.min(at.melee(-0.2), A.routed ? TL.melee1 - 0.12 : Infinity);
         melee.sort((a, b) => a.file - b.file);
         melee.forEach((s, i) => {
           const u = (i + 0.3 + rnd.nextDouble() * 0.5) / Math.max(1, melee.length);
           s.fallT = lerp(m0, m1, Math.pow(u, 1.15));
+          // 会心一拍里画面只属于那一击：混战的倒下错到这一拍之后
+          if (this.crit && s.fallT > this.critT - 0.05 && s.fallT < TL.contact + CRIT_BEAT.t1 + 0.03) s.fallT = TL.contact + CRIT_BEAT.t1 + 0.03 + rnd.nextDouble() * 0.2;
           s.fallKind = 'melee';
         });
         // 兵力扣减分段（总和 = loss）
@@ -2925,12 +3202,16 @@ void main() {
           if (shareArrow > 0) parts.push({ t: arrowLand, w: shareArrow, kind: 'arrow' });
           if (special) {
             const st = special.kind === 'volley' ? this.arrows.filter(r => r.E === A && r.spec).reduce((m, r) => Math.min(m, r.land), Infinity) + 0.1 : this.specialT() + 0.08;
-            parts.push({ t: isFinite(st) ? st : TL.contact, w: shareSpec + (special.kind === 'volley' ? 0.12 : 0), kind: 'special' });
+            parts.push({ t: isFinite(st) ? st : TL.contact, w: Math.min(1 - shareCrit - shareArrow, shareSpec + (special.kind === 'volley' ? 0.12 : 0)), kind: 'special' });
           }
-          const rest = 1 - parts.reduce((s, p) => s + p.w, 0);
+          // 会心：守方损失的 35% 记在这一击上（金色「−N!」），其余照常分给箭雨与混战
+          if (crit) parts.push({ t: this.critT, w: shareCrit, kind: 'crit' });
+          const rest = Math.max(0, 1 - parts.reduce((s, p) => s + p.w, 0));
           const lag = A.si * 0.09;
-          parts.push({ t: TL.contact + 0.3 + lag, w: rest * 0.55, kind: 'melee' });
-          parts.push({ t: TL.contact + 0.68 + lag, w: rest * 0.45, kind: 'melee' });
+          // 带会心时两段混战的扣减都排在这一拍之后（攻方的也错开，不与金字抢）
+          const c1 = this.crit ? TL.contact + CRIT_BEAT.t1 + 0.14 : at.contact(0.3), c2 = this.crit ? TL.contact + CRIT_BEAT.t1 + 0.52 : at.contact(0.68);
+          parts.push({ t: c1 + lag, w: rest * 0.55, kind: 'melee' });
+          parts.push({ t: c2 + lag, w: rest * 0.45, kind: 'melee' });
           parts.sort((a, b) => a.t - b.t);
           let left = L;
           parts.forEach((p, i) => {
@@ -2943,37 +3224,91 @@ void main() {
         void E;
       }
       this.chunks.sort((a, b) => a.t - b.t);
-      // 非致命的受击闪光（前排混战）
-      for (const A of this.armies)
-        for (const s of A.soldiers)
-          if (s.role === 'inf' && s.file <= 1) {
-            const n = 1 + this.rnd.next(3);
-            for (let i = 0; i < n; i++) s.hits.push(lerp(TL.contact + 0.05, TL.melee1 - 0.1, this.rnd.nextDouble()));
-          }
     }
-    specialT() { return TL.contact + 0.02; }
-    // 混战动作表（前两排步兵）：横斩、反撩、重劈、格挡交替，受击时插入「受击」
+    specialT() { return at.contact(0.02); }
+    // 混战动作表（前两排步兵）：横斩、反撩、重劈、格挡交替。
+    // 第四版修订：动作不再各打各的——
+    //   · 致命一击：每个在混战中倒下的人，对面最近的敌兵恰在那一刻劈中他；
+    //   · 推移：接敌线每推一步，胜方前排齐攻、败方前两排招架 / 被打得后仰；
+    //   · 命中：其余的劈砍一部分落在对面的人身上（闪亮一下、后仰半步、溅出火星），一部分被架开（兵刃相击的火星）。
+    // 命中 / 架开记在 this.strikes 里，由 planEvents 排进时间轴
     planActs() {
       const rnd = this.rnd;
-      const CLD = { light1: 0.42, light2: 0.42, heavy: 0.9 };
-      for (const A of this.armies)
+      const CLD = { light1: 0.42, light2: 0.42, heavy: 0.9 }, HIT = { light1: 0.19, light2: 0.2, heavy: 0.55 };
+      const fighters = A => A.soldiers.filter(s => s.role === 'inf' && s.file <= 1);
+      const F = this.armies.map(fighters);
+      this.strikes = [];
+      for (const list of F) for (const s of list) s.acts = [];
+      const endOf = s => Math.min(s.fallT, s.mEnd);
+      const put = (s, a) => { if (a.t < endOf(s)) { a.forced = true; s.acts.push(a); } return a; };
+      // 让 s 的一击恰在 tHit 落下
+      const swing = (s, tHit, heavy) => {
+        const clip = heavy ? 'heavy' : (rnd.nextDouble() < 0.5 ? 'light1' : 'light2');
+        const sp = heavy ? 1.55 : 1.18 + rnd.nextDouble() * 0.2;
+        return put(s, { t: tHit - HIT[clip] / sp, clip, sp, d: CLD[clip] / sp, hitT: tHit });
+      };
+      const busy = (s, t0, t1) => s.acts.some(a => a.t < t1 && a.t + a.d > t0);
+      // 1) 致命一击
+      this.armies.forEach((A, ai) => {
         for (const s of A.soldiers) {
-          if (s.role !== 'inf' || s.file > 1) continue;
-          const acts = [];
-          let tt = TL.contact - 0.08 + rnd.nextDouble() * 0.1 + s.file * 0.14;
-          const end = Math.min(s.fallT, TL.melee1 + s.rd);
-          while (tt < end) {
+          if (s.fallKind !== 'melee' || !isFinite(s.fallT)) continue;
+          let best = null, bd = 3;
+          for (const f of F[1 - ai]) {
+            if (endOf(f) < s.fallT + 0.2) continue;
+            const d = Math.abs(f.l - s.l) + f.file * 0.45 + (busy(f, s.fallT - 0.4, s.fallT + 0.25) ? 2.2 : 0);
+            if (d < bd) { bd = d; best = f; }
+          }
+          if (best) { swing(best, s.fallT, rnd.nextDouble() < 0.55).kill = true; s.killer = best; }
+        }
+      });
+      // 2) 推移：胜方前排齐攻，败方招架 / 后仰
+      for (const g of this.surges) {
+        const wi = g.dx > 0 ? 0 : 1;
+        for (const s of F[wi]) if (s.file === 0 && endOf(s) > g.t0 + 0.3 && !busy(s, g.t0 - 0.2, g.t0 + 0.2)) swing(s, g.t0 + 0.04 + rnd.nextDouble() * 0.07, rnd.nextDouble() < 0.3);
+        for (const s of F[1 - wi]) {
+          if (endOf(s) < g.t0 + 0.15 || busy(s, g.t0, g.t0 + 0.3)) continue;
+          const reel = rnd.nextDouble() < 0.45, t = g.t0 + 0.05 + rnd.nextDouble() * 0.06;
+          put(s, { t, clip: reel ? 'hit' : 'block', sp: reel ? 1.3 : 1, d: reel ? 0.32 : 0.26 + rnd.nextDouble() * 0.1 });
+          if (reel) { s.hits.push(t); this.strikes.push({ t, ai: 1 - wi, s, hit: true }); }
+        }
+      }
+      // 3) 其余时间：随机的劈砍与格挡，填在既定动作之间（每个动作都做完，不半途切换）
+      this.armies.forEach((A, ai) => {
+        for (const s of F[ai]) {
+          const forced = s.acts.slice().sort((a, b) => a.t - b.t), end = endOf(s);
+          let tt = at.contact(-0.08) + rnd.nextDouble() * 0.12 + s.file * 0.16, guard = 0;
+          while (tt < end && guard++ < 40) {
             const u = rnd.nextDouble();
-            const clip = u < 0.36 ? 'light1' : u < 0.7 ? 'light2' : u < 0.86 ? 'heavy' : 'block';
+            const clip = u < 0.36 ? 'light1' : u < 0.7 ? 'light2' : u < 0.84 ? 'heavy' : 'block';
             const sp = clip === 'heavy' ? 1.55 : clip === 'block' ? 1 : 1.12 + rnd.nextDouble() * 0.3;
             const d = clip === 'block' ? 0.22 + rnd.nextDouble() * 0.16 : CLD[clip] / sp;
-            acts.push({ t: tt, clip, sp, d });
-            tt += d + rnd.nextDouble() * 0.07;
+            const hitF = forced.find(f => f.t < tt + d + 0.02 && f.t + f.d > tt);
+            if (hitF) { tt = hitF.t + hitF.d + 0.02 + rnd.nextDouble() * 0.05; continue; }
+            s.acts.push({ t: tt, clip, sp, d, hitT: HIT[clip] ? tt + HIT[clip] / sp : undefined });
+            tt += d + rnd.nextDouble() * 0.09;
           }
-          for (const h of s.hits) acts.push({ t: h, clip: 'hit', sp: 1.4, d: 0.42 / 1.4 });
-          acts.sort((a, b) => a.t - b.t);
-          s.acts = acts;
         }
+      });
+      // 4) 命中 / 架开
+      this.armies.forEach((A, ai) => {
+        const foes = F[1 - ai];
+        for (const s of F[ai])
+          for (const a of s.acts.slice()) {
+            if (!(a.hitT > TL.contact) || a.kill || a.hitT > Math.min(endOf(s), TL.melee1)) continue;
+            // 会心一拍里不放别的火星
+            if (this.crit && a.hitT > this.critT - 0.04 && a.hitT < TL.contact + CRIT_BEAT.t1) continue;
+            let tg = null, bd = 0.75;
+            for (const f of foes) { const d = Math.abs(f.l - s.l) + f.file * 0.3; if (d < bd && endOf(f) > a.hitT + 0.3) { bd = d; tg = f; } }
+            if (!tg) continue;
+            const lands = rnd.nextDouble() < (s.file === 0 ? 0.42 : 0.22) && tg.hits.length < 3 && !tg.acts.some(b => b.forced && b.t < a.hitT + 0.32 && b.t + b.d > a.hitT);
+            if (lands) {
+              tg.hits.push(a.hitT);
+              tg.acts.push({ t: a.hitT, clip: 'hit', sp: 1.4, d: 0.42 / 1.4, forced: true });
+              this.strikes.push({ t: a.hitT, ai: 1 - ai, s: tg, hit: true });
+            } else if (rnd.nextDouble() < 0.55) this.strikes.push({ t: a.hitT, ai, s, hit: false });
+          }
+      });
+      for (const list of F) for (const s of list) s.acts.sort((a, b) => a.t - b.t);
     }
 
     planEvents() {
@@ -2987,8 +3322,18 @@ void main() {
       for (const A of this.armies)
         for (const s of A.soldiers) if (isFinite(s.fallT)) add(s.fallT, () => this.onFall(A, s));
       for (const ch of this.chunks) add(ch.t, () => this.onChunk(ch));
-      for (let t = TL.contact + 0.1; t < TL.melee1 - 0.05; t += 0.13 + this.rnd.nextDouble() * 0.08) add(t, () => sfx(this.rnd.nextDouble() < 0.6 ? 'duel' : 'hit', 0.22 + this.rnd.nextDouble() * 0.15));
-      for (const A of this.armies) if (A.routed) add(TL.melee1 + 0.05, () => this.onRout(A));
+      const inBeat = t => !!this.crit && t > this.critT - 0.06 && t < TL.contact + CRIT_BEAT.t1 + 0.02;      // 会心一拍里不放杂音
+      for (let t = at.contact(0.1); t < at.melee(-0.05); t += 0.13 + this.rnd.nextDouble() * 0.08) if (!inBeat(t)) add(t, () => sfx(this.rnd.nextDouble() < 0.6 ? 'duel' : 'hit', 0.22 + this.rnd.nextDouble() * 0.15));
+      for (const k of this.strikes) add(k.t, () => this.onStrike(k));
+      for (const g of this.surges) add(g.t0, () => this.onSurge(g));
+      if (this.crit) {
+        add(this.critT - 0.3, () => this.onCritWind());
+        add(this.critT, () => this.onCrit());
+      }
+      for (const A of this.armies) {
+        if (A.routed) add(at.melee(0.05), () => this.onRout(A));
+        else if (A.cheer || A.shout) add(A.cheer ? TL.melee1 + 0.16 : at.regroup(-0.16), () => this.onCheer(A));
+      }
       ev.sort((a, b) => a.t - b.t);
       this.events = ev;
     }
@@ -2998,23 +3343,41 @@ void main() {
     soldierXZ(A, s, t, o) {
       const dir = A.dir;
       let x = s.x0, z = s.z0;
-      x -= dir * ENTER_DX * (1 - eo(seg(t, s.ed, TL.march1 + s.ed * 0.5)));
+      x -= dir * ENTER_DX * (1 - eo(seg(t, s.ed, s.m1)));
       if (s.role !== 'arch') {
-        const uc = seg(t, TL.charge0 + s.cd, TL.contact + s.cd * 0.35);
+        const uc = seg(t, s.c0, s.c1);
         x += dir * (A.chargeDX + s.push) * uc * uc;
       }
-      const jit = s.role === 'arch' ? 0 : seg(t, TL.contact, TL.contact + 0.18) * (1 - seg(t, TL.melee1, TL.melee1 + 0.25));
+      const jit = s.role === 'arch' ? 0 : seg(t, TL.contact, TL.contact + 0.2) * (1 - seg(t, s.mEnd, s.mEnd + 0.28));
       const engage = s.file <= 1 ? 1 : 0.4;
       x += dir * jit * engage * (Math.sin(t * s.w1 + s.p1) * 0.09 + Math.sin(t * s.w2 + s.p2) * 0.04);
       z += jit * Math.sin(t * s.w3 + s.p3) * 0.06;
+      if (t > TL.contact) {
+        // 接敌线的推移：胜方压上、败方后退（败方后排退得少一些——阵形被压扁）
+        if (s.sk && this.surges.length) x += this.lineShift(t, s.sd) * s.sk;
+        // 受击：后仰半步再站稳
+        for (let i = 0; i < s.hits.length; i++) { const d = t - s.hits[i]; if (d > 0 && d < 0.3) x -= dir * 0.08 * Math.sin(d / 0.3 * Math.PI); }
+      }
       if (A.routed) {
-        const uf = seg(t, TL.melee1 + s.rd, TL.regroup1 + 0.25);
+        const uf = seg(t, s.mEnd, this.fleeT1);
         x -= dir * 8 * Math.pow(uf, 1.4);
       } else if (s.role !== 'arch' && !A.cheer) {
-        x -= dir * BACK * eio(seg(t, TL.melee1 + s.rd, TL.regroup1 - 0.04));
+        x -= dir * s.back * eio(seg(t, s.mEnd, s.b1));
       }
       o.x = x; o.z = z;
       o.jit = jit;
+    }
+    // 推移的一步：不在交手的人（第三排起、旗手、败方弓手）踏一步跟上 / 退开。返回 true 表示 out 已填好
+    surgeStep(A, s, t, out) {
+      if (!s.sk) return false;
+      for (const g of this.surges) {
+        const a = g.t0 + s.sd;
+        if (t < a || t >= a + SURGE_D) continue;
+        const D = Math.abs(g.dx) * s.sk, ct = gaitT('run', D * sm(seg(t, a, a + SURGE_D)), D, SURGE_D) + s.p0 * 0.1;
+        out.clip = 'run'; out.ct = g.dx * A.dir > 0 ? ct : 9.9 - ct;
+        return true;
+      }
+      return false;
     }
     // 步态：相位（腿摆动）、幅度、身体前倾
     // 动作：时刻 t 该士兵播放的片段与片段内时刻（纯函数；步频由位移换算）
@@ -3026,11 +3389,12 @@ void main() {
         else { out.clip = 'die'; out.ct = Math.min(1.4, 0.12 + u * 1.75); }
         return out;
       }
-      const m0 = s.ed, m1 = TL.march1 + s.ed * 0.5;
+      const m0 = s.ed, m1 = s.m1;
       if (t < m0) return out;
       if (t < m1) { out.clip = 'run'; out.ct = gaitT('run', ENTER_DX * eo(seg(t, m0, m1)), ENTER_DX, m1 - m0) + s.p0 * 0.1; return out; }
-      if (A.routed && t >= TL.melee1 + s.rd) {
-        const r0 = TL.melee1 + s.rd, r1 = TL.regroup1 + 0.25;
+      // 溃散：掉头奔逃（越跑越快）
+      if (A.routed && t >= s.mEnd) {
+        const r0 = s.mEnd, r1 = this.fleeT1;
         out.clip = 'run'; out.ct = gaitT('run', 8 * Math.pow(seg(t, r0, r1), 1.4), 8, r1 - r0) + s.p0 * 0.1;
         return out;
       }
@@ -3038,31 +3402,36 @@ void main() {
         const aim = TL.aim + s.ed * 0.2, rel = A.volleyT + s.shotDelay;
         if (t >= aim && t < rel) { out.clip = 'bowDraw'; out.ct = 0.8 * seg(t, aim, rel); }
         else if (t >= rel && t < rel + 0.5) { out.clip = 'bowShoot'; out.ct = t - rel; }
+        else if (t > TL.contact && t < s.mEnd && this.surgeStep(A, s, t, out)) { /* 随阵线退一步 */ }
         else if (A.cheer && t > TL.melee1 + 0.15) { out.clip = 'cheer'; out.ct = t - TL.melee1 - 0.15 + s.p0 * 0.2; }
+        else if (A.shout && t > s.b1 + 0.05) { out.clip = 'cheer'; out.ct = t - s.b1 - 0.05 + s.p0 * 0.2; }
         return out;
       }
-      const c0 = TL.charge0 + s.cd, c1 = TL.contact + s.cd * 0.35;
-      if (t < c0) {
+      if (t < s.c0) {
         // 敌方箭雨落下前后：前两排举盾（举兵器）护身
         const E = this.armies[1 - A.si];
         if (s.role === 'inf' && s.file <= 1 && t > E.volleyT + 0.12 && t < E.volleyT + TL.flight + 0.3) { out.clip = 'block'; out.ct = t - E.volleyT; }
         return out;
       }
-      if (t < c1) {
-        const D = A.chargeDX + s.push, u = seg(t, c0, c1);
-        out.clip = 'run'; out.ct = gaitT('run', D * u * u, D, c1 - c0) + s.p0 * 0.1;
+      if (t < s.c1) {
+        const D = A.chargeDX + s.push, u = seg(t, s.c0, s.c1);
+        out.clip = 'run'; out.ct = gaitT('run', D * u * u, D, s.c1 - s.c0) + s.p0 * 0.1;
         return out;
       }
-      if (t < TL.melee1 + s.rd) {
+      if (t < s.mEnd) {
         if (s.acts) for (let i = s.acts.length - 1; i >= 0; i--) {
           const a = s.acts[i];
-          if (t >= a.t) { if (t < a.t + a.d) { out.clip = a.clip; out.ct = (t - a.t) * a.sp; } break; }
+          if (t >= a.t) { if (t < a.t + a.d) { out.clip = a.clip; out.ct = (t - a.t) * a.sp; return out; } break; }
         }
+        // 没在出招的人：接敌线推移时踏一步跟上 / 退开
+        this.surgeStep(A, s, t, out);
         return out;
       }
-      if (A.cheer) { out.clip = 'cheer'; out.ct = t - TL.melee1 - s.rd + s.p0 * 0.2; return out; }
-      const b0 = TL.melee1 + s.rd, b1 = TL.regroup1 - 0.04;
-      if (s.role !== 'arch' && t < b1) { out.clip = 'walk'; out.ct = 10 - gaitT('walk', BACK * eio(seg(t, b0, b1)), BACK, b1 - b0); }
+      // 收尾。大胜：就地欢呼；其余先收队退一步——占优的一方随即举兵器呐喊，吃亏的一方前两排举盾稳住阵脚
+      if (A.cheer) { out.clip = 'cheer'; out.ct = t - s.mEnd + s.p0 * 0.2; return out; }
+      if (t < s.b1) { out.clip = 'walk'; out.ct = 10 - gaitT('walk', s.back * eio(seg(t, s.mEnd, s.b1)), s.back, s.b1 - s.mEnd); return out; }
+      if (A.shout) { out.clip = 'cheer'; out.ct = t - s.b1 + s.p0 * 0.2; }
+      else if (A.held && s.role === 'inf' && s.file <= 1) { out.clip = 'block'; out.ct = t - s.b1; }
       return out;
     }
     // 武将与战马的动作
@@ -3072,39 +3441,97 @@ void main() {
       o.hclip = 'idle'; o.ht = t + G.p0; o.rclip = 'idle'; o.rt = t + G.p0; o.move = 0;
       o.bclip = null; o.bt = 0; o.bw = 0;
       const fadeFrom = (clip, ct, t0, dur) => { const w = 1 - sm(seg(t, t0, t0 + dur)); if (w > 0.001) { o.bclip = clip; o.bt = ct; o.bw = w; } };
-      const m0 = G.ed, m1 = TL.march1 + 0.05;
+      o.trail = 0; o.gold = false;
+      const m0 = G.ed, m1 = at.march(0.05);
       if (t >= m0 && t < m1) { o.hclip = 'trot'; o.ht = gaitT('trot', ENTER_DX * eo(seg(t, m0, m1)), ENTER_DX, m1 - m0) + G.p0; o.move = 0.8; }
       // 号令放箭：高举兵器（举起、放下都淡入淡出）
       const a0 = TL.aim - 0.06, a1 = A.volleyT + 0.3;
       if (t > a0 && t < a1) { o.rclip = 'charge'; o.rt = t - TL.aim; fadeFrom('idle', t + G.p0, a0, 0.2); }
       else if (t >= a1) fadeFrom('charge', a1 - TL.aim, a1, 0.22);
-      const c0 = TL.charge0 + 0.1, c1 = TL.contact + 0.1;
+      const e0 = at.melee(0.1);
+      if (G.lead) {
+        // 会心（COMBAT-V4 §2.6）：自 charge0 起高举兵器疾驰到前排，勒马人立，在 critT 那一刻一击落下
+        // （长枪 / 矛：突刺 light3，0.26 秒处刺到；其余：重劈 heavy，自 0.42 秒的举起姿势劈下、0.55 秒处落到），之后高举兵器
+        const c0 = TL.charge0, tA = this.critT - 0.1, hT = this.critT;
+        const clip = G.thrust ? 'light3' : 'heavy', hp = G.thrust ? 0.26 : 0.55, lead = G.thrust ? 0.2 : 0.13, clipEnd = G.thrust ? 0.6 : 0.9;
+        const s0 = hT - lead, q0 = hT + (clipEnd - hp) / 1.5;
+        if (t >= c0 && t < s0) { o.rclip = 'charge'; o.rt = t - c0; o.bclip = null; o.bw = 0; fadeFrom('idle', t + G.p0, c0, 0.2); }
+        if (t >= c0 && t < tA) { o.hclip = 'gallop'; o.ht = gaitT('gallop', G.pathLen * G.pathS(seg(t, c0, tA)), G.pathLen, tA - c0); o.move = 1; }
+        if (t >= s0) {
+          // 落下之后片段走得快一些：慢镜头的一拍里能看到兵器扫过、收回
+          const rt = t < hT ? hp - (hT - t) : hp + (t - hT) * 1.5;
+          o.bclip = null; o.bw = 0;
+          if (rt < clipEnd) {
+            o.rclip = clip; o.rt = rt;
+            if (G.thrust) fadeFrom('charge', s0 - c0, s0, 0.1);
+            if (t > hT - 0.1 && t < hT + 0.1) { o.trail = 1; o.gold = true; }
+          } else { o.rclip = 'cheer'; o.rt = t - q0; fadeFrom(clip, clipEnd, q0, 0.3); }
+        }
+        if (t >= hT - 0.22 && t < hT + 0.78) { o.hclip = 'rear'; o.ht = (t - hT + 0.22) * 1.6; }
+        if (t >= e0) {
+          if (A.cheer) { o.rclip = 'victory'; o.rt = t - e0; fadeFrom('cheer', e0 - q0, e0, 0.3); }
+          else {
+            if (!A.shout) { o.rclip = 'idle'; o.rt = t + G.p0; fadeFrom('cheer', e0 - q0, e0, 0.3); }
+            if (t < TL.regroup1) { o.hclip = 'walk'; o.ht = 10 - gaitT('hwalk', GBACK * eio(seg(t, e0, TL.regroup1)), GBACK, TL.regroup1 - e0); }
+          }
+        }
+        return o;
+      }
+      const c0 = at.charge(0.1), c1 = at.contact(0.1);
       if (!A.routed) {
         if (t >= c0 && t < c1) { o.hclip = 'gallop'; o.ht = (t - c0) * 1.15; o.rclip = 'charge'; o.rt = t - c0; o.move = 1; o.bclip = null; o.bw = 0; fadeFrom('idle', t + G.p0, c0, 0.2); }
         // 接敌：武将在本阵后方督战，不对空挥砍——勒马人立，兵器自高举处向前一指号令全军，随后高举兵器激励士卒。
         // heavy 片段 0.42 秒处正是 charge 的举起姿势，从那里接着播到前指（约 0.58 秒）定住，无跳帧
-        const p0 = TL.contact - 0.12, q0 = TL.contact + 0.5, e0 = TL.melee1 + 0.1;
+        const p0 = at.contact(-0.12), q0 = at.contact(0.5);
         const ptT = Math.min(0.58, 0.42 + (t - p0) * 0.9);
         if (t >= p0 && t < e0) {
           o.rclip = 'heavy'; o.rt = ptT;
+          if (ptT < 0.58) o.trail = 0.5;            // 前指的一挥：一道淡淡的拖影
           if (t >= q0) { o.rclip = 'cheer'; o.rt = t - q0; fadeFrom('heavy', 0.58, q0, 0.35); }
         }
         if (t >= TL.contact && t < TL.contact + 1.0) { o.hclip = 'rear'; o.ht = (t - TL.contact) * 1.6; }
         if (t >= e0) {
           if (A.cheer) { o.rclip = 'victory'; o.rt = t - e0; fadeFrom('cheer', e0 - q0, e0, 0.3); }
           else {
-            fadeFrom('cheer', e0 - q0, e0, 0.3);
+            // 占优（或势均力敌）的一方：收队时兵器仍高举着；吃亏的一方放下兵器
+            if (A.shout) { o.rclip = 'cheer'; o.rt = t - q0; } else fadeFrom('cheer', e0 - q0, e0, 0.3);
             const b1 = TL.regroup1;
             if (t < b1) { o.hclip = 'walk'; o.ht = 10 - gaitT('hwalk', GBACK * eio(seg(t, e0, b1)), GBACK, b1 - e0); }
           }
         }
       } else {
         if (t >= c0 && t < c1) { o.hclip = 'trot'; o.ht = (t - c0) * 1.1; o.move = 0.6; }
-        if (t >= TL.melee1 + 0.12) {
-          const r0 = TL.melee1 + 0.12, r1 = TL.regroup1 + 0.3;
-          o.hclip = 'gallop'; o.ht = gaitT('gallop', 9 * Math.pow(seg(t, r0, r1), 1.4), 9, r1 - r0); o.move = 1;
-        }
+        const r0 = at.melee(0.12), r1 = this.gFleeT1;
+        if (t >= r0) { o.hclip = 'gallop'; o.ht = gaitT('gallop', 9 * Math.pow(seg(t, r0, r1), 1.4), 9, r1 - r0); o.move = 1; }
       }
+      return o;
+    }
+    // 武将在时刻 t 的位置与朝向（o.x / o.z / o.yaw；镜头取景与 poseGeneral 共用）
+    generalXZ(A, t, o) {
+      const G = A.general, dir = A.dir;
+      let x = G.x0 - dir * ENTER_DX * (1 - eo(seg(t, G.ed, at.march(0.05)))), z = G.z0;
+      let yaw = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+      if (G.lead) {
+        // 会心：自阵后斜插到靠镜头一侧的阵角、再沿阵侧冲到前排（先横移让开本阵，朝向跟着路径的切线）
+        const u = seg(t, TL.charge0, this.critT - 0.1);
+        if (u > 0) {
+          const ex = G.pathS(u), ez = sm(seg(u, 0, 0.55));
+          x = lerp(G.x0, G.cx, ex); z = lerp(G.z0, G.cz, ez);
+          if (u < 1) {
+            const u2 = Math.min(1, u + 0.02);
+            const dx = (G.pathS(u2) - ex) * (G.cx - G.x0), dz = (sm(seg(u2, 0, 0.55)) - ez) * (G.cz - G.z0);
+            if (Math.abs(dx) + Math.abs(dz) > 1e-6) yaw = Math.atan2(dx, dz);
+          }
+        }
+      } else {
+        const uc = seg(t, at.charge(0.1), at.contact(0.1));
+        x += dir * A.genDX * uc * uc;
+      }
+      // 随接敌线推移（督战的武将跟半步，冲到前排的武将与前排同进退）
+      if (G.sk && t > TL.contact && this.surges.length) x += this.lineShift(t, 0.03) * G.sk;
+      if (A.routed) x -= dir * 9 * Math.pow(seg(t, at.melee(0.12), this.gFleeT1), 1.4);
+      else if (!A.cheer) x -= dir * GBACK * eio(seg(t, at.melee(0.1), TL.regroup1));
+      o.x = x; o.z = z; o.yaw = yaw;
       return o;
     }
     groundY(x, z) {
@@ -3135,21 +3562,28 @@ void main() {
           const y = this.groundY(x, z) + lift;
           if (bl) bl.set(nb++, x, y - lift + 0.015, z, dead ? 0.3 : 0.22, dead ? 0.2 : 0.22, lift > 0.05 ? 0.42 * Math.max(0.2, 1 - lift) : 0.42);
           let yaw = yaw0;
-          if (A.routed) yaw += Math.PI * sm(seg(tt, TL.melee1 + s.rd, TL.melee1 + s.rd + 0.2)) * (s.p0 > 3.1 ? 1 : -1);
+          // 溃散：掉头（各人自己垮下来的那一刻起）
+          const turn = A.routed ? sm(seg(tt, s.mEnd, s.mEnd + 0.2)) : 0;
+          if (turn > 0) yaw += Math.PI * turn * (s.p0 > 3.1 ? 1 : -1);
           yaw += o.jit * Math.sin(tt * s.w4 + s.p4) * 0.22;
           this.animOf(A, s, t, an);
           // 颜色：受击闪亮、阵亡变暗
           let key = 'base';
           if (dead) key = t - s.fallT < 0.12 ? 'flash' : t - s.fallT > 0.5 ? 'dead' : 'base';
-          else for (const ht of s.hits) { const d = t - ht; if (d >= 0 && d < 0.14) { key = 'flash'; break; } }
+          else for (const ht of s.hits) { const d = t - ht; if (d >= 0 && d < 0.11) { key = 'flash'; break; } }
           if (s.fig) {
             const f = s.fig;
             f.root.position.set(x, y, z);
             f.root.rotation.set(0, yaw, 0);
             f.setPose(an.clip, an.ct, { ik: false });
-            if (an.clip !== 'die' && an.clip !== 'knockdown') f.grip(FLAG_GRIP, FLAG_DIR, 0);
+            // 溃散的旗手：旗杆自竖直倒向身后拖着跑（旗面垂下）
+            const drop = A.routed && !dead ? sm(seg(tt, s.mEnd - 0.05, s.mEnd + 0.3)) : 0;
+            if (an.clip !== 'die' && an.clip !== 'knockdown') {
+              if (drop > 0) f.grip(_v1.lerpVectors(FLAG_GRIP, FLAG_GRIP_LOW, drop), _v2.lerpVectors(FLAG_DIR, FLAG_DROP, drop).normalize(), 0);
+              else f.grip(FLAG_GRIP, FLAG_DIR, 0);
+            }
             if (key !== s.colKey) { s.colKey = key; f.setTint('#ffffff', key === 'flash' ? 0.5 : 0); }
-            s.flag.k = dead ? 0.15 : an.clip === 'run' ? 1.5 : 0.85;
+            s.flag.k = dead ? 0.15 : drop > 0 ? lerp(0.85, 0.3, drop) : an.clip === 'run' ? 1.5 : an.clip === 'cheer' ? 1.2 : 0.85;
           } else {
             cr.setTransform(s.cid, x, y, z, yaw, FIG_S);
             cr.play(s.cid, an.clip, { t0: t - an.ct });
@@ -3164,11 +3598,13 @@ void main() {
       if (this.arrowMesh) this.arrowMesh.instanceMatrix.needsUpdate = true;
     }
     poseGeneral(A, t) {
-      const G = A.general;
-      const x = this.generalX(A, t), z = G.z0, y = this.groundY(x, z);
-      let yaw = A.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
-      if (A.routed) yaw += Math.PI * sm(seg(t, TL.melee1 + 0.12, TL.melee1 + 0.35));
-      const ga = this.genAnim(A, t, this._ga || (this._ga = {}));
+      const G = A.general, q = this.generalXZ(A, t, this._gq || (this._gq = {}));
+      const x = q.x, z = q.z, y = this.groundY(x, z);
+      let yaw = q.yaw;
+      // 溃散：拨马掉头，帅旗向后倾倒
+      const rT = at.melee(0.12), drop = A.routed ? sm(seg(t, rT - 0.08, rT + 0.4)) : 0;
+      if (A.routed) yaw += Math.PI * sm(seg(t, rT, rT + 0.23));
+      const ga = this.genAnim(A, t, G.ga || (G.ga = {}));
       G.horse.root.position.set(x, y, z);
       G.horse.root.rotation.set(0, yaw, 0);
       G.horse.setPose(ga.hclip, ga.ht);
@@ -3177,9 +3613,22 @@ void main() {
       G.fig.setPose(ga.rclip, ga.rt, { gallop: ga.hclip === 'gallop', blend: ga.bw > 0 ? bl : null });
       // 帅旗竖插在鞍后：战马人立（整匹马抬头约 42°）时旗杆只随之倾斜约四分之一，不像硬牌子一样向后倒、滑出画面
       const hb = G.horse.bones;
-      G.pole.rotation.x = -(hb.root.rotation.x + hb.body.rotation.x) * 0.75;
+      G.pole.rotation.x = -(hb.root.rotation.x + hb.body.rotation.x) * 0.75 - drop * 1.12;
+      G.pole.rotation.z = drop * 0.22;
       G.x = x; G.y = y; G.z = z;
-      G.flag.k = 0.85 + ga.move * 0.7;
+      G.flag.k = drop > 0 ? lerp(0.85 + ga.move * 0.7, 0.35, drop) : 0.85 + ga.move * 0.7 + (ga.rclip === 'victory' || ga.rclip === 'cheer' ? 0.25 : 0);
+    }
+    // 武将兵器的拖影：挥动的那几帧取刃尖 / 刃根（世界坐标）记一个采样；每帧更新（随时间轴淡出）
+    trails(t, sample) {
+      for (const A of this.armies) {
+        const G = A.general, ga = G.ga;
+        if (!G.trail) continue;
+        if (sample && ga && ga.trail > 0) {
+          G.fig.weaponTip(_v1); G.fig.weaponBase(_v2);
+          G.trail.push(t, _v1, _v2, ga.gold ? TRAIL_GOLD : TRAIL_PALE, ga.trail);
+        }
+        G.trail.update(t);
+      }
     }
     poseArrows(t) {
       const m = this.arrowMesh;

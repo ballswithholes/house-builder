@@ -255,6 +255,14 @@ const samePlan = (a, b) => (!a && !b) || (!!a && !!b && a.unit === b.unit && a.k
   && (a.move ? !!b.move && a.move.x === b.move.x && a.move.y === b.move.y : !b.move));
 let planErrors = 0, rngInPlan = 0;
 const kinds = [{}, {}];   // 新电脑各类行动的次数（攻 / 守）
+// 行动构成（第二轮）：mix[0 新 | 1 旧][攻 | 守][类别]；byGen：新电脑各武将的行动；duel：新电脑发起的单挑；rep：同一天对同一目标重复同一计策
+const mix = [[{}, {}], [{}, {}]];
+const byGen = {};
+const duelSt = [0, 1].map(() => ({ battles: 0, asked: 0, accepted: 0, won: 0, reask: 0, vsCmd: 0, perBattle: [] }));
+const repSt = { tactics: 0, repeats: 0 };
+const tacNames = [{}, {}];
+const OFF = ['attack', 'tactic', 'special', 'duel'];
+const genType = g => g.intel - g.war >= 15 ? 'strategist' : g.war - g.intel >= 15 ? 'warrior' : 'all-rounder';
 
 function fight(sp, legacy) {
   curTerrain = sp.terrain;
@@ -285,17 +293,41 @@ function fight(sp, legacy) {
   Mdl.planFor = function (u) { const t = hr(); const r = pf.call(this, u); tu = hr() - t; return r; };
   Mdl.planAction = function (u) { const t = hr(); const r = pa.call(this, u); timesOld.push(tu + hr() - t); return r; };
   let guard = 0, last = '';
+  const refused = new Set(), dn = [0, 0];
+  let phaseTac = {};
+  const note = (p, r) => {
+    const sd = p.unit.side, old = legacy[sd] ? 1 : 0;
+    mix[old][sd][p.kind] = (mix[old][sd][p.kind] || 0) + 1;
+    if (old) return;
+    const g = p.unit.gen, e = byGen[g.name] || (byGen[g.name] = { name: g.name, war: g.war, intel: g.intel, type: genType(g), n: 0, attack: 0, tactic: 0, special: 0, duel: 0, none: 0, formation: 0 });
+    e.n++; e[p.kind] = (e[p.kind] || 0) + 1;
+    if (p.kind === 'tactic') {
+      tacNames[sd][p.tactic.name] = (tacNames[sd][p.tactic.name] || 0) + 1;
+      const key = p.tactic.name + '@' + Mdl.units.indexOf(p.target);
+      repSt.tactics++; if (phaseTac[key]) repSt.repeats++;
+      phaseTac[key] = 1;
+    }
+    if (p.kind === 'duel') {
+      const d = duelSt[sd];
+      d.asked++; dn[sd]++;
+      if (p.target.commander) d.vsCmd++;
+      if (refused.has(p.unit)) d.reask++;
+      if (r && r.accepted) { d.accepted++; if (r.winner === 0) d.won++; } else refused.add(p.unit);
+    }
+  };
   const tr = TRACE && TRACE[0] === sp.label && (TRACE[1] === undefined || PAIRS[+TRACE[1]].legacy === legacy);
   if (tr) console.log(`--- ${sp.label} ratio ${sp.ratio.toFixed(2)} AP ${Mdl.actionPoints(0)}/${Mdl.actionPoints(1)} food ${Mdl.food.join('/')} terrain ${sp.terrain >= 0 ? TERRAINS[sp.terrain][0] : 'generated'}\n` + unitLine(Mdl) + '\n' + drawMap(Mdl));
   const name = u => String.fromCharCode((u.side === 0 ? 65 : 97) + Mdl.units.indexOf(u)) + u.gen.name;
   while (Mdl.result === 0 && guard++ < 200) {
     BM.aiLegacy = legacy[Mdl.side];
-    Mdl.aiRunPhase((p, r) => { last = p.kind + (p.tactic ? ':' + p.tactic.name : '') + (p.special ? ':' + p.special.name : ''); if (tr) console.log(`  d${Mdl.day} ${p.unit.side ? '守' : '攻'} ${name(p.unit)}${p.move ? ' →' + p.move.x + ',' + p.move.y : ''} ${p.kind}${p.tactic ? ':' + p.tactic.name : ''}${p.special ? ':' + p.special.name : ''}${p.formation >= 0 && p.kind === 'formation' ? ':' + SG.Defs.formations[p.formation].name : ''}${p.target ? ' @' + name(p.target) : ''}${p.value !== undefined ? ' v=' + Math.round(p.value) : ''}${r && r.dmg !== undefined ? ' dmg ' + r.dmg + (r.counter ? '/' + r.counter : '') : ''}${r && r.success === false ? ' (failed)' : ''}${r && r.accepted !== undefined ? (r.accepted ? ' duel won by ' + (r.winner === 0 ? 'challenger' : 'target') : ' declined') : ''}`); });
+    phaseTac = {};
+    Mdl.aiRunPhase((p, r) => { note(p, r); last = p.kind + (p.tactic ? ':' + p.tactic.name : '') + (p.special ? ':' + p.special.name : ''); if (tr) console.log(`  d${Mdl.day} ${p.unit.side ? '守' : '攻'} ${name(p.unit)}${p.move ? ' →' + p.move.x + ',' + p.move.y : ''} ${p.kind}${p.tactic ? ':' + p.tactic.name : ''}${p.special ? ':' + p.special.name : ''}${p.formation >= 0 && p.kind === 'formation' ? ':' + SG.Defs.formations[p.formation].name : ''}${p.target ? ' @' + name(p.target) : ''}${p.value !== undefined ? ' v=' + Math.round(p.value) : ''}${r && r.dmg !== undefined ? ' dmg ' + r.dmg + (r.counter ? '/' + r.counter : '') : ''}${r && r.success === false ? ' (failed)' : ''}${r && r.accepted !== undefined ? (r.accepted ? ' duel won by ' + (r.winner === 0 ? 'challenger' : 'target') : ' declined') : ''}`); });
     if (Mdl.result === 0) { const side = Mdl.side; Mdl.endSide(); if (tr && side === 1) console.log(`day ${Mdl.day}: ` + unitLine(Mdl) + '\n' + drawMap(Mdl)); }
   }
   if (tr) console.log('=> ' + Mdl.resultReason + ' day ' + Mdl.day);
   BM.aiLegacy = false;
   if (Mdl.result === 0) throw new Error('battle never ended');
+  for (let sd = 0; sd < 2; sd++) if (!legacy[sd]) { duelSt[sd].battles++; duelSt[sd].perBattle.push(dn[sd]); }
   checkState(Mdl, 'end');
   return {
     win: Mdl.result === 1, days: Mdl.day, timeout: Mdl.resultReason.indexOf('期限') >= 0, reason: Mdl.resultReason, last,
@@ -305,12 +337,16 @@ function fight(sp, legacy) {
   };
 }
 
+// 调参用：--pairs=1,3 只跑这几种配对（关卡随之失去意义）；--ai=key:值,key:值 临时改 BattleModel.AI 的参数
+const PSEL = typeof args.pairs === 'string' ? args.pairs.split(',').map(Number) : null;
+if (typeof args.ai === 'string') for (const kv of args.ai.split(',')) { const [k, v] = kv.split(':'); if (!(k in BM.AI)) throw new Error('unknown AI parameter ' + k); BM.AI[k] = parseFloat(v); }
 const res = PAIRS.map(() => []);
 let crashed = 0;
 for (const sp of specs) {
   if (TRACE && TRACE[0] !== sp.label) continue;
   for (let k = 0; k < PAIRS.length; k++) {
     if (TRACE && TRACE[1] !== undefined && +TRACE[1] !== k) continue;
+    if (PSEL && PSEL.indexOf(k) < 0) continue;
     try { res[k].push(Object.assign(fight(sp, PAIRS[k].legacy), { sp })); }
     catch (e) {
       crashed++; planErrors++;
@@ -372,6 +408,29 @@ console.log('  new (aiNext, whole side): ' + tm(timesNew) + ` (${retimed} re-tim
 console.log('  legacy (planFor + planAction, one unit): ' + tm(timesOld));
 const kd = k => Object.keys(kinds[k]).sort((a, b) => kinds[k][b] - kinds[k][a]).map(x => x + ' ' + kinds[k][x]).join(', ');
 console.log('-- new AI actions --\n  attacker: ' + kd(0) + '\n  defender: ' + kd(1));
+// 行动构成：进攻性的行动 = 普通攻击 + 计策 + 必杀 + 单挑（只移动、变阵不算）
+const offOf = c => sum(OFF, k => c[k] || 0);
+const share = (c, k) => { const t = offOf(c); return t ? (c[k] || 0) / t : 0; };
+const mixLine = c => OFF.map(k => `${k} ${c[k] || 0} (${pct(c[k] || 0, offOf(c))})`).join(', ') + `; move only ${c.none || 0}, formation ${c.formation || 0}`;
+const add = (a, b) => { const c = {}; for (const k of Object.keys(a).concat(Object.keys(b))) c[k] = (a[k] || 0) + (b[k] || 0); return c; };
+const mixNew = add(mix[0][0], mix[0][1]), mixOld = add(mix[1][0], mix[1][1]);
+console.log('-- action mix (offensive actions: attack + tactic + special + duel) --');
+console.log('  new attacker: ' + mixLine(mix[0][0]) + '\n  new defender: ' + mixLine(mix[0][1]) + '\n  new, both   : ' + mixLine(mixNew) + '\n  legacy, both: ' + mixLine(mixOld));
+const tn = k => Object.keys(tacNames[k]).sort((a, b) => tacNames[k][b] - tacNames[k][a]).slice(0, 10).map(x => x + ' ' + tacNames[k][x]).join(', ');
+console.log('  tactics used (new): attacker ' + tn(0) + ' | defender ' + tn(1));
+const types = ['strategist', 'all-rounder', 'warrior'];
+const byType = {};
+for (const t of types) byType[t] = { n: 0 };
+for (const e of Object.values(byGen)) { const c = byType[e.type]; c.n++; for (const k of OFF) c[k] = (c[k] || 0) + e[k]; }
+console.log('  by general type (智 − 武 ≥ 15 strategist, 武 − 智 ≥ 15 warrior):');
+for (const t of types) console.log(`    ${t.padEnd(11)} (${byType[t].n} generals): ` + OFF.map(k => `${k} ${pct(byType[t][k] || 0, offOf(byType[t]))}`).join(', ') + ` over ${offOf(byType[t])}`);
+const SHOW = ['诸葛亮', '周瑜', '司马懿', '陆逊', '郭嘉', '贾诩', '曹操', '刘备', '孙权', '关羽', '赵云', '张辽', '张飞', '许褚', '吕布', '典韦', '马超'];
+console.log('  example generals:');
+for (const nme of SHOW) { const e = byGen[nme]; if (e && offOf(e) >= 20) console.log(`    ${nme} (武 ${e.war} 智 ${e.intel}, ${e.type}): ` + OFF.map(k => `${k} ${pct(e[k], offOf(e))}`).join(', ') + ` over ${offOf(e)}`); }
+console.log(`  same tactic on the same target again on the same day: ${repSt.repeats} of ${repSt.tactics} tactic uses (${pct(repSt.repeats, repSt.tactics)})`);
+console.log('-- duels started by the new AI --');
+const duelRate = sd => duelSt[sd].asked / Math.max(1, duelSt[sd].battles);
+for (let sd = 0; sd < 2; sd++) { const d = duelSt[sd], pb = d.perBattle; console.log(`  ${sd ? 'defender' : 'attacker'}: ${duelRate(sd).toFixed(2)} challenges per battle (${d.asked} in ${d.battles}); accepted ${pct(d.accepted, d.asked)}, won ${pct(d.won, Math.max(1, d.accepted))} of accepted, vs commander ${pct(d.vsCmd, d.asked)}, by a general already refused this battle ${pct(d.reask, d.asked)}; battles with 0 / 1–2 / 3–4 / 5+ challenges: ${pb.filter(x => x === 0).length} / ${pb.filter(x => x >= 1 && x <= 2).length} / ${pb.filter(x => x >= 3 && x <= 4).length} / ${pb.filter(x => x >= 5).length}`); }
 
 // ------------------------------------------------------------ 关卡 --
 const rate = k => { const ok = res[k].filter(r => !r.error); return ok.filter(r => r.win).length / Math.max(1, ok.length); };
