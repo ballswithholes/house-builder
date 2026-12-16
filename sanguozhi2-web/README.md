@@ -35,7 +35,10 @@ text on the page and on canvases using the dictionary in `js/i18n-en.js`.
   change how hard they press you, not the rules: nobody attacks you for the first
   two years / one year / three months, and after an attack the others hold off for
   six / three / zero months — while the rulers fight each other from the start, so
-  the quiet year is for recruiting, allying and expanding. Everyone starts with full armies
+  the quiet year is for recruiting, allying and expanding. A player with only one city
+  gets a year more of quiet (half a year on 争霸), and a realm of one or two cities can
+  求庇护 in 外交: pay a bordering power with twice its troops each month, and neither
+  that power nor anyone weaker than it will attack. Everyone starts with full armies
   and enough gold and food; 全城征兵 / 全城操练 recruit or drill a whole city with one token.
 - **A world to govern, not only to conquer** (v5): 营建 projects, 通商 caravans, 探索
   expeditions, 邦交 (gifts, alliances, marriages, trade pacts, tribute), event cards

@@ -214,6 +214,45 @@ section(2, '规则（表格测试）', () => {
   const dG2 = E.giftDelta(a, t, 150, env);
   eq(dG2, Math.round(dG / 2), 'second gift within 6 months: halved');
   E.setRel(a, t, 0);
+  // ---- 求庇护（第五版）：小国向兵力 ≥ 2 倍的接壤强国称藩，庇护者不攻，兵力不及庇护者的势力也不攻
+  {
+    let sm = -1, P = -1;
+    for (const Fx of g.factions) { if (!Fx.alive || g.cityCount(Fx.id) > 2 || g.cityCount(Fx.id) < 1) continue; const ns = E.neighbors(Fx.id); if (ns.length) { sm = Fx.id; P = ns[0]; break; } }
+    ok(sm >= 0 && P >= 0, 'protect: a realm of ≤ 2 cities with a neighbour exists');
+    const saved = g.generals.map(x => x.troops);
+    for (const x of g.generals) if (x.faction === sm) x.troops = Math.min(x.troops, 800);
+    for (const x of g.generals) if (x.faction === P) x.troops = Math.max(x.troops, 6000);
+    const rest = g.factions.filter(Fx => Fx.alive && Fx.id !== sm && Fx.id !== P && g.generalsOf(Fx.id).length).map(Fx => Fx.id);
+    const weak = rest[0], strong = rest[1];
+    for (const x of g.generals) if (x.faction === weak) x.troops = 100;
+    g.generalsOf(strong)[0].troops = E.power(P) + 10000;
+    eq(E.canPropose('protect', sm, P, {}), null, 'protect: small realm may ask its strong neighbour');
+    ok(!!E.canPropose('protect', P, sm, {}), 'protect: the strong side cannot ask the weak one (' + E.canPropose('protect', P, sm, {}) + ')');
+    E.setRel(sm, P, 20);
+    const Xp = Math.round(E.facInc(sm) * 0.15);
+    near(E.chance('protect', sm, P, { pay: Xp }), Math.max(0.05, Math.min(0.95, 0.35 + 2 * Xp / E.facInc(P) + 20 / 250)), 'protect chance = 0.35 + 2 × pay / their income + rel / 250', 1e-12);
+    E.setRel(sm, P, 100);
+    let res = null;
+    for (let i = 0; i < 40 && !(res && res.ok); i++) res = E.propose('protect', sm, P, { pay: Math.round(E.facInc(sm) * 0.30) + 50, city: E.capitalOf(sm) });
+    ok(res && res.ok, 'protect: accepted (p ' + (res ? res.p : '?') + ')');
+    eq(E.protectorOf(sm), P, 'protectorOf = the protector');
+    ok(E.noAttack(sm, P) && E.noAttack(P, sm), 'protector and protégé do not attack each other (noAttack)');
+    const cityS = g.citiesOf(sm)[0];
+    eq(E.shieldOf(sm, weak), P, 'shieldOf: a faction weaker than the protector is deterred');
+    ok(Mods.cityProtected(cityS, weak), 'provider cityProtected: weaker faction may not attack the protégé');
+    ok(!Mods.cityProtected(cityS, strong), 'a faction stronger than the protector is not deterred');
+    ok(!Mods.cityProtected(cityS, P), 'the protector itself is covered by noAttack, not by cityProtected');
+    ok(/庇护/.test(SG.Conquest.attackBlocked(weak, cityS) || ''), 'attackBlocked names the protection (' + SG.Conquest.attackBlocked(weak, cityS) + ')');
+    ok(/已在其庇护之下/.test(E.canPropose('protect', sm, P, {}) || ''), 'protect: cannot ask again while protected');
+    { const pk = E.pactOf(sm, P, 'protect'); pk.until = g.monthIndex + 2;
+      eq(E.canPropose('protect', sm, P, {}), null, 'protect: may renew in the last 2 months');
+      let r2 = null; for (let i = 0; i < 40 && !(r2 && r2.ok); i++) r2 = E.propose('protect', sm, P, { pay: Math.round(E.facInc(sm) * 0.30) + 50, city: E.capitalOf(sm) });
+      ok(r2 && r2.ok && E.pactOf(sm, P, 'protect').until === g.monthIndex + 14, 'protect: renewal continues from the old end month (+12, no gap)'); }
+    ok(E.betrayalCost(sm, P) && /庇护之约/.test(E.betrayalCost(sm, P).text), 'attacking the protector is a betrayal of 庇护之约');
+    for (const q of s.pacts) if (q.kind === 'protect') q.until = g.monthIndex;   // 到期（pactOf 按 until 判断）
+    E.setRel(sm, P, 0);
+    g.generals.forEach((x, i) => { x.troops = saved[i]; });
+  }
   // ---- 羁绊 §3.4 / §11
   const liu = gen(g, '刘备'), guan = gen(g, '关羽'), zhang = gen(g, '张飞');
   eq(E.bondKind(liu, guan), 'sworn', '刘备–关羽 sworn at start'); eq(E.bondKind(guan, zhang), 'sworn', '关羽–张飞 sworn');

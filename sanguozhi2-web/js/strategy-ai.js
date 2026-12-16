@@ -166,14 +166,17 @@
     },
     isCaptive(gen) { return Conquest.pendingCaptives.has(gen.id); },
     // 第四版：势力 f 现在不能出征 target 的原因（中文）或 null —— 玩家的出征列表用（电脑另有自己的筛选，见 actCity）：
-    //   自己的城、同盟（含 ENGAGEMENT 的盟约，GameState.allied）、cityProtected（武林大会东道主停战，TOURNAMENT Q12）。
-    //   互不侵犯（提供者 noAttack：联姻、纳贡、停战）不在此列：玩家可以背约出征，后果由 ENGAGEMENT 结算（背约的德 / 声望）。
+    //   自己的城、同盟（含 ENGAGEMENT 的盟约，GameState.allied）、cityProtected（武林大会东道主停战，TOURNAMENT Q12；第五版的「求庇护」）。
+    //   互不侵犯（提供者 noAttack：联姻、纳贡、庇护、停战）不在此列：玩家可以背约出征，后果由 ENGAGEMENT 结算（背约的德 / 声望）。
     attackBlocked(f, target) {
       const g = G();
       if (!target) return '没有目标。';
       if (target.owner === f) return target.name + '是己方城池。';
       if (target.owner >= 0 && g.allied(target.owner, f)) return '与' + g.factions[target.owner].name + '有同盟，不能出征。';
-      if (cityProtected(target, f)) return '武林大会期间停战，' + target.name + '本月不受攻击。';
+      if (cityProtected(target, f)) {
+        const P = SG.Engage && SG.Engage.shieldOf ? SG.Engage.shieldOf(target.owner, f) : -1;   // 第五版「求庇护」
+        return P >= 0 ? target.name + '受' + g.factions[P].name + '庇护，我军兵力不及' + g.factions[P].name + '，不能出征。' : '武林大会期间停战，' + target.name + '本月不受攻击。';
+      }
       return null;
     },
     // 俘虏被俘时的身份 → { faction, wasRuler }（无记录时按现状）
@@ -564,6 +567,9 @@
     legacy: false,
     // 第五版电脑的可调参数与本月统计（tests 读）
     get AI() { return AI; },
+    // 开局保护（电脑不攻玩家）还剩几个月；只有一座城时按 AI.smallGrace 延长
+    graceLeft: () => graceLeft(),
+    graceMonths: () => graceMonths(),
 
     // 月末排队、待玩家应战的电脑进攻，在轮到它时重新核对（同月先结算的进攻可能已使城池易主、守军溃散或被俘）。
     // 返回 true：仍是对玩家的进攻（守军已按城中现有武将重建），交玩家应战。
@@ -732,6 +738,7 @@
     opening: { easy: 9, normal: 6, hard: 3 },   // 开局：这么多个月内群雄各自经营，只取空城，不攻有主的城（否则开局第一个月就有三家被灭，玩家还没动手天下已变）
     settle: 3,              // 安顿：开局这么多个月内电脑连空城也不取（玩家可以先手占邻近的空城；全电脑的测试局面里各家也因此晚三个月才接壤）
     grace: { easy: 24, normal: 12, hard: 3 },   // 对玩家的开局保护：这么多个月内电脑不进攻、不拉拢玩家（从容两年、寻常一年、争霸一季）；群雄之间照常相争，保护期满时邻国已经长大
+    smallGrace: { easy: 12, normal: 12, hard: 6 },   // 小国保护（第五版）：玩家只有一座城时，开局保护再延长这么多个月（取下第二座城即按常规期限）——孔融、张杨这样的一城之主不至于在保护期满的当月被灭
     breather: { easy: 6, normal: 3, hard: 0 },   // 喘息：有一家攻打过玩家之后，这么多个月内各家都不再来攻（争霸不限）——否则小国在保护期满的当月被几家轮番攻灭，玩家无从应对
     rest: { easy: 6, normal: 4, hard: 1 },   // 整顿：攻下一座有主的城后，隔这么多个月才再攻城（空城与围攻不限）——一家一年至多拿下 12 / rest 座
     tributeCities: 2,       // 事大：城数不超过此的小国向压得过自己的强邻纳贡求盟
@@ -825,7 +832,14 @@
   function cityWorth(c) { return (c.land + c.industry * 1.5 + c.town) / 700; }
   // 难度（g.difficulty：'easy' | 'normal' | 'hard'；缺省 normal）
   function diff() { const g = G(); return g.difficulty === 'easy' || g.difficulty === 'hard' ? g.difficulty : 'normal'; }
-  function graceMonths() { const v = AI.grace[diff()]; return v === undefined ? Balance.PlayerGraceMonths : v; }
+  function graceMonths() {
+    const v = AI.grace[diff()], g = G();
+    let m = v === undefined ? Balance.PlayerGraceMonths : v;
+    if (g && g.player >= 0 && g.cityCount(g.player) <= 1) m += AI.smallGrace[diff()] || 0;
+    return m;
+  }
+  // 开局保护还剩几个月（0 = 已过）；界面提示用
+  function graceLeft() { const g = G(); if (!g || g.player < 0) return 0; return Math.max(0, ScenarioData.StartYear * 12 + ScenarioData.StartMonth + graceMonths() - g.monthIndex); }
 
   // 从 S 出征 T 的人选（按战力；君主在有别人可派时不出城；至少留一人；留守须挡得住其余邻敌）→ 武将数组或 null
   function squadFor(f, S, T, P, gone) {

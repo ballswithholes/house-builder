@@ -534,7 +534,8 @@ console.log(`== 4. distribution: ${SEEDS} seeds × 18 rulers × ${MONTHS} months
       if (k !== 'harvest') ok(great <= 0.30, k + ' great ≤ 30 % (' + (100 * great).toFixed(1) + ' %)');
       if (['develop.land', 'develop.industry', 'develop.town', 'train'].indexOf(k) >= 0) {
         // 第五版：各军开局满编（Balance.Start.TroopFill）、训练 60–80，「满编练到 100」的精锐比从前常见——操练的上限放宽到 24 %
-        const hi = k === 'train' ? 0.24 : 0.16;
+        // 第五版小国保护（StrategyAI smallGrace）：一城之主多一年太平，满编练到 100 的次数随之增加（关掉延长时 23 %、打开时 25 %）——放宽到 27 %
+        const hi = k === 'train' ? 0.27 : 0.16;
         ok(great >= 0.05 && great <= hi, k + ' great 5–' + (hi * 100) + ' % (' + (100 * great).toFixed(1) + ' %)');
         ok(good >= 0.18 && good <= 0.40, k + ' good 18–40 % (' + (100 * good).toFixed(1) + ' %)');
       }

@@ -193,13 +193,18 @@ does not cheat: same tokens, same `Commands` and formulas, no sight of hidden of
   stronger neighbours a month (`AI.tributeCities`).
 - The player: nobody attacks or plots against the player for the first
   `AI.grace[difficulty]` months (24 / 12 / 3; the legacy v3 AI still uses
-  `Balance.PlayerGraceMonths`). After any ruler attacks the player, every ruler leaves
+  `Balance.PlayerGraceMonths`); while the player holds only one city this grows by
+  `AI.smallGrace[difficulty]` (12 / 12 / 6), and taking a second city returns it to the normal
+  length. `StrategyAI.graceMonths()` / `graceLeft()` give the current length / months left
+  (the calendar tooltip shows them). After any ruler attacks the player, every ruler leaves
   the player alone for `AI.breather[difficulty]` months (6 / 3 / 0; `faction.aiHit` on
   the player's faction holds the month). Measured with a scripted player who only
   refills troops and drills, never expands, allies or fights tactically (18 rulers × 2
   seeds, battles auto-resolved): survival after 1 / 3 / 5 years is 100 / 53 / 44 % on
   normal, 100 / 81 / 69 % on easy, 67 / 42 / 39 % on hard; a player who does nothing at
-  all on normal: 100 / 31 / 3 %.
+  all on normal: 100 / 31 / 3 %. With the one-city grace (18 rulers × 4 seeds, normal):
+  100 / 63 / 42 % (year 2: 69 → 100 %); a player who also asks for protection
+  (`SG.Engage` kind `protect`, below) whenever eligible: 100 / 79 / 63 %.
 - Tunables and counters: `StrategyAI.AI` (`AI.stats` counts attacks, sieges, plots …).
 - Saved AI state lives on the objects it concerns: `general.aiMoved`, `faction.aiWon`,
   `faction.aiPlot`, `faction.aiHit` (month indexes) and `G.difficulty` (`'easy' | 'normal' | 'hard'`,
@@ -522,7 +527,13 @@ wrappers build from SG.LPProps). The full API of each module is in its file head
 ## v4 engagement screens: `engage-screen.js` (`SG.EngageScreen`)
 
 The screens for the non-battle half of the game (design-v4/ENGAGEMENT.md §16). The rules stay in `engage-data.js` +
-`engage.js` (`SG.Engage`, pure, Node-testable); this file only draws and calls them. Load order in `index.html`:
+`engage.js` (`SG.Engage`, pure, Node-testable); this file only draws and calls them.
+v5 adds the diplomacy kind `protect` (求庇护): a realm of ≤ `CFG.protect.maxCities` (2) cities asks a bordering
+power with ≥ `CFG.protect.ratio` (2) × its troops; on success it pays a monthly sum (default 15 % of income) for 12
+months, the two do not attack each other (non-aggression, like tribute) and `Engage.shieldOf(o, att)` makes the
+provider `cityProtected` refuse attacks on the protégé by any faction with fewer troops than the protector.
+`Engage.protectorOf(o)` names the protector; renewal is allowed in the last `CFG.protect.renew` (2) months and
+continues from the old end month. Load order in `index.html`:
 `engage-data.js` after `titles-data.js`, `engage.js` after `titles.js`, `engage-screen.js` after `shop-screen.js` and
 before `tourney-screen.js` / `strategy-screen.js` (so its hooks register lazily on `DOMContentLoaded` / `load`).
 All styling is injected by the file itself (`<style id="sg-engage-style">`, classes `.sg-eng-*`); nothing was added to

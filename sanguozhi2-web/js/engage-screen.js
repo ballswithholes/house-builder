@@ -1238,6 +1238,8 @@ html.sg-short .sg-missions { display: none; }
 .sg-eng-act { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 56px; padding: 3px 4px; border: 0; border-radius: 8px; cursor: pointer; font: inherit; color: var(--ink); background: linear-gradient(180deg, #fffaf0, #f6ead0); box-shadow: inset 0 0 0 1.5px rgba(36, 26, 33, .7), 0 2px 0 rgba(90, 60, 30, .3); }
 .sg-eng-act b { font-family: var(--f-display); font-weight: 400; font-size: 1.05rem; letter-spacing: .04em; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .sg-eng-act b .ico { width: 20px; height: 20px; }
+html.sg-en .sg-eng-act b { font-size: .92rem; white-space: normal; text-align: center; line-height: 1.1; }
+html.sg-en .sg-eng-act b .ico { flex: none; }
 .sg-eng-act small { font-size: max(var(--fs-min), .76rem); color: var(--ink-3); white-space: nowrap; }
 .sg-eng-act.is-on { background: #fff2d2; box-shadow: inset 0 0 0 2.5px var(--zhu), 0 2px 0 rgba(90, 60, 30, .3); }
 .sg-eng-act.is-off b, .sg-eng-act.is-off small { opacity: .55; }
@@ -1250,7 +1252,7 @@ html.sg-short .sg-missions { display: none; }
 html.sg-short .sg-eng-act { min-height: 48px; }
 html.sg-short .sg-eng-dip-rel { font-size: 1.3rem; }
 `);
-  const PACT_ZH = { marriage: ['婚', 'var(--zhu)', '婚盟'], tribute: ['贡', 'var(--plum)', '岁贡'], truce: ['停', 'var(--indigo)', '停战'], trade: ['商', 'var(--ochre)', '通商'] };
+  const PACT_ZH = { marriage: ['婚', 'var(--zhu)', '婚盟'], tribute: ['贡', 'var(--plum)', '岁贡'], protect: ['庇', 'var(--jade)', '庇护'], truce: ['停', 'var(--indigo)', '停战'], trade: ['商', 'var(--ochre)', '通商'] };
   const relCol = r => (r >= 30 ? 'var(--good)' : r >= 0 ? 'var(--ochre)' : r > -40 ? 'var(--ember)' : 'var(--bad)');
   const relWord = r => (r >= 60 ? '亲善' : r >= 30 ? '友好' : r >= 0 ? '平平' : r > -40 ? '冷淡' : '敌视');
   function relBar(r) { const w = Math.abs(r) / 2, l = r >= 0 ? 50 : 50 - w; return '<span class="sg-eng-relbar" style="--c:' + relCol(r) + ';--l:' + l + '%;--w:' + w + '%"><i></i></span>'; }
@@ -1273,7 +1275,7 @@ html.sg-short .sg-eng-dip-rel { font-size: 1.3rem; }
     if (r > -50) return n + '对我军心存芥蒂。';
     return n + '与我军势同水火。';
   }
-  const DIP_ACTS = [['gift', '赠礼', 'gift'], ['ally', '结盟', 'ally'], ['marriage', '联姻', 'marriage'], ['trade', '通商', 'tradepact'], ['tribute', '纳贡', 'tribute'], ['demand', '索贡', 'tribute'], ['truce', '停战', 'truce']];
+  const DIP_ACTS = [['gift', '赠礼', 'gift'], ['ally', '结盟', 'ally'], ['marriage', '联姻', 'marriage'], ['trade', '通商', 'tradepact'], ['tribute', '纳贡', 'tribute'], ['protect', '求庇护', 'shield'], ['demand', '索贡', 'tribute'], ['truce', '停战', 'truce']];
   const diplomacyOn = () => live() && E().diplomacy !== false;
   function diplomacy(o) {
     o = o || {};
@@ -1282,7 +1284,7 @@ html.sg-short .sg-eng-dip-rel { font-size: 1.3rem; }
       const g = G(), EE = E(), f = g.player, C = EE.CFG, Bal = SG.Balance;
       const from = o.city && o.city.owner === f ? o.city : EE.capitalOf(f) || g.citiesOf(f)[0];
       let did = false, filter = 'near', sel = null, act = 'gift', envoy = null, hostage = null, last = null;
-      const P = { gift: 150, ally: Math.min(from.gold, Bal.AllianceGift || 100), tribute: 0, truce: 0 };
+      const P = { gift: 150, ally: Math.min(from.gold, Bal.AllianceGift || 100), tribute: 0, protect: 0, truce: 0 };
       const win = UI().window('engage-diplomacy', { title: '外交', seal: '交', info: '', width: 'min(1000px, calc(100vw - 16px))', height: 'min(690px, calc(100vh - 16px))', className: 'sg-eng sg-eng-dip', onClose: () => resolve(did) });
       const setInfo = () => win.setInfo('自' + esc(from.name) + '遣使 · 金 ' + n0(from.gold) + ' · 声望 ' + n0(EE.prestige(f)) + ' · 每次出使耗 1 枚令牌');
       const cols = h('div', 'sg-eng-cols', null, win.page), Lc = h('div', 'sg-eng-dip-l', null, cols), det = h('div', 'sg-eng-detail', null, cols);
@@ -1293,7 +1295,7 @@ html.sg-short .sg-eng-dip-rel { font-size: 1.3rem; }
       const seg = UI().segmented(Lc, [['near', '接壤'], ['pact', '有约'], ['all', '全部 ' + others.length]], filter, v => { filter = v; drawList(); });
       const list = h('div', 'sg-eng-list', null, Lc);
       const envoys = () => [g.ruler(f)].concat(leadersIn(from).sort((a, b) => Math.max(b.intel, b.pol) - Math.max(a.intel, a.pol)).slice(0, 5));
-      const params = kind => { const p = { envoy, city: from }; if (kind === 'gift' || kind === 'ally' || kind === 'truce') p.gold = P[kind]; if (kind === 'tribute') p.pay = P.tribute || Math.max(5, Math.round(EE.facInc(f) * C.tribute.share)); if (hostage && kind !== 'gift' && kind !== 'trade' && kind !== 'demand') p.hostage = hostage; return p; };
+      const params = kind => { const p = { envoy, city: from }; if (kind === 'gift' || kind === 'ally' || kind === 'truce') p.gold = P[kind]; if (kind === 'tribute') p.pay = P.tribute || Math.max(5, Math.round(EE.facInc(f) * C.tribute.share)); if (kind === 'protect') p.pay = P.protect || Math.max(5, Math.round(EE.facInc(f) * C.protect.share)); if (hostage && kind !== 'gift' && kind !== 'trade' && kind !== 'demand') p.hostage = hostage; return p; };
       function rowsOf() {
         let xs = others.filter(F => (filter === 'near' ? near.has(F.id) : filter === 'pact' ? hasPact(F.id) : true));
         xs = xs.slice().sort((a, b) => (near.has(b.id) ? 1 : 0) - (near.has(a.id) ? 1 : 0) || EE.rel(f, b.id) - EE.rel(f, a.id) || a.id - b.id);
@@ -1321,7 +1323,7 @@ html.sg-short .sg-eng-dip-rel { font-size: 1.3rem; }
           '<span class="sg-eng-dip-rel sg-keepc" style="color:' + relCol(r) + '">' + (r > 0 ? '+' : '') + r + '<small>' + relWord(r) + '</small></span>', det);
         const pl = [];
         if (g.allied(f, t)) { const u = g.alliance ? g.alliance[f * g.factions.length + t] : 0; pl.push('<span class="sg-eng-chip is-gain">同盟' + (u > g.monthIndex ? '（余 ' + (u - g.monthIndex) + ' 月）' : '') + '</span>'); }
-        for (const p of EE.pacts(f)) { if (p.a !== t && p.b !== t) continue; const z = PACT_ZH[p.kind]; pl.push('<span class="sg-eng-chip is-gold">' + (z ? z[2] : p.kind) + (p.kind === 'tribute' ? (p.payer === f ? '：我每月付 ' : '：彼每月付 ') + n0(p.pay) : '') + '（余 ' + (p.until - g.monthIndex) + ' 月）</span>'); }
+        for (const p of EE.pacts(f)) { if (p.a !== t && p.b !== t) continue; const z = PACT_ZH[p.kind]; pl.push('<span class="sg-eng-chip is-gold">' + (z ? z[2] : p.kind) + (p.kind === 'tribute' || p.kind === 'protect' ? (p.payer === f ? '：我每月付 ' : '：彼每月付 ') + n0(p.pay) : '') + '（余 ' + (p.until - g.monthIndex) + ' 月）</span>'); }
         if (EE.atWar(f, t)) pl.push('<span class="sg-eng-chip is-cost">交战之余（' + C.rel.warMonths + ' 个月内动过刀兵）</span>');
         h('div', 'sg-eng-chips', '<span class="sg-eng-mood">' + esc(moodLine(f, t)) + '</span>' + pl.join(''), det);
         if (last) h('div', 'sg-eng-dip-res' + (last.ok ? '' : ' is-bad'), (last.p !== undefined && last.p !== null && last.kind !== 'gift' ? '成算 ' + pc(last.p) + '——' : '') + esc(last.text), det);
@@ -1351,6 +1353,7 @@ html.sg-short .sg-eng-dip-rel { font-size: 1.3rem; }
           else if (kind === 'marriage') { cost = C.marriage.cost + C.marriage.costPerCity * g.cityCount(f); s = '聘礼 <b>' + n0(cost) + '</b>（不成不退），成算 <b>' + pc(p) + '</b>。事成：婚盟 ' + C.marriage.months + ' 个月（互不侵犯并同盟），好感 +' + C.rel.marriage + '、两家声望 +' + C.prestige.marriage + '。一局至多联姻 ' + C.marriage.max + ' 次。'; }
           else if (kind === 'trade') { cost = 0; s = '不花钱，成算 <b>' + pc(p) + '</b>。事成：通商协定 ' + C.trade.months + ' 个月——往其城的商队利润 +' + pc(C.caravan.pact) + '，相邻之城收入 +' + pc(C.trade.income) + '，好感 +' + C.rel.trade + '。'; }
           else if (kind === 'tribute') { cost = 0; s = '每月纳金 <b>' + n0(pp.pay) + '</b>，共 ' + C.tribute.months + ' 个月，换对方不犯我境。成算 <b>' + pc(p) + '</b>。付不出则约废、好感 ' + C.tribute.breakRel + '。'; }
+          else if (kind === 'protect') { cost = 0; s = '奉表称藩，每月纳金 <b>' + n0(pp.pay) + '</b>，共 ' + C.protect.months + ' 个月。事成：' + esc(sel.name) + '不犯我境，<b>兵力不及' + esc(sel.name) + '的诸侯也不敢来攻</b>。成算 <b>' + pc(p) + '</b>。只有不超过 ' + C.protect.maxCities + ' 座城的小国、向兵力 ' + C.protect.ratio + ' 倍于己的接壤强国才能求；期满前 ' + C.protect.renew + ' 个月可续约；付不出则约废、好感 ' + C.protect.breakRel + '。'; }
           else if (kind === 'demand') { cost = 0; s = '以兵威迫其岁岁纳贡（约其收入的 ' + pc(C.tribute.share) + '，' + C.tribute.months + ' 个月，期间互不侵犯）。成算 <b>' + pc(p) + '</b>；被拒则好感 ' + C.demand.refuseRel + '。'; }
           else if (kind === 'truce') { cost = P.truce; s = '罢兵休战' + (P.truce ? '，另赠金 <b>' + n0(P.truce) + '</b>（不成不退）' : '') + '。成算 <b>' + pc(p) + '</b>。事成：' + C.truce.months + ' 个月互不侵犯，好感 +' + C.rel.truce + '、声望 +' + C.prestige.truce + '。'; }
           line.innerHTML = s;
@@ -1361,7 +1364,8 @@ html.sg-short .sg-eng-dip-rel { font-size: 1.3rem; }
         if (kind === 'ally') slide('ally', 0, Math.min(from.gold, 600), 10, '礼金');
         if (kind === 'truce') slide('truce', 0, Math.min(from.gold, 800), 10, '赠金');
         if (kind === 'tribute') { const inc = EE.facInc(f), lo = Math.max(5, Math.round(inc * C.tribute.shareLo)), hi = Math.max(lo + 5, Math.round(inc * C.tribute.shareHi)); if (!P.tribute) P.tribute = clamp(Math.round(inc * C.tribute.share), lo, hi); slide('tribute', lo, hi, 1, '月贡'); }
-        if (kind === 'ally' || kind === 'marriage' || kind === 'tribute' || kind === 'truce') {
+        if (kind === 'protect') { const inc = EE.facInc(f), lo = Math.max(5, Math.round(inc * C.protect.shareLo)), hi = Math.max(lo + 5, Math.round(inc * C.protect.shareHi)); if (!P.protect) P.protect = clamp(Math.round(inc * C.protect.share), lo, hi); slide('protect', lo, hi, 1, '月金'); }
+        if (kind === 'ally' || kind === 'marriage' || kind === 'tribute' || kind === 'protect' || kind === 'truce') {
           const hs = leadersIn(from).filter(x => !envoy || x.id !== envoy.id);
           if (hs.length && g.officersIn(from).length >= 2) {
             const row = h('div', 'sg-eng-remember', '<span>质子（成算 +' + pc(C.hostage.base) + ' 起；约满归来）</span>', cfg);

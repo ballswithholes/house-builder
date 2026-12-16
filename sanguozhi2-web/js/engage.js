@@ -29,7 +29,8 @@
    dismiss(card)（× 关闭：安全的免费项，R4）· pendingCards(f) · onCommand(cmd, res)
    order(c) orderTarget(c) prestige(f) prestigeName(f) fameBonus(f) virtueBonus(f) addPrestige(f, v, why)
    rel(a, b) addRel(a, b, d) atWar(a, b) pacts(f) pactOf(a, b, kind?) noAttack(a, b) needK(f, t) betrayalCost(f, t)
-   chance(kind, f, t, opts) propose(kind, f, t, opts) → { ok, text, pact, p }    kind ∈ gift ally marriage tribute demand truce trade
+   chance(kind, f, t, opts) propose(kind, f, t, opts) → { ok, text, pact, p }    kind ∈ gift ally marriage tribute protect demand truce trade
+   shieldOf(o, att) → 庇护者势力编号或 -1（第五版「求庇护」：o 每月付金给强邻 P；P 不攻 o，兵力不如 P 的势力也不攻 o——提供者 cityProtected）
    bond(a, b) bondsOf(gen) addAff(a, b, d) battleBonus(unit, model) → { atk, def } isRival(a, b) rivalDmg(a, b)
    buildable(c) → [{ id, name, cost, work, ok, why, months }] startProject(c, id, supId) project(c) projects(c) hasProject(c, id) projectName(id, fam)
    caravanTargets(c, leader) → [{ city, hops, margin, risk, months, expected, foreign }] sendCaravan(c, leader, cityId, invest) caravans(f)
@@ -73,11 +74,15 @@
     minorEvents: ['bumper', 'volunteers', 'banquet', 'homesick', 'restless', 'quake', 'fire', 'nile'],
     delegate: 'minor',            // Node / 无设置时的缺省（设置第 51 行 engage.delegate：'minor' 小事委任 · 'ask' 全部询问）
     // §3.3 / §10 邦交
-    rel: { attack: -25, conquer: -15, discord: -5, persuade: -8, ally: 10, truce: 15, marriage: 30, tribute: 10, trade: 5, caravan: 3, warMonths: 12, friendly: 60,
-      floors: { marriage: 50, ally: 30, tribute: 20, truce: 20, trade: 20 }, inner: 30, innerEvery: 2, outerEvery: 3, allyMin: -20 },
+    rel: { attack: -25, conquer: -15, discord: -5, persuade: -8, ally: 10, truce: 15, marriage: 30, tribute: 10, protect: 10, trade: 5, caravan: 3, warMonths: 12, friendly: 60,
+      floors: { marriage: 50, ally: 30, tribute: 20, protect: 20, truce: 20, trade: 20 }, inner: 30, innerEvery: 2, outerEvery: 3, allyMin: -20 },
     gift: { min: 50, cap: 25, base: 8, perCity: 2, halfMonths: 6 },
     marriage: { months: 48, cost: 300, costPerCity: 50, max: 3, base: 0.20, relDiv: 250, virtueDiv: 400, smaller: 0.10, prestigeDiv: 5000, prestigeMax: 0.10, lo: 0.05, hi: 0.85, minRel: 30, virtueEv: 2 },
     tribute: { months: 12, share: 0.08, shareLo: 0.05, shareHi: 0.20, base: 0.40, relDiv: 300, lo: 0.05, hi: 0.95, breakRel: -20 },
+    // 第五版「求庇护」：至多 maxCities 座城的小国向兵力 ≥ ratio 倍的接壤强国称藩，每月付金（收入的 share，可在 shareLo–shareHi 间调），
+    // 换 months 个月的庇护：对方不攻我（互不侵犯），兵力不如对方的势力也不攻我。成算 = base + 2 × 月金 ÷ 对方收入 + 好感 ÷ relDiv（+ 质子）。
+    // 期满前 renew 个月内可续约（续上 months 个月，接着原约的期满月算，不留空档）
+    protect: { months: 12, share: 0.15, shareLo: 0.10, shareHi: 0.30, maxCities: 2, ratio: 2, base: 0.35, relDiv: 250, lo: 0.05, hi: 0.95, breakRel: -20, renew: 2 },
     demand: { ratio: 2, base: 0.15, perRatio: 0.15, fameDiv: 400, relDiv: 400, lo: 0.05, hi: 0.75, refuseRel: -20 },
     truce: { months: 12, base: 0.20, incomeK: 6, relDiv: 300, troopK: 0.2, lo: 0.05, hi: 0.80 },
     trade: { months: 24, minRel: 10, base: 0.35, relDiv: 200, polDiv: 400, lo: 0.10, hi: 0.90, margin: 0.05, income: 0.03 },
@@ -261,7 +266,7 @@
   let pactVer = 0;
   function activePacts() { const mi = G().monthIndex; return st().pacts.filter(p => p.until > mi); }
   function pactOf(a, b, kind) { const l = pactIndex().get(pkey(a, b)); if (!l) return null; const mi = G().monthIndex; for (const p of l) if (p.until > mi && (!kind || p.kind === kind)) return p; return null; }
-  const NONAGGRO = new Set(['marriage', 'tribute', 'truce']);
+  const NONAGGRO = new Set(['marriage', 'tribute', 'protect', 'truce']);
   function nonAggro(a, b) { const l = pactIndex().get(pkey(a, b)); if (!l) return false; const mi = G().monthIndex; for (const p of l) if (p.until > mi && NONAGGRO.has(p.kind)) return true; return false; }
   function pactsOf(f) { return activePacts().filter(p => p.a === f || p.b === f); }
   function addPact(a, b, kind, months, extra) {
@@ -271,6 +276,18 @@
     Engage.stats.pacts[kind] = (Engage.stats.pacts[kind] || 0) + 1;
     return p;
   }
+  // 庇护（第五版）：o 正受某强国庇护、而 att 的兵力不如那个强国 → 返回庇护者；否则 -1。庇护者自己由互不侵犯管着（不在此列）
+  function shieldOf(o, att) {
+    if (!live() || !sub('diplomacy') || o < 0 || att < 0 || o === att) return -1;
+    const g = G(), mi = g.monthIndex;
+    for (const p of st().pacts) {
+      if (p.kind !== 'protect' || p.until <= mi || p.payer !== o) continue;
+      const P = p.a === o ? p.b : p.a;
+      if (P !== att && g.factions[P] && g.factions[P].alive && power(att) < power(P)) return P;
+    }
+    return -1;
+  }
+  function protectorOf(o) { if (!live()) return -1; const mi = G().monthIndex; const p = st().pacts.find(q => q.kind === 'protect' && q.until > mi && q.payer === o); return p ? (p.a === o ? p.b : p.a) : -1; }
   function vassalOk(a, b) { return G().allied(a, b) || nonAggro(a, b); }
   function noAttack(a, b) { if (!sub('diplomacy') || a < 0 || b < 0 || a === b) return false; return nonAggro(a, b) || rel(a, b) >= CFG.rel.friendly; }
   let MEMO = null;   // monthEnd 期间的缓存（势力兵力、邻国、在野隐士的城 …）；易主 / 归附 / 投奔时清空
@@ -1719,6 +1736,7 @@
       case 'ally': { if (r < CFG.rel.allyMin) return 0; const p = SG.Commands.allyChance(f, t, o.gold || 0, env); return Math.min(SG.Mods ? SG.Mods.CAPS.ally : 0.9, p + hb); }
       case 'marriage': { const M2 = CFG.marriage; return clamp(M2.base + r / M2.relDiv + virtueOf(f) / M2.virtueDiv + (g.cityCount(t) <= g.cityCount(f) ? M2.smaller : 0) + Math.min(M2.prestigeMax, prestigeOf(f) / M2.prestigeDiv) + hb, M2.lo, M2.hi); }
       case 'tribute': { const T = CFG.tribute; const X = o.pay || Math.round(facInc(f) * T.share); return clamp(T.base + 2 * X / Math.max(1, facInc(t)) + r / T.relDiv + hb, T.lo, T.hi); }
+      case 'protect': { const T = CFG.protect; const X = o.pay || Math.round(facInc(f) * T.share); return clamp(T.base + 2 * X / Math.max(1, facInc(t)) + r / T.relDiv + hb, T.lo, T.hi); }
       case 'demand': { const Dm = CFG.demand; const ratio = power(f) / Math.max(1, power(t)); return clamp(Dm.base + Dm.perRatio * (ratio - 2) + fameOf(f) / Dm.fameDiv + r / Dm.relDiv, Dm.lo, Dm.hi); }
       case 'truce': { const T = CFG.truce; return clamp(T.base + (o.gold || 0) / (T.incomeK * Math.max(1, facInc(t))) + r / T.relDiv + T.troopK * clamp(power(f) / Math.max(1, power(t)) - 1, -0.5, 0.5) + hb, T.lo, T.hi); }
       case 'trade': { const T = CFG.trade; return clamp(T.base + r / T.relDiv + (env ? env.pol : 50) / T.polDiv, T.lo, T.hi); }
@@ -1745,6 +1763,16 @@
         return null;
       }
       case 'tribute': return nonAggro(f, t) ? '已有互不侵犯之约' : null;
+      case 'protect': {
+        const T = CFG.protect, cur = protectorOf(f);
+        if (cur === t) { const p = pactOf(f, t, 'protect'); const left = p ? p.until - g.monthIndex : 0; if (left > T.renew) return `已在其庇护之下（余 ${left} 月；最后 ${T.renew} 个月可续约）`; }
+        if (cur >= 0 && cur !== t) return `已在${g.factions[cur].name}庇护之下`;
+        if (g.cityCount(f) > T.maxCities) return `只有不超过 ${T.maxCities} 座城的小国才能求庇护`;
+        if (neighbors(f).indexOf(t) < 0) return '须与对方接壤';
+        if (power(t) < T.ratio * Math.max(1, power(f))) return `对方兵力须为我 ${T.ratio} 倍以上`;
+        if (g.allied(f, t)) return '已是同盟';
+        return null;
+      }
       case 'demand': {
         if (power(f) < CFG.demand.ratio * Math.max(1, power(t))) return `兵力须为对方 ${CFG.demand.ratio} 倍以上`;
         if (neighbors(f).indexOf(t) < 0) return '须与对方接壤';
@@ -1851,6 +1879,24 @@
         else res = { ok: false, text: `${T.name}不屑于此。`, p };
         break;
       }
+      case 'protect': {
+        const Tc = CFG.protect;
+        const pay = Math.max(5, Math.round(o.pay || facInc(f) * Tc.share));
+        const p = chance('protect', f, t, Object.assign({}, o, { pay }));
+        const ok = k.nextDouble() < p;
+        envExp(ok);
+        const old = pactOf(f, t, 'protect');
+        if (ok && old) {   // 续约：接着原约的期满月再算 months 个月，月金按新数
+          old.until += Tc.months; old.pay = pay; pactVer++;
+          addRel(f, t, CFG.rel.protect); cnt(f, 'protects');
+          res = { ok: true, text: `${T.name}答应续约，再庇护 ${Tc.months} 个月。`, pact: old, p };
+        } else if (ok) {
+          const pact = addPact(f, t, 'protect', Tc.months, Object.assign({ payer: f, pay }, o.hostage && sendHostage(f, t, o.hostage, Tc.months) ? { hostage: o.hostage.id } : {}));
+          addRel(f, t, CFG.rel.protect); cnt(f, 'protects');
+          res = { ok: true, text: `${T.name}许以庇护：${Tc.months} 个月内不犯我境，兵力不及${T.name}的诸侯也不敢来攻。`, pact, p };
+        } else res = { ok: false, text: `${T.name}无意庇护。`, p };
+        break;
+      }
       case 'demand': {
         const p = chance('demand', f, t, o);
         const ok = k.nextDouble() < p;
@@ -1884,7 +1930,7 @@
       }
     }
     if (kind !== 'ally') {
-      const stingKind = { gift: 'gift', marriage: 'marriage', tribute: 'tribute', demand: 'tribute', truce: 'truce', trade: 'tradepact', ally: 'diplomacy' }[kind];
+      const stingKind = { gift: 'gift', marriage: 'marriage', tribute: 'tribute', protect: 'tribute', demand: 'tribute', truce: 'truce', trade: 'tradepact', ally: 'diplomacy' }[kind];
       if (SG.Commands && typeof SG.Commands.record === 'function' && from) SG.Commands.record(stingKind, from, env, { ok: !!res.ok, sub: kind, target: t, p: res.p === undefined ? null : res.p, tier: res.ok ? (kind === 'marriage' ? 'great' : 'good') : 'miss' });
     }
     return res;
@@ -1897,7 +1943,7 @@
     if (!p || !NONAGGRO.has(p.kind)) return null;
     const m = p.kind === 'marriage';
     return { kind: p.kind, prestige: m ? CFG.prestige.betrayMarriage : CFG.prestige.betray, virtue: -(m ? CFG.betray.marriageVirtue : CFG.betray.otherVirtue), rel: m ? -CFG.betray.marriageRel : 0,
-      text: `背约：${{ marriage: '婚盟', tribute: '纳贡之约', truce: '停战之约' }[p.kind]}作废，德 ${m ? CFG.betray.marriageVirtue : CFG.betray.otherVirtue}、声望 −${m ? CFG.prestige.betrayMarriage : CFG.prestige.betray}` + (m ? `、好感 ${CFG.betray.marriageRel}` : '') + (p.hostage !== undefined && p.payer !== t ? '，质子将为对方所拘' : '') };
+      text: `背约：${{ marriage: '婚盟', tribute: '纳贡之约', protect: '庇护之约', truce: '停战之约' }[p.kind]}作废，德 ${m ? CFG.betray.marriageVirtue : CFG.betray.otherVirtue}、声望 −${m ? CFG.prestige.betrayMarriage : CFG.prestige.betray}` + (m ? `、好感 ${CFG.betray.marriageRel}` : '') + (p.hostage !== undefined && p.payer !== t ? '，质子将为对方所拘' : '') };
   }
   function betray(f, t) {
     const g = G();
@@ -2221,7 +2267,7 @@
       const k = rngAt(g.monthIndex + 1, 'aitp', h);
       const e = g.factions[h].eng;
       if (st().cards.some(c => !c.done && c.from === h)) continue;
-      if (power(h) >= Dm.ratio * (power(f) + 1) && rel(h, f) <= Dm.maxRel && !nonAggro(f, h) && !g.allied(f, h) && (e.lastDemand === undefined ? -99 : e.lastDemand) + Dm.everyMonths <= g.monthIndex && k.nextDouble() < Dm.p) {
+      if (power(h) >= Dm.ratio * (power(f) + 1) && rel(h, f) <= Dm.maxRel && !nonAggro(f, h) && !g.allied(f, h) && shieldOf(f, h) < 0 && (e.lastDemand === undefined ? -99 : e.lastDemand) + Dm.everyMonths <= g.monthIndex && k.nextDouble() < Dm.p) {
         e.lastDemand = g.monthIndex; Engage.stats.demand++;
         const pay = Math.max(5, Math.round(facInc(f) * Dm.share));
         const thr = threatFrom(f, h) > g.troopsIn(capitalOf(f) || g.citiesOf(f)[0]) * 0.8;
@@ -2634,13 +2680,13 @@
     }
     // 贡金（AIBudget 的底线规则：电脑付不起当月跳过；玩家付不起 → 约止，好感 −20）
     for (const p of s.pacts) {
-      if (p.kind !== 'tribute' || p.until <= g.monthIndex || !p.pay) continue;
+      if ((p.kind !== 'tribute' && p.kind !== 'protect') || p.until <= g.monthIndex || !p.pay) continue;
       const payer = p.payer, recv = p.payer === p.a ? p.b : p.a;
       if (!g.factions[payer].alive || !g.factions[recv].alive) { p.until = g.monthIndex; continue; }
       const dst = capitalOf(recv);
       if (isPlayer(payer)) {
         const src = payFrom(payer, p.pay);
-        if (!src || !dst) { p.until = g.monthIndex; addRel(payer, recv, CFG.tribute.breakRel); news(`无力缴纳岁贡，与${g.factions[recv].name}之约作废。`); continue; }
+        if (!src || !dst) { p.until = g.monthIndex; addRel(payer, recv, CFG[p.kind].breakRel); news(p.kind === 'protect' ? `无力缴纳庇护之资，${g.factions[recv].name}的庇护作罢。` : `无力缴纳岁贡，与${g.factions[recv].name}之约作废。`); continue; }
         src.gold -= p.pay; dst.gold += p.pay; cnt(payer, 'spend:tribute', p.pay);
       } else {
         const A = SG.AIBudget;
@@ -2857,6 +2903,7 @@
     bondAtk: (u, model) => battleBonus(u, model).atk,
     bondDef: (u, model) => battleBonus(u, model).def,
     noAttack: (a, b) => (live() ? noAttack(a, b) : false),
+    cityProtected: (c, f) => (live() && c && c.owner >= 0 && f >= 0 ? shieldOf(c.owner, f) >= 0 : false),
     needK: (f, t) => {
       if (!sub('diplomacy') || !t || t.owner < 0) return 0;
       const e = G().factions[t.owner].eng;
@@ -2916,7 +2963,7 @@
     fameBonus: f => (SG.Mods ? SG.Mods.fameBonus(f) : 0), virtueBonus: f => (SG.Mods ? SG.Mods.virtue(f) - SG.Mods.baseVirtue(f) : 0),
     // 邦交
     rel, addRel, setRel, atWar, pacts: f => (live() ? pactsOf(f) : []), pactOf, noAttack, needK: (f, t) => PROVIDERS.needK(f, t), betrayalCost,
-    chance, canPropose, propose, giftDelta, envoyK, neighbors, power, facInc, capitalOf,
+    chance, canPropose, propose, giftDelta, envoyK, neighbors, power, facInc, capitalOf, shieldOf, protectorOf,
     // 羁绊
     bond: (a, b) => (live() ? bondRec(a, b) : null), bondKind, bondsOf, affinitiesOf, addAff, setKind, battleBonus, isRival, rivalDmg, bondShield,
     // 营建

@@ -345,6 +345,13 @@
     _yearStrip(g) {
       let s = '<b>' + g.year + ' 年 · ' + monthZh(g.month) + '</b>　' + SEASON_ZH[g.month] + ' · ' + TERM[g.month] + '<br>';
       for (let m = 1; m <= 12; m++) s += '<span class="' + (m === g.month ? 'sg-goldc' : 'sg-muted') + '">' + monthZh(m).replace('月', '') + '</span>' + (m === 7 ? '<small>（秋收）</small>' : m === 1 && SG.Tourney ? '<small>（武林大会）</small>' : '') + (m < 12 ? '·' : '');
+      // 第五版：开局保护还剩几个月、受谁庇护
+      try {
+        const n = SG.StrategyAI && SG.StrategyAI.graceLeft ? SG.StrategyAI.graceLeft() : 0;
+        if (n > 0) s += '<br><small>开局保护：诸侯还有 ' + n + ' 个月不来攻' + (g.cityCount(g.player) <= 1 ? '（一城之主，保护延长）' : '') + '</small>';
+        const E = SG.Engage, P = E && E.protectorOf ? E.protectorOf(g.player) : -1;
+        if (P >= 0) { const p = E.pactOf(g.player, P, 'protect'); s += '<br><small>受' + esc(g.factions[P].name) + '庇护' + (p ? '（余 ' + (p.until - g.monthIndex) + ' 月）' : '') + '：兵力不及' + esc(g.factions[P].name) + '的诸侯不来攻</small>'; }
+      } catch (e) { /* 忽略 */ }
       return s;
     },
     _refillAnim() {

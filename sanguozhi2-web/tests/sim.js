@@ -1640,6 +1640,33 @@ try {
   console.log('(7h) progression weight FAILED: ' + (e.stack || e));
 }
 
+// (7i) 第五版小国保护：玩家只有一座城时开局保护延长（StrategyAI AI.smallGrace），取下第二座城即恢复常规期限
+try {
+  const g = SG.G = GameState.newGame('liubei');
+  const AIc = StrategyAI.AI;
+  const lines = [];
+  for (const d of ['easy', 'normal', 'hard']) {
+    g.difficulty = d;
+    const base = AIc.grace[d], extra = AIc.smallGrace[d];
+    const own = g.citiesOf(g.player);
+    if (own.length !== 1) throw new Error('刘备 should start with one city, has ' + own.length);
+    const one = StrategyAI.graceMonths();
+    if (one !== base + extra) throw new Error(`${d}: one-city grace ${one} ≠ ${base} + ${extra}`);
+    const nb = g.cities[own[0].links[0]], o0 = nb.owner;
+    nb.owner = g.player;
+    const two = StrategyAI.graceMonths();
+    nb.owner = o0;
+    if (two !== base) throw new Error(`${d}: two-city grace ${two} ≠ ${base}`);
+    lines.push(`${d} ${one}/${two}`);
+  }
+  g.difficulty = 'normal';
+  if (StrategyAI.graceLeft() !== AIc.grace.normal + AIc.smallGrace.normal) throw new Error('graceLeft at the start should equal the one-city grace: ' + StrategyAI.graceLeft());
+  console.log('(7i) small-realm grace (one city / two cities, months): ' + lines.join(', ') + ' OK');
+} catch (e) {
+  fails++;
+  console.log('(7i) small-realm grace FAILED: ' + (e.stack || e));
+}
+
 console.log(`total ${((Date.now() - t0) / 1000).toFixed(1)}s`);
 console.log(fails === 0 ? 'ALL OK' : 'FAILURES: ' + fails);
 process.exitCode = fails;

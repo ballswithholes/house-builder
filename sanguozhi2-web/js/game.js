@@ -676,9 +676,9 @@
       let last = 'normal';
       try { const v = window.localStorage.getItem(KEY); if (v === 'easy' || v === 'hard') last = v; } catch (e) { /* 忽略 */ }
       const list = [
-        { id: 'easy', name: '从容', sub: '开局两年无人来犯', desc: '诸侯扩张较慢，不对你用离间、拉拢之计，没有十足把握不来攻城；来攻一次之后半年内各家都不再犯。适合初次上手。' },
-        { id: 'normal', name: '寻常', sub: '开局一年无人来犯', desc: '诸侯各按性格用兵：会集结、合围、结盟、纳贡，也会离间拉拢你麾下忠诚不高的武将。这一年里邻国照样壮大——趁早征兵、结盟、扩张。' },
-        { id: 'hard', name: '争霸', sub: '开局三个月后即可能被攻', desc: '诸侯连战不休、扩张不设限，更敢于攻打你的城池，几家可以轮番来攻。' },
+        { id: 'easy', name: '从容', sub: '开局两年无人来犯', desc: '诸侯扩张较慢，不对你用离间、拉拢之计，没有十足把握不来攻城；来攻一次之后半年内各家都不再犯。只有一座城时保护再延长一年。适合初次上手。' },
+        { id: 'normal', name: '寻常', sub: '开局一年无人来犯', desc: '诸侯各按性格用兵：会集结、合围、结盟、纳贡，也会离间拉拢你麾下忠诚不高的武将。这一年里邻国照样壮大——趁早征兵、结盟、扩张。只有一座城时保护再延长一年。' },
+        { id: 'hard', name: '争霸', sub: '开局三个月后即可能被攻', desc: '诸侯连战不休、扩张不设限，更敢于攻打你的城池，几家可以轮番来攻。只有一座城时保护延长半年。' },
       ];
       const items = list.map(d => item(`<span class="sg-scen-name">${d.name}</span>` + (d.id === last ? '　<small style="opacity:.6">上次所选</small>' : ''), d.sub, true, d.desc));
       const r = await UI().choose('选择难度', items, '电脑与你用同样的令牌、指令与公式；难度只决定它们的手松手紧。', 760);
@@ -823,6 +823,8 @@
         h('div', 'sg-fcard-stats', `城 ${g.cityCount(f.id)}　将 ${g.generalsOf(f.id).length}　德 ${f.virtue}　人望 ${f.fame}`, txt);
         if (FI && FI.note) h('div', 'sg-fcard-note', SG.esc(FI.note), txt);
         if (FI && FI.liberty) h('div', 'sg-fcard-liberty', '<b>游戏取舍</b>' + SG.esc(FI.liberty), txt);
+        // 第五版：一城之主的开局提示（StrategyAI 的 smallGrace 与外交的「求庇护」）
+        if (g.cityCount(f.id) <= 1) h('div', 'sg-fcard-liberty', '<b>小国开局</b>只有一座城时，开局保护比常规多一年（争霸多半年），取下第二座城即按常规期限；外交里还可向兵力两倍于己的接壤强国「求庇护」。', txt);
         const row = h('div', 'sg-confirm-btns', null, m.panel);
         const bNo = SG.UI.button(row, '再想想', () => finish(false));
         const bYes = SG.UI.button(row, '出阵', () => finish(true), { primary: true });
