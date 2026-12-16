@@ -491,6 +491,8 @@
     const out = [sig];
     const P = SG.Progress;
     if (!(P && P.enabled === false) && gen && Array.isArray(gen.specials)) for (const id of gen.specials) { const sp = byId(id); if (sp && sp.pool && out.indexOf(sp) < 0) out.push(sp); }
+    // 武林大会的奖品绝技（TOURNAMENT §7.3）：记在 gen.bonusSpecial，不占等级槽位
+    if (gen && gen.bonusSpecial) { const bs = byId(gen.bonusSpecial); if (bs && bs.pool && out.indexOf(bs) < 0) out.push(bs); }
     for (const sp of itemSpecials(gen)) out.push(sp);
     return out;
   }

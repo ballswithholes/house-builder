@@ -327,6 +327,7 @@
         while (!this.endMonth) await SG.frame();
         this.busy = true;
         this.refreshAll();
+        if (SG.TourneyFlow && SG.TourneyFlow.beforeAI) { try { await SG.TourneyFlow.beforeAI(this); } catch (e) { console.error(e); } }   // 第四版 TOURNAMENT：正月还没办的武林大会在月末前办完
         // 黄昏 → 「诸侯行动中」挂轴（UI-V4 §5.7）
         SG.Shell.aiScroll(true);
         this.refreshAll();
@@ -360,6 +361,7 @@
           // 带地图缩略图（菜单的「自动」卡片与手动档一样显示缩略图）；菜单模块未载入时退回 v3 的 save()
           try { if (SG.MenuScreen && SG.MenuScreen.autoSave) { const r = SG.MenuScreen.autoSave(G()); if (r && !r.ok) console.warn(r.error); } else G().save(); } catch (e) { console.warn(e); }
         }
+        if (SG.TourneyFlow && SG.TourneyFlow.monthStart) { try { await SG.TourneyFlow.monthStart(this); } catch (e) { console.error(e); } }   // 第四版 TOURNAMENT：正月的武林大会（自动存档之后：读档可重办）
         try { if (SG.Voice && G().month % 3 === 1) SG.Voice.say(G().ruler(G().player), 'ui.monthStart', { pri: 1, scene: 'strategy' }); } catch (e) { /* 无人声 */ }
         // 上月取得新城时「移动」还不能用（武将都已行动 / 令牌用完）：月初补弹提示
         if (this._tipPending && this.moveUsableCity()) await SG.wait(0.6);

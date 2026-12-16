@@ -87,6 +87,9 @@
       rng = function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     },
     reset() { rng = Math.random; },
+    // 武林大会等「不许惊动主随机流」的结算：swap(fn) 换成另一条流并返回原来的，restore(prev) 换回
+    swap(fn) { const prev = rng; if (typeof fn === 'function') rng = fn; return prev; },
+    restore(prev) { if (typeof prev === 'function') rng = prev; },
   };
   // System.Random(seed) 的替代：返回 nextDouble() / next(maxExclusive) / next(min, maxExclusive)
   SG.SeededRandom = function (seed) {

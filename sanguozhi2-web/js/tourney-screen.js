@@ -212,7 +212,8 @@
       const ms = (r.matches || r).map((m, j) => {
         const a = ent(m.a), b = ent(m.b);
         const w = m.winner ? ((m.winner.gen || m.winner).name === (a && a.name) ? 0 : 1) : null;
-        return { id: m.id || ri + ':' + j, a, b, w, bye: !(a && b), how: m.how || '', games: m.games || [] };
+        // 规则模块的场次带 kind（'bye' = 轮空）：对手还没决出的场次是「待定」而不是「轮空」
+        return { id: m.id || ri + ':' + j, a, b, w, bye: m.kind !== undefined ? m.kind === 'bye' : !(a && b), how: m.how || '', games: m.games || [] };
       });
       const players = ms.length * 2;
       return { players, matches: ms, name: r.name || (SG.Tourney && SG.Tourney.roundName ? SG.Tourney.roundName(T, ri) : roundName(S, players, ri, ms)) };

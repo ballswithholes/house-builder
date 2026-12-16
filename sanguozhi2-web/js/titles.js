@@ -358,7 +358,17 @@
   }
 
   // ================================================================ 记录 ==
-  const lastFac = new Map();   // 武将编号 → 上次 validate 时的势力（换势力 → officeBest 清零；不进存档，读档时按现状重建）
+  // 武将编号 → 上次 validate 时的势力（换势力 → officeBest 清零；不进存档，读档时按现状重建）
+  // 每局一份（键为 GameState）：同一页面里先后、交替运行的两局互不串味（否则另一局里换过势力的武将会在这一局被误清 officeBest）
+  const facMaps = new WeakMap();
+  function facMap(g) {
+    g = g || G();
+    if (!g) return new Map();
+    let m = facMaps.get(g);
+    if (!m) { m = new Map(); for (const x of g.generals) m.set(x.id, x.faction); facMaps.set(g, m); }
+    return m;
+  }
+  const lastFac = { get: id => facMap().get(id), set: (id, v) => facMap().set(id, v), delete: id => facMap().delete(id), clear: () => facMap().clear() };
   function logOf(x, kind, postId, nameIdx) {
     if (!x.officeLog) x.officeLog = [];
     x.officeLog.push([mi(), postId, nameIdx | 0, kind]);
@@ -1098,8 +1108,9 @@
 
   // ================================================================ 存档与迁移（INTEGRATION §6.2：TITLES 第二）==
   function rebuild(g) {
-    lastFac.clear(); refreshedAt.clear(); groups = null; dirty();
-    for (const x of g.generals) lastFac.set(x.id, x.faction);
+    const fm = facMap(g);
+    fm.clear(); refreshedAt.clear(); groups = null; dirty();
+    for (const x of g.generals) fm.set(x.id, x.faction);
     const prev = SG.G; SG.G = g;
     try { primeHints(); } finally { SG.G = prev; }
   }
