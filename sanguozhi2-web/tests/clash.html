@@ -38,6 +38,7 @@
   <h3>攻击画面 SG.Clash 测试</h3>
   <div id="grid"></div>
   <div class="row"><b>必杀：</b><span id="specials"></span></div>
+  <div class="row"><b>会心 / 战局：</b><span id="crits"></span></div>
   <div class="row"><b>文化：</b><span id="cults"></span></div>
   <div class="row"><b>特写：</b><span id="cuts"></span></div>
   <div class="row"><b>设置：</b><span id="opts"></span></div>
@@ -80,10 +81,12 @@
          ?embed=1             隐藏控制面板（手机预览用）
          ?portrait=0          不载入 js/portrait.js（缺省载入：HUD 头像、名将面部）
          ?figure=0            不预先载入 js/figure.js（检验 clash.js 首次播放时的自动载入）
-         ?speed=2             速度
+         ?speed=2.5           速度（「快」档 = 2.5）
+         ?crit=1              带会心一击（COMBAT-V4 §2.6；配合 case 使用，如 ?case=plain-typ&crit=1）
          ?mood=golden|dusk|night|16.5  攻击画面的时刻（play 的 mood 选项；缺省：战场的时刻，没有战场时按种子取午后 / 黄金时刻 / 黄昏）
          ?lp=0                不载入 js/lowpoly.js / js/lp-props.js（第三版布景，对照用）
-   window.T：play(caseKey, extra) / cut(side) / memTest(n) / info() / timeline()（COMBAT-V4 §1.5 时长验收；&timeline=1 载入后即跑） */
+   window.T：play(caseKey, extra) / cut(side) / memTest(n) / info() /
+             timeline(opts)（COMBAT-V4 §1.5 验收：时长、逐段伤亡之和、预算、配乐对拍；&timeline=1 载入后即跑，结果在 window.__timeline） */
 (function () {
   const Q = new URLSearchParams(location.search);
   if (Q.get('embed')) document.body.classList.add('embed');
@@ -160,6 +163,8 @@
       playerSide: extra.playerSide === undefined ? 0 : extra.playerSide,
     };
     if (extra.speed) o.speed = extra.speed;
+    // 会心一击（COMBAT-V4 §2.6）：与 SG.Clash.fromBattle(..., { crit: { side: 0, k } }) 传入的相同
+    if (extra.crit) o.crit = { side: 0, k: typeof extra.crit === 'number' ? extra.crit : 1.5 };
     // 第四版：时刻（?mood=golden|dusk|night|16.5）
     if (Q.get('mood')) o.mood = isNaN(+Q.get('mood')) ? Q.get('mood') : +Q.get('mood');
     if (extra.mood != null) o.mood = extra.mood;
@@ -275,63 +280,138 @@
       const m = SG.Gfx.renderer.info.memory, r = SG.Gfx.renderer.info;
       return `geometries ${m.geometries}  textures ${m.textures}  programs ${r.programs ? r.programs.length : '?'}  screens ${SG.Gfx._screens.length}  dom .sg-clash ${document.querySelectorAll('.sg-clash').length}`;
     },
-    // COMBAT-V4 §1.5 时长验收：以 1/60 秒定步推进时间轴（与帧率无关），量实际秒数（含淡入淡出 0.4 秒）与逐段伤亡之和。
-    // 第四版时间轴（clash.js 的 tlMap / realT / CRIT_BEAT，clash.patch）未落地时只报告实测值、标为 pending，不判失败
-    async timeline() {
-      const v4 = typeof SG.Clash.realT === 'function' && !!SG.Clash.CRIT_BEAT;
-      const cases = [
-        { name: '普通', mode: 'on', speed: 1, crit: false, want: 4.86, tol: 0.10 },
-        { name: '普通 + 会心', mode: 'on', speed: 1, crit: true, base: '普通', add: 0.43, tol: 0.05 },
+    // COMBAT-V4 §1.5 验收：
+    //   · 时长：以 1/60 秒定步推进时间轴（与帧率无关），量自开场到自然结束的实际秒数（场景时钟 sc.real，另加淡入淡出 0.4 秒）；
+    //     普通 4.86 ± 0.10、快 2.18 ± 0.08、×1.7 3.02 ± 0.10、×2.0 2.63 ± 0.10，会心比不带会心的多 0.43 ± 0.05（快档多 0.17）；
+    //   · 伤亡：两军各自逐段扣减之和 = troopsBefore − troopsAfter（带会心时守方另有一段 kind 'crit'，约占 35%）；
+    //   · 预算：途中每隔若干步渲染一帧，取 renderer.info.render 的最大值，≤ 350k 三角形、≤ 120 次绘制；
+    //   · 配乐对拍：SG.Sfx.clashTiming(speed)（audio.js 排冲锋乐句用的时刻）与时间轴的实际时刻（SG.Clash.realT）相差 ≤ 0.2 秒——
+    //     重音对 melee1（速度 1 / 1.7 / 2.0 / 2.5），clash-crit 的强奏对会心一击落下的一刻。
+    // 第四版时间轴（clash.js 的 tlMap / realT / CRIT_BEAT）未落地时只报告实测值、标为 pending，不判失败。
+    // opts：{ only: ['普通', …]（只跑这几项）, render: false（不量预算，更快） }
+    async timeline(opts) {
+      opts = opts || {};
+      const C = SG.Clash;
+      const v4 = typeof C.realT === 'function' && typeof C.tlMap === 'function' && !!C.CRIT_BEAT;
+      let cases = [
+        { name: '普通', mode: 'on', speed: 1, crit: false, want: 4.86, tol: 0.10, render: true },
+        { name: '普通 + 会心', mode: 'on', speed: 1, crit: true, base: '普通', add: 0.43, tol: 0.05, render: true },
         { name: '快', mode: 'fast', speed: 1, crit: false, want: 2.18, tol: 0.08 },
+        { name: '快 + 会心', mode: 'fast', speed: 1, crit: true, base: '快', add: 0.17, tol: 0.05 },
         { name: '电脑回合 ×1.7', mode: 'on', speed: 1.7, crit: false, want: 3.02, tol: 0.10 },
         { name: '委任 ×2.0', mode: 'on', speed: 2.0, crit: false, want: 2.63, tol: 0.10 },
+        { name: '击溃 + 会心', mode: 'on', speed: 1, crit: true, key: 'plain-rout', base: '普通', add: 0.43, tol: 0.05, render: true },
       ];
-      const modeWas = SG.Clash.mode, rows = [], by = {};
+      if (opts.only) {
+        const need = cases.filter(c => opts.only.indexOf(c.name) >= 0);
+        cases = cases.filter(c => need.indexOf(c) >= 0 || need.some(n => n.base === c.name));     // 带上各项的对照基准
+      }
+      const modeWas = C.mode, rows = [], by = {};
+      const info = SG.Gfx.renderer.info;
       try {
         for (const c of cases) {
-          SG.Clash.mode = c.mode;
-          const o = makeOpts('plain-even', {});
+          C.mode = c.mode;
+          const o = makeOpts(c.key || 'plain-even', {});
           if (c.speed !== 1) o.speed = c.speed;
           if (c.crit) o.crit = { side: 0, k: 1.5 };
-          const p = SG.Clash.play(o);
+          const p = C.play(o);
           const t0 = performance.now();
-          while (!(SG.Clash.active && SG.Clash.active.built && SG.Clash.active.state === 'run') && performance.now() - t0 < 60000) await new Promise(r => setTimeout(r, 20));
-          const sc = SG.Clash.active;
+          while (!(C.active && C.active.built && C.active.state === 'run') && performance.now() - t0 < 60000) await new Promise(r => setTimeout(r, 20));
+          const sc = C.active;
           if (!sc) { rows.push({ name: c.name, err: 'no scene' }); await p; continue; }
           const upd = sc.update; sc.update = () => {};
-          const real0 = sc.real, onChunk = sc.onChunk.bind(sc);
-          let loss = 0, steps = 0;
-          sc.onChunk = ch => { loss += ch.amount; onChunk(ch); };
-          while (sc.state === 'run' && steps < 3000) { if (sc.paused) sc.paused = false; sc.advance(1 / 60); steps++; }
-          const total = +(sc.real - real0 + 0.4).toFixed(3);
+          const onChunk = sc.onChunk.bind(sc);
+          const loss = [0, 0], kinds = {};
+          let steps = 0, tris = 0, calls = 0, critT = null, err = null;
+          sc.onChunk = ch => { loss[ch.si] += ch.amount; kinds[ch.kind] = (kinds[ch.kind] || 0) + ch.amount; if (ch.kind === 'crit') critT = sc.real; onChunk(ch); };
+          try {
+            while (sc.state === 'run' && steps < 3000) {
+              if (sc.paused) sc.paused = false;
+              sc.advance(1 / 60); steps++;
+              if (c.render && opts.render !== false && steps % 9 === 0 && sc.state === 'run') {
+                SG.Gfx.render();
+                tris = Math.max(tris, info.render.triangles); calls = Math.max(calls, info.render.calls);
+                if (steps % 36 === 0) await new Promise(r => setTimeout(r, 0));
+              }
+            }
+          } catch (e) { err = String(e && e.message || e); }
+          // sc.real 自开场（t = 0）起累计；此刻刚由 run 转入淡出
+          const total = +(sc.real + 0.4).toFixed(3);
           sc.update = upd;
           await p;
-          const want = c.add !== undefined ? +(by[c.base] + c.add).toFixed(3) : c.want;
-          const sumOk = loss === (o.attacker.troopsBefore - o.attacker.troopsAfter) + (o.defender.troopsBefore - o.defender.troopsAfter);
-          const pass = v4 ? Math.abs(total - want) <= c.tol && sumOk : null;
+          const base = c.base ? by[c.base] : null;
+          const want = c.add !== undefined ? (base != null ? +(base + c.add).toFixed(3) : null) : c.want;
+          const lossWant = [o.attacker.troopsBefore - o.attacker.troopsAfter, o.defender.troopsBefore - o.defender.troopsAfter];
+          const sumOk = loss[0] === lossWant[0] && loss[1] === lossWant[1];
+          const budgetOk = !(c.render && opts.render !== false) || (tris > 0 && tris <= 350000 && calls <= 120);
+          const critOk = !c.crit || !v4 || (kinds.crit > 0 && Math.abs(kinds.crit / lossWant[1] - 0.35) < 0.02);
+          const durOk = want == null ? null : Math.abs(total - want) <= c.tol;
+          const pass = v4 ? durOk !== false && sumOk && budgetOk && critOk && !err : null;
           by[c.name] = total;
-          rows.push({ name: c.name, total, want, tol: c.tol, loss, sumOk, pass });
+          rows.push({ name: c.name, total, want, tol: c.tol, loss, lossWant, sumOk, kinds, tris, calls, budgetOk, critOk, critAt: critT, steps, err, pass });
         }
-      } finally { SG.Clash.mode = modeWas; }
-      const ok = v4 ? rows.every(r => r.pass) : null;
-      log('攻击画面时长（COMBAT-V4 §1.5）' + (v4 ? '' : '：第四版时间轴未落地（clash.patch），只报告实测值') + '\n' +
-        rows.map(r => r.err ? `${r.name}：${r.err}` : `${r.pass === null ? '·' : r.pass ? '✓' : '✗'} ${r.name} ${r.total.toFixed(2)} 秒（规格 ${r.want.toFixed(2)} ± ${r.tol}）伤亡之和 ${r.sumOk ? '相符' : '不符 ' + r.loss}`).join('\n') +
-        '\n' + (ok === null ? 'pending' : ok ? '时长：全部通过' : '时长：有未通过项'));
-      window.__timeline = { v4, ok, rows };
+      } finally { C.mode = modeWas; }
+      // 配乐对拍（只比时刻，不依赖音频设备是否在跑）
+      const audio = [];
+      if (v4 && SG.Sfx && typeof SG.Sfx.clashTiming === 'function') {
+        const TL = C.TL, hit = TL.contact + (C.CRIT_BEAT.hit != null ? C.CRIT_BEAT.hit : C.CRIT_BEAT.t0);
+        for (const sp of [1, 1.7, 2.0, 2.5]) {
+          const a = SG.Sfx.clashTiming(sp);
+          const melee = (C.realT(TL.melee1, false) - C.realT(TL.contact, false)) / sp;
+          const crit = (C.realT(hit, true) - C.realT(TL.contact, true)) / sp;
+          audio.push({ speed: sp, melee: +a.melee.toFixed(3), meleeWant: +melee.toFixed(3), crit: +a.critStab.toFixed(3), critWant: +crit.toFixed(3),
+            pass: Math.abs(a.melee - melee) <= 0.2 && Math.abs(a.critStab - crit) <= 0.2 });
+        }
+      }
+      const audioOk = audio.length ? audio.every(a => a.pass) : null;
+      const ok = v4 ? rows.every(r => r.pass) && audioOk !== false : null;
+      log('攻击画面验收（COMBAT-V4 §1.5）' + (v4 ? '' : '：第四版时间轴未落地，只报告实测值') + '\n' +
+        rows.map(r => r.err && !r.total ? `${r.name}：${r.err}` : `${r.pass === null ? '·' : r.pass ? '✓' : '✗'} ${r.name} ${r.total.toFixed(2)} 秒` +
+          (r.want != null ? `（规格 ${r.want.toFixed(2)} ± ${r.tol}）` : '') + ` 伤亡 ${r.sumOk ? '相符' : '不符 ' + r.loss.join('/') + ' ≠ ' + r.lossWant.join('/')}` +
+          (r.kinds.crit ? ` 会心段 ${r.kinds.crit}` : '') + (r.tris ? ` ${Math.round(r.tris / 1000)}k 三角形 / ${r.calls} 次绘制` : '') + (r.err ? ' 出错：' + r.err : '')).join('\n') +
+        (audio.length ? '\n配乐对拍：' + audio.map(a => `×${a.speed} 重音 ${a.melee}（应 ${a.meleeWant}）会心 ${a.crit}（应 ${a.critWant}）${a.pass ? '✓' : '✗'}`).join('；') : '\n配乐对拍：SG.Sfx.clashTiming 不可用，未检') +
+        '\n' + (ok === null ? 'pending' : ok ? '验收：全部通过' : '验收：有未通过项'));
+      window.__timeline = { v4, ok, rows, audio, audioOk };
       return window.__timeline;
     },
     _opts: makeOpts,
     mem() { const m = SG.Gfx.renderer.info.memory; return { geometries: m.geometries, textures: m.textures, programs: SG.Gfx.renderer.info.programs.length }; },
-    // 连播 n 次（每次播一小段后跳过），比较前后显存计数
-    async memTest(n) {
+    // 连播 n 次，比较前后显存计数。缺省每次播一小段后跳过；
+    // opts.full：每次定步推进到自然结束（途中渲染若干帧），隔一次带会心——混战的火星、拖影、会心的笔触 / 冲击波、溃散与收尾都走到。
+    //   六种战局轮流；头一轮（6 次）里计数会随新出现的兵种模板 / 贴图缓存（常驻、有上限）上升，之后应保持不变
+    async memTest(n, opts) {
       n = n || 10;
+      opts = opts || {};
       const keys = Object.keys(MATCH).flatMap(t => Object.keys(RATIO).map(r => t + '-' + r));
       const before = T.mem();
       const series = [];
       const sp = ['smite', null, 'blaze', null, 'storm', null, 'volley'];
       for (let i = 0; i < n; i++) {
         const ck = Object.keys(CPAIR);
-        const p = SG.Clash.play(makeOpts(keys[(i * 5) % keys.length], { special: sp[i % sp.length], cult: i % 2 ? ck[(i >> 1) % ck.length] : null }));
+        if (opts.full) {
+          const fk = ['plain-even', 'plain-rout', 'plain-big', 'plain-small', 'plain-fail', 'plain-typ'];
+          // 会心：隔一次带，且每轮错开一位（第二轮起各种战局都带过 / 不带过会心各一次）
+          const p = SG.Clash.play(makeOpts(fk[i % fk.length], { crit: (i + Math.floor(i / fk.length)) % 2 === 0, special: i % 5 === 4 ? 'smite' : null }));
+          const t0 = performance.now();
+          while (!(SG.Clash.active && SG.Clash.active.built && SG.Clash.active.state === 'run') && performance.now() - t0 < 60000) await new Promise(r => setTimeout(r, 20));
+          const sc = SG.Clash.active;
+          if (sc) {
+            const upd = sc.update; sc.update = () => {};
+            let steps = 0;
+            while (sc.state === 'run' && steps < 3000) {
+              if (SG.Clash._cut) SG.Clash._cut.end();
+              if (sc.paused) sc.paused = false;
+              sc.advance(1 / 30); steps++;
+              if (steps % 12 === 0) { SG.Gfx.render(); await new Promise(r => setTimeout(r, 0)); }
+            }
+            sc.update = upd;
+          }
+          await p;
+          await new Promise(r => setTimeout(r, 120));
+          series.push(T.mem());
+          continue;
+        }
+        const p = SG.Clash.play(makeOpts(keys[(i * 5) % keys.length], { special: sp[i % sp.length], cult: i % 2 ? ck[(i >> 1) % ck.length] : null, crit: i % 3 === 0 }));
         // 让它渲染若干帧后跳过
         await new Promise(r => setTimeout(r, 900));
         if (SG.Clash._cut) SG.Clash._cut.skip();
@@ -342,7 +422,7 @@
         series.push(T.mem());
       }
       const after = T.mem();
-      const s = `memTest ${n}：前 ${JSON.stringify(before)}\n后 ${JSON.stringify(after)}\n` + series.map(x => x.geometries + '/' + x.textures).join(' ');
+      const s = `memTest ${n}${opts.full ? '（完整播放）' : ''}：前 ${JSON.stringify(before)}\n后 ${JSON.stringify(after)}\n` + series.map(x => x.geometries + '/' + x.textures).join(' ');
       log(s);
       return { before, after, series };
     },
@@ -371,13 +451,26 @@
   for (const k of Object.keys(CPAIR)) btn('cults', CGEN[CPAIR[k][0]][0].name + '→' + CGEN[CPAIR[k][1]][0].name + '（' + k + '）', () => T.play('plain-even', { cult: k }));
   btn('specials', '官渡（近色：袁绍 vs 曹操）', () => T.play('plain-big', { guandu: true }));
   btn('specials', '守方反击（攻方为第二方）', () => T.play('gate-small', { swap: true, playerSide: 1 }));
-  btn('specials', '电脑回合（speed 1.6 + 提示）', () => T.play('castle-even', { speed: 1.6, toast: true, playerSide: 1 }));
+  btn('specials', '电脑回合（speed 1.7 + 提示）', () => T.play('castle-even', { speed: 1.7, toast: true, playerSide: 1 }));
+  // 会心一击（COMBAT-V4 §2.6）与战局的几种走向（第四版修订：接敌线推移、收尾）
+  btn('crits', '会心（均势）', () => T.play('plain-even', { crit: true }));
+  btn('crits', '会心（常见兵力）', () => T.play('plain-typ', { crit: true }));
+  btn('crits', '会心 + 击溃', () => T.play('plain-rout', { crit: true }));
+  btn('crits', '会心（长枪：赵云）', () => T.play('mountain-big', { crit: true }));
+  btn('crits', '会心 + 必杀', () => T.play('plain-big', { crit: true, special: 'smite' }));
+  btn('crits', '会心（城门）', () => T.play('gate-big', { crit: true }));
+  btn('crits', '会心但反被击溃（不演会心）', () => T.play('plain-fail', { crit: true }));
+  btn('crits', '攻方压上', () => T.play('plain-big'));
+  btn('crits', '守方压上', () => T.play('plain-small'));
+  btn('crits', '势均力敌', () => T.play('plain-even'));
   btn('cuts', '特写·左', () => T.cut(0));
   btn('cuts', '特写·右', () => T.cut(1));
   btn('cuts', '特写·长招式名', () => T.cut(0, true));
-  const spd = btn('opts', '速度 ×1', () => { SG.Clash.speed = SG.Clash.speed > 1 ? 1 : 2; spd.textContent = '速度 ×' + SG.Clash.speed; });
+  // 「快」档 = ×2.5（COMBAT-V4 §1.3；SG.Clash.FAST）
+  const spd = btn('opts', '速度 ×' + SG.Clash.speed, () => { SG.Clash.speed = SG.Clash.speed > 1 ? 1 : (SG.Clash.FAST || 2.5); spd.textContent = '速度 ×' + SG.Clash.speed; });
   const en = btn('opts', '已启用', () => { SG.Clash.enabled = !SG.Clash.enabled; en.textContent = SG.Clash.enabled ? '已启用' : '已关闭（play 立即返回）'; });
   btn('opts', '显存测试 ×10', () => T.memTest(10));
+  btn('opts', '显存测试（完整播放 ×6）', () => T.memTest(6, { full: true }));
   btn('opts', '时长验收（§1.5）', () => T.timeline());
   btn('opts', '手机尺寸预览', () => {
     const ph = document.getElementById('phone'), fr = document.getElementById('phoneFrame');
@@ -401,7 +494,7 @@
   document.getElementById('hide').onclick = () => { const p = document.getElementById('panel'); const h = p.classList.toggle('mini'); for (const c of p.children) if (c.id !== 'hide') c.style.display = h ? 'none' : ''; };
   log(T.info());
   window.__ready = true;
-  if (Q.get('case')) setTimeout(() => T.play(Q.get('case'), { special: Q.get('special') || null, cult: Q.get('cult') || null }), 300);
+  if (Q.get('case')) setTimeout(() => T.play(Q.get('case'), { special: Q.get('special') || null, cult: Q.get('cult') || null, crit: Q.get('crit') === '1' }), 300);
   if (Q.get('cut')) setTimeout(() => T.cut(Q.get('cut') === '1' ? 1 : 0), 300);
   if (Q.get('timeline') === '1') setTimeout(() => T.timeline(), 300);
 })();

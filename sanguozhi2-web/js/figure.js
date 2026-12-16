@@ -69,8 +69,10 @@
    SG.Figure.material【= LP 共用材质】· SG.Figure.setRim(color, strength) · SG.Figure.lookOf(gen, opts) · SG.Figure.soldierLook(opts)
    SG.Figure.cultures / weapons / soldierTypes / boneNames / horseBoneNames · SG.Figure.budgets（三角形预算）
 
-   多边形预算（第四版，含兵器与盾，墨线外壳不计）：high ≤ 3.1k（名将 ≤ 3.2k），mid ≤ 1.8k，low（士兵）≤ 900；
-   战马 high ≈ 2.5k，mid ≈ 1.6k，low ≤ 900。超出时按 SQUEEZE 逐级降低细节重建（tpl.squeeze）。SG.Figure.stats().tris 记录实测值。
+   多边形预算（美术精修后，含兵器与盾，墨线外壳不计）：high ≤ 5.8k（名将 ≤ 6.0k），mid ≤ 2.2k，low（士兵）≤ 900（未变）；
+   战马 high ≤ 2.6k，mid ≤ 1.8k，low ≤ 900（未变）。超出时按 SQUEEZE 逐级降低细节重建（tpl.squeeze）。SG.Figure.stats().tris 记录实测值。
+   美术精修（不改骨架、动作、公开接口与绘制次数）：各部件按折痕角做圆润着色（Kit.finish → FigBuilder.autoSmooth），四肢按肌肉
+   轮廓分环，手有指，布料带垂褶（Kit.drape / Kit.ribbon），甲排叠压分片，脸有眼白 / 虹膜 / 唇与肤色的冷暖，明暗烘进顶点色。
    ========================================================================== */
 (function () {
   const SG = (window.SG = window.SG || {});
@@ -223,7 +225,8 @@
         const cosC = Math.cos(creaseDeg * D2R), tol = colTol || 0;
         const groups = new Map();
         for (let i = v0; i < v1; i++) {
-          const key = Math.round(P[i * 3] * 4000) + ',' + Math.round(P[i * 3 + 1] * 4000) + ',' + Math.round(P[i * 3 + 2] * 4000);
+          // 数值键（0.25 mm 的格；坐标在 ±10 m 内时三个分量各占 10^5，合起来仍是精确整数）——比拼字符串快得多
+          const key = (Math.round(P[i * 3] * 4000) + 40000) * 1e10 + (Math.round(P[i * 3 + 1] * 4000) + 40000) * 1e5 + (Math.round(P[i * 3 + 2] * 4000) + 40000);
           const g = groups.get(key);
           if (g) g.push(i); else groups.set(key, [i]);
         }
@@ -846,7 +849,7 @@
   // 按《Lanternvale》BipedKit 的做法（经 js/lp-pilot.js 的试点调定）在本文件的人形骨架上建模：每个部件刚性蒙皮在一根骨上，
   // 铰接部件（袍裙侧片、披风、胡须、长发）按顶点位置分骨（MeshBuilder.boneBy）；面朝 +Z、Y 向上、人物左侧为 +X（右手在 −X）。
   // 绑定姿势：A 字（双臂外展 40°，肘直），全部骨骼绑定旋转为单位。
-  // LOD：high（单挑、特写；≤ 3.1k 三角形，名将 ≤ 3.2k）、mid（战场主将、攻击画面将领；≤ 1.8k）、low（士兵；≤ 900）。
+  // LOD：high（单挑、特写；≤ 5.8k 三角形，名将 ≤ 6.0k）、mid（战场主将、攻击画面将领；≤ 2.2k）、low（士兵；≤ 900）。
   // 美术精修：high 的四肢 / 躯干 / 头的边数加多（特写里轮廓是圆的），四肢按肌肉轮廓分环（lr）；mid / low 的边数不变，
   // 圆润靠法线（Kit.finish 的圆润着色）。lr：四肢轮廓的环数（见 LIMB_PROF）
   const LODK = {
@@ -947,21 +950,36 @@
       M.quad(V.add(V.madd(a, side, -w0 / 2), lift), V.add(V.madd(a, side, w0 / 2), lift), V.add(V.madd(b, side, w1 / 2), lift), V.add(V.madd(b, side, -w1 / 2), lift), n);
       M.ink = keepInk;
     }
-    mark(name) {
+    mark(name, opt) {
       const t = this.M.triangleCount; this.parts[name] = (this.parts[name] || 0) + t - this._last; this._last = t;
-      const v = this.M.vertexCount; this.ranges.push([name, this._lastV, v]); this._lastV = v;
+      const v = this.M.vertexCount; this.ranges.push([name, this._lastV, v, opt || null]); this._lastV = v;
     }
     /**
-     * 收尾（美术精修）：各部件按折痕角做圆润着色（FigBuilder.autoSmooth），再把柔和的明暗烘进顶点色（bakeShade）。
+     * 收尾（美术精修）：各部件按折痕角做圆润着色（FigBuilder.autoSmooth），再把柔和的明暗烘进顶点色（FigBuilder.shadeBy）。
      * 在全部部件建完、肚腩变形之后、toGeometry 之前调用一次；不增减顶点。
      */
     finish() {
       const M = this.M, det = this.D.det;
       const base = det >= 2 ? 62 : det >= 1 ? 70 : 80;
-      for (const [name, v0, v1] of this.ranges) {
-        const cr = PART_CREASE[name];
+      for (const [name, v0, v1, opt] of this.ranges) {
+        const cr = opt && opt.crease != null ? opt.crease : PART_CREASE[name];
         if (cr === 0 || v1 <= v0) continue;
-        M.autoSmooth(v0, v1, cr || base, 0.16);
+        M.autoSmooth(v0, v1, cr || base, opt && opt.colTol != null ? opt.colTol : 0.16);
+      }
+      // 烘在顶点色里的柔和明暗（倍数都 ≤ 1，势力色占位的白同样适用）：自上而下略暗（顶光：胸以上最亮、靴与下摆最深），
+      // 朝下的面略暗；裙里的腿、手臂朝身子的一侧再压一点。脸、兵器、盾不动
+      const H = this.pr.H, P = M.P;
+      let hem = null;
+      for (const [name, v0, v1] of this.ranges) if (name === 'skirt') for (let i = v0; i < v1; i++) if (hem == null || P[i * 3 + 1] < hem) hem = P[i * 3 + 1];
+      for (const [name, v0, v1] of this.ranges) {
+        if (v1 <= v0 || name === 'weapon' || name === 'shield' || name === 'face') continue;
+        const legs = name === 'legs' && hem != null, arms = name === 'arms';
+        M.shadeBy(v0, v1, (x, y, z, nx, ny) => {
+          let f = lerp(0.87, 1, sstep(0.04 * H, 0.6 * H, y)) * (1 - 0.1 * Math.max(0, -ny));
+          if (legs && y > hem + 0.02) f *= lerp(1, 0.84, sstep(hem + 0.02, hem + 0.14, y));
+          if (arms && nx * (x > 0 ? 1 : -1) < -0.25) f *= 0.92;
+          return f;
+        });
       }
     }
     /** Arm frame: origin at the shoulder joint, the arm hanging along local −Y (A-pose). */
@@ -994,7 +1012,8 @@
     torso(top, pelvis, opts) {
       const M = this.M, T = this._prof = this.torsoProfiles(), n = this.D.tor, o = opts || {};
       // o.vested（甲排盖住腰到胸）：低细节层只建骨盆与肩颈两段（中段藏在甲排里面）
-      const hide = !!o.vested && this.D.det <= 1;
+      // （美术精修后特写层的甲排一排压一排、不留缝，中段同样不建：弯腰时里面的躯干不会从甲排间顶出来）
+      const hide = !!o.vested;
       this.bone('pelvis'); M.color = pelvis;
       M.body([0, 0, 0], T.pel, n, this.depthK * 1.06, true, false);
       if (!hide) { this.bone('spine'); M.color = o.belly || top; M.body([0, 0, 0], T.sp, n, this.depthK, false, false); }
@@ -1009,7 +1028,15 @@
       const rb = 0.062 * k * thick * fem * sp * lerp(1, this.bulk, 0.7), rt = 0.056 * k * thick * fem * sp * lerp(1, this.bulk, 0.5);
       const top = [0, this.headPivot[1] + 0.03 * this.Ry, this.headPivot[2]];
       this.bone('neck'); this.M.color = c;
-      this.seg([0, this.shoulderY - 0.03 * k, -0.02 * k], top, rb, rt, this.sides(this.D.lim), false, false);
+      this.neckRb = rb;
+      const a = [0, this.shoulderY - 0.03 * k, -0.02 * k];
+      if (this.D.det >= 1) {
+        // 美术精修：颈根向斜方肌张开、喉下略收（不再是一根直筒，脖子不显细长）
+        const M = this.M, axis = this.V.sub(top, a), len = this.V.len(axis), hi = this.D.det >= 2;
+        M.aim(a, axis);
+        M.lathe(hi ? [[rb * 1.2, 0], [rb * 1.04, len * 0.36], [rt * 1.0, len * 0.7], [rt * 1.02, len]] : [[rb * 1.18, 0], [rb * 1.02, len * 0.4], [rt * 1.02, len]], this.sides(this.D.lim), false, false, false);
+        M.pop();
+      } else this.seg(a, top, rb, rt, this.sides(this.D.lim), false, false);
       this.neckTop = top;
     }
     /** 四肢的半径轮廓（美术精修）：按 LOD 取环数（D.lr：4 = 完整轮廓，3 = 首、鼓起处、尾，2 = 原来的锥台）。 */
@@ -1083,7 +1110,7 @@
       if (det >= 2) {
         const ws = [0.0225, 0.0235, 0.0225, 0.02], ls = [1.0, 1.06, 1.0, 0.9];
         let z = 0.004 + (ws[0] + ws[1] + ws[2] + ws[3]) / 2;
-        for (let i = 0; i < 4; i++) { z -= ws[i] / 2; fing(z, ws[i] - 0.0018, ls[i], [40, -10, -62, -116, -170, -212]); z -= ws[i] / 2; }
+        for (let i = 0; i < 4; i++) { z -= ws[i] / 2; fing(z, ws[i] - 0.0018, ls[i], [40, -14, -78, -144, -206]); z -= ws[i] / 2; }
       } else fing(0.004, 0.088, 1, [40, -35, -116, -200]);
       // 拇指：从掌根前侧斜搭在食指前
       {
@@ -1121,7 +1148,7 @@
       M.lathe([[R(to), Y(to)], [R(m) * 1.02, Y(m)], [R(from) * 0.99, Y(from)]], n, false, false, false);
       M.color = trim;
       // 肘端的翻边（略外张，盖住筒口）与腕端的箍
-      M.lathe([[R(from) * 1.02, Y(from + e)], [R(from) * 1.12, Y(from - 0.008)], [R(from) * 0.9, Y(from - 0.03)]], n, false, false, false);
+      M.lathe([[R(from) * 1.02, Y(from + e)], [R(from) * 1.09, Y(from - 0.008)], [R(from) * 0.9, Y(from - 0.03)]], n, false, false, false);
       M.lathe([[R(to) * 0.9, Y(to + 0.03)], [R(to) * 1.09, Y(to + 0.006)], [R(to) * 1.04, Y(to - e)]], n, false, false, false);
       M.pop();
     }
@@ -1240,7 +1267,16 @@
       M.color = c;
       for (let i = 0; i < n; i++) {
         const cc = P.shade(c, lerp(cheekShade, 1, sstep(-0.05, 0.25, G.ys[i])));
-        idx.push(P0[i].map((p, j) => M.addVertex(p, V.norm(N0[i][j]), cc)));
+        // 美术精修：肤色不再是一整块平色——两颊一抹暖色，眼窝略深，额与眉弓略亮（烘在顶点色里，不增三角形）
+        const soft = this.D.det >= 1, y = G.ys[i];
+        idx.push(P0[i].map((p, j) => {
+          if (!soft) return M.addVertex(p, V.norm(N0[i][j]), cc);
+          const t = j * 2 * PI / S, fr = Math.sin(t), sx = Math.abs(Math.cos(t));
+          const bl = gauss(y, -0.34, 0.17) * sstep(0.2, 0.55, sx) * sstep(0.05, 0.45, fr) * 0.26;
+          const kk = 1 - gauss(y, 0.0, 0.1) * sstep(0.35, 0.85, fr) * 0.07 + gauss(y, 0.42, 0.2) * sstep(0.3, 0.9, fr) * 0.035;
+          // （暖色只偏色相、亮度大致不变：红升、绿蓝略降——裸身的将领脸与胸口的明度仍然一致）
+          return M.addVertex(p, V.norm(N0[i][j]), [clamp01(cc[0] * kk * (1 + 0.36 * bl)), clamp01(cc[1] * kk * (1 - 0.2 * bl)), clamp01(cc[2] * kk * (1 - 0.32 * bl))]);
+        }));
       }
       M.pop();
       for (const t of tris) {
@@ -1337,6 +1373,31 @@
           M.ink = 0.6; M.color = P.hex ? C3(PALF.black) : [0.16, 0.13, 0.14];
           M.sphere([0, 0.01 * R, 0.02 * R], [0.28 * R, 0.22 * R, 0.09 * R], D.eye >= 2 ? 7 : 5, D.eye >= 2 ? 3 : 2);
           M.ink = 1;
+        } else if (D.eye >= 2) {
+          // 特写（美术精修）：深色的眼形（上睑的睫线厚、下睑薄）里嵌眼白，虹膜上缘被上睑压住一点，瞳仁与高光——
+          // 像彩绘人偶点的睛：近看有眼神，远看仍是一道深色的眼
+          // 做法：一枚微鼓的小圆盾，自内而外五圈——瞳、虹膜、眼白、眼线、埋进脸里的裙边；虹膜 / 瞳被眼白的轮廓裁住
+          // 眼形总是横长（原来的「圆眼」是一枚竖的深色椭圆，嵌了眼白会像瞪圆的靶心）：圆眼 = 开得大，杏眼 / 细眼 = 上睑压得低
+          const W = (style === 'narrow' ? 0.175 : style === 'almond' ? 0.168 : this.fem ? 0.172 : 0.16) * R * size, H = (style === 'narrow' ? 0.1 : style === 'almond' ? 0.124 : this.fem ? 0.128 : 0.145) * R * size;
+          const WX = W * 0.86, WY = H * 0.66, ir = Math.min(H * 0.8, W * 0.5), NS = 8, cyW = -H * 0.14, cyI = -H * (style === 'round' && !this.fem ? 0.12 : 0.04);
+          const clipW = (x, y, lim) => { const u = x / WX, v = (y - cyW) / WY, d = Math.hypot(u, v); return d > lim ? [u * lim / d * WX, v * lim / d * WY + cyW] : [x, y]; };
+          const ring = (fn, z) => { const pts = []; for (let j = 0; j < NS; j++) { const a = (j + 0.5) * TAU / NS, q = fn(Math.cos(a), Math.sin(a)); pts.push([q[0], q[1], z]); } return pts; };
+          const r1 = ring((cx, sy) => clipW(cx * ir * 0.5, cyI + sy * ir * 0.5, 0.86), 0.08 * R), r2 = ring((cx, sy) => clipW(cx * ir, cyI + sy * ir, 0.95), 0.075 * R);
+          const r3 = ring((cx, sy) => [cx * WX, cyW + sy * WY], 0.06 * R), r4 = ring((cx, sy) => [cx * W, sy * H], 0.034 * R), r5 = ring((cx, sy) => [cx * W * 1.03, sy * H * 1.03], -0.02 * R);
+          const dark = P.shade(iris, 0.3), c0 = [0, cyI, 0.083 * R];
+          M.ink = 0; M.color = P.shade(iris, 0.2);
+          for (let j = 0; j < NS; j++) M.triangleFacing(c0, r1[j], r1[(j + 1) % NS], [0, 0, 1]);
+          M.color = iris; M.loft([r1, r2], false, false);
+          M.color = [0.9, 0.87, 0.83]; M.loft([r2, r3], false, false);
+          M.color = dark; M.loft([r3, r4], false, false);
+          M.ink = 0.4; M.loft([r4, r5], false, false); M.ink = 0;
+          if (this.fem) {
+            // 女将：外眼角挑起的一笔睫
+            M.triangleFacing([s * W * 0.72, H * 0.5, 0.04 * R], [s * W * 1.4, H * 0.72, 0.014 * R], [s * W * 0.96, -H * 0.1, 0.03 * R], [0, 0, 1]);
+          }
+          M.emission = 0.55; M.color = [1, 1, 0.97];
+          M.sphere([s * 0.42 * ir, cyI + ir * 0.4, 0.07 * R], 0.03 * R * size * (style === 'narrow' ? 0.85 : 1), 4, 2);
+          M.emission = keepE; M.ink = 1;
         } else {
           M.ink = 0.4;
           M.color = P.shade(iris, 0.42);
@@ -1352,7 +1413,12 @@
           const bp = this.facePoint(s * spread * 1.04, y + dy + (o.browY || 0), 0.01);
           M.color = brow; M.ink = 0.7;
           M.push().translate(bp).rotate(0, s * EYE_TURN, s * browTilt);
-          M.box([0, 0, 0], [0.36 * R * browK * (o.browW || 1), 0.085 * R * browK * (o.browH || 1), 0.07 * R], null, D.det >= 2 ? 'tbfkrl' : D.det >= 1 ? 'tbfrl' : 'tf');
+          if (D.det >= 2) {
+            // 特写：眉是一笔——眉头粗、眉峰略挑、眉梢收细
+            const bw = 0.36 * R * browK * (o.browW || 1), bh = 0.085 * R * browK * (o.browH || 1), bz = 0.035 * R;
+            const sec = (x, y, hh, zz) => [[x, y - hh, zz - bz], [x, y - hh, zz + bz], [x, y + hh, zz + bz], [x, y + hh, zz - bz]];
+            M.loft([sec(-s * bw * 0.5, -bh * 0.1, bh * 0.56, 0.004 * R), sec(s * bw * 0.08, bh * 0.16, bh * 0.5, 0.006 * R), sec(s * bw * 0.6, -bh * 0.3, bh * 0.2, -0.012 * R)], true, true);
+          } else M.box([0, 0, 0], [0.36 * R * browK * (o.browW || 1), 0.085 * R * browK * (o.browH || 1), 0.07 * R], null, D.det >= 1 ? 'tbfrl' : 'tf');
           if (browK > 1.2 && D.det >= 2) M.box([s * 0.22 * R * browK, 0.03 * R * browK, -0.012 * R], [0.13 * R * browK, 0.055 * R * browK, 0.055 * R], null, 'tbfrl');
           M.pop(); M.ink = 1;
         }
@@ -1382,6 +1448,11 @@
         this.seg(Pt(-1), Pt(-0.35), 0.024 * R, 0.028 * R, 4, true, false);
         this.seg(Pt(-0.35), Pt(0.35), 0.028 * R, 0.028 * R, 4, false, false);
         this.seg(Pt(0.35), Pt(1), 0.028 * R, 0.024 * R, 4, false, true);
+        // 特写（美术精修）：口缝下一瓣下唇（女将是唇色，男将只比肤色略深），嘴不再只是一道线
+        const sk = (this.X && this.X.skin) || c, wk = width / 0.3;
+        M.ink = 0; M.color = this.fem ? this.P.mix(c, sk, 0.25) : this.P.mix(c, sk, 0.72);
+        M.sphere(this.V.add(this.facePoint(0, y - 0.075, 0), [0, 0, -0.012 * R]), [0.12 * R * wk * (this.fem ? 0.9 : 1), 0.05 * R, 0.04 * R], 6, 2);
+        if (this.fem) for (const s of [1, -1]) M.sphere(this.V.add(this.facePoint(s * 0.055 * wk, y + 0.045, 0), [0, 0, -0.014 * R]), [0.075 * R * wk, 0.034 * R, 0.036 * R], 5, 2);
       } else this.seg(Pt(-1), Pt(1), 0.03 * R, 0.03 * R, 3, false, false);
       M.ink = 1;
     }
@@ -1666,12 +1737,28 @@
     const yH = o.yBot != null ? o.yBot : kit.pelvisY + 0.075 * k, yT = o.yTop != null ? o.yTop : kit.shoulderY - 0.03 * k;
     // 低细节层：甲排之间不留缝（中段躯干不建，缝里会透空）
     const seam = D.det <= 1 ? 0 : o.seam != null ? o.seam : 0.006, RK = o.RK || 1.085, n = o.sides || D.tor;
+    // 特写（美术精修）：甲排一排压一排（上缘收进上一排底下、下缘略外张，排间不留缝），每个面分成两片甲叶，隔片错色、
+    // 隔排错位；甲叶上亮下暗（烘在顶点色里，这一段不做颜色平均）
+    const fine = D.det >= 2 && !o.arc;
+    if (fine) kit.mark('torso');
     const v0 = M.vertexCount;
     M.bone = B.chest;
     const keepJ = M.jitterAll; if (o.jitterAll) M.jitterAll = true;
     for (let i = 0; i < rows; i++) {
       const y0 = lerp(yH, yT, i / rows) + seam, y1 = lerp(yH, yT, (i + 1) / rows) - seam;
       M.color = typeof o.colorOf === 'function' ? o.colorOf(i) : (i % 2 ? o.a : o.b);
+      if (fine) {
+        const base = M.color, ya = lerp(yH, yT, i / rows), yb = lerp(yH, yT, (i + 1) / rows) + (i < rows - 1 ? 0.006 : 0);
+        const np = n * 2, off = PI / n + (i % 2 ? PI / np : 0), dk = kit.depthK, jit = o.jitterAll ? 0.08 : 0;
+        const rb = kit.torsoR(ya) * (RK + 0.02) * (o.flare ? 1 + o.flare * (1 - i / rows) : 1), rt = kit.torsoR(yb) * (RK - 0.012);
+        const pt = (a, r, y) => [Math.cos(a) * r, y, Math.sin(a) * r * dk];
+        for (let j = 0; j < np; j++) {
+          const a0 = off + j * TAU / np, a1 = off + (j + 1) * TAU / np, am = (a0 + a1) / 2;
+          const kk = ((j + i) % 2 ? 0.9 : 1) * (jit ? 1 - jit * M.random01() : 1), top = shT(base, kk), bot = shT(base, kk * 0.8);
+          M.quadColors(pt(a0, rb, ya), pt(a1, rb, ya), pt(a1, rt, yb), pt(a0, rt, yb), [Math.cos(am), 0.15, Math.sin(am)], [bot, bot, top, top]);
+        }
+        continue;
+      }
       const r0 = kit.torsoR(y0) * RK * (o.flare ? 1 + o.flare * (1 - i / rows) : 1), r1 = kit.torsoR(y1) * RK;
       if (o.arc) M.panel([0, 0, 0], o.arc[0], o.arc[1], o.arcN || 3, [[r1, y1], [r0, y0]], kit.depthK, M.color, null);
       else M.band([0, 0, 0], r0, r1, y0, y1, n, kit.depthK);
@@ -1680,7 +1767,7 @@
     if (o.hem) { M.color = o.hem; M.band([0, 0, 0], kit.torsoR(yH) * (RK + 0.02), kit.torsoR(yH) * (RK + 0.02), yH - 0.026 * k, yH + seam, n, kit.depthK); }
     if (o.lace && D.det >= 1) {
       M.color = o.lace;
-      const fz = y => kit.torsoR(y) * RK * Math.cos(PI / n) * kit.depthK + 0.006;
+      const fz = y => (fine ? kit.torsoR(y) * (RK + 0.022) * kit.depthK + 0.003 : kit.torsoR(y) * RK * Math.cos(PI / n) * kit.depthK + 0.006);
       const lys = [yH - 0.01 * k, kit.spineY + 0.06 * k, kit.chestY, yT];
       for (let i = 0; i < lys.length - 1; i++) {
         const w = 0.012 * k;
@@ -1688,7 +1775,10 @@
       }
     }
     const ySplit = kit.spineY + 0.06 * k;
-    M.boneBy(v0, p => (p[1] < ySplit - 1e-4 ? B.spine : B.chest));
+    // 叠压的甲排：收进上一排底下的那圈顶点与上一排的下缘同骨（弯腰时排间不裂缝）
+    const edgeY = y => { if (!fine) return y; const e = Math.round((y - yH) / (yT - yH) * rows), ye = lerp(yH, yT, e / rows); return Math.abs(y - ye) < 0.008 ? ye : y; };
+    M.boneBy(v0, p => (edgeY(p[1]) < ySplit - 1e-4 ? B.spine : B.chest));
+    if (fine) kit.mark('torso', { colTol: 0 });
     return { yH, yT };
   }
   // 沿躯干表面的一条带（交领、斜挎的皮 / 绶带 / 托加）：path = [[θ 度, y], …]，带宽 w，带色 cols（逐段可不同）
@@ -1819,7 +1909,7 @@
         M.pop();
       }
       M.color = X.leather; M.bone = B.chest;
-      M.band([0, 0, 0], kit.torsoR(kit.chestY - 0.03 * k) * 1.12, kit.torsoR(kit.chestY - 0.01 * k) * 1.12, kit.chestY - 0.05 * k, kit.chestY - 0.02 * k, D.tor, kit.depthK);
+      { const sk = D.det >= 2 ? 1.135 : 1.12; M.band([0, 0, 0], kit.torsoR(kit.chestY - 0.03 * k) * sk, kit.torsoR(kit.chestY - 0.01 * k) * sk, kit.chestY - 0.05 * k, kit.chestY - 0.02 * k, D.det >= 2 ? D.tor * 2 : D.tor, kit.depthK); }
     } else if (L.mirror && D.det >= 1) {
       M.bone = B.chest;
       const c = kit.torsoPt(0, kit.chestY + 0.05 * k, 0.022 * k);
@@ -1879,15 +1969,27 @@
   // ----------------------------------------------------------- 颈与领 --
   function neckLP(kit, X) {
     const M = kit.M, look = kit.look, L = look.L, k = kit.k, D = kit.D;
-    kit.neck(kit.P.shade(X.skin, 0.88), look.kind === 'general' ? 1.04 : 1.06);
+    kit.neck(kit.P.shade(X.skin, 0.88), look.kind === 'general' ? (D.det >= 1 && !kit.fem ? 1.1 : 1.04) : 1.06);
     const cl = L.collar, gen = look.kind === 'general', t = L.torso || 'cloth';
     const ny = kit.neckY;
     M.bone = B.chest;
     if (cl === 'scarf') {
       M.color = gen ? (X.tabard || X.team) : X.team;
-      M.push().translate(0, ny + 0.03 * k, -0.012).rotate(10, 0, 0).scale(1, 1, 0.92).translate(0, -ny - 0.03 * k, 0);
-      M.lathe([[0.112 * k, ny - 0.015 * k], [0.104 * k, ny + 0.035 * k], [0.084 * k, ny + 0.065 * k]], D.tor, false, false, false, null, 180 / D.tor);
-      M.pop();
+      if (gen && D.det >= 1) {
+        // 美术精修：将领的项帕按颈的实际粗细围、围得高一些（特写里是上下两道卷边）——披甲的壮汉不再从甲里伸出一截细长的脖子
+        const nr = kit.neckRb;
+        M.push().translate(0, ny + 0.03 * k, -0.02 * k).rotate(10, 0, 0).scale(1, 1, 0.96).translate(0, -ny - 0.03 * k, 0);
+        if (D.det >= 2) {
+          M.lathe([[nr * 1.5, ny - 0.018 * k], [nr * 1.46, ny + 0.022 * k], [nr * 1.22, ny + 0.052 * k]], D.tor, false, false, false, null, 180 / D.tor);
+          M.color = shT(M.color, 0.9);
+          M.lathe([[nr * 1.25, ny + 0.04 * k], [nr * 1.24, ny + 0.082 * k], [nr * 1.1, ny + 0.112 * k]], D.tor, false, false, false, null, 180 / D.tor);
+        } else M.lathe([[nr * 1.48, ny - 0.015 * k], [nr * 1.34, ny + 0.05 * k], [nr * 1.1, ny + 0.108 * k]], D.tor, false, false, false, null, 180 / D.tor);
+        M.pop();
+      } else {
+        M.push().translate(0, ny + 0.03 * k, -0.012).rotate(10, 0, 0).scale(1, 1, 0.92).translate(0, -ny - 0.03 * k, 0);
+        M.lathe([[0.112 * k, ny - 0.015 * k], [0.104 * k, ny + 0.035 * k], [0.084 * k, ny + 0.065 * k]], D.tor, false, false, false, null, 180 / D.tor);
+        M.pop();
+      }
       if (D.det >= 1 && !gen) { M.sphere([0.02 * k, ny - 0.0 * k, 0.1 * k], [0.03 * k, 0.025 * k, 0.02 * k], 5, 2); }
     } else if (cl === 'fur') {
       M.color = C3(PALF.furLight);
@@ -1909,8 +2011,18 @@
     } else if (t !== 'bare' && t !== 'muscle' && !(L.toga)) {
       // 立领（衣领向前倾：后颈高、喉前低）
       M.color = t === 'robe' || t === 'cloth' ? X.cloth : gen ? X.cloth : X.team;
-      M.push().translate(0, ny + 0.05 * k, -0.012).rotate(14, 0, 0).scale(1, 1, 0.92).translate(0, -ny - 0.05 * k, 0);
-      M.lathe([[0.096 * k, ny + 0.025 * k], [0.078 * k, ny + 0.085 * k]], D.tor, false, false, false, null, 180 / D.tor);
+      if (D.det >= 2) {
+        // 特写（美术精修）：领按颈的实际粗细来围（原来的领比壮汉的颈还细，藏在颈里看不见），立得高一些，
+        // 里面露一圈浅色的中衣领——颈子不再从肩上孤零零伸出一截
+        const nr = kit.neckRb;
+        M.push().translate(0, ny + 0.05 * k, -0.03 * k).rotate(14, 0, 0).translate(0, -ny - 0.05 * k, 0);
+        M.lathe([[nr * 1.34, ny + 0.012 * k], [nr * 1.13, ny + 0.07 * k], [nr * 1.12, ny + 0.106 * k]], D.tor, false, false, false, null, 180 / D.tor);
+        M.color = L.white ? shT(X.cloth, 0.86) : X.cream;
+        M.lathe([[nr * 1.05, ny + 0.07 * k], [nr * 1.03, ny + 0.122 * k]], D.tor, false, false, false, null, 180 / D.tor);
+      } else {
+        M.push().translate(0, ny + 0.05 * k, -0.012).rotate(14, 0, 0).scale(1, 1, 0.92).translate(0, -ny - 0.05 * k, 0);
+        M.lathe([[0.096 * k, ny + 0.025 * k], [0.078 * k, ny + 0.085 * k]], D.tor, false, false, false, null, 180 / D.tor);
+      }
       M.pop();
     }
     kit.mark('neck');
@@ -1955,7 +2067,9 @@
       } else if (sl === 'wide') {
         kit.arm(s, X.cloth, X.cloth, X.skin, { noShoulder: true, noUpper: true, noElbow: true, foreSides: Math.max(4, D.lim - 1) });
         kit.armFrame(s); kit.bone('upperArm' + S); M.color = X.cloth;
-        M.lathe([[kit.armR * 1.75, -kit.upL * 1.0], [kit.armR * 1.45, -kit.upL * 0.45], [kit.armR * 1.25, 0.02 * k]], D.lim, false, false, false);
+        // （特写 / 中景：肩头收成圆顶并封口——原来袖筒上口敞着，从上方看进去是一块黑）
+        if (D.det >= 1) M.lathe([[kit.armR * 1.75, -kit.upL * 1.0], [kit.armR * 1.45, -kit.upL * 0.45], [kit.armR * 1.25, 0.02 * k], [kit.armR * 0.8, 0.058 * k]], D.lim, false, false, true);
+        else M.lathe([[kit.armR * 1.75, -kit.upL * 1.0], [kit.armR * 1.45, -kit.upL * 0.45], [kit.armR * 1.25, 0.02 * k]], D.lim, false, false, false);
         kit.bone('foreArm' + S); M.color = X.cloth;
         // 广袖（宽袖）：袖口不比头宽；袖底（前臂背侧 −Z，抬臂时朝下）垂成袖袂，袖口斜裁（下长上短）；
         // 浅色衬里（微自发光），袖口里看进去不会是一团黑
@@ -2003,10 +2117,10 @@
       }
       if (br === 'metal') {
         // 护臂：特写里是顺着前臂的一片甲（肘端翻边、腕端一道箍），不再是一截方筒
-        if (D.det >= 2) kit.bracer(s, X.metal, gen ? X.goldDark : X.metalDark, 0.1, 0.9, 1.22);
+        if (D.det >= 2) kit.bracer(s, X.metal, gen ? X.goldDark : X.metalDark, 0.12, 0.9, 1.14);
         else { kit.cuff(s, X.metal, 0.14, 0.86, 1.3); if (D.det >= 1) kit.cuff(s, gen ? X.goldDark : X.metalDark, 0.86, 0.99, 1.4); }
       } else if (br === 'gold') kit.cuff(s, X.gold, 0.8, 0.97, 1.24);
-      else if (br === 'leather') { if (D.det >= 2) kit.bracer(s, X.leather, shT(X.leather, 0.72), 0.3, 0.92, 1.16); else kit.cuff(s, X.leather, 0.35, 0.92, 1.22); }
+      else if (br === 'leather') { if (D.det >= 2) kit.bracer(s, X.leather, shT(X.leather, 0.72), 0.3, 0.92, 1.12); else kit.cuff(s, X.leather, 0.35, 0.92, 1.22); }
       if (L.armlet && (sl === 'bare' || sl === 'short') && D.det >= 1) kit.armRing(s, X.gold, sl === 'short' ? 0.56 : 0.34, sl === 'short' ? 0.66 : 0.44, 1.12 * mus);
     }
     kit.mark('arms');
@@ -2025,7 +2139,20 @@
         const r = kit.armR * 1.58 * (gen ? 1 : 0.9), lames = D.det >= 2 ? 3 : 2;
         const c = tp === 'lion' ? X.gold : X.metal, cd = tp === 'lion' ? X.goldDark : X.metalDark, cl = tp === 'lion' ? X.goldLight : X.metalLight;
         M.push().translate(V.add(sh, [s * 0.03 * k, 0.03 * k, -0.004]));
-        for (let i = lames - 1; i >= 0; i--) {
+        if (D.det >= 2) {
+          // 特写（美术精修）：三片叠甲各是一片外张的甲叶——上缘藏在上一片里，下缘一道略鼓的镶边；最上一片是带肩脊的扁圆顶。
+          // 下两片只做朝外的 250°（靠颈一侧藏在身子里）
+          const trimC = tp === 'lion' ? shT(X.goldDark, 0.84) : gen ? X.trim : X.metalDark, th0 = s * 90 - 125, th1 = s * 90 + 125, nt = 7;
+          for (let i = lames - 1; i >= 0; i--) {
+            const R = r * (1 - i * 0.07);
+            M.push().translate(s * i * 0.022 * k, -i * 0.058 * k, 0).rotate(0, 0, -s * (16 + i * 14)).scale(1, i === 0 ? 0.74 : 0.8, 1);
+            const body = i === 1 ? shT(c, 0.93) : i === 0 ? cl : c;
+            if (i === 0) { M.color = body; M.lathe([[R * 1.03, -R * 0.2], [R, R * 0.12], [R * 0.87, R * 0.5], [R * 0.55, R * 0.84], [0, R * 0.98]], D.rnd, false, false, false); }
+            else M.panel([0, 0, 0], th0, th1, nt, [[R * 0.9, R * 0.26], [R * 1.035, -R * 0.2]], 1, body, i === lames - 1 ? cd : null, 0.01);
+            M.panel([0, 0, 0], th0, th1, nt, [[R * 1.04, -R * 0.18], [R * 1.1, -R * 0.27], [R * 1.0, -R * 0.42]], 1, trimC, null);
+            M.pop();
+          }
+        } else for (let i = lames - 1; i >= 0; i--) {
           const kk = 1 - i * 0.08, n = i === 0 ? D.rnd + 2 : D.rnd;
           M.push().translate(s * i * 0.015 * k, -i * 0.05 * k, 0).rotate(0, 0, -s * (20 + i * 10));
           const rad = [r * kk, r * 0.82 * kk, r * 0.96 * kk];
@@ -2183,6 +2310,8 @@
     if (!L.belt) return;
     const gen = look.kind === 'general', sash = L.belt === 'sash';
     const bz = kit.waistR * 1.2 * kit.depthK * 1.06;
+    // 垂带（美术精修）：一条略带扭转、宽窄起伏的薄带（Kit.ribbon；a → 控制点 c → b 的二次曲线），特写里带尾裁成燕尾
+    const hang = (a, c, b, w0, w1, facing, tw) => kit.ribbon([a, V.add(V.mul(V.add(a, b), 0.25), V.mul(c, 0.5)), b], w0, w1, facing, { seg: D.det >= 2 ? 5 : 3, twist: tw, tail: D.det >= 2, wave: 0.07 });
     kit.bone('pelvis');
     if (sash) {
       M.color = X.cloth2 || X.team;
@@ -2190,10 +2319,12 @@
       if (D.det >= 1) {
         // 腰结与两条垂带（随前垂骨）
         const knot = [0.07 * k, kit.pelvisY - 0.02 * k, bz + 0.015];
-        M.sphere(knot, [0.042 * k, 0.034 * k, 0.03 * k], 5, 2);
+        M.sphere(knot, [0.042 * k, 0.034 * k, 0.03 * k], D.det >= 2 ? 7 : 5, D.det >= 2 ? 3 : 2);
         kit.bone('skirtF');
-        M.curvedStrip(V.add(knot, [-0.01, -0.02, 0.005]), V.add(knot, [0.0, -0.16 * k, 0.04]), V.add(knot, [0.03 * k, -0.36 * k, 0.03]), 0.055 * k, 0.045 * k, [0, 0, 1], 0.012, 2);
-        M.curvedStrip(V.add(knot, [0.015, -0.02, 0.0]), V.add(knot, [0.06 * k, -0.14 * k, 0.03]), V.add(knot, [0.085 * k, -0.3 * k, 0.015]), 0.045 * k, 0.036 * k, [0.3, 0, 1], 0.012, 2);
+        const v0 = M.vertexCount;
+        hang(V.add(knot, [-0.01, -0.02, 0.005]), V.add(knot, [0.0, -0.16 * k, 0.04]), V.add(knot, [0.03 * k, -0.36 * k, 0.03]), 0.055 * k, 0.045 * k, [0, 0, 1], 22);
+        hang(V.add(knot, [0.015, -0.02, 0.0]), V.add(knot, [0.06 * k, -0.14 * k, 0.03]), V.add(knot, [0.085 * k, -0.3 * k, 0.015]), 0.045 * k, 0.036 * k, [0.3, 0, 1], -16);
+        M.windBy(v0, p => 0.25 * clamp01((knot[1] - p[1]) / (0.36 * k)));
       }
     } else {
       M.color = gen ? C3('#6E3B2C') : X.leather;
@@ -2212,12 +2343,11 @@
         if (L.sashKnot) {
           // 左前的结与两条垂带（随前垂骨）
           const knot = [0.07 * k, kit.pelvisY - 0.03 * k, bz + 0.02];
-          M.sphere(knot, [0.045 * k, 0.035 * k, 0.03 * k], 5, 2, false);
+          M.sphere(knot, [0.045 * k, 0.035 * k, 0.03 * k], D.det >= 2 ? 7 : 5, D.det >= 2 ? 3 : 2, false);
           kit.bone('skirtF');
           const v0 = M.vertexCount;
-          const sg = D.det >= 2 ? 2 : 1;
-          M.curvedStrip(V.add(knot, [-0.01, -0.02, 0.005]), V.add(knot, [0.0, -0.18 * k, 0.04]), V.add(knot, [0.035 * k, -0.4 * k, 0.03]), 0.06 * k, 0.05 * k, [0, 0, 1], 0.012, sg);
-          M.curvedStrip(V.add(knot, [0.015, -0.02, 0.0]), V.add(knot, [0.06 * k, -0.15 * k, 0.03]), V.add(knot, [0.09 * k, -0.33 * k, 0.015]), 0.05 * k, 0.04 * k, [0.3, 0, 1], 0.012, sg);
+          hang(V.add(knot, [-0.01, -0.02, 0.005]), V.add(knot, [0.0, -0.18 * k, 0.04]), V.add(knot, [0.035 * k, -0.4 * k, 0.03]), 0.06 * k, 0.05 * k, [0, 0, 1], 24);
+          hang(V.add(knot, [0.015, -0.02, 0.0]), V.add(knot, [0.06 * k, -0.15 * k, 0.03]), V.add(knot, [0.09 * k, -0.33 * k, 0.015]), 0.05 * k, 0.04 * k, [0.3, 0, 1], -18);
           M.windBy(v0, p => 0.3 * clamp01((knot[1] - p[1]) / (0.4 * k)));
           kit.bone('pelvis');
         }
@@ -2250,22 +2380,23 @@
     if (D.det >= 2) {
       M.color = shT(X.cape, 0.9);
       M.panel([0, 0, -0.015 * k], 70, 290, 10, [[0.11 * k, kit.neckY + 0.03 * k], [sr * 1.02, sy + 0.005 * k], [sr * 1.06, sy - 0.05 * k]], kit.depthK * 1.15, shT(X.cape, 0.9), X.capeIn, 0.01);
-      // 系带：两肩前的披风角之间一道略垂的带，胸口一枚金扣
-      if (gen) {
-        const dk = kit.depthK * 1.15, P0 = s => { const a = s * 70 * D2R, r = sr * 1.05; return [r * Math.sin(a), sy - 0.035 * k, r * Math.cos(a) * dk - 0.015 * k]; };
-        const mid = kit.torsoPt(0, sy - 0.1 * k, 0.03 * k);
-        M.color = shT(X.cape, 0.8);
-        for (const s of [1, -1]) kit.ribbon([P0(s), V3lerp(P0(s), mid, 0.55, [0, -0.012 * k, 0.03 * k]), mid], 0.022 * k, 0.018 * k, [s * 0.5, 0.2, 1], { seg: 3, thick: 0.005 });
-        M.color = X.goldLight || C3(PALF.goldLight);
-        M.push().translate(mid[0], mid[1], mid[2] + 0.006).rotate(90, 0, 0);
-        M.cylinder([0, -0.006, 0], 0.02 * k, 0.016 * k, 0.012, 8, false, false, true);
-        M.pop();
-      }
     }
     // 分骨：肩上随胸，往下依次 cape1 / cape2 / cape3（骨链，越往下摆动越大）
     const y1 = J.cape1[1] - 0.06 * k, y2 = J.cape2[1], y3 = J.cape3[1];
     M.boneBy(v0, p => (p[1] > y1 ? B.chest : p[1] > y2 ? B.cape1 : p[1] > y3 ? B.cape2 : B.cape3));
     M.windBy(v0, p => { const t = clamp01((sy - p[1]) / (sy - yb)); return D.det >= 1 ? 0.2 * t * t : 0.12 * t; });
+    // 系带（特写）：两肩前的披风角之间一道略垂的带，胸口一枚金扣（随胸，不随披风摆）
+    if (D.det >= 2 && gen) {
+      M.bone = B.chest;
+      const dk = kit.depthK * 1.15, P0 = s => { const a = s * 70 * D2R, r = sr * 1.05; return [r * Math.sin(a), sy - 0.03 * k, r * Math.cos(a) * dk - 0.015 * k]; };
+      const mid = kit.torsoPt(0, sy - 0.05 * k, 0.034 * k);
+      M.color = shT(X.cape, 0.8);
+      for (const s of [1, -1]) kit.ribbon([P0(s), v3add(v3lerp(P0(s), mid, 0.55), [0, -0.012 * k, 0.03 * k]), mid], 0.017 * k, 0.014 * k, [s * 0.5, 0.2, 1], { seg: 3, thick: 0.005 });
+      M.color = X.goldLight;
+      M.push().translate(mid[0], mid[1], mid[2] + 0.006).rotate(90, 0, 0);
+      M.cylinder([0, -0.006, 0], 0.02 * k, 0.016 * k, 0.012, 8, false, false, true);
+      M.pop();
+    }
     kit.mark('cape');
   }
   function ribbonsLP(kit, X) {
@@ -2277,7 +2408,7 @@
       M.color = c;
       const a = [s * 0.11 * k, kit.pelvisY, -kit.waistR * kit.depthK - 0.02 * k];
       const m = V.add(a, [s * 0.05 * k, -0.4 * k, -0.12 * k]), b = V.add(a, [s * 0.1 * k, -0.85 * k, -0.18 * k]);
-      M.curvedStrip(a, m, b, 0.06 * k, 0.045 * k, [0, 0, -1], 0.006, D.det >= 2 ? 3 : 2);
+      kit.ribbon([a, V.add(V.mul(V.add(a, b), 0.25), V.mul(m, 0.5)), b], 0.06 * k, 0.045 * k, [0, 0, -1], { seg: D.det >= 2 ? 7 : 3, twist: s * 40, tail: D.det >= 2, wave: 0.08 });
     }
     M.boneBy(v0, p => (p[1] > kit.pelvisY - 0.08 * k ? B.pelvis : p[1] > kit.J.cape3[1] ? B.skirtB : B.cape3));
     M.windBy(v0, p => 0.5 * clamp01((kit.pelvisY - p[1]) / (0.8 * k)));
@@ -3688,6 +3819,10 @@
       M.pop();
       M.windBy(v0, q => 0.3 * clamp01((p[1] - q[1]) / 0.2));
     }
+    // 美术精修：圆润着色（躯干、颈、腿不再一面一面地分面；鞍桥、蹄、甲片这些折角大的棱保持锐利），逐面的颜色抖动成为柔和的
+    // 明暗；再烘一层自上而下的明暗（腹下与腿略深）。只改法线与顶点色，三角形数不变
+    M.autoSmooth(0, M.vertexCount, D.det >= 2 ? 58 : D.det >= 1 ? 66 : 76, 0.16);
+    M.shadeBy(0, M.vertexCount, (x, y, z, nx, ny) => lerp(0.86, 1, sstep(0.1, 1.0, y)) * (1 - 0.1 * Math.max(0, -ny)));
     return M;
   }
 

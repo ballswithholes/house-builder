@@ -3965,6 +3965,97 @@ float sgCutCov( vec3 p, bool keepBehind ) {
       this.burst(p.clone().add(new THREE.Vector3(0, 0.6, 0)), C(1, 0.9, 0.6), 14, 2.5);
       this.floatText(p.clone().add(new THREE.Vector3(0, 1.6, 0)), '-' + dmg, big ? '#ffd14d' : '#ff8c73', big ? 44 : 34);
     }
+    // 会心一击（第四版 COMBAT §2.5）：金色飘字「会心 −N」（1.3 倍字号、墨色描边）、格子上一记笔触墨溅
+    // （0.6 秒：朱砂芯、金边）、部队抖动 0.25 秒、镜头轻震（幅度 0.08、0.2 秒）。
+    // 音效 'crit' 由调用方（battle-controller.js doAttack）播放；普通受击仍走 hit()。
+    critHit(u, dmg) {
+      const v = this.vis(u);
+      if (!v) return;
+      v.flashHit();                                   // flash 以 4/s 衰减：抖动正好 0.25 秒
+      const p = this.tile(u.x, u.y);
+      const calm = !!(SG.Motion && SG.Motion.reduced);
+      this.burst(p.clone().add(new THREE.Vector3(0, 0.6, 0)), C(1, 0.82, 0.38), 18, 3.0);
+      if (!calm) this._spShake(0.08, 0.2);
+      // 金色飘字：比普通伤害数字大 1.3 倍，墨色描边压住金色
+      if (SG.UI && SG.UI.floatText) {
+        try {
+          const px = Math.max(15, Math.round(34 * 1.3 * uiScale()));
+          const h = SG.UI.floatText(p.clone().add(new THREE.Vector3(0, 1.7, 0)), '会心 −' + dmg, '#ffd24a', px);
+          const tx = h && h.el && h.el.querySelector ? h.el.querySelector('.sg-float-text') : null;
+          if (tx) {
+            const ink = 'rgba(30,18,10,.95)';
+            tx.style.letterSpacing = '.04em';
+            tx.style.textShadow = `2px 2px 0 ${ink},-2px 2px 0 ${ink},2px -2px 0 ${ink},-2px -2px 0 ${ink},` +
+              `0 3px 0 ${ink},0 -2px 0 ${ink},3px 0 0 ${ink},-3px 0 0 ${ink},0 0 .4em rgba(120,40,12,.7)`;
+          }
+        } catch (e) { console.error(e); }
+      }
+      // 墨溅：贴图常驻缓存（spCanvasTex），几何体取 flatDisc 缓存，材质用完即释放
+      if (typeof document === 'undefined') return;
+      const tex = spCanvasTex('critSplash', 256, 256, (g, w, h) => {
+        const rnd = SG.SeededRandom(0x5c17);
+        const R = () => rnd.nextDouble();
+        const cx = w / 2, cy = h / 2, N = 44, rad = [];
+        // 不规则的溅痕轮廓：几根甩出去的尖 + 细碎起伏
+        const spikes = [];
+        for (let i = 0; i < 7; i++) spikes.push({ a: (i + R() * 0.7) / 7 * Math.PI * 2, w: 0.1 + R() * 0.1, k: 0.3 + R() * 0.5 });
+        for (let i = 0; i < N; i++) {
+          const a = i / N * Math.PI * 2;
+          let r = 0.46 + (R() - 0.5) * 0.07;
+          for (const s of spikes) {
+            let d = Math.abs(a - s.a); if (d > Math.PI) d = Math.PI * 2 - d;
+            r += s.k * 0.38 * Math.exp(-(d / s.w) * (d / s.w));
+          }
+          rad.push(r);
+        }
+        const blob = (k, col) => {
+          g.fillStyle = col;
+          g.beginPath();
+          for (let i = 0; i <= N; i++) {
+            const a0 = (i % N) / N * Math.PI * 2, a1 = ((i + 1) % N) / N * Math.PI * 2;
+            const r0 = Math.min(rad[i % N], 0.95) * k * cx, r1 = Math.min(rad[(i + 1) % N], 0.95) * k * cx;
+            const x0 = cx + Math.cos(a0) * r0, y0 = cy + Math.sin(a0) * r0;
+            const mx = (x0 + cx + Math.cos(a1) * r1) / 2, my = (y0 + cy + Math.sin(a1) * r1) / 2;
+            if (i === 0) g.moveTo(mx, my); else g.quadraticCurveTo(x0, y0, mx, my);
+          }
+          g.closePath(); g.fill();
+        };
+        blob(1, 'rgba(238,186,84,.95)');              // 金边
+        blob(0.86, 'rgba(196,58,36,.96)');            // 朱砂
+        blob(0.6, 'rgba(214,84,46,.9)');              // 暖一点的芯
+        // 甩出去的墨点
+        for (let i = 0; i < 16; i++) {
+          const a = R() * Math.PI * 2, d = (0.6 + R() * 0.34) * cx, r = 2.2 + R() * 5.5;
+          g.fillStyle = R() < 0.45 ? 'rgba(238,186,84,.9)' : 'rgba(196,58,36,.92)';
+          g.beginPath(); g.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, r, 0, Math.PI * 2); g.fill();
+        }
+        // 干笔飞白：斜向擦掉几道细缝
+        g.globalCompositeOperation = 'destination-out';
+        g.lineCap = 'round';
+        for (let i = 0; i < 9; i++) {
+          const o = (R() - 0.5) * w * 0.8, l = (0.22 + R() * 0.34) * w, s = (R() - 0.5) * w * 0.4;
+          g.strokeStyle = `rgba(0,0,0,${0.35 + R() * 0.45})`;
+          g.lineWidth = 1 + R() * 2.2;
+          g.beginPath();
+          g.moveTo(cx + s - l / 2 + o * 0.5, cy - o * 0.8 + (s - l / 2) * 0.28);
+          g.lineTo(cx + s + l / 2 + o * 0.5, cy - o * 0.8 + (s + l / 2) * 0.28);
+          g.stroke();
+        }
+        g.globalCompositeOperation = 'source-over';
+      });
+      const mesh = SG.Gfx.mesh(flatDisc(1.7), SG.Gfx.unlit(C(1, 1, 1), tex, 0), { castShadow: false, receiveShadow: false });
+      mesh.position.copy(p).add(new THREE.Vector3(0, 0.1, 0));
+      mesh.rotation.y = ((u.x * 7 + u.y * 13 + (dmg | 0)) % 12) / 12 * Math.PI * 2;      // 每次方向不同（纯装饰，不动规则随机数）
+      this._spAdd(mesh, 4);
+      this._spAnim(0.6, k => {
+        // 落笔：先急后缓地铺开，随后淡去
+        const grow = 1 - Math.pow(1 - Math.min(1, k / 0.22), 3);
+        const s = calm ? 1 : 0.55 + 0.45 * grow + 0.06 * k;
+        mesh.scale.set(s, 1, s);
+        const f = M.clamp01((k - 0.5) / 0.5);
+        mesh.material.opacity = 0.82 * Math.min(1, k / 0.08) * (1 - f * f * (3 - 2 * f));
+      }).then(() => this._spFree(mesh), e => { console.error(e); this._spFree(mesh); });
+    }
     refresh(u) { const v = this.vis(u); if (v) v.refresh(); }
 
     // 溃散：士兵倒地、战马人立，随后沉入地下消失

@@ -13,18 +13,24 @@
      edge      同上，攻方战力 ×1.4（电脑出征的门槛附近）
    地形一半用真实战场（浏览器里 SG.BattleTerrain 生成后抄下来的 16 张，含林地、山道、护城河、水域），一半用 Node 的随机生成。
 
-   输出：各配对的攻方胜率、平均天数、双方平均战损、期限结束（第 30 日）的场数与其中「僵持」的场数、结束原因；新电脑每一手的决策耗时（平均 / 99.9% / 最坏）。
-   僵持 = 到期限时攻方剩余兵力仍不少于守方的 60% 却没打下来。攻方被打退后残部退到够不着的地方等期限（规则里没有撤退指令），不算僵持。
+   输出：各配对的攻方胜率、平均天数、双方平均战损、期限结束（第 30 日）的场数与其中「僵持」的场数、结束原因；新电脑每一手的决策耗时（平均 / 99.9% / 最坏）；
+   行动构成（进攻性的行动 = 普通攻击 + 计策 + 必杀 + 单挑：新 / 旧、攻 / 守、按武将类型、若干名将）、新电脑发起的单挑、同一天对同一目标重复用计的比例。
+   僵持（只作参考）= 到期限时攻方剩余兵力仍不少于守方的 60% 却没打下来。
    关卡（退出码 = 未过的关卡数）：
      1. 新攻对旧守的胜率比旧攻对旧守高 ≥ 15 个百分点
      2. 新守对旧攻守住的比例比旧守对旧攻高 ≥ 15 个百分点
-     3. 新对新不拖延：僵持的比例 ≤ 旧对旧 + 5 个百分点，且期限结束的总比例 ≤ 20%
+     3. 期限结束：有新电脑的三种配对各 ≤ 10%（不分是不是僵持）
      4. 新对新的胜负跟着实力走：攻方战力比最高的三分之一比最低的三分之一胜率高 ≥ 20 个百分点，且总胜率在 10%–90% 之间
      5. 决策耗时：99.9% 的手 ≤ 5 ms（Node；手机约慢 6 倍，对应 30 ms）。超过 2 ms 的手重算一遍取较小值，滤掉机器上其他任务造成的毛刺
      6. 估值不取随机数、每一手都合法、每一手后状态一致（无异常）
+     7. 行动构成：普通攻击不少于计策，攻击占进攻性行动 ≥ 37%、计策 ≤ 38%（目标 40–55% / 20–35%；规则里火计约为普通攻击的三倍且无反击，守方尤其难压）
+     8. 性格：谋士（智 − 武 ≥ 15）计策 ≥ 60%，武将（武 − 智 ≥ 15）计策 ≤ 25%、攻击 + 单挑 ≥ 50%，攻击的比例 谋士 < 文武兼备 < 武将
+     9. 单挑：每场每方发起的次数 攻 0.8–2.0、守 0.5–2.0；被拒绝过的武将再发起的 ≤ 15%
+    10. 同一天对同一目标重复同一计策 ≤ 计策总数的 5%
 
    --n=K      对局数量乘 K（调参时用小样本）      --alt=目录   同名规则文件优先从该目录读（固定其他文件的版本做对照）
    --verbose  列出各配对里期限结束 / 攻入本城 / 主将败走的对局      --trace=对局名[:配对序号 0–3]  逐手打印这一场
+   --pairs=1,3  只跑这几种配对（调参用，关卡随之失去意义）      --ai=key:值,…  临时改 BattleModel.AI 的参数
    ========================================================================== */
 const path = require('path');
 const { load } = require('./v4-load.js');
@@ -439,10 +445,20 @@ const stRate = k => { const ok = res[k].filter(r => !r.error); return ok.filter(
 const gates = [
   ['new attacker beats legacy defender ≥ 15 pp more often than legacy attacker', (rate(1) - rate(0)) * 100 >= 15, `${((rate(1) - rate(0)) * 100).toFixed(1)} pp`],
   ['new defender holds against legacy attacker ≥ 15 pp more often than legacy defender', (rate(0) - rate(2)) * 100 >= 15, `${((rate(0) - rate(2)) * 100).toFixed(1)} pp`],
-  ['new vs new does not stall (stalled ≤ legacy vs legacy + 5 pp; all timeouts ≤ 20%)', (stRate(3) - stRate(0)) * 100 <= 5 && toRate(3) <= 0.2, `stalled ${(stRate(3) * 100).toFixed(1)}% vs ${(stRate(0) * 100).toFixed(1)}%, timeouts ${(toRate(3) * 100).toFixed(1)}% vs ${(toRate(0) * 100).toFixed(1)}%`],
+  ['day-30 endings ≤ 10% in every pairing with the new AI', toRate(1) <= 0.1 && toRate(2) <= 0.1 && toRate(3) <= 0.1, `new/legacy ${(toRate(1) * 100).toFixed(1)}%, legacy/new ${(toRate(2) * 100).toFixed(1)}%, new/new ${(toRate(3) * 100).toFixed(1)}% (legacy/legacy ${(toRate(0) * 100).toFixed(1)}%)`],
   ['new vs new follows army strength (top − bottom tercile ≥ 20 pp, overall 10–90%)', (tierWin[2] - tierWin[0]) * 100 >= 20 && rate(3) >= 0.1 && rate(3) <= 0.9, `${((tierWin[2] - tierWin[0]) * 100).toFixed(1)} pp, overall ${(rate(3) * 100).toFixed(1)}%`],
   ['decision time: 99.9% of actions ≤ 5 ms', q(timesNew, 0.999) <= 5, `${q(timesNew, 0.999).toFixed(3)} ms`],
   ['planning consumes no random numbers; every plan legal; no exceptions', rngInPlan === 0 && planErrors === 0, `rng ${rngInPlan}, errors ${planErrors}`],
+  // 第二轮：行动构成、武将的性格、单挑的频率、同日重复用计
+  ['action mix: attacks ≥ tactics, attack share ≥ 37%, tactic share ≤ 38% (aim: 40–55% / 20–35%)', (mixNew.attack || 0) >= (mixNew.tactic || 0) && share(mixNew, 'attack') >= 0.37 && share(mixNew, 'tactic') <= 0.38,
+    OFF.map(k => `${k} ${(share(mixNew, k) * 100).toFixed(1)}%`).join(', ')],
+  ['character: strategists tactic ≥ 60%, warriors tactic ≤ 25% and attack + duel ≥ 50%, attack share strategist < all-rounder < warrior',
+    share(byType.strategist, 'tactic') >= 0.6 && share(byType.warrior, 'tactic') <= 0.25 && share(byType.warrior, 'attack') + share(byType.warrior, 'duel') >= 0.5
+      && share(byType.strategist, 'attack') < share(byType['all-rounder'], 'attack') && share(byType['all-rounder'], 'attack') < share(byType.warrior, 'attack'),
+    types.map(t => `${t} attack ${(share(byType[t], 'attack') * 100).toFixed(0)}% tactic ${(share(byType[t], 'tactic') * 100).toFixed(0)}%`).join(', ')],
+  ['duels: challenges per battle attacker 0.8–2.0, defender 0.5–2.0; ≤ 15% by a general already refused', duelRate(0) >= 0.8 && duelRate(0) <= 2 && duelRate(1) >= 0.5 && duelRate(1) <= 2 && (duelSt[0].reask + duelSt[1].reask) <= 0.15 * Math.max(1, duelSt[0].asked + duelSt[1].asked),
+    `attacker ${duelRate(0).toFixed(2)}, defender ${duelRate(1).toFixed(2)}, re-asked ${pct(duelSt[0].reask + duelSt[1].reask, duelSt[0].asked + duelSt[1].asked)}`],
+  ['same tactic on the same target again on the same day ≤ 5% of tactic uses', repSt.repeats <= 0.05 * Math.max(1, repSt.tactics), pct(repSt.repeats, repSt.tactics)],
 ];
 let failed = 0;
 console.log('-- gates --');

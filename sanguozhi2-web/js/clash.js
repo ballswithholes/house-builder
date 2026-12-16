@@ -5,6 +5,10 @@
    这里用独立的三维场景现代化重制（SG.Gfx.pushScreen 全屏场景栈）。
    第四版（DESIGN-V4 §2 美术推广）：布景按试点批准的 Lanternvale 画风重画（SG.LP / SG.LPProps，见「第四版：Lanternvale 风格的布景」一节），
    每场自己的 LP.Mood（时刻：午后 / 黄金时刻 / 黄昏，跟随战场），士兵与武将脚下有柔和的圆影；接口不变（只新增可选的 mood、scene.city / hour）。
+   第四版战斗（COMBAT-V4 §1.3–§1.5、§2.6）：时间轴放慢约 23%（全长约 4.86 秒；「快」= 2.5 倍、约 2.18 秒），第三版写死的偏移经 tlMap 换算；
+   会心一击（opts.crit）在接敌后多一拍约 0.43 秒的慢镜头：领兵武将冲到前排，一记金色笔触、前排被震飞、朱印「会心一击」与金色「−N!」。
+   让战局看得懂：伤亡跟着真正的劈砍落下（火星 / 尘土 / 受击闪白），吃亏的一方阵线变薄并被一步步压退，占优的一方向前推；
+   武将兵器带拖尾，接敌时镜头轻推、随后回稳；结尾分三种——击溃（后排先溃、掉头逃散、旗手弃旗）、占优或势均（举兵欢呼）、吃亏但守住（前两排举盾重整）。
    第三版（DESIGN-V3 §1、§2）：人物改用 js/figure.js 的平滑蒙皮模型——步兵 / 弓手为按兵种 × 文化成组的实例化士兵群
    （前排刀盾、其后长枪、弓手，势力色与盾），旗手双手竖持旗枪，武将为中精度名将（专属兵器、与头像一致的面部）
    骑中精度战马（马衣 / 具装）并插帅旗；动作片段由时间轴驱动（行进、开弓放箭、冲锋 / 疾驰、混战劈砍、受击、
@@ -24,7 +28,9 @@
                           //   tropical / savanna / med / boreal / alpine：地面色、树种）、coast（登陆：攻方身后为沙滩与海）；缺省按防守方文化推测
                           //   第四版另可带 city（城门楼牌匾上的城名）、hour（时刻，fromBattle 取战场当前的时刻）
        mood: 'golden',    // 可选（第四版）：时刻（'afternoon' | 'golden' | 'dusk' | 'night' | 小时数）；缺省 scene.hour → 战场的时刻 → 按种子
-       speed: 1,          // 可选：本次额外的时间倍率（与 SG.Clash.speed 相乘），如电脑回合传 1.6
+       speed: 1,          // 可选：本次额外的时间倍率（与 SG.Clash.speed 相乘），如电脑回合传 1.7（观战）/ 2.0（自动）
+       crit: null,        // 可选（第四版 COMBAT §2.6）{ side: 0, k }：攻方打出会心一击（k 为伤害倍率，仅作记录）——接敌后加一拍「会心一击」。
+                          //   只认攻方（side 0）；攻方自己被击溃或守方没有损失时不演这一拍（避免「会心」却输了的画面）
      })                   → Promise<{ skipped, disabled, seconds }>（seconds：画面实际播放时长）
        · gen 至少含 name；color 为势力色 '#rrggbb'；formation 可为阵型名或 SG.Defs.formations 下标；
          culture 缺省取 gen.culture，再缺省 'han'（见 DESIGN-V2 §6）：士兵与武将的冠服、甲衣、盾、兵器按文化区分（js/figure.js）。
@@ -36,7 +42,10 @@
                           头像滑入 + 招式名大字；cry 为可选台词（显示在招式名下方），speed 为可选额外倍率。enabled 为 false 时立即返回。
      SG.Clash.prepare({ cultures })  → Promise：可选的预热（战斗开始时调用），后台分片生成这些文化的士兵模板与动作贴图
      SG.Clash.enabled     布尔，默认 true；false 时 play / cutIn 立即返回
-     SG.Clash.speed       时间倍率，1 = 正常（全长约 3.7 秒），2 = 快
+     SG.Clash.speed       时间倍率，1 = 正常（全长约 4.86 秒，带会心一拍约 5.29 秒），SG.Clash.FAST（2.5）= 快（约 2.18 秒）
+     SG.Clash.TL          第四版时间轴标记（秒，speed = 1）；SG.Clash.tlMap(t3) 把第三版时刻换算到第四版（js/audio.js 的短乐句、
+                          js/battle-controller.js 的电脑回合倍率靠它识别第四版时间轴）
+     SG.Clash.realT(t, crit) 时间轴时刻 → 实际播放秒数（计入接敌慢镜头；crit 为真时再计入会心一拍）；SG.Clash.CRIT_BEAT 会心一拍的参数
      SG.Clash.mode        'on' | 'fast' | 'off'（读写；写入时同步 enabled / speed，并存入 localStorage 键 sanguozhi2_clash_v3；
                           缺省 'on'——第三版换了新键，旧版存下的「关」不再生效）
      SG.Clash.cycleMode() → 新的 mode（设置按钮「动画：开 / 快 / 关」用）
@@ -125,6 +134,7 @@
     return t;
   }
   const FADE_IN = 0.2, FADE_OUT = 0.2, SKIP_HOLD = 0.4;
+  const FAST = 2.5;          // 「快」档的时间倍率（COMBAT-V4 §1.3：全长 2.18 秒）
   const PUSH_MAX = 1.2;      // 混战中接敌线向败方一侧推移的最大距离（约两排）
   const SURGE_D = 0.16;      // 每次推移（一步）的时长
   const ENTER_DX = 1.8;      // 入场时从队形位置后方多远跑进来（第三版：人物按位移换算步频，距离缩短以免滑步）
@@ -251,6 +261,8 @@
   function uniq(a) { return a.filter((v, i) => a.indexOf(v) === i); }
   function mixHex(a, b, k) { return '#' + SG.Gfx.color(a).lerp(SG.Gfx.color(b), k).getHexString(); }
   const WOOD = C(0.43, 0.3, 0.17), GOLD = C(0.88, 0.7, 0.28);
+  const TRAIL_GOLD = C(1, 0.78, 0.34), TRAIL_PALE = C(0.9, 0.84, 0.7);      // 兵器拖影：会心的一击 / 平常的号令
+  const CRIT_GOLD = C(1, 0.82, 0.38), SPARK_WARM = C(1, 0.86, 0.56), SPARK_STEEL = C(1, 0.95, 0.82);
   // 步幅（米 / 周期）与步频上限（周期 / 秒）：位移过快时把步幅放大（略有滑步），步频不超过自然值的 1.3 倍
   const GAIT = {
     walk: { stride: 1.45, dur: 1.0 }, run: { stride: 3.0, dur: 0.66 },
@@ -390,8 +402,9 @@
     const hair = [], endU = [];
     for (let y = 0; y < Hh; y++) {
       const edge = Math.abs((y + 0.5) / Hh - 0.5) * 2;
-      hair.push(0.62 + 0.38 * rnd.nextDouble());
-      endU.push(1 - (0.03 + rnd.nextDouble() * 0.3) * (0.35 + 0.65 * edge) - (rnd.nextDouble() < 0.16 ? rnd.nextDouble() * 0.25 : 0));
+      // 少数几根笔毛一开始就没蘸饱（整笔里细细的几道飞白）
+      hair.push(rnd.nextDouble() < 0.14 ? 0.3 + 0.2 * rnd.nextDouble() : 0.56 + 0.44 * rnd.nextDouble());
+      endU.push(1 - (0.03 + rnd.nextDouble() * 0.34) * (0.35 + 0.65 * edge) - (rnd.nextDouble() < 0.2 ? rnd.nextDouble() * 0.3 : 0));
     }
     // 相邻几行平滑一下：笔毛成缕而不是一行一个样
     const smooth = a => a.map((v, i) => (a[Math.max(0, i - 1)] + v * 2 + a[Math.min(a.length - 1, i + 1)]) / 4);
@@ -399,17 +412,17 @@
     const ss = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
     for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
       const u = (x + 0.5) / W, v = (y + 0.5) / Hh, e = Math.abs(v - 0.5) * 2;
-      // 笔画的宽度：起笔处鼓、往后略收
-      const half = 0.94 * (0.55 + 0.45 * Math.sin(Math.min(1, u * 5) * Math.PI / 2)) * (1 - 0.3 * u);
-      let a = 1 - ss(half - 0.12, half, e);
-      a *= ss(0, 0.035, u) * (1 - ss(endS[y] - 0.07, endS[y], u));
+      // 笔画的宽度：起笔处一顿（鼓）、行笔渐收、收笔成锋
+      const half = 0.94 * (0.22 + 0.78 * Math.sin(Math.min(1, u * 7) * Math.PI / 2)) * (1 - 0.62 * Math.pow(u, 1.3));
+      let a = 1 - ss(half - 0.1, half, e);
+      a *= ss(0, 0.045, u) * (1 - ss(endS[y] - 0.07, endS[y], u));
       // 飞白：越往后笔越干
-      const dry = hairS[y] - u * 0.42 + Math.sin(u * 37 + y * 1.7) * 0.05;
-      a *= ss(0.18, 0.5, dry);
-      // 颜色：墨边 → 暖金 → 金白笔芯
+      const dry = hairS[y] - u * 0.5 + Math.sin(u * 37 + y * 1.7) * 0.05;
+      a *= ss(0.16, 0.46, dry);
+      // 颜色：墨边（外侧深、内侧一线）→ 暖金 → 浅金的笔芯。金色压得沉一些（赭金），不发亮
       const k = clamp01(e / Math.max(0.05, half));
-      const ink = ss(0.62, 0.95, k), core = 1 - ss(0.0, 0.5, k);
-      const r = lerp(lerp(0.98, 1.0, core), 0.2, ink), gg = lerp(lerp(0.74, 0.94, core), 0.11, ink), b = lerp(lerp(0.26, 0.66, core), 0.06, ink);
+      const ink = Math.max(ss(0.66, 0.96, k), 0.55 * (1 - ss(0, 0.2, Math.abs(dry - 0.5))) * ss(0.2, 0.6, u)), core = 1 - ss(0.0, 0.45, k);
+      const r = lerp(lerp(0.93, 0.99, core), 0.17, ink), gg = lerp(lerp(0.68, 0.87, core), 0.1, ink), b = lerp(lerp(0.25, 0.55, core), 0.06, ink);
       const i = (y * W + x) * 4;
       img.data[i] = Math.round(255 * r); img.data[i + 1] = Math.round(255 * gg); img.data[i + 2] = Math.round(255 * b); img.data[i + 3] = Math.round(255 * clamp01(a));
     }
@@ -900,8 +913,8 @@ void main() {
         const tx = crom(a.tip.x, b.tip.x, c.tip.x, d.tip.x, u), ty = crom(a.tip.y, b.tip.y, c.tip.y, d.tip.y, u), tz = crom(a.tip.z, b.tip.z, c.tip.z, d.tip.z, u);
         const bx = crom(a.base.x, b.base.x, c.base.x, d.base.x, u), by = crom(a.base.y, b.base.y, c.base.y, d.base.y, u), bz = crom(a.base.z, b.base.z, c.base.z, d.base.z, u);
         const age = t - lerp(b.t, c.t, u), f = Math.pow(clamp01(1 - age / this.life), 1.5) * lerp(b.a, c.a, u);
-        // 只取靠刃尖的一段（握把一侧不发光）
-        P[k * 6] = lerp(tx, bx, 0.6); P[k * 6 + 1] = lerp(ty, by, 0.6); P[k * 6 + 2] = lerp(tz, bz, 0.6);
+        // 只取靠刃尖的一小段（长柄兵器的柄不发光）
+        P[k * 6] = lerp(tx, bx, 0.3); P[k * 6 + 1] = lerp(ty, by, 0.3); P[k * 6 + 2] = lerp(tz, bz, 0.3);
         P[k * 6 + 3] = tx; P[k * 6 + 4] = ty; P[k * 6 + 5] = tz;
         Cc[k * 8] = b.r; Cc[k * 8 + 1] = b.g; Cc[k * 8 + 2] = b.b; Cc[k * 8 + 3] = 0;
         Cc[k * 8 + 4] = b.r; Cc[k * 8 + 5] = b.g; Cc[k * 8 + 6] = b.b; Cc[k * 8 + 7] = f;
@@ -2755,7 +2768,7 @@ void main() {
       this.special = opts.special && opts.special.name ? { name: String(opts.special.name), color: hexOf(opts.special.color || '#ffd24d'), kind: specKind(opts.special), cry: opts.special.cry || null } : null;
       this.playerSide = opts.playerSide === 0 || opts.playerSide === 1 ? opts.playerSide : null;
       // 会心一击（COMBAT-V4 §2.6）：opts.crit = { side, k }。只有攻方的一击会会心，攻方永远在左（armies[0]）；k 为伤害倍率（仅记录）
-      this.crit = opts.crit ? { k: +opts.crit.k || 1.5 } : null;
+      this.crit = opts.crit && !(opts.crit.side > 0) ? { k: +opts.crit.k || 1.5 } : null;
       this.wins = slowWindows(!!this.crit);
       this.critT = TL.contact + CRIT_BEAT.hit;
       this.fleeT1 = at.regroup(0.25);     // 溃兵跑出画面的时刻
@@ -3322,8 +3335,7 @@ void main() {
       for (const A of this.armies)
         for (const s of A.soldiers) if (isFinite(s.fallT)) add(s.fallT, () => this.onFall(A, s));
       for (const ch of this.chunks) add(ch.t, () => this.onChunk(ch));
-      const inBeat = t => !!this.crit && t > this.critT - 0.06 && t < TL.contact + CRIT_BEAT.t1 + 0.02;      // 会心一拍里不放杂音
-      for (let t = at.contact(0.1); t < at.melee(-0.05); t += 0.13 + this.rnd.nextDouble() * 0.08) if (!inBeat(t)) add(t, () => sfx(this.rnd.nextDouble() < 0.6 ? 'duel' : 'hit', 0.22 + this.rnd.nextDouble() * 0.15));
+      // 混战的声音跟着看得见的每一击走（onStrike 内限频）；会心一拍里没有别的命中（planActs），画面与声音都只属于那一击
       for (const k of this.strikes) add(k.t, () => this.onStrike(k));
       for (const g of this.surges) add(g.t0, () => this.onSurge(g));
       if (this.crit) {
@@ -3464,7 +3476,7 @@ void main() {
           if (rt < clipEnd) {
             o.rclip = clip; o.rt = rt;
             if (G.thrust) fadeFrom('charge', s0 - c0, s0, 0.1);
-            if (t > hT - 0.1 && t < hT + 0.1) { o.trail = 1; o.gold = true; }
+            if (t > hT - 0.1 && t < hT + 0.1) { o.trail = 0.7; o.gold = true; }
           } else { o.rclip = 'cheer'; o.rt = t - q0; fadeFrom(clip, clipEnd, q0, 0.3); }
         }
         if (t >= hT - 0.22 && t < hT + 0.78) { o.hclip = 'rear'; o.ht = (t - hT + 0.22) * 1.6; }
@@ -3720,12 +3732,15 @@ void main() {
         gravity: -0.02, radius: big ? 0.4 : 0.2, up: true, lifeVar: 0.3, drag: 1.4, fadeIn: 0.08,
       });
     }
-    sparks(pos, n, col) {
+    // 火星：n 颗飞溅的小火星 + 一小团转瞬即逝的暖光。k：光团的大小 / 亮度（缺省 1；混战里的零星命中用 0.5–0.7）
+    // 第四版修订：光团比第三版小而暗——几十处火星叠在接敌线上时不再糊成一片白光
+    sparks(pos, n, col, k) {
+      if (k === undefined) k = 1;
       this.emit(this.glow, pos, n, {
-        color: col || C(1, 0.88, 0.5), color2: C(1, 1, 0.9), colorEnd: C(1, 0.4, 0.1), alpha: 1, life: 0.4, speed: 3.4, size: 0.15, sizeEnd: 0.35,
-        gravity: 0.9, radius: 0.08, lifeVar: 0.4, speedVar: 0.5,
+        color: col || C(1, 0.88, 0.5), color2: C(1, 0.97, 0.84), colorEnd: C(1, 0.4, 0.1), alpha: 0.95, life: 0.4, speed: 3.2, size: 0.13, sizeEnd: 0.35,
+        gravity: 0.9, radius: 0.07, lifeVar: 0.4, speedVar: 0.5,
       });
-      this.emit(this.glow, pos, 2, { color: col || C(1, 0.9, 0.62), alpha: 0.9, life: 0.16, speed: 0, size: 0.8, sizeEnd: 1.8, radius: 0.01 });
+      this.emit(this.glow, pos, 1, { color: col || C(1, 0.86, 0.56), alpha: 0.5 * Math.min(1.2, k + 0.2), life: 0.15, speed: 0, size: 0.5 * k, sizeEnd: 1.7, radius: 0.01 });
     }
     arrowImpact(r) {
       if (!r.ready) this.aimArrow(r);
@@ -3751,26 +3766,141 @@ void main() {
     onContact() {
       this.shake = 1;
       sfx('hit', 0.9); sfx('duel', 0.5);
-      // 交锋乐句：跟随当前战斗曲的调与速度（audio.js 内部限 15 秒一次、「快」档用短版）
-      if (!this.skipped) { try { if (SG.Sfx && SG.Sfx.stinger) SG.Sfx.stinger('clash', { speed: this.speed }); } catch (e) { /* 无音频 */ } }
+      // 交锋乐句：跟随当前战斗曲的调与速度（audio.js 内部限 15 秒一次、「快」档用短版；会心用 clash-crit，强奏对准会心一拍）
+      if (!this.skipped) { try { if (SG.Sfx && SG.Sfx.stinger) SG.Sfx.stinger('clash', { speed: this.speed, crit: !!this.crit }); } catch (e) { /* 无音频 */ } }
+      // 两排人撞在一起：沿接敌线扬起一排尘土，前排每一对交手的人之间迸出几点火星（不再是一整片白光）
       const o = {};
       const xc = this.contactLine(o);
-      for (let i = 0; i < 9; i++) {
+      for (let i = 0; i < 8; i++) {
         const z = ZC + (this.rnd.nextDouble() - 0.5) * 4;
-        this.dustAt(xc + (this.rnd.nextDouble() - 0.5) * 0.8, z, 1, true);
-        if (i % 2 === 0) this.sparks(V(xc, this.groundY(xc, z) + 0.6 + this.rnd.nextDouble() * 0.4, z), 6);
+        this.dustAt(xc + (this.rnd.nextDouble() - 0.5) * 0.8, z, 0.85, true);
       }
-      this.hud.flash('rgba(255,244,214,.32)');
+      const L = this.armies[0];
+      let n = 0;
+      for (const s of L.soldiers) {
+        if (s.role !== 'inf' || s.file !== 0 || this.t >= s.fallT || n >= 7) continue;
+        this.soldierXZ(L, s, this.t, o);
+        this.sparks(V(o.x + 0.3, this.groundY(o.x, o.z) + 0.55 + this.rnd.nextDouble() * 0.3, o.z), 4, n % 2 ? SPARK_STEEL : SPARK_WARM, 0.8);
+        n++;
+      }
+      this.hud.flash('rgba(255,240,206,.2)');
+    }
+    // 混战里的一击（planActs 排定）：劈中 → 那名士兵胸前一小簇火星、脚下一点尘（人物同时闪亮、后仰半步，见 pose / soldierXZ）；
+    // 被架开 → 两人之间兵刃相击的几点冷光。声音跟着看得见的这一下走（限频，不成一片噪声）
+    onStrike(k) {
+      const A = this.armies[k.ai], s = k.s, o = this._so || (this._so = {});
+      if (this.t >= s.fallT) return;
+      this.soldierXZ(A, s, this.t, o);
+      const y = this.groundY(o.x, o.z), rnd = this.rnd;
+      if (k.hit) {
+        this.sparks(V(o.x + A.dir * 0.14, y + 0.56 + rnd.nextDouble() * 0.2, o.z + 0.06), 4, SPARK_WARM, 0.7);
+        if (rnd.nextDouble() < 0.5) this.dustAt(o.x - A.dir * 0.18, o.z, 0.55, false);
+      } else this.sparks(V(o.x + A.dir * 0.3, y + 0.64 + rnd.nextDouble() * 0.22, o.z), 3, SPARK_STEEL, 0.5);
+      if (this.t - (this._sfxT || 0) > 0.1) {
+        this._sfxT = this.t;
+        sfx(k.hit ? 'hit' : 'duel', 0.2 + rnd.nextDouble() * 0.14);
+      }
+    }
+    // 接敌线推移的一步：胜方齐攻压上——败方脚下扬起一排尘土，镜头轻轻一震
+    onSurge(g) {
+      const o = this._so || (this._so = {}), rnd = this.rnd;
+      const xc = this.contactLine(o), sgn = g.dx > 0 ? 1 : -1;
+      for (let i = 0; i < 5; i++) this.dustAt(xc + sgn * (0.25 + rnd.nextDouble() * 0.7), ZC + (rnd.nextDouble() - 0.5) * 4.2, 0.7, i % 2 === 0);
+      this.shake = Math.max(this.shake, 0.32);
+      sfx('march', 0.32); sfx('hit', 0.45);
+    }
+    // 会心的起手（一击落下前约 0.3 秒）：刃尖一点金光，提示这一击不同寻常
+    onCritWind() {
+      const G = this.armies[0].general;
+      if (!G.lead || !G.fig) return;
+      G.fig.weaponTip(_v1);
+      this.emit(this.glow, _v1, 1, { color: CRIT_GOLD, alpha: 0.8, life: 0.26, speed: 0, size: 0.35, sizeEnd: 2.6, radius: 0.01 });
+      sfx('ovhGlint', 0.8);
+      // 武将的吼声：接敌时 audio.js 的 stinger 已经按 crit 让 SG.Voice 喊过（onClashContact → 'clash.crit'）；
+      // 没有那条通路时（单独使用本文件）在这里补一声
+      try {
+        const Vo = SG.Voice;
+        if (Vo && Vo.say && !(Vo.onClashContact && Vo.clashCtx && SG.Sfx && SG.Sfx.stinger)) Vo.say(this.A.gen, 'clash.crit', { scene: 'battle', side: this.A.side });
+      } catch (e) { /* 无人声 */ }
+    }
+    // 会心一击落下（COMBAT-V4 §2.6）：时间放慢（见 slowWindows），金色笔触扫过守方前排、前排被震飞（planCasualties）、
+    // 暖金色闪屏、朱红印章「会心一击」落下、镜头一震；金色「−N!」由同一时刻的 crit 扣减段弹出（onChunk）
+    onCrit() {
+      const L = this.armies[0], D = this.armies[1], G = L.general;
+      if (!G.lead) return;
+      this.shake = 1.3;
+      sfx('crit', 0.95);
+      this.hud.flash('rgb(255,208,112)', 0.35);
+      this.hud.seal('会心一击');
+      // 笔触：自武将的兵器扫向守方前排（弧面正对镜头，像一笔写在画面上）
+      const x0 = G.x != null ? G.x : G.cx, z0 = G.z != null ? G.z : G.cz, y0 = this.groundY(x0, z0);
+      this.brushSlash(V(x0 + 0.3, y0 + 0.78, z0 + 0.25), 1.62);
+      // 被扫中的前排：每人身上迸出金色火星，脚下一圈尘
+      const o = {}, rnd = this.rnd;
+      let n = 0, cx = 0;
+      for (const s of D.soldiers) {
+        if (!s.crit) continue;
+        this.soldierXZ(D, s, this.t, o);
+        const y = this.groundY(o.x, o.z);
+        this.sparks(V(o.x - 0.1, y + 0.6 + rnd.nextDouble() * 0.2, o.z), 5, CRIT_GOLD, 0.9);
+        this.dustAt(o.x + 0.2, o.z, 0.9, n % 2 === 0);
+        cx += o.x; n++;
+      }
+      cx = n ? cx / n : this.xc + 0.5;
+      // 地面一圈淡金色的冲击波（比必杀的小而淡）
+      this.shockwave(V(cx - 0.2, this.groundY(cx, ZC) + 0.06, ZC + 0.3), CRIT_GOLD, 4.2, 0.5);
+    }
+    // 一笔金色的干刷笔触：圆心 pos、半径 r，弧面正对镜头；先「写」出来（按笔画顺序展开），再随时间轴淡去——
+    // 会心的慢镜头里正好看清这一笔。收笔处甩出几点墨与金星
+    brushSlash(pos, r) {
+      const cam = this.camera;
+      const base = new THREE.Quaternion();
+      { const ob = new THREE.Object3D(); ob.position.copy(pos); if (cam) ob.lookAt(cam.position); base.copy(ob.quaternion); }
+      // 一撇：自武将头顶偏后起笔，向前、向下扫过守方前排，收笔在他们脚边
+      const A0 = 1.95, A1 = -0.5, N = 40, SY = 0.9;
+      const g = strokeGeo(r, 0.56, A0, A1, N), m = fxMaterial('brush');
+      m.color.setRGB(1, 1, 1); m.opacity = 0.94;
+      const mesh = new THREE.Mesh(g, m);
+      mesh.position.copy(pos); mesh.quaternion.copy(base); mesh.scale.set(1, SY, 1);
+      mesh.renderOrder = 15;
+      g.setDrawRange(0, 0);
+      this.scene.add(mesh);
+      this.temp.push({
+        mesh, t0: this.t, life: CRIT_BEAT.t1 - CRIT_BEAT.hit + 0.1, fn: (u) => {
+          g.setDrawRange(0, Math.round(N * eo(clamp01(u / 0.26))) * 6);      // 写出的进度
+          m.opacity = 0.94 * (1 - sm(clamp01((u - 0.6) / 0.4)));
+        },
+      });
+      // 收笔处甩出的墨点（夹几点金）
+      const right = new THREE.Vector3(1, 0, 0).applyQuaternion(base), up = new THREE.Vector3(0, 1, 0).applyQuaternion(base);
+      const end = pos.clone().addScaledVector(right, Math.cos(A1) * r).addScaledVector(up, Math.sin(A1) * r * SY);
+      this.emit(this.fx, end, 10, {
+        color: C(0.16, 0.1, 0.06), color2: C(0.86, 0.62, 0.2), mix: 0.3, alpha: 0.9, life: 0.5, speed: 2.4, size: 0.08, sizeEnd: 0.5,
+        gravity: 0.8, radius: 0.12, lifeVar: 0.4, speedVar: 0.6, vx: 1.5, vy: -0.3,
+      });
+    }
+    // 收尾的呐喊：大胜（对方溃散）或占优的一方举兵器齐呼——旗下扬起一点尘，镜头外一声鼓
+    onCheer(A) {
+      const o = this._so || (this._so = {});
+      let n = 0;
+      for (const s of A.soldiers) {
+        if (this.t >= s.fallT || s.role === 'arch' || n >= 5 || this.rnd.nextDouble() < 0.5) continue;
+        this.soldierXZ(A, s, this.t, o);
+        this.dustAt(o.x, o.z, 0.5, false);
+        n++;
+      }
+      sfx('march', A.cheer ? 0.4 : 0.26);
     }
     onFall(A, s) {
       const o = {};
       this.soldierXZ(A, s, s.fallT, o);
       this.dustAt(o.x - A.dir * 0.3, o.z, 0.9, false);
-      if (s.fallKind === 'melee') this.sparks(V(o.x + A.dir * 0.25, this.groundY(o.x, o.z) + 0.6, o.z), 4);
+      if (s.fallKind === 'melee') this.sparks(V(o.x + A.dir * 0.25, this.groundY(o.x, o.z) + 0.6, o.z), 4, SPARK_WARM, 0.8);
     }
     onChunk(ch) {
       const A = this.armies[ch.si];
-      this.hud.loss(ch.si, ch.amount);
+      const crit = ch.kind === 'crit';
+      this.hud.loss(ch.si, ch.amount, crit);
       // 世界坐标飘字：在该部队中心上方
       const o = {};
       let x = 0, n = 0;
@@ -3781,7 +3911,9 @@ void main() {
       // 两军接战后中心会挤在一起：各自的飘字保持在接敌线本方一侧，免得数字叠在一起
       const xc = this.contactLine(o), gap = 1.35;
       x = A.dir > 0 ? Math.min(x, xc - gap) : Math.max(x, xc + gap);
-      this.hud.pop(V(x, 2.0 + (k % 3) * 0.32 + ch.si * 0.18, ZC), '−' + ch.amount, ch.kind === 'special');
+      // 会心：金色的「−N!」，更大，落在守方前排上方（印章之下）
+      if (crit) { this.hud.pop(V(xc + 1.95, 1.5, ZC), '−' + ch.amount + '!', 'crit'); return; }
+      this.hud.pop(V(x, 2.0 + (k % 3) * 0.32 + ch.si * 0.18, ZC), '−' + ch.amount, ch.kind === 'special' ? 'big' : '');
     }
     onRout(A) {
       sfx('lose', 0.3);
@@ -3866,16 +3998,19 @@ void main() {
         this.sparks(pos.clone().addScaledVector(right, Math.cos(a) * r * 0.9).addScaledVector(up, Math.sin(a) * r * 0.9), 4, shade(col, 0.5));
       }
     }
-    shockwave(pos, col) {
+    // 地面冲击波：grow = 扩到多大（缺省 7），op = 起始不透明度（缺省 0.9）
+    shockwave(pos, col, grow, op) {
+      if (grow === undefined) grow = 7;
+      if (op === undefined) op = 0.9;
       const g = new THREE.PlaneGeometry(1, 1);
       const m = fxMaterial('shock');
-      m.color.copy(col); m.opacity = 0.9;
+      m.color.copy(col); m.opacity = op;
       const mesh = new THREE.Mesh(g, m);
       mesh.rotation.x = -Math.PI / 2;
       mesh.position.copy(pos);
       mesh.renderOrder = 13;
       this.scene.add(mesh);
-      this.temp.push({ mesh, t0: this.t, life: 0.55, fn: (u) => { const s = 1 + eo(u) * 7; mesh.scale.set(s, s, 1); m.opacity = 0.9 * (1 - u); } });
+      this.temp.push({ mesh, t0: this.t, life: 0.55, fn: (u) => { const s = 1 + eo(u) * grow; mesh.scale.set(s, s, 1); m.opacity = op * (1 - u); } });
     }
     bolt(base, col, delay) {
       const mb = new SG.MeshBuilder();
@@ -3914,7 +4049,7 @@ void main() {
       // 注视点比两军略高一点：画面上方约 1/6 被 HUD 占去，让军阵落在 HUD 之下的画面中部
       const K = [
         { t: 0, p: [-1.1, 4.0, 18.4], l: [0.2, 2.05, -0.8] },
-        { t: 0.7, p: [-0.4, 2.55, 15.0], l: [0, 2.1, -0.8] },
+        { t: tlMap(0.7), p: [-0.4, 2.55, 15.0], l: [0, 2.1, -0.8] },
         { t: TL.charge0, p: [-0.3, 2.3, 14.0], l: [0, 1.88, -0.8] },
         // 第三版修订：接敌到混战时机位更低、更近（士兵占满画面中下部，不再是远处的一条细带）
         { t: TL.contact, p: [xc * 0.45 + 0.2, 1.5, 9.8], l: [xc * 0.5, 1.22, -0.8] },
@@ -3932,19 +4067,31 @@ void main() {
       // 横向取景：注视点向两员武将（含帅旗）的中点靠一半；施展必杀时再偏向攻方武将
       const ext = this.armyExtent(t);
       let lx = lerp(lx0, (ext.l + ext.r) / 2, 0.5);
-      if (this.special) lx = lerp(lx, ext.gl, 0.22 * trap(t, TL.charge0 - 0.3, TL.melee1, 0.4));
+      if (this.special) lx = lerp(lx, ext.gl, 0.22 * trap(t, at.charge(-0.3), TL.melee1, 0.4));
       // 竖屏：拉远之后再抬高机位俯视，压低天空、让纵深铺开
       const kP = clamp((1.15 - aspect) / 0.6, 0, 1);
       // 竖屏（画面很窄）：冲锋到混战期间镜头推向接敌线，只保证前两排在画面内（两端的弓手、武将与帅旗可出画，
       // 头像与姓名在上方 HUD 里），士兵不再只是一条细带
-      const wP0 = kP * sm(trap(t, TL.charge0 + 0.35, TL.regroup1 + 0.35, 0.7));
+      const wP0 = kP * sm(trap(t, at.charge(0.35), at.regroup(0.35), 0.7));
       // 横屏同样在混战时推近：只保证前几排在画面内（两端的武将与帅旗可出画，头像在 HUD 里）
-      const wP = Math.max(wP0, (1 - kP) * 0.62 * sm(trap(t, TL.charge0 + 0.3, TL.regroup1 + 0.1, 0.75)));
-      if (wP > 0) lx = lerp(lx, this.xc || 0, wP * 0.8);
+      const wP = Math.max(wP0, (1 - kP) * 0.62 * sm(trap(t, at.charge(0.3), at.regroup(0.1), 0.75)));
+      // 第四版修订：镜头跟着接敌线走（胜方压上时画面随之平移大半步，看得出阵线在动）
+      const shift = this.surges.length && t > TL.contact ? this.lineShift(t, 0.02) * 0.65 * sm(trap(t, TL.contact, TL.regroup1 + 0.3, 0.6)) : 0;
+      if (wP > 0) lx = lerp(lx, (this.xc || 0) + shift, wP * 0.8);
       // 推近不得把两军（尤其两端的武将与帅旗）推出画面：按实际军阵外缘求最小拉远倍数（左右各留约 4%）
       const tanH = Math.tan(cam.fov * M.deg2rad / 2) * aspect * 0.92;
       const need = this.viewNeed(t, lx, lz, dz, tanH, wP);
-      const fit = Math.max(lerp(this.fit || 1, 1, wP), need);
+      let fit = Math.max(lerp(this.fit || 1, 1, wP), need);
+      // 第四版修订：接敌的一刻镜头向前一顿（推近约 4.5%，随即在慢镜头里松回去）；会心一拍再推近一点、偏向出手的武将
+      if (!this.calm && t > TL.contact - 0.06) {
+        let punch = 0.045 * sm(seg(t, TL.contact - 0.06, TL.contact + 0.015)) * Math.exp(-Math.max(0, t - TL.contact - 0.015) / 0.16);
+        if (this.crit) {
+          const wC = sm(trap(t, this.critT - 0.03, TL.contact + CRIT_BEAT.t1 + 0.16, 0.12));
+          punch += 0.06 * wC;
+          lx = lerp(lx, this.armies[0].general.cx + 0.9, 0.3 * wC);
+        }
+        fit *= 1 - punch;
+      }
       const dist = Math.hypot(dx, dy, dz) * fit;
       cam.position.set(lx + dx * fit, ly + dy * fit + kP * dist * 0.27 * (1 - 0.5 * wP0), lz + dz * fit);
       if (this.shake > 0.001 && !this.calm) {
@@ -3990,21 +4137,13 @@ void main() {
       this._hb = 1 - 2 * (r.bottom - cv.top) / (cv.height || H);
       return this._hb;
     }
-    // 武将 x（与 poseGeneral 同一公式；镜头取景用）
-    generalX(A, t) {
-      const G = A.general, dir = A.dir;
-      let x = G.x0 - dir * ENTER_DX * (1 - eo(seg(t, G.ed, TL.march1 + 0.05)));
-      const uc = seg(t, TL.charge0 + 0.1, TL.contact + 0.1);
-      x += dir * A.genDX * uc * uc;
-      if (A.routed) x -= dir * 9 * Math.pow(seg(t, TL.melee1 + 0.12, TL.regroup1 + 0.3), 1.4);
-      else if (!A.cheer) x -= dir * GBACK * eio(seg(t, TL.melee1 + 0.1, TL.regroup1));
-      return x;
-    }
     // 取景用的时刻：入场时按列阵位置（让队伍走进画面），溃逃时停在溃散前（不追着逃兵拉远）
-    frameT(A, t) { return clamp(t, TL.march1, A.routed ? TL.melee1 + 0.12 : TL.end); }
+    frameT(A, t) { return clamp(t, TL.march1, A.routed ? TL.melee1 - 0.1 : TL.end); }
+    // 两军的横向范围（武将位置见 generalXZ——与 poseGeneral 同一公式）。冲到前排的武将（会心）不算在「阵后」：取他出发的位置，
+    // 镜头不跟着他向中间收
     armyExtent(t) {
-      const [L, R] = this.armies;
-      const gl = this.generalX(L, this.frameT(L, t)), gr = this.generalX(R, this.frameT(R, t));
+      const [L, R] = this.armies, q = this._eq || (this._eq = {});
+      const gl = L.general.lead ? L.general.x0 : this.generalXZ(L, this.frameT(L, t), q).x, gr = this.generalXZ(R, this.frameT(R, t), q).x;
       return { l: gl - 1.75, r: gr + 1.75, gl, gr };
     }
     // wCore > 0（竖屏混战）：在「全军」与「前两排」两种取景需求之间插值
@@ -4014,8 +4153,9 @@ void main() {
       const o = this._fo || (this._fo = {});
       const nOf = (x, z) => (Math.abs(x - cx) / tanH + (z - lz)) / dz;
       const test = (x, z) => { const n = nOf(x, z); if (n > need) need = n; };
+      const q = this._eq || (this._eq = {});
       for (const A of this.armies) {
-        const tt = this.frameT(A, t), gx = this.generalX(A, tt), gz = A.general.z0;
+        const tt = this.frameT(A, t), g = this.generalXZ(A, tt, q), gx = g.x, gz = g.z;
         test(gx - A.dir * 1.75, gz - 0.25);     // 帅旗（含旗面飘动）在武将身后
         test(gx + A.dir * 1.0, gz);             // 马头
         for (const s of A.soldiers) {
@@ -4048,12 +4188,12 @@ void main() {
       const dbg = SG.Clash.debug;
       const tBefore = this.t, wasRun = this.state === 'run';
       if (this.state === 'run' && !this.paused) {
-        let t = this.t;
-        const k = (t >= TL.contact && t < TL.contact + TL.slowW) ? TL.slowK : 1;
-        t += dt * this.speed * k;
+        // 慢镜头（接敌、会心一拍）：分段积分，一步很长时也不会整个跨过去
+        let t = stepT(this.t, dt * this.speed, this.wins);
         if (dbg && typeof dbg.freezeAt === 'number') t = Math.min(t, dbg.freezeAt);
-        if (this.special && !this.cutDone && t >= TL.charge0 - 0.1) {
-          t = TL.charge0 - 0.1;
+        const cutT = at.charge(-0.1);
+        if (this.special && !this.cutDone && t >= cutT) {
+          t = cutT;
           this.cutDone = true;
           this.paused = true;
           const sp = this.special;
@@ -4072,6 +4212,7 @@ void main() {
       SHARED_U.time.value = this.real;
       const scale = this.pointScale();
       this.dust.update(step, scale); this.fx.update(step, scale); this.glow.update(step, scale);
+      this.trails(this.t, wasRun && this.state === 'run' && this.t > tBefore);
       for (const A of this.armies) {
         A.general.flag.wave(this.real * Math.min(1.6, this.speed), A.general.flag.k || 1);
         for (const s of A.soldiers) if (s.flag) s.flag.wave(this.real * Math.min(1.6, this.speed) + s.p0, s.flag.k || 1);
@@ -4104,20 +4245,28 @@ void main() {
       for (const A of this.armies)
         for (const s of A.soldiers) {
           if (t1 >= s.fallT) continue;
-          const charging = s.role !== 'arch' && t1 > TL.charge0 + s.cd && t1 < TL.contact + 0.05;
+          const charging = s.role !== 'arch' && t1 > s.c0 && t1 < TL.contact + 0.05;
           const marching = t1 < TL.march1;
-          const fleeing = A.routed && t1 > TL.melee1;
+          const fleeing = A.routed && t1 > s.mEnd;
           const rate = charging ? 5 : fleeing ? 4 : marching ? 0.9 : 0;
           if (rate && rnd.nextDouble() < rate * dt) { this.soldierXZ(A, s, t1, o); this.dustAt(o.x - A.dir * 0.2, o.z, charging ? 0.8 : 0.5, false); }
         }
+      // 武将疾驰（冲到前排的一击 / 溃逃）：马蹄扬尘
+      for (const A of this.armies) {
+        const G = A.general, ga = G.ga;
+        if (ga && ga.hclip === 'gallop' && G.x != null && rnd.nextDouble() < 14 * dt) this.dustAt(G.x - A.dir * 0.4 * (A.routed ? -1 : 1), G.z + (rnd.nextDouble() - 0.5) * 0.3, 0.8, rnd.nextDouble() < 0.4);
+      }
       if (t1 > TL.contact && t1 < TL.melee1) {
+        // 混战：脚下的尘土不断；火星主要来自看得见的每一击（onStrike），这里只零星补几点。会心一拍里都停下
+        if (this.crit && t1 > this.critT - 0.05 && t1 < TL.contact + CRIT_BEAT.t1) return;
         const xc = this.contactLine(o);
         const sp = this.special ? shade(SG.Gfx.color(this.special.color), 0.3) : null;
-        if (rnd.nextDouble() < 16 * dt) {
+        if (rnd.nextDouble() < (sp ? 9 : 4) * dt) {
           const z = ZC + (rnd.nextDouble() - 0.5) * 4;
-          this.sparks(V(xc + (rnd.nextDouble() - 0.5) * 0.8, this.groundY(xc, z) + 0.45 + rnd.nextDouble() * 0.45, z), 4, sp && rnd.nextDouble() < 0.4 ? sp : null);
+          this.sparks(V(xc + (rnd.nextDouble() - 0.5) * 0.8, this.groundY(xc, z) + 0.45 + rnd.nextDouble() * 0.45, z), 3, sp && rnd.nextDouble() < 0.5 ? sp : null, 0.6);
         }
-        if (rnd.nextDouble() < 12 * dt) this.dustAt(xc + (rnd.nextDouble() - 0.5) * 1.8, ZC + (rnd.nextDouble() - 0.5) * 4.2, 0.8, true);
+        // 尘土压得比第三版淡：混战里的人要看得清（谁在劈、谁在退）
+        if (rnd.nextDouble() < 9 * dt) this.dustAt(xc + (rnd.nextDouble() - 0.5) * 1.8, ZC + (rnd.nextDouble() - 0.5) * 4.2, 0.55, true);
       }
     }
     // 测试用：模型与预算统计
@@ -4146,6 +4295,8 @@ void main() {
       if (SG.Clash._cut) SG.Clash._cut.skip();
       this.setTime(TL.regroup1, false);
       this.dust.clear(); this.fx.clear(); this.glow.clear();
+      for (const A of this.armies) if (A.general.trail) A.general.trail.clear();
+      this.hud.sealOff();
       this.hud.final(this);
       for (const A of this.armies) if (A.routed) this.hud.stamp(A.info.name + '部', '溃 散', true);
       this.state = 'hold';
@@ -4337,6 +4488,21 @@ html.sg-clash-on #ui .sg-screens>:not(.sg-clash),html.sg-clash-on #ui .sg-toasts
   box-shadow:0 0 0 .06em rgba(255,226,180,.5) inset,0 .1em .4em rgba(0,0,0,.55);text-shadow:0 .04em 0 rgba(0,0,0,.4);}
 @keyframes sg-clash-stamp{0%{opacity:0;transform:translate(-50%,-50%) scale(2.4);}60%{opacity:1;transform:translate(-50%,-50%) scale(.94);}
   100%{opacity:1;transform:translate(-50%,-50%) scale(1);}}
+/* 会心的印章（COMBAT-V4 §2.6）：方形朱印，白文「会心 / 一击」两行，0.42 秒盖下，停一会儿淡去 */
+.sg-clash-stamp.seal{left:64%;top:28.5%;gap:0;}
+.sg-clash-stamp.seal.on{animation:sg-clash-sealpop var(--sd,1.25s) cubic-bezier(.2,.9,.25,1.1) forwards;}
+.sg-clash-stamp.seal b{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;place-items:center;gap:.04em .02em;
+  width:2.5em;height:2.5em;box-sizing:border-box;padding:.2em .16em .22em;font-size:max(24px,calc(var(--u)*3.1));line-height:1;letter-spacing:0;
+  color:#fff4e2;border-radius:.16em .2em .14em .22em;transform:rotate(-4deg);
+  background:radial-gradient(circle at 28% 22%,rgba(255,170,120,.5),rgba(255,170,120,0) 46%),radial-gradient(circle at 76% 82%,rgba(96,10,4,.4),rgba(96,10,4,0) 52%),#c5301f;
+  box-shadow:0 0 0 .05em #c5301f,0 0 0 .1em rgba(255,236,204,.92) inset,0 0 0 .15em #b92a1b inset,0 .06em .3em rgba(40,6,2,.5),0 0 .9em rgba(255,198,92,.5);
+  text-shadow:0 .03em 0 rgba(96,10,4,.55);}
+.sg-clash-stamp.seal b i{font-style:normal;display:block;}
+@keyframes sg-clash-sealpop{0%{opacity:0;transform:translate(-50%,-50%) scale(2.3);}20%{opacity:1;transform:translate(-50%,-50%) scale(.93);}
+  34%{opacity:1;transform:translate(-50%,-50%) scale(1);}80%{opacity:1;transform:translate(-50%,-50%) scale(1);}100%{opacity:0;transform:translate(-50%,-50%) scale(1.03);}}
+.sg-clash-pop.crit span{font-size:max(32px,calc(var(--u)*4.7));color:#ffd65a;-webkit-text-stroke:max(1.5px,calc(var(--u)*.13)) #241405;
+  text-shadow:0 calc(var(--u)*.2) 0 #241405,0 0 calc(var(--u)*1.1) rgba(255,190,70,.55);}
+.sg-clash-loss.crit{color:#ffd65a;text-shadow:0 1px 0 #241405,0 0 5px rgba(255,190,70,.5);}
 .sg-clash-skip{position:absolute;right:calc(var(--u)*1.2 + env(safe-area-inset-right,0px));bottom:calc(var(--u)*1.0 + env(safe-area-inset-bottom,0px));
   pointer-events:none;font-size:max(11px,calc(var(--u)*.95));color:rgba(245,237,219,.82);letter-spacing:.12em;padding:.35em .8em;border-radius:2em;
   background:rgba(10,10,16,.45);border:1px solid rgba(243,201,105,.3);opacity:0;transition:opacity .4s ease .5s;}
@@ -4442,6 +4608,7 @@ html.sg-clash-on #ui .sg-screens>:not(.sg-clash),html.sg-clash-on #ui .sg-toasts
 /* 系统「减弱动态效果」：飘字静态显示（全局规则会把它缩成 .01ms 并停在透明），不闪屏，特写只淡入淡出 */
 @media (prefers-reduced-motion:reduce){
   .sg-clash-pop span,#ui .sg-clash-pop span{animation:none !important;opacity:1;}
+  .sg-clash-stamp.seal.on,#ui .sg-clash-stamp.seal.on{animation:none !important;opacity:1;}
   .sg-clash-flash,.sg-cutin-flash{display:none !important;}
   .sg-cutin>*{animation-name:sg-ci-dim !important;}
   .sg-cutin-name svg,.sg-cutin-name b,.sg-cutin-cry{animation:none !important;}
@@ -4534,6 +4701,8 @@ html.sg-clash-on #ui .sg-screens>:not(.sg-clash),html.sg-clash-on #ui .sg-toasts
       this.pops = el('div', 'sg-clash-pops', null, root);
       this.popList = [];
       this.stampEl = el('div', 'sg-clash-stamp', null, root);
+      this.sealEl = el('div', 'sg-clash-stamp seal', null, root);      // 会心的印章（与「溃散」各用各的，可以先后出现）
+      this.sealT = 0;
       el('div', 'sg-clash-skip', (SG.isTouch ? '轻触跳过' : '点击 / 空格 跳过') + '<i>▶▶</i>', root);
       // 动画开 / 快 / 关：战斗中也能切换（选「关」时本场立即跳到结果，之后的攻击不再播放）
       const modeBtn = this.modeEl = el('div', 'sg-clash-mode', '', root);
@@ -4625,7 +4794,8 @@ html.sg-clash-on #ui .sg-screens>:not(.sg-clash),html.sg-clash-on #ui .sg-toasts
       this.flashEl.style.background = color;
       this.flashA = a || 0.35;
     }
-    loss(si, amount) {
+    // crit：会心的一段——上方的累计损失数字变金色片刻
+    loss(si, amount, crit) {
       const S = this.sides[si];
       S.target = Math.max(S.info.after, S.target - amount);
       S.lost += amount;
@@ -4633,12 +4803,28 @@ html.sg-clash-on #ui .sg-screens>:not(.sg-clash),html.sg-clash-on #ui .sg-toasts
       S.loss.classList.add('on');
       S.hitT = 0.3;
       S.trailHold = 0.35;
+      if (crit) { S.loss.classList.add('crit'); S.critT = 1.1; }
     }
-    pop(world, text, big) {
-      const w = el('div', 'sg-clash-pop' + (big ? ' big' : ''), null, this.pops);
+    // kind：'' 普通（红）| 'big' 必杀（金，大）| 'crit' 会心（金，更大，墨色描边）；兼容旧的布尔参数
+    pop(world, text, kind) {
+      const cls = kind === true ? ' big' : kind ? ' ' + kind : '';
+      const w = el('div', 'sg-clash-pop' + cls, null, this.pops);
       el('span', null, esc(text), w);
       this.popList.push({ el: w, world, age: 0 });
     }
+    // 会心的印章：四字排成两行两列（上「会心」下「一击」——半秒内要读得出来，按横排的读法，不按印章右起竖排的旧例）。
+    // 停留时间随速度缩短
+    seal(text) {
+      const s = this.sealEl, cells = Array.from(String(text));
+      s.innerHTML = '<b>' + cells.map(ch => '<i>' + esc(ch) + '</i>').join('') + '</b>';
+      const sd = clamp(1.25 / Math.pow(Math.max(1, this.sc.speed), 0.6), 0.7, 1.25);
+      s.style.setProperty('--sd', sd.toFixed(2) + 's');
+      s.classList.remove('on');
+      void s.offsetWidth;
+      s.classList.add('on');
+      this.sealT = sd;
+    }
+    sealOff() { this.sealT = 0; this.sealEl.classList.remove('on'); }
     stamp(sub, text, instant) {
       const s = this.stampEl;
       s.innerHTML = `<small>${esc(sub)}</small><b>${esc(text)}</b>`;
@@ -4667,7 +4853,9 @@ html.sg-clash-on #ui .sg-screens>:not(.sg-clash),html.sg-clash-on #ui .sg-toasts
         else if (S.trailV > S.shown) S.trailV = Math.max(S.shown, S.trailV - Math.max((S.trailV - S.shown) * dt * 4, dt * 120));
         this.setBar(S);
         if (S.hitT > 0) { S.hitT -= dt; S.num.classList.toggle('is-hit', S.hitT > 0); }
+        if (S.critT > 0) { S.critT -= dt; if (!(S.critT > 0)) S.loss.classList.remove('crit'); }
       }
+      if (this.sealT > 0) { this.sealT -= dt; if (!(this.sealT > 0)) this.sealEl.classList.remove('on'); }
       if (this.flashA > 0) {
         this.flashEl.style.opacity = this.flashA.toFixed(3);
         this.flashA = Math.max(0, this.flashA - dt * 2.6);
@@ -4871,11 +5059,14 @@ html.sg-clash-on #ui .sg-screens>:not(.sg-clash),html.sg-clash-on #ui .sg-toasts
     debug: { freezeAt: null, holdCut: false },
     _cut: null,
     TL,
+    // 第四版时间轴（COMBAT-V4 §1.4）：tlMap（第三版时刻 → 第四版时刻；battle-controller / audio 以它的存在判断时间轴版本）、
+    // realT（时间轴时刻 → 实际秒数，speed = 1；第二个参数：是否带会心一拍）、CRIT_BEAT（会心一拍的窗口与落点）
+    tlMap, realT, CRIT_BEAT, FAST,
     terrainKind,
     get mode() { return !this.enabled ? 'off' : (this.speed > 1.01 ? 'fast' : 'on'); },
     set mode(m) {
       if (m === 'off') { this.enabled = false; this.speed = 1; }
-      else if (m === 'fast') { this.enabled = true; this.speed = 2; }
+      else if (m === 'fast') { this.enabled = true; this.speed = FAST; }
       else { this.enabled = true; this.speed = 1; }
       try { if (window.localStorage) localStorage.setItem(MODE_KEY, this.mode); } catch (e) { /* 忽略 */ }
     },
@@ -4954,7 +5145,7 @@ html.sg-clash-on #ui .sg-screens>:not(.sg-clash),html.sg-clash-on #ui .sg-toasts
   (function () {
     const m = loadMode();
     Clash.enabled = m !== 'off';
-    Clash.speed = m === 'fast' ? 2 : 1;
+    Clash.speed = m === 'fast' ? FAST : 1;
   })();
   Clash._Scene = ClashScene;          // 测试用
   Clash._proto = ClashScene.prototype;

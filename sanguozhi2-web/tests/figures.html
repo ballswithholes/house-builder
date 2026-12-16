@@ -292,8 +292,9 @@
     const W2 = SG.Scenarios && SG.Scenarios.world;
     const all = W2 ? W2.Generals.map(l => l.split('|')[0]) : names;
     const step = Q.has('all') ? 1 : 6;
-    // 第四版预算（含兵器与盾，墨线外壳不计）：high ≤ 3.1k（名将 ≤ 3.2k）、mid ≤ 1.8k、士兵 low ≤ 900；战马 high ≤ 2.6k、mid ≤ 1.8k、low ≤ 900
-    const BUD = SG.Figure.budgets || { high: 3100, hero: 3200, mid: 1800, low: 900 };
+    // 美术精修后的预算（含兵器与盾，墨线外壳不计；以 SG.Figure.budgets 为准）：high ≤ 5.8k（名将 ≤ 6.0k）、mid ≤ 2.2k、士兵 low ≤ 900（未变）；
+    // 战马 high ≤ 2.6k、mid ≤ 1.8k、low ≤ 900（未变）
+    const BUD = SG.Figure.budgets || { high: 5800, hero: 6000, mid: 2200, low: 900 };
     let hi = 0, hh = 0, mid = 0, lo = 0, hn = '', hhn = '', mn = '', ln = '', sq = 0;
     for (let i = 0; i < all.length; i += step) for (const lod of ['high', 'mid']) {
       const f = SG.Figure.general(gen(all[i]), { lod, color: gen(all[i]).color });
