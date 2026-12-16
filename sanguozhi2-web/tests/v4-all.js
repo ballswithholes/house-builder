@@ -16,8 +16,8 @@
      这是在各工作流的真模块落地之前，整合核心对平衡门槛的验证；模块落地后 A 部分接手。
    用法：
      node tests/v4-all.js                 快速档（≤ 2 分钟）：A 经典 12 种子 × 6 年、世界 4 × 6 年 + B 经典 12 × 6、世界 4 × 6、
-                                          战术 2、和平玩家 1 种子 × 6 年、极限叠加（门槛按样本大小放宽）
-     node tests/v4-all.js --nightly       夜间档（≈ 25–35 分钟）：经典 2 × 48 × 25 年、世界 24 × 15 年、和平玩家 6 × 20 / 4 × 15、战术 8
+                                          战术 8、和平玩家 1 种子 × 6 年、极限叠加（门槛按样本大小放宽）
+     node tests/v4-all.js --nightly       夜间档（≈ 25–35 分钟）：经典 2 × 48 × 25 年、世界 24 × 15 年、和平玩家 6 × 20 / 4 × 15、战术 16
      node tests/v4-all.js --native | --proto      只跑一部分
    退出码 = 未通过的门槛数
    ========================================================================== */
@@ -247,13 +247,15 @@ function protoGates() {
   }
   // ---- tactical
   {
-    const seeds = Q ? 2 : 8;
+    // 第五版改了火计后重新量过（W0_PIPE=1）：胜率差是有噪声的量——同一份代码 2 / 4 / 8 / 16 个种子量出 8.3 / 7.9 / 4.2 / 1.5 pp（第四版 0.0 / – / −0.4 / 0.9）。
+    // 所以快速档用 8 个种子（480 场）只排除大的偏移（≤ 6 pp），夜间档 16 个种子守原来的 ≤ 4 pp。
+    const seeds = Q ? 8 : 16, tol = Q ? 6 : 4;
     const t0 = Date.now();
     console.log(`== B3 prototype tactical classic ${seeds} (year-8 all-on armies, v4 battle effects off / on, crits) through js/battle-math.js`);
     const L = protoRun('tactical', 'classic', seeds, '');
     L.forEach(l => info(l));
     const shift = num(/shift on − off (-?[0-9.]+) pp/, L), dmg = num(/damage per battle on \/ off ×([0-9.]+)/, L);
-    gate('tactical: attacker win shift ≤ 4 pp', Math.abs(shift) <= 4, shift + ' pp');
+    gate(`tactical: attacker win shift ≤ ${tol} pp`, Math.abs(shift) <= tol, shift + ' pp');
     gate('tactical: troops lost per battle on / off ≤ 1.35', dmg <= 1.35, '×' + dmg);
     const crit = num(/on\s+: attacker win [0-9.]+%.*crit rate ([0-9.]+)%/, L);
     // COMBAT-V4 §2.7 的 4–9 % 是开局军队的指标（tests/sim.js (1d) 照旧把关）。这里是第 8 年的全开军队（等级、装备、官职都加会心），

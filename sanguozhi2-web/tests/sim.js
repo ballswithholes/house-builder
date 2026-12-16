@@ -1353,14 +1353,14 @@ try {
   {
     const { Mdl, u, foes } = tfield(3);
     const e = foes[0];
-    e.troops = 300; e.commander = true;
+    e.troops = 120; e.commander = true;           // 第五版火计按施计者兵力折算：残兵 120 一把火烧尽
     foes[2].troops = 0; foes[2].troops0 = 0;     // 无兵上阵的守将（构造时 troops0 = 武将兵力 0）：战后不计经验、不计战绩
     SG.Random.value = () => 0;
     let r; try { r = Mdl.useTactic(u, T('fire'), e); } finally { SG.Random.value = realValue; }
-    if (!r.success || e.alive || Mdl.result !== 1) throw new Error('fire should rout the 300-troop commander and end the battle: ' + JSON.stringify({ r, alive: e.alive, result: Mdl.result }));
+    if (!r.success || e.alive || Mdl.result !== 1) throw new Error('fire should rout the 120-troop commander and end the battle: ' + JSON.stringify({ r, alive: e.alive, result: Mdl.result }));
     const pr = (Mdl.progress || []).find(p => p.gen === u.gen);
-    const want = Pg.battleExp({ dmg: 300, routs: 1, cmdRouts: 1, tactics: 1, won: true, commander: false });
-    if (!pr || pr.xp.tactics !== 1 || pr.xp.routs !== 1 || pr.xp.cmdRouts !== 1 || pr.xp.dmg !== 300 || pr.exp !== want) throw new Error('battle-ending fire lost the caster exp: ' + JSON.stringify(pr && { exp: pr.exp, want, xp: pr.xp }));
+    const want = Pg.battleExp({ dmg: 120, routs: 1, cmdRouts: 1, tactics: 1, won: true, commander: false });
+    if (!pr || pr.xp.tactics !== 1 || pr.xp.routs !== 1 || pr.xp.cmdRouts !== 1 || pr.xp.dmg !== 120 || pr.exp !== want) throw new Error('battle-ending fire lost the caster exp: ' + JSON.stringify(pr && { exp: pr.exp, want, xp: pr.xp }));
     if (Mdl.progress.some(p => p.gen === foes[2].gen) || !Mdl.progress.some(p => p.gen === foes[1].gen) || (foes[2].gen.record ? foes[2].gen.record.battles : 0) !== 0) throw new Error('a 0-troop unit should get no battle exp / record');
     notes.push(`battle-ending 火计 credits caster ${pr.exp} exp; 0-troop unit skipped`);
   }
@@ -1417,7 +1417,7 @@ try {
     if (!(M2.tacticPlan(u2, T('weather'), e).dmg[0].amt < firePlain * 0.7)) throw new Error('weather should be reduced on a gate');
     notes.push(`连环 confused ${r.confused.length}`);
   }
-  // 原四计不变：与第一版 useTactic 同随机数下结果完全一致
+  // 原四计：成功率、随机数序列与第一版相同；火计 / 落石的伤害按第五版 tac1Raw（× Tactic1K × 施计者兵力系数）
   {
     function useTacticV1(Mdl, u, t, target) {
       const TK = SG.TacticKind, Tr = SG.Terrain;
@@ -1427,10 +1427,11 @@ try {
       let dmg = 0;
       if (t.kind === TK.Confuse) { target.confused = 2; target.acted = true; }
       else {
-        let baseD = (t.kind === TK.Fire ? 260 : 340) + u.gen.intel * (t.kind === TK.Fire ? 11 : 13);
+        let baseD = ((t.kind === TK.Fire ? 260 : 340) + u.gen.intel * (t.kind === TK.Fire ? 11 : 13))
+          * SG.Balance.Tactic1K * M.clamp(u.troops / SG.Balance.Tactic1CasterDiv, SG.Balance.Tactic1CasterMin, 1)   // 第五版
+          * M.clamp(target.troops / 2500, 0.4, 1.4);
         const tt = Mdl.map[target.x][target.y];
         if (t.kind === TK.Fire) { if (tt === Tr.Forest) baseD *= 1.8; if (tt === Tr.Castle || tt === Tr.Gate) baseD *= 0.6; Mdl.burning[target.x][target.y] = 2; }
-        baseD *= M.clamp(target.troops / 2500, 0.4, 1.4);
         baseD /= Mdl.modK(target, 'def');
         dmg = Math.min(target.troops, M.roundToInt(baseD * SG.Random.rangeFloat(0.85, 1.15)));
         target.troops -= dmg; target.morale = Math.max(0, target.morale - 10); Mdl.checkRout(target);
@@ -1450,9 +1451,9 @@ try {
         const r = v === 0 ? useTacticV1(Mdl, u, t, tg) : Mdl.useTactic(u, t, tg);
         snap.push(JSON.stringify({ r, next: SG.Random.value(), units: Mdl.units.map(x => [x.troops, x.morale, x.confused, x.alive]) }));
       }
-      if (snap[0] !== snap[1]) throw new Error('original tactic differs from v1 at case ' + k + '\n' + snap[0] + '\n' + snap[1]);
+      if (snap[0] !== snap[1]) throw new Error('original tactic differs from the v5 reference at case ' + k + '\n' + snap[0] + '\n' + snap[1]);
     }
-    notes.push('原四计 80 cases identical to v1');
+    notes.push('原四计 80 cases identical to the v5 reference (v1 odds, v5 damage)');
   }
   console.log(`(7d) tactics OK: ${all.length} tactics (${[1, 2, 3, 4].map(t => 'T' + t + ':' + all.filter(x => x.tier === t).length).join(' ')}; learnable ${learn.length}); ${notes.join('; ')}`);
 } catch (e) {

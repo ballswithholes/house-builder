@@ -834,7 +834,8 @@ section(10, 'tactical balance (year-8 titled armies; title effects none / both /
   if (!tacWired) console.log('  note: battle-model.js does not read titleTac / titleTacHit / tacRes yet (INTEGRATION request to W5): tactic hooks not in this measurement');
   eq(T.hookLive('tac'), tacWired, 'hookLive(tac) follows battle-model.js (the UI marks 计策威力 「未生效」 until the W5 patch lands)');
   eq(T.hookLive('tacHit'), /titleTacHit|tacRes/.test(bmSrc), 'hookLive(tacHit) follows battle-model.js');
-  const seeds = QUICK ? 4 : 8, per = QUICK ? 30 : 60;
+  // 快速档 4 × 60 = 240 场：第五版改了火计以后，120 场时 both − none 的抽样误差（配对 SE ≈ 3 pp）会把 0 pp 的真实差值抽成 ±6 pp 以外
+  const seeds = QUICK ? 4 : 8, per = 60;
   const snaps = [];
   for (let s = 1; s <= seeds; s++) {
     modules(true);
@@ -897,7 +898,7 @@ section(10, 'tactical balance (year-8 titled armies; title effects none / both /
   const tol = QUICK ? 6 : 3;
   ok(Math.abs(out.both.win - out.none.win) * 100 <= tol, `both − none within ±${tol} pp (${(100 * (out.both.win - out.none.win)).toFixed(1)})`);
   const swing = (out.atk.win - out.def.win) * 100;
-  // the band 1–8 pp is TITLES §12.1's; quick (120 battles) only rules out a large reversal
+  // the band 1–8 pp is TITLES §12.1's; quick (240 battles) only rules out a large reversal
   ok(swing >= (QUICK ? -2 : 1) && swing <= 8 + (QUICK ? 4 : 0), `attacker-only − defender-only swing 1–8 pp (${swing.toFixed(1)} ± ${pse('atk', 'def').toFixed(1)} paired SE)`);
   const dmgPer = m => per1[m].reduce((a, r) => a + r[1] + r[2], 0) / Math.max(1, per1[m].length);
   ok(dmgPer('both') <= 1.35 * dmgPer('none'), `troops lost per battle, titles on both sides ≤ 1.35 × off (sim.js (7g) ratio; ×${(dmgPer('both') / Math.max(1, dmgPer('none'))).toFixed(3)})`);

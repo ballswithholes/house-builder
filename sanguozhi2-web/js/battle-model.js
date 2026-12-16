@@ -16,7 +16,7 @@
      限时加成 u.mods = [{ src, atk, def, counter, move, dot, days }]：atkPower / defFactor / 反击 / 机动力 /
        计策伤害都会乘上；dot（每日按兵力比例损兵，即中毒）在每日结束时发作并 days − 1，其余加成在该部队
        本方行动开始时 days − 1（攻守双方施展的持续时间对称）。混乱同理按 confuseCount 补正，见 confusedPhases
-     duelAccepts(a, b) → bool、duelFinish(a, b, winnerIsA, rounds) → 结果：duel() 拆成的两步（随机数顺序不变）
+     duelAccepts(a, b[, answer]) → bool（玩家的武将未亲自作答时按 duelCautious 代答）、duelFinish(a, b, winnerIsA, rounds) → 结果：duel() 拆成的两步（随机数顺序不变）
      BattleModel.specialsEnabled（默认 true）：false 时规则与电脑完全回到第一版（tests/sim.js 对比平衡用）
 
    第三版（DESIGN-V3 §4 成长；成长规则见 js/model.js 的 SG.Progress，计策目录见 js/tactics-data.js）：
@@ -245,6 +245,12 @@
       for (const u of this.units) if (u.side === s && u.commander) return u;
       return null;
     }
+    // 电脑的应战规则：武力不低于对方 8 以上必应战；否则凭血气，普通武将 25%、主将 12%（第五版：主将落败即全军告负，此前为 25% + 40% ≈ 55%）。
+    // 只在不必应战时取一个随机数
+    static duelRule(a, b) {
+      const R = BattleModel.DUEL_ACCEPT;
+      return b.gen.war >= a.gen.war - R.margin || SG.Random.value() < (b.commander ? R.cmd : R.plain);
+    }
     static dist(a, b) { return Math.abs(a.x - b.x) + Math.abs(a.y - b.y); }
 
     // 可移动范围（机动力 BFS）。敌军阻挡，友军可穿越但不可停留。
@@ -470,7 +476,7 @@
       this.checkEnd();
       return r;
     }
-    // 原四计（第一版规则，原样保留；第一版末尾的 checkEnd 移到 useTactic 记经验之后，结果与随机数序列不变）
+    // 原四计（第一版规则；第五版起火计 / 落石的伤害见 tac1Raw，成功率与随机数序列不变；第一版末尾的 checkEnd 移到 useTactic 记经验之后）
     useTactic1(u, t, target) {
       if (t.kind === TacticKind.Inspire) {
         for (const o of this.units) {
@@ -483,14 +489,13 @@
       let dmg = 0;
       if (t.kind === TacticKind.Confuse) { target.confused = 2; target.acted = true; }
       else {
-        let baseD = (t.kind === TacticKind.Fire ? 260 : 340) + u.gen.intel * (t.kind === TacticKind.Fire ? 11 : 13);
+        let baseD = this.tac1Raw(u, t, target);
         const tt = this.map[target.x][target.y];
         if (t.kind === TacticKind.Fire) {
           if (tt === Terrain.Forest) baseD *= 1.8;
           if (tt === Terrain.Castle || tt === Terrain.Gate) baseD *= 0.6;
           this.burning[target.x][target.y] = 2;
         }
-        baseD *= M.clamp(target.troops / 2500, 0.4, 1.4);
         baseD /= this.modK(target, 'def');            // 坚守等防御加成（无加成时为 1）
         baseD *= this.tacK(u, target);                 // 老练（1 级对 1 级为 1）
         dmg = Math.min(target.troops, M.roundToInt(baseD * SG.Random.rangeFloat(0.85, 1.15)));
@@ -499,6 +504,15 @@
         this.checkRout(target);
       }
       return { success: true, dmg };
+    }
+
+    // 火计 / 落石的基础伤害（第五版）：(基数 + 系数 × 智力) × Tactic1K × 施计者兵力系数 × 目标兵力系数。
+    // 第一版只看目标兵力、不看施计者兵力，三百残兵也能一把火烧掉上千人，命中一次约为普通攻击的四倍；
+    // 现在施计者兵力 ÷ Tactic1CasterDiv（夹在 [Tactic1CasterMin, 1]），整体 × Tactic1K，满编时约为普通攻击的 1.3–1.5 倍（不吃反击、可能失败）
+    tac1Raw(u, t, target) {
+      const fire = t.kind === TacticKind.Fire;
+      const casterK = M.clamp(u.troops / (Balance.Tactic1CasterDiv || 4000), Balance.Tactic1CasterMin || 0.25, 1);
+      return ((fire ? 260 : 340) + u.gen.intel * (fire ? 11 : 13)) * (Balance.Tactic1K || 1) * casterK * M.clamp(target.troops / 2500, 0.4, 1.4);
     }
 
     // ======================================================== 新计策（第三版） --
@@ -714,9 +728,18 @@
     // 第五版：answer（可缺省）= true / false —— 被挑战的是玩家亲自指挥的部队时由玩家决定（不取随机数）；电脑与委任照旧按规则。
     // 一次挑战只调用一次（有副作用：拒绝时改士气）；控制器把结果传给格斗画面、duel() 与配音。
     duelMustAccept(a, b) { return !!(gearBattle() && SG.Items.duelLure && SG.Items.duelLure(a.gen)); }   // 第四版 ITEMS §7.2 小霸王兜鍪：持有者的挑战必定应战
+    // 第五版：被挑战的是玩家的武将、而玩家没有亲自作答（委任、自动结算）时，按稳妥的规则代答，不掷骰：
+    // 君主须武力高出对方 5 以上、主将须高出 2 以上才应战，其余武将不低于对方 3 以上即应战（此前照电脑的规则，弱者也有约四成机会应战，君主因此丧命）
+    duelCautious(a, b) {
+      const g = G();
+      const margin = g && g.isRuler(b.gen) ? 5 : b.commander ? 2 : -3;
+      return b.gen.war >= a.gen.war + margin;
+    }
+    isHumanUnit(u) { const g = G(); return !!g && g.player >= 0 && !!u.gen && u.gen.faction === g.player; }
     duelAccepts(a, b, answer) {
       if (gearBattle() && SG.Items.duelLure && SG.Items.duelLure(a.gen)) return true;   // 必定应战（不取随机数）
-      const ok = answer === true || answer === false ? answer : (b.gen.war >= a.gen.war - 8 || SG.Random.value() < 0.25 || (b.commander && SG.Random.value() < 0.4));
+      if (answer !== true && answer !== false && this.isHumanUnit(b)) answer = this.duelCautious(a, b);
+      const ok = answer === true || answer === false ? answer : BattleModel.duelRule(a, b);
       if (!ok) { b.morale = Math.max(0, b.morale - 12); a.morale = Math.min(100, a.morale + 8); }
       return ok;
     }
@@ -1198,7 +1221,7 @@
     // 敌军 e 每回合对 t 的威胁（普通攻击，或其火计期望的一半——电脑并非每回合都用计）
     threat(e, t) {
       let v = Math.min(t.troops, this.atkExpect(e, t));
-      if (this.tacticUsable(e, Defs.tactics[0]).ok) v = Math.max(v, 0.5 * M.clamp(0.5 + (e.gen.intel - t.gen.intel) / 110 + this.tacHitAdj(e, t), 0.12, 0.92) * (260 + e.gen.intel * 11) * M.clamp(t.troops / 2500, 0.4, 1.4) * (1 + v4z('titleTac', e.gen)));
+      if (this.tacticUsable(e, Defs.tactics[0]).ok) v = Math.max(v, 0.5 * M.clamp(0.5 + (e.gen.intel - t.gen.intel) / 110 + this.tacHitAdj(e, t), 0.12, 0.92) * this.tac1Raw(e, Defs.tactics[0], t) * (1 + v4z('titleTac', e.gen)));
       return v;
     }
     // 电脑：不用必杀技时最好的一手（普通攻击扣除反击 / 火计期望）
@@ -1213,7 +1236,7 @@
       if (this.tacticUsable(u, fire).ok) {
         for (const t of this.tacticTargets(u, fire)) {
           const p = M.clamp(0.5 + (u.gen.intel - t.gen.intel) / 110 + this.tacHitAdj(u, t), 0.12, 0.92);
-          best = Math.max(best, p * Math.min(t.troops, (260 + u.gen.intel * 11) * M.clamp(t.troops / 2500, 0.4, 1.4) * (1 + v4z('titleTac', u.gen))));
+          best = Math.max(best, p * Math.min(t.troops, this.tac1Raw(u, fire, t) * (1 + v4z('titleTac', u.gen))));
         }
       }
       return best;
@@ -1477,9 +1500,9 @@
     tac1Expect(u, t, target, tt) {
       if (t.kind !== TacticKind.Fire && t.kind !== TacticKind.Rockfall) return 0;
       const fire = t.kind === TacticKind.Fire;
-      let d = (fire ? 260 : 340) + u.gen.intel * (fire ? 11 : 13);
+      let d = this.tac1Raw(u, t, target);
       if (fire) d *= aiFireK(tt === undefined ? this.map[target.x][target.y] : tt);
-      return d * M.clamp(target.troops / 2500, 0.4, 1.4) / this.modK(target, 'def') * this.tacK(u, target);
+      return d / this.modK(target, 'def') * this.tacK(u, target);
     }
     // 本方此刻最好的一手；没有值得出的手（或 aiLegacy 开着——旧走法是逐个单位的，用 aiRunPhase / planFor）时为 null
     aiNext() { if (BattleModel.aiLegacy) return null; const p = aiPlan(this, null, false, false); aiNote(this, p); return p; }
@@ -1562,6 +1585,7 @@
   }
   BattleModel.Dirs = Object.freeze([P(1, 0), P(-1, 0), P(0, 1), P(0, -1)]);
   BattleModel.specialsEnabled = true;   // false：不使用必杀技（tests/sim.js 平衡对比）
+  BattleModel.DUEL_ACCEPT = { margin: 8, plain: 0.25, cmd: 0.55 };   // 电脑的应战规则（duelRule）：武力差在 margin 以内必应战，否则普通武将 / 主将按此概率（主将 0.55 ≈ 第一版的 25% + 40%）
   // 第四版：false 时不会心（照样取会心的随机数，随机数流与开启时相同；SG.Crit.enabled 是全局开关）
   BattleModel.critEnabled = true;
   // 人物菜单的会心率（独自一军、本人为主将；与战斗同一个 SG.Mods.critChance）
@@ -1608,7 +1632,7 @@
   BattleModel.AI = {
     minGain: 1,                         // 最好的一手不足此数就收手（行动点不能留到明天，正收益的手都出）
     // 局势：攻方的急迫度 urg（第 urgFrom 日起，到 urgTo 日为 1；断粮在即同样）、守方的出击意愿 aggr（实力占优或自己先断粮）
-    urgFrom: 7, urgTo: 18, starveDays: 5, sallyAdv: 1.35, sallyBand: 0.5, beaten0: 0.7, beaten1: 0.45,   // beaten0 / beaten1 见下面的 lost
+    urgFrom: 5, urgTo: 15, starveDays: 5, sallyAdv: 1.35, sallyBand: 0.5, beaten0: 0.7, beaten1: 0.45,   // beaten0 / beaten1 见下面的 lost
     gainAtk: 1.4, gainUrg: 0.9, lossAtk: 1.0, lossUrg: 0.35,       // 攻方必须在期限内打下来，杀敌看得比自损重
     gainDef: 1.0, gainAggr: 0.4, lossDef: 1.2, lossAggr: 0.25, lossBreach: 0.8,    // 守方拖到期限就赢，先顾自己
     // 敌方回应（下一次敌方行动里我军会挨的打）的权重：集结 / 固守时全额，全军压上 / 出击时打折
@@ -1629,7 +1653,7 @@
     // 用兵的偏好（第二轮）：期望值之外的「性格」。普通攻击是主干，计策是谋士的本行：lean =（智 − 武）/ leanDiv ∈ [−1, 1]，
     // 武将（−1）/ 文武兼备（0）/ 谋士（+1）各自给普通攻击、计策的效用乘一个系数；必杀是招牌，略加
     leanDiv: 25, docAtkW: 2.1, docAtk: 1.65, docAtkS: 1.3, docTacW: 0.2, docTac: 0.4, docTacS: 0.9, docSp: 1,
-    tacRep: 0.4, tacRepMin: 600, tacDay: 0.55, tacSelf: 0.5, tacCost: 3000, tacCostS: 0.4, tacCostDef: 0.5, tacCostDay: 0.25, tacCostSelf: 0.8, tacCostSelfDef: 0, tacCostWall: 0.6, inspFloor: 150, docPress: 1, docPressDef: 0.4,          // 同一天对同一目标再用同一计策：每用过一次 ×tacRep，且期望值要高出 tacRepMin / tacRep 才再用（补刀）；本方当天每用过一次计策，其后的计策 ×tacDay；同一人连着用计，每次 ×tacSelf；武将用计另有门槛 tacCost（未折算的期望值不到就不用，文武兼备者一半，谋士 tacCostS；守方 ×tacCostDef——攻方有路可走，应当上去打；当天每用过一次 +tacCostDay，自己连着用一次 +tacCostSelf；目标据守城门 / 本城时近战事倍功半，门槛 ×tacCostWall）；激励折算后不足 inspFloor 不用——不拿计策填空
+    tacRep: 0.4, tacRepMin: 600, tacDay: 0.55, tacSelf: 0.5, tacCost: 3000, tacCostS: 0.4, tacCostDef: 0.3, tacCostDay: 0.25, tacCostSelf: 0.8, tacCostSelfDef: 0, tacCostWall: 0.6, inspFloor: 150, docPress: 1, docPressDef: 0.4,          // 同一天对同一目标再用同一计策：每用过一次 ×tacRep，且期望值要高出 tacRepMin / tacRep 才再用（补刀）；本方当天每用过一次计策，其后的计策 ×tacDay；同一人连着用计，每次 ×tacSelf；武将用计另有门槛 tacCost（未折算的期望值不到就不用，文武兼备者一半，谋士 tacCostS；守方 ×tacCostDef——攻方有路可走，应当上去打；当天每用过一次 +tacCostDay，自己连着用一次 +tacCostSelf；目标据守城门 / 本城时近战事倍功半，门槛 ×tacCostWall）；激励折算后不足 inspFloor 不用——不拿计策填空
     // 单挑是一场战斗里的高光，不是每回合的例行公事：武力够（duelWar0 → duelWar1）、目标要紧（敌主将 1、把门的 duelGate、其余 duelPlain）；
     // 本方每发起过一次 ×duelSideK，自己每发起过一次 ×duelAskK，被拒过一次 ×duelNoK（再找同一人 ×duelNoSame）
     duelWar0: 70, duelWar1: 90, duelWarMin: 0.05, duelGate: 0.8, duelPlain: 0.6, duelSideK: 0.5, duelAskK: 0.6, duelNoK: 0.12, duelNoSame: 0.2,
@@ -1639,6 +1663,7 @@
     // 守方在场上占压倒优势（实力比 finishAdv 起，再高 finishBand 时全额）：出城收拾残敌，主将身边空位的顾虑按 finishK 打折
     finishAdv: 2.0, finishBand: 1.0, finishK: 0.7,
   };
+  const DA = BattleModel.DUEL_ACCEPT;
   const T_FIRE = Defs.tactics.find(t => t.kind === TacticKind.Fire), T_ROCK = Defs.tactics.find(t => t.kind === TacticKind.Rockfall);
   const T_CONF = Defs.tactics.find(t => t.kind === TacticKind.Confuse), T_INSP = Defs.tactics.find(t => t.kind === TacticKind.Inspire);
   // 火计的地形修正（与 useTactic1 相同：林地 ×1.8、本城 / 城门 ×0.6）
@@ -1762,7 +1787,7 @@
     return {
       dA: A.docAtk + (A.docAtkW - A.docAtk) * lw + (A.docAtkS - A.docAtk) * ls, dT: A.docTac + (A.docTacW - A.docTac) * lw + (A.docTacS - A.docTac) * ls, dq: 0, ts: 0, rF: 1, rC: 1, rR: 1, tp: A.tacCost * (lw > 0 ? 0.5 + 0.5 * lw : 0.5 - (0.5 - A.tacCostS) * ls) * (u.side === 1 ? A.tacCostDef : 1),
       u, i, x: u.x, y: u.y, k: 0, mob: u.mobility, apK: m.atkPower(u) * Balance.DamageK, df, dfB: df / S.tdef[i], ck: m.modK(u, 'counter'), cm: 1,
-      troops: u.troops, morale: u.morale, war: g.war, intel: g.intel, cmd: !!u.commander, w: 1, rv: 0, bold: false,
+      troops: u.troops, morale: u.morale, war: g.war, intel: g.intel, cmd: !!u.commander, hu: m.isHumanUnit(u), w: 1, rv: 0, bold: false,
       fire: !!T_FIRE && g.intel >= T_FIRE.reqInt, acts: true, post: false, F: null, G: null, sd: null, sf: null, D0: 0, F0: 0, pr0: 999, mauled: false,
     };
   }
@@ -1915,7 +1940,7 @@
         sR = k * Math.max(raw / T49, raw * 40 / Math.max(200, x.troops) / mo);
         const pw = aiDuelP(e.war, x.war);
         if (pw >= (x.cmd ? A.duelVsCmd - 0.05 : A.duelMin)) {
-          const pa = x.war >= e.war - 8 ? 1 : x.cmd ? 0.55 : 0.25;
+          const pa = x.hu ? (m.duelCautious(e.u, x.u) ? 1 : 0) : x.war >= e.war - DA.margin ? 1 : x.cmd ? DA.cmd : DA.plain;   // 玩家的武将按 duelCautious 应战
           sK = k * A.duelFear * pa * pw * (x.troops + x.rv);
           if (pa < 1 && k * (1 - pa) * 12 / mo > sR) sR = k * (1 - pa) * 12 / mo;
         }
@@ -2212,7 +2237,7 @@
             const pw = aiDuelP(u.war, e.war);
             const need = u.cmd ? A.duelCmd - (urg >= 1 ? 0.2 : 0) : (e.cmd ? A.duelVsCmd : A.duelMin) - A.duelUrg * urg;
             if (pw >= need) {
-              const pa = lure || e.war >= u.war - 8 ? 1 : 0.25 + (e.cmd ? 0.3 : 0);
+              const pa = lure ? 1 : e.hu ? (m.duelCautious(u.u, e.u) ? 1 : 0) : e.war >= u.war - DA.margin ? 1 : e.cmd ? DA.cmd : DA.plain;
               const win = wG * e.w * T + e.rv + kill + moraleVal(u, Math.min(15, 100 - u.morale)) + A.duelSide * mvFoes;
               const loss = wL * u.w * u.troops + u.rv + A.duelSide * mvMine;
               const decl = wG * moraleVal(e, Math.min(12, e.morale)) + moraleVal(u, Math.min(8, 100 - u.morale)) + (e.morale <= 12 ? A.declRout * (wG * T + e.rv) : 0);

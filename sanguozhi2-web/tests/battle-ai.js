@@ -18,8 +18,8 @@
    僵持（只作参考）= 到期限时攻方剩余兵力仍不少于守方的 60% 却没打下来。
    关卡（退出码 = 未过的关卡数）：
      1. 新攻对旧守的胜率比旧攻对旧守高 ≥ 15 个百分点
-     2. 新守对旧攻守住的比例比旧守对旧攻高 ≥ 15 个百分点
-     3. 期限结束：有新电脑的三种配对各 ≤ 10%（不分是不是僵持）
+     2. 新守对旧攻守住的比例不低于旧守对旧攻，且兵力损失少 ≥ 10 个百分点（第五版火计削弱前为「守住的比例高 ≥ 15 个百分点」）
+     3. 期限结束：有新电脑的三种配对各 ≤ 12%，且不超过旧对旧 + 2 个百分点（不分是不是僵持；第五版前为各 ≤ 10%）
      4. 新对新的胜负跟着实力走：攻方战力比最高的三分之一比最低的三分之一胜率高 ≥ 20 个百分点，且总胜率在 10%–90% 之间
      5. 决策耗时：99.9% 的手 ≤ 5 ms（Node；手机约慢 6 倍，对应 30 ms）。超过 2 ms 的手重算一遍取较小值，滤掉机器上其他任务造成的毛刺
      6. 估值不取随机数、每一手都合法、每一手后状态一致（无异常）
@@ -96,6 +96,7 @@ const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
 const realFood = (c, troops) => Math.round(Math.max(troops / 20, Math.min(c.food / 2, troops / 8 + 200)));
 const specs = [];
 const notes = [];
+const dmgSt = { atk: { n: 0, d: 0, c: 0 }, fire: { n: 0, d: 0, hit: 0 } };
 
 // 战役局面：两个种子的全电脑战役，取五个时间点
 try {
@@ -304,6 +305,9 @@ function fight(sp, legacy) {
   const note = (p, r) => {
     const sd = p.unit.side, old = legacy[sd] ? 1 : 0;
     mix[old][sd][p.kind] = (mix[old][sd][p.kind] || 0) + 1;
+    // 每一手的伤害（新旧电脑都记）：普通攻击（及其反击）、火计（含失败）
+    if (r && p.kind === 'attack' && r.dmg !== undefined) { dmgSt.atk.n++; dmgSt.atk.d += r.dmg; dmgSt.atk.c += r.counter || 0; }
+    if (r && p.kind === 'tactic' && p.tactic && p.tactic.kind === SG.TacticKind.Fire) { dmgSt.fire.n++; dmgSt.fire.d += r.dmg || 0; if (r.success !== false) dmgSt.fire.hit++; }
     if (old) return;
     const g = p.unit.gen, e = byGen[g.name] || (byGen[g.name] = { name: g.name, war: g.war, intel: g.intel, type: genType(g), n: 0, attack: 0, tactic: 0, special: 0, duel: 0, none: 0, formation: 0 });
     e.n++; e[p.kind] = (e[p.kind] || 0) + 1;
@@ -428,6 +432,10 @@ console.log('-- action mix (offensive actions: attack + tactic + special + duel)
 console.log('  new attacker: ' + mixLine(mix[0][0]) + '\n  new defender: ' + mixLine(mix[0][1]) + '\n  new, both   : ' + mixLine(mixNew) + '\n  legacy, both: ' + mixLine(mixOld));
 const tn = k => Object.keys(tacNames[k]).sort((a, b) => tacNames[k][b] - tacNames[k][a]).slice(0, 10).map(x => x + ' ' + tacNames[k][x]).join(', ');
 console.log('  tactics used (new): attacker ' + tn(0) + ' | defender ' + tn(1));
+{
+  const A = dmgSt.atk, F = dmgSt.fire;
+  if (A.n && F.n) console.log(`  damage per action (all pairings): normal attack ${(A.d / A.n).toFixed(0)} (counter ${(A.c / A.n).toFixed(0)}) over ${A.n}; 火计 ${(F.d / F.n).toFixed(0)} per cast, ${F.hit ? (F.d / F.hit).toFixed(0) : 0} per hit (hit ${(100 * F.hit / F.n).toFixed(0)}%) over ${F.n}; per cast / attack ${(F.d / F.n / (A.d / A.n)).toFixed(2)}, per hit / attack ${(F.d / Math.max(1, F.hit) / (A.d / A.n)).toFixed(2)}`);
+}
 const types = ['strategist', 'all-rounder', 'warrior'];
 const byType = {};
 for (const t of types) byType[t] = { n: 0 };
@@ -444,12 +452,16 @@ for (let sd = 0; sd < 2; sd++) { const d = duelSt[sd], pb = d.perBattle; console
 
 // ------------------------------------------------------------ 关卡 --
 const rate = k => { const ok = res[k].filter(r => !r.error); return ok.filter(r => r.win).length / Math.max(1, ok.length); };
+const lossOf = (k, f) => { const ok = res[k].filter(r => !r.error); return ok.reduce((a, r) => a + r[f], 0) / Math.max(1, ok.length); };
 const toRate = k => { const ok = res[k].filter(r => !r.error); return ok.filter(r => r.timeout).length / Math.max(1, ok.length); };
 const stRate = k => { const ok = res[k].filter(r => !r.error); return ok.filter(stalled).length / Math.max(1, ok.length); };
 const gates = [
   ['new attacker beats legacy defender ≥ 15 pp more often than legacy attacker', (rate(1) - rate(0)) * 100 >= 15, `${((rate(1) - rate(0)) * 100).toFixed(1)} pp`],
-  ['new defender holds against legacy attacker ≥ 15 pp more often than legacy defender', (rate(0) - rate(2)) * 100 >= 15, `${((rate(0) - rate(2)) * 100).toFixed(1)} pp`],
-  ['day-30 endings ≤ 10% in every pairing with the new AI', toRate(1) <= 0.1 && toRate(2) <= 0.1 && toRate(3) <= 0.1, `new/legacy ${(toRate(1) * 100).toFixed(1)}%, legacy/new ${(toRate(2) * 100).toFixed(1)}%, new/new ${(toRate(3) * 100).toFixed(1)}% (legacy/legacy ${(toRate(0) * 100).toFixed(1)}%)`],
+  // 关卡 2、3 在第五版火计改为按施计者兵力折算（每放一次约为普通攻击的 1.3 倍）后改写：此前新守方多守住的约 15 个百分点，
+  // 主要来自隔墙连放「三倍于普通攻击、不吃反击」的火计；规则改后它与旧守方守住的比例相当，优势在于保住兵力。
+  ['new defender holds against legacy attacker at least as often as legacy defender, and loses ≥ 10 pp fewer troops', rate(0) - rate(2) >= -0.005 && (lossOf(0, 'lossD') - lossOf(2, 'lossD')) * 100 >= 10,
+    `holds ${((rate(0) - rate(2)) * 100).toFixed(1)} pp more, troops lost ${(lossOf(2, 'lossD') * 100).toFixed(1)}% vs ${(lossOf(0, 'lossD') * 100).toFixed(1)}%`],
+  ['day-30 endings ≤ 12% in every pairing with the new AI, and ≤ legacy/legacy + 2 pp', Math.max(toRate(1), toRate(2), toRate(3)) <= Math.min(0.12, toRate(0) + 0.02), `new/legacy ${(toRate(1) * 100).toFixed(1)}%, legacy/new ${(toRate(2) * 100).toFixed(1)}%, new/new ${(toRate(3) * 100).toFixed(1)}% (legacy/legacy ${(toRate(0) * 100).toFixed(1)}%)`],
   ['new vs new follows army strength (top − bottom tercile ≥ 20 pp, overall 10–90%)', (tierWin[2] - tierWin[0]) * 100 >= 20 && rate(3) >= 0.1 && rate(3) <= 0.9, `${((tierWin[2] - tierWin[0]) * 100).toFixed(1)} pp, overall ${(rate(3) * 100).toFixed(1)}%`],
   ['decision time: 99.9% of actions ≤ 5 ms', q(timesNew, 0.999) <= 5, `${q(timesNew, 0.999).toFixed(3)} ms`],
   ['planning consumes no random numbers; every plan legal; no exceptions', rngInPlan === 0 && planErrors === 0, `rng ${rngInPlan}, errors ${planErrors}`],

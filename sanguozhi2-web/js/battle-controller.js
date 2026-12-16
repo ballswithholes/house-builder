@@ -675,12 +675,18 @@
       await V.lunge(a, t);
       const beforeA = a.troops, beforeT = t.troops;
       const r = Mdl.attack(a, t);
-      // 攻击画面（SG.Clash：开 / 快 / 关）。电脑行动时 ×1.5，委任时 ×1.8（再乘「快」的 ×2）。
+      // 攻击画面（SG.Clash：开 / 快 / 关）。电脑行动时 ×1.5，委任时 ×1.8（再乘「快」的 ×2；第五版：一轮里第三次起再 ×1.6）。
       // 第四版（COMBAT-V4 §1.3–§1.4）：攻击画面放慢到 4.86 秒后，电脑行动 ×1.7、委任 ×2.0；clash.js 换上第四版时间轴（有 tlMap）之前仍用第三版的倍率
       if (SG.Clash && SG.Clash.enabled && typeof SG.Clash.play === 'function') {
         try {
           const v4tl = typeof SG.Clash.tlMap === 'function';
-          const speed = this.autoPlayer ? (v4tl ? 2.0 : 1.8) : this.watching() ? (v4tl ? 1.7 : 1.5) : 1;
+          let speed = this.autoPlayer ? (v4tl ? 2.0 : 1.8) : this.watching() ? (v4tl ? 1.7 : 1.5) : 1;
+          // 第五版：观看（电脑行动 / 委任）时，同一轮里头两次攻击照常，其后的再快 1.6 倍——电脑一轮攻击多时不至于拖上半分钟
+          if (this.watching()) {
+            const ph = Mdl.day + ':' + Mdl.side;
+            if (this._clashPh !== ph) { this._clashPh = ph; this._clashN = 0; }
+            if (this._clashN++ >= 2) speed *= 1.6;
+          }
           await SG.Clash.play(SG.Clash.fromBattle(Mdl, a, t, beforeA, beforeT, {
             playerSide: this.playerSide >= 0 ? this.playerSide : null,
             speed,
@@ -786,7 +792,7 @@
     async doDuel(a, b) {
       const Mdl = this.M, V = this.V, DG = SG.DuelGame;
       // 第五版：应战只判定一次，格斗画面、速算与配音共用这个结果（此前配音的钩子会把应战规则另掷一遍：拒绝时士气扣两次，台词也可能与结果不符）。
-      // 被挑战的是玩家亲自指挥的部队时由玩家决定（必须应战的挑战除外）；电脑与委任照旧按规则。
+      // 被挑战的是玩家亲自指挥的部队时由玩家决定（必须应战的挑战除外）；委任时按 Mdl.duelCautious 稳妥代答（不掷骰），电脑照旧按规则。
       let answer;
       if (b.side === this.playerSide && !this.autoPlayer && !(Mdl.duelMustAccept && Mdl.duelMustAccept(a, b))) {
         try { answer = await this.askDuel(a, b); } catch (e) { console.error(e); answer = undefined; }

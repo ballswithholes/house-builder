@@ -68,6 +68,9 @@
     MaxSortieGenerals: 5,
     DamageK: 0.11,
     CounterRatio: 0.5,
+    Tactic1K: 0.55,           // 第五版：火计 / 落石伤害的总系数（第一版为 1，见 battle-model.js tac1Raw）
+    Tactic1CasterDiv: 4000,   // 施计者兵力系数 = 兵力 ÷ 4000，夹在 [0.25, 1]
+    Tactic1CasterMin: 0.25,
     BattleFoodPerTroops: 250, // 战场上每 250 兵每日耗 1 粮
     ActionPointsBase: 2,      // 每日行动力 = Base + 人望 / Div
     ActionPointsFameDiv: 20,
