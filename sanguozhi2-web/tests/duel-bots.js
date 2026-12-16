@@ -153,7 +153,7 @@ function play(kind, p, a, n, opts) {
   const by = {}, heavies = { P: 0, PFull: 0, AI: 0, AIFull: 0 }, agg = { P: {}, AI: {} }, ev = {};
   for (let i = 0; i < n; i++) {
     const sim = new D._Sim(P, A, D.lookOf(P), D.lookOf(A), opts.sim);
-    sim.f[0].ctrl = kind === 'ai' ? new D._AI(sim.f[0]) : BOTS[kind] ? BOTS[kind](0) : D.scriptBot(kind, 0);
+    sim.f[0].ctrl = kind === 'ai' ? new D._AI(sim.f[0]) : BOTS[kind] ? BOTS[kind](0) : D.scriptBot(kind, 0, opts.bot);
     sim.f[1].ctrl = new D._AI(sim.f[1]);
     if (opts.setup) opts.setup(sim);
     sim.running = true;
@@ -171,6 +171,7 @@ function play(kind, p, a, n, opts) {
     if (o.winner === 0) w++;
     if (o.kind === 'time') tos++;
     time += sim.time;
+    if (opts.onEnd) opts.onEnd(sim, o);
     parries += o.stats[0].parries; tries += o.stats[0].parryTries; aiParries += o.stats[1].parries;
     for (const [side, st] of [['P', o.stats[0]], ['AI', o.stats[1]]]) for (const k in st) if (typeof st[k] === 'number') agg[side][k] = (agg[side][k] || 0) + st[k];
   }
@@ -634,7 +635,8 @@ section(7, 'guard-and-poke / cautious / turtle bots vs AI; war-gap ladder', () =
 
 // ---------------------------------------------------------------- (8) 后退格挡 --
 section(8, 'hold-back guard (proximity guard, hit-time blocking, cross-up, air)', () => {
-  const n = Math.max(60, Math.round(N * 1.5));      // 两个机器人胜率之差 ≤ 6 个百分点：每组 20 场时差值的噪声就有 ±5 个百分点，故加大场数
+  const n = Math.max(120, N * 3);      // 两个机器人胜率之差 ≤ 6 个百分点：每组 20 场时差值的噪声就有 ±5 个百分点，故加大场数（每组 60 场时差值的 σ 仍有 3 个百分点，
+                                       // 原样的程序换个种子（12）也会越线；每组 120 场 σ ≈ 2）
   const MID8 = [['刘备', '刘备'], ['曹操', '曹操'], ['郭汜', '潘凤'], ['王平', '王平'], ['李傕', '刘备'], ['张济', '曹操'], ['祖茂', '黄祖'], ['孟达', '潘凤']];
   const STR = [['关羽', '关羽'], ['吕布', '吕布']];
   const g = MID8.map(([p, a]) => play('guard', p, a, n).pct), hb = MID8.map(([p, a]) => play('hbguard', p, a, n).pct);
@@ -754,7 +756,9 @@ section(9, 'lows and overheads', () => {
     const MIDm = [['刘备', '刘备'], ['曹操', '曹操'], ['郭汜', '潘凤'], ['王平', '王平']];
     let lows = 0, lowsBlocked = 0, early = 0, wins = [];
     for (const [p, a] of MIDm) {
-      const r = play('mixup', p, a, Math.max(40, N), {      // 下段次数不多（每场约 1–2 次）：场数加倍
+      // 下段次数不多（每场约 1 次）：场数加到三倍。原先四对各 40 场只有约 165 次下段（σ ≈ 3.8 个百分点），多个种子实测的均值 42%
+      // 只比下限高 1.8σ——没改过的版本在种子 14 是 35.4%，改过的在种子 12 是 34.4%，都与改动无关（D16 复核）
+      const r = play('mixup', p, a, Math.max(120, N * 3), {
         onEvent(sim, e) {
           if (e.type === 'hit' && e.att === 0 && e.line === 'low') { lows++; if (e.guarded) lowsBlocked++; }
         },
@@ -1511,6 +1515,211 @@ section(15, 'items in the duel (budget, best-in-slot sets, 15-war gap, abilities
     console.log(`  weapon vs 长剑 at war 80 (${pcell} per key): ${rows.join(' · ')}; mean |win - 50| ${avg(devs).toFixed(1)}`);
     ok(bad.length === 0, `every duel weapon wins ${lo}-${hi}% against the sword at equal war (${bad.join(', ')})`);
     if (!NIGHTLY) ok(avg(devs) <= 6.5, `weapon parity: mean |win - 50| <= 6.5 pp at ${pcell} duels per key (${avg(devs).toFixed(1)})`);
+  }
+});
+
+// ---------------------------------------------------------------- (16) 节奏、一招鲜、电脑像不像个对手 --
+// 「打磨格斗」一轮加的测量（COMBAT-V4 §20 D14）。另加的脚本玩家（规则随机数同样走 SG.Random）：
+//   cLspam / cMspam / ovhspam / hvspam / dashspam：走到距离上就反复出同一招（↓J 蹲轻 / ↓K 扫腿 / K+L 跃劈 / 轻点重击 / 冲刺斩），怒气满放绝技；
+//   jback：电脑一靠近就向后跳开，从不出手；runaway：平时同 guard，体力一领先 8 点就只管逃（后退 / 后撤步 / 到墙边跳过去），想拖到时间到；
+function spamBot(idx, what) {
+  const c = { held: HELD(), taps: TAPS() }; let nt = 0;
+  c.update = (dt, sim) => {
+    const me = sim.f[idx], o = sim.f[1 - idx], d = Math.abs(o.x - me.x), now = sim.clock, H = c.held, T = c.taps;
+    H.down = false; H.dash = 0; H.x = 0; H.guard = false; H.heavy = false;
+    const reachL = me.reach * MV.L.reachK + 0.2, reachM = me.reach * MV.cM.reachK + 0.2;
+    if (me.rage >= 100 && d < reachL + 1 && sim.actionable(me)) { T.special++; return; }
+    if (what === 'cL') { if (d > reachL * 0.9) H.x = me.face; H.down = d <= reachL * 1.05; if (now > nt && d <= reachL * 1.05) { T.light++; nt = now + 0.14; } }
+    else if (what === 'cM') { if (d > reachM * 0.95) H.x = me.face; else if (d < reachM * 0.7) H.x = -me.face; if (now > nt && d <= reachM && sim.actionable(me)) { H.down = true; H.x = 0; T.medium++; nt = now + 0.2; } }
+    else if (what === 'ovh') { if (d > reachL * 0.9) H.x = me.face; if (now > nt && d <= reachL && sim.actionable(me)) { T.ovh++; nt = now + 0.2; } }
+    else if (what === 'hv') { if (d > reachL * 0.95) H.x = me.face; if (now > nt && d <= reachL * 1.1 && sim.actionable(me)) { T.heavy++; nt = now + 0.2; } }
+    else if (what === 'dash') {
+      if (sim.actionable(me) && d > reachL * 0.8 && d < reachL + 2.2 && now > nt) { H.dash = me.face; nt = now + 0.5; }
+      else if (me.state === 'dash' && (d <= reachL - 0.1 || me.t >= 0.19)) T.light++;
+      else if (d >= reachL + 2.2) H.x = me.face;
+      else if (d <= reachL * 0.8 && now > nt) { T.light++; nt = now + 0.14; }
+    }
+    else if (what === 'jback') { if (d < o.reach + 1.2 && sim.actionable(me) && now > nt) { T.up++; H.x = -me.face; nt = now + 0.2; } else if (me.state === 'jump') H.x = -me.face; else if (d > o.reach + 2.5) H.x = me.face; }
+  };
+  return c;
+}
+function runawayBot(idx, lead) {
+  const base = D.scriptBot('guard', idx), c = { held: base.held, taps: base.taps }; let nt = 0;
+  const WALL = 7.2 - 0.9;     // 场地半宽 7.2 米（duel-game.js ARENA）
+  c.update = (dt, sim) => {
+    const me = sim.f[idx], o = sim.f[1 - idx], d = Math.abs(o.x - me.x), now = sim.clock, H = c.held, T = c.taps;
+    if (me.hp - o.hp < lead) { H.dash = 0; base.update(dt, sim); return; }
+    T.light = 0; T.medium = 0; T.heavy = 0; T.special = 0; T.up = 0; H.dash = 0; H.heavy = false; H.down = false;
+    const wall = Math.abs(me.x) > WALL && Math.sign(me.x) === -me.face;
+    const seen = sim.seen(o.idx, 0.2);
+    if (seen && seen.atk && d < o.reach + 0.8) { H.guard = true; H.x = 0; return; }       // 来招照挡
+    H.guard = false;
+    if (wall && d < o.reach + 1.6 && sim.actionable(me) && now > nt) { T.up++; H.x = me.face; nt = now + 0.5; return; }   // 墙边：跳过去
+    if (me.state === 'jump') return;
+    if (d < o.reach + 1.0 && sim.actionable(me) && now > nt && !wall) { H.dash = -me.face; nt = now + 0.45; return; }      // 后撤步
+    H.x = d < o.reach + 2.4 ? -me.face : 0;
+  };
+  return c;
+}
+Object.assign(BOTS, { cLspam: i => spamBot(i, 'cL'), cMspam: i => spamBot(i, 'cM'), ovhspam: i => spamBot(i, 'ovh'), hvspam: i => spamBot(i, 'hv'), dashspam: i => spamBot(i, 'dash'),
+  jback: i => spamBot(i, 'jback'), runaway: i => runawayBot(i, 8) });
+
+section(16, 'pacing, one-trick loops, and whether the AI behaves like a fighter', () => {
+  const n = Math.max(20, N >> 1);
+  const at = (name, war) => Object.assign({}, gens[name], { war });
+  // ---- (a) 节奏：同武力的对局打多久（模拟时钟，不含命中定格 / 绝技定格 / 开场与击破的演出——画面上每场另加约 8–10 秒）
+  {
+    const rows = [], all = [];
+    const dur = (kind, name) => {
+      const ts = []; let to = 0;
+      const r = play(kind, name, name, n, { onEnd: (sim, o) => { ts.push(sim.time); if (o.kind === 'time') to++; } });
+      const m = avg(ts), in2550 = 100 * ts.filter(t => t >= 25 && t <= 50).length / ts.length, fast = 100 * ts.filter(t => t < 8).length / ts.length;
+      all.push({ kind, name, m, to: 100 * to / ts.length, fast, pct: r.pct });
+      rows.push(`${kind} ${name}(${gens[name].war}) ${m.toFixed(0)}s [25–50s ${in2550.toFixed(0)}%${to ? ', time-outs ' + (100 * to / ts.length).toFixed(0) + '%' : ''}]`);
+    };
+    for (const name of ['孙乾', '糜芳', '刘备', '关羽']) dur('ai', name);
+    for (const name of ['糜芳', '刘备', '关羽']) dur('combo', name);
+    console.log('  duration between equals (sim clock): ' + rows.join(' · '));
+    console.log('  PACING NOTE (not a failure): the brief asks for ~25–50 s; mid and strong mirrors run 14–23 s of sim clock. Cutting damage to get there (flat 0.85 / 1.0 × base, measured) took mashers from 19 % to 1 % against war 72–76 AIs and failed 5–7 gates, so the damage formula is unchanged (COMBAT-V4 §20 D15)');
+    ok(all.every(r => r.m >= 12 && (gens[r.name].war < 56 || r.m <= 45)), `fights between equals last >= 12 s on average, and <= 45 s from war 56 up (${all.filter(r => r.m < 12 || (gens[r.name].war >= 56 && r.m > 45)).map(r => r.kind + ' ' + r.name + ' ' + r.m.toFixed(0) + 's').join(', ')})`);
+    ok(all.every(r => r.fast <= 10), `at most 10% of fights between equals end inside 8 s (${all.map(r => r.fast.toFixed(0)).join(' ')})`);
+    ok(all.filter(r => gens[r.name].war >= 56).every(r => r.to <= 10), `from war 56 up, at most 10% of fights between equals run out the clock (${all.map(r => r.to.toFixed(0)).join(' ')})`);
+  }
+  // ---- (b) 一招鲜：反复出同一招 / 只管逃，对同武力中等电脑不能当饭吃，对强将更不行
+  {
+    const MID4 = [['刘备', '刘备'], ['曹操', '曹操'], ['郭汜', '潘凤'], ['王平', '王平']], STR3 = [['关羽', '关羽'], ['吕布', '吕布'], ['张辽', '张辽']];
+    const out = [], bad = [];
+    let runTo = 0;
+    for (const k of ['cLspam', 'cMspam', 'ovhspam', 'hvspam', 'dashspam', 'jback', 'runaway']) {
+      const m = MID4.map(([p, a]) => play(k, p, a, n)), st = STR3.map(([p, a]) => play(k, p, a, n));
+      const am = avg(m.map(r => r.pct)), as = avg(st.map(r => r.pct));
+      out.push(`${k} ${am.toFixed(0)}/${as.toFixed(0)}`);
+      if (am > 45 || as > 20) bad.push(`${k} ${am.toFixed(0)}/${as.toFixed(0)}`);
+      if (k === 'runaway' || k === 'jback') runTo = Math.max(runTo, avg(m.map(r => r.tos)));
+    }
+    console.log(`  one-trick bots vs equal mid / strong AI: ${out.join(' · ')}; running away reaches the clock in ${runTo.toFixed(0)}% of mid matches`);
+    ok(bad.length === 0, `no single repeated move (or running away) wins more than 45% against equal mid AIs or 20% against strong mirrors (${bad.join(', ')})`);
+    ok(runTo <= 15, `the AI catches a player who only runs: at most 15% of those matches reach the clock (${runTo.toFixed(0)}%)`);
+  }
+  // ---- (c) 新手与名将：武力 60 的电脑，乱按的新手也打得过；吕布让人发怵
+  {
+    const m60 = play('masher', '王平', '王平', n * 2, { genP: at('王平', 60), genA: at('王平', 60) }).pct, lb60 = play('masher', '刘备', '王平', n * 2, { genA: at('王平', 60) }).pct;
+    const lv = avg([['关羽', '吕布'], ['刘备', '吕布'], ['吕布', '吕布']].map(([p, a]) => play('masher', p, a, n).pct));
+    console.log(`  beginner (masher): war 60 mirror ${m60.toFixed(0)}%, 刘备(76) vs war 60 ${lb60.toFixed(0)}%; vs 吕布 as 关羽 / 刘备 / 吕布 ${lv.toFixed(0)}%`);
+    ok(m60 >= 30 && lb60 >= 45, `a war-60 AI is beatable by a button masher (mirror ${m60.toFixed(0)}% >= 30, with a war-76 general ${lb60.toFixed(0)}% >= 45)`);
+    ok(lv <= 10, `吕布 is frightening for a masher (${lv.toFixed(0)}% <= 10)`);
+  }
+  // ---- (d) 抓破绽：挡下之后「真有空当」（电脑硬直结束时对手还有 ≥ 轻击起手 + 2 步的收招、且够得着）的那些，强将多半抓住，弱将常常错过
+  {
+    const punish = (pairs) => {
+      let opp = 0, pun = 0;
+      for (const [p, a] of pairs) {
+        let rec = null;
+        play('mixup', p, a, n, {
+          setup: () => { rec = null; },
+          onStep: (sim) => {
+            const P = sim.f[0], A = sim.f[1], now = sim.clock, d = Math.abs(P.x - A.x);
+            let clean = false, blocked = false, taken = false;
+            for (const e of sim.events) if (e.type === 'hit') { if (e.att === 1 && !e.guarded) clean = true; else if (e.att === 0 && e.guarded && !e.breaks) blocked = true; else if (e.att === 0) taken = true; }
+            if (blocked) { rec = { seq: P.seq, aFree: -1, pFree: -1, d: 0, opp: false }; return; }
+            if (!rec) return;
+            if (taken) { rec = null; return; }
+            if (rec.aFree < 0 && (sim.actionable(A) || A.state === 'guard')) { rec.aFree = now; rec.d = d; }
+            if (rec.pFree < 0 && (sim.actionable(P) || P.state === 'guard' || P.state === 'crouch' || P.seq !== rec.seq)) {
+              rec.pFree = now;
+              if (rec.aFree < 0) { rec = null; return; }
+              rec.opp = rec.pFree - rec.aFree >= MV.L.startup / A.spd + 2 / 60 && rec.d <= A.reach * MV.L.reachK + 0.2 - 0.03;
+              if (!rec.opp) { rec = null; return; }
+              opp++;
+            }
+            if (rec.opp) { if (clean && now <= rec.pFree + 0.1) { pun++; rec = null; } else if (now > rec.pFree + 0.1) rec = null; }
+          },
+        });
+      }
+      return { opp, pun, pct: opp ? 100 * pun / opp : 0 };
+    };
+    const S = punish([['关羽', '关羽'], ['吕布', '吕布'], ['张辽', '张辽'], ['典韦', '典韦']]), W = punish([['孙乾', '孙乾'], ['陶谦', '陶谦'], ['简雍', '孙乾'], ['沮授', '陶谦']]);
+    console.log(`  AI punishes real openings after a block (sweeps, overheads): war >= 94 ${S.pct.toFixed(0)}% (${S.pun}/${S.opp}), war <= 40 ${W.pct.toFixed(0)}% (${W.pun}/${W.opp})`);
+    ok(S.opp >= 15 && S.pct >= 60, `strong AIs punish most real openings after a block (${S.pct.toFixed(0)}% of ${S.opp}; want >= 60%)`);
+    ok(W.opp >= 15 && W.pct <= S.pct - 20, `weak AIs miss many of them (${W.pct.toFixed(0)}% of ${W.opp} vs ${S.pct.toFixed(0)}%)`);
+  }
+  // ---- (e) 二择（§14.4，D14）：对手举着防不动，电脑除了蓄满破防也出下段（站挡）/ 跃劈（蹲挡）；对手不举防时不乱用
+  {
+    const MID3 = [['刘备', '刘备'], ['曹操', '曹操'], ['王平', '王平']];
+    const per = (kind, key) => avg(MID3.map(([p, a]) => (play(kind, p, a, n).agg.AI[key] || 0) / n));
+    const lowB = per('dummyBlock', 'lows'), ovhB = per('dummyBlock', 'overheads'), lowC = per('dummyCrouch', 'lows'), ovhC = per('dummyCrouch', 'overheads');
+    const mash = MID3.map(([p, a]) => play('masher', p, a, n)), lowM = avg(mash.map(r => ((r.agg.AI.lows || 0) + (r.agg.AI.overheads || 0)) / n));
+    console.log(`  mid AI per match: vs a standing blocker ${lowB.toFixed(2)} lows / ${ovhB.toFixed(2)} overheads; vs a crouching blocker ${lowC.toFixed(2)} / ${ovhC.toFixed(2)}; vs a masher ${lowM.toFixed(2)} lows + overheads`);
+    ok(lowB >= 0.4 && lowB > ovhB, `the AI goes low against a standing guard (${lowB.toFixed(2)} lows per match, want >= 0.4 and more than overheads ${ovhB.toFixed(2)})`);
+    ok(ovhC >= 0.25 && ovhC > lowC, `the AI goes overhead against a crouching guard (${ovhC.toFixed(2)} per match, want >= 0.25 and more than lows ${lowC.toFixed(2)})`);
+    ok(lowM <= 0.5, `the AI does not waste lows / overheads on a foe who is not guarding (${lowM.toFixed(2)} per match)`);
+  }
+  // ---- (f) 诚实（孪生对照，§20 D16）：同一随机种子、同一段历史跑两遍，脚本玩家在 T 时刻「出招」或「不出招」，逐步比较电脑的输出
+  //      （方向 / 举防 / 蹲 / 蓄力 / 冲刺 / 各键 / 预约格开）：两遍最早在哪一步开始不同 = 电脑对这一招的反应时刻。
+  //      不该早于它的反应时间（留 25% 的余量：识破连按时反应本就快到 0.75 倍）。不算在内的两种：此前已经打到 / 被格开（挨打是摸得着的）；
+  //      电脑当时正按着后退，近身判定按规则（§6.2）当即替它举了防（玩家按住后也一样）
+  {
+    const DT1 = 1 / 60, KINDS = ['L', 'M', 'ovh', 'hold', 'H', 'cM'], SLOW = { ovh: 1, hold: 1, H: 1 };
+    const PAIRS = [['刘备', '刘备'], ['关羽', '关羽'], ['吕布', '吕布'], ['曹操', '张辽'], ['王平', '王平'], ['糜芳', '糜芳']];
+    const twin = (seed, P, A, T, move, act) => {
+      SG.Random.seed(seed);
+      const sim = new D._Sim(gens[P], gens[A], D.lookOf(gens[P]), D.lookOf(gens[A]));
+      const c = { held: HELD(), taps: TAPS(), update() {} };
+      sim.f[0].ctrl = c; const ai = sim.f[1].ctrl = new D._AI(sim.f[1]); sim.running = true;
+      const me = sim.f[0], o = sim.f[1], trace = [];
+      let started = -1, hitAt = -1, okStart = false, pgAt = -1;
+      for (let k = 0; k < 60 * 8 && !sim.result; k++) {
+        const d = Math.abs(o.x - me.x), seen = sim.seen(1, 0.2);
+        // 历史：走到兵器距离内站定，来招（0.2 秒后看见）就按防键挡
+        c.held.x = 0; c.held.guard = false; c.held.down = false; c.held.heavy = false;
+        if (started < 0) {
+          if (seen && seen.atk && d < o.reach + 0.8) c.held.guard = true;
+          else if (d > me.reach * MV.L.reachK + 0.1) c.held.x = me.face;
+          if (sim.clock >= T && sim.hitstop <= 0) {
+            started = k; okStart = sim.actionable(me) && d <= me.reach + 0.9;
+            if (act && okStart) {
+              c.held.x = 0; c.held.guard = false;
+              if (move === 'L') c.taps.light++; else if (move === 'M') c.taps.medium++; else if (move === 'ovh') c.taps.ovh++;
+              else if (move === 'cM') { c.held.down = true; c.taps.medium++; } else c.taps.heavy++;
+            }
+          }
+        }
+        if (started >= 0 && act && okStart && move === 'hold') c.held.heavy = true;
+        const t0 = Object.assign({}, ai.taps);
+        sim.events.length = 0; sim.step();
+        if (started < 0) continue;
+        const H = ai.held;
+        let key = `${H.x}|${H.guard ? 1 : 0}|${H.down ? 1 : 0}|${H.heavy ? 1 : 0}|${H.dash}|${ai.parryAt >= 0 ? 1 : 0}`;
+        for (const kk in ai.taps) key += '|' + (ai.taps[kk] - (t0[kk] || 0));
+        trace.push(key);
+        for (const e of sim.events) if (hitAt < 0 && (e.type === 'hit' || e.type === 'parry')) hitAt = trace.length - 1;
+        if (pgAt < 0 && o.state === 'guard' && !H.guard) pgAt = trace.length - 1;
+        if (trace.length > 60) break;
+      }
+      return { trace, hitAt, okStart, react: ai.react, pgAt };
+    };
+    const trials = Math.max(6000, N * 150);     // 早于反应时间的是稀有事件（修正前约 2%，修正后约 0.1%）：1800 次时修正前的版本有的种子只出 2 例，分不出来
+    let valid = 0, early = 0, byRule = 0, slowN = 0, slowDiv = 0; const lat = [], worst = [];
+    for (let i = 0; i < trials; i++) {
+      const [P, A] = PAIRS[i % PAIRS.length], move = KINDS[(i / PAIRS.length | 0) % KINDS.length], seed = 16000 + i, T = 0.8 + ((i * 37) % 23) / 10;
+      const a = twin(seed, P, A, T, move, true), b = twin(seed, P, A, T, move, false);
+      if (!a.okStart || !b.okStart) continue;
+      valid++; if (SLOW[move]) slowN++;
+      const L = Math.min(a.trace.length, b.trace.length);
+      let k = 0; while (k < L && a.trace[k] === b.trace[k]) k++;
+      if (k >= L || (a.hitAt >= 0 && a.hitAt < k)) continue;       // 从未不同 / 此前已打到
+      const t = k * DT1, tooEarly = t < a.react * 0.75 - DT1 - 1e-9;
+      if (tooEarly && a.pgAt >= 0 && a.pgAt <= k) { byRule++; continue; }
+      lat.push(t / a.react); if (SLOW[move]) slowDiv++;
+      if (tooEarly) { early++; if (worst.length < 4) worst.push(`${P}>${A} ${move} seed ${seed} T ${T.toFixed(1)}: +${(t * 1000).toFixed(0)} ms (reaction ${(a.react * 1000).toFixed(0)} ms)`); }
+    }
+    SG.Random.seed(SEED + 16);
+    lat.sort((x, y) => x - y);
+    const med = lat.length ? lat[lat.length >> 1] : 0, pE = 100 * early / Math.max(1, valid), pS = 100 * slowDiv / Math.max(1, slowN);
+    console.log(`  AI honesty (twin runs, ${valid} from-neutral attacks of ${trials} tries): its outputs first differ at a median ${med.toFixed(2)} x its reaction time (earliest ${lat.length ? lat[0].toFixed(2) : '-'} x); earlier than 0.75 x: ${early} (${pE.toFixed(2)}%)${worst.length ? ' [' + worst.join('; ') + ']' : ''}; ${byRule} more while it was walking backward (proximity guard, the same rule as for the player)`);
+    ok(valid >= 300, `enough from-neutral attacks to measure (${valid})`);
+    ok(pE <= 0.6, `the AI does not respond to an attack before it can have seen it (${early} of ${valid} = ${pE.toFixed(2)}% earlier than 0.75 x its reaction time; want <= 0.6%, it was 1.8–2.1% before D16 — the remainder is the attacker's first step forward crossing one of the AI's distance thresholds: the AI knows the true distance)`);
+    ok(pS >= 15 && med >= 0.75 && med <= 3, `... and it does respond once it has: ${pS.toFixed(0)}% of overheads / heavies draw a visible response before they land (median ${med.toFixed(2)} x its reaction time)`);
   }
 });
 

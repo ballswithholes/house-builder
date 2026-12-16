@@ -88,7 +88,8 @@
              &mood=golden|dusk|night|16.5 场地的时刻（第四版；缺省按地形：平原黄金时刻、森林 / 丘陵 / 河川午后、城墙黄昏）· &lp=0 第三版场地
              &bots=1 载入后立即跑「人机强度」回归 · &pbot=parry|heavy|guard|spam|masher|jumper 玩家一方交给脚本玩家（真实画面里看格开 / 反击；heavy 多用重击，看满蓄重击的举刀一顿与格开）
              第四版（COMBAT-V4 §15.4）：&pbot=combo|delay|breaker|hbguard|mixup · &dummy=dummy|dummyBlock|dummyCrouch|dummyKanpa|dummyBackJ|ai30|ai60|ai90 对手（木人模式 / 对练武力）·
-             &crit=0 关掉单挑会心 · &ribbon=on|off 招式谱条 · &hints=0 关掉招式提示 · &view=1 载入后列出挑战者的招式谱与帧数据 · &demo=str|hb|low|mix 载入后放演示
+             &crit=0 关掉单挑会心 · &ribbon=on|off 招式谱条 · &hints=0 关掉招式提示 · &view=1 载入后列出挑战者的招式谱与帧数据 · &demo=str|hb|low|mix 载入后放演示 ·
+             &manual=1 手动时钟（SG.DuelGame.active.advance(n, dt) 逐帧推进，截图看动作用）
    测试钩子：window.runDuel(opts) → Promise<结果>（opts.bot = 脚本玩家种类，opts.dummy = 对手木人 / 对练）· window.tally(n, a, b) · window.memTest(n) · window.wireTest(opts) ·
              window.botTally(n) · window.parryDemo(a, b) · window.viewString(name) · window.demo(kind) · window.__log */
 (function () {
@@ -156,6 +157,8 @@
     if (Q.has('dummy')) selDummy.value = Q.get('dummy');
     if (Q.has('pbot')) selBot.value = Q.get('pbot');
     if (Q.get('crit') === '0') chkCrit.checked = false;
+    // &manual=1：主循环不自己走，由 SG.DuelGame.active.advance(n, dt) 逐帧推进（软件渲染下逐帧截图看动作用）
+    if (Q.get('manual') === '1' && SG.DuelGame) SG.DuelGame.manualClock = true;
     if (Q.has('ribbon')) selRibbon.value = Q.get('ribbon');
     async function runDuel(o) {
       o = o || {};

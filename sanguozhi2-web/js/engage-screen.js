@@ -102,7 +102,7 @@
 .sg-eng-acts { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; padding-top: 4px; }
 .sg-eng-acts .sg-btn { min-height: 44px; }
 /* 详情栏内容长过一屏时（手机），落款的按钮钉在栏底，不必先滚到底 */
-.sg-eng-detail > .sg-eng-acts { position: sticky; bottom: -10px; z-index: 2; margin-bottom: -10px; padding: 8px 0 10px; background: linear-gradient(180deg, rgba(249, 242, 225, 0), #f9f2e1 7px); }
+.sg-eng-detail > .sg-eng-acts { position: sticky; bottom: -10px; z-index: 2; margin-bottom: -10px; padding: 8px 0 10px; background: linear-gradient(180deg, rgba(244, 236, 218, 0), rgba(244, 236, 218, .97) 7px); }
 .sg-eng-why { flex: 1; min-width: 8em; font-size: max(var(--fs-min), .85rem); color: var(--bad); }
 .sg-eng-strip { flex: none; display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-radius: 6px; background: rgba(36, 26, 33, .06); box-shadow: inset 0 0 0 1px rgba(160, 120, 70, .4); font-size: max(var(--fs-min), .9rem); min-height: 44px; }
 .sg-eng-strip > b { font-family: var(--f-display); font-weight: 400; font-size: 1.08rem; white-space: nowrap; }
@@ -551,10 +551,13 @@ html.sg-short .sg-eng-res { gap: 5px; }
           b.type = 'button'; b.dataset.opt = op.id;
           const chips = costChips(op.cost);
           const rt = rollText(op);
+          // 花费已在筹码上：预告里重复的「金 −N」「粮 −N」不再写一遍
+          let fc = op.forecast && op.forecast !== '无' ? String(op.forecast) : '';
+          if (fc && chips) fc = fc.split('、').filter(t => !/^\s*[金粮]\s*[−-]\s*[\d,]+\s*$/.test(t)).join('、');
           b.innerHTML = '<span class="sg-eng-opt-key">' + (i + 1) + '</span>' +
             '<span class="sg-eng-opt-main"><b>' + esc(op.label) + '</b>' + (op.rec ? '<span class="sg-eng-opt-rec">★ 推荐</span>' : '') + (op.miniGame === 'touhu' ? '<span class="sg-eng-tag" style="--tc:var(--teal)">投壶</span>' : '') + (op.duel ? '<span class="sg-eng-tag" style="--tc:var(--bronze)">观战</span>' : '') + '</span>' +
             (op.chance !== null && op.chance !== undefined ? '<span class="sg-eng-opt-ring">' + ring(op.chance, isShort() ? 42 : 46) + '</span>' : '') +
-            '<span class="sg-eng-opt-sub">' + (chips || '<span class="sg-eng-chip">不花钱粮</span>') + (op.forecast && op.forecast !== '无' ? '<span>' + esc(op.forecast) + '</span>' : '') + (rt ? '<span>' + rt + '</span>' : '') + '</span>' +
+            '<span class="sg-eng-opt-sub">' + (chips || '<span class="sg-eng-chip">不花钱粮</span>') + (fc ? '<span>' + esc(fc) + '</span>' : '') + (rt ? '<span>' + rt + '</span>' : '') + '</span>' +
             (op.ok ? '' : '<span class="sg-eng-opt-why">金粮不足</span>');
           b.addEventListener('click', () => choose(op));
         });
@@ -1278,7 +1281,7 @@ html.sg-short .sg-eng-dip-rel { font-size: 1.3rem; }
       const from = o.city && o.city.owner === f ? o.city : EE.capitalOf(f) || g.citiesOf(f)[0];
       let did = false, filter = 'near', sel = null, act = 'gift', envoy = null, hostage = null, last = null;
       const P = { gift: 150, ally: Math.min(from.gold, Bal.AllianceGift || 100), tribute: 0, truce: 0 };
-      const win = UI().window('engage-diplomacy', { title: '外交', seal: '交', info: '', width: 'min(1000px, calc(100vw - 16px))', height: 'min(610px, calc(100vh - 16px))', className: 'sg-eng sg-eng-dip', onClose: () => resolve(did) });
+      const win = UI().window('engage-diplomacy', { title: '外交', seal: '交', info: '', width: 'min(1000px, calc(100vw - 16px))', height: 'min(690px, calc(100vh - 16px))', className: 'sg-eng sg-eng-dip', onClose: () => resolve(did) });
       const setInfo = () => win.setInfo('自' + esc(from.name) + '遣使 · 金 ' + n0(from.gold) + ' · 声望 ' + n0(EE.prestige(f)) + ' · 每次出使耗 1 枚令牌');
       const cols = h('div', 'sg-eng-cols', null, win.page), Lc = h('div', 'sg-eng-dip-l', null, cols), det = h('div', 'sg-eng-detail', null, cols);
       const near = new Set(EE.neighbors(f));
@@ -1546,7 +1549,24 @@ html.sg-short .sg-eng-vic-t { font-size: 1.6rem; }
   }
   // 跨局勋章（§14.4）
   const MEDAL_KEY = 'sanguozhi2_feats_v4';
-  function medalStore() { try { const s = JSON.parse(localStorage.getItem(MEDAL_KEY) || '{}'); return { ach: s.ach || {}, vic: s.vic || {} }; } catch (e) { return { ach: {}, vic: {} }; } }
+  function medalStore() { try { const s = JSON.parse(localStorage.getItem(MEDAL_KEY) || '{}'); return { ach: s.ach || {}, vic: s.vic || {}, codex: s.codex && typeof s.codex === 'object' ? s.codex : {} }; } catch (e) { return { ach: {}, vic: {}, codex: {} }; } }
+  // 跨局图鉴：把本局所见并入同一份记录（标题画面的「功业 · 图鉴」翻的就是它）。名将与城池记名字——各剧本的编号不同。
+  function codexSync() {
+    if (!live()) return;
+    try {
+      const g = G(), f = g.player, u = uiState(), st0 = medalStore(), cx = st0.codex;
+      let ch = false;
+      const add = (k, vals) => { const cur = Array.isArray(cx[k]) ? cx[k] : (cx[k] = []), set = new Set(cur); for (const v of vals) if (v !== undefined && v !== null && v !== '' && !set.has(v)) { set.add(v); cur.push(v); ch = true; } };
+      add('ev', Object.keys((g.factions[f].eng && g.factions[f].eng.recent) || {}));
+      add('sites', g.engage.visited || []);
+      add('cities', u.held.map(id => (cityOf(id) || {}).name));
+      add('gens', u.met.map(id => (gen(id) || {}).name));
+      const items = [];
+      try { const col = SG.Items && SG.Items.enabled !== false && g.items && SG.Items.collection ? SG.Items.collection(f) : null; if (col) for (const pg of col.pages) for (const it of pg.items) if (it.seen) items.push(it.id); } catch (e) { /* 无宝物系统 */ }
+      add('items', items);
+      if (ch) localStorage.setItem(MEDAL_KEY, JSON.stringify(st0));
+    } catch (e) { /* 无存储 */ }
+  }
   function medalAdd(group, id) {
     try {
       const s = medalStore(), g = G(), o = s[group][id] || { n: 0 };
@@ -1670,7 +1690,30 @@ html.sg-short .sg-eng-vic-t { font-size: 1.6rem; }
         for (let m = 1; m <= 12; m++) { const ev = y.calendar.filter(c => c.month === m && c.on); h('span', (ev.length ? 'is-on' : '') + (m === g.month ? ' is-now' : ''), '<b>' + m + '月</b>' + ev.map(c => esc(c.what)).join('<br>'), cal); }
       }
       function codex(P) {
-        if (!inGame) { win.setInfo('开局之后，所见所得都收在这里'); h('div', 'sg-eng-empty', icon('dossier', 48) + '<div>图鉴随局而记</div><small>麾下名将、到手的宝物、据有的城池、遇过的奇事、探访过的名胜——开局之后在「菜单 → 卷宗 → 功业录」里翻看。功业的勋章则跨局保留。</small>', P); return; }
+        if (!inGame) {
+          // 标题画面：历局所见（codexSync 每月并入）
+          const cx = medalStore().codex || {}, L = k => (Array.isArray(cx[k]) ? cx[k] : []);
+          if (!L('ev').length && !L('sites').length && !L('cities').length && !L('gens').length && !L('items').length) {
+            win.setInfo('开局之后，所见所得都收在这里');
+            h('div', 'sg-eng-empty', icon('dossier', 48) + '<div>图鉴还是空的</div><small>麾下名将、到手的宝物、据有的城池、遇过的奇事、探访过的名胜——开一局，所见所得逐月记入，历局累积。</small>', P);
+            return;
+          }
+          win.setInfo('历局所见 · 名将 ' + L('gens').length + ' · 宝物 ' + L('items').length + ' · 城池 ' + L('cities').length + ' · 奇事 ' + L('ev').length + ' / ' + d.events.length + ' · 名胜 ' + L('sites').length + ' / ' + d.sites.length);
+          sech('奇事', L('ev').length + ' / ' + d.events.length, P);
+          const te = h('div', 'sg-eng-tiles', null, P), evs = new Set(L('ev'));
+          for (const ev of d.events) { const seen = evs.has(ev.id); h('span', 'sg-eng-tile' + (seen ? '' : ' is-unk'), evIcon(ev.icon, 40) + '<span>' + (seen ? esc(ev.name) : '？？') + '</span>', te); }
+          sech('名胜', L('sites').length + ' / ' + d.sites.length, P);
+          const ts = h('div', 'sg-eng-tiles', null, P), sts = new Set(L('sites'));
+          for (const s of d.sites) { const seen = sts.has(s.id), T = SITE_T[s.type] || SITE_T.wild; h('span', 'sg-eng-tile' + (seen ? '' : ' is-unk'), '<span class="sg-eng-glyph" style="--gc:' + T[2] + '">' + T[1] + '</span><span>' + (seen ? esc(s.name) : '？？') + '</span>', ts); }
+          if (L('items').length && SG.Items && SG.Items.get) {
+            sech('宝物', '见过 ' + L('items').length + ' 件', P);
+            const ti = h('div', 'sg-eng-tiles', null, P);
+            for (const id of L('items').slice(0, 160)) { const def = SG.Items.get(id); if (!def) continue; let ic = ''; try { ic = SG.ShopScreen && SG.ShopScreen.icon ? SG.ShopScreen.icon(id, 40) : ''; } catch (e) { ic = ''; } h('span', 'sg-eng-tile', (ic || icon('dossier', 40)) + '<span>' + esc(SG.Items.displayName ? SG.Items.displayName(def) : def.name) + '</span>', ti); }
+          }
+          if (L('cities').length) { sech('城池', '曾据有 ' + L('cities').length + ' 座', P); h('div', 'sg-eng-chips', L('cities').map(nm => '<span class="sg-eng-chip">' + esc(nm) + '</span>').join(''), P); }
+          if (L('gens').length) { sech('名将', '曾在麾下 ' + L('gens').length + ' 人', P); h('div', 'sg-eng-chips', L('gens').slice(0, 240).map(nm => '<span class="sg-eng-chip">' + esc(nm) + '</span>').join(''), P); }
+          return;
+        }
         const u = uiState(); track();
         const metN = u.met.length, totalG = g.generals.length;
         const evSeen = (g.factions[f].eng && g.factions[f].eng.recent) || {};
@@ -1742,6 +1785,7 @@ html.sg-short .sg-eng-vic-t { font-size: 1.6rem; }
     const g = G(), u = uiState(), f = g.player;
     const ms = new Set(u.met); for (const x of g.generalsOf(f)) if (!ms.has(x.id)) { ms.add(x.id); u.met.push(x.id); }
     const hs = new Set(u.held); for (const c of g.citiesOf(f)) if (!hs.has(c.id)) { hs.add(c.id); u.held.push(c.id); }
+    codexSync();
   }
   // 功业：达成时记勋章；朱印提示在玩家的回合里出（月末达成的留到月初）
   let achQ = [], vicQ = [];
@@ -1813,8 +1857,8 @@ html.sg-short .sg-eng-vic-t { font-size: 1.6rem; }
   }
   // 城池面板的一行（js/shell.js _ledger）：营建中的工程、建成的牌子、外出的商队与探索队
   CSS.push(`
-.sg-eng-ledger { display: flex; align-items: center; gap: 6px; min-height: 24px; margin: 2px 0; font-size: max(var(--fs-min), .8rem); color: #d9c8a8; white-space: nowrap; overflow: hidden; }
-.sg-eng-ledger > b { flex: none; font-weight: 400; font-family: var(--f-display); color: var(--gold-hi); }
+.sg-eng-ledger { display: flex; align-items: center; gap: 6px; min-height: 24px; margin: 2px 0; font-size: max(var(--fs-min), .8rem); color: var(--ink-2); white-space: nowrap; overflow: hidden; }
+.sg-eng-ledger > b { flex: none; font-weight: 400; font-family: var(--f-display); color: var(--ink); }
 .sg-eng-ledger .sg-bbar { flex: 1; min-width: 30px; max-width: 90px; height: 7px; }
 .sg-eng-ledger .sg-eng-pseal { width: 19px; height: 19px; font-size: 12.5px; flex: none; }
 .sg-eng-ledger .ico { width: 18px; height: 18px; flex: none; }
@@ -1829,7 +1873,7 @@ html.sg-short .sg-eng-vic-t { font-size: 1.6rem; }
     const done = EE.projects(c);
     if (done.length) parts.push((now ? '' : '<b>营建</b>') + '<span class="sg-eng-seals">' + done.slice(0, now ? 4 : 9).map(id => { const p = projDef(id); return p ? '<span class="sg-eng-pseal" title="' + esc(EE.projectName(id, famOf(c))) + '" style="--tc:' + (PROJ_COL[p.anchor] || 'var(--ochre)') + '">' + esc(p.name.charAt(p.name.length > 2 ? 2 : 0)) + '</span>' : ''; }).join('') + '</span>');
     if (mine) {
-      const cv = EE.caravans(c.owner).filter(x => x.from === c.id).length, ex = EE.expeditions(c.owner).filter(x => x.from === c.id).length;
+      const cv = EE.caravans(c.owner).filter(x => x.from === c.id && !x.back).length, ex = EE.expeditions(c.owner).filter(x => x.from === c.id && !x.back).length;
       if (cv) parts.push(icon('caravan', 18) + '<span>商队 ' + cv + '</span>');
       if (ex) parts.push(icon('explore', 18) + '<span>探索 ' + ex + '</span>');
     }

@@ -225,6 +225,37 @@ planFor(u) → {unit, move: {x,y} | null}   planAction(u) → {unit, kind: 'none
 Static `SG.BattleModel.Dirs = [{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}]`.
 Grid points are plain `{x, y}` objects (compare by fields, not identity).
 
+### v5 battle AI
+
+The battlefield AI plans for the whole side instead of unit by unit: before every action
+it scores each (unit, destination, action, target) option of every unit that can still
+act and plays the best one, until the action points run out or nothing is worth doing.
+Both sides and 委任作战 use the same planner. It changes no rule or number, reads only
+what a player can see, and its evaluation never draws from `SG.Random`.
+
+```
+aiNext() → plan | null     best action for the side to move:
+                           { unit, at, move: {x,y} | null, kind, target, tactic, special, formation, value }
+                           kind: 'none' (move only) | 'attack' | 'tactic' | 'duel' | 'special' | 'formation'
+aiExec(plan) → {plan, res} resolve it in the model (move → action → spend); no view
+aiRunPhase(onAct?) → n     play the side's whole phase without a view (tests, simulations);
+                           does not call endSide(); onAct(plan, res) after each action
+tac1Expect(u, t, target)   expected damage of 火计 / 落石 on a hit (same formula as useTactic)
+planFor(u) / planAction(u) kept for old callers: the best move + action for that one unit
+                           (never a formation change); planAction may return kind 'special'
+                           with `special` set (and `u.spPick`, as in v4)
+```
+
+- `BattleController.aiPhase()` loops `aiNext()` → animate → `spend(u)`; a plan of kind
+  `'formation'` is a formation change after the move, at the player's cost (one action).
+- `SG.BattleModel.aiLegacy = true` restores the v4 AI exactly: `planFor` / `planAction`
+  use the old logic, `aiPhase` / `aiRunPhase` the old unit order, `aiNext()` returns null.
+- Tunables: `SG.BattleModel.AI` (utility weights, all in "troops"; see the comment above
+  it in `battle-model.js`). Static per-map caches live on the model as the non-enumerable
+  `_aiS`.
+- `tests/battle-ai.js` (Node) plays the same setups with legacy / new AI on either side
+  and gates on win rates, stalls, decision time and legality of every plan.
+
 ## `audio.js`
 
 `SG.Sfx`: `init()`, `unlock()` (create/resume the AudioContext; call from the
@@ -432,3 +463,55 @@ wrappers build from SG.LPProps). The full API of each module is in its file head
   the first real dusk (night > 0.45); until then no point lights exist. `BattleView#setMood(what)` sets the board's
   hour on the shared main scene and restores the map's on dispose.
 
+## v4 engagement screens: `engage-screen.js` (`SG.EngageScreen`)
+
+The screens for the non-battle half of the game (design-v4/ENGAGEMENT.md §16). The rules stay in `engage-data.js` +
+`engage.js` (`SG.Engage`, pure, Node-testable); this file only draws and calls them. Load order in `index.html`:
+`engage-data.js` after `titles-data.js`, `engage.js` after `titles.js`, `engage-screen.js` after `shop-screen.js` and
+before `tourney-screen.js` / `strategy-screen.js` (so its hooks register lazily on `DOMContentLoaded` / `load`).
+All styling is injected by the file itself (`<style id="sg-engage-style">`, classes `.sg-eng-*`); nothing was added to
+`css/style.css`. Event icons are registered with `SG.UIIcons.def('ev-<name>', …)`.
+
+- **Month start**: `monthStart(ss)` → Promise. Called by `StrategyScreen#run` once per player month after
+  `SG.TitleUI.flush()`: achievement toasts, pending victory scenes, then one modal card per entry of
+  `SG.Engage.monthStartCards()` (the rules cap the count). `card(card, opts)` → Promise shows one card (event /
+  festival / wenhui / demand / submit / offer): options with cost chips, forecast and chance ring, keys 1–3, Enter = ★,
+  × / Esc = `SG.Engage.dismiss(card)` (the free safe option), then the result view.
+- **Commands** (each resolves `true` when the command was issued; spends one token through `ss.useToken()` only on
+  success; the result animation is `SG.DomesticFx` reacting to `SG.Commands.record`, not this file):
+  `build(c, ss)`, `caravan(c, ss)`, `explore(c, ss)`, `diplomacy({ city, ss, target?, act? })` (relations table + gift /
+  ally / marriage / trade pact / tribute / demand / truce with odds; 离间 · 拉拢 remain the v3 commands),
+  `diplomacyOn()`, `missions()` (国策: accept / abandon; free), `overview(tab)` (projects · caravans · expeditions).
+- **Hall**: `hall(tab, { fromTitle })` with tabs `feats | board | review | codex | victory` (title screen: feats +
+  codex of past games only), `victory(kind)` for `wangdao | tianming | wanguo | scoreGame`, `medals()`.
+  Medals across games live in `localStorage['sanguozhi2_feats_v4']`; per-game screen state (victory scenes shown,
+  generals met, cities held) lives in `G.engage.ui` and is saved with the game.
+- **Mini-games**: `touhu(opts)` → Promise<0–9> (scored by `SG.Engage.touhuScore`), `debate(me, rival)` → Promise<bonus>
+  (five rounds of `SG.Engage.debate`).
+- **Pieces for other screens**: `ledgerLine(city, mine)` → HTML (city panel: project in progress, built projects,
+  parties out), `dossier()` → `{ 功业录 | 天下榜 | 国策 | 营建总览 | '商队 · 探索' | 外交: [status, open()] }` (menu tiles),
+  `festivalThing(g)` → `[month, name, icon] | null` (calendar strip), `bondsTab(page, gen)` (character screen 关系 tab).
+- **Tests**: `preview(view, opts)` opens any screen on a sample state; `PREVIEWS` lists the views
+  (`card card-result festival wenhui demand build caravan explore overview missions diplomacy bonds feats board review
+  codex victory-path victory touhu debate`); `sampleCard(kind)`. `index.html?start=…&engage=<view>` opens a view after
+  boot (used by `tests/engage.html`); `SG.UITest.open('engage', { view })` is what `tests/ui-layout.html` calls.
+
+Hooks added to shared files (all guarded with `SG.EngageScreen && …`, so each file still works without it):
+
+| File | Hook |
+| --- | --- |
+| `index.html` | three `<script>` tags (see load order above) |
+| `js/strategy-screen.js` | `run()`: `await SG.EngageScreen.monthStart(this)` after `SG.TitleUI.flush()`; `cmdDiplomacy()`: first item 「邦交」 opens `SG.EngageScreen.diplomacy({ city, ss })` when `diplomacyOn()` |
+| `js/engage-screen.js` → `SG.StrategyScreen.extraCmds` | 营建 / 通商 / 探索 dock tiles with real availability reasons |
+| `js/engage-screen.js` → `SG.Shell.agendaSources` | slips: cards waiting, mission deadline / offers, caravan and expedition due back, project about to finish, next month's festival / 文会, January year review; also draws the 国策 pips in `.sg-missions` |
+| `js/shell.js` | `MISSING` texts for 营建 / 通商 / 探索 (only shown when the rules are switched off); `_nextThing`: the faction's festival via `festivalThing(g)`; `_ledger`: `ledgerLine(c, mine)` after the chips; `SG.UITest`: screen `'engage'` |
+| `js/menu-screen.js` | `_dossier`: tiles 功业录 · 天下榜 · 国策 · 营建总览 · 商队 · 探索 · 外交 take `[status, open]` from `dossier()` |
+| `js/game.js` | title button 「功业 · 图鉴」 opens `hall('feats', { fromTitle: true })` |
+| `js/character-screen.js` | a tab registered with `registerTab(id, …)` now takes precedence over the built-in placeholder of the same id (关系) |
+| `tests/ui-layout.html` | twenty `engage-*` screens |
+
+Costs: every absolute gold amount the screens show is read from `SG.Engage.CFG` (`js/engage.js`, top of file: gift,
+marriage, caravan investment, expedition cost, 文会 prizes, 万国来朝 profit) or from `SG.EngageData`
+(`js/engage-data.js`, generated by `tools/gen-engage.js` from `design-v4/engagement.json`: project costs, festival
+cost rule, site gold ranges, event options with absolute `add` gold, achievement thresholds). Mission rewards, most
+event costs and tribute are fractions of income and need no rescaling.

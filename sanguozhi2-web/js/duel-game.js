@@ -118,6 +118,7 @@
   // 第三版的格开读招对他百发百中，格开后又接整串（约 30 HP）——连按对同武力电脑的胜率从第三版的 26% 跌到 3%（(2) 要求 ≥ 5%）
   const AI_REPOKE_K = 0.4;           // 复核：J 起每一串之后 0.8 时武力 90 以上的连按者只胜 0.3–0.7%（(2) 要求 1–30%）；0.4 → 约 2.3%
   const AI_HABIT_DECAY = 0.02;     // 电脑对「他在我连段第 k 步看破」的习惯记忆（pBreak）每秒淡忘的比例（第三版 p3 为 0.05）
+  const AI_MIX_K = 0.25;           // 二择（§20 D14）：看见对手举着防不动时，× gs = 这一次改出下段（他站着挡）/ 跃劈（他蹲着挡）而不蓄力破防的概率；0 = 规格 §14.4 原样
   const AI_LOW_BASE = 0.7;         // 电脑平时蹲挡的基础倾向（× gs；只对看得及跃劈的电脑，见 AI.habitLow）
   // 装备在单挑里的白名单（COMBAT-V4 §3、INTEGRATION §8.2）：duel-game.js 只认这些字段，其余一律不读（SG.Items.validate 加载即报错）
   // ITEMS 把几种词汇映射到这些行（js/items.js DUEL_ITEM_EFFECTS）：dCrit → crit / critDmg，dGuardBreak / dGuardBreakFull → 破防，
@@ -1518,6 +1519,9 @@
       this.rk = M.clamp((sw - 40) / 40, 0, 0.85);   // 武力 40 → 0、60 → 0.5、74 以上 → 0.85
       this.mash = 0.3;                   // 对手「没打中也照样连下去」的倾向（指数平均，0..1）
       this.oSeq = -1; this.oState = ''; this.oHit = false;
+      // 「他刚起手」记进习惯（pkN / mash）是当场记的，但要过了反应时间才算数（§20 D16）：否则他一起手，「此刻抢攻会撞上他出手」的估计
+      // 当场跳高，电脑在同一步就改为举防——等于零反应读招
+      this.clk = 0; this.pkAt = -9; this.mashAt = -9; this.mashWas = 0.3;
       this.ctrSeq = -1; this.mzAt = 0;
       this.p3 = 0; this.hsSeen = -1;     // 对手「挨了第二段就格开第三段」的倾向（指数平均，0..1）
       this.baitUntil = 0;                // 故意只打两段诱对手格开落空：此前料定，无需反应即可抓破绽
@@ -1605,7 +1609,7 @@
       return Math.max(0, foe.invuln);
     }
     // 对手的试探频率（次/秒）与「此刻抢攻会撞上他出手」的风险 0..1
-    pokeRate() { return this.pkN / this.pkT; }
+    pokeRate() { return Math.max(0, this.pkN - (this.clk - this.pkAt < this.react ? 1 : 0)) / this.pkT; }
     pokeRisk() { return 1 - Math.exp(-this.pokeRate() * 0.2); }
     // 预约一次格开：瞄准有效区间的正中（站立格开 = 来招前半个窗口；受击硬直中 = 前 0.3 个窗口）按下，误差随武力；
     // 冷却赶不上就不预约。误差算出来早于此刻 = 本该更早按 → 只能此刻按（多半仍落在窗口里，仅限站立格开）
@@ -1620,7 +1624,7 @@
     nextChainHit(sim, foe) { return this.nextStepHit(sim, foe); }
     // 识破程度 0..1：武力 × 对手连按的证据
     read(foe) { return this.rkVs(foe) * this.mashN(); }
-    mashN() { return M.clamp((this.mash - 0.5) / 0.3, 0, 1); }   // 连按证据：0.5 以下视为正常打法
+    mashN() { return M.clamp(((this.clk - this.mashAt < this.react ? this.mashWas : this.mash) - 0.5) / 0.3, 0, 1); }   // 连按证据：0.5 以下视为正常打法
     // 对手武力高出越多（出招越快越难看清），读招越不灵；武力 85 以上的名将连按起来也快而难读
     rkVs(foe) { return this.rk * M.clamp(1 + (this.me.war - foe.war) / 30, 0, 1) * (1 - 0.35 * M.clamp((foe.war - 85) / 15, 0, 1)); }
     // 识破连按时不在对手的攻击距离里抢攻（对手一进距离就会挥刀，抢攻只会被打断）→ 改为举防，等他打完再还手
@@ -1703,6 +1707,7 @@
     // 观察对手的出招习惯（记忆而非反应：只统计已发生的动作）
     observe(sim) {
       const me = this.me, foe = sim.other(me);
+      this.clk = sim.clock;
       // 对手在受击硬直中按格开（看得见的出手）/ 自己的第三段被格开：记下这个习惯，慢慢淡忘
       if (foe.state === 'hitstun' && foe.hsParrySeq === foe.seq && this.hsSeen !== foe.seq) { this.hsSeen = foe.seq; this.p3 += (1 - this.p3) * 0.6; }
       this.p3 *= 1 - DT * 0.05;
@@ -1747,11 +1752,13 @@
       const fade = 1 - DT * 0.07;
       this.pkN *= fade; this.pkT *= fade; this.hvBad *= 1 - DT * 0.03;
       const expo = d <= foeR + 0.15 && (sim.actionable(me) || me.state === 'guard');   // 自己站在他轻击距离内、没在出招
-      if ((foe.state === 'idle' || foe.state === 'walk' || foe.state === 'guard') && expo) this.pkT += DT;
-      const fg = foe.state === 'guard' || foe.state === 'guardstun';
-      if (d < foeR + 1 && (fg || foe.state === 'idle' || foe.state === 'walk' || foe.state === 'crouch')) {
+      // 他「可出手 / 举着防」的时长按看见的（有反应延迟）状态累计（§20 D16）：按当下的状态算，他一起手这两个比例当场就变，等于零反应
+      const ps = sk ? sk.state : foe.state, pLow = sk ? sk.low : foe.low;
+      if ((ps === 'idle' || ps === 'walk' || ps === 'guard') && expo) this.pkT += DT;
+      const fg = ps === 'guard' || ps === 'guardstun';
+      if (d < foeR + 1 && (fg || ps === 'idle' || ps === 'walk' || ps === 'crouch')) {
         this.turtle += ((fg ? 1 : 0) - this.turtle) * DT * 0.5;
-        if (fg || foe.state === 'crouch') this.crouchT += ((foe.low ? 1 : 0) - this.crouchT) * DT * 0.5;
+        if (fg || ps === 'crouch') this.crouchT += ((pLow ? 1 : 0) - this.crouchT) * DT * 0.5;
       }
       // 挡下之后：对手被自己打中 → 无从得知；观察期过了也没出手 → 他不抢回合
       if (this.rpWatch) {
@@ -1796,14 +1803,17 @@
       if (foe.state === 'str' && foe.strOn && foe.strIdx >= 1 && foe.atype === 'H' && prev === 'str') this.pushy += (((me.state === 'guardstun' || me.state === 'guard') ? 1 : 0) - this.pushy) * 0.3;
       // 主动起手（轻击 / 中击 / 蓄力 / 下段 / 跃劈 / 冲刺斩）：计入试探频率；挡下后的观察期内起手 = 抢回合
       if (starting && (prev === 'idle' || prev === 'walk' || prev === 'guard' || prev === 'dash' || prev === 'backstep' || prev === 'land' || prev === 'crouch')) {
-        if (expo || (d <= foeR + 0.4 && (me.state === 'walk' || me.state === 'idle' || me.state === 'dash'))) this.pkN += 1;
+        if (expo || (d <= foeR + 0.4 && (me.state === 'walk' || me.state === 'idle' || me.state === 'dash'))) { this.pkN += 1; this.pkAt = sim.clock; }
         if (this.rpWatch && sim.clock <= this.rpWatch) { this.repoke += (1 - this.repoke) * 0.35; this.rpWatch = 0; }
       }
+      if (this.mashAt !== sim.clock && this.clk - this.mashAt >= this.react) this.mashWas = this.mash;
+      const mash0 = this.mash;
       if (prev === 'str' && !this.oHit) {
         // 上一招挥空 / 被挡：接着出下一步（或又一记单出招）= 不看命中的连按；停手 = 有判断
         if (foe.state === 'str' && (foe.strIdx === prevStep + 1 || (!foe.strOn && prevStep < 0))) this.mash += (1 - this.mash) * 0.3; else this.mash -= this.mash * 0.12;
       }
       if (foe.state === 'str' && foe.strIdx <= (foe.entry || 0) && me.state !== 'hitstun' && Math.abs(foe.x - me.x) > foe.reach * MOVES.L.reachK + BODY * 0.5 + 0.08) this.mash += (1 - this.mash) * 0.12;   // 够不着也出手
+      if (this.mash !== mash0) this.mashAt = sim.clock;
       this.oSeq = foe.seq; this.oState = foe.state; this.oStep = foe.strOn ? foe.strIdx : -1; this.oHit = false;
     }
     press(k) { this.taps[k] = (this.taps[k] || 0) + 1; }
@@ -2355,6 +2365,13 @@
       const foeTurtles = (st.hits >= 4 && st.guarded / st.hits > 0.45) || (seen && seen.state === 'guard' && foe.state === 'guard');
       // 近身蓄满破防：对手爱试探（蓄力会被打断）、惯于格开（格开已就绪）就少用——临场判断差的弱将想不到
       const jk = Math.min(1, this.gs / 0.6);
+      // 他举着防不动（看得见，有反应延迟）：除了蓄满破防，也敲他的防——站着挡就出下段（↓J，够得着的最远处一半用 ↓K 扫腿），蹲着挡就出跃劈（§14.4；§20 D14）
+      if (MIXUPS && foeTurtles && seen && seen.state === 'guard' && rnd() < this.gs * AI_MIX_K) {
+        if (this.holdOff(sim, seen, rd) || this.wary(sim, seen)) return;
+        if (seen.low) this.press('ovh');
+        else { H.down = true; this.press(dist > reach * 0.85 && dist <= me.reach * MOVES.cM.reachK + BODY * 0.5 - 0.03 && rnd() < 0.5 ? 'medium' : 'light'); }
+        return;
+      }
       if (foeTurtles && rnd() < (0.25 + 0.4 * s) * (1 - 0.8 * this.hvBad * jk) * (1 - shell * jk) * (this.pokeRate() < 0.5 ? 1 : 1 - this.gs) * (this.cdWin(sim) ? 1 : 1 - 0.9 * this.hvPar * jk)) { this.heavy(CHARGE_MAX + 0.05); return; }
       const r = rnd();
       if (r < this.aggr) {
@@ -3860,6 +3877,18 @@
   const FIG_SAMP0 = { heavy: 0.42, m_spin: 0.18, f_flurry: 0.18 };   // 「打到」的时刻从这里往后找（回旋 / 乱舞的前半段兵器先过一次身前）
   // 变体片段的起手节奏：[蓄势到位的相位, 开始挥出的相位]——到位后停一拍再猛地挥出（预备 → 出击）；重步的停顿盖住「迟滞」定住的那一刻
   const VAR_WARP = { L: [0.45, 0.5], M: [0.42, 0.58], H: [0.4, 0.74] };
+  // 走路不滑步：figure.js 的程序化步态让大腿按正弦摆，着地脚相对身体于是两头慢、中间快；身体却是匀速走的，脚就在地上前后各蹭六七厘米。
+  // 这里把步态相位改成让那个正弦走三角波（腿匀速前后摆，摆到头立刻换向 = 落脚 / 蹬地），着地脚就钉在地上。u：按路程算的周期数；
+  // GAIT_K = 改多少（1 = 全改；留一点正弦，屈膝抬脚不至于太突然）。只换相位，不动 figure.js 的步态
+  const GAIT_K = 0.8;
+  function gaitT(u) {
+    let x = u - Math.floor(u);
+    if (x >= 0.75) x -= 1;                                   // [-0.25, 0.75)：前半（到 0.25）正弦上升，后半下降
+    const lin = x * Math.PI * 2;
+    const tri = x <= 0.25 ? Math.asin(M.clamp(4 * x, -1, 1)) : Math.PI - Math.asin(M.clamp(2 - 4 * x, -1, 1));
+    const t = (lin + (tri - lin) * GAIT_K) / (Math.PI * 2);
+    return t - Math.floor(t);
+  }
   const FIG_SEC = new Set(['cape1', 'cape2', 'cape3', 'plume1', 'plume2', 'hair1']);   // 弹簧随动的骨（不参与交叉淡化）
   // 前冲步的上限：一般兵器 ≤ 0.55 米；短兵（日耳曼战斧等）按需放宽到 0.9 米，保证判定距离处刃口真的够到
   const FIG_LUNGE_MAX = 0.55, FIG_LUNGE_CAP = 0.9;
@@ -4000,6 +4029,15 @@
       cal.air = Object.assign({}, cal.heavy, { target: f.reach * MOVES.air.reachK });
       cal.air.lunge = M.clamp(cal.air.target - cal.heavy.tip, 0, lmax);
       this.cal = cal;
+      // 步幅：走路时一只脚相对身体从最前摆到最后的距离（沿行进方向）。身体走完两倍这么远正好一个步态周期，着地脚才不在地上蹭（见 gaitT）
+      let gl = 0;
+      const fb = fig.bones && fig.bones.footL;
+      if (fb) {
+        fig.setPose('idle', 0, { lower: 'walk', lowerT: 0.25 }); fig.root.updateMatrixWorld(true); g.setFromMatrixPosition(fb.matrixWorld);
+        fig.setPose('idle', 0, { lower: 'walk', lowerT: 0.75 }); fig.root.updateMatrixWorld(true); v.setFromMatrixPosition(fb.matrixWorld);
+        gl = Math.hypot(g.x - v.x, g.z - v.z) * Math.cos(TURN) * 2;
+      }
+      this.gaitLen = gl > 0.5 ? M.clamp(gl, 0.9, 1.7) : 1.25;
       fig.setPose('idle', 0);
     }
 
@@ -4168,7 +4206,7 @@
           t = ph < 1 ? lerpU(0.36, c.tc, ph) : ph < 2 ? lerpU(c.tc, c.te, (ph - 1) * (ph - 1)) : lerpU(c.te, 0.74, ph - 2);
           return ['heavy', t, key, { lower: 'jump', lowerT: jumpT() }, ph < 1 ? ph : ph < 2 ? 1 : 3 - ph, c];
         }
-        case 'walk': return ['idle', this.time, 'walk', { lower: 'walk', lowerT: this.walkPhase / (Math.PI * 2) * 1.0 }, 0];
+        case 'walk': return ['idle', this.time, 'walk', { lower: 'walk', lowerT: gaitT(this.walkPhase / (Math.PI * 2)) }, 0];
         case 'guard': return ['block', this.time, f.low ? 'guardL' : 'guard', f.low ? LOW_POSE : null, 0];
         case 'guardstun': return ['block', this.time, key, f.low ? { lower: 'jump', lowerT: 0.72, blend: { clip: 'hit', t: Math.min(0.07, f.t * 1.2), w: 0.72 } } : { blend: { clip: 'hit', t: Math.min(0.07, f.t * 1.2), w: 0.72 } }, 0];
         case 'guardbreak': return ['guardbreak', f.t < 0.08 ? f.t / 0.08 * 0.1 : 0.1 + (f.t - 0.08) / Math.max(0.1, f.stun - 0.08) * 0.5, key, null, 0];
@@ -4214,7 +4252,7 @@
       this.time += dt;
       this.swingPh = -1;
       if (this.intro >= 0) this.intro += dt;
-      if (st === 'walk') this.walkPhase += f.vx * f.face * dt * (Math.PI * 2 / 1.25);
+      if (st === 'walk') this.walkPhase += f.vx * f.face * dt * (Math.PI * 2 / (this.gaitLen || 1.25));
       if (this.bowOn && st !== 'special') this.setBow(false);   // 绝技被打断 / 结束：收弓、拔回主兵器
       const [clip, t, key, opts, env, cal] = this.pick();
       const dur = BLEND[st] !== undefined ? BLEND[st] : 0.05;
@@ -6417,7 +6455,10 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       }
       await SG.frame();
       // 第四版：有 SG.LP / SG.LPProps 时用 Lanternvale 风格的场地（ArenaLP），否则第三版
-      this.arena = new (duelLP() ? ArenaLP : Arena)(scene, this.kind, this.colA, this.colB, String(this.genA.name || '甲').charAt(0), String(this.genB.name || '乙').charAt(0), hashStr(this.genA.name + this.genB.name), this.lookA.culture, this.lookB.culture);
+      // 第四版 TOURNAMENT：opts.stage(scene, info) → 自带的场地（武林大会的万国擂台；与 Arena 同一接口：pal / torches / cheered / update / cheer / dispose [/ initMood]）
+      this.arena = null;
+      if (typeof this.opts.stage === 'function') { try { this.arena = this.opts.stage(scene, { colA: this.colA, colB: this.colB, glyphA: String(this.genA.name || '甲').charAt(0), glyphB: String(this.genB.name || '乙').charAt(0), culA: this.lookA.culture, culB: this.lookB.culture }) || null; } catch (e) { console.error(e); this.arena = null; } }
+      if (!this.arena) this.arena = new (duelLP() ? ArenaLP : Arena)(scene, this.kind, this.colA, this.colB, String(this.genA.name || '甲').charAt(0), String(this.genB.name || '乙').charAt(0), hashStr(this.genA.name + this.genB.name), this.lookA.culture, this.lookB.culture);
       const pal = this.arena.pal;
       const hemi = new THREE.HemisphereLight(C(pal.hemiS), C(pal.hemiG), Math.PI * pal.hemiI);
       scene.add(hemi);

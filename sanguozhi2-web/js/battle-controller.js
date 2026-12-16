@@ -881,6 +881,40 @@
     async aiPhase() {
       const Mdl = this.M, V = this.V, dist = SG.BattleModel.dist;
       await SG.wait(0.3);
+      // 第五版：整方规划——每次向模型要全军此刻最好的一手（Mdl.aiNext：哪支部队、走到哪、做什么），演出后再要下一手，
+      // 直到行动点用完或没有值得走的。电脑与玩家一样可以先移动再变阵。BattleModel.aiLegacy = true 时走下面第四版的逐个单位次序
+      if (!SG.BattleModel.aiLegacy && typeof Mdl.aiNext === 'function') {
+        for (let guard = 0; guard < 64 && Mdl.result === 0 && Mdl.ap > 0; guard++) {
+          if (this.endTurn && this.playerSide >= 0 && Mdl.side === this.playerSide && !this.autoPlayer) break;
+          const plan = Mdl.aiNext();
+          if (!plan) break;
+          const u = plan.unit;
+          SG.Game.rig.focusWorld(V.tile(u.x, u.y));
+          this._aiMovedCam = true;
+          this.showCard(u); V.setCursor(u);
+          if (plan.move) {
+            const path = Mdl.pathTo(u, plan.move);
+            await V.moveUnit(u, path);
+            Mdl.move(u, plan.move);
+            V.setCursor(u);
+            if (Mdl.result !== 0) break;
+          }
+          if (plan.kind === 'attack') await this.doAttack(u, plan.target);
+          else if (plan.kind === 'tactic') await this.doTactic(u, plan.tactic, plan.target);
+          else if (plan.kind === 'duel') await this.doDuel(u, plan.target);
+          else if (plan.kind === 'special' && this.specialsOn()) await this.doSpecial(u, plan.target, true, plan.special ? plan.special.id : undefined);
+          else if (plan.kind === 'formation') {
+            Mdl.changeFormation(u, plan.formation);
+            V.floatText(up(V.tile(u.x, u.y), 1.8), SG.Defs.formations[plan.formation].name + '之阵', GOLD, 34);
+            sfx('horn', 0.4);
+          }
+          Mdl.spend(u);
+          this.updateHud();
+          await SG.wait(0.2);
+        }
+        V.setCursor(null); this.showCard(null);
+        return;
+      }
       const enemyDist = u => {
         const es = Mdl.alive(1 - Mdl.side);
         if (es.length === 0) return 99;

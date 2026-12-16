@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>经营与邦交（ENGAGEMENT）· 画面测试</title>
+<style>
+  /* tests/engage.html — 第四版 ENGAGEMENT 各画面的手动测试页。
+     左栏选画面，右边的框里开一局真的游戏（index.html?start=…&seed=…&engage=<画面>），开局后由 SG.EngageScreen.preview(画面) 打开；
+     样例局面（一项在建工程、一支在途商队、几条国策、几家的好感）由 preview 自己铺好，所以每个画面都有东西可看。
+     参数：?view=card（直接开某个画面）· ?size=phone（844×390；默认 1280×720）· ?start=caocao · ?seed=3 · ?scen=world（其余参数原样带给 index.html）。
+     框里的游戏是完整的：关掉画面后可以照常玩——点「营建 / 通商 / 探索 / 外交」、结束本月看事件卡。
+     版式的自动检查在 tests/ui-layout.html（engage-* 那一组）。 */
+  html, body { margin: 0; height: 100%; background: #1b1512; color: #eadfc8; font: 14px/1.5 "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  body { display: grid; grid-template-columns: 220px minmax(0, 1fr); }
+  nav { overflow-y: auto; padding: 10px 8px 16px; border-right: 1px solid #3a2c22; background: #231a15; }
+  nav h1 { margin: 0 0 6px; font-size: 16px; font-weight: 600; letter-spacing: .08em; color: #f2c45c; }
+  nav h2 { margin: 12px 0 4px; font-size: 12px; font-weight: 400; letter-spacing: .1em; color: #a8977e; }
+  nav button { display: block; width: 100%; min-height: 32px; margin: 2px 0; padding: 4px 8px; text-align: left; font: inherit; color: #eadfc8; background: #2e221b; border: 1px solid #4a382b; border-radius: 4px; cursor: pointer; }
+  nav button:hover { border-color: #c9952c; }
+  nav button.on { background: #7a2a20; border-color: #e8a08c; color: #fff3e2; }
+  nav .row { display: flex; gap: 4px; }
+  nav .row button { text-align: center; }
+  nav p { margin: 8px 0 0; font-size: 12px; color: #a8977e; }
+  main { min-width: 0; overflow: auto; display: grid; place-items: start center; padding: 12px; }
+  iframe { border: 0; background: #000; box-shadow: 0 0 0 1px #4a382b, 0 12px 40px rgba(0, 0, 0, .6); }
+</style>
+</head>
+<body>
+<nav>
+  <h1>经营与邦交</h1>
+  <div class="row"><button id="s-desk" type="button">1280×720</button><button id="s-phone" type="button">844×390</button></div>
+  <div id="list"></div>
+  <p>框里是一局真的游戏。关掉画面后可照常下令、结束本月。</p>
+</nav>
+<main><iframe id="f" title="游戏" allow="autoplay"></iframe></main>
+<script>
+(function () {
+  'use strict';
+  // [分组, [[画面, 说明], …]]；画面名 = SG.EngageScreen.PREVIEWS
+  var GROUPS = [
+    ['月初的卡', [['card', '事件卡'], ['card-result', '事件卡 · 结果'], ['festival', '节庆'], ['wenhui', '文会 · 选人'], ['demand', '来使 · 索贡'], ['touhu', '投壶'], ['debate', '论辩']]],
+    ['指令', [['build', '营建'], ['caravan', '通商'], ['explore', '探索'], ['diplomacy', '外交 · 邦交'], ['missions', '国策'], ['overview', '营建 · 商旅总览']]],
+    ['人物', [['bonds', '人物 · 关系']]],
+    ['功业堂', [['feats', '功业'], ['board', '天下榜'], ['review', '年鉴'], ['codex', '图鉴'], ['victory-path', '胜利之路'], ['victory', '胜利画面']]],
+    ['整局', [['', '只开局（不开画面）']]],
+  ];
+  var q = new URLSearchParams(location.search);
+  var size = q.get('size') === 'phone' ? 'phone' : 'desk';
+  var view = q.has('view') ? q.get('view') : 'card';
+  var F = document.getElementById('f'), L = document.getElementById('list');
+  var buttons = {};
+  function src() {
+    var p = new URLSearchParams(location.search);
+    p.delete('view'); p.delete('size');
+    if (!p.has('start')) p.set('start', 'liubei');
+    if (!p.has('seed')) p.set('seed', '1');
+    if (view) p.set('engage', view);
+    return '../index.html?' + p.toString();
+  }
+  function load() {
+    F.width = size === 'phone' ? 844 : 1280; F.height = size === 'phone' ? 390 : 720;
+    F.src = src();
+    document.getElementById('s-desk').className = size === 'desk' ? 'on' : '';
+    document.getElementById('s-phone').className = size === 'phone' ? 'on' : '';
+    Object.keys(buttons).forEach(function (k) { buttons[k].className = k === view ? 'on' : ''; });
+    try { var u = new URLSearchParams(location.search); u.set('view', view); u.set('size', size); history.replaceState(null, '', location.pathname + '?' + u.toString()); } catch (e) { /* file:// 下某些浏览器不许改地址 */ }
+  }
+  GROUPS.forEach(function (g) {
+    var h = document.createElement('h2'); h.textContent = g[0]; L.appendChild(h);
+    g[1].forEach(function (v) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = v[1];
+      b.addEventListener('click', function () { view = v[0]; load(); });
+      buttons[v[0]] = b; L.appendChild(b);
+    });
+  });
+  document.getElementById('s-desk').addEventListener('click', function () { size = 'desk'; load(); });
+  document.getElementById('s-phone').addEventListener('click', function () { size = 'phone'; load(); });
+  load();
+})();
+</script>
+</body>
+</html>
