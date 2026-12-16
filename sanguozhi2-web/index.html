@@ -24,7 +24,7 @@
   #loading { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
     background: radial-gradient(ellipse at 50% 42%, #2a2531 0%, #16151d 55%, #0c0c11 100%);
     color: #f5eddb; transition: opacity .6s ease; pointer-events: auto;
-    font-family: "STKaiti","Kaiti SC","KaiTi","Songti SC","Noto Serif SC",serif,"WenQuanYi Zen Hei"; }
+    font-family: "SG Brush","SG Kai","STKaiti","Kaiti SC","KaiTi","Songti SC","Noto Serif SC",serif,"WenQuanYi Zen Hei"; }
   #loading .sg-loading-seal { width: 84px; height: 84px; border-radius: 16px; background: #c8382c; color: #fff2e0;
     display: flex; align-items: center; justify-content: center; font-size: 56px; line-height: 1;
     box-shadow: 0 8px 24px rgba(0,0,0,.5), inset 0 0 0 2px rgba(255,220,170,.25);
@@ -46,16 +46,18 @@
   /* 手机竖屏提示：本游戏为横屏设计 */
   #rotate-hint { display: none; position: fixed; inset: 0; z-index: 2000; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
     background: rgba(12,12,17,.94); color: #f5eddb; text-align: center; padding: 24px;
-    font-family: "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif,"WenQuanYi Zen Hei"; }
+    font-family: "SG Kai","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif,"WenQuanYi Zen Hei"; }
   #rotate-hint .sg-rot-icon { width: 46px; height: 76px; border: 3px solid #f3c969; border-radius: 9px; animation: sg-rot 2.2s ease-in-out infinite; }
-  #rotate-hint .sg-rot-title { font-family: "STKaiti","Kaiti SC","KaiTi","Songti SC","Noto Serif SC",serif,"WenQuanYi Zen Hei"; font-size: 26px; color: #f3c969; }
+  #rotate-hint .sg-rot-title { font-family: "SG Brush","SG Kai","STKaiti","Kaiti SC","KaiTi","Songti SC","Noto Serif SC",serif,"WenQuanYi Zen Hei"; font-size: 26px; color: #f3c969; }
   #rotate-hint .sg-rot-sub { font-size: 14px; color: #a8a194; }
   @keyframes sg-rot { 0%, 25% { transform: rotate(0deg); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0deg); } }
   @media (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
     #rotate-hint:not(.sg-dismissed) { display: flex; }
   }
 </style>
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/ui-v6.css">
 </head>
 <body>
 <div id="app"></div>
@@ -76,6 +78,7 @@
 
 <script src="vendor/three.min.js"></script>
 <script src="js/core.js"></script>
+<script src="js/fonts.js"></script>
 <script src="js/i18n-en.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/registry.js"></script>
@@ -90,6 +93,7 @@
 <script src="js/econ.js"></script>
 <script src="js/model.js"></script>
 <script src="js/items.js"></script>
+<script src="js/item-art.js"></script>
 <script src="js/titles.js"></script>
 <script src="js/engage.js"></script>
 <script src="js/tourney.js"></script>

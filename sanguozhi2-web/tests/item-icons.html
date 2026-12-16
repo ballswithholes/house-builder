@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>装备图标 · 三国志-霸王的世界</title>
+<style>
+  /* tests/item-icons.html — SG.ItemArt 的图标画廊（目视检查用）：602 件装备按品级分组，48 px 一格，上方一排 96 px 的大图。
+     参数（地址栏 ?…）：size=48（格子尺寸）、big=id,id（大图；缺省为史诗 / 传说与几件代表作）、nobig=1、
+     r=rare（只看某品级）、slot=weapon、type=dao、shape=jian、q=刀（名字或 id 含此字）、debug=1（显示 shape / type）、light=1（浅底） */
+  html, body { margin: 0; background: #16151d; color: #f5eddb; }
+  body { font-family: "STKaiti", "Kaiti SC", "KaiTi", "Noto Serif SC", serif; padding: 0 0 2rem; }
+  header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .8rem; align-items: baseline; padding: .6rem 1rem; background: rgba(18,18,26,.96); border-bottom: 1px solid rgba(243,201,105,.25); }
+  header h1 { margin: 0; font-weight: normal; color: #f3c969; font-size: 1.4rem; letter-spacing: .08em; }
+  header span { color: #ada392; font-size: .9rem; }
+  h2 { font-weight: normal; margin: 1rem 1rem .4rem; font-size: 1.15rem; letter-spacing: .1em; display: flex; align-items: baseline; gap: .6rem; }
+  h2 small { font-size: .8rem; color: #8c8476; letter-spacing: 0; }
+  .big { display: flex; flex-wrap: wrap; gap: 14px 18px; padding: .4rem 1rem .6rem; }
+  .big figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 104px; }
+  .big figcaption { font-size: .85rem; text-align: center; line-height: 1.2; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.4rem, 1fr)); gap: 6px; padding: 0 1rem; }
+  .cell { display: flex; gap: .45rem; align-items: center; padding: 4px 6px; border-radius: 6px; background: rgba(255,240,210,.035); min-height: 52px; }
+  .cell .n { font-size: .82rem; line-height: 1.2; }
+  .cell .s { display: block; font-size: .66rem; color: #8c8476; font-family: monospace; }
+  .sizes { display: flex; gap: 14px; align-items: end; padding: .2rem 1rem .8rem; }
+  body.light { background: #efe4cc; color: #2b2622; }
+  body.light header { background: rgba(239,228,204,.96); }
+</style>
+</head>
+<body>
+<header><h1>装备图标</h1><span id="count"></span></header>
+<div id="root"></div>
+<script src="../js/core.js"></script>
+<script src="../js/items-data.js"></script>
+<script src="../js/item-art.js"></script>
+<script>
+(function () {
+  const Q = new URLSearchParams(location.search);
+  const D = SG.ItemsData, A = SG.ItemArt;
+  const size = +Q.get('size') || 48;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  if (Q.get('light')) document.body.classList.add('light');
+  let items = D.items.slice();
+  for (const k of ['slot', 'type', 'culture']) if (Q.get(k)) items = items.filter(it => Q.get(k).split(',').indexOf(it[k]) >= 0);
+  if (Q.get('r')) items = items.filter(it => Q.get('r').split(',').indexOf(it.rarity) >= 0);
+  if (Q.get('shape')) items = items.filter(it => Q.get('shape').split(',').indexOf(it.visual.icon.shape) >= 0);
+  if (Q.get('q')) items = items.filter(it => Q.get('q').split(',').some(q => it.name.indexOf(q) >= 0 || it.id.indexOf(q) >= 0));
+  if (Q.get('ids')) { const ids = Q.get('ids').split(','); items = ids.map(id => D.items.find(it => it.id === id)).filter(Boolean); }
+  const root = document.getElementById('root');
+  const RAR = ['legendary', 'epic', 'rare', 'uncommon', 'common'];
+  let html = '';
+  const t0 = performance.now();
+  if (!Q.get('nobig')) {
+    const big = Q.get('big') ? Q.get('big').split(',') : D.items.filter(it => it.rarity === 'legendary' || it.rarity === 'epic').map(it => it.id)
+      .concat(['han_dao', 'han_jian_yuju', 'han_ji', 'yitian', 'guding', 'qizhidao', 'han_jiaogong', 'nm_tengpai', 'han_zhajia', 'ro_galea', 'dilu', 'han_qin', 'han_yubi', 'sunzi']);
+    html += '<h2>大图 · 96 px</h2><div class="big">' + big.map(id => { const it = D.items.find(x => x.id === id); return it ? '<figure>' + A.icon(id, 96) + '<figcaption style="color:' + D.rarities[it.rarity].color + '">' + esc(it.name) + '</figcaption></figure>' : ''; }).join('') + '</div>';
+    const one = Q.get('sz') || 'qinglong';
+    html += '<h2>尺寸 <small>36 · 44 · 56 · 72 · 96 · 150</small></h2><div class="sizes">' + [36, 44, 56, 72, 96, 150].map(s => A.icon(one, s)).join('') + '</div>';
+  }
+  for (const r of RAR) {
+    const list = items.filter(it => it.rarity === r);
+    if (!list.length) continue;
+    html += '<h2 style="color:' + D.rarities[r].color + '">' + D.rarities[r].name + ' · ' + D.rarities[r].alias + ' <small>' + list.length + ' 件</small></h2><div class="grid">';
+    for (const it of list) html += '<div class="cell">' + A.icon(it.id, size) + '<span class="n">' + esc(it.name) + (Q.get('debug') ? '<span class="s">' + esc(it.visual.icon.shape + ' · ' + it.type) + '</span>' : '') + '</span></div>';
+    html += '</div>';
+  }
+  root.innerHTML = html;
+  for (const g of root.querySelectorAll('.grid')) g.style.gridTemplateColumns = 'repeat(auto-fill, minmax(' + (size + 80) + 'px, 1fr))';
+  document.getElementById('count').textContent = items.length + ' 件 · 生成 ' + Math.round(performance.now() - t0) + ' ms';
+})();
+</script>
+</body>
+</html>

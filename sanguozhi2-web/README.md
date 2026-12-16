@@ -84,6 +84,22 @@ text on the page and on canvases using the dictionary in `js/i18n-en.js`.
   K heavy, L guard, U parry, I special; touch: on-screen pad and buttons).
   A parry staggers the opponent and opens an unblockable counter; it has a
   longer cooldown than attacks and guard. Damage and speed come from 武力.
+- **Interface** (v6, `css/ui-v6.css`): matte lacquer panels framed by two fine gold
+  rules with folded corners, flat vermilion seals for the main actions, paper slips
+  for notes, and brush-written titles. Buttons light their gold rule and draw a thin
+  stroke underneath on hover and sink slightly when pressed. The title menu is a
+  column of brush-written entries: hover or ↑ ↓ sweeps a vermilion stroke under the
+  current one and a line below says what it does; Enter or the number keys 1–6 pick it.
+- **Type** (v6): self-hosted open fonts (SIL OFL, `fonts/`, licences in `fonts/licenses/`):
+  马善政毛笔楷书 (Ma Shan Zheng) for titles and seals, 霞鹜文楷 (LXGW WenKai) for text and
+  names, EB Garamond for Latin letters and numbers. `python3 tools/fonts-build.py <dir>`
+  re-cuts them to the characters the game uses (run it after adding text with new characters).
+- **Item icons** (v6, `js/item-art.js`): all 602 weapons, armour, helmets, mounts,
+  shields and treasures have their own drawn icon (no two alike), on a dark lacquer
+  tile edged in the rarity colour. The glow follows the rarity: none for common,
+  green for uncommon, blue for rare, a slow purple pulse for epic, and gold with
+  turning rays and sparks for legendary. They show in the market, the codex, the
+  armoury and the general's gear slots. `tests/item-icons.html` is a gallery with filters.
 - **Portraits everywhere**: every list of generals, report and news line shows
   the general's portrait.
 - **Music**: newly composed pieces in the spirit of the original, synthesized

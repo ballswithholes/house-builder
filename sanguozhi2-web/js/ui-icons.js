@@ -148,7 +148,7 @@
       case 'circle': return '<circle cx="' + r2(p[1]) + '" cy="' + r2(p[2]) + '" r="' + r2(p[3]) + '"' + styleOf(p[4], p[5], p[6], p[7], fc) + '/>';
       case 'ellipse': return '<ellipse cx="' + r2(p[1]) + '" cy="' + r2(p[2]) + '" rx="' + r2(p[3]) + '" ry="' + r2(p[4]) + '"' + styleOf(p[5], p[6], p[7], p[8], fc) + '/>';
       case 'rect': return '<rect x="' + r2(p[1]) + '" y="' + r2(p[2]) + '" width="' + r2(p[3]) + '" height="' + r2(p[4]) + '"' + (p[5] ? ' rx="' + r2(p[5]) + '"' : '') + styleOf(p[6], p[7], p[8], p[9], fc) + '/>';
-      case 'text': return '<text x="' + r2(p[1]) + '" y="' + r2(p[2]) + '" font-size="' + r2(p[3]) + '" text-anchor="middle" stroke="none" font-family="STKaiti,Kaiti SC,KaiTi,Noto Serif SC,serif" fill="' + colour(p[5], fc) + '">' + escText(p[4]) + '</text>';
+      case 'text': return '<text x="' + r2(p[1]) + '" y="' + r2(p[2]) + '" font-size="' + r2(p[3]) + '" text-anchor="middle" stroke="none" font-family="SG Brush,SG Kai,STKaiti,Kaiti SC,KaiTi,Noto Serif SC,serif" fill="' + colour(p[5], fc) + '">' + escText(p[4]) + '</text>';
       case 'g': {
         const o = p[3] || {};
         let s = '<g' + (p[1] ? ' class="' + p[1] + '"' : '') + (o.t ? ' transform="' + o.t + '"' : '') + (o.op !== undefined ? ' opacity="' + r2(o.op) + '"' : '') + '>';

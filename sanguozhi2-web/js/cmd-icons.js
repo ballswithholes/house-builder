@@ -87,7 +87,7 @@
     const sz = size ? ' width="' + size + '" height="' + size + '"' : '';
     return '<svg class="ico ci-fallback' + (cls ? ' ' + cls : '') + '" viewBox="0 0 64 64"' + sz + ' xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
       '<rect x="6" y="6" width="52" height="52" rx="12" fill="' + m.a + '" stroke="#241a21" stroke-width="2.5"/>' +
-      '<text x="32" y="42" font-size="26" text-anchor="middle" fill="#f3e7cc" font-family="STKaiti,KaiTi,serif">' + esc(m.n.charAt(0)) + '</text></svg>';
+      '<text x="32" y="42" font-size="26" text-anchor="middle" fill="#f3e7cc" font-family="SG Brush,SG Kai,STKaiti,KaiTi,serif">' + esc(m.n.charAt(0)) + '</text></svg>';
   }
   function svg(id, opts) {
     opts = opts || {};
@@ -178,7 +178,7 @@
 @keyframes ci-k-spin { to { transform: rotate(360deg); } }
 @keyframes ci-k-unroll { 0% { transform: scaleY(.6); } 60% { transform: scaleY(1.06); } }
 .sg-btn.sg-cmdbtn.is-echo::before { content: attr(data-echo); position: absolute; inset: auto; top: -6px; left: -6px; right: auto; bottom: auto; width: auto; height: auto; z-index: 3; opacity: 1;
-  transform: rotate(-10deg); animation: none; padding: 1px 3px; border-radius: 3px; background: #c8382c; color: #fff4e0; font: 700 11px/1.1 "STKaiti","KaiTi",serif;
+  transform: rotate(-10deg); animation: none; padding: 1px 3px; border-radius: 3px; background: #c8382c; color: #fff4e0; font: 700 11px/1.1 "SG Kai","STKaiti","KaiTi",serif;
   letter-spacing: 0; border: 1.5px solid #241a21; box-shadow: none; mask: none; -webkit-mask: none; }
 html.sg-reduced .ci-card *, html.sg-motion-off .ci-card *, html.sg-reduced .ci-card, html.sg-motion-off .ci-card { animation: none !important; }
 html.sg-reduced .ci-card::before, html.sg-reduced .ci-card::after, html.sg-motion-off .ci-card::before, html.sg-motion-off .ci-card::after { display: none; }

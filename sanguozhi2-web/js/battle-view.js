@@ -504,7 +504,7 @@
 .sg-uinfo-anchor .sg-stem::after{content:"";position:absolute;left:-2px;bottom:-3px;width:6px;height:6px;border-radius:50%;
   background:#f3c969;box-shadow:0 0 3px rgba(0,0,0,.7);}
 .sg-uinfo{position:absolute;left:0;bottom:.35em;transform:translateX(-50%);box-sizing:border-box;
-  font:600 clamp(11px,calc(1.0vmin + .45vmax),16px)/1.2 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif,"WenQuanYi Zen Hei";
+  font:600 clamp(11px,calc(1.0vmin + .45vmax),16px)/1.2 "SG Latin","SG Kai","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif,"WenQuanYi Zen Hei";
   color:#f5eddb;white-space:nowrap;min-width:6.6em;padding:.3em .6em .45em 1.0em;text-align:center;
   background:linear-gradient(180deg,rgba(34,31,42,.88),rgba(10,10,16,.82));
   border:1px solid rgba(243,201,105,.42);border-radius:.55em;
@@ -4414,7 +4414,7 @@ float sgCutCov( vec3 p, bool keepBehind ) {
     lightning: '雷', water: '水', shock: '喝', aura: '令', blossom: '义', spirit: '谋', shield: '守', heal: '愈', poison: '毒',
     shadow: '杀', drain: '收', haste: '疾', claw: '虎', rock: '石',
   };
-  const SP_FONT = '"STKaiti","KaiTi","Kaiti SC","Songti SC","Noto Serif SC",serif,"WenQuanYi Zen Hei"';
+  const SP_FONT = (SG.Fonts && SG.Fonts.brush) || '"STKaiti","KaiTi","Kaiti SC","Songti SC","Noto Serif SC",serif,"WenQuanYi Zen Hei"';
   const spTexCache = {};
   function spCanvasTex(key, w, h, draw) {
     if (spTexCache[key]) return spTexCache[key];

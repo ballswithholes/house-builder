@@ -85,7 +85,7 @@ async function frame(v, start) {
   for (;;) {
     await sleep(500);
     let w = null, ok = false;
-    try { w = f.contentWindow; ok = !!(w && w.SG && w.SG.UITest && (start ? w.SG.Shell && w.SG.Shell.el && w.SG.Shell.el.beam && w.SG.G : w.document.querySelector('.sg-title-menu .sg-btn'))); }
+    try { w = f.contentWindow; ok = !!(w && w.SG && w.SG.UITest && (start ? w.SG.Shell && w.SG.Shell.el && w.SG.Shell.el.beam && w.SG.G : w.document.querySelector('.sg-tm .sg-btn, .sg-title-menu .sg-btn'))); }
     catch (e) { return { err: 'cannot read the frame (' + e.name + '): open this page over http(s), e.g. python3 -m http.server, not file://' }; }
     if (ok) return { w };
     if (Date.now() - t0 > 240000) return { err: 'timeout: the game did not start', w };

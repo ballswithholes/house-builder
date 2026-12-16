@@ -2227,7 +2227,7 @@ void main() {
     const line = opts.line || null;
     if (line) { x.strokeStyle = line; x.lineWidth = Math.max(2, Hh * 0.03); const m = Hh * 0.08; x.strokeRect(m, m, W - 2 * m, Hh - 2 * m); }
     const chars = Array.from(text), n = chars.length;
-    const font = s => `bold ${s}px "KaiTi", "STKaiti", "Kaiti SC", "Kaiti TC", "BiauKai", "AR PL UKai CN", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", "Songti SC", "WenQuanYi Zen Hei", serif`;
+    const font = s => `bold ${s}px "SG Brush", "SG Kai", "KaiTi", "STKaiti", "Kaiti SC", "Kaiti TC", "BiauKai", "AR PL UKai CN", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", "Songti SC", "WenQuanYi Zen Hei", serif`;
     x.fillStyle = opts.ink || '#F0C25A'; x.textAlign = 'center'; x.textBaseline = 'middle';
     if (opts.vertical) {
       const cell = Hh / (n + 0.4), s = Math.min(W * 0.72, cell * 0.86);

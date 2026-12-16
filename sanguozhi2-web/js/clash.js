@@ -145,7 +145,7 @@
   const SIDE_COLOR = ['#73bfff', '#ff806b'];
   const FORM_NAMES = ['方圆', '长蛇', '鱼鳞', '鹤翼', '偃月', '锋矢', '雁行', '衡轭'];
   const KIND_NAME = { plain: '平原', forest: '森林', hill: '山丘', mountain: '山岳', river: '河川', wall: '城墙', gate: '城门', castle: '本城' };
-  const KAI = '"STKaiti","Kaiti SC","KaiTi","BiauKai","Songti SC","Noto Serif SC",serif,"WenQuanYi Zen Hei"';
+  const KAI = (SG.Fonts && SG.Fonts.brush) || '"STKaiti","Kaiti SC","KaiTi","BiauKai","Songti SC","Noto Serif SC",serif,"WenQuanYi Zen Hei"';
 
   // ------------------------------------------------------------ 小工具 --
   const clamp = M.clamp, clamp01 = M.clamp01;

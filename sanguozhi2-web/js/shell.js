@@ -611,6 +611,7 @@
         for (const [gname, gcol, cmds] of DOCK) {
           const grp = h('span', 'sg-dock-grp', gname, D);
           grp.style.background = gcol;
+          grp.style.setProperty('--gc', gcol);
           grp.setAttribute('aria-hidden', 'true');
           for (const [name, ic, tok] of cmds) {
             const hot = DOCK_KEYS[k++];

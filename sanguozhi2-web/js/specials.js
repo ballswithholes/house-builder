@@ -850,14 +850,14 @@
   animation:sg-spcut-row var(--dur) cubic-bezier(.15,.85,.3,1) forwards;}
 .sg-spcut-face{flex:none;width:clamp(64px,20vh,150px);height:clamp(64px,20vh,150px);border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;
   border:3px solid var(--c);box-shadow:0 0 22px var(--cg);background:radial-gradient(circle at 40% 35%,#3a3444,#14121a);
-  font:700 clamp(34px,11vh,84px)/1 "STKaiti","Kaiti SC","KaiTi","Songti SC","Noto Serif SC",serif,"WenQuanYi Zen Hei";color:#f5eddb;text-shadow:0 2px 6px rgba(0,0,0,.8);}
+  font:700 clamp(34px,11vh,84px)/1 "SG Brush","SG Kai","STKaiti","Kaiti SC","KaiTi","Songti SC","Noto Serif SC",serif,"WenQuanYi Zen Hei";color:#f5eddb;text-shadow:0 2px 6px rgba(0,0,0,.8);}
 .sg-spcut-face img,.sg-spcut-face .sg-portrait{width:100%;height:100%;display:block;object-fit:cover;}
 .sg-spcut-text{display:flex;flex-direction:column;align-items:flex-start;min-width:0;}
-.sg-spcut-who{font:600 clamp(13px,3.2vh,22px)/1.2 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif,"WenQuanYi Zen Hei";color:#f5eddb;letter-spacing:.2em;opacity:.9;}
-.sg-spcut-name{font:700 clamp(34px,11vh,96px)/1.08 "STKaiti","Kaiti SC","KaiTi","Songti SC","Noto Serif SC",serif,"WenQuanYi Zen Hei";
+.sg-spcut-who{font:600 clamp(13px,3.2vh,22px)/1.2 "SG Latin","SG Kai","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif,"WenQuanYi Zen Hei";color:#f5eddb;letter-spacing:.2em;opacity:.9;}
+.sg-spcut-name{font:700 clamp(34px,11vh,96px)/1.08 "SG Brush","SG Kai","STKaiti","Kaiti SC","KaiTi","Songti SC","Noto Serif SC",serif,"WenQuanYi Zen Hei";
   color:var(--c);letter-spacing:.08em;white-space:nowrap;
   text-shadow:0 0 18px var(--cg),0 3px 0 rgba(0,0,0,.85),0 0 2px #fff;}
-.sg-spcut-cry{font:500 clamp(12px,2.8vh,20px)/1.3 "STKaiti","Kaiti SC","KaiTi","Songti SC","Noto Serif SC",serif,"WenQuanYi Zen Hei";color:#e8dcc0;margin-top:.25em;max-width:62vw;}
+.sg-spcut-cry{font:500 clamp(12px,2.8vh,20px)/1.3 "SG Kai","STKaiti","Kaiti SC","KaiTi","Songti SC","Noto Serif SC",serif,"WenQuanYi Zen Hei";color:#e8dcc0;margin-top:.25em;max-width:62vw;}
 @keyframes sg-spcut-dim{0%{opacity:0}12%{opacity:1}80%{opacity:1}100%{opacity:0}}
 @keyframes sg-spcut-band{0%{transform:skewY(-6deg) scaleY(0)}12%{transform:skewY(-6deg) scaleY(1.08)}20%{transform:skewY(-6deg) scaleY(1)}80%{transform:skewY(-6deg) scaleY(1);opacity:1}100%{transform:skewY(-6deg) scaleY(0);opacity:0}}
 @keyframes sg-spcut-row{0%{transform:translate(-40vw,-50%) skewY(-6deg);opacity:0}18%{transform:translate(0,-50%) skewY(-6deg);opacity:1}

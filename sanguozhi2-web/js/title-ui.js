@@ -293,8 +293,8 @@
       body += t === 5 ? `<ellipse cx="32" cy="${y - 2}" rx="8" ry="5" fill="${m}" stroke="${lo}" stroke-width="2"/>` : `<rect x="28" y="${y - 5}" width="8" height="6" rx="2" fill="${m}" stroke="${lo}" stroke-width="1.5"/>`;
     }
     const cy = t === 1 ? 33 : t === 5 ? 39 : t >= 4 ? 34 : 32;
-    body += `<text x="32" y="${cy}" text-anchor="middle" font-size="${t === 1 ? 15 : 16}" font-family="STKaiti,KaiTi,serif" fill="#241a21">${esc(glyph)}</text>`;
-    if (post.branch) body += `<circle cx="53" cy="12" r="8" fill="${fc}" stroke="#241a21" stroke-width="1.2"/><text x="53" y="16" text-anchor="middle" font-size="10" font-family="STKaiti,KaiTi,serif" fill="#fff">${esc((post.role || '').slice(-1))}</text>`;
+    body += `<text x="32" y="${cy}" text-anchor="middle" font-size="${t === 1 ? 15 : 16}" font-family="SG Brush,SG Kai,STKaiti,KaiTi,serif" fill="#241a21">${esc(glyph)}</text>`;
+    if (post.branch) body += `<circle cx="53" cy="12" r="8" fill="${fc}" stroke="#241a21" stroke-width="1.2"/><text x="53" y="16" text-anchor="middle" font-size="10" font-family="SG Brush,SG Kai,STKaiti,KaiTi,serif" fill="#fff">${esc((post.role || '').slice(-1))}</text>`;
     const defs = t === 5 ? `<defs><radialGradient id="h${t}"><stop offset="0" stop-color="#fff2b0" stop-opacity=".9"/><stop offset="1" stop-color="#fff2b0" stop-opacity="0"/></radialGradient></defs>` : '';
     return `<svg width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true">${defs}${body}</svg>`;
   }

@@ -390,8 +390,9 @@
         if (SG.Scenarios && SG.Scenarios.classic) SG.ScenarioData = SG.Scenarios.classic;
         SG.G = SG.GameState.newGame('liubei');
         this.map = new SG.MapView();
-        // 让载入画面先绘制出来
+        // 让载入画面先绘制出来；地图上的匾额是画布贴图，等本地字体载入后再画（最多等 2.5 秒）
         await SG.frame(); await SG.frame();
+        if (SG.Fonts) await SG.Fonts.ready(2500);
         const t0 = performance.now();
         await this.map.buildAsync(SG.G, { onProgress: (p, label) => setLoading(loading, p, label) });
         this.lastBuildMs = performance.now() - t0;
@@ -522,31 +523,88 @@
       for (const el of [top, main, hero.querySelector('.sg-title-seal')]) el.setAttribute('data-no-i18n', '');
       h('div', 'sg-title-en', 'Three Kingdoms · World of the Overlord', hero).setAttribute('aria-hidden', 'true');
       h('div', 'sg-title-sub', '群雄逐鹿　·　四海归一', hero).setAttribute('aria-hidden', 'true');
-      const board = h('div', 'sg-title-board', '<i class="sg-tb-beam"></i>', title);
-      const menu = h('div', 'sg-title-menu', null, board);
+      // 第六版菜单（UI-V6）：标题下一列墨书；悬停 / 方向键选中时朱墨一笔扫过，下方一行说明这一项做什么；
+      // ↑ ↓ 选择、Enter 确认、数字键 1–6 直达（不可用的项照样可选中，只在确认时说明原因）
+      title.classList.add('v6');
+      const menu = h('div', 'sg-tm', null, title);
+      menu.setAttribute('role', 'menu');
       let choice = -1;
       const GS = SG.GameState;
       const legacy = !!(GS.hasLegacySave && GS.hasLegacySave());
       // 最近的一份记录（自动 / 手动，按记录时间）
       let newest = null;
       try { for (const e of (GS.listSaves ? GS.listSaves() : [])) if (e && e.slot !== 'legacy' && !e.broken && (!newest || (e.savedAt || 0) > (newest.savedAt || 0))) newest = e; } catch (e) { newest = null; }
-      SG.UI.button(menu, '新的征程', () => { choice = 0; }, { kind: 'seal', className: 'sg-tb-new' });
       const info = GS.saveInfo ? GS.saveInfo() : null;
-      const cont = SG.UI.button(menu, '', () => { choice = 1; }, { kind: 'paper', className: 'sg-tb-cont' });
-      if (newest || info) {
-        const e = newest || { scenario: info.scenario, factionName: info.faction, year: info.year, month: info.month };
-        const ru = e.ruler ? (SG.UI.frame ? SG.UI.frame({ name: e.ruler }, { size: 46 }) : '') : '';
-        cont.innerHTML = ru + '<span class="sg-tb-cl"><b>继续征程</b><small>' + SG.esc(scenarioName(e.scenario).split(' · ')[0] + ' · ' + (e.factionName || '') + ' · ' + e.year + '年' + e.month + '月' + (e.cities ? ' · 城 ' + e.cities : '')) + '</small></span>';
-      } else {
-        cont.innerHTML = '<span class="sg-tb-cl"><b>继续征程</b><small>' + (legacy ? '旧版存档（新版本无法读取）' : '尚无记录') + '</small></span>';
-        cont.setEnabled(legacy ? '旧版（第一版）存档无法读取。' : '还没有记录——先开始新的征程。');
-      }
       const hasAny = !!(newest || info || (GS.listSaves && GS.listSaves().length));
-      SG.UI.button(menu, '读取记录', () => { choice = 3; }, { kind: 'plaque', icon: 'load', why: hasAny || legacy ? null : '还没有记录。' });
-      SG.UI.button(menu, '功业 · 图鉴', () => { choice = 4; }, { kind: 'plaque', icon: 'dossier', className: 'sg-tb-dossier', why: SG.EngageScreen && SG.EngageScreen.hall ? undefined : '开局之后在「菜单 → 卷宗」查看功业与图鉴。' });
-      SG.UI.button(menu, '设　　置', () => { choice = 5; }, { kind: 'plaque', icon: 'settings' });
-      SG.UI.button(menu, '操作说明', () => { choice = 2; }, { kind: 'plaque', icon: 'help' });
+      const items = [];
+      const desc = h('div', 'sg-tm-desc', '', null);
+      const item = (label, pick, o) => {
+        o = o || {};
+        const b = SG.UI.button(menu, '', () => { choice = pick; }, { kind: 'ghost', className: 'sg-tm-i' + (o.cls ? ' ' + o.cls : ''), why: o.why, sound: o.sound });
+        b.setAttribute('role', 'menuitem');
+        b.innerHTML = (o.lead || '') + '<span class="sg-tm-lb"><span class="sg-tm-t">' + label + '</span>' + (o.sub ? '<span class="sg-tm-sub">' + o.sub + '</span>' : '') + '</span>' +
+          '<span class="sg-tm-k" aria-hidden="true">' + (items.length + 1) + '</span>';
+        b._desc = o.desc || '';
+        items.push(b);
+        return b;
+      };
+      item('新的征程', 0, { desc: '选择剧本与君主，开始一局新的天下', cls: 'sg-tm-new' });
+      {
+        let sub = '', lead = '', why;
+        if (newest || info) {
+          const e = newest || { scenario: info.scenario, factionName: info.faction, year: info.year, month: info.month };
+          lead = e.ruler ? (SG.UI.frame ? SG.UI.frame({ name: e.ruler }, { size: 40 }) : '') : '';
+          sub = SG.esc(scenarioName(e.scenario).split(' · ')[0] + ' · ' + (e.factionName || '') + ' · ' + e.year + '年' + e.month + '月' + (e.cities ? ' · 城 ' + e.cities : ''));
+        } else {
+          sub = legacy ? '旧版存档（新版本无法读取）' : '尚无记录';
+          why = legacy ? '旧版（第一版）存档无法读取。' : '还没有记录——先开始新的征程。';
+        }
+        item('继续征程', 1, { desc: '从最近的一份记录接着打下去', sub, lead, why, cls: 'sg-tm-cont' });
+      }
+      item('读取记录', 3, { desc: '从自动记录与三份手动记录里挑一份读取', why: hasAny || legacy ? null : '还没有记录。' });
+      item('功业 · 图鉴', 4, { desc: '看看已达成的功业、见过的名将与宝物', cls: 'sg-tb-dossier', why: SG.EngageScreen && SG.EngageScreen.hall ? undefined : '开局之后在「菜单 → 卷宗」查看功业与图鉴。' });
+      item('设置', 5, { desc: '画面、声音、操作习惯与界面语言' });
+      item('操作说明', 2, { desc: '镜头、指令、快捷键与一局的流程' });
+      menu.appendChild(desc);
       if (SG.I18n && SG.I18n.langSwitch) SG.I18n.langSwitch(menu).classList.add('sg-title-lang');   // 第五版：界面语言
+      let cur = -1;
+      const setCur = (i, quiet) => {
+        if (i === cur || !items[i]) return;
+        if (cur >= 0 && items[cur]) items[cur].classList.remove('is-cur');
+        cur = i;
+        const b = items[i];
+        b.classList.add('is-cur');
+        const why = b.getAttribute('aria-disabled') === 'true' ? (b.dataset.why || b._why || '') : '';
+        const html = SG.esc(b._desc || '') + (why ? '<span class="sg-tm-why">' + SG.esc(why) + '</span>' : '');
+        desc.classList.add('is-swap');
+        clearTimeout(desc._t);
+        desc._t = setTimeout(() => { desc.innerHTML = html; desc.classList.remove('is-swap'); }, quiet ? 0 : 110);
+        if (!quiet) { try { SG.Sfx && SG.Sfx.play && SG.Sfx.play('ui-hover'); } catch (e) { /* 忽略 */ } }
+      };
+      items.forEach((b, i) => {
+        b.addEventListener('pointerenter', () => setCur(i));
+        b.addEventListener('focus', () => setCur(i, true));
+      });
+      setCur(newest || info ? 1 : 0, true);
+      const onKey = e => {
+        if (!title.isConnected || title.style.display === 'none') return;
+        if (document.querySelector('.sg-modal')) return;          // 设置 / 读取等窗口开着时不抢键
+        const k = e.key;
+        if (k === 'ArrowDown' || k === 'ArrowUp' || k === 's' || k === 'w') {
+          e.preventDefault();
+          const d = (k === 'ArrowDown' || k === 's') ? 1 : -1;
+          const i = ((cur < 0 ? 0 : cur + d) + items.length) % items.length;
+          setCur(i); items[i].focus({ preventScroll: true });
+        } else if (k === 'Enter' || k === ' ') {
+          if (document.activeElement && items.includes(document.activeElement)) return;   // 按钮自己处理
+          if (cur >= 0) { e.preventDefault(); items[cur].click(); }
+        } else if (/^[1-6]$/.test(k)) {
+          const i = +k - 1;
+          if (items[i]) { e.preventDefault(); setCur(i); items[i].click(); }
+        }
+      };
+      window.addEventListener('keydown', onKey);
+      const unhookKeys = () => window.removeEventListener('keydown', onKey);
       h('div', 'sg-title-foot', '第四版 · 程序生成的山河与人物　　' + (SG.isTouch ? '拖动平移 · 双指缩放 · 轻触选取' : '拖动平移 · 滚轮缩放 · WASD 移动 · Q / E 旋转'), title);
       // 游戏中「读取」：菜单记下档位后重新载入页面，这里直接读入，跳过标题
       let bootSlot = null;
@@ -557,7 +615,7 @@
         SG.G = loaded;
         await this.ensureMap(loaded.scenario);
         preloadPortraits();
-        title.remove();
+        unhookKeys(); title.remove();
         UI().toast('读取进度：' + SG.esc(scenarioName(loaded.scenario)) + '　' + loaded.year + '年' + loaded.month + '月', 2.4);
         if (loaded.migratedFrom === 2) UI().toast('存档已升级：众将从 1 级起步，征战可获经验、习得新招', 3.2);
       };
@@ -618,7 +676,7 @@
         if (sid) {
           title.style.display = 'none';
           rig.desiredYaw = 0;
-          if (await this.selectRuler(sid)) { title.remove(); break; }
+          if (await this.selectRuler(sid)) { unhookKeys(); title.remove(); break; }
           title.style.display = '';
           rig.desiredYaw = 0;
           rig.focusMap(58, 48, 85, true);

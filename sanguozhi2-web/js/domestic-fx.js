@@ -933,7 +933,7 @@ html.sg-short .dfx-skiphint, .dfx-root.is-phone .dfx-skiphint { display: none; }
       text(x, y, s, size, col, o) {
         o = o || {};
         return sc.add('<text x="' + x + '" y="' + y + '" font-size="' + (size || 16) + '" text-anchor="' + (o.anchor || 'middle') + '" fill="' + (col || '#241a21') + '"' +
-          (o.weight ? ' font-weight="' + o.weight + '"' : '') + ' font-family="STKaiti,Kaiti SC,KaiTi,Noto Serif SC,serif"' + (o.stroke ? ' stroke="' + o.stroke + '" stroke-width="' + (o.sw || 3) + '" paint-order="stroke"' : '') + '>' + esc(s) + '</text>', o.parent);
+          (o.weight ? ' font-weight="' + o.weight + '"' : '') + ' font-family="SG Kai,STKaiti,Kaiti SC,KaiTi,Noto Serif SC,serif"' + (o.stroke ? ' stroke="' + o.stroke + '" stroke-width="' + (o.sw || 3) + '" paint-order="stroke"' : '') + '>' + esc(s) + '</text>', o.parent);
       },
       // 界面图标当道具（金、粮、兵、城……）
       prop(icon, x, y, size, parent) {
@@ -956,7 +956,7 @@ html.sg-short .dfx-skiphint, .dfx-root.is-phone .dfx-skiphint { display: none; }
         if (!p) {
           p = document.createElement('div');
           p.className = 'sg-portrait';
-          p.style.cssText = 'width:' + size + 'px;height:' + size + 'px;display:grid;place-items:center;background:' + (o.color || '#4a3229') + ';color:#f3e7cc;font:' + Math.round(size * 0.45) + 'px/1 STKaiti,KaiTi,serif';
+          p.style.cssText = 'width:' + size + 'px;height:' + size + 'px;display:grid;place-items:center;background:' + (o.color || '#4a3229') + ';color:#f3e7cc;font:' + Math.round(size * 0.45) + 'px/1 "SG Brush","SG Kai",STKaiti,KaiTi,serif';
           p.textContent = gen && gen.name ? gen.name.charAt(0) : '?';
         }
         box.appendChild(p);
@@ -991,7 +991,7 @@ html.sg-short .dfx-skiphint, .dfx-root.is-phone .dfx-skiphint { display: none; }
     },
     storey(x, y, s) { s = s || 1; const w = 26 * s, h = 14 * s; return '<rect x="' + (x - w / 2) + '" y="' + (y - h) + '" width="' + w + '" height="' + h + '" fill="#f3e7cc" stroke="' + INK + '" stroke-width="1.8"/><path d="M' + (x - w / 2 - 5) + ' ' + (y - h + 2) + ' L' + x + ' ' + (y - h - 10 * s) + ' L' + (x + w / 2 + 5) + ' ' + (y - h + 2) + 'Z" fill="#a6b2c8" stroke="' + INK + '" stroke-width="1.8"/>'; },
     soldier(x, y, col, s) { s = s || 1; return '<g><circle cx="' + x + '" cy="' + (y - 17 * s) + '" r="' + 3.6 * s + '" fill="#e9c9a0" stroke="' + INK + '" stroke-width="1.2"/><path d="M' + (x - 5 * s) + ' ' + y + ' L' + (x - 4 * s) + ' ' + (y - 13 * s) + ' H' + (x + 4 * s) + ' L' + (x + 5 * s) + ' ' + y + 'Z" fill="' + (col || '#b89a68') + '" stroke="' + INK + '" stroke-width="1.3"/><path d="M' + (x + 6 * s) + ' ' + (y + 1) + ' V' + (y - 26 * s) + '" stroke="' + INK + '" stroke-width="1.4"/><path d="M' + (x + 6 * s) + ' ' + (y - 26 * s) + ' l-2 4 h4z" fill="#c9d2da" stroke="' + INK + '" stroke-width="1"/></g>'; },
-    banner(x, y, col, ch, s) { s = s || 1; return '<g><path d="M' + x + ' ' + y + ' V' + (y - 60 * s) + '" stroke="' + INK + '" stroke-width="2.6"/><path d="M' + (x + 1) + ' ' + (y - 58 * s) + ' Q' + (x + 18 * s) + ' ' + (y - 62 * s) + ' ' + (x + 32 * s) + ' ' + (y - 55 * s) + ' Q' + (x + 26 * s) + ' ' + (y - 45 * s) + ' ' + (x + 31 * s) + ' ' + (y - 35 * s) + ' Q' + (x + 16 * s) + ' ' + (y - 38 * s) + ' ' + (x + 1) + ' ' + (y - 34 * s) + 'Z" fill="' + col + '" stroke="' + INK + '" stroke-width="1.8"/>' + (ch ? '<text x="' + (x + 15 * s) + '" y="' + (y - 40 * s) + '" font-size="' + 14 * s + '" text-anchor="middle" fill="#fff6e2" font-family="STKaiti,KaiTi,serif">' + esc(ch) + '</text>' : '') + '</g>'; },
+    banner(x, y, col, ch, s) { s = s || 1; return '<g><path d="M' + x + ' ' + y + ' V' + (y - 60 * s) + '" stroke="' + INK + '" stroke-width="2.6"/><path d="M' + (x + 1) + ' ' + (y - 58 * s) + ' Q' + (x + 18 * s) + ' ' + (y - 62 * s) + ' ' + (x + 32 * s) + ' ' + (y - 55 * s) + ' Q' + (x + 26 * s) + ' ' + (y - 45 * s) + ' ' + (x + 31 * s) + ' ' + (y - 35 * s) + ' Q' + (x + 16 * s) + ' ' + (y - 38 * s) + ' ' + (x + 1) + ' ' + (y - 34 * s) + 'Z" fill="' + col + '" stroke="' + INK + '" stroke-width="1.8"/>' + (ch ? '<text x="' + (x + 15 * s) + '" y="' + (y - 40 * s) + '" font-size="' + 14 * s + '" text-anchor="middle" fill="#fff6e2" font-family="SG Brush,SG Kai,STKaiti,KaiTi,serif">' + esc(ch) + '</text>' : '') + '</g>'; },
     cart(x, y, load) { return '<g><rect x="' + (x - 22) + '" y="' + (y - 22) + '" width="40" height="13" rx="2" fill="#8c6a48" stroke="' + INK + '" stroke-width="1.8"/>' + (load ? '<g transform="translate(' + x + ',' + y + ')">' + load + '</g>' : '') + '<g class="wheel vb" style="transform-origin:' + (x - 4) + 'px ' + (y - 6) + 'px"><circle cx="' + (x - 4) + '" cy="' + (y - 6) + '" r="8" fill="#b08860" stroke="' + INK + '" stroke-width="1.8"/><path d="M' + (x - 12) + ' ' + (y - 6) + ' h16 M' + (x - 4) + ' ' + (y - 14) + ' v16" stroke="' + INK + '" stroke-width="1.2"/></g><path d="M' + (x + 18) + ' ' + (y - 16) + ' h14" stroke="' + INK + '" stroke-width="2"/>' + D.ox(x + 42, y) + '</g>'; },
     ox(x, y) { return '<g><ellipse cx="' + x + '" cy="' + (y - 13) + '" rx="12" ry="7" fill="#7a5a3c" stroke="' + INK + '" stroke-width="1.6"/><circle cx="' + (x + 12) + '" cy="' + (y - 17) + '" r="4.5" fill="#7a5a3c" stroke="' + INK + '" stroke-width="1.4"/><path d="M' + (x - 8) + ' ' + (y - 7) + ' v7 M' + (x - 3) + ' ' + (y - 7) + ' v7 M' + (x + 5) + ' ' + (y - 7) + ' v7 M' + (x + 9) + ' ' + (y - 7) + ' v7" stroke="' + INK + '" stroke-width="1.6"/><path d="M' + (x + 10) + ' ' + (y - 21) + ' l-2 -4 M' + (x + 14) + ' ' + (y - 21) + ' l2 -4" stroke="' + INK + '" stroke-width="1.3"/></g>'; },
     sack(x, y, s) { s = s || 1; return '<path d="M' + (x - 8 * s) + ' ' + (y - 2 * s) + ' Q' + (x - 10 * s) + ' ' + (y - 14 * s) + ' ' + (x - 4 * s) + ' ' + (y - 18 * s) + ' L' + x + ' ' + (y - 22 * s) + ' L' + (x + 4 * s) + ' ' + (y - 18 * s) + ' Q' + (x + 10 * s) + ' ' + (y - 14 * s) + ' ' + (x + 8 * s) + ' ' + (y - 2 * s) + ' Z" fill="#e2bd5c" stroke="' + INK + '" stroke-width="1.6"/><path d="M' + (x - 4 * s) + ' ' + (y - 17 * s) + ' h8" stroke="#c8382c" stroke-width="1.8"/>'; },
@@ -1089,7 +1089,7 @@ html.sg-short .dfx-skiphint, .dfx-root.is-phone .dfx-skiphint { display: none; }
     try {
       const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
       const c = cv.getContext('2d');
-      c.fillStyle = '#000'; c.font = '56px STKaiti, KaiTi, "Noto Serif SC", serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = '#000'; c.font = '56px "SG Kai", STKaiti, KaiTi, "Noto Serif SC", serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(ch, 32, 34);
       const d = c.getImageData(0, 0, 64, 64).data;
       const pts = [];

@@ -67,8 +67,8 @@
   --sg-bad: #ff7361;
   --sg-side0: #73bfff;
   --sg-side1: #ff806b;
-  --sg-font-title: "STKaiti", "Kaiti SC", "KaiTi", "Songti SC", "Noto Serif SC", serif, "WenQuanYi Zen Hei";
-  --sg-font-body: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif, "WenQuanYi Zen Hei";
+  --sg-font-title: "SG Latin", "SG Kai", "STKaiti", "Kaiti SC", "KaiTi", "Songti SC", "Noto Serif SC", serif, "WenQuanYi Zen Hei";
+  --sg-font-body: "SG Latin", "SG Kai", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif, "WenQuanYi Zen Hei";
   --sg-radius: .9rem;
   --sg-pad: 1.4rem;
   --sg-edge: .7rem;
@@ -2326,9 +2326,11 @@ body {
   /* 连段三色（COMBAT-V4） */
   --combo-l: #5fb3a8; --combo-m: #e0a24a; --combo-h: #d2553a;
   /* 字体 */
-  --f-display: "STKaiti", "Kaiti SC", "KaiTi", "BiauKai", "LXGW WenKai", "Noto Serif SC", "Source Han Serif SC", "Songti SC", serif;
-  --f-body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "WenQuanYi Zen Hei", system-ui, sans-serif;
-  --f-num: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Bitstream Charter", "DejaVu Serif", Georgia, serif;
+  /* 字体（css/fonts.css 本地托管）：标题用毛笔楷书，正文与人名用文楷，拉丁字母与数字用 Garamond；系统字体只作后备 */
+  --f-brush: "SG Brush", "SG Kai", "STKaiti", "Kaiti SC", "KaiTi", "BiauKai", "Noto Serif SC", serif;
+  --f-display: "SG Latin", "SG Kai", "STKaiti", "Kaiti SC", "KaiTi", "BiauKai", "Noto Serif SC", "Songti SC", serif;
+  --f-body: "SG Latin", "SG Kai", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --f-num: "SG Latin", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "DejaVu Serif", Georgia, serif;
   /* 动效 */
   --t-instant: 80ms; --t-quick: 140ms; --t-base: 220ms; --t-slow: 380ms; --t-scene: 650ms;
   --e-out: cubic-bezier(.2, .8, .2, 1); --e-in: cubic-bezier(.5, 0, .75, 0); --e-stamp: cubic-bezier(.3, 1.6, .5, 1);

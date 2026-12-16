@@ -4451,7 +4451,7 @@
       g.fillStyle = '#f4ead2'; g.beginPath(); g.arc(66, 112, 46, 0, Math.PI * 2); g.fill();
       g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 3; g.stroke();
       g.fillStyle = '#1a1210';
-      g.font = 'bold 66px "STKaiti","Kaiti SC","KaiTi","Songti SC","Noto Serif SC","WenQuanYi Zen Hei",serif';
+      g.font = 'bold 66px ' + ((SG.Fonts && SG.Fonts.brush) || '"STKaiti","Kaiti SC","KaiTi","Songti SC","Noto Serif SC","WenQuanYi Zen Hei",serif');
       g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText(glyph || '将', 66, 116);
     }
@@ -5759,8 +5759,8 @@
     return starTex;
   }
   // ============================================================ HUD 样式 --
-  const KAI = '"STKaiti","Kaiti SC","KaiTi","Songti SC","Noto Serif SC","WenQuanYi Zen Hei",serif';
-  const SANS = '"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif,"WenQuanYi Zen Hei"';
+  const KAI = (SG.Fonts && SG.Fonts.kai) || '"STKaiti","Kaiti SC","KaiTi","Songti SC","Noto Serif SC","WenQuanYi Zen Hei",serif';
+  const SANS = ((SG.Fonts && SG.Fonts.kai) ? SG.Fonts.kai + ',' : '') + '"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif,"WenQuanYi Zen Hei"';
   function injectStyle() {
     if (typeof document === 'undefined' || document.getElementById('sg-duel-game-style')) return;
     const s = document.createElement('style');

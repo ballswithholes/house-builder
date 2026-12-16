@@ -189,6 +189,7 @@
       b.classList.add('is-press');
       b.style.setProperty('--px', (e.offsetX || 0) + 'px'); b.style.setProperty('--py', (e.offsetY || 0) + 'px');
       if (!b._why && pressSnd) uiSfx(pressSnd);
+      if (WASH_KINDS[kind] && !b._why) washAt(b, e);
     });
     const unpress = () => b.classList.remove('is-press');
     b.addEventListener('pointerup', unpress); b.addEventListener('pointerleave', unpress); b.addEventListener('pointercancel', unpress);
@@ -269,6 +270,20 @@
       { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' });
       an.onfinish = () => { d.remove(); if (inkPool.length < 40) inkPool.push(d); };
     }
+  }
+  // 第六版：按下时从按下处晕开一圈淡墨（漆牌、纸签、空框、印钮；指令格与圆钮有各自的反馈）
+  const WASH_KINDS = { plaque: 1, paper: 1, ghost: 1, seal: 1 };
+  function washAt(btn, e) {
+    if (motionOff() || !btn.getBoundingClientRect) return;
+    const r = btn.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const w = el('i', 'sg-wash'), d = el('i');
+    const x = (e && e.clientX ? e.clientX - r.left : r.width / 2), y = (e && e.clientY ? e.clientY - r.top : r.height / 2);
+    d.style.left = x + 'px'; d.style.top = y + 'px';
+    d.style.setProperty('--ws', (Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y)) / 6 + 1).toFixed(1));
+    w.setAttribute('aria-hidden', 'true');
+    w.appendChild(d); btn.appendChild(w);
+    setTimeout(() => w.remove(), 700);
   }
   function ringBurst(btn) {
     if (motionOff()) return;

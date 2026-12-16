@@ -672,7 +672,7 @@
 
   // ---------------------------------------------------------------- subtitles (§B10.5) --
   const FONT = {
-    cjk: '"PingFang SC","Hiragino Sans","Noto Sans CJK SC","Microsoft YaHei",sans-serif',
+    cjk: '"SG Latin","SG Kai","PingFang SC","Hiragino Sans","Noto Sans CJK SC","Microsoft YaHei",sans-serif',
     kore: '"Apple SD Gothic Neo","Noto Sans CJK KR","Noto Sans KR","Malgun Gothic",sans-serif',
     deva: '"Kohinoor Devanagari","Noto Sans Devanagari","Nirmala UI",Mangal,sans-serif',
     taml: '"Tamil Sangam MN","Noto Sans Tamil","Nirmala UI",Latha,sans-serif',
@@ -680,7 +680,7 @@
     geor: '"Noto Sans Georgian",Sylfaen,sans-serif',
     ethi: 'Kefa,"Noto Sans Ethiopic",Nyala,Ebrima,sans-serif',
     arab: '"Geeza Pro","Noto Naskh Arabic","Segoe UI",Tahoma,sans-serif',
-    grek: 'system-ui,"Segoe UI","Noto Sans",sans-serif', cyrl: 'system-ui,"Segoe UI","Noto Sans",sans-serif', latn: 'system-ui,"Segoe UI","Noto Sans",sans-serif',
+    grek: 'system-ui,"Segoe UI","Noto Sans",sans-serif', cyrl: 'system-ui,"Segoe UI","Noto Sans",sans-serif', latn: '"SG Latin",system-ui,"Segoe UI","Noto Sans",sans-serif',
   };
   let subEl = null, styled = false;
   function injectStyle() {

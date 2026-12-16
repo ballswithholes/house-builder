@@ -1,7 +1,7 @@
 'use strict';
 /* ==========================================================================
    js/i18n-en.js — 生成文件，请勿手改（node tools/i18n-build.js；源文件在 i18n/en/，说明见 i18n/GLOSSARY.md）
-   英文界面的词典：8156 条整句、1226 个模板、741 个名字。由 js/i18n.js 使用。
+   英文界面的词典：8162 条整句、1226 个模板、741 个名字。由 js/i18n.js 使用。
    ========================================================================== */
 (function () {
   const W = typeof window !== 'undefined' ? window : globalThis;
@@ -8161,7 +8161,13 @@
 "新兵训练度":"Recruit drill",
 "海路商队利润":"Sea caravan profit",
 "节庆效果":"Festival effect",
-"金收入":"Gold income"},"tpl":[["。只有不超过 {5} 座城的小国、向兵力 {6} 倍于己的接壤强国才能求；期满前 {7} 个月可续约；付不出则约废、好感 {8}。",
+"金收入":"Gold income",
+"选择剧本与君主，开始一局新的天下":"Choose a scenario and a ruler, and begin a new campaign for the realm",
+"从最近的一份记录接着打下去":"Pick up where your latest record left off",
+"从自动记录与三份手动记录里挑一份读取":"Load the autosave or one of the three manual records",
+"看看已达成的功业、见过的名将与宝物":"Review your feats, and the famous officers and treasures you have met",
+"画面、声音、操作习惯与界面语言":"Graphics, sound, controls and interface language",
+"镜头、指令、快捷键与一局的流程":"Camera, commands, shortcuts and how a campaign unfolds"},"tpl":[["。只有不超过 {5} 座城的小国、向兵力 {6} 倍于己的接壤强国才能求；期满前 {7} 个月可续约；付不出则约废、好感 {8}。",
 ". Only realms with at most {5} cities may ask, and only a bordering power with {6}× our troops; you may renew in the last {7} months; if a payment fails, the pact ends and relations change by {8}."],
 ["沿直线冲向 {0} 格内的敌军（途中须无阻挡），造成{1}，每冲过一格再增 {2}{3}，加成合计至多 +{4}{5}。",
 "Charge in a straight line at enemies within {0} tiles (path must be unobstructed), dealing {1}, with {2} more for each tile crossed{3}, to a total bonus of at most +{4}{5}."],

@@ -38,6 +38,7 @@ const SUITES = [
   ['battle-ai', 'tests/battle-ai.js', [], [], 'v5 战场电脑'],                  // 新旧电脑四种配对；胜率、行动构成、单挑、决策耗时（约 1 分钟）
   // ---- v4 workstreams (skip until they land)
   ['items', 'tests/items.js', ['--quick'], ['--full'], 'ITEMS'],          // --full: classic 40 × 20 y, world 10 × 20 y (ITEMS §17.4)
+  ['item-art', 'tests/item-art.js', [], [], 'ITEMS 美术'],                   // 602 枚装备图标：唯一、无 NaN、标签配平、品级框齐全、平均体积
   ['titles', 'tests/titles.js', ['--quick'], ['--nightly'], 'TITLES'],   // --nightly: the second 48-seed set and the world years (TITLES §12.1)
   ['engage', 'tests/engage.js', ['--quick'], [], 'ENGAGEMENT'],
   ['tourney', 'tests/tourney.js', ['--quick'], [], 'TOURNAMENT'],
@@ -49,6 +50,7 @@ const SUITES = [
   ['voice-pick', 'tests/voice-pick.js', [], [], 'AUDIO'],
   ['city-layout', 'tests/city-layout.js', [], [], 'CITY-VIEW'],
   ['settings', 'tests/settings.js', [], [], 'UI'],
+  ['fonts', 'tests/fonts.js', [], [], 'UI-V6'],                            // 本地字体覆盖游戏用到的每个字
   ['saves', 'tests/saves.js', [], [], 'UI'],
   // ---- design-data checkers (specs' own validators; cheap)
   ['spec-stings', 'design-v4/domestic/stings.js', [], [], 'DOMESTIC-FX (spec)'],
