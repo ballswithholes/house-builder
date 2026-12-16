@@ -1,0 +1,370 @@
+'use strict';
+/* ==========================================================================
+   第五版战场电脑的对照测试（Node，无依赖）：node tests/battle-ai.js [--n=0.3] [--alt=目录] [--verbose]
+
+   同一批对局（同样的军队、城池、地形、随机种子）用四种配对各打一遍：
+     旧攻 / 旧守 · 新攻 / 旧守 · 旧攻 / 新守 · 新攻 / 新守
+   「旧」= BattleModel.aiLegacy = true（第四版：逐个单位走向最近的敌人，次序与控制器相同）；「新」= 第五版 aiNext。
+   每一轮开始前按该方的配置切换开关，然后 Mdl.aiRunPhase() 打完这一轮。
+
+   对局来源：
+     campaign  全电脑战役在开局 / 第 6、12 个月 / 第 3 年 / 第 8 年的局面里，相邻敌对城池之间战力比 0.8–3 的出征
+     even      手工配的势均力敌：双方同样人数、总战力相等，人望（行动点）相同
+     edge      同上，攻方战力 ×1.4（电脑出征的门槛附近）
+   地形一半用真实战场（浏览器里 SG.BattleTerrain 生成后抄下来的 16 张，含林地、山道、护城河、水域），一半用 Node 的随机生成。
+
+   输出：各配对的攻方胜率、平均天数、双方平均战损、期限结束（第 30 日）的场数、结束原因；新电脑每一手的决策耗时（平均 / 99.9% / 最坏）。
+   关卡（退出码 = 未过的关卡数）：
+     1. 新攻对旧守的胜率比旧攻对旧守高 ≥ 15 个百分点
+     2. 新守对旧攻守住的比例比旧守对旧攻高 ≥ 15 个百分点
+     3. 新对新不拖延：期限结束的比例 ≤ 旧对旧 + 10 个百分点
+     4. 新对新的胜负跟着实力走：攻方战力比最高的三分之一比最低的三分之一胜率高 ≥ 20 个百分点，且总胜率在 10%–90% 之间
+     5. 决策耗时：99.9% 的手 ≤ 5 ms（Node；手机约慢 6 倍，对应 30 ms）
+     6. 估值不取随机数、每一手都合法、每一手后状态一致（无异常）
+
+   --n=K      对局数量乘 K（调参时用小样本）      --alt=目录   同名规则文件优先从该目录读（固定其他文件的版本做对照）
+   ========================================================================== */
+const path = require('path');
+const { load } = require('./v4-load.js');
+
+const args = {};
+for (const a of process.argv.slice(2)) { const m = /^--([\w-]+)(?:=(.*))?$/.exec(a); if (m) args[m[1]] = m[2] === undefined ? true : m[2]; }
+const SCALE = args.n ? Math.max(0.02, parseFloat(args.n)) : 1;
+const SG = load({ v4: true, alt: args.alt ? path.resolve(args.alt) : undefined });
+const { GameState, Conquest, StrategyAI, BattleModel, Terrain } = SG;
+const Pg = SG.Progress;
+const BM = BattleModel;
+const t0 = Date.now();
+
+// ------------------------------------------------------------ 真实地形 --
+// 每张 13 行 × 18 列，第一行是 y = 12。'.' 平地 '+' 道路 'b' 桥 → 平地；f 林 h 丘 M 山 = 河 # 城墙 G 城门 C 本城 ~ 水域
+const TERRAINS = [
+  ['nanpi', '..........ffffffff/..........ffffffff/..........ffffffff/.........fffffffff/...........ff##G##/.............#...#/+++++++++++++G.C.#/.............#...#/.....ff......##G##/.....ff.........++/.................+/.................+/..................'],
+  ['jinyang', 'hhMMMMhh.....++.../hhMMMhh......++.../hhMMhh........+..+/hhMMh.........++++/hhMh.........##G##/hhh..........#...#/hhh++++++++++G.C.#/hh+++........#...#/h............##G##/................../................hh/.................h/..................'],
+  ['ye', 'ff............++../..............++../++............++.h/++++++........++.h/...++++++++..##G##/.......++++++#...#/+++++++++++++G.C.#/++++++++++...#...#/..........hhh##G##/........hhMMhhhhhh/.......hhMMMMMMhhM/......hhMMMMMMMhhM/.....hhMMMMMMMMhhM'],
+  ['luoyang', '...hf.hhhh.==hh+.+/...fff.hhh+==hh+.+/...fff..hh+bb.h+++/...ffff.hh.==hh+++/.ffffff.hh.==##G##/ffffffff.h.==#...#/fffffff++h++bG.C.#/fffff++++h+.=#...#/fffff....hh.=##G##/fffff....hh.=.hhhh/ffffff...hh.==hhhh/fffff.....h.==hhhM/ffff......hh.=hhhM'],
+  ['pingyuan', 'ffffffffff....++==/ffffffffffff..++.=/ffffffffffffff++../fffffffffffffffffh/ffffff....fff##G##/fff........ff#...#/ff..+++++++ffG.C.#/..+++++++...f#...#/.+++...+++...##G##/++.......+++.....+/...........+++..../............+++.../..............+++.'],
+  ['hanzhong', '......hh..==.hhhhh/hh.....hh..==..hhh/hhhhh...hh..==...h/hhhhhh..hhh..==b==/hhMMhhhhhhh..##G##/hhMMMMhhhhh..#...#/hhhhhhhhhhh++G.C.#/hhhhhhhhhhhh.#...#/hhhhMMMMMhhhh##G##/hhhhhMMMMMMhhhh++./hhhhhhMMMMMMMhhhhh/hhMhhhhMMMMMMMhhhh/hhMMhhhhMMMMMMMhhh'],
+  ['wuwei', '.hhhhhMMMMMMMhMMMM/hhhhhhMMMMMMMMMMMM/hhhhhhMMMMhMMMMMMM/hhhhhhhhhhMMhhhhhh/hhhhhhhhhMMMh##G##/hhhhhhhhMMMMh#...#/hhhhhhhhhhhhhG.C.#/hhhhhhhMMMMMh#...#/hhhhhhhhhhhMh##G##/.hhhhhhhh...hhffhh/...hhh.....fffhhhh/...........ffffff./...........ffffff.'],
+  ['xiangyang', '.....hh.==hhh..hhh/.....hh.==hhh..hhh/......hh==.hhf.h++/......hh.==h===b==/++....hhh.===##G##/+++....hh.=.=#...#/..++++++hh==bG.C.#/++++........=#...#/+...........=##G##/............===.../...........hh.=.hh/h..........hh.====/hh.........hh==.hh'],
+  ['jianye', 'ff...==.hh.++...../f.....==...hh+..../.......==...++..../........===.===b==/........=.===##G##/.............#...#/.......++++++G.C.#/.......+++...#...#/.......+++++.##G##/.......++.+++...../.......++..+++..../.......++....++.../.......++.....++..'],
+  ['wu', '......============/.============...../==..==.........h.h/=...hhhhhhhhhh..../....hhh......##G##/.............#...#/+h+++++++++++G.C.#/++++++++hh...#...#/......hhh.==.##G##/......hh.=====..++/......h..==.===hh+/.....hh..=...==.hh/.....hh..=...==.h+'],
+  ['changsha', '..........++....../...........++...../............++..../............++..../..hhhhhhhh...##G##/.hhhhhhMMhhh.#...#/hh+++++++hh++G.C.#/++=======...=#...#/.=========.==##G##/===.....=======b==/=........===+h..../..........bb.hhh../.........+==.hhh..'],
+  ['chengdu', 'fff..........++.../fff..........++.../ff...........++.../ff............+.../ff...........##G##/fff..........#...#/ffff+++++++++G.C.#/fffff......h.#...#/ffffff......h##G##/fffffff.....hhhhhh/hffffff......hhMMM/fffffff.......hhhh/ffffffff........hh'],
+  ['kuaiji', '....hM~~~~M......./......MM~M......../.......hhh......../................../.............##G##/.............#...#/+++++h+++++++G.C.#/+...hhhh.....#...#/+......hh....##G##/+..===..hh.....++./..==.==..h......++/.==...==.h......++/.=....==.h......++'],
+  ['runan', '.........++..hh.../..........++..hh../...........++....h/............++...+/.............##G##/.............#...#/+++++++++++++G.C.#/++++++++++...#...#/.............##G##/..............++../..............++../..............++../..............++..'],
+  ['tianshui', 'hhhhMMMhhhhhhhMMMM/hhhhhhhhhhhhMMMMMM/hhhhhMMMMMMhhMMMMM/hhMMMMMMMMMMhhhhhh/hhMMMMMMMMMMh##G##/hhMhMMMhhhMMh#...#/hhhhhhhhhhhh+G.C.#/hhhhhhh......#...#/fff..........##G##/fff..............+/fff.............../fff.............../fff...............'],
+  ['lujiang', '.==.h+.....ffff++h/.==.hffffffffff++h/..=++fffffffff.++./+.=+fffffffff..++./ff=fffffffff.##G##/ff=ffffffff..#...#/ffbffffffff++G.C.#/ff=ffffffff..#...#/ff=ffffffff..##G##/+.=.ffffffff..++.+/+==.ffffffff.hhhhh/==..ffffffffhhhhMh/==.hffffff.hhhhhMM'],
+];
+const CH = { '.': Terrain.Plain, '+': Terrain.Plain, b: Terrain.Plain, f: Terrain.Forest, h: Terrain.Hill, M: Terrain.Mountain, '=': Terrain.River, '#': Terrain.Wall, G: Terrain.Gate, C: Terrain.Castle, '~': 8 };
+let curTerrain = -1;   // ≥ 0：下一场用 TERRAINS[curTerrain]；−1：Node 的随机生成
+SG.BattleTerrain = {
+  applyTo(m) {
+    if (curTerrain < 0) return false;
+    const rows = TERRAINS[curTerrain][1].split('/');
+    const W = m.W, H = m.H;
+    if (rows.length !== H || rows[0].length !== W) throw new Error('terrain fixture size');
+    m.map = []; m.burning = []; m.height = [];
+    for (let x = 0; x < W; x++) {
+      m.map.push(new Array(H)); m.burning.push(new Array(H).fill(0)); m.height.push(new Array(H).fill(0));
+      for (let y = 0; y < H; y++) {
+        const t = CH[rows[H - 1 - y][x]];
+        if (t === undefined) throw new Error('terrain fixture char ' + rows[H - 1 - y][x]);
+        m.map[x][y] = t;
+        if (t === Terrain.Castle) m.castle = { x, y };
+      }
+    }
+    return true;
+  },
+};
+
+// 估值不得取随机数：给 SG.Random 的三个取数函数计数
+let rngCalls = 0;
+for (const k of ['value', 'rangeInt', 'rangeFloat']) { const f = SG.Random[k]; SG.Random[k] = function () { rngCalls++; return f.apply(SG.Random, arguments); }; }
+
+// ------------------------------------------------------------ 对局 --
+const power = x => x.troops * (0.55 + x.war / 220) * (0.7 + x.training / 330);   // 自动结算的战力（v3 公式，只用来给对局分档）
+const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+const realFood = (c, troops) => Math.round(Math.max(troops / 20, Math.min(c.food / 2, troops / 8 + 200)));
+const specs = [];
+const notes = [];
+
+// 战役局面：两个种子的全电脑战役，取五个时间点
+try {
+  for (const seed of [1, 2]) {
+    SG.Random.seed(seed);
+    const g = SG.G = GameState.newGame('liubei');
+    g.player = -1;
+    const want = [0, 6, 12, 36, 96];
+    for (let month = 0; month <= 96; month++) {
+      if (want.indexOf(month) >= 0) {
+        const text = JSON.stringify(g);
+        const rnd = SG.SeededRandom(seed * 1000 + month);
+        const cand = [];
+        for (const c of g.cities) {
+          if (c.owner < 0) continue;
+          for (const j of c.links) {
+            const t = g.cities[j];
+            if (t.owner < 0 || t.owner === c.owner) continue;
+            const atk = SG.Seq.orderByDesc(g.officersIn(c).filter(x => x.troops > 300), x => x.troops).slice(0, 5);
+            const def = SG.Seq.orderByDesc(g.officersIn(t), x => (g.isRuler(x) ? 99999 : x.troops)).slice(0, 5).filter(x => x.troops > 0);
+            if (atk.length < 2 || def.length < 2) continue;
+            const ratio = sum(atk, power) / Math.max(1, sum(def, power));
+            if (ratio < 0.8 || ratio > 3) continue;
+            cand.push({ src: c.id, tgt: t.id, atk: atk.map(x => x.id), ratio, troops: sum(atk, x => x.troops) });
+          }
+        }
+        // 确定性地抽样（按种子洗牌）
+        for (let i = cand.length - 1; i > 0; i--) { const k = rnd.next(i + 1); const x = cand[i]; cand[i] = cand[k]; cand[k] = x; }
+        const take = Math.max(1, Math.round(18 * SCALE));
+        cand.slice(0, take).forEach((c, i) => specs.push({
+          group: 'campaign', label: `s${seed}m${month}.${i}`, text, src: c.src, tgt: c.tgt, atk: c.atk, ratio: c.ratio,
+          food: realFood(g.cities[c.src], c.troops) * (i % 9 === 8 ? 0.35 : 1) | 0,   // 九场里一场粮草只够十来天
+          terrain: i % 2 ? -1 : rnd.next(TERRAINS.length), seed: seed * 100000 + month * 100 + i,
+        }));
+      }
+      if (month === 96) break;
+      StrategyAI.runAI([]);
+      StrategyAI.endMonth();
+    }
+  }
+} catch (e) {
+  notes.push('campaign snapshots failed (' + (e && e.message) + '); continuing with what was collected');
+}
+
+// 手工对局：从开局名单里各抽 n 人，兵力与训练随机，再把守方兵力缩放到 攻方战力 = ratio × 守方战力；一半对局带等级与习得
+{
+  SG.Random.seed(7);
+  const g0 = SG.G = GameState.newGame('liubei');
+  g0.player = -1;
+  const text = JSON.stringify(g0);
+  const pool = g0.generals.filter(x => !x.dead && x.faction >= 0 && !g0.isRuler(x) && x.war + x.intel >= 90).map(x => x.id);
+  const cities = g0.cities.filter(c => c.owner >= 0);
+  const make = (group, ratio, count) => {
+    for (let i = 0; i < count; i++) {
+      const rnd = SG.SeededRandom(ratio * 1000 + i * 7 + 3);
+      const n = 3 + (i % 3);
+      const ids = pool.slice();
+      for (let k = ids.length - 1; k > 0; k--) { const j = rnd.next(k + 1); const x = ids[k]; ids[k] = ids[j]; ids[j] = x; }
+      const pick = ids.slice(0, 2 * n).map(id => ({ id, fill: 0.55 + 0.45 * rnd.nextDouble(), training: 50 + rnd.next(41), exp: i % 2 ? rnd.next(Pg.EXP[8] + 1) : 0 }));
+      const tgt = cities[rnd.next(cities.length)];
+      const srcs = cities.filter(c => c.owner !== tgt.owner);
+      const src = srcs[rnd.next(srcs.length)];
+      specs.push({
+        group, label: group + i, text, src: src.id, tgt: tgt.id, atk: pick.slice(0, n).map(p => p.id), def: pick.slice(n).map(p => p.id), gens: pick, ratio, scale: ratio,
+        fame: [40, 60, 80][rnd.next(3)], food: 0, terrain: i % 2 ? rnd.next(TERRAINS.length) : -1, seed: 500000 + ratio * 1000 + i,
+      });
+    }
+  };
+  make('even', 1, Math.max(1, Math.round(60 * SCALE)));
+  make('edge', 1.4, Math.max(1, Math.round(60 * SCALE)));
+}
+
+// 按对局说明搭出 setup（每个配对都从同一份存档文本重新搭，互不影响）
+function build(sp) {
+  const g = SG.G = GameState.fromJSON(sp.text);
+  g.player = -1;
+  SG.Random.seed(sp.seed ^ 0x5bd1e995);
+  const byId = id => g.generals[id] && g.generals[id].id === id ? g.generals[id] : g.generals.find(x => x.id === id);
+  const src = g.cities[sp.src], tgt = g.cities[sp.tgt];
+  const atk = sp.atk.map(byId);
+  let def = null;
+  if (sp.gens) {
+    for (const p of sp.gens) {
+      const x = byId(p.id);
+      if (p.exp > 0) Pg.gain(x, p.exp);
+      x.training = p.training;
+      x.troops = Math.round(SG.maxTroops(x) * p.fill);
+    }
+    def = sp.def.map(byId);
+    // 守方兵力缩放到指定的战力比（超过带兵上限时改为缩减攻方）
+    let k = sum(atk, power) / sp.scale / Math.max(1, sum(def, power));
+    if (def.some(x => x.troops * k > SG.maxTroops(x))) { const k2 = Math.min(...def.map(x => SG.maxTroops(x) / x.troops)); for (const x of atk) x.troops = Math.round(x.troops * k2 / k); k = k2; }
+    for (const x of def) x.troops = Math.round(x.troops * k);
+    g.factions[src.owner].fame = sp.fame; g.factions[tgt.owner].fame = sp.fame;
+  }
+  const troops = sum(atk, x => x.troops);
+  const s = Conquest.prepare(src.owner, src, tgt, atk, sp.food || realFood(src, troops), 0);
+  if (def) { s.def = def; tgt.food = Math.max(tgt.food, 3000); }
+  return s;
+}
+
+// 状态一致性（同 tests/sim.js 的 checkBattleState）
+function checkState(Mdl, where) {
+  const occ = new Set();
+  for (const u of Mdl.units) {
+    if (!Number.isFinite(u.troops) || u.troops < 0) throw new Error(where + ': bad troops ' + u.gen.name + ' ' + u.troops);
+    if (!Number.isFinite(u.morale) || u.morale < 0 || u.morale > 100) throw new Error(where + ': bad morale ' + u.gen.name + ' ' + u.morale);
+    if (!u.alive) continue;
+    if (!Mdl.passable(u.x, u.y)) throw new Error(where + ': unit on impassable tile ' + u.gen.name);
+    const k = u.x + ',' + u.y;
+    if (occ.has(k)) throw new Error(where + ': two units on ' + k);
+    occ.add(k);
+    if (!(u.troops >= 50) && u.troops < u.troops0) throw new Error(where + ': alive unit should have routed ' + u.gen.name);   // （出阵时就不足 50 人、尚未挨打的不算）
+  }
+  if (!Number.isInteger(Mdl.ap) || Mdl.ap < 0) throw new Error(where + ': bad ap ' + Mdl.ap);
+}
+// 一手是否合法（与玩家能做的相同）
+function checkPlan(Mdl, p) {
+  const u = p.unit, dist = BM.dist;
+  if (!Mdl.canAct(u)) throw new Error('plan for a unit that cannot act: ' + u.gen.name);
+  if (p.move && !Mdl.moveTargets(u).some(t => t.x === p.move.x && t.y === p.move.y)) throw new Error('illegal move ' + u.gen.name + ' → ' + p.move.x + ',' + p.move.y);
+  const at = p.move || u, t = p.target;
+  const ox = u.x, oy = u.y;
+  u.x = at.x; u.y = at.y;
+  try {
+    if (p.kind === 'attack' || p.kind === 'duel') { if (!t || !t.alive || t.side === u.side || dist(u, t) !== 1) throw new Error('illegal ' + p.kind + ' target'); }
+    else if (p.kind === 'tactic') { if (!Mdl.tacticUsable(u, p.tactic).ok || Mdl.tacticTargets(u, p.tactic).indexOf(t) < 0) throw new Error('illegal tactic ' + p.tactic.name + ' by ' + u.gen.name); }
+    else if (p.kind === 'special') { if (!p.special || !Mdl.spUsable1(u, p.special).ok || Mdl.targetsOf(u, p.special).indexOf(t) < 0) throw new Error('illegal special ' + (p.special && p.special.name)); }
+    else if (p.kind === 'formation') { if (!Mdl.formationAllowed(u, p.formation) || p.formation === u.formation) throw new Error('illegal formation'); }
+    else if (p.kind !== 'none') throw new Error('unknown plan kind ' + p.kind);
+    if (p.kind === 'none' && !p.move) throw new Error('empty plan');
+  } finally { u.x = ox; u.y = oy; }
+}
+
+// --trace=对局名[:配对序号]：逐手打印这一场（调试用）
+const TRACE = typeof args.trace === 'string' ? args.trace.split(':') : null;
+const TCH = ['.', 'f', 'h', 'M', '=', '#', 'G', 'C', '~'];
+function drawMap(Mdl) {
+  const rows = [];
+  for (let y = Mdl.H - 1; y >= 0; y--) {
+    let r = '';
+    for (let x = 0; x < Mdl.W; x++) {
+      const u = Mdl.unitAt(x, y);
+      r += u ? String.fromCharCode((u.side === 0 ? 65 : 97) + Mdl.units.indexOf(u) % 26) : (Mdl.burning[x][y] > 0 ? '*' : TCH[Mdl.map[x][y]] || '?');
+    }
+    rows.push(r);
+  }
+  return rows.join('\n');
+}
+function unitLine(Mdl) {
+  return Mdl.units.map((u, i) => `${String.fromCharCode((u.side === 0 ? 65 : 97) + i)}${u.commander ? '*' : ''} ${u.gen.name} 武${u.gen.war} 智${u.gen.intel} ${u.alive ? u.troops + '兵 士' + u.morale + ' ' + u.form.name : '溃'}`).join(' | ');
+}
+const PAIRS = [
+  { name: 'legacy atk / legacy def', legacy: [true, true] },
+  { name: 'new atk    / legacy def', legacy: [false, true] },
+  { name: 'legacy atk / new def   ', legacy: [true, false] },
+  { name: 'new atk    / new def   ', legacy: [false, false] },
+];
+const hr = () => Number(process.hrtime.bigint()) / 1e6;
+const timesNew = [], timesOld = [];
+let planErrors = 0, rngInPlan = 0;
+const kinds = [{}, {}];   // 新电脑各类行动的次数（攻 / 守）
+
+function fight(sp, legacy) {
+  curTerrain = sp.terrain;
+  const s = build(sp);
+  SG.Random.seed(sp.seed);
+  const Mdl = new BM(s);
+  const T0 = [sum(s.atk, x => x.troops), sum(s.def, x => x.troops)];
+  // 计时与检查：包住这一场的 aiNext / aiExec（新）与 planFor / planAction（旧）
+  const next = Mdl.aiNext, exec = Mdl.aiExec, pf = Mdl.planFor, pa = Mdl.planAction;
+  Mdl.aiNext = function () {
+    const r0 = rngCalls, t = hr();
+    const p = next.call(this);
+    timesNew.push(hr() - t);
+    if (rngCalls !== r0) rngInPlan++;
+    return p;
+  };
+  Mdl.aiExec = function (p) {
+    checkPlan(this, p);
+    kinds[this.side][p.kind] = (kinds[this.side][p.kind] || 0) + 1;
+    const r = exec.call(this, p);
+    checkState(this, 'after ' + p.kind + ' by ' + p.unit.gen.name);
+    return r;
+  };
+  let tu = 0;
+  Mdl.planFor = function (u) { const t = hr(); const r = pf.call(this, u); tu = hr() - t; return r; };
+  Mdl.planAction = function (u) { const t = hr(); const r = pa.call(this, u); timesOld.push(tu + hr() - t); return r; };
+  let guard = 0;
+  const tr = TRACE && TRACE[0] === sp.label && (TRACE[1] === undefined || PAIRS[+TRACE[1]].legacy === legacy);
+  if (tr) console.log(`--- ${sp.label} ratio ${sp.ratio.toFixed(2)} AP ${Mdl.actionPoints(0)}/${Mdl.actionPoints(1)} food ${Mdl.food.join('/')} terrain ${sp.terrain >= 0 ? TERRAINS[sp.terrain][0] : 'generated'}\n` + unitLine(Mdl) + '\n' + drawMap(Mdl));
+  const name = u => String.fromCharCode((u.side === 0 ? 65 : 97) + Mdl.units.indexOf(u)) + u.gen.name;
+  while (Mdl.result === 0 && guard++ < 200) {
+    BM.aiLegacy = legacy[Mdl.side];
+    Mdl.aiRunPhase(tr ? (p, r) => console.log(`  d${Mdl.day} ${p.unit.side ? '守' : '攻'} ${name(p.unit)}${p.move ? ' →' + p.move.x + ',' + p.move.y : ''} ${p.kind}${p.tactic ? ':' + p.tactic.name : ''}${p.special ? ':' + p.special.name : ''}${p.formation >= 0 && p.kind === 'formation' ? ':' + SG.Defs.formations[p.formation].name : ''}${p.target ? ' @' + name(p.target) : ''}${p.value !== undefined ? ' v=' + Math.round(p.value) : ''}${r && r.dmg !== undefined ? ' dmg ' + r.dmg + (r.counter ? '/' + r.counter : '') : ''}${r && r.success === false ? ' (failed)' : ''}${r && r.accepted !== undefined ? (r.accepted ? ' duel won by ' + (r.winner === 0 ? 'challenger' : 'target') : ' declined') : ''}`) : undefined);
+    if (Mdl.result === 0) { const side = Mdl.side; Mdl.endSide(); if (tr && side === 1) console.log(`day ${Mdl.day}: ` + unitLine(Mdl) + '\n' + drawMap(Mdl)); }
+  }
+  if (tr) console.log('=> ' + Mdl.resultReason + ' day ' + Mdl.day);
+  BM.aiLegacy = false;
+  if (Mdl.result === 0) throw new Error('battle never ended');
+  checkState(Mdl, 'end');
+  return {
+    win: Mdl.result === 1, days: Mdl.day, timeout: Mdl.resultReason.indexOf('期限') >= 0, reason: Mdl.resultReason,
+    lossA: 1 - sum(s.atk, x => x.troops) / Math.max(1, T0[0]), lossD: 1 - sum(s.def, x => x.troops) / Math.max(1, T0[1]),
+  };
+}
+
+const res = PAIRS.map(() => []);
+let crashed = 0;
+for (const sp of specs) {
+  if (TRACE && TRACE[0] !== sp.label) continue;
+  for (let k = 0; k < PAIRS.length; k++) {
+    if (TRACE && TRACE[1] !== undefined && +TRACE[1] !== k) continue;
+    try { res[k].push(Object.assign(fight(sp, PAIRS[k].legacy), { sp })); }
+    catch (e) {
+      crashed++; planErrors++;
+      BM.aiLegacy = false;
+      if (crashed <= 5) console.log(`FAILED ${sp.label} [${PAIRS[k].name.trim()}]: ${e.stack || e}`);
+      res[k].push({ win: false, days: 0, timeout: false, reason: 'error', lossA: 0, lossD: 0, sp, error: true });
+    }
+  }
+}
+
+// ------------------------------------------------------------ 输出 --
+const pct = (a, b) => (b ? 100 * a / b : 0).toFixed(1) + '%';
+const avg = (a, f) => (a.length ? sum(a, f) / a.length : 0);
+function row(name, list) {
+  const ok = list.filter(r => !r.error);
+  const w = ok.filter(r => r.win).length, to = ok.filter(r => r.timeout).length;
+  return `  ${name}  atk win ${pct(w, ok.length).padStart(6)}  days ${avg(ok, r => r.days).toFixed(1).padStart(4)}  atk loss ${pct(avg(ok, r => r.lossA), 1).padStart(6)}  def loss ${pct(avg(ok, r => r.lossD), 1).padStart(6)}  timeouts ${String(to).padStart(3)} (${pct(to, ok.length)})`;
+}
+const groups = ['campaign', 'even', 'edge'];
+const nBy = g => specs.filter(s => s.group === g).length;
+console.log(`== battle-ai: ${specs.length} setups × ${PAIRS.length} pairings (campaign ${nBy('campaign')}, even ${nBy('even')}, edge ${nBy('edge')}; real terrain ${specs.filter(s => s.terrain >= 0).length}, generated ${specs.filter(s => s.terrain < 0).length}) ==`);
+for (const n of notes) console.log('note: ' + n);
+PAIRS.forEach((p, k) => console.log(row(p.name, res[k])));
+for (const g of groups) {
+  console.log(`-- ${g} (${nBy(g)}) --`);
+  PAIRS.forEach((p, k) => console.log(row(p.name, res[k].filter(r => r.sp.group === g))));
+}
+console.log('-- end reasons --');
+PAIRS.forEach((p, k) => {
+  const c = {};
+  for (const r of res[k]) c[r.reason] = (c[r.reason] || 0) + 1;
+  console.log(`  ${p.name}  ` + Object.keys(c).sort((a, b) => c[b] - c[a]).map(x => x + ' ×' + c[x]).join('  '));
+});
+if (args.verbose) PAIRS.forEach((p, k) => {
+  console.log(`  [${p.name.trim()}] timeouts: ` + res[k].filter(r => r.timeout).map(r => r.sp.label).join(' ') + '\n    walk-ins: ' + res[k].filter(r => r.reason.indexOf('攻入本城') >= 0).map(r => r.sp.label).join(' ') + '\n    atk commander lost: ' + res[k].filter(r => r.reason.indexOf('攻方主将') >= 0).map(r => r.sp.label).join(' '));
+});
+// 新对新：按攻方战力比分三档
+const nn = res[3].filter(r => !r.error).slice().sort((a, b) => a.sp.ratio - b.sp.ratio);
+const third = Math.floor(nn.length / 3);
+const tiers = [nn.slice(0, third), nn.slice(third, nn.length - third), nn.slice(nn.length - third)];
+const tierWin = tiers.map(t => t.filter(r => r.win).length / Math.max(1, t.length));
+console.log('-- new vs new by attacker strength (power ratio terciles) --');
+tiers.forEach((t, i) => console.log(`  ratio ${t.length ? t[0].sp.ratio.toFixed(2) : '-'}–${t.length ? t[t.length - 1].sp.ratio.toFixed(2) : '-'}: atk win ${pct(t.filter(r => r.win).length, t.length)} (${t.length} battles), days ${avg(t, r => r.days).toFixed(1)}`));
+const q = (a, p) => { if (!a.length) return 0; const b = a.slice().sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(b.length * p))]; };
+const tm = a => `mean ${avg(a, x => x).toFixed(3)} ms, 99% ${q(a, 0.99).toFixed(3)}, 99.9% ${q(a, 0.999).toFixed(3)}, worst ${(a.length ? Math.max(...a) : 0).toFixed(3)} ms over ${a.length}`;
+console.log('-- decision time per action --');
+console.log('  new (aiNext, whole side): ' + tm(timesNew));
+console.log('  legacy (planFor + planAction, one unit): ' + tm(timesOld));
+const kd = k => Object.keys(kinds[k]).sort((a, b) => kinds[k][b] - kinds[k][a]).map(x => x + ' ' + kinds[k][x]).join(', ');
+console.log('-- new AI actions --\n  attacker: ' + kd(0) + '\n  defender: ' + kd(1));
+
+// ------------------------------------------------------------ 关卡 --
+const rate = k => { const ok = res[k].filter(r => !r.error); return ok.filter(r => r.win).length / Math.max(1, ok.length); };
+const toRate = k => { const ok = res[k].filter(r => !r.error); return ok.filter(r => r.timeout).length / Math.max(1, ok.length); };
+const gates = [
+  ['new attacker beats legacy defender ≥ 15 pp more often than legacy attacker', (rate(1) - rate(0)) * 100 >= 15, `${((rate(1) - rate(0)) * 100).toFixed(1)} pp`],
+  ['new defender holds against legacy attacker ≥ 15 pp more often than legacy defender', (rate(0) - rate(2)) * 100 >= 15, `${((rate(0) - rate(2)) * 100).toFixed(1)} pp`],
+  ['new vs new does not stall (timeouts ≤ legacy vs legacy + 10 pp)', (toRate(3) - toRate(0)) * 100 <= 10, `${(toRate(3) * 100).toFixed(1)}% vs ${(toRate(0) * 100).toFixed(1)}%`],
+  ['new vs new follows army strength (top − bottom tercile ≥ 20 pp, overall 10–90%)', (tierWin[2] - tierWin[0]) * 100 >= 20 && rate(3) >= 0.1 && rate(3) <= 0.9, `${((tierWin[2] - tierWin[0]) * 100).toFixed(1)} pp, overall ${(rate(3) * 100).toFixed(1)}%`],
+  ['decision time: 99.9% of actions ≤ 5 ms', q(timesNew, 0.999) <= 5, `${q(timesNew, 0.999).toFixed(3)} ms`],
+  ['planning consumes no random numbers; every plan legal; no exceptions', rngInPlan === 0 && planErrors === 0, `rng ${rngInPlan}, errors ${planErrors}`],
+];
+let failed = 0;
+console.log('-- gates --');
+for (const [name, ok, info] of gates) { if (!ok) failed++; console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${name}: ${info}`); }
+console.log(`${failed ? failed + ' gate(s) FAILED' : 'ALL OK'} (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+process.exit(failed);

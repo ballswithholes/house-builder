@@ -65,9 +65,9 @@
   ];
   const DOCK_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'Z', 'X', 'C', 'V'];
   const MISSING = {
-    营建: '「营建」随第四版的营建系统开放（尚未载入）。',
-    通商: '「通商」随第四版的商队系统开放（尚未载入）。',
-    探索: '「探索」随第四版的探索系统开放（尚未载入）。',
+    营建: '本局未开启营建。',
+    通商: '本局未开启商队。',
+    探索: '本局未开启探索。',
     市场: '装备系统未开启，没有市场。',
   };
   const CMD_DESC = {
@@ -334,6 +334,7 @@
       if (SG.Tourney && SG.Tourney.enabled !== false) ev.push([1, '武林大会', 'tourney']);
       ev.push([7, '秋收', 'harvest']);
       if (SG.Engage && SG.Engage.enabled !== false) ev.push([9, '文会', 'book']);
+      try { const fe = SG.EngageScreen && SG.EngageScreen.festivalThing ? SG.EngageScreen.festivalThing(g) : null; if (fe) ev.push(fe); } catch (e) { /* 无节庆 */ }   // ENGAGEMENT §5.3：本势力的节庆
       for (let d = 0; d < 12; d++) {
         const mm = (m - 1 + d) % 12 + 1;
         const e = ev.find(x => x[0] === mm);
@@ -519,7 +520,10 @@
       // 第四版 TITLES §9.1：君主坐镇、由文官代理时的「主政：荀彧（尚书令）」
       let adm = '';
       try { adm = SG.TitleUI && SG.TitleUI.adminLine ? SG.TitleUI.adminLine(c) : ''; } catch (e) { adm = ''; }
-      L.innerHTML = '<div class="sg-dv">' + dev + '</div><div class="sg-chips">' + chips + '</div>' +
+      // 第四版 ENGAGEMENT §16.1：营建中的工程、建成的牌子、外出的商队与探索队（一行）
+      let eng = '';
+      try { eng = SG.EngageScreen && SG.EngageScreen.ledgerLine ? SG.EngageScreen.ledgerLine(c, mine) : ''; } catch (e) { eng = ''; }
+      L.innerHTML = '<div class="sg-dv">' + dev + '</div><div class="sg-chips">' + chips + '</div>' + eng +
         '<div class="sg-gh">武将 ' + offs.length + (free.length ? '<span class="sg-gh-free">在野 ' + free.length + '</span>' : '') + (adm ? '<span class="sg-gh-free sg-cp-admin">' + adm + '</span>' : '') + '<i class="sg-brushline"></i><small>兵 / 训</small></div><div class="sg-gl"></div>';
       // 金粮兵防的说明
       const tips = { 金: () => '<b>金 ' + n0(c.gold) + '</b>' + (SG.Econ && SG.Econ.cityGold ? '<br>每月约 +' + n0(SG.Econ.cityGold(c).gold) : ''), 粮: () => '<b>粮 ' + n0(c.food) + '</b><br>七月秋收', 兵: () => '<b>兵 ' + n0(troops) + '</b><br>城中武将的兵力合计', 防: () => '<b>城防 ' + def + '</b><br>町越大城防越高' };
@@ -843,7 +847,7 @@
     ss() { return SG.Game && SG.Game.strategy; },
     capital() { const g = G(); return g.cities[g.ruler(g.player).city]; },
     general(name) { const g = G(); const mine = g.generalsOf(g.player).filter(x => !x.dead); return mine.find(x => x.name === (name || '关羽')) || mine.find(x => !g.isRuler(x)) || g.ruler(g.player); },
-    SCREENS: ['strategy', 'city', 'dock', 'agenda', 'month', 'menu', 'settings', 'generals', 'character', 'shop', 'titles', 'tourney'],
+    SCREENS: ['strategy', 'city', 'dock', 'agenda', 'month', 'menu', 'settings', 'generals', 'character', 'shop', 'titles', 'tourney', 'engage'],
     async open(screen, opts) {
       opts = opts || {};
       const ss = UITest.ss(), g = G();
@@ -876,6 +880,7 @@
         case 'shop': if (!SG.ShopScreen) return false; go(() => SG.ShopScreen.open({ city: UITest.capital(), tab: opts.tab })); break;
         case 'titles': if (!SG.TitleUI || !SG.Titles || SG.Titles.enabled === false) return false; go(() => SG.TitleUI.open()); break;
         case 'tourney': if (!SG.TourneyScreen) return false; go(() => SG.TourneyScreen.preview(opts.view || 'bracket')); break;
+        case 'engage': if (!SG.EngageScreen || !SG.EngageScreen.preview) return false; go(() => SG.EngageScreen.preview(opts.view || 'card', opts)); break;
         default: return false;
       }
       await UITest.sleep(opts.wait || 1200);

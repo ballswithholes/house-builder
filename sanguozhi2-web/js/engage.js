@@ -1458,7 +1458,7 @@
     if (!sup || sup.faction !== c.owner) sup = gensIn(c).slice().sort((a, b) => b.pol - a.pol || a.id - b.id)[0] || g.ruler(c.owner);
     c.eng.proj = { id, work: 0, sup: sup ? sup.id : -1, since: g.monthIndex };
     if (isPlayer(c.owner)) { cnt(c.owner, 'projStarted'); cnt(c.owner, 'spend:project', cost); logEvt('build', [c.id, id], cost, c.owner); }
-    if (!opts.ai && SG.Commands && typeof SG.Commands.record === 'function') SG.Commands.record('build', c, sup, { ok: true, project: id, cost, work: p.work, months: Math.ceil(p.work / projRate(sup, c)), sub: 'start' });
+    if (!opts.ai && SG.Commands && typeof SG.Commands.record === 'function') SG.Commands.record('build', c, sup, { ok: true, project: id, projectName: projectName(id, famOfCity(c)), cost, work: p.work, months: Math.ceil(p.work / projRate(sup, c)), sub: 'start' });
     return { ok: true, cost, project: c.eng.proj };
   }
   function projectTick(c, ctx) {
@@ -1477,7 +1477,7 @@
       news(`${c.name}「${projectName(pr.id, famOfCity(c))}」落成。`);
       logEvt('built', [c.id, pr.id], null, c.owner);
       if (ctx && ctx.stageUps) ctx.stageUps.push({ city: c.id, kind: 'project', id: pr.id });
-      if (SG.Commands && typeof SG.Commands.record === 'function') SG.Commands.record('build', c, sup && !sup.dead ? sup : null, { ok: true, project: pr.id, sub: 'done', tier: 'great' });
+      if (SG.Commands && typeof SG.Commands.record === 'function') SG.Commands.record('build', c, sup && !sup.dead ? sup : null, { ok: true, project: pr.id, projectName: projectName(pr.id, famOfCity(c)), sub: 'done', tier: 'great' });
     }
     emit('engage.project', c, pr.id);
   }
@@ -2061,7 +2061,7 @@
     const card = { uid: st().seq++, kind: 'wenhui', slot: 'scheduled', f, city: host && capitalOf(host.id) ? capitalOf(host.id).id : -1, due: g.monthIndex + 1, made: g.monthIndex, name: wenhuiName(host), icon: 'book',
       text: `${host ? host.name : '天下'}于${host && capitalOf(host.id) ? capitalOf(host.id).name : '都城'}举办${wenhuiName(host)}，诸国各遣文士三人，比试经义、辞赋与策论。`, entrants: ents.map(x => x.id),
       options: [
-        { id: 'send', label: ents.length ? `遣${ents.map(x => x.name).join('、')}赴会` : '无人可遣', cost: { gold: 0, food: 0 }, forecast: `魁首：珍品典籍 + 300 金 + 声望 50`, rec: ents.length > 0, ok: ents.length > 0 },
+        { id: 'send', label: ents.length ? `遣${ents.map(x => x.name).join('、')}赴会` : '无人可遣', cost: { gold: 0, food: 0 }, forecast: `魁首：珍品典籍 + ${CFG.wenhui.prizes[0].gold} 金 + 声望 ${CFG.wenhui.prizes[0].prestige}`, rec: ents.length > 0, ok: ents.length > 0 },
         { id: 'skip', label: '不赴会', cost: { gold: 0, food: 0 }, forecast: '无', rec: !ents.length, ok: true, safe: true },
       ] };
     queueCard(card);

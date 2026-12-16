@@ -353,6 +353,7 @@
         await this.itemReveals();
         if (news.length > 0) await this.sayNews(news);
         if (SG.TitleUI) { try { await SG.TitleUI.flush(); } catch (e) { console.error(e); } }   // 第四版：玩家的晋位仪式（TITLES §9.6）
+        if (SG.EngageScreen && SG.EngageScreen.monthStart) { try { await SG.EngageScreen.monthStart(this); } catch (e) { console.error(e); } }   // 第四版 ENGAGEMENT：月初的功业、胜利与事件卡
         // 月初自动记录（设置第 25 行；UI-V4 §6：「自动」档）
         if (!SG.UISettings || SG.UISettings.get('ui.autoSave') !== false) {
           SG.Shell.syncPlayMs();
@@ -830,7 +831,25 @@
 
     async cmdRecruit(c) {
       const B = SG.Balance, C = SG.Commands;
-      const who = await this.pickGeneral('为谁征兵？', G().officersIn(c), g => `兵 ${g.troops} / ${SG.maxTroops(g)}`, g => g.troops < SG.maxTroops(g));
+      // 第五版：全城征兵（一枚令牌为城中所有未满编的武将补兵；两人以上可补时列在最前）
+      const offs = G().officersIn(c);
+      const plan = C.recruitCityPlan ? C.recruitCityPlan(c) : { gens: 0 };
+      let who = null;
+      if (plan.gens >= 2) {
+        const gs = G();
+        const items = [item('全城征兵', `${plan.gens} 位武将 · 共 ${plan.troops} 兵 · ${plan.cost} 金`, true, '一枚令牌为城中所有未满编的武将补兵（先补武力高的）')]
+          .concat(offs.map(g => item(SG.esc(g.name) + (gs.isRuler(g) ? '<span class="sg-tag sg-tag-ruler">君</span>' : ''), `兵 ${g.troops} / ${SG.maxTroops(g)}`, g.troops < SG.maxTroops(g), null, { avatar: g })));
+        const r = await UI().choose('为谁征兵？', items, null, 700);
+        if (r < 0) return;
+        if (r === 0) {
+          this.useToken();
+          sfx('march', 0.5);
+          const lead = plan.list[0].gen;
+          await this.report(lead, C.recruitCity(c).text, '全城征兵');
+          return;
+        }
+        who = offs[r - 1];
+      } else who = await this.pickGeneral('为谁征兵？', offs, g => `兵 ${g.troops} / ${SG.maxTroops(g)}`, g => g.troops < SG.maxTroops(g));
       if (!who) return;
       const max = C.recruitMax(c, who);
       const n = await UI().pickNumber('征兵人数', Math.min(100, max), max, 100, max, v => '花费 ' + Math.ceil(v / B.TroopsPerGold) + ' 金（现有 ' + c.gold + '）');
@@ -841,7 +860,24 @@
     }
 
     async cmdTrain(c) {
-      const who = await this.pickGeneral('训练哪支部队？', G().officersIn(c), g => `兵 ${g.troops}　训练 ${g.training}`, g => g.troops > 0 && g.training < 100);
+      // 第五版：全城操练（一枚令牌操练城中所有部队；两支以上可练时列在最前）
+      const offs = G().officersIn(c);
+      const can = offs.filter(g => g.troops > 0 && g.training < 100);
+      let who = null;
+      if (can.length >= 2 && SG.Commands.trainCity) {
+        const gs = G();
+        const items = [item('全城操练', `${can.length} 支部队`, true, '一枚令牌操练城中所有部队')]
+          .concat(offs.map(g => item(SG.esc(g.name) + (gs.isRuler(g) ? '<span class="sg-tag sg-tag-ruler">君</span>' : ''), `兵 ${g.troops}　训练 ${g.training}`, g.troops > 0 && g.training < 100, null, { avatar: g })));
+        const r = await UI().choose('训练哪支部队？', items, null, 700);
+        if (r < 0) return;
+        if (r === 0) {
+          this.useToken();
+          const lead = can.slice().sort((a, b) => b.war - a.war)[0];
+          await this.report(lead, SG.Commands.trainCity(c).text, '全城操练');
+          return;
+        }
+        who = offs[r - 1];
+      } else who = await this.pickGeneral('训练哪支部队？', offs, g => `兵 ${g.troops}　训练 ${g.training}`, g => g.troops > 0 && g.training < 100);
       if (!who) return;
       this.useToken();
       await this.report(who, SG.Commands.train(who), '训练');
@@ -1026,12 +1062,15 @@
     // ---------------------------------------------------------- 外交 --
     async cmdDiplomacy(c) {
       const g = G(), B = SG.Balance, C = SG.Commands;
-      const r = await UI().choose('外交策略', [
+      // 第四版 ENGAGEMENT §10.1：「邦交」= 外交画面（邦交表、赠礼、结盟、联姻、通商、纳贡、索贡、停战）；其余三项照 v3
+      const eng = !!(SG.EngageScreen && SG.EngageScreen.diplomacyOn && SG.EngageScreen.diplomacyOn());
+      let r = await UI().choose('外交策略', (eng ? [item('邦交', null, true, '各国好感与盟约；赠礼、联姻、通商、纳贡、停战')] : []).concat([
         item('同盟', null, true, '与他国缔结 ' + B.AllianceMonths + ' 个月的同盟'),
         item('离间', null, true, '降低敌将的忠诚'),
         item('拉拢', null, true, '劝诱敌将倒戈'),
-      ]);
+      ]));
       if (r < 0) return;
+      if (eng) { if (r === 0) { await SG.EngageScreen.diplomacy({ city: c, ss: this }); return; } r--; }
       if (r === 0) {
         const fs = g.factions.filter(f => f.alive && f.id !== g.player);
         const grp = groupedFactions(fs, f => item(swatch(f.color) + SG.esc(g.ruler(f.id).name) + (regionsOf() && f.name !== g.ruler(f.id).name ? `<small class="sg-faction-name">${SG.esc(f.name)}</small>` : ''),

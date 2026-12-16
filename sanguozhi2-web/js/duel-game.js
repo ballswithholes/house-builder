@@ -3412,8 +3412,11 @@
   const LOW_POSE = { lower: 'jump', lowerT: 0.72 };
   // 招式谱每一式的动作变体（SG.Combos：steps[i].variant / finisher.variant）→ 新片段落地前借用的片段（§13.1 的替代表；
   // 终结技 f_* = 「绝技的前 0.6 秒」，即绝技开头的举刀重劈 heavy）。变体本身有片段（FIG_SWING 里有）时直接用
-  const VARIANT_STANDIN = { l_cut: 'light1', l_rise: 'light2', l_jab: 'light1', l_pommel: 'light2', m_diag: 'light3', m_spin: 'light3', m_thrust: 'light3', m_bash: 'light3',
-    h_over: 'heavy', h_rise: 'heavy', h_sweep: 'heavy', h_lunge: 'heavy' };
+  // 打击感修订：l_jab l_pommel m_diag m_spin m_bash h_rise h_sweep h_lunge f_cleave f_launch f_pierce f_flurry 已有自己的片段（figure.js
+  // 的 varClip，FIG_SWING 里登记），直接用；l_cut = light1、l_rise = light2、m_thrust = light3、h_over = heavy 本来就是这四个动作；
+  // f_grab 借 f_cleave、f_shot 借 f_pierce。没有新片段的旧 figure.js：退回原来的四个片段（STANDIN_OLD）
+  const VARIANT_STANDIN = { l_cut: 'light1', l_rise: 'light2', m_thrust: 'light3', h_over: 'heavy', f_grab: 'f_cleave', f_shot: 'f_pierce' };
+  const STANDIN_OLD = { l: 'light1', m: 'light3', h: 'heavy', f: 'heavy', l_pommel: 'light2' };
   function variantClip(f) {
     const ce = f.combo8, i = f.strIdx;
     if (!ce || !f.strOn || !(i >= 0 && i <= 7)) return '';
@@ -3422,6 +3425,8 @@
     if (vr in FIG_SWING) return vr;
     return VARIANT_STANDIN[vr] || (vr.charAt(0) === 'f' ? 'heavy' : '');
   }
+  // 片段没量过（旧 figure.js 没有这个片段）时的替代
+  function oldClip(clip) { return clip in MOVES && clip in FIG_SWING ? clip : STANDIN_OLD[clip] || STANDIN_OLD[clip.charAt(0)] || 'heavy'; }
   function viewMove(f) {
     const st = f.state;
     if (st === 'str' && f.mv) {
@@ -3845,10 +3850,23 @@
     return w;
   }
   // 出招片段的挥击段 [挥起, 劈到]（figure.js 关键帧时刻）；判定开始的一刻在这一段里取尖端前伸最远处
-  const FIG_SWING = { light1: [0.08, 0.2], light2: [0.08, 0.21], light3: [0.12, 0.26], heavy: [0.42, 0.56] };
+  const FIG_SWING = { light1: [0.08, 0.2], light2: [0.08, 0.21], light3: [0.12, 0.26], heavy: [0.42, 0.56],
+    // 连段的动作变体（figure.js varClip）：[蓄势到位的时刻, 挥击结束的时刻]
+    l_jab: [0.07, 0.16], l_pommel: [0.08, 0.18], m_diag: [0.11, 0.23], m_spin: [0.18, 0.27], m_bash: [0.1, 0.22],
+    h_rise: [0.14, 0.27], h_sweep: [0.14, 0.28], h_lunge: [0.15, 0.27],
+    f_cleave: [0.12, 0.26], f_launch: [0.12, 0.26], f_pierce: [0.12, 0.25], f_flurry: [0.18, 0.28] };
+  const BASE_CLIPS = ['light1', 'light2', 'light3', 'heavy'];
+  const FIG_S0 = { heavy: 0.42 };                              // 起手从片段的这一刻开始（重击的举刀在蓄力状态里播）
+  const FIG_SAMP0 = { heavy: 0.42, m_spin: 0.18, f_flurry: 0.18 };   // 「打到」的时刻从这里往后找（回旋 / 乱舞的前半段兵器先过一次身前）
+  // 变体片段的起手节奏：[蓄势到位的相位, 开始挥出的相位]——到位后停一拍再猛地挥出（预备 → 出击）；重步的停顿盖住「迟滞」定住的那一刻
+  const VAR_WARP = { L: [0.45, 0.5], M: [0.42, 0.58], H: [0.4, 0.74] };
   const FIG_SEC = new Set(['cape1', 'cape2', 'cape3', 'plume1', 'plume2', 'hair1']);   // 弹簧随动的骨（不参与交叉淡化）
   // 前冲步的上限：一般兵器 ≤ 0.55 米；短兵（日耳曼战斧等）按需放宽到 0.9 米，保证判定距离处刃口真的够到
   const FIG_LUNGE_MAX = 0.55, FIG_LUNGE_CAP = 0.9;
+  // 兵器种类 → 命中的火花与声音：edge 刃（刀剑戟斧）/ pierce 枪矛 / blunt 钝器（骨朵、棍、杖、杵）/ fan 羽扇
+  const WPN_KIND = { snake: 'pierce', spear: 'pierce', lance: 'pierce', mace: 'blunt', club: 'blunt', staff: 'blunt', vajra: 'blunt', fan: 'fan' };
+  function wpnKind(f) { const w = f.wpn; if (!w.kind) { let k = 'edge'; for (const id in WEAPONS) if (WEAPONS[id] === w) { k = WPN_KIND[id] || 'edge'; break; } w.kind = k; } return w.kind; }
+  const TRAIL_PH0 = 0.42, TRAIL_PH1 = 2.12;   // 刀光的相位区间（phaseOf：0–1 起手、1–2 判定、2–3 收招）
   const FIG_BITE = 0.04;           // 近身时「打到」的姿势：尖端刚越过对手身体中线这么多（米）
   let FIG_HEAD_DEPTH = null;
   function figHeadDepth() {
@@ -3903,6 +3921,12 @@
       this.bowOn = false;
       if (f.bow) this.buildBowKit(team);
       this.opp = null;
+      // 打击感（只是画面）：定格中的受击抖动（真实时间）、被打退的一小段位移（定格结束后弹回）、受击姿势的轻重
+      this.shakeA = 0; this.shakeT = 0; this.recoil = 0; this.hitBig = false; this.hitLow = false; this.swingPh = -1; this.swingFrom = TRAIL_PH0;
+      // 单挑专用的片段（figure.js：对峙、受击四种、开场亮相、连段变体）在不在；两人的对峙错开半拍，不齐步晃
+      this.hasVar = !!fig.clipInfo('duelIdle');
+      this.idleClip = this.hasVar ? 'duelIdle' : 'idle';
+      if (f.idx === 1) this.time = 0.73;
       this.update(0, false);
     }
 
@@ -3914,11 +3938,19 @@
       const cal = {};
       const wi = fig.weaponInfo || { tip: [0, 1, 0] };
       const ms = [fig.weaponMesh, fig.weaponMesh2], g = this._v2;
-      for (const clip in FIG_SWING) {
+      // 基本四招 + 本人招式谱用到的变体（每人至多八种；没用到的不量）
+      const clips = BASE_CLIPS.slice(), ce = f.combo8;
+      if (ce) for (let i = 0; i < 8; i++) {
+        const vr = i === 7 ? ce.finisher && ce.finisher.variant : ce.steps && ce.steps[i] && ce.steps[i].variant;
+        const c = vr ? (vr in FIG_SWING ? vr : VARIANT_STANDIN[vr]) : '';
+        if (c && clips.indexOf(c) < 0 && fig.clipInfo(c)) clips.push(c);
+      }
+      const reachK = clip => MOVES[clip] ? MOVES[clip].reachK : (STEP[clip.charAt(0) === 'f' ? 'F' + (f.seqStr.charAt(7) || 'H') : clip.charAt(0).toUpperCase()] || STEP.M).reachK;
+      for (const clip of clips) {
         const sw = FIG_SWING[clip], info = fig.clipInfo(clip) || { dur: 0.6 };
         let best = -9, bt = sw[1], gx = 0;
         const samp = [];                               // 起手到挥击段逐帧：[t, 尖端 x, y, 握点 x, y]×两件兵器（未缩放）
-        for (let t = clip === 'heavy' ? sw[0] : 0; t <= sw[1] + 1e-6; t += 0.005) {
+        for (let t = FIG_SAMP0[clip] || 0; t <= sw[1] + 1e-6; t += 0.005) {
           fig.setPose(clip, t);
           fig.root.updateMatrixWorld(true);
           const a = tipX(fig.weaponMesh, wi.tip), b = tipX(fig.weaponMesh2, wi.tip);
@@ -3932,11 +3964,11 @@
           }
           samp.push(row);
         }
-        cal[clip] = { tc: bt, te: Math.max(sw[1], bt + 0.02), dur: info.dur, tip: best, grip: gx, target: f.reach * MOVES[clip].reachK, samp };
+        cal[clip] = { tc: bt, te: Math.max(sw[1], bt + 0.02), dur: info.dur, tip: best, grip: gx, target: f.reach * reachK(clip), samp, tw: sw[0], varc: !(clip in MOVES) };
       }
-      // 兵器缩放：使各招的尖端前伸接近判定距离（取平均，限制在合理范围）
+      // 兵器缩放：使各招的尖端前伸接近判定距离（取平均，限制在合理范围）——只按基本四招定（兵器大小不随招式谱变）
       let sum = 0, n = 0;
-      for (const k in cal) { const c = cal[k], arm = c.tip - c.grip; if (arm > 0.15) { sum += (c.target - c.grip) / arm; n++; } }
+      for (const k of BASE_CLIPS) { const c = cal[k], arm = c.tip - c.grip; if (arm > 0.15) { sum += (c.target - c.grip) / arm; n++; } }
       // 长兵 0.9–1.15 倍；短兵 1 倍起，上限按兵器本身长短（短剑可放大到 1.5 倍，长剑 1.3 倍：真三国无双式的大兵器）
       const pole = this.fstyle === 'pole', len = (fig.weaponInfo && fig.weaponInfo.len) || 0.9;
       const s = M.clamp(n ? sum / n : 1, pole ? 0.9 : 1, pole ? 1.15 : M.clamp(1.12 / len, 1.3, 1.5));
@@ -4054,7 +4086,10 @@
       const want = (o.x - this.f.x) * this.f.face + FIG_BITE;
       if (want >= c.tip - 0.06) return c.tc;
       // 向前挥出时尖端由近及远越过 want 的一刻（长兵架势里尖端本就在前方，先收后刺，取刺出时的那次越过）
+      // 变体片段只在蓄势到位之后找（收向蓄势的那一段兵器也会扫过身前，那不是出击）
+      const from = c.varc ? c.tw - 1e-6 : -1;
       for (let i = 1; i < S.n; i++) {
+        if (S.T[i - 1] < from) continue;
         if (S.X[i] >= want && S.X[i - 1] < want && S.Y[i] <= 2.0) return lerpU(S.T[i - 1], S.T[i], (want - S.X[i - 1]) / (S.X[i] - S.X[i - 1]));
       }
       return c.tc;
@@ -4086,7 +4121,9 @@
       let clip = 'idle', t = this.time, key = f.state + ':' + f.seq;
       if (this.intro >= 0) {
         const it = this.intro;
-        if (it < 0.55) { clip = 'victory'; t = it / 0.55 * 0.7; key = 'in0'; }
+        // 开场亮相：扬起兵器、平指对手、收回对峙（duelIntro）；旧 figure.js 没有时沿用「举兵器 → 架势」
+        if (this.hasVar) { if (it < 1.0) { clip = 'duelIntro'; t = it; key = 'in0'; } else { clip = this.idleClip; key = 'idle'; } }
+        else if (it < 0.55) { clip = 'victory'; t = it / 0.55 * 0.7; key = 'in0'; }
         else if (it < 0.95) { clip = 'block'; t = it; key = 'in1'; }
         else { clip = 'idle'; key = 'idle'; }
         return [clip, t, key, null, 0];
@@ -4094,16 +4131,29 @@
       if (f.state === 'special') return f.bow ? this.bowSpecialPose(f.t).concat([null, 0]) : this.specialPose(f.t);
       const vw = viewMove(f);
       if (vw) {
-        const mv = vw.mv, c = C[vw.clip];
+        const mv = vw.mv;
+        clip = C[vw.clip] ? vw.clip : oldClip(vw.clip);
+        const c = C[clip];
         const hold = vw.hold;
         const ph = phaseOf(mv, f.t, hold);
-        const s0 = vw.clip === 'heavy' ? FIG_SWING.heavy[0] : 0;
-        clip = vw.clip;
+        this.swingPh = ph; this.swingFrom = TRAIL_PH0;
+        const s0 = FIG_S0[clip] || 0;
         // 「打到」的片段时刻：起手期间按与对手的距离逐帧取（连续变化），进入判定后锁定（打击停顿时姿势不跳）
         if (ph < 1 || this.tcKey !== key) { this.tcKey = key; this.tcHit = this.contactT(c); }
         const tc = this.tcHit;
         // 判定段先贴住「打到」的姿势再加速挥过（命中多在判定开始的一两帧，挥击末段极快，线性推进会在定格前就挥过头）
-        t = ph < 1 ? lerpU(s0, tc, vw.clip === 'heavy' ? ph : ease2(ph) * 0.35 + ph * 0.65) : ph < 2 ? lerpU(tc, c.te, (ph - 1) * (ph - 1)) : lerpU(c.te, c.dur, ease2(ph - 2));
+        if (ph >= 1) t = ph < 2 ? lerpU(tc, c.te, (ph - 1) * (ph - 1)) : lerpU(c.te, c.dur, ease2(ph - 2));
+        else if (!(clip in MOVES)) {
+          // 变体片段：先到蓄势的姿势（预备），停一拍，再猛地挥出——轮廓最清楚的两帧（蓄势、打到）各自站得住
+          const wp = VAR_WARP[mv.type] || VAR_WARP.M, tw = Math.min(c.tw, tc - 0.02);
+          t = ph < wp[0] ? tw * (1 - (1 - ph / wp[0]) * (1 - ph / wp[0])) : ph < wp[1] ? tw + (tc - tw) * 0.08 * (ph - wp[0]) / (wp[1] - wp[0]) : lerpU(tw + (tc - tw) * 0.08, tc, Math.pow((ph - wp[1]) / (1 - wp[1]), 1.6));
+          this.swingFrom = wp[1];
+        } else if (clip === 'heavy' && f.state === 'str') {
+          // 连段里的重步（借 heavy 片段）：举刀处多停一会儿再劈（迟滞定住时停在举刀处，而不是劈到一半）
+          const b = VAR_WARP.H[1];
+          t = lerpU(s0, tc, ph < b ? 0.12 * ph / b : 0.12 + 0.88 * Math.pow((ph - b) / (1 - b), 1.6));
+          this.swingFrom = b;
+        } else t = lerpU(s0, tc, clip === 'heavy' ? ph : ease2(ph) * 0.35 + ph * 0.65);
         // 前冲包络：整个起手里迈步（重击在举刀蓄势的停顿之后才迈），判定开始时正好到位（命中定格的一帧刃口贴住对手），收招时退回
         const env = ph < 1 ? ease2(ph) : ph < 2 ? 1 : 1 - ease2(ph - 2);
         return [clip, t, key, vw.low ? LOW_POSE : null, env, c];
@@ -4114,6 +4164,7 @@
         case 'airM': case 'airH':
         case 'air': {
           const c = C.air, ph = phaseOf(MOVES[f.state], f.t, 0);
+          this.swingPh = ph;
           t = ph < 1 ? lerpU(0.36, c.tc, ph) : ph < 2 ? lerpU(c.tc, c.te, (ph - 1) * (ph - 1)) : lerpU(c.te, 0.74, ph - 2);
           return ['heavy', t, key, { lower: 'jump', lowerT: jumpT() }, ph < 1 ? ph : ph < 2 ? 1 : 3 - ph, c];
         }
@@ -4122,9 +4173,11 @@
         case 'guardstun': return ['block', this.time, key, f.low ? { lower: 'jump', lowerT: 0.72, blend: { clip: 'hit', t: Math.min(0.07, f.t * 1.2), w: 0.72 } } : { blend: { clip: 'hit', t: Math.min(0.07, f.t * 1.2), w: 0.72 } }, 0];
         case 'guardbreak': return ['guardbreak', f.t < 0.08 ? f.t / 0.08 * 0.1 : 0.1 + (f.t - 0.08) / Math.max(0.1, f.stun - 0.08) * 0.5, key, null, 0];
         case 'hitstun': {
-          clip = f.hitBack || f.hitH !== 'high' ? 'hitB' : 'hit';
+          // 打击感修订：按挨的是哪儿、轻重选受击姿势（重 → 整个人被掀开；低段 → 膝一软；高 → 后仰；其余 → 弓身）
+          if (this.hasVar) clip = this.hitBig ? 'hitHeavy' : this.hitLow ? 'hitLow' : f.hitBack || f.hitH !== 'high' ? 'hitMid' : 'hitHi';
+          else clip = f.hitBack || f.hitH !== 'high' ? 'hitB' : 'hit';
           t = f.t < 0.07 ? f.t : 0.07 + (f.t - 0.07) / Math.max(0.08, f.stun - 0.07) * 0.35;
-          return [clip, t, key + (f.hitH || ''), null, 0];
+          return [clip, t, key + (f.hitH || '') + (this.hitBig ? 'B' : this.hitLow ? 'L' : ''), null, 0];
         }
         case 'parry': return ['parry', f.t < 0.04 ? f.t / 0.04 * 0.06 : 0.06 + Math.min(0.02, (f.t - 0.04) * 0.12), key, null, 0];
         case 'parryok': return ['parry', 0.08 + Math.min(1, f.t / 0.06) * 0.06 + Math.max(0, f.t - 0.06) * 0.3, key, null, 0];
@@ -4150,13 +4203,16 @@
         case 'charge': return ['heavy', Math.min(0.42, f.t / 0.16 * 0.42), 'charge', null, 0];
         case 'victory': return ['victory', f.t, key, null, 0];
         case 'defeat': return f.ko ? ['down', 0.9 + f.t, key, null, 0] : ['defeat', f.t, key, null, 0];
-        default: return ['idle', this.time, 'idle', null, 0];
+        default: return [this.idleClip, this.time, 'idle', null, 0];
       }
     }
 
-    update(dt, frozen) {
+    // dt：规则时间（定格、慢镜时为 0 或变慢）；rdt：真实时间（受击闪光与定格中的抖动按它走，定格再长也只闪两三帧）
+    update(dt, frozen, rdt) {
       const f = this.f, fig = this.fig, st = f.state;
+      if (rdt === undefined) rdt = dt;
       this.time += dt;
+      this.swingPh = -1;
       if (this.intro >= 0) this.intro += dt;
       if (st === 'walk') this.walkPhase += f.vx * f.face * dt * (Math.PI * 2 / 1.25);
       if (this.bowOn && st !== 'special') this.setBow(false);   // 绝技被打断 / 结束：收弓、拔回主兵器
@@ -4189,6 +4245,15 @@
       if (st === 'guardstun' && f.t < 0.1) jx += Math.sin(f.t * 110) * 0.02 * (1 - f.t / 0.1);
       if (st === 'parried') { const k = Math.max(0, 1 - f.t / Math.max(0.1, f.stun)); jx += Math.sin(f.t * 9) * 0.025 * k; bn.foreArmR.rotation.z += Math.sin(f.t * 70) * 0.05 * k; }
       if (st === 'ovh') jy += 0.25 * Math.sin(Math.PI * M.clamp01(f.t / Math.max(0.05, suOf(f) + MOVES.ovh.active)));   // 跃劈：0.25 米的小跳（只是画面，§13.1）
+      // 定格中的受击抖动：挨打的一方按真实时间左右颤（约 30 赫兹，随定格衰减），出手的一方纹丝不动——一眼分得清谁打中了谁
+      if (this.shakeA > 0) {
+        this.shakeT += rdt;
+        const k = Math.max(0, 1 - this.shakeT / 0.22);
+        if (frozen && k > 0) jx += (Math.sin(this.shakeT * 190) >= 0 ? 1 : -1) * this.shakeA * k;
+        else if (!frozen) this.shakeA = 0;
+      }
+      // 被打退的位移：命中的一帧向后错开，定格结束后随硬直弹回（规则里的击退照旧，这只是画面上的一顿）
+      if (this.recoil > 0) { if (!frozen) this.recoil = Math.max(0, this.recoil - dt * (0.5 + this.recoil * 9)); jx -= this.recoil; }
       fig.update(frozen ? 0 : dt);
       this.hangCape(st, dt);
       // 前冲：只冲到刃口刚好碰到对手的身体（对手更近时少冲或不冲；够不着时最多冲到判定距离处）
@@ -4212,7 +4277,8 @@
       this.root.scale.x = f.face;
       // 受击闪光 / 格开架势的冷光 / 反击窗口的金光 / 蓄力与绝技的发光
       // 第三版修订：着色改为以轮廓为主的辉光（figure.js setTint），受击闪光封顶 0.6、衰减更快；反击窗口为脉动的金色轮廓
-      if (this.flash > 0) this.flash = Math.max(0, this.flash - dt * 10);
+      // 打击感修订：闪光按真实时间衰减（定格时规则时间不走，原先整段定格都泡在白光里，看不见受击的姿势）——亮两三帧就退
+      if (this.flash > 0) this.flash = Math.max(0, this.flash - rdt * 20);
       const T = this.tint.setRGB(0, 0, 0);
       if (this.flash > 0) T.copy(this.flashColor).multiplyScalar(Math.min(0.6, this.flash * 0.75));
       if (st === 'parry' && f.t <= f.parryW) T.add(this._tc.copy(this.parryCol).multiplyScalar(0.34 * (1 - f.t / f.parryW) + 0.1));
@@ -4239,6 +4305,8 @@
     }
 
     flashHit(col, k) { this.flash = k || 0.85; this.flashColor.set(col || '#ffffff'); }
+    // 挨了一下：amp 定格中的抖动幅度（米），back 向后错开的距离（米），big / low 选受击姿势
+    hitReact(amp, back, big, low) { this.shakeA = amp; this.shakeT = 0; this.recoil = Math.max(this.recoil, back); this.hitBig = !!big; this.hitLow = !!low; }
 
     // 披风下垂：figure.js 的披风随躯干前倾一起扬起（弓身、跪地时会向后平伸成一片）。静止类姿势里限制披风偏离铅垂的角度，
     // 冲刺、突进、劈砍、腾空时放宽（披风可以飘起）
@@ -5541,6 +5609,10 @@
     dispose() { this.geometry.dispose(); this.material.dispose(); }
   }
 
+  const TRAIL_W = [0.12, 0.55, 0.9, 1.0], TRAIL_K = [0, 0.18, 0.8, 1.0];
+  // 刀光的颜色（按招式）：缓存成 THREE.Color，不在每帧解析字符串
+  const TRAIL_COLS = {};
+  function trailCol(hex) { return TRAIL_COLS[hex] || (TRAIL_COLS[hex] = new THREE.Color(hex)); }
   // 刀光拖尾：记录兵器刃根与刃尖的轨迹，生成渐隐的叠加色带
   // 刀光拖尾（第三版修订）：每次推入新样本时，在上一样本与新样本之间按「绕刃根旋转」插入细分样本（刃尖走弧线而不是弦），
   // 不再是几段长直线拼成的白色纸扇；横向四列顶点：刃根一侧透明 → 中段淡 → 刃口亮 → 最外一道近白的亮芯；按样本年龄淡出
@@ -5566,7 +5638,8 @@
       this.color = new THREE.Color(1, 1, 1);
       this.on = false;
       this._d0 = new THREE.Vector3(); this._d1 = new THREE.Vector3(); this._q = new THREE.Quaternion(); this._qi = new THREE.Quaternion();
-      this._b = new THREE.Vector3(); this._t = new THREE.Vector3();
+      this._b = new THREE.Vector3(); this._t = new THREE.Vector3(); this._p0 = new THREE.Vector3(); this._dd = new THREE.Vector3();
+      this.live = false;
     }
     _shift(b, t, life) {
       const B = this.base, T = this.tip, L = this.life, last = this.n - 1;
@@ -5575,10 +5648,12 @@
       B[0] = rb.copy(b); T[0] = rt.copy(t); L[0] = life;
       this.count = Math.min(this.n, this.count + 1);
     }
-    push(b, t) {
+    // dt（可缺）：这一帧的规则时间——刃尖走得慢（不到每秒 3 米：架着不动的副手兵器、蓄势的停顿）的样本不亮
+    push(b, t, dt) {
       // 定格（顿帧、暂停）时刃口不动：不推入重复样本（否则拖尾会塌成一条线）
       if (this.count > 0 && this.base[0].distanceToSquared(b) < 1e-8 && this.tip[0].distanceToSquared(t) < 1e-8) return;
-      if (this.on && this.count > 0 && this.life[0] > 0) {
+      const lit = this.on && !(dt > 0 && this.count > 0 && this.tip[0].distanceToSquared(t) < 9 * dt * dt);
+      if (lit && this.count > 0 && this.life[0] > 0) {
         const b0 = this.base[0], t0 = this.tip[0];
         const d0 = this._d0.subVectors(t0, b0), d1 = this._d1.subVectors(t, b);
         const l0 = d0.length(), l1 = d1.length();
@@ -5588,7 +5663,7 @@
           const ns = Math.min(7, Math.max(1, Math.ceil(ang / 0.09)));
           if (ns > 1) {
             this._q.setFromUnitVectors(d0, d1);
-            const p0 = b0.clone(), dd = d0.clone();
+            const p0 = this._p0.copy(b0), dd = this._dd.copy(d0);   // 临时量复用（每帧每条刀光都走这里，不新建对象）
             for (let s = 1; s < ns; s++) {
               const f = s / ns;
               this._qi.identity().slerp(this._q, f);
@@ -5599,13 +5674,16 @@
           }
         }
       }
-      this._shift(b, t, this.on ? 1 : 0);
+      this._shift(b, t, lit ? 1 : 0);
     }
     update(dt) {
       let any = false;
       for (let i = 0; i < this.n; i++) { this.life[i] = Math.max(0, this.life[i] - dt * 3.2); if (this.life[i] > 0) any = true; }
+      // 没有可见的样本：不重写顶点、不上传（四条刀光大半时间是空的）
+      if (!any) { if (this.live) { this.live = false; this.geometry.setDrawRange(0, 0); } return; }
+      this.live = true;
       const c = this.color, P = this.posA, Cc = this.colA;
-      const W = [0.12, 0.55, 0.9, 1.0], K = [0, 0.18, 0.8, 1.0];
+      const W = TRAIL_W, K = TRAIL_K;
       for (let i = 0; i < this.n; i++) {
         const age = i / (this.n - 1), k = this.life[i] * Math.pow(1 - age, 0.8);
         const B = this.base[i], T = this.tip[i];
@@ -5652,7 +5730,7 @@
     s.textContent = `
 .sgd{position:absolute;inset:0;pointer-events:none;overflow:hidden;color:#f5eddb;font-family:${SANS};
   --u:clamp(10px,min(1.2vw,2.15vh),18px);--b:clamp(54px,min(15.5vh,18vw),86px);--sal:0px;--sar:0px;--sab:0px;--sat:0px;
-  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;z-index:5;}
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;z-index:5;}
 .sgd.sgd-fixed{position:fixed;z-index:60;--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px);}
 .sgd *{box-sizing:border-box;}
 .sgd-vig{position:fixed;inset:-2px;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 52%,rgba(0,0,0,0) 55%,rgba(10,4,0,.42) 100%);}
@@ -5727,6 +5805,8 @@
   white-space:nowrap;text-shadow:0 1px 2px #000;}
 .sgd-pad,.sgd-btns{position:absolute;bottom:calc(var(--sab) + .9*var(--u));pointer-events:auto;touch-action:none;transition:opacity .3s ease;}
 .sgd-pad{left:calc(var(--sal) + 1.3*var(--u));width:calc(var(--b)*2.25);height:calc(var(--b)*2.05);}
+.sgd-pad.v4::before{content:"";position:absolute;left:calc(var(--b)*-.5);right:calc(var(--b)*-.85);top:calc(var(--b)*-.7);bottom:calc(var(--b)*-.3);}
+.sgd-btns.v4 .sgd-tb::after{content:"";position:absolute;inset:-7px;border-radius:50%;}
 .sgd-btns{right:calc(var(--sar) + 1.3*var(--u));width:calc(var(--b)*3.5);height:calc(var(--b)*2.3);pointer-events:none;}
 .sgd-btns .sgd-tb{pointer-events:auto;}
 @media (max-aspect-ratio:1/1){.sgd-touchhint,.sgd-tag{display:none;}}
@@ -5738,7 +5818,8 @@
 .sgd-tb .gl{display:block;font-size:.62em;line-height:1;margin-bottom:-.1em;text-shadow:0 0 .2em rgba(0,0,0,.6);}
 .sgd-tb.ovh{border-color:rgba(240,190,110,.85);background:radial-gradient(circle at 50% 35%,rgba(224,162,74,.7),rgba(120,40,24,.65));}
 .sgd-tb.gd{width:calc(var(--b)*.8);height:calc(var(--b)*.8);font-size:calc(var(--b)*.26);}
-.sgd-tb.on{transform:scale(.92);background:radial-gradient(circle at 50% 35%,rgba(243,201,105,.75),rgba(140,90,30,.6));}
+.sgd-tb.on{transform:scale(.92);background:radial-gradient(circle at 50% 35%,rgba(243,201,105,.75),rgba(140,90,30,.6));
+  box-shadow:0 0 0 3px rgba(255,236,170,.95),0 0 1em .25em rgba(255,206,110,.75);border-color:#fff3c4;}
 .sgd-tb.big{width:calc(var(--b)*1.18);height:calc(var(--b)*1.18);font-size:calc(var(--b)*.34);border-color:rgba(255,140,110,.85);background:radial-gradient(circle at 50% 35%,rgba(200,56,44,.75),rgba(80,14,10,.65));}
 .sgd-tb.sp{border-color:rgba(200,160,255,.5);color:rgba(255,255,255,.55);}
 .sgd-tb.sp.ready{border-color:#ffe08a;color:#fff;background:radial-gradient(circle at 50% 35%,rgba(255,210,90,.85),rgba(160,60,20,.75));animation:sgd-glow .6s ease-in-out infinite alternate;}
@@ -5786,6 +5867,10 @@
 .sgd-tl{display:grid;grid-template-columns:1fr 1fr;gap:calc(1*var(--u));}
 .sgd-tl>div{display:flex;flex-direction:column;gap:.5em;font:600 calc(1*var(--u))/1.3 ${SANS};}
 .sgd-tl .row{display:flex;align-items:center;gap:.6em;}
+.sgd-tl .row small{display:block;color:#ada392;font-weight:500;font-size:.88em;}
+.sgd-seq{margin-top:.8em;padding-top:.7em;border-top:1px solid rgba(243,201,105,.22);text-align:center;font:600 calc(1.15*var(--u))/1.3 ${SANS};letter-spacing:.08em;}
+.sgd-seq i{font:700 .9em/1 ${KAI};font-style:normal;color:#f3c969;margin-right:.8em;letter-spacing:.2em;}
+.sgd-seq small{display:block;margin-top:.25em;color:#ada392;font-weight:500;font-size:.8em;letter-spacing:0;}
 .sgd-chip{display:inline-grid;place-items:center;min-width:2.6em;height:2.6em;border-radius:50%;border:2px solid rgba(243,201,105,.7);background:rgba(40,34,48,.8);font:700 .9em/1 ${KAI};color:#fff4dc;flex:none;}
 .sgd-chip.big{background:rgba(160,40,30,.85);border-color:rgba(255,140,110,.85);}
 .sgd-chip.pa{background:rgba(40,70,110,.85);border-color:rgba(150,210,255,.85);}
@@ -6009,6 +6094,24 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
         f.type = 'bandpass'; f.Q.value = 3; f.frequency.setValueAtTime(3500, t); f.frequency.exponentialRampToValueAtTime(8000, t + 0.15);
         g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25 * vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
         src.start(t, 0.4, 0.2);
+      } else if (kind === 'clank') {
+        // 被挡：短促发闷的一声「铛」（两个低泛音，0.12 秒就收——和格开那一长声清亮的回响分得开）
+        for (const [fq, a, d] of [[640, 0.22, 0.12], [985, 0.12, 0.08]]) {
+          const o = ctx.createOscillator(), og = ctx.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(fq, t); o.frequency.exponentialRampToValueAtTime(fq * 0.9, t + d);
+          og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(a * vol, t + 0.003); og.gain.exponentialRampToValueAtTime(0.0001, t + d);
+          o.connect(og); og.connect(ctx.destination); o.start(t); o.stop(t + d + 0.02);
+          o.onended = () => { try { o.disconnect(); og.disconnect(); } catch (e) { /* 忽略 */ } };
+        }
+        f.type = 'bandpass'; f.Q.value = 2; f.frequency.value = 1800;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3 * vol, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+        src.start(t, 0.3, 0.06);
+      } else if (kind === 'slash') {
+        // 刃入肉甲：一小段由高到低扫下来的嘶声
+        f.type = 'bandpass'; f.Q.value = 0.9;
+        f.frequency.setValueAtTime(5200, t); f.frequency.exponentialRampToValueAtTime(1100, t + 0.09);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5 * vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+        src.start(t, 0.55, 0.12);
       } else if (kind === 'whoosh') {
         f.type = 'bandpass'; f.Q.value = 1.4;
         f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(2600, t + 0.12); f.frequency.exponentialRampToValueAtTime(700, t + 0.22);
@@ -6147,12 +6250,25 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
     }
   }
 
-  // 8 向摇杆：从摇杆中心算角度，45° 一个扇区；死区内不算方向（§5.2）
-  function padDir(dx, dy, dead) {
-    if (dx * dx + dy * dy < dead * dead) return { x: 0, up: false, down: false };
-    const a = Math.atan2(-dy, dx), sec = ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8;   // 0 右，1 右上，2 上 … 6 下，7 右下
-    const X = [1, 1, 0, -1, -1, -1, 0, 1][sec], up = sec >= 1 && sec <= 3, down = sec >= 5 && sec <= 7;
-    return { x: X, up, down };
+  // 8 向摇杆：从摇杆中心算角度；死区内不算方向（§5.2）。
+  // 手感修订（D13）：① 横向的扇区向上放宽到 35°（原先上下各 22.5°）——按住后退格挡时拇指往上漂一点不再变成后跳；
+  // ② prev（同一触点上一次的结果）在时带回差：出了死区要缩回到 0.65 倍才算松开（贴着死区边缘抖动不会连触成「双击冲刺」），
+  //    换扇区要多越过边界 6°（贴着边界不来回跳）。不传 prev 时无回差
+  const PAD_EDGE = [-22.5, 35, 67.5, 112.5, 145, 202.5, 247.5, 292.5, 337.5];   // 扇区 i（0 右，1 右上，2 上 … 6 下，7 右下）= (EDGE[i], EDGE[i+1]]，度
+  const PAD_RES = [1, 1, 0, -1, -1, -1, 0, 1].map((x, sec) => Object.freeze({ x, up: sec >= 1 && sec <= 3, down: sec >= 5 && sec <= 7, sec }));
+  const PAD_NONE = Object.freeze({ x: 0, up: false, down: false, sec: -1 });
+  function padDir(dx, dy, dead, prev) {
+    const had = !!prev && prev.sec >= 0, dz = had ? dead * 0.65 : dead;
+    if (dx * dx + dy * dy < dz * dz) return PAD_NONE;
+    let a = Math.atan2(-dy, dx) * 180 / Math.PI;       // 0 右，90 上
+    if (a <= PAD_EDGE[0]) a += 360;
+    if (had) {
+      const lo = PAD_EDGE[prev.sec] - 6, hi = PAD_EDGE[prev.sec + 1] + 6;
+      if ((a > lo && a <= hi) || (a - 360 > lo && a - 360 <= hi) || (a + 360 > lo && a + 360 <= hi)) return prev;
+    }
+    let sec = 0;
+    while (sec < 7 && a > PAD_EDGE[sec + 1]) sec++;
+    return PAD_RES[sec];
   }
 
   // 触摸按键（第四版，按 TOUCH_LAYOUT）：左下 8 向摇杆（同一指可滑动切换方向），右下 轻 / 中 / 重 / ⟨中+重⟩ / 格开 / 绝技（/ 防）；每个触点独立（多点触控）
@@ -6164,12 +6280,12 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
     L.style.cssText = 'left:0;bottom:calc(var(--b)*.52);'; R.style.cssText = 'left:calc(var(--b)*1.22);bottom:calc(var(--b)*.52);';
     U.style.cssText = 'left:calc(var(--b)*.61);bottom:calc(var(--b)*1.1);'; Dn.style.cssText = 'left:calc(var(--b)*.61);bottom:calc(var(--b)*-.06);transform:scale(.86);';
     const zones = new Map();
-    const zoneAt = (x, y) => {
-      const r = pad.getBoundingClientRect();
-      if (x < r.left - 40 || x > r.right + 40 || y < r.top - 50 || y > r.bottom + 40) return null;
+    // 手感修订：摇杆的触摸区比画出来的四个键大一圈（.sgd-pad::before）；按住之后拇指滑出多远都还算（原先滑出 40 px 就松开——
+    // 按住后退格挡时手指一漂，防就掉了），方向始终按「相对摇杆中心的角度」算
+    const zoneAt = (x, y, prev) => {
       const u = U.getBoundingClientRect(), d = Dn.getBoundingClientRect();
       const cx = (u.left + u.right) / 2, cy = (u.bottom + d.top) / 2;
-      return padDir(x - cx, y - cy, LP.deadZone);
+      return padDir(x - cx, y - cy, LP.deadZone, prev);
     };
     const sync = () => {
       const on = { left: false, right: false, up: false, down: false };
@@ -6178,11 +6294,11 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       L.classList.toggle('on', on.left); R.classList.toggle('on', on.right); U.classList.toggle('on', on.up); Dn.classList.toggle('on', on.down);
     };
     const opt = { passive: false };
-    pad.addEventListener('pointerdown', e => { e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch (err) { /* 忽略 */ } zones.set(e.pointerId, zoneAt(e.clientX, e.clientY)); sync(); }, opt);
+    pad.addEventListener('pointerdown', e => { e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch (err) { /* 忽略 */ } zones.set(e.pointerId, zoneAt(e.clientX, e.clientY, null)); sync(); }, opt);
     pad.addEventListener('pointermove', e => {
       if (!zones.has(e.pointerId)) return; e.preventDefault();
-      const z = zoneAt(e.clientX, e.clientY), o = zones.get(e.pointerId);
-      if (!z !== !o || (z && (z.x !== o.x || z.up !== o.up || z.down !== o.down))) { zones.set(e.pointerId, z); sync(); }
+      const o = zones.get(e.pointerId), z = zoneAt(e.clientX, e.clientY, o);
+      if (z !== o) { zones.set(e.pointerId, z); sync(); }
     }, opt);
     const end = e => { if (zones.delete(e.pointerId)) sync(); };
     for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(ev, end);
@@ -6264,6 +6380,8 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       this.disposed = false;
       this.introCam = 1;
       this.trailOn = [0, 0];
+      this.kickX = 0; this.kickZ = 0;      // 命中时镜头的一顿（位移 / 收近），真实时间里弹回
+      this.koCine = false; this.koAnnAt = 0;
       // 手机竖屏时 index.html 的「请横置设备」遮罩盖住画面：此时比试暂停（matchMedia.matches 不触发样式重算，可每帧读）
       this._rotHint = typeof document !== 'undefined' ? document.getElementById('rotate-hint') : null;
       try { this._rotMQ = window.matchMedia ? window.matchMedia('(orientation: portrait) and (max-width: 600px) and (pointer: coarse)') : null; } catch (e) { this._rotMQ = null; }
@@ -6566,7 +6684,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       const r = this.fxR, c = C(color);
       opts = opts || {};
       for (let i = 0; i < n; i++) {
-        const a = r.nextDouble() * Math.PI * 2, e = (r.nextDouble() - 0.35) * Math.PI * 0.8;
+        const a = r.nextDouble() * Math.PI * 2, e = (r.nextDouble() - 0.35) * Math.PI * 0.8 * (opts.spread || 1);
         const v = speed * (0.4 + r.nextDouble() * 0.8);
         this.sparks.add({ x, y, z, vx: Math.cos(a) * Math.cos(e) * v + (opts.dir || 0) * speed * 0.6, vy: Math.sin(e) * v + speed * 0.25, vz: Math.sin(a) * Math.cos(e) * v * 0.5,
           r: c.r, g: c.g, b: c.b, a: 1, size: (opts.size || 0.09) * (0.6 + r.nextDouble() * 0.8), life: (opts.life || 0.35) * (0.6 + r.nextDouble() * 0.7), grav: opts.grav === undefined ? 9 : opts.grav, drag: 2.2, ac: 1.5, floor: true });
@@ -6580,6 +6698,11 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
         this.dust.add({ x: x + (r.nextDouble() - 0.5) * 0.4, y: 0.08 + r.nextDouble() * 0.15, z: (r.nextDouble() - 0.5) * 0.6, vx: (dir || (r.nextDouble() < 0.5 ? -1 : 1)) * v * (0.4 + r.nextDouble()), vy: 0.3 + r.nextDouble() * 0.7 * scale, vz: (r.nextDouble() - 0.5) * v,
           r: c.r, g: c.g, b: c.b, a: 0.45, size: (0.35 + r.nextDouble() * 0.4) * scale, grow: 2.2, life: 0.7 + r.nextDouble() * 0.6, drag: 2.5, grav: -0.2, ac: 1.2 });
       }
+    }
+    // 镜头一顿（命中）：dir 出手方向，amt 沿该方向推开的距离（米），zoom 往里收的比例；updateCamera 里按真实时间弹回
+    kick(dir, amt, zoom) {
+      if (Math.abs(amt) > Math.abs(this.kickX)) this.kickX = dir * amt;
+      if (zoom > this.kickZ) this.kickZ = zoom;
     }
     star(x, y, color, size) {
       const s = this.stars.find(o => o.t >= 1) || this.stars[0];
@@ -6603,16 +6726,38 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
             const sp = e.move === 'special';
             const spc = (att.idx === 0 ? this.spA : this.spB).color || (att.idx === 0 ? this.colA : this.colB);
             const col = e.guarded ? '#bfe0ff' : sp ? spc : e.big ? '#ffc040' : '#fff0b0';
-            const n = e.guarded ? 10 : Math.round(10 + e.dmg * 2.2);
-            this.burst(e.x, e.y, 0.2, col, n, e.guarded ? 3.5 : 5 + e.dmg * 0.25, { dir: att.face, size: e.big ? 0.12 : 0.09 });
-            if (!e.guarded) this.burst(e.x, e.y, 0.2, '#ffffff', 6, 2.5, { dir: att.face, size: 0.14, life: 0.18, grav: 0 });
-            this.star(e.x, e.y, e.guarded ? '#a8d0ff' : sp ? spc : e.big ? '#ffd27a' : '#ffffff', (e.guarded ? 0.9 : 1.1) + Math.min(1.6, e.dmg * 0.09));
-            this.shake = Math.max(this.shake, e.guarded ? 0.04 : 0.05 + e.dmg * 0.012 + (e.big ? 0.06 : 0) + (e.riposte ? 0.06 : 0));
-            if (!e.guarded) this.war[def.idx].flashHit(e.big ? '#ffd0a0' : '#ffffff', e.big ? 0.95 : 0.8);
-            if (e.guarded) { sfx('duel', 0.8); this.floatDmg(e.x, e.y + 0.3, e.dmg > 0 ? String(e.dmg) : '格', 'g'); if (e.deflect) this.floatDmg(def.x, 2.4, '硬挡', 'lbl'); }
+            // 打击感修订：轻 / 中 / 重三档（lv 0 / 1 / 2）各有各的火花量、震屏、镜头一顿与受击反应；火花按兵器的种类出
+            // （刃：细长的金白火星顺着刀势飞；枪矛：一束向前的锥形火星；钝器：碎屑与一团尘；羽扇：淡青的风絮）
+            const lv = e.big || e.riposte || e.crit ? 2 : e.dmg >= 3 ? 1 : 0;
+            const wk = wpnKind(att), wdef = this.war[def.idx];
+            if (e.guarded) {
+              // 被挡：兵器相交处一小簇冷蓝的火星（不闪人）、守方脚下一线尘土向后拖、短促发闷的「铛」——和命中的暖色、闪白、肉声完全两样
+              this.burst(e.x, e.y, 0.2, '#bfe0ff', 9, 3.2, { dir: -att.face * 0.5, size: 0.08, life: 0.22 });
+              this.star(e.x, e.y, '#a8d0ff', 0.9 + Math.min(0.8, lv * 0.3));
+              this.puff(def.x + att.face * 0.2, 2 + lv, 0.45, att.face);
+              if (wdef.hitReact) { wdef.hitReact(0.012 + lv * 0.006, 0.03 + lv * 0.02, false, false); wdef.flashHit('#7fb4ff', 0.42); }
+              this.shake = Math.max(this.shake, 0.03 + lv * 0.012);
+              this.kick(att.face, 0.02 + lv * 0.012, 0);
+            } else {
+              const n = Math.round((wk === 'blunt' ? 6 : 9) + e.dmg * (wk === 'pierce' ? 1.6 : 2.0));
+              const v = 5 + e.dmg * 0.25;
+              if (wk === 'pierce') this.burst(e.x, e.y, 0.2, col, n, v * 1.25, { dir: att.face * 1.5, size: 0.08, life: 0.3, spread: 0.35 });
+              else if (wk === 'blunt') { this.burst(e.x, e.y, 0.2, col, n, v * 0.8, { dir: att.face, size: 0.15, life: 0.4 }); this.puff(def.x, 3 + lv * 2, 0.6 + lv * 0.15, att.face); }
+              else if (wk === 'fan') this.burst(e.x, e.y, 0.2, sp ? spc : '#d8fff4', n + 4, v * 0.7, { dir: att.face, size: 0.13, life: 0.5, grav: -1.5 });
+              else this.burst(e.x, e.y, 0.2, col, n, v, { dir: att.face, size: e.big ? 0.12 : 0.09 });
+              this.burst(e.x, e.y, 0.2, '#ffffff', 4 + lv, 2.5, { dir: att.face, size: 0.14, life: 0.14, grav: 0 });
+              this.star(e.x, e.y, sp ? spc : e.big ? '#ffd27a' : '#ffffff', 1.0 + lv * 0.35 + Math.min(1.4, e.dmg * 0.08));
+              this.shake = Math.max(this.shake, 0.035 + lv * 0.035 + e.dmg * 0.008 + (e.riposte ? 0.05 : 0));
+              // 镜头一顿：顺着出手的方向推一下、重的再往里收一点（真实时间里弹回，不加整屏的处理）
+              this.kick(att.face, 0.05 + lv * 0.05 + (e.crit ? 0.04 : 0), lv === 2 ? 0.035 + (e.crit ? 0.02 : 0) : lv === 1 ? 0.012 : 0);
+              if (wdef.hitReact) wdef.hitReact(0.022 + lv * 0.014, 0.06 + lv * 0.05, lv === 2, e.line === 'low');
+              wdef.flashHit(e.crit ? '#ffe9a8' : e.big ? '#ffd0a0' : '#ffffff', lv === 2 ? 1 : lv === 1 ? 0.85 : 0.7);
+            }
+            if (e.guarded) { sfx('duel', 0.55); synth('clank', 0.5 + lv * 0.15); this.floatDmg(e.x, e.y + 0.3, e.dmg > 0 ? String(e.dmg) : '格', 'g'); if (e.deflect) this.floatDmg(def.x, 2.4, '硬挡', 'lbl'); }
             else {
               sfx('hit', Math.min(1, 0.55 + e.dmg * 0.03));
-              if (e.big) synth('thud', 0.5);
+              if (wk === 'edge' || wk === 'pierce') synth('slash', 0.35 + lv * 0.2);
+              if (e.big || wk === 'blunt') synth('thud', wk === 'blunt' ? 0.45 + lv * 0.2 : 0.5);
               this.floatDmg(e.x, e.y + 0.3, String(e.dmg), e.crit ? 'big crit' : e.big ? 'big' : '');
               if (e.counter) this.floatDmg(e.x, e.y + 0.75, '破绽', 'lbl');
               if (e.riposte) {
@@ -6686,16 +6831,19 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
           case 'parry': {
             const att = sim.f[e.att], def = sim.f[e.def];
             // 火花四溅（冷白 + 金）、大星芒、地面冲击环、闪白、震屏、慢镜头、镜头推近
-            this.burst(e.x, e.y, 0.25, '#e4f6ff', 48, 7.5, { dir: att.face, size: 0.11, life: 0.5, grav: 6 });
-            this.burst(e.x, e.y, 0.25, '#ffd27a', 28, 5.5, { dir: att.face, size: 0.08, life: 0.45 });
-            this.burst(e.x, e.y, 0.25, '#ffffff', 10, 2.5, { size: 0.2, life: 0.16, grav: 0 });
-            this.star(e.x, e.y, '#eaf7ff', 4.2);
-            this.star(e.x, e.y, '#ffd27a', 2.6);
-            this.burst(e.x, e.y, 0.25, '#fff4d0', 20, 9.5, { size: 0.07, life: 0.38, grav: 3 });
+            // 打击感修订：火星数量减半、去掉那团大颗白粒（慢镜里停留太久，白茫茫一片把两个人都盖住了），闪白减轻；
+            // 认格开靠的是：金 + 冷白的大星芒、一圈金边、长长的金铁回响、慢镜与侧倾、被格开的人整个向后弹开
+            this.burst(e.x, e.y, 0.25, '#e4f6ff', 26, 7.5, { dir: att.face, size: 0.09, life: 0.45, grav: 6 });
+            this.burst(e.x, e.y, 0.25, '#ffd27a', 18, 5.5, { dir: att.face, size: 0.08, life: 0.45 });
+            this.star(e.x, e.y, '#eaf7ff', 3.6);
+            this.star(e.x, e.y, '#ffd27a', 2.4);
+            this.burst(e.x, e.y, 0.25, '#fff4d0', 12, 9.5, { size: 0.06, life: 0.34, grav: 3 });
             this.ring(def.x, '#a8d8ff', 4.4, 0.45);
-            this.screenFlash(0.32);
+            this.screenFlash(0.16);
             this.edgeFlash();
-            this.shake = Math.max(this.shake, 0.17);
+            this.shake = Math.max(this.shake, 0.13);
+            this.kick(-att.face, 0.1, 0.03);
+            if (this.war[att.idx].hitReact) this.war[att.idx].hitReact(0.03, 0.16, true, false);
             if (!sim.result) { this.slow = Math.min(this.slow, 0.28); this.slowT = Math.max(this.slowT, 0.34); }
             this.zoom = { who: def.idx, until: this.realT + 0.6, parry: true };
             this.war[att.idx].flashHit('#a8d8ff', 0.55);
@@ -6735,11 +6883,14 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
             break;
           }
           case 'ko': {
-            this.slow = 0.22; this.slowT = 1.25;
-            this.screenFlash(0.75);
+            // 打击感修订：最后一击先定住约 0.3 秒（规则里的定格 0.16 秒，画面放慢一半），再放慢到 0.22 倍看他飞出去，
+            // 「击破」两个大字等这一拍过了再出（原先和命中同一帧盖在两人身上；定格又被慢镜拉长到 0.7 秒，画面像卡住）
+            this.slow = 0.5; this.slowT = 9; this.koCine = true;
+            this.koAnnAt = this.realT + 0.55;
+            this.screenFlash(0.5);
             this.shake = 0.25;
-            this.zoom = { who: e.who, until: this.realT + 1.6, ko: true };
-            this.announce('击　破', 'red', null, 1.6);
+            this.kick(sim.f[1 - e.who].face, 0.16, 0.06);
+            this.zoom = { who: e.who, until: this.realT + 1.9, ko: true };
             synth('thud', 1);
             sfx('rock', 0.8);
             break;
@@ -6852,6 +7003,9 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       } else if (this.slowT > 0) { this.slowT -= dt; if (this.slowT <= 0) this.slow = 1; }
       // 终结技特写（§8.7）：打击停顿结束后放慢到 0.35 倍、0.2 秒
       if (this.finCine && sim.hitstop <= 0) { this.finCine = false; if (!sim.result) { this.slow = Math.min(this.slow, 0.35); this.slowT = Math.max(this.slowT, 0.2); } }
+      // KO：定格过后放慢到 0.22 倍 1.15 秒；「击破」在最后一击之后约半秒出
+      if (this.koCine && sim.hitstop <= 0) { this.koCine = false; this.slow = 0.22; this.slowT = 1.15; }
+      if (this.koAnnAt && this.realT >= this.koAnnAt) { this.koAnnAt = 0; if (!this.skipped) this.announce('击　破', 'red', null, 1.5); }
       const ts = hold ? 0 : DuelGame.speed * this.slow;
       this.acc += dt * ts;
       let n = 0;
@@ -6863,17 +7017,22 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       for (let i = 0; i < 2; i++) {
         const w = this.war[i];
         w.ctr = sim.countering(sim.f[i]) ? sim.f[i].counterUntil - sim.clock : 0;
-        w.update(frozen || sim.freeze[i] > 0 ? 0 : adt, frozen);
-        // 刀光
+        w.update(frozen || sim.freeze[i] > 0 ? 0 : adt, frozen, hold ? 0 : dt);
+        // 刀光：起手的后半段（兵器开始挥出）到判定结束——画在挥出去的那道弧上，不是收招的回程上
+        // （原先由 swing 事件在判定开始时才打开：兵器已经到位，刀光只描到收回的一段）
         const f = sim.f[i];
-        const on = this.realT < this.trailOn[i] || (f.state === 'special' && f.t > SPECIAL_FREEZE && !f.bow);
-        const trs = [this.trails[i * 2], this.trails[i * 2 + 1]];
+        const sph = w.swingPh;
+        const on = (sph === undefined ? this.realT < this.trailOn[i] : sph >= w.swingFrom && sph < TRAIL_PH1) || (f.state === 'special' && f.t > SPECIAL_FREEZE && !f.bow);
         const spc = (i === 0 ? this.spA : this.spB).color;
-        const tc = f.state === 'special' ? (spc || '#ffd060') : f.state === 'heavy' ? (f.charge > 0.8 ? '#ffb040' : '#ffe0a0') : '#dfe8ff';
+        // 颜色随招式的轻重：轻 冷白 / 中 白 / 重 暖黄 / 终结 金 / 蓄满的重击 橙
+        const mvv = f.mv;
+        const tc = f.state === 'special' ? (spc || '#ffd060') : f.state === 'heavy' ? (f.charge > 0.8 ? '#ffb040' : '#ffe0a0') : mvv && mvv.fin ? '#ffd27a' : mvv && mvv.type === 'H' ? '#ffe6b8' : mvv && mvv.type === 'M' ? '#f2f5ff' : '#dfe8ff';
+        const tcol = trailCol(tc);
         for (let k = 0; k < (w.wpn2 ? 2 : 1); k++) {
-          trs[k].on = on; trs[k].color.set(tc);
-          if (!frozen) trs[k].push(w.baseW[k], w.tipW[k]);
-          trs[k].update(adt);
+          const tr = this.trails[i * 2 + k];
+          tr.on = on; tr.color.copy(tcol);
+          if (!frozen) tr.push(w.baseW[k], w.tipW[k], adt);
+          tr.update(adt);
         }
         // 蓄力 / 怒气满：上升的光点
         if (!frozen && (f.state === 'charge' || f.rage >= 100 || (f.state === 'special' && f.t < SPECIAL_FREEZE))) {
@@ -6896,7 +7055,8 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       }
       if (this.motes.parts.length < 70) this.spawnMote(false);
       const scale = (SG.Gfx.height || 720) / (2 * Math.tan(this.camera.fov * M.deg2rad / 2)) * (SG.Gfx.renderer ? SG.Gfx.renderer.getPixelRatio() : 1);
-      this.sparks.update(adt, scale); this.dust.update(adt, scale); this.motes.update(dt, scale);
+      // 火花在慢镜里最多慢到六成（格开、终结、KO 的慢镜里火星不再停在半空糊成一团）；尘土跟规则时间
+      this.sparks.update(hold ? 0 : dt * DuelGame.speed * Math.max(0.6, this.slow), scale); this.dust.update(adt, scale); this.motes.update(dt, scale);
       for (const s of this.stars) {
         if (s.t >= 1) { s.s.visible = false; continue; }
         s.t = Math.min(1, s.t + adt / s.life);
@@ -6995,8 +7155,12 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       // 震屏
       this.shake = Math.max(0, this.shake - dt * 0.6) * Math.exp(-dt * 6);
       const s = this.shake, r = this.fxR;
-      cam.position.set(this.camPos.x + (r.nextDouble() - 0.5) * s * 2, this.camPos.y + (r.nextDouble() - 0.5) * s * 2, this.camPos.z);
-      cam.lookAt(this.camLook.x + (r.nextDouble() - 0.5) * s, this.camLook.y + (r.nextDouble() - 0.5) * s, 0);
+      // 命中的一顿：位移与收近约 0.12 秒内弹回（临界阻尼的样子：指数衰减）
+      const kd = Math.exp(-dt * 16);
+      this.kickX *= kd; this.kickZ *= kd;
+      const kx = this.kickX, kz = 1 - this.kickZ;
+      cam.position.set(this.camPos.x + kx + (r.nextDouble() - 0.5) * s * 2, this.camLook.y + (this.camPos.y - this.camLook.y) * kz + (r.nextDouble() - 0.5) * s * 2, this.camPos.z * kz);
+      cam.lookAt(this.camLook.x + kx * 0.6 + (r.nextDouble() - 0.5) * s, this.camLook.y + (r.nextDouble() - 0.5) * s, 0);
       // 格开得手：约 3° 的镜头侧倾，0.35 秒内回正
       if (z && z.parry && this.realT < z.until) { const u = M.clamp01(1 - (z.until - this.realT) / 0.6); if (u < 0.6) cam.rotateZ(0.055 * Math.sin(u / 0.6 * Math.PI) * (sim.f[z.who].face || 1)); }
       if (z && z.fin && this.realT < z.until) { const u = M.clamp01(1 - (z.until - this.realT) / 0.55); cam.rotateZ(0.035 * Math.sin(u * Math.PI) * (sim.f[z.who].face || 1)); }   // 终结技侧倾 2°
@@ -7108,6 +7272,14 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
         tick();
       });
     }
+    // 测试钩子（DuelGame.manualClock = true 时主循环不再自己走）：推进 n 帧、每帧 dt 秒，最后渲染一次。
+    // 软件渲染下每秒只有十来帧，看动作要靠它一帧一帧地截图（tests/duel.html ?manual=1）
+    advance(n, dt) {
+      if (this.disposed) return;
+      dt = dt || DT;
+      for (let i = 0; i < (n || 1); i++) this.update(dt);
+      SG.Gfx.render();
+    }
     doSkip() {
       if (this.skipped || this.player !== null) return;
       this.skipped = true;
@@ -7154,44 +7326,39 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       const me = this.player === 0 ? this.genA : this.genB, foe = this.player === 0 ? this.genB : this.genA;
       const card = document.createElement('div');
       card.className = 'sgd-card';
-      const vs = '<div class="vs">攻击力与伤害取决于武力：<b>' + SG.esc(me.name) + ' ' + warOf(me) + '</b> 对 <b>' + SG.esc(foe.name) + ' ' + warOf(foe) + '</b></div>';
       const k = s => '<b class="sgd-k">' + s + '</b>';
       // 第四版（COMBAT-V4 §5.4）：招式谱一行 + 第一次第四版单挑的操作更新提示
+      // 精简（打击感修订）：原先八行、每行带两三句小字，手机横屏上铺满整屏、开打前读不完。现在五行 + 招式谱一行，
+      // 每行只留「按什么 = 做什么」；细则（格开的倍率与冷却、蹲挡 / 对空、J 起手……）在对战里靠提示与招式谱条学
       const st = this.settings || loadSettings(), KL = keyLabels(st);
       const ce = SG.Combos && SG.Combos.of ? (function () { try { return SG.Combos.of(me); } catch (e) { return null; } })() : null;
       const seq = ce ? ce.seq : (this.sim.f[this.player].seqStr || DEFAULT_SEQ);
       const gl = t => '<b style="color:' + GLYPH_COLOR[t] + '">' + GLYPH[t] + '</b>';
-      const scroll = seq.slice(0, 7).split('').map(gl).join(' ') + ' · ' + gl(seq[7]) + (ce && ce.finisher ? ' ' + SG.esc(ce.finisher.name) : '');
+      const scroll = seq.slice(0, 7).split('').map(gl).join(' ') + ' · ' + gl(seq[7]) + (ce && ce.finisher ? ' <span style="white-space:nowrap">' + SG.esc(ce.finisher.name) + '</span>' : '');
       const keysOf = seq.split('').map(t => KL[t]).join(' ');
-      // J 起手（jEntry）：第 1 步是中击的招式谱也能用轻击开始（代替第 1 步，或从第 2 步起）
-      const je = jEntry(seq), jNote = seq[0] === 'M' && je >= 0 ? '；' + KL.L + ' 也能起手（' + (je === 0 ? '代替第一式' : '从第二式起') + '，更快但稍轻）' : '';
       const touchCard = SG.isTouch && !this.hybrid;
       const banner = !st.bannerSeen ? '<div class="vs" style="color:#ffd27a">' + (touchCard
-        ? '操作更新：格挡改为按住背向对手的方向；新增「中」击，「中+重」为跃劈；▼ 蹲下，↙ / ↘ 背向为下段格挡。'
-        : '操作更新：格挡改为按住背向对手的方向；' + KL.H + ' 为重击，' + KL.M + ' 为中击；↓ 蹲下，↓+背向为下段格挡。') + '</div>' : '';
+        ? '操作更新：按住背向对手的方向 = 格挡；新增「中」击与「中+重」跃劈。'
+        : '操作更新：按住背向对手的方向 = 格挡；' + KL.M + ' 中击，' + KL.H + ' 重击。') + '</div>' : '';
       if (!st.bannerSeen) { try { saveSettings({ bannerSeen: true }); } catch (e) { /* 忽略 */ } }
-      if (SG.isTouch && !this.hybrid) {
-        card.innerHTML = '<h2>操作方法</h2>' + banner + vs + '<div class="sgd-tl"><div>' +
-          '<div class="row"><span class="sgd-chip">◀</span><span class="sgd-chip">▶</span>移动（双击冲刺 / 后撤步）· 按住背向对手 = 格挡</div>' +
-          '<div class="row"><span class="sgd-chip">▼</span>蹲 · ↙ / ↘ 背向 = 下段格挡</div>' +
-          '<div class="row"><span class="sgd-chip">▲</span>跳（空中攻击须站立格挡）</div></div><div>' +
-          '<div class="row"><span class="sgd-chip big">轻</span><span class="sgd-chip">中</span><span class="sgd-chip">重</span>重：按住蓄力，满蓄破防</div>' +
-          '<div class="row"><span class="sgd-chip">中+重</span>跃劈（中段，蹲挡挡不住）</div>' +
-          '<div class="row"><span class="sgd-chip pa">格开</span>来招打到前一瞬轻触：弹开对手，反击 ×1.5 不可挡；落空有破绽，冷却 2.5 秒。连段第三击起可看破</div>' +
-          '<div class="row"><span class="sgd-chip">绝技</span>怒气满时「' + SG.esc(sp.name) + '」</div>' +
-          '<div class="row"><span class="sgd-chip">招式谱</span>' + scroll + (jNote ? '<small>' + jNote.slice(1).replace(KL.L, '轻') + '</small>' : '') + '</div></div></div>' +
+      if (touchCard) {
+        card.innerHTML = '<h2>操作方法</h2>' + banner + '<div class="sgd-tl"><div>' +
+          '<div class="row"><span class="sgd-chip">◀</span><span class="sgd-chip">▶</span>移动 · 按住后退 = 格挡<small>双击 = 冲刺 / 后撤</small></div>' +
+          '<div class="row"><span class="sgd-chip">▼</span><span class="sgd-chip">▲</span>蹲（↙ 下段格挡）· 跳</div>' +
+          '<div class="row"><span class="sgd-chip pa">格开</span>来招打到前一瞬轻触：弹开并反击</div></div><div>' +
+          '<div class="row"><span class="sgd-chip big">轻</span><span class="sgd-chip">中</span><span class="sgd-chip">重</span>重：按住蓄力破防</div>' +
+          '<div class="row"><span class="sgd-chip">中+重</span>跃劈（蹲着挡不住）</div>' +
+          '<div class="row"><span class="sgd-chip">绝技</span>怒气满时「' + SG.esc(sp.name) + '」</div></div></div>' +
+          '<div class="sgd-seq"><i>招式谱</i>' + scroll + '<small>依次按、踩准节拍，连成八式</small></div>' +
           '<div class="go">轻触开始</div>';
       } else {
-        card.innerHTML = '<h2>操作方法</h2>' + banner + vs + '<div class="sgd-rows">' +
-          '<div class="keys">' + k('←') + k('→') + '<span style="opacity:.6">/</span>' + k('A') + k('D') + '</div><div class="desc">移动 · 按住背向对手 = 格挡<small>向前双击冲刺，向后双击后撤步' + (st.guardBtn ? '；' + k('O') + ' 原地格挡' : '') + '</small></div>' +
-          '<div class="keys">' + k('↓') + k('S') + '</div><div class="desc">蹲<small>↓ + 背向 = 下段格挡；↓ + ' + KL.L + ' / ' + KL.M + ' 下段，↓ + ' + KL.H + ' 上挑（对空）</small></div>' +
-          '<div class="keys">' + k('↑') + k('W') + k('空格') + '</div><div class="desc">跳<small>空中攻击须站立格挡</small></div>' +
-          '<div class="keys">' + k(KL.L) + k(KL.M) + k(KL.H) + '</div><div class="desc">轻 · 中 · 重<small>重：按住蓄力，满蓄破防</small></div>' +
-          '<div class="keys">' + k(KL.M) + '+' + k(KL.H) + '</div><div class="desc">跃劈<small>中段，蹲挡挡不住</small></div>' +
-          '<div class="keys"><b class="sgd-k pk">U</b></div><div class="desc">格开<small>来招打到前一瞬轻按（约 ' + Math.round(parryWindow(warOf(me)) * 100) / 100 + ' 秒）：弹开对手，反击一击 ×1.5 不可挡；落空有破绽，冷却 2.5 秒。连段第三击起可看破；满蓄重击见刃口闪光即按</small></div>' +
+        card.innerHTML = '<h2>操作方法</h2>' + banner + '<div class="sgd-rows">' +
+          '<div class="keys">' + k('←') + k('→') + '</div><div class="desc">移动 · 按住后退 = 格挡<small>双击冲刺 / 后撤 · ' + k('↓') + ' 蹲、下段格挡 · ' + k('↑') + ' 跳' + (st.guardBtn ? ' · ' + k('O') + ' 原地格挡' : '') + '</small></div>' +
+          '<div class="keys">' + k(KL.L) + k(KL.M) + k(KL.H) + '</div><div class="desc">轻 · 中 · 重<small>' + KL.H + ' 按住蓄力破防 · ' + KL.M + '+' + KL.H + ' 跃劈（蹲着挡不住）</small></div>' +
+          '<div class="keys"><b class="sgd-k pk">U</b></div><div class="desc">格开<small>来招打到前一瞬按：弹开并反击；按空了有破绽</small></div>' +
           '<div class="keys"><b class="sgd-k r">I</b></div><div class="desc">绝技「' + SG.esc(sp.name) + '」<small>怒气满时</small></div>' +
-          '<div class="keys">招式谱</div><div class="desc">' + scroll + '<small>依次按 ' + keysOf + '（踩准节拍连成八式）' + jNote + '</small></div>' +
-          '</div>' + (this.hybrid ? '<div class="vs">触摸屏：左下摇杆移动 / 蹲 / 跳，右下按钮出招</div>' : '') + '<div class="go">' + (this.hybrid ? '按任意键或轻触开始' : '按任意键开始') + '</div>';
+          '</div><div class="sgd-seq"><i>招式谱</i>' + scroll + '<small>依次按 ' + keysOf + '，踩准节拍连成八式</small></div>' +
+          (this.hybrid ? '<div class="vs">触摸屏：左下摇杆移动 / 蹲 / 跳，右下按钮出招</div>' : '') + '<div class="go">' + (this.hybrid ? '按任意键或轻触开始' : '按任意键开始') + '</div>';
       }
       this.root.appendChild(card);
       await new Promise(res => {
@@ -7290,6 +7457,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
             requestAnimationFrame(loop);
             const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
             last = now;
+            if (DuelGame.manualClock) return;     // 测试：时钟交给 advance()（逐帧截图用）
             try { this.update(dt); SG.Gfx.render(); } catch (e) { if (!this._err) { this._err = true; console.error(e); } }
           };
           requestAnimationFrame(loop);
@@ -7448,6 +7616,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
     speed: 1,
     enabled: true,
     active: null,
+    manualClock: false,                 // 测试：true 时独立测试页的主循环不推进，由 DuelGame.active.advance(n, dt) 逐帧推进
     shouldPlay,
     perform,
     simulate,

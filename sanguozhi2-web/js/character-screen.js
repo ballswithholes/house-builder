@@ -527,7 +527,7 @@
         page.dataset.tab = st.tab;
         const x = st.gen;
         try {
-          const B = BUILD[st.tab] || (EXTRA[st.tab] && EXTRA[st.tab].build);
+          const B = (EXTRA[st.tab] && EXTRA[st.tab].build) || BUILD[st.tab];   // 登记的页签优先（关系 = ENGAGEMENT §11.4）
           if (B) B(page, x, st);
         } catch (e) { console.error(e); h('div', 'sg-empty', '这一页暂时无法显示', page); }
         if (SG.Motion) SG.Motion.play(page, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { dur: 160 });

@@ -53,6 +53,13 @@ const SCREENS = [
   ['shop', 'shop'], ['titles', 'titles'],
   ['tourney-announce', 'tourney', { view: 'announce' }], ['tourney-entry', 'tourney', { view: 'entry' }], ['tourney-bracket', 'tourney', { view: 'bracket' }],
   ['tourney-match', 'tourney', { view: 'match' }], ['tourney-podium', 'tourney', { view: 'podium' }], ['tourney-hall', 'tourney', { view: 'hall' }],
+  // 第四版 ENGAGEMENT（SG.EngageScreen.preview；规则未载入时整组记为「未载入」）
+  ['engage-card', 'engage', { view: 'card' }], ['engage-result', 'engage', { view: 'card-result' }], ['engage-festival', 'engage', { view: 'festival' }],
+  ['engage-wenhui', 'engage', { view: 'wenhui' }], ['engage-demand', 'engage', { view: 'demand' }],
+  ['engage-build', 'engage', { view: 'build' }], ['engage-caravan', 'engage', { view: 'caravan' }], ['engage-explore', 'engage', { view: 'explore' }], ['engage-overview', 'engage', { view: 'overview' }],
+  ['engage-missions', 'engage', { view: 'missions' }], ['engage-diplomacy', 'engage', { view: 'diplomacy' }], ['engage-bonds', 'engage', { view: 'bonds' }, 1200],
+  ['engage-feats', 'engage', { view: 'feats' }], ['engage-board', 'engage', { view: 'board' }], ['engage-review', 'engage', { view: 'review' }], ['engage-codex', 'engage', { view: 'codex' }],
+  ['engage-victory-path', 'engage', { view: 'victory-path' }], ['engage-victory', 'engage', { view: 'victory' }], ['engage-touhu', 'engage', { view: 'touhu' }], ['engage-debate', 'engage', { view: 'debate' }],
   ['dock-locked', 'dock', { noTokens: true }],
 ];
 const q = new URLSearchParams(location.search);

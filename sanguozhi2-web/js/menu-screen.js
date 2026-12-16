@@ -325,21 +325,25 @@
       const items = SG.Items && SG.Items.enabled !== false && g && g.items;
       let book = '';
       try { if (items && SG.Items.collection) { const cl = SG.Items.collection(g.player); book = (cl.seen || 0) + ' / ' + (cl.total || 0); } } catch (e) { book = ''; }
+      // 第四版 ENGAGEMENT §16：功业录 · 天下榜 · 国策 · 营建总览 · 商队探索 · 外交 由 SG.EngageScreen.dossier() 给出 [状态, 打开]
+      let ES = {};
+      try { ES = SG.EngageScreen && SG.EngageScreen.dossier ? SG.EngageScreen.dossier() || {} : {}; } catch (e) { ES = {}; }
+      const eng = k => (ES[k] ? [ES[k][0], ES[k][1]] : [null]);
       const T = [
         ['图鉴', 'book', items ? book || '装备图鉴' : null, () => SG.ShopScreen.open({ city: g.cities[g.ruler(g.player).city], tab: 'book' })],
         ['大事记', 'chronicle', g ? (g.log || []).length + ' 条' : '', () => SG.Game.strategy.chronicle()],
         ['天下势力', 'factions', g ? g.factions.filter(f => f.alive).length + ' 家' : '', () => SG.Game.strategy.factionInfo()],
         ['年历', 'calendar', g ? g.year + '年' + g.month + '月' : '', () => UI().notice('年　历', SG.Shell ? SG.Shell._yearStrip(g) : '')],
         ['官制', 'titles', SG.TitleUI ? '官位与人选' : null, () => SG.TitleUI.open()],
-        ['功业录', 'level', null], ['天下榜', 'prestige', null], ['英雄榜', 'tourney', SG.TourneyScreen ? '历届武林大会' : null, () => SG.TourneyScreen.hall()],
-        ['国策', 'missions', null], ['营建总览', 'build', null], ['商队 · 探索', 'caravan', null], ['外交', 'diplomacy', null],
+        ['功业录', 'level', ...eng('功业录')], ['天下榜', 'prestige', ...eng('天下榜')], ['英雄榜', 'tourney', SG.TourneyScreen ? '历届武林大会' : null, () => SG.TourneyScreen.hall()],
+        ['国策', 'missions', ...eng('国策')], ['营建总览', 'build', ...eng('营建总览')], ['商队 · 探索', 'caravan', ...eng('商队 · 探索')], ['外交', 'diplomacy', ...eng('外交')],
       ];
       for (const [name, ic, status, fn] of T) {
         const on = status !== null && status !== undefined && fn;
         const t = h('button', 'sg-dtile' + (on ? '' : ' is-off'), icon(ic, 48) + '<b class="sg-kai">' + esc(name) + '</b><span>' + esc(on ? status : '尚未开放') + '</span>', grid);
         t.type = 'button';
         t.addEventListener('click', () => {
-          if (!on) { UI().deny(t, '「' + name + '」随第四版的相应系统开放（尚未载入）。'); return; }
+          if (!on) { UI().deny(t, '「' + name + '」本局未开启。'); return; }
           UI().sfx('ui-press-paper');
           st.win.close();
           setTimeout(() => { try { fn(); } catch (e) { console.error(e); } }, 180);
