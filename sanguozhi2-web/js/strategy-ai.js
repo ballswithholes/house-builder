@@ -729,6 +729,7 @@
     coalitionShare: 0.3,    // 某势力占全图城数达此比例且 ≥ 2 倍于己时，视为公敌
     lossDiv: 6000,          // 出征的价值里，每折损这么多兵扣 1 分（库里的金够把全军重征几遍时，按倍数放宽：兵是金换来的）
     siegeCities: 4,         // 围攻：城数 ≥ 对手的这么多倍、金又充裕时，明知一战拿不下也轮番攻打（对手补不过来）
+    opening: { easy: 9, normal: 6, hard: 3 },   // 开局：这么多个月内群雄各自经营，只取空城，不攻有主的城（否则开局第一个月就有三家被灭，玩家还没动手天下已变）
     rest: { easy: 6, normal: 4, hard: 1 },   // 整顿：攻下一座有主的城后，隔这么多个月才再攻城（空城与围攻不限）——一家一年至多拿下 12 / rest 座
     tributeCities: 2,       // 事大：城数不超过此的小国向压得过自己的强邻纳贡求盟
     plotP: 0.22,            // 拉拢：成功率不低于此才动手；否则先离间
@@ -1042,24 +1043,26 @@
     }
 
     // ---- 0b 事大：一两座城的小国，邻着压得过自己的大国时纳贡求盟（盟约只剩两个月时提前续；不找玩家——玩家自己来谈）----
-    if (tokens > 0 && nCities <= AI.tributeCities && (g.monthIndex + f) % 2 === 0) {
+    // 每月至多向两家纳贡（四面皆强邻的城邦要同时稳住两头；本月被拒的不再求）
+    for (let rep = 0, asked = []; rep < 2 && tokens > 0 && nCities <= AI.tributeCities; rep++) {
       let big = -1, bk = 0, from = null;
       const nf = g.factions.length;
       for (const c of my) {
         const ga = Math.max(1, garrison(c));
         for (const j of c.links) {
           const n = g.cities[j], o = n.owner;
-          if (o < 0 || o === f || o === g.player || noAttack(o, f) || g.cityCount(o) <= nCities || !hasOtherFoe(o, f)) continue;
+          if (o < 0 || o === f || o === g.player || asked.indexOf(o) >= 0 || noAttack(o, f) || g.cityCount(o) <= nCities || !hasOtherFoe(o, f)) continue;
           const until = g.alliance[o * nf + f] || 0;
           if (until - g.monthIndex > 2 || (g.allied(o, f) && until <= g.monthIndex)) continue;   // 盟约还长，或另有盟约（ENGAGEMENT）
           const k = strike(n) / ga;
           if (k > 0.9 && k > bk) { bk = k; big = o; from = c; }
         }
       }
-      if (big >= 0) {
-        const gift = Math.min(Balance.AllianceGift, Math.floor(Math.max(0, from.gold - 50)));
-        if (gift >= 50) { Commands.ally(from, f, big, gift, null); St.allies++; St.tributes++; spend(false); }
-      }
+      if (big < 0) break;
+      asked.push(big);
+      const gift = Math.min(Balance.AllianceGift, Math.floor(Math.max(0, from.gold - 50)));
+      if (gift < 50) break;
+      Commands.ally(from, f, big, gift, null); St.allies++; St.tributes++; spend(false);
     }
 
     // ---- 1 守：受威胁的城（邻敌一次出击压得过守备）先补兵，再调援军；君主不留在守不住的前线 ----
@@ -1095,7 +1098,8 @@
       for (const c of my) for (const j of c.links) { const n = g.cities[j]; if (canTarget(n)) { if (!targets.has(n)) targets.set(n, []); targets.get(n).push(c); } }
       let best = null, bestSiege = null; objective = null;
       const foodOk = facFood() > 3;
-      const resting = fa.aiWon !== undefined && g.monthIndex - fa.aiWon < AI.rest[diff()];   // 整顿中：只取空城
+      const opening = g.monthIndex < ScenarioData.StartYear * 12 + ScenarioData.StartMonth + (AI.opening[diff()] || 0);   // 开局：只取空城
+      const resting = opening || (fa.aiWon !== undefined && g.monthIndex - fa.aiWon < AI.rest[diff()]);   // 整顿中：只取空城
       for (const [T, sources] of targets) {
         if (T.owner === g.player && attackedPlayer) continue;
         const op = planTarget(f, T, sources, P, leader);
@@ -1103,7 +1107,7 @@
         if (op.win) { if (resting && !op.empty) { if (!objective) objective = { T, S: op.waves[0].S, k: 0 }; continue; } if (op.value > 0.35 && (!best || op.value > best.value)) best = op; }
         else if (op.pd > 0) {
           const k = op.pa / op.pd * (cityWorth(T) + 0.6); if (!objective || k > objective.k) objective = { T, S: op.waves[0].S, k };
-          if (op.siege > 0.05 && outmatch(T.owner) && (!bestSiege || op.siege > bestSiege.siege)) bestSiege = op;
+          if (op.siege > 0.05 && !opening && outmatch(T.owner) && (!bestSiege || op.siege > bestSiege.siege)) bestSiege = op;
         }
       }
       // 围攻：没有拿得下的城，但家大业大、对手补不过来——轮番攻打，耗到城破

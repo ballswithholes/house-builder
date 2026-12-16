@@ -184,6 +184,10 @@ does not cheat: same tokens, same `Commands` and formulas, no sight of hidden of
   neighbours (pacts with the player are always kept; formal alliances run to expiry).
 - Pace: after taking an occupied city a faction consolidates for `AI.rest[difficulty]`
   months (6 / 4 / 1); larger realms need a clearer edge (`AI.sprawl`).
+- Opening: for the first `AI.opening[difficulty]` months (9 / 6 / 3) nobody attacks an
+  occupied city — rulers only take empty ones — so no faction is gone before the
+  player's first turns. States of one or two cities may buy protection from up to two
+  stronger neighbours a month (`AI.tributeCities`).
 - Tunables and counters: `StrategyAI.AI` (`AI.stats` counts attacks, sieges, plots …).
 - Saved AI state lives on the objects it concerns: `general.aiMoved`, `faction.aiWon`,
   `faction.aiPlot` (month indexes) and `G.difficulty` (`'easy' | 'normal' | 'hard'`,

@@ -2300,6 +2300,12 @@
   // ================================================================ 功业（§14）==
   const ACH = () => { const d = D(); if (!d._ach) Object.defineProperty(d, '_ach', { value: Object.fromEntries(d.achievements.map(a => [a.id, a])), enumerable: false }); return d._ach; };
   function itemsOwned(f) { const I = SG.Items; if (!I || I.enabled === false || !G().items || !I.instancesOf) return []; try { return I.instancesOf(f).map(u => { const r = I.inst ? I.inst(u) : null; return r ? r.id : null; }).filter(Boolean); } catch (e) { return []; } }
+  // 开局自带的装备不算功业（否则刘备第一个月就凭关张的兵器连得三项、声望 +65）：只数开局之后到手的
+  function itemsGained(f) {
+    const I = SG.Items; if (!I || I.enabled === false || !G().items || !I.instancesOf) return [];
+    const SD = SG.ScenarioData, start = SD ? SD.StartYear * 12 + SD.StartMonth : -1;
+    try { return I.instancesOf(f).map(u => { const r = I.inst ? I.inst(u) : null; return r && !(r.since <= start) ? r.id : null; }).filter(Boolean); } catch (e) { return []; }
+  }
   function achTest(a, f) {
     const g = G(), cs = g.citiesOf(f);
     const [ck, arg0] = String(a.cond).split(':');
@@ -2318,8 +2324,8 @@
       case 'farRel': return g.factions.some(h => h.alive && h.id !== f && rel(f, h.id) >= n && facDistance(f, h.id, 12) >= 8);
       case 'caravanFamilies': return (st().counters[f + ':caravanFams'] || '').split(',').filter(Boolean).length >= n;
       case 'event': return getCnt(f, 'event:' + arg0) >= 1;
-      case 'itemsOwned': return itemsOwned(f).length >= n;
-      case 'rareOwned': case 'epicOwned': { const I = SG.Items; if (!I || !I.tier) return false; const t = ck === 'rareOwned' ? 2 : 3; return itemsOwned(f).filter(id => I.tier(id) >= t).length >= n; }
+      case 'itemsOwned': return itemsGained(f).length >= n;
+      case 'rareOwned': case 'epicOwned': { const I = SG.Items; if (!I || !I.tier) return false; const t = ck === 'rareOwned' ? 2 : 3; return itemsGained(f).filter(id => I.tier(id) >= t).length >= n; }
       case 'codexPct': { const I = SG.Items; if (!I || I.enabled === false || !g.items || !I.collection) return false; try { const c = I.collection(f); return c.total > 0 && c.seen / c.total >= +arg0; } catch (e) { return false; } }
       case 'item': return itemsOwned(f).indexOf(arg0) >= 0;
       case 'gens': return g.generalsOf(f).length >= n;
