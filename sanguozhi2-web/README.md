@@ -29,6 +29,19 @@ characters, soldiers, portraits, music and sound — is generated in code. Open
   lures away wavering enemy officers. Three difficulty levels (从容 / 寻常 / 争霸)
   change how hard they press you, not the rules. Everyone starts with full armies
   and enough gold and food; 全城征兵 / 全城操练 recruit or drill a whole city with one token.
+- **A world to govern, not only to conquer** (v5): 营建 projects, 通商 caravans, 探索
+  expeditions, 邦交 (gifts, alliances, marriages, trade pacts, tribute), event cards
+  with choices, festivals and 文会, 国策 missions, bonds between officers, and a
+  records hall with achievements, rankings, annals and an item codex. Four peaceful
+  victories exist beside conquest.
+- **入城** (v5): every city opens as a zoomable living diorama in its own culture's
+  architecture (twelve families from 华夏 to Rome). Sixteen buildings grow through
+  five stages with the city's real numbers; tap one to see what drives it and run
+  its command.
+- **武林大会** (v5): each January the realm's best duelists meet in a stadium; enter
+  your generals, fight or watch the bracket, and win gold, items and renown.
+- **Battlefield AI** (v5): the computer plans its whole side each action — it
+  focuses targets, guards its commander, holds gates and pulls back mauled units.
 - **Smooth 3D models** (`js/figure.js`): skinned generals, soldiers and horses
   in a Dynasty Warriors-like style, with layered armour, capes, plumes and
   signature weapons (青龙偃月刀, 丈八蛇矛, 方天画戟 …); faces match the portraits;
@@ -40,7 +53,8 @@ characters, soldiers, portraits, music and sound — is generated in code. Open
   in (sea attacks land on the beach). Lakes and sea are impassable water.
 - **攻击** cuts to a clash of the two armies with troop counters, like the
   original. Animation is on by default; the 动画 button switches it
-  on / fast / off.
+  on / fast / off. The losing line visibly gives ground, and an army crit
+  (会心一击) gets its own beat: the general strikes from the front rank.
 - **必杀**: every general has a unique special attack. Generals gain experience
   and levels (1–10) from fighting; with higher 武力 they learn more and stronger
   special attacks, and with higher 智力 more and stronger 计策 (18 tactics in
@@ -65,6 +79,10 @@ characters, soldiers, portraits, music and sound — is generated in code. Open
 - `node tests/move.js` — moving generals between cities.
 - `node tests/world.js` — world scenario data and all-AI balance runs.
 - `node tests/duel-bots.js` — duel AI, parry and button-mashing bots.
+- `node tests/battle-ai.js` — battlefield AI against the previous AI.
+- `node tests/engage.js`, `tests/tourney.js`, `tests/city-layout.js`, `tests/titles.js`,
+  `tests/items.js`, `tests/econ.js`, `tests/save-v4.js` — the v4/v5 systems;
+  `node tests/v4-all.js` runs their cross-system gates.
 - Browser test pages in `tests/*.html` (figures, portraits, clash, specials,
   duel, music, world map, battle view, UI). `node tests/gen-world-cities.js`
   refreshes the world map page's city list from `js/world-data.js`.
