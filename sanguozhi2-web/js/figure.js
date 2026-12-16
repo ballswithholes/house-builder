@@ -2233,7 +2233,9 @@
     const gen = look.kind === 'general';
     const yb = (gen ? 0.32 : 0.62) * k;
     const sy = kit.shoulderY + 0.02 * k, sr = kit.shoulderR * 1.04;
-    const rows = D.det >= 2 ? 5 : D.det >= 1 ? 3 : 2;
+    // 美术精修：披风是一幅带垂褶的布（Kit.drape）——行列加密，褶自肩下起越往下摆越深，下摆有高低，褶谷压暗；
+    // 低细节层（士兵群）仍是原来的平板（三角形数不变）
+    const rows = D.det >= 2 ? 8 : D.det >= 1 ? 4 : 2;
     const prof = [];
     for (let i = 0; i <= rows; i++) {
       const t = i / rows, y = lerp(sy, yb, Math.pow(t, 0.95));
@@ -2242,16 +2244,28 @@
     }
     const v0 = M.vertexCount;
     M.bone = B.chest;
-    M.panel([0, 0, -0.02 * k], 112, 248, D.det >= 2 ? 6 : 4, prof, 0.9, X.cape, X.capeIn, 0.012);
+    kit.drape([0, 0, -0.02 * k], 112, 248, D.det >= 2 ? 12 : D.det >= 1 ? 5 : 4, prof, 0.9, X.cape, X.capeIn, 0.012,
+      D.det >= 1 ? { amp: gen ? 0.07 : 0.05, n: D.det >= 2 ? 4 : 2, ph: 25, hem: 0.022 * k, y0: sy - 0.1 * k, y1: yb, shade: 0.24 } : null);
     // 肩上的披风领（小披肩），挂在胸骨上
     if (D.det >= 2) {
       M.color = shT(X.cape, 0.9);
-      M.panel([0, 0, -0.015 * k], 70, 290, 8, [[0.11 * k, kit.neckY + 0.03 * k], [sr * 1.02, sy + 0.005 * k], [sr * 1.06, sy - 0.05 * k]], kit.depthK * 1.15, shT(X.cape, 0.9), X.capeIn, 0.01);
+      M.panel([0, 0, -0.015 * k], 70, 290, 10, [[0.11 * k, kit.neckY + 0.03 * k], [sr * 1.02, sy + 0.005 * k], [sr * 1.06, sy - 0.05 * k]], kit.depthK * 1.15, shT(X.cape, 0.9), X.capeIn, 0.01);
+      // 系带：两肩前的披风角之间一道略垂的带，胸口一枚金扣
+      if (gen) {
+        const dk = kit.depthK * 1.15, P0 = s => { const a = s * 70 * D2R, r = sr * 1.05; return [r * Math.sin(a), sy - 0.035 * k, r * Math.cos(a) * dk - 0.015 * k]; };
+        const mid = kit.torsoPt(0, sy - 0.1 * k, 0.03 * k);
+        M.color = shT(X.cape, 0.8);
+        for (const s of [1, -1]) kit.ribbon([P0(s), V3lerp(P0(s), mid, 0.55, [0, -0.012 * k, 0.03 * k]), mid], 0.022 * k, 0.018 * k, [s * 0.5, 0.2, 1], { seg: 3, thick: 0.005 });
+        M.color = X.goldLight || C3(PALF.goldLight);
+        M.push().translate(mid[0], mid[1], mid[2] + 0.006).rotate(90, 0, 0);
+        M.cylinder([0, -0.006, 0], 0.02 * k, 0.016 * k, 0.012, 8, false, false, true);
+        M.pop();
+      }
     }
     // 分骨：肩上随胸，往下依次 cape1 / cape2 / cape3（骨链，越往下摆动越大）
     const y1 = J.cape1[1] - 0.06 * k, y2 = J.cape2[1], y3 = J.cape3[1];
     M.boneBy(v0, p => (p[1] > y1 ? B.chest : p[1] > y2 ? B.cape1 : p[1] > y3 ? B.cape2 : B.cape3));
-    M.windBy(v0, p => 0.12 * clamp01((sy - p[1]) / (sy - yb)));
+    M.windBy(v0, p => { const t = clamp01((sy - p[1]) / (sy - yb)); return D.det >= 1 ? 0.2 * t * t : 0.12 * t; });
     kit.mark('cape');
   }
   function ribbonsLP(kit, X) {
