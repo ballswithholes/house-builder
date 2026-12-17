@@ -8,7 +8,7 @@
      · 勾线：按深度的突变（轮廓、转折）勾墨线，线的浓淡粗细带一点飞白；
      · 晕染：色块略微化开，远处化入纸色的烟云（留白）；
      · 天：不画蓝天——天是留白的宣纸，地平线上是三层远山的淡墨剪影（随镜头转动）与一轮朱日；
-     · 纸：宣纸的纤维与水渍的浓淡盖在最上面。
+     · 纸：宣纸的纤维与水痕的浓淡盖在最上面。
    SG.Gfx.render() 在画一帧的前后调 begin / end；自己已经是水墨画法的场景（单挑：画屏 + 描线人物）与
    自己管视口的场景（人物页的立像）用 screen.inkPost = false 跳过，或自己调 SG.InkPost.render(renderer, scene, camera)。
 
@@ -29,7 +29,7 @@
     sat: 0.5,           // 淡彩：保留多少彩度
     wash: 0.84,         // 颜料罩在纸上的浓度（1 = 颜色 × 纸色）
     lift: 0.8,          // 调子提亮的程度（中间调留给纸）
-    cun: 0.5,           // 陡坡上的皴笔（山石的竖向墨纹）
+    cun: 0.5,           // 陡坡上的山石的墨纹（山石的竖向墨纹）
     slope: 0.3,         // 陡坡整体罩一层淡墨（山是墨色的，平地是淡彩）
     inkDark: 0.3,       // 暗处沉成墨色的门槛（亮度）
     line: 0.9,          // 墨线的浓度
@@ -43,7 +43,7 @@
     sun: 0.75,          // 朱日
     sunAz: -0.9, sunEl: 0.2,
     grain: 0.075,       // 纸纹
-    blotch: 0.05,       // 水渍的浓淡
+    blotch: 0.05,       // 水痕的浓淡
     vignette: 0.2,      // 四边略沉（旧纸）
     soften: 0.6,        // 色块化开
   };
@@ -101,10 +101,10 @@ void main() {
   vec3 c = mix( c0, cb, uSoften * 0.6 );
   vec3 col = washOf( c );
   bool isSky = d >= 0.99999;
-  // 世界坐标与法线（由深度还原）：皴笔、水渍都画在世界里（镜头移动时不在画面上滑）
+  // 世界坐标与法线（由深度还原）：山石的墨纹、水痕都画在世界里（镜头移动时不在画面上滑）
   vec3 P0 = viewPos( vUv, d );
   vec3 wp = ( uCamWorld * vec4( P0, 1.0 ) ).xyz;
-  // 水渍的浓淡（低频）
+  // 水痕的浓淡（低频）
   float bl = isSky ? fbm( vUv * uRes / ( 190.0 * sc ) ) : fbm( wp.xz * 0.11 + wp.y * 0.05 );
   col *= 1.0 + uBlotch * ( bl - 0.5 ) * 2.0;
   // ---- 墨线：深度的二阶差（平面上为零，轮廓与转折处非零）× 线性深度 = 相对的深度突变
@@ -112,7 +112,7 @@ void main() {
   float dl = texture2D( tDepth, vUv - vec2( e.x, 0.0 ) ).x, dr = texture2D( tDepth, vUv + vec2( e.x, 0.0 ) ).x;
   float du = texture2D( tDepth, vUv + vec2( 0.0, e.y ) ).x, dd = texture2D( tDepth, vUv - vec2( 0.0, e.y ) ).x;
   float dmin = min( min( dl, dr ), min( du, dd ) );
-  // 陡坡：罩淡墨 + 皴笔（沿坡向下的断续墨纹）
+  // 陡坡：罩淡墨 + 山石的墨纹（沿坡向下的断续墨纹）
   if ( ! isSky ) {
     vec3 Px = viewPos( vUv + vec2( e.x, 0.0 ), dr ) - P0, Py = viewPos( vUv + vec2( 0.0, e.y ), du ) - P0;
     vec3 Qx = P0 - viewPos( vUv - vec2( e.x, 0.0 ), dl ), Qy = P0 - viewPos( vUv - vec2( 0.0, e.y ), dd );
@@ -162,7 +162,7 @@ void main() {
       float under = smoothstep( h + 0.004, h - 0.004, t );
       float body = smoothstep( h - ( 0.2 - 0.04 * fi ), h, t );          // 山脚化开
       float tone = ( 0.16 + 0.17 * fi ) * mix( 0.25, 1.0, body );
-      // 山体上几笔皴（竖向的淡墨纹）
+      // 山体上几笔竖向的淡墨纹
       tone *= 0.85 + 0.3 * vnoise( vec2( atan( hd.x, hd.y ) * ( 60.0 + 30.0 * fi ), t * 40.0 ) );
       sky = mix( sky, mix( paper, uInk, 0.82 ), under * tone * uHills );
     }
