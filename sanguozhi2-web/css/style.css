@@ -3231,8 +3231,8 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; font: 700 max(v
 
 /* ---- 武将录 ---- */
 .sg-gens .sg-win-body { gap: 10px; }
-.sg-gens .sg-win-side { order: 2; width: 300px; }
-.sg-gens .sg-page { display: flex; flex-direction: column; padding: 10px 10px 4px; overflow: hidden; }
+.sg-gens .sg-win-side { order: 2; width: clamp(280px, calc(15rem + 60px), 360px); }
+.sg-gens .sg-page { display: flex; flex-direction: column; padding: 10px 10px 4px; overflow: hidden; container: gl / inline-size; }
 .sg-gens-ftabs { padding: 0; }
 .sg-gens-ftabs .sg-tab { min-height: 40px; padding: .3rem 1rem; border-radius: 6px; }
 .sg-gens-ftabs .sg-tab.is-on { margin-bottom: 0; padding-bottom: .3rem; }
@@ -3242,34 +3242,47 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; font: 700 max(v
 .sg-gens-bar .sg-seg-o { min-height: 40px; padding: 0 .6rem; font-size: max(var(--fs-min), .95rem); letter-spacing: .06em; }
 .sg-gens-view .sg-seg-o { min-height: 40px; padding: 0 .7rem; }
 .sg-gens .sg-win-tools { gap: 12px; }
-.sg-gl-head, .sg-genrow2 { display: grid; align-items: center; gap: 10px; grid-template-columns: 50px 1.2fr .85fr 1.6fr .75fr 52px .75fr 174px; }
-.sg-gl-head { flex: none; padding: 4px 8px; font-family: var(--f-display); font-size: max(var(--fs-min), .9rem); letter-spacing: .08em; color: var(--ink-3); border-bottom: 2px solid rgba(110, 93, 83, .3); }
+/* 人数一行：放不下时折成两行，不截断 */
+.sg-gens .sg-win-info { white-space: normal; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* 列宽：最小宽用 rem（随字号放大），余量按 fr 分；装备槽是 26 px 的固定格。窄了就按 装备 → 等级 → 所在 的顺序收起（@container gl） */
+.sg-gl-head, .sg-genrow2 { display: grid; align-items: center; gap: 10px;
+  grid-template-columns: 50px minmax(6.4rem, 1.4fr) minmax(3.2rem, .55fr) minmax(9.6rem, 1.7fr) minmax(4.2rem, .8fr) 3.4rem minmax(3.4rem, .7fr) 172px; }
+.sg-genrow2 > :not(.sg-gl-face) { min-width: 0; overflow: hidden; }
+.sg-gl-head { flex: none; padding: 4px 8px; font-family: var(--f-display); font-size: max(var(--fs-min), .9rem); letter-spacing: .08em; color: var(--ink-2); border-bottom: 2px solid rgba(110, 93, 83, .3); }
+.sg-gl-hc { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sg-gl-hstats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; min-width: 0; }
 .sg-gl-hc.is-sort { cursor: pointer; }
+@media (hover: hover) { .sg-gl-hc.is-sort:hover { color: var(--ink); } }
 .sg-gl-hc.is-on { color: var(--zhu); }
 .sg-gl-hc.is-on::after { content: attr(data-dir); margin-left: 4px; font-size: max(var(--fs-min), .7em); }
 .sg-gl-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 4px 2px 8px; }
 .sg-gl-inner { position: relative; }
-.sg-genrow2 { height: 50px; margin-bottom: 2px; padding: 0 8px; border-radius: 6px; cursor: pointer; background: rgba(255, 250, 238, .35); box-shadow: inset 0 0 0 1px rgba(160, 120, 70, .2); }
+.sg-genrow2 { height: var(--gl-row, 50px); margin-bottom: 2px; padding: 0 8px; border-radius: 6px; cursor: pointer; background: rgba(255, 250, 238, .35); box-shadow: inset 0 0 0 1px rgba(160, 120, 70, .2); }
 @media (hover: hover) { .sg-genrow2:hover { background: rgba(255, 244, 222, .8); } }
 .sg-genrow2.is-sel { background: rgba(255, 236, 196, .95); box-shadow: inset 0 0 0 2px var(--gold), 0 2px 8px rgba(232, 181, 74, .3); }
 .sg-genrow2.is-multi { box-shadow: inset 0 0 0 2px var(--jade); background: rgba(166, 210, 170, .3); }
 .sg-genrow2.is-moved .sg-gl-face .sg-frame { filter: grayscale(.7) brightness(.85); }
 .sg-gl-face { position: relative; display: grid; place-items: center; }
 .sg-stamp-moved { position: absolute; left: -4px; top: 14px; transform: rotate(-16deg); font: max(var(--fs-min), .66rem)/1 var(--f-display); font-style: normal; letter-spacing: .08em; color: rgba(150, 40, 25, .9); background: rgba(250, 240, 220, .85); border: 1.5px solid rgba(150, 40, 25, .7); border-radius: 3px; padding: 2px 3px; white-space: nowrap; pointer-events: none; }
-.sg-gl-name { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; line-height: 1.2; }
-.sg-gl-name > b { font-family: var(--f-display); font-weight: 400; font-size: 1.12rem; letter-spacing: .06em; }
-.sg-gl-name > small { flex-basis: 100%; font-size: max(var(--fs-min), .78rem); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sg-gl-lv { display: flex; flex-direction: column; gap: 3px; font-family: var(--f-num); font-size: max(var(--fs-min), .9rem); }
+.sg-gl-name { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; line-height: 1.2; }
+.sg-gl-nm { display: flex; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; }
+.sg-gl-nm > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-family: var(--f-display); font-weight: 400; font-size: 1.12rem; letter-spacing: .06em; }
+.sg-gl-nm > .sg-tag, .sg-gl-nm > .sg-newtag { flex: none; margin: 0; font-size: max(var(--fs-min), .7rem); }
+.sg-gl-name > small { font-size: max(var(--fs-min), .78rem); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sg-gl-name .sg-office-tag { display: inline-block; max-width: 100%; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.sg-gl-lv { display: flex; flex-direction: column; gap: 3px; font-family: var(--f-num); font-size: max(var(--fs-min), .9rem); white-space: nowrap; }
 .sg-gl-lv .sg-bbar { height: 6px; }
-.sg-gl-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.sg-gl-st { display: flex; flex-direction: column; gap: 2px; }
-.sg-gl-st b { font-size: 1.02rem; line-height: 1; }
+.sg-gl-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
+.sg-gl-st { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sg-gl-st b { font-size: 1.02rem; line-height: 1; white-space: nowrap; }
 .sg-gl-st sup, .sg-ov-stat sup { color: var(--gold-lo); font-size: max(var(--fs-min), .62em); margin-left: 1px; }
 .sg-gl-st .sg-bbar { height: 5px; }
 .sg-gl-tr, .sg-gl-city { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
-.sg-gl-tr small, .sg-gl-city small { font-size: max(var(--fs-min), .74rem); color: var(--ink-3); }
+.sg-gl-tr > *, .sg-gl-city > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sg-gl-tr small, .sg-gl-city small { font-size: max(var(--fs-min), .74rem); color: var(--ink-2); }
 .sg-gl-city b { font-family: var(--f-display); font-weight: 400; }
-.sg-gl-loy { display: inline-flex; align-items: center; gap: 3px; color: #a0302a; }
+.sg-gl-loy { display: inline-flex; align-items: center; gap: 3px; color: #a0302a; white-space: nowrap; }
+.sg-gl-loy .ico { flex: none; }
 .sg-gl-loy b { color: var(--ink); font-size: 1.02rem; }
 .sg-gl-loy.is-low b { color: var(--bad); }
 .sg-gl-loy .ico { width: 1em; height: 1em; }
@@ -3293,7 +3306,10 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; font: 700 max(v
 .sg-gens-off { margin: 4px 0; font-size: max(var(--fs-min), .95rem); }
 .sg-gens-sum { font-size: max(var(--fs-min), .86rem); color: #d9c7a8; line-height: 1.5; }
 .sg-gens-acts { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.sg-gens-acts .sg-btn { min-height: 46px; }
+/* 右栏四个按钮：两字标签用字距撑开（不用全角空格，窄了能收）；字号大时图标缩小 */
+.sg-gens-acts .sg-btn { min-height: 46px; min-width: 0; padding-left: .45rem; padding-right: .45rem; gap: .3em; }
+.sg-gens-acts .sg-btn > .ico { width: 1.25em; height: 1.25em; flex: none; }
+.sg-gens-acts .sg-btn-l { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: .3em; margin-right: -.3em; }
 .sg-gens-batch { display: flex; align-items: center; gap: 10px; flex: 1; }
 .sg-gens-bcount { color: var(--paper); font-family: var(--f-display); letter-spacing: .08em; margin-right: auto; }
 .sg-gens-sheetrow { display: flex; gap: 10px; margin-top: 12px; }
@@ -3689,8 +3705,7 @@ html.sg-short .sg-set-row { grid-template-columns: 7.5rem 1fr; padding: 6px 4px;
 html.sg-short .sg-set-lbl small { display: none; }
 html.sg-short .sg-set-h { display: none; }
 /* 武将录（手机：无右栏；列：立绘 · 姓名 + 官 · 武智政 · 兵训 · 忠） */
-html.sg-short .sg-gl-head, html.sg-short .sg-genrow2 { grid-template-columns: 40px 1.1fr 1.6fr .8fr 48px; gap: 6px; }
-html.sg-short .sg-genrow2 { height: 46px; }
+html.sg-short .sg-gl-head, html.sg-short .sg-genrow2 { grid-template-columns: 40px minmax(4.4rem, 1.2fr) minmax(7.4rem, 1.6fr) minmax(3.4rem, .8fr) 3rem; gap: 6px; }
 html.sg-short .sg-gl-face .sg-frame { --s: 34px !important; width: 34px; height: 34px; }
 html.sg-short .sg-gens-bar { padding-bottom: 4px; gap: 6px; flex-wrap: nowrap; }
 html.sg-short .sg-gens-ftabs .sg-tab { min-height: 44px; padding: .2rem .6rem; }
@@ -3741,7 +3756,20 @@ html #loading .sg-loading-bar i { background: linear-gradient(90deg, rgba(36, 26
 html #loading .sg-loading-bar.is-det i { background: #241a21; }
 html #loading.sg-error .sg-loading-text { color: #a8371f; }
 /* 平板（< 1000 宽）：武将录不显示右栏（UI-V4 §15.1） */
-@media (max-width: 999px) { .sg-gens .sg-win-side { display: none; } .sg-gl-head, .sg-genrow2 { grid-template-columns: 50px 1.2fr .85fr 1.6fr .75fr 52px .75fr 150px; } }
+@media (max-width: 999px) { .sg-gens .sg-win-side { display: none; } }
+/* 列表窄了就收列（表头与行同步）：先收装备，再收等级，最后收所在。阈值 = 各列最小宽 + 头像 / 间距 / 内边距 */
+@container gl (width < calc(30.2rem + 350px)) {
+  html:not(.sg-short) .sg-gl-head, html:not(.sg-short) .sg-genrow2 { grid-template-columns: 50px minmax(6.4rem, 1.4fr) minmax(3.2rem, .55fr) minmax(9.6rem, 1.7fr) minmax(4.2rem, .8fr) 3.4rem minmax(3.4rem, .7fr); }
+  .sg-gl-gear, .sg-gl-hc.c-gear { display: none; }
+}
+@container gl (width < calc(30.2rem + 168px)) {
+  html:not(.sg-short) .sg-gl-head, html:not(.sg-short) .sg-genrow2 { grid-template-columns: 50px minmax(6.4rem, 1.4fr) minmax(9.6rem, 1.7fr) minmax(4.2rem, .8fr) 3.4rem minmax(3.4rem, .7fr); }
+  .sg-gl-lv, .sg-gl-hc.c-lv { display: none; }
+}
+@container gl (width < calc(27rem + 158px)) {
+  html:not(.sg-short) .sg-gl-head, html:not(.sg-short) .sg-genrow2 { grid-template-columns: 50px minmax(5.4rem, 1.4fr) minmax(8.4rem, 1.7fr) minmax(3.8rem, .8fr) 3.2rem; gap: 8px; }
+  .sg-gl-city, .sg-gl-hc.c-city { display: none; }
+}
 .sg-gens-bars { display: grid; grid-template-columns: auto 3.2rem 1fr; align-items: center; gap: 4px 8px; margin: 10px 8px 6px; text-align: left; }
 .sg-gens-bars > span { font-family: var(--f-display); color: #e9dcc4; }
 .sg-gens-bars > b { font-size: 1.1rem; color: var(--paper); }

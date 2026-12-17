@@ -12,7 +12,7 @@
   --v6-lq-0: #100b0a; --v6-lq-1: #17110f; --v6-lq-2: #1f1714; --v6-lq-3: #2a201b;
   --v6-gold: #d6b26a; --v6-gold-hi: #ecd39a; --v6-gold-lo: #8f6d36;
   --v6-line: rgba(214, 178, 106, .42); --v6-line-soft: rgba(214, 178, 106, .18); --v6-line-hi: rgba(236, 211, 154, .9);
-  --v6-text: #efe4cc; --v6-muted: #a99a82;
+  --v6-text: #efe4cc; --v6-muted: #c2b59d;
   --v6-zhu: #a3301e; --v6-zhu-hi: #bd3f29; --v6-zhu-lo: #6e1d12;
   --v6-edge: #0b0807;
   --v6-shadow: 0 18px 48px -18px rgba(0, 0, 0, .75), 0 2px 6px rgba(0, 0, 0, .35);
@@ -404,13 +404,14 @@ html.sg-en .sg-menu-nav .sg-btn.sg-menu-item { letter-spacing: .02em; font-size:
 .sg-aiscroll { font-family: var(--f-display); }
 
 /* 纸面上的分段与页签：墨色系（漆面的浅色字在纸上看不清） */
-.is-paper .sg-seg, .sg-paper .sg-seg { border-color: rgba(120, 90, 50, .45); }
-.is-paper .sg-seg-o, .sg-paper .sg-seg-o { color: var(--ink-3); border-left-color: rgba(120, 90, 50, .25); }
-@media (hover: hover) { .is-paper .sg-seg-o:hover:not(.is-on), .sg-paper .sg-seg-o:hover:not(.is-on) { color: var(--ink); background: rgba(120, 90, 50, .1); } }
-.is-paper .sg-seg-o.is-on, .sg-paper .sg-seg-o.is-on { color: #fdf0e0; }
-.is-paper .sg-tab, .sg-paper .sg-tab { color: var(--ink-3); }
-.is-paper .sg-tab.is-on, .sg-paper .sg-tab.is-on { color: var(--v6-zhu); }
-.is-paper .sg-tabs, .sg-paper .sg-tabs { border-bottom-color: rgba(120, 90, 50, .25); }
+/* .sg-page（窗口里的纸面内页）同样是纸：武将录的 全部 / 武 / 谋 / 文、可行动 / 可习得… 等筛选在这里 */
+.is-paper .sg-seg, .sg-paper .sg-seg, .sg-page .sg-seg { border-color: rgba(120, 90, 50, .45); }
+.is-paper .sg-seg-o, .sg-paper .sg-seg-o, .sg-page .sg-seg-o { color: var(--ink-2); border-left-color: rgba(120, 90, 50, .25); }
+@media (hover: hover) { .is-paper .sg-seg-o:hover:not(.is-on), .sg-paper .sg-seg-o:hover:not(.is-on), .sg-page .sg-seg-o:hover:not(.is-on) { color: var(--ink); background: rgba(120, 90, 50, .1); } }
+.is-paper .sg-seg-o.is-on, .sg-paper .sg-seg-o.is-on, .sg-page .sg-seg-o.is-on { color: #fdf0e0; }
+.is-paper .sg-tab, .sg-paper .sg-tab, .sg-page .sg-tab { color: var(--ink-2); }
+.is-paper .sg-tab.is-on, .sg-paper .sg-tab.is-on, .sg-page .sg-tab.is-on { color: var(--v6-zhu); }
+.is-paper .sg-tabs, .sg-paper .sg-tabs, .sg-page .sg-tabs { border-bottom-color: rgba(120, 90, 50, .25); }
 /* 纸面上的普通按钮（漆面配色在纸上看不清）：墨字、淡墨线、选中时朱线 */
 .is-paper .sg-btn:not(.primary):not(.k-seal):not(.k-paper):not(.k-icon):not(.k-close),
 .sg-paper .sg-btn:not(.primary):not(.k-seal):not(.k-paper):not(.k-icon):not(.k-close) {
@@ -425,3 +426,5 @@ html.sg-en .sg-menu-nav .sg-btn.sg-menu-item { letter-spacing: .02em; font-size:
 .is-paper .sg-btn.is-on:not(.primary):not(.k-seal):not(.k-paper):not(.k-icon):not(.k-close), .sg-paper .sg-btn.is-on:not(.primary):not(.k-seal):not(.k-paper):not(.k-icon):not(.k-close) { color: var(--v6-zhu); border-color: var(--v6-zhu); box-shadow: inset 0 0 0 1px var(--v6-zhu); background: rgba(255, 250, 236, .7); }
 .is-paper .sg-btn:disabled, .sg-paper .sg-btn:disabled { color: var(--ink-3); }
 .sg-btn.primary .sg-shop-price, .sg-btn.k-seal .sg-shop-price { color: #ffe6b8; }
+/* 纸面内页里若再嵌漆面板，分段仍用漆面配色 */
+.sg-page .sg-lacquer .sg-seg-o:not(.is-on) { color: var(--v6-muted); border-left-color: var(--v6-line-soft); }

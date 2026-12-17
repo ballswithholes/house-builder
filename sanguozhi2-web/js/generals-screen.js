@@ -26,7 +26,8 @@
     if (parent) parent.appendChild(e);
     return e;
   }
-  const ROW_H = 52;
+  // 行高随字号变（设置里的「字号」与窗口大小都会改根字号）；虚拟滚动按 st.rowH 定位
+  function rowHeight(short) { const fs = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16; return Math.max(short ? 46 : 50, Math.round(fs * 2.55 + 6)) + 2; }
   const SORTS = [['war', '武力'], ['intel', '智力'], ['pol', '政治'], ['level', '等级'], ['troops', '兵力'], ['loyalty', '忠诚'], ['office', '官品'], ['name', '姓名']];
   const STATUS = [['ready', '可行动'], ['learn', '可习得'], ['nooffice', '无官'], ['lowloy', '低忠'], ['away', '外出']];
   // 会话内保留的筛选与排序
@@ -58,9 +59,12 @@
       let resolveP;
       const promise = new Promise(r => { resolveP = r; });
       const short = document.documentElement.classList.contains('sg-short');
-      const st = cur = { promise, sel: null, multi: new Set(), list: [], short };
+      const st = cur = { promise, sel: null, multi: new Set(), list: [], short, rowH: rowHeight(short) };
+      // 窗口缩放 / 改字号后根字号变了：行高跟着变，重排虚拟列表
+      const onResize = () => { if (!st.win.closed && rowHeight(short) !== st.rowH) refresh(); };
+      addEventListener('resize', onResize);
       const win = st.win = UI().window('generals', { title: '武将录', seal: '将', width: 'calc(100vw - 16px)', height: 'calc(100vh - 16px)', className: 'sg-gens', side: !short, foot: true,
-        onClose: () => { if (st.stage) st.stage.dispose(); cur = null; resolveP(); } });
+        onClose: () => { removeEventListener('resize', onResize); if (st.stage) st.stage.dispose(); cur = null; resolveP(); } });
       // 页签：我方 · 他国 · 在野
       st.ftabs = UI().tabs(win.tools, [{ id: 'mine', label: '我方' }, { id: 'other', label: '他国' }, { id: 'free', label: '在野' }], id => { session.tab = id; st.sel = null; st.multi.clear(); refresh(); }, { value: session.tab, className: 'sg-gens-ftabs' });
       win.tools.insertBefore(st.ftabs.el, win.tools.firstChild);
@@ -107,11 +111,19 @@
       }
       // 列表头（可排序）
       st.head = h('div', 'sg-gl-head', null, win.page);
-      const cols = short ? [['', ''], ['name', '姓名 · 官职'], ['war', '武 · 智 · 政'], ['troops', '兵 · 训'], ['loyalty', '忠']]
-        : [['', ''], ['name', '姓名 · 官职'], ['level', '等级'], ['war', '武 · 智 · 政'], ['troops', '兵 · 训'], ['loyalty', '忠'], ['', '所在'], ['', '装备']];
-      for (const [k, lb] of cols) {
-        const c = h('span', 'sg-gl-hc' + (k ? ' is-sort' : ''), esc(lb), st.head);
-        if (k) { c.dataset.k = k; c.addEventListener('click', () => { if (session.sort === k) session.dir = -session.dir; else { session.sort = k; session.dir = k === 'name' ? 1 : -1; } sortSel.value = session.sort; UI().sfx('ui-tab', 0.7); refresh(); }); }
+      // 每列一个类名（c-xxx），窄屏时表头与行按同一类名一起收起（见 style.css 的 @container gl）
+      // 武 · 智 · 政 三列各自可排序，表头与行里的三格对齐
+      const cols = short ? [['', '', 'face'], ['name', '姓名', 'name'], null, ['troops', '兵力', 'tr'], ['loyalty', '忠', 'loy']]
+        : [['', '', 'face'], ['name', '姓名', 'name'], ['level', '等级', 'lv'], null, ['troops', '兵力', 'tr'], ['loyalty', '忠', 'loy'], ['', '所在', 'city'], ['', '装备', 'gear']];
+      const headCell = (k, lb, cls, parent) => {
+        const c = h('span', 'sg-gl-hc c-' + cls + (k ? ' is-sort' : ''), esc(lb), parent);
+        if (k) { c.dataset.k = k; c.title = lb; c.addEventListener('click', () => { if (session.sort === k) session.dir = -session.dir; else { session.sort = k; session.dir = k === 'name' ? 1 : -1; } sortSel.value = session.sort; UI().sfx('ui-tab', 0.7); refresh(); }); }
+        return c;
+      };
+      for (const col of cols) {
+        if (col) { headCell(col[0], col[1], col[2], st.head); continue; }
+        const hs = h('span', 'sg-gl-hstats c-stats', null, st.head);
+        for (const [k, lb] of [['war', '武'], ['intel', '智'], ['pol', '政']]) headCell(k, lb, 'st', hs);
       }
       st.scroll = h('div', 'sg-gl-scroll', null, win.page);
       st.inner = h('div', 'sg-gl-inner', null, st.scroll);
@@ -196,7 +208,9 @@
         st.inner.innerHTML = '';
         st.drawn = null;
         if (!L.length) h('div', 'sg-empty', icon('generals', 40) + '<div>' + (session.tab === 'free' ? '还没有寻访到在野人才——用「搜索」。' : '没有符合条件的武将') + '</div>', st.inner);
-        st.inner.style.height = session.view === 'cards' && !short ? '' : L.length > 40 ? (L.length * ROW_H) + 'px' : '';
+        st.rowH = rowHeight(short);
+        st.inner.style.setProperty('--gl-row', (st.rowH - 2) + 'px');
+        st.inner.style.height = session.view === 'cards' && !short ? '' : L.length > 40 ? (L.length * st.rowH) + 'px' : '';
         drawRows(true);
         renderSide();
         renderBatch();
@@ -216,14 +230,14 @@
         let a = 0, b = L.length;
         if (L.length > 40) {
           const top = st.scroll.scrollTop, vh = st.scroll.clientHeight || 600;
-          a = Math.max(0, Math.floor(top / ROW_H) - 6); b = Math.min(L.length, Math.ceil((top + vh) / ROW_H) + 6);
+          a = Math.max(0, Math.floor(top / st.rowH) - 6); b = Math.min(L.length, Math.ceil((top + vh) / st.rowH) + 6);
           if (!force && st.drawn && st.drawn[0] === a && st.drawn[1] === b) return;
           st.inner.innerHTML = '';
         } else if (!force && st.drawn) return;
         st.drawn = [a, b];
         for (let i = a; i < b; i++) {
           const r = rowEl(L[i]);
-          if (L.length > 40) { r.style.position = 'absolute'; r.style.top = (i * ROW_H) + 'px'; r.style.left = '0'; r.style.right = '0'; }
+          if (L.length > 40) { r.style.position = 'absolute'; r.style.top = (i * st.rowH) + 'px'; r.style.left = '0'; r.style.right = '0'; }
           st.inner.appendChild(r);
         }
       }
@@ -253,7 +267,7 @@
         }
         const loy = isR ? 100 : x.loyalty;
         r.innerHTML = '<span class="sg-gl-face">' + UI().frame(x, { size: 42 }) + (x.moved ? '<i class="sg-stamp-moved">已行动</i>' : '') + '</span>' +
-          '<span class="sg-gl-name"><b>' + esc(x.name) + '</b>' + tags + '<small>' + (off || (isR ? '君主' : '<span class="sg-muted">—</span>')) + '</small></span>' +
+          '<span class="sg-gl-name"><span class="sg-gl-nm"><b title="' + esc(x.name) + '">' + esc(x.name) + '</b>' + tags + '</span><small>' + (off || (isR ? '君主' : '<span class="sg-muted">—</span>')) + '</small></span>' +
           (short ? '' : '<span class="sg-gl-lv"><b>Lv ' + lv.level + '</b>' + UI().brushBar((lv.pct || 0) / 100, 'var(--gold)', { cls: 'is-exp' }) + '</span>') +
           '<span class="sg-gl-stats">' + stat('war') + stat('intel') + stat('pol') + '</span>' +
           '<span class="sg-gl-tr"><b class="sg-num">' + n0(x.troops) + '</b><small>训 ' + (x.training | 0) + '</small></span>' +
@@ -290,9 +304,9 @@
         const r = st.inner.querySelector('[data-id="' + x.id + '"]');
         if (r) r.classList.add('is-sel');
         if (scroll) {
-          const i = st.list.indexOf(x), top = i * ROW_H;
+          const i = st.list.indexOf(x), top = i * st.rowH;
           if (top < st.scroll.scrollTop) st.scroll.scrollTop = top;
-          else if (top + ROW_H > st.scroll.scrollTop + st.scroll.clientHeight) st.scroll.scrollTop = top + ROW_H - st.scroll.clientHeight;
+          else if (top + st.rowH > st.scroll.scrollTop + st.scroll.clientHeight) st.scroll.scrollTop = top + st.rowH - st.scroll.clientHeight;
           drawRows();
           const r2 = st.inner.querySelector('[data-id="' + x.id + '"]');
           if (r2) r2.classList.add('is-sel');
@@ -340,16 +354,16 @@
           '<div class="sg-gens-sum">兵 ' + n0(x.troops) + ' · 训 ' + (x.training | 0) + (x.faction >= 0 ? ' · 忠 ' + (gg.isRuler(x) ? 100 : x.loyalty) : '') + (x.moved ? ' · <span class="sg-gens-moved">本月已行动</span>' : '') + '</div>';
         const A = st.sideActs;
         A.innerHTML = '';
-        UI().button(A, '详　情', () => openChar(x), { kind: 'seal', icon: 'dossier' });
+        UI().button(A, '详情', () => openChar(x), { kind: 'seal', icon: 'dossier' });
         const mine = x.faction === gg.player;
         const ss = SG.Game && SG.Game.strategy;
         const busy = !ss || !ss.hud ? '战斗中只能查看。' : ss.busy || ss.endMonth ? '指令执行中，请稍候。' : null;
         const run = async fn => { try { if (ss && ss._wrap) await ss._wrap(fn); else await fn(); } catch (e) { console.error(e); } if (!st.win.closed) refresh(); };
         if (mine) {
           const isR = gg.isRuler(x);
-          UI().button(A, '赏　赐', () => run(() => ss.cmdReward(c, x)), { kind: 'plaque', icon: 'reward', why: busy || (isR ? '君主无需赏赐。' : x.loyalty >= 100 ? '忠诚已满。' : null) });
-          UI().button(A, '装　备', () => SG.CharacterScreen.open(x, { list: st.list.slice(), tab: 'gear' }).then(() => { if (!st.win.closed) refresh(); }), { kind: 'plaque', icon: 'armour', why: gearOn() ? null : '装备系统未开启。' });
-          UI().button(A, '移　动', () => run(() => ss.cmdMove(c, x)), { kind: 'plaque', icon: 'move', why: busy || (x.moved ? '本月已行动。' : gg.tokens > 0 ? null : '本月令牌已用完。') });
+          UI().button(A, '赏赐', () => run(() => ss.cmdReward(c, x)), { kind: 'plaque', icon: 'reward', why: busy || (isR ? '君主无需赏赐。' : x.loyalty >= 100 ? '忠诚已满。' : null) });
+          UI().button(A, '装备', () => SG.CharacterScreen.open(x, { list: st.list.slice(), tab: 'gear' }).then(() => { if (!st.win.closed) refresh(); }), { kind: 'plaque', icon: 'armour', why: gearOn() ? null : '装备系统未开启。' });
+          UI().button(A, '移动', () => run(() => ss.cmdMove(c, x)), { kind: 'plaque', icon: 'move', why: busy || (x.moved ? '本月已行动。' : gg.tokens > 0 ? null : '本月令牌已用完。') });
         }
       }
       function renderBatch() {
