@@ -396,6 +396,10 @@
   function headExtents(G) {
     const a = HEAD_TILT * D2R, ca = Math.cos(a), sa = Math.sin(a), S = G.S;
     const e = { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9, z0: 1e9, z1: -1e9 };
+    if (G.v2) {
+      for (const row of G.P) for (const p of row) { e.x0 = Math.min(e.x0, p[0]); e.x1 = Math.max(e.x1, p[0]); e.y0 = Math.min(e.y0, p[1]); e.y1 = Math.max(e.y1, p[1]); e.z0 = Math.min(e.z0, p[2]); e.z1 = Math.max(e.z1, p[2]); }
+      return e;
+    }
     G.ys.forEach((y, i) => G.rad[i].forEach((r, j) => {
       const t = j * 2 * PI / S, x = Math.cos(t) * r, z = Math.sin(t) * r;
       const yy = y * ca - z * sa, zz = y * sa + z * ca;
@@ -421,6 +425,122 @@
     };
   }
 
+  // =========================================================== 头型第二版 ==
+  // （玩家：原来的头是一枚蛋——没有下巴、没有下颌角，脖子是一根直筒。）新头按成人头骨来塑：脑颅仍贴着单位球（发、冠、盔的壳
+  // 照旧罩得住），眉弓以下换成一张真的脸——面部近于竖直（下巴前探到与眉弓齐，不再后缩），颧 → 下颌角 → 下巴有转折，
+  // 下颌底是一个朝下的面（下颌线：自下巴底向后上升到耳下的下颌角），颈比下颌窄、收在下颌之后。
+  // 做法：每一环仍是水平的一圈（环数 / 列数与旧头相同，三角形数不变），但截面不再是以头心为圆心的圆——
+  //   x = w(y)·|sin θ|^(2/n)，z = zc(y) + f(y)·|cos θ|^(2/n)（前半）或 zc(y) − b(y)·|cos θ|^(2/n)（后半）
+  // w：半宽；zc：最宽处的前后位置；f / b：前 / 后半深；n：方度（2 = 椭圆，大 = 方，小 = 尖）。下颌的几环 zc 逐环前移、
+  // 后半收成一道窄边：它们的后缘连起来就是下颌线。
+  // 造型（headStyle）：0 = 原版；1 英武写实、2 国风漫画、3 日系动画、4 水墨白描（五官的画法不同，脸型的收放不同）。
+  const HEAD_STYLES = [
+    { id: 0, key: 'egg', name: '原版' },
+    { id: 1, key: 'real', name: '英武写实' },
+    { id: 2, key: 'guofeng', name: '国风漫画' },
+    { id: 3, key: 'anime', name: '日系动画' },
+    { id: 4, key: 'ink', name: '水墨白描' },
+  ];
+  let HEAD_STYLE_DEFAULT = 0;
+  // tall：头身数的增减；jaw / chin：下颌角宽、下巴宽的倍数；eye：眼的大小；eyeY / noseY / mouthY：五官的高度（脸坐标）；
+  // neck：颈的粗细；sock：眼窝的深浅；feat：五官的画法
+  const HSTY = {
+    1: { tall: 0, jl: 1, jaw: 1.03, chin: 1.06, eye: 1.04, eyeY: -0.06, noseY: -0.46, mouthY: -0.69, neck: 1, sock: 1, feat: 'real' },
+    2: { tall: -0.2, jl: 0.93, jaw: 0.94, chin: 0.82, eye: 1.24, eyeY: -0.09, noseY: -0.48, mouthY: -0.71, neck: 0.95, sock: 0.55, feat: 'guofeng' },
+    3: { tall: -0.5, jl: 0.86, jaw: 0.9, chin: 0.66, eye: 1.48, eyeY: -0.14, noseY: -0.52, mouthY: -0.74, neck: 0.88, sock: 0.25, feat: 'anime' },
+    4: { tall: -0.1, jl: 0.95, jaw: 0.97, chin: 0.88, eye: 1.12, eyeY: -0.08, noseY: -0.48, mouthY: -0.71, neck: 0.95, sock: 0.45, feat: 'ink' },
+  };
+  // 下颌的长短（jl）：下半张脸（y < −0.3）整体按 jl 收短——头高不变，所以脑颅相对变大、下颌变小（女将、漫画 / 动画造型）
+  const jawY = (hp, y) => (y < -0.3 ? -0.3 + (y + 0.3) * hp.jl : y), jawYinv = (hp, y) => (y < -0.3 ? -0.3 + (y + 0.3) / hp.jl : y);
+  const headStyleOf = v => { const h = HEAD_STYLES.find(s => s.id === +v || s.key === v); return h ? h.id : 0; };
+  // 过点的三次样条（Catmull-Rom，y 不等距）：pts = [[y, v]…]（y 升序）→ fn(y)
+  function crv(pts) {
+    const n = pts.length;
+    return y => {
+      if (y <= pts[0][0]) return pts[0][1];
+      if (y >= pts[n - 1][0]) return pts[n - 1][1];
+      let i = 0; while (i < n - 2 && y > pts[i + 1][0]) i++;
+      const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(n - 1, i + 2)];
+      const h = p2[0] - p1[0], t = (y - p1[0]) / h, t2 = t * t, t3 = t2 * t;
+      const m1 = (p2[1] - p0[1]) / ((p2[0] - p0[0]) || 1), m2 = (p3[1] - p1[1]) / ((p3[0] - p1[0]) || 1);
+      return (2 * t3 - 3 * t2 + 1) * p1[1] + (t3 - 2 * t2 + t) * h * m1 + (-2 * t3 + 3 * t2) * p2[1] + (t3 - t2) * h * m2;
+    };
+  }
+  // 外貌 → 新头的尺寸与脸型参数
+  function headSpec2(look, H, fem, sid) {
+    const st = HSTY[sid], sp = look.spec || {}, F = sp.face || {};
+    const war = sp.war != null ? sp.war : 60, intel = sp.intel != null ? sp.intel : 50;
+    const fat = clamp(look.fat || 0, 0, 1), age = look.age || 30, build = clamp(look.build || 1, 0.82, 1.3);
+    let tall = (look.kind === 'soldier' ? 7.5 : fem ? 7.3 : 7.5 + 0.2 * clamp((war - 72) / 26, 0, 1)) + st.tall * (fem ? 0.7 : 1);
+    if (age >= 60) tall -= 0.05;
+    // 头的大小随身高变得少（高个子的头身数更多：关羽约 8 头身，曹操约 7.2）
+    tall *= Math.pow(H / (1.86 * (fem ? 0.94 : 1)), 0.6);
+    const sz = 1 + 0.3 * (H / 1.8 - 1);
+    const jawK = F.jaw || 1, chinK = clamp(F.chin || 1, 0.75, 1.3), martial = clamp((war - 60) / 40, 0, 1), scholar = clamp((intel - war - 5) / 40, 0, 1);
+    // 下颌角的半宽：男约 0.69、女约 0.6；武人略方、文士略收；胖、壮则宽
+    let gonW = (fem ? 0.66 : 0.7 + 0.03 * martial - 0.03 * scholar) + (jawK - 1) * 0.45 + 0.08 * fat + (build - 1) * 0.12;
+    let chinW = (fem ? 0.27 : 0.29 + 0.03 * martial - 0.03 * scholar) * chinK + (jawK - 1) * 0.25 + 0.07 * fat;
+    gonW = clamp(gonW * st.jaw, 0.5, 0.86); chinW = clamp(chinW * st.chin, 0.12, 0.42);
+    const hp = {
+      gonW, chinW, gonY: fem ? -0.76 : -0.78, jl: st.jl * (fem ? 0.9 : 1) * (1 + 0.04 * (chinK - 1) / 0.3),
+      jawFull: clamp((fem ? 0.58 : 0.5) + 0.25 * fat + (jawK - 1) * 0.3 - (st.chin < 0.8 ? 0.04 : 0), 0.36, 0.75),
+      cheekW: clamp((fem ? 0.9 : 0.93) + 0.03 * (F.cheek || 0) - 0.03 * (F.hollow || 0) + 0.04 * fat - (age >= 55 ? 0.015 : 0), 0.84, 0.985),
+      chinZ: (fem ? 0.895 : 0.94) + 0.07 * (chinK - 1),
+      chinSq: (fem ? 2.1 : 2.2) - (st.chin < 0.8 ? 0.15 : 0), faceSq: fem ? 2.4 : 2.55,
+      browZ: fem ? 0.955 : 0.975 + 0.012 * (F.brow || 0),
+      sock: st.sock * (fem ? 0.7 : 1), cheekB: 0.015 + 0.02 * (F.cheek || 0) + 0.02 * fat,
+    };
+    const len = clamp(F.len || 1, 0.94, 1.08);
+    return { tall: tall / Math.pow(len, 0.35), W: (fem ? 0.158 : 0.164) * sz * clamp(F.w || 1, 0.94, 1.07) * (1 + 0.05 * fat) / Math.pow(len, 0.3), D: 0.19 * sz * (fem ? 0.96 : 1), hp, style: sid };
+  }
+  // 单位头的曲面：at(cx, sz, y)（cx = 朝 +X 的分量，sz = 朝前的分量，y：下巴底 −1.1 … 头顶 +1）
+  function headModel(hp) {
+    const sph = y => Math.sqrt(Math.max(0, 1 - y * y));
+    const gY = hp.gonY, gW = hp.gonW, cW = hp.chinW, ck = hp.cheekW, cZ = hp.chinZ;
+    const wL = crv([[-1.1, cW * 0.6], [-1.045, cW], [-0.93, lerp(cW, gW, hp.jawFull)], [gY, gW], [-0.66, lerp(gW, ck, 0.42)], [-0.46, lerp(gW, ck, 0.82)], [-0.24, ck],
+      [-0.05, lerp(ck, 0.985, 0.6)], [0.12, 0.985], [0.3, sph(0.3)]]);
+    const zFL = crv([[-1.1, cZ - 0.14], [-1.045, cZ - 0.05], [-0.93, cZ], [-0.8, cZ - 0.04], [-0.66, 0.955], [-0.46, 0.94], [-0.24, 0.93], [-0.05, 0.92], [0.15, hp.browZ], [0.3, 0.99 * sph(0.3) - 0.005]]);
+    const zBL = crv([[-1.1, cZ - 0.34], [-1.045, cZ - 0.46], [-0.93, cZ - 0.72], [gY, -0.16], [-0.66, -0.58], [-0.56, -0.68], [-0.4, -0.84], [-0.2, -0.96], [0, -1]]);
+    const zc = crv([[-1.1, cZ - 0.3], [-1.045, cZ - 0.39], [-0.93, cZ - 0.63], [gY, -0.05], [-0.66, -0.07], [-0.24, -0.07], [0.3, -0.04], [1, -0.02]]);
+    const nF = crv([[-1.1, hp.chinSq], [-1.045, hp.chinSq], [-0.93, lerp(hp.chinSq, hp.faceSq, 0.5)], [gY, hp.faceSq], [-0.05, hp.faceSq], [0.15, 2.4], [0.5, 2.1], [1, 2]]);
+    const nB = crv([[-1.1, 3.2], [gY, 3], [-0.66, 2.2], [-0.3, 2], [1, 2]]);
+    const w = y => (y >= 0.3 ? sph(y) : wL(y));
+    const zF = y => (y >= 0.3 ? 0.99 * sph(y) - 0.005 : zFL(y));
+    const zB = y => (y >= 0 ? -(0.99 * sph(y) + 0.01) : zBL(y));
+    const at = (cx, sz, y) => {
+      const front = sz >= 0, e = 2 / (front ? nF(y) : nB(y)), c = zc(y);
+      let x = w(y) * Math.sign(cx) * Math.pow(Math.abs(cx), e);
+      let z = c + (front ? zF(y) - c : c - zB(y)) * Math.sign(sz) * Math.pow(Math.abs(sz), e);
+      const th = Math.atan2(Math.abs(cx), sz) / D2R;           // 0 = 正前
+      z -= hp.sock * 0.05 * gauss(th, 30, 16) * gauss(y, -0.05, 0.1);                 // 眼窝略凹
+      const ch = hp.cheekB * gauss(th, 52, 18) * gauss(y, -0.26, 0.14);               // 颧略鼓
+      x *= 1 + ch; z += ch * 0.4;
+      return [x, y, z];
+    };
+    return { at, w, zF, zB, zc, bottom: [0, -1.1, cZ - 0.3], top: [0, 1, -0.01] };
+  }
+  // 各细节层的环高（下巴底 … 头顶）：下颌三环（下巴底、下巴、下颌角）、口、鼻底、颧、眼、眉、额、顶
+  const HEAD_YS2 = {
+    12: [-1.1, -1.045, -0.93, -0.78, -0.66, -0.46, -0.24, -0.05, 0.15, 0.48, 0.8, 1],
+    9: [-1.1, -1.02, -0.8, -0.52, -0.2, 0.13, 0.5, 0.84, 1],
+    8: [-1.1, -1, -0.76, -0.4, 0, 0.42, 0.8, 1],
+    7: [-1.1, -0.98, -0.72, -0.24, 0.2, 0.72, 1],
+  };
+  function headGrid2(hp, nq, S) {
+    const Y = HEAD_YS2[nq] || HEAD_YS2[nq >= 10 ? 12 : nq >= 9 ? 9 : nq >= 8 ? 8 : 7], m = headModel(hp), n = Y.length, P = [];
+    for (let i = 0; i < n; i++) {
+      const row = [];
+      for (let j = 0; j < S; j++) {
+        const t = j * 2 * PI / S;
+        const q = i === 0 ? m.bottom.slice() : i === n - 1 ? m.top.slice() : m.at(Math.cos(t), Math.sin(t), Y[i]);
+        q[1] = jawY(hp, q[1]);
+        row.push(q);
+      }
+      P.push(row);
+    }
+    return { v2: true, P, S, ys: Y, model: m, hp };
+  }
+
   // 体型 → 关节位置（人物坐标，米）
   function makeProps(look) {
     const fem = look.sex === 'f';
@@ -440,8 +560,9 @@
     J.chest = [0, 1.27 * k, -0.012];
     J.neck = [0, 1.5 * k, -0.022];
     // 头关节在寰椎处（头内、约耳垂高）：头部绕它点头 / 转头，不会离开脖子
-    const hs = headSpec(look, H, fem);
-    const G = headGrid(hs.chin, hs.shape, 12, 12), ex = headExtents(G);
+    const sid = headStyleOf(look.headStyle);
+    const hs = sid ? headSpec2(look, H, fem, sid) : headSpec(look, H, fem);
+    const G = sid ? headGrid2(hs.hp, 12, 16) : headGrid(hs.chin, hs.shape, 12, 12), ex = headExtents(G);
     const headH = H / hs.tall, Ry = headH / (ex.y1 - ex.y0), Rz = hs.D / (ex.z1 - ex.z0), Rx = hs.W / (ex.x1 - ex.x0);
     const headC = [0, H - ex.y1 * Ry, 0.004];
     J.head = [0, headC[1] - 0.5 * Ry, headC[2] - 0.15 * Rz];
@@ -467,7 +588,7 @@
     J.plume2 = [0, H + 0.14 * k, headC[2] - 0.08];
     J.hair1 = [0, headC[1] - 0.3 * Ry, headC[2] - 0.92 * Rz];
     J.shL = J.upperArmL.slice(); J.shR = J.upperArmR.slice(); J.dlL = J.upperArmL.slice(); J.dlR = J.upperArmR.slice();
-    const head = { tall: hs.tall, H: headH, W: hs.W, D: hs.D, chin: hs.chin, shape: hs.shape, Rx, Ry, Rz, c: headC, pivot: J.head.slice() };
+    const head = { tall: hs.tall, H: headH, W: hs.W, D: hs.D, chin: hs.chin, shape: hs.shape, Rx, Ry, Rz, c: headC, pivot: J.head.slice(), style: sid, hp: hs.hp || null };
     return { J, k, sw, hw, limb, fat, fem, build, armDirL: ad, upL, foL, H, head };
   }
 
@@ -644,6 +765,31 @@
   }
 
   // 武将外观
+  // 体格（玩家：各人的高矮、大小、胖瘦要有分别，按常理）。名将按演义 / 史书里的样子（关羽身长九尺、张飞膀大腰圆、曹操矮小、
+  // 许褚腰大十围、诸葛亮身长八尺而清瘦……）：[身高倍数, 体格, 胖]；其余的人按武力 / 智力 / 年龄，再加一点随名字而定的出入。
+  // 只在新头型（headStyle ≥ 1）下启用：原版的体格不变。
+  const PHYS = {
+    '关羽': [1.09, 1.14], '张飞': [1.03, 1.26, 0.18], '刘备': [0.985, 1], '赵云': [1.05, 1.08], '诸葛亮': [1.05, 0.9], '马超': [1.05, 1.1], '黄忠': [1, 1.08],
+    '魏延': [1.05, 1.14], '姜维': [1.04, 1.03], '庞统': [0.92, 0.9], '关平': [1.04, 1.08], '周仓': [1.04, 1.22], '法正': [0.98, 0.9],
+    '曹操': [0.93, 1], '许褚': [1.07, 1.3, 0.35], '典韦': [1.08, 1.3, 0.12], '夏侯惇': [1.04, 1.14], '夏侯渊': [1.03, 1.1], '张辽': [1.04, 1.12], '徐晃': [1.04, 1.14],
+    '张郃': [1.04, 1.08], '于禁': [1.01, 1.08], '乐进': [0.94, 1.1], '李典': [1, 1.02], '曹仁': [1.02, 1.14], '曹洪': [1, 1.1], '司马懿': [1.01, 0.94], '荀彧': [1, 0.92],
+    '郭嘉': [0.99, 0.87], '贾诩': [0.97, 0.9], '邓艾': [1, 1.06], '钟会': [1, 0.94], '曹丕': [1, 0.98], '庞德': [1.05, 1.16],
+    '孙坚': [1.04, 1.14], '孙策': [1.05, 1.1], '孙权': [1, 1.06], '周瑜': [1.04, 0.98], '鲁肃': [1.02, 1], '吕蒙': [1.02, 1.1], '陆逊': [1, 0.95], '甘宁': [1.03, 1.14],
+    '太史慈': [1.06, 1.12], '黄盖': [1, 1.14, 0.1], '周泰': [1.05, 1.2], '程普': [1, 1.06], '凌统': [1.02, 1.04],
+    '吕布': [1.08, 1.15], '董卓': [1.02, 1.26, 0.75], '袁绍': [1.03, 1.08], '袁术': [0.98, 1.02, 0.2], '华雄': [1.08, 1.2], '颜良': [1.07, 1.2], '文丑': [1.07, 1.2],
+    '公孙瓒': [1.03, 1.08], '刘表': [1.02, 1], '张角': [1, 0.94], '孟获': [1.06, 1.26, 0.15], '陈宫': [0.99, 0.92], '高顺': [1.03, 1.12], '张鲁': [0.99, 0.98],
+    '貂蝉': [0.97, 0.9], '孙尚香': [1.01, 0.98], '大乔': [0.975, 0.9], '小乔': [0.96, 0.88], '甄姬': [0.985, 0.9], '祝融': [1.02, 1.04], '蔡文姬': [0.97, 0.88], '黄月英': [0.98, 0.9],
+  };
+  function physOf(name, sp) {
+    const p = PHYS[name], war = sp.war != null ? sp.war : 60, intel = sp.intel != null ? sp.intel : 50, age = sp.age || 32;
+    if (p) return { h: p[0], b: p[1], f: p[2] != null ? p[2] : sp.fat || 0 };
+    const r = Rng(hashStr('phys|' + name)), j = () => r.f() * 2 - 1;
+    const scholar = clamp((intel - war - 10) / 40, 0, 1), martial = clamp((war - 65) / 35, 0, 1);
+    const h = sp.sex === 'f' ? 0.985 + 0.025 * j() + 0.015 * martial : 1 + 0.045 * martial - 0.012 * scholar + 0.032 * j() - (age >= 60 ? 0.015 : 0);
+    const b = (sp.build || 1 + (war - 60) / 300) * (1 + 0.05 * j()) * (1 - 0.06 * scholar);
+    const f = sp.fat > 0 ? sp.fat : Math.max(0, 0.22 * j() - 0.1) + (age >= 50 ? 0.06 * Math.max(0, j()) : 0);
+    return { h: clamp(h, 0.92, 1.1), b: clamp(b, 0.84, 1.3), f: clamp(f, 0, 1) };
+  }
   function lookOfGeneral(gen, opts) {
     gen = resolveGen(gen);
     opts = opts || {};
@@ -659,10 +805,12 @@
     const war = sp.war != null ? sp.war : 60;
     const metal = sig.metal || of.metal || (ot === 'plate' ? '#9aa0aa' : '#6a6e78');
     const cloth = of.color || faction;
+    const hsId = headStyleOf(opts.headStyle != null ? opts.headStyle : HEAD_STYLE_DEFAULT), ph = hsId ? physOf(name, sp) : null;
     const look = {
       kind: 'general', name, culture, sex: sp.sex || 'm', age: sp.age || 32, spec: sp, faction, factionHex,
-      height: (sp.sex === 'f' ? 1 : 1.0 + clamp((war - 70) / 600, -0.03, 0.05)) * (name === '许褚' || name === '典韦' ? 1.03 : 1),
-      build: sp.build || 1, fat: sp.fat || 0,
+      headStyle: hsId,
+      height: ph ? ph.h : (sp.sex === 'f' ? 1 : 1.0 + clamp((war - 70) / 600, -0.03, 0.05)) * (name === '许褚' || name === '典韦' ? 1.03 : 1),
+      build: ph ? ph.b : sp.build || 1, fat: ph ? ph.f : sp.fat || 0,
       skin: sp.skin || '#e2b48c',
       hair: Object.assign({ style: 'topknot', color: '#1c1816' }, sp.hair),
       beard: Object.assign({ style: 'none', len: 1 }, sp.beard), mus: Object.assign({ style: 'none' }, sp.mustache),
@@ -788,6 +936,7 @@
     const metal = S.metal || '#6a6e78';
     const look = {
       kind: 'soldier', type, culture, name: '', sex: 'm', age: 30, spec: null, faction, factionHex, seed,
+      headStyle: headStyleOf(opts.headStyle != null ? opts.headStyle : HEAD_STYLE_DEFAULT),
       height: 0.97 + r.range(-0.02, 0.02), build: 1 + r.range(-0.04, 0.06), fat: 0,
       skin: hex(mix(S.skin, r.pick(['#d8a080', '#f0d0b0', '#b88060']), r.range(0, 0.18))),
       hair: { style: S.hairStyle || 'topknot', color: S.hair || '#1c1816' },
@@ -895,7 +1044,8 @@
       this.fem = pr.fem;
       // 头：按 pr.head 的尺寸（与 LOD 无关），网格按 LOD 取环 / 列数
       const HS = pr.head;
-      this.headG = headGrid(HS.chin, HS.shape, D.hq, D.hs);
+      this.hstyle = HS.style || 0;
+      this.headG = this.hstyle ? headGrid2(HS.hp, D.hq, D.hs) : headGrid(HS.chin, HS.shape, D.hq, D.hs);
       const ex = headExtents(this.headG);
       this.headH = HS.H;
       this.Rx = HS.W / (ex.x1 - ex.x0); this.Ry = HS.H / (ex.y1 - ex.y0); this.Rz = HS.D / (ex.z1 - ex.z0);
@@ -927,6 +1077,14 @@
       this.neckRt = Math.min(this.Rx * 0.8, this.Rx * (pr.fem ? 0.66 : look.kind === 'general' ? 0.72 : 0.7) * lerp(1, nsp, 0.5) * lerp(1, b, 0.3));
       this.neckR0 = this.neckRt * (pr.fem ? 1.1 : 1.16);
       this.trapY = Math.max(this.shoulderY + 0.045 * k, this.chinY - (pr.fem ? 0.27 : 0.3) * 2 * this.Ry);
+      if (this.hstyle) {
+        // 新头：下巴底在 −1.1 Ry；颈比下颌角窄（男约头宽的 0.62、女 0.53，壮者粗），斜方肌的坡顶离下巴更近（颈不显长）
+        const st = HSTY[this.hstyle];
+        this.chinY = this.headC[1] + ex.y0 * this.Ry;
+        this.neckRt = this.Rx * clamp((pr.fem ? 0.53 : 0.62) * lerp(1, b / (pr.fem ? 0.9 : 1), 0.5) * lerp(1, nsp, 0.5) * st.neck * (1 + 0.1 * fat), 0.44, 0.8);
+        this.neckR0 = this.neckRt * (pr.fem ? 1.1 : 1.18);
+        this.trapY = Math.max(this.shoulderY + 0.045 * k, this.chinY - (pr.fem ? 0.26 : 0.2) * this.Ry * (2 - st.neck));
+      }
       this.parts = {}; this._last = 0;
       this.ranges = []; this._lastV = 0;
     }
@@ -1059,14 +1217,16 @@
       // 颈（美术精修二）：粗细按头宽（构造函数里的 neckRt / neckR0）；颈轴比头的转轴靠后一些——下巴探出颈前约 2 cm，
       // 下颌线分得出来；颈上段压一层下颌的影子（越靠上越暗）
       const k = this.k, rb = this.neckR0, rt = this.neckRt, M = this.M;
-      const top = [0, this.headPivot[1] + 0.03 * this.Ry, this.headPivot[2] - 0.16 * this.Rz];
+      const v2 = this.hstyle > 0;
+      const top = [0, this.headPivot[1] + 0.03 * this.Ry, this.headPivot[2] - (v2 ? 0.08 : 0.16) * this.Rz];
       this.bone('neck'); M.color = c;
       this.neckRb = rb;
       const a = [0, this.shoulderY - 0.03 * k, -0.034 * k];
       const axis = this.V.sub(top, a), len = this.V.len(axis), det = this.D.det;
       const tJ = clamp01((this.chinY - a[1]) / (top[1] - a[1]));      // 下巴的高度在颈上的位置
-      const dark = shT(c, 0.8), cols = det >= 2 ? [c, c, shT(c, 0.93), dark, dark] : det >= 1 ? [c, shT(c, 0.95), dark, dark] : null;
-      const prof = det >= 2 ? [[rb * 1.16, 0], [rb, len * tJ * 0.62], [rt * 1.02, len * tJ * 0.9], [rt, len * lerp(tJ, 1, 0.4)], [rt, len]]
+      const dark = shT(c, v2 ? 0.72 : 0.8), cols = det >= 2 ? (v2 ? [c, shT(c, 0.96), shT(c, 0.82), dark, dark] : [c, c, shT(c, 0.93), dark, dark]) : det >= 1 ? [c, shT(c, v2 ? 0.86 : 0.95), dark, dark] : null;
+      const prof = v2 && det >= 2 ? [[rb * 1.22, 0], [rb * 1.02, len * tJ * 0.5], [rt * 1.01, len * tJ * 0.86], [rt * 0.98, len * lerp(tJ, 1, 0.4)], [rt * 0.98, len]]
+        : det >= 2 ? [[rb * 1.16, 0], [rb, len * tJ * 0.62], [rt * 1.02, len * tJ * 0.9], [rt, len * lerp(tJ, 1, 0.4)], [rt, len]]
         : det >= 1 ? [[rb * 1.14, 0], [rb * 0.98, len * tJ * 0.7], [rt, len * lerp(tJ, 1, 0.3)], [rt, len]] : [[rb * 1.08, 0], [rt, len]];
       M.aim(a, axis);
       M.lathe(prof, this.sides(this.D.lim), false, false, false, cols);
@@ -1346,6 +1506,10 @@
     /** The point on the front of the face at x half-widths (Rx) and y half-heights (Ry, from headCY), lifted `lift` feature units. */
     facePoint(x, y, lift = 0) {
       const px = x * this.Rx, py = this.headCY + y * this.Ry;
+      if (this.hstyle) {
+        const h = this.faceHit(px, py), L = lift * this.R;
+        return h ? [h.p[0] + h.n[0] * L * 0.5, h.p[1] + h.n[1] * L * 0.5, h.p[2] + (0.5 + 0.5 * h.n[2]) * L] : [px, py, this.headC[2] + L];
+      }
       let lo = this.headC[2], hi = lo + 1.5 * this.Rz;
       if (!this.insideHead([px, py, lo])) return [px, py, lo + lift * this.R];
       for (let i = 0; i < 20; i++) { const mid = (lo + hi) / 2; if (this.insideHead([px, py, mid])) lo = mid; else hi = mid; }
@@ -1354,9 +1518,148 @@
     /** A point on the side of the head at angle th (deg, 0 = front, + towards +X) and height y (Ry from headCY), lifted. */
     sidePoint(th, y, lift = 0) {
       const t = th * D2R, dir = [Math.sin(t), 0, Math.cos(t)], c = [0, this.headCY + y * this.Ry, this.headC[2]];
+      if (this.hstyle) {
+        // 新头：各环的最宽处不在头心的正侧（下颌的几环在前）——自该高度的环心向外投
+        const hp = this.headG.hp, yu = clamp((c[1] - this.headC[1]) / this.Ry, jawY(hp, -1.08), 0.97);
+        const o = [0, this.headC[1] + yu * this.Ry, this.headC[2] + this.headG.model.zc(jawYinv(hp, yu)) * this.Rz + 0.02 * this.Rz * Math.cos(t)];
+        const far = Math.max(0, this.rayHead(o, dir)) + lift * this.R;
+        return [o[0] + dir[0] * far, c[1], o[2] + dir[2] * far];
+      }
       let lo = 0, hi = 1.6 * Math.max(this.Rx, this.Rz);
       for (let i = 0; i < 20; i++) { const mid = (lo + hi) / 2; if (this.insideHead([c[0] + dir[0] * mid, c[1], c[2] + dir[2] * mid])) lo = mid; else hi = mid; }
       return [c[0] + dir[0] * (lo + lift * this.R), c[1], c[2] + dir[2] * (lo + lift * this.R)];
+    }
+    // ------------------------------------------------ 头型第二版（headStyle ≥ 1）
+    /** 新头的网格（人物坐标）：顶点、圆润法线、三角形（朝外的绕序）；五官的贴面与须发都投在它上面。 */
+    headMesh() {
+      if (this._hm) return this._hm;
+      const G = this.headG, n = G.P.length, S = G.S, V = this.V, c = this.headC;
+      const Pw = G.P.map(row => row.map(p => [c[0] + p[0] * this.Rx, c[1] + p[1] * this.Ry, c[2] + p[2] * this.Rz]));
+      const N = Pw.map(row => row.map(() => [0, 0, 0])), tris = [];
+      for (let i = 0; i < n - 1; i++) for (let j = 0; j < S; j++) {
+        const j1 = (j + 1) % S;
+        if (i + 1 < n - 1) tris.push([[i, j], [i + 1, j], [i + 1, j1]]);
+        if (i > 0) tris.push([[i, j], [i + 1, j1], [i, j1]]);
+      }
+      // 网格的绕序处处一致：用脑颅（y > 0，凸）的面定朝向
+      let sgn = 0;
+      const fnOf = t => { const a = Pw[t[0][0]][t[0][1]], b = Pw[t[1][0]][t[1][1]], cc = Pw[t[2][0]][t[2][1]]; return [V.cross(V.sub(b, a), V.sub(cc, a)), a]; };
+      for (const t of tris) { const [fn, a] = fnOf(t); if (a[1] > c[1]) sgn += V.dot(fn, V.sub(a, c)); }
+      const flip = sgn < 0;
+      for (const t of tris) {
+        if (flip) { const x = t[1]; t[1] = t[2]; t[2] = x; }
+        const [fn] = fnOf(t);
+        for (const [i, j] of t) { const s = N[i][j]; s[0] += fn[0]; s[1] += fn[1]; s[2] += fn[2]; }
+      }
+      // 两极（S 个重合的顶点）：法线取和
+      for (const i of [0, n - 1]) { const s = [0, 0, 0]; for (let j = 0; j < S; j++) { s[0] += N[i][j][0]; s[1] += N[i][j][1]; s[2] += N[i][j][2]; } for (let j = 0; j < S; j++) N[i][j] = s; }
+      for (let i = 0; i < n; i++) for (let j = 0; j < S; j++) N[i][j] = V.norm(N[i][j]);
+      // 脸的法线向一枚椭球的法线靠拢（动画着色的做法）：分档的明暗在脸上成一道干净的弧线，不沿着网格的棱折来折去；
+      // 下颌底（朝下的面）保持本来的法线——那里要暗下去
+      for (let i = 1; i < n - 1; i++) for (let j = 0; j < S; j++) {
+        const u = G.P[i][j], g = N[i][j], px = V.norm([u[0] / this.Rx, (u[1] - 0.1) / (4 * this.Ry), (u[2] + 0.05) / (1.15 * this.Rz)]);
+        const w = 0.72 * sstep(-0.55, -0.15, g[1]);
+        N[i][j] = V.norm([lerp(g[0], px[0], w), lerp(g[1], px[1], w), lerp(g[2], px[2], w)]);
+      }
+      const flat = tris.map(t => ({ a: Pw[t[0][0]][t[0][1]], b: Pw[t[1][0]][t[1][1]], c: Pw[t[2][0]][t[2][1]], na: N[t[0][0]][t[0][1]], nb: N[t[1][0]][t[1][1]], nc: N[t[2][0]][t[2][1]] }));
+      return (this._hm = { Pw, N, tris, flat });
+    }
+    /** 自正前方投到脸上：(px, py)（人物坐标）→ { p, n }（没投中则为 null）。 */
+    faceHit(px, py) {
+      let best = null, bz = -1e9;
+      for (const t of this.headMesh().flat) {
+        const a = t.a, b = t.b, c = t.c;
+        const d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]);
+        if (Math.abs(d) < 1e-14) continue;
+        const u = ((b[1] - c[1]) * (px - c[0]) + (c[0] - b[0]) * (py - c[1])) / d, v = ((c[1] - a[1]) * (px - c[0]) + (a[0] - c[0]) * (py - c[1])) / d, w = 1 - u - v;
+        if (u < -1e-6 || v < -1e-6 || w < -1e-6) continue;
+        const z = u * a[2] + v * b[2] + w * c[2];
+        if (z > bz) { bz = z; best = { p: [px, py, z], n: this.V.norm([u * t.na[0] + v * t.nb[0] + w * t.nc[0], u * t.na[1] + v * t.nb[1] + w * t.nc[1], u * t.na[2] + v * t.nb[2] + w * t.nc[2]]) }; }
+      }
+      return best;
+    }
+    /** 自 o 沿 d（单位向量）的射线与头的最远交点的距离（没有交点则 −1）。 */
+    rayHead(o, d) {
+      const V = this.V; let far = -1;
+      for (const t of this.headMesh().flat) {
+        const e1 = V.sub(t.b, t.a), e2 = V.sub(t.c, t.a), pv = V.cross(d, e2), det = V.dot(e1, pv);
+        if (Math.abs(det) < 1e-14) continue;
+        const tv = V.sub(o, t.a), u = V.dot(tv, pv) / det;
+        if (u < -1e-6 || u > 1 + 1e-6) continue;
+        const qv = V.cross(tv, e1), v = V.dot(d, qv) / det;
+        if (v < -1e-6 || u + v > 1 + 1e-6) continue;
+        const tt = V.dot(e2, qv) / det;
+        if (tt > far) far = tt;
+      }
+      return far;
+    }
+    headShape2(c) {
+      const M = this.M, HM = this.headMesh(), G = this.headG, n = G.P.length, st = HSTY[this.hstyle];
+      this.bone('head'); M.color = c;
+      const soft = this.D.det >= 1, idx = [], blushK = st.feat === 'ink' ? 0.04 : this.fem ? (st.feat === 'anime' ? 0.46 : 0.3) : st.feat === 'real' ? 0.14 : 0.08;
+      for (let i = 0; i < n; i++) idx.push(HM.Pw[i].map((p, j) => {
+        const u = G.P[i][j], nr = HM.N[i][j], th = Math.atan2(Math.abs(u[0]), u[2]) / D2R, y = u[1];
+        // 下颌底（朝下的面）压暗：下颌线读得出来，颈上的影子接着它
+        let k = 1 - 0.2 * sstep(0.3, 0.85, -nr[1]) * sstep(-0.6, -0.8, y), bl = 0;
+        if (soft) {
+          bl = blushK * gauss(y, -0.36, 0.16) * gauss(th, 48, 20);
+          k *= 1 - 0.05 * st.sock * gauss(y, -0.03, 0.09) * gauss(th, 30, 16);
+        }
+        return M.addVertex(p, nr, [clamp01(c[0] * k * (1 + 0.36 * bl)), clamp01(c[1] * k * (1 - 0.2 * bl)), clamp01(c[2] * k * (1 - 0.32 * bl))]);
+      }));
+      for (const t of HM.tris) M.addTri(idx[t[0][0]][t[0][1]], idx[t[1][0]][t[1][1]], idx[t[2][0]][t[2][1]]);
+    }
+    ears2(c, big) {
+      const M = this.M, R = this.R, D = this.D, st = HSTY[this.hstyle];
+      this.bone('head'); M.color = c;
+      const hp = this.headG.hp, kk = big ? 1.3 : 1, y = (st.eyeY + jawY(hp, st.noseY - 0.03) + 0.03) / 2 + 0.04;
+      for (const s of [1, -1]) {
+        const p = this.sidePoint(s * 97, y, 0.02);
+        M.push().translate([p[0], p[1], p[2] - 0.03 * R]).rotate(-10, s * -24, s * -4);
+        M.sphere([0, 0, 0], [0.1 * R * kk, 0.31 * R * kk, 0.19 * R * kk], D.det >= 2 ? 6 : 5, D.det >= 2 ? 3 : 2, true);
+        if (D.det >= 2) { M.color = shT(c, 0.78); M.sphere([s * 0.06 * R * kk, -0.01 * R, 0.03 * R], [0.055 * R * kk, 0.17 * R * kk, 0.09 * R * kk], 4, 2, true); M.color = c; }
+        M.pop();
+      }
+    }
+    /**
+     * 贴面画笔：原点 (x0, y0)（脸坐标：Rx / Ry），之后的点 (X, Y) 以 R 为单位（两个方向等比）；mir = −1 时左右镜像（右眼、右眉）。
+     * 各顶点投到脸上再沿法线抬 lift（R），法线取脸的圆润法线（与肤色一起受光）。v → 顶点号；tri / quad / fan / loft / stroke 连面。
+     */
+    decal(x0, y0, lift, mir) {
+      const kit = this, M = this.M, V = this.V, R = this.R, kx = R / this.Rx, ky = R / this.Ry, pos = {}, nrm = {}, s = mir || 1, c = this.headC;
+      const d = {
+        lift,
+        v(X, Y, col, dl) {
+          const px = (x0 + s * X * kx) * kit.Rx, py = kit.headCY + (y0 + Y * ky) * kit.Ry;
+          const h = kit.faceHit(px, py) || { p: [px, py, c[2]], n: [0, 0, 1] }, L = (d.lift + (dl || 0)) * R;
+          const p = [h.p[0] + h.n[0] * L, h.p[1] + h.n[1] * L, h.p[2] + h.n[2] * L], i = M.addVertex(p, h.n, col);
+          pos[i] = p; nrm[i] = h.n; return i;
+        },
+        tri(a, b, cc) {
+          if (a === b || b === cc || a === cc) return;
+          const fn = V.cross(V.sub(pos[b], pos[a]), V.sub(pos[cc], pos[a]));
+          if (V.dot(fn, fn) < 1e-20) return;
+          if (V.dot(fn, nrm[a]) >= 0) M.addTri(a, b, cc); else M.addTri(a, cc, b);
+        },
+        quad(a, b, cc, e) { d.tri(a, b, cc); d.tri(a, cc, e); },
+        fan(ci, ring) { for (let j = 0; j < ring.length; j++) d.tri(ci, ring[j], ring[(j + 1) % ring.length]); },
+        loft(r0, r1, open) { const n = r0.length; for (let j = 0; j < (open ? n - 1 : n); j++) { const j1 = (j + 1) % n; d.quad(r0[j], r0[j1], r1[j1], r1[j]); } },
+        /** 一笔：pts = [[X, Y]…]，hw(t) 半宽（R），col 或 col(t)；半宽为 0 处收成尖 */
+        stroke(pts, hw, col) {
+          const n = pts.length, L = [], Rr = [];
+          for (let i = 0; i < n; i++) {
+            const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+            let tx = b[0] - a[0], ty = b[1] - a[1]; const l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l;
+            const t = i / (n - 1), w = typeof hw === 'function' ? hw(t) : hw, cc = typeof col === 'function' ? col(t) : col;
+            if (w < 1e-5) { const k = d.v(pts[i][0], pts[i][1], cc); L.push(k); Rr.push(k); }
+            else { L.push(d.v(pts[i][0] - ty * w, pts[i][1] + tx * w, cc)); Rr.push(d.v(pts[i][0] + ty * w, pts[i][1] - tx * w, cc)); }
+          }
+          for (let i = 0; i < n - 1; i++) { d.tri(L[i], Rr[i], Rr[i + 1]); d.tri(L[i], Rr[i + 1], L[i + 1]); }
+        },
+        /** 小圆点（n 边） */
+        dot(X, Y, rx, ry, col, n) { const ci = d.v(X, Y, col), ring = []; for (let j = 0; j < n; j++) { const a = j * TAU / n; ring.push(d.v(X + Math.cos(a) * rx, Y + Math.sin(a) * ry, col)); } d.fan(ci, ring); },
+      };
+      return d;
     }
     ears(c, big) {
       const M = this.M, R = this.R, D = this.D;
@@ -1375,6 +1678,7 @@
       const M = this.M;
       this.bone('head'); M.color = c;
       const C0 = this.headAt(0, 0.02, -0.01), RR = this.hv(puff, puff, puff * 0.98);
+      if (this.hstyle && !lineFn) { front += 6; side = Math.max(side, front + 12); }      // 新头：发际线略低（额不显得太高）
       const line = lineFn || (th => { const a = Math.abs(th); if (a < 55) return lerp(front, front + 10, a / 55); if (a < 110) return lerp(front + 10, side, (a - 55) / 55); return lerp(side, back, (a - 110) / 70); });
       M.shell(C0, RR, -180, 180, this.D.hs, topFn || 0, line, np);
       this.hairC = C0; this.hairR = RR; this.hairLine = line;
@@ -2603,13 +2907,207 @@
   function rimFn(front, side, back) {
     return th => { const a = Math.abs(th); if (a < 55) return lerp(front, lerp(front, side, 0.2), a / 55); if (a < 110) return lerp(lerp(front, side, 0.2), side, (a - 55) / 55); return lerp(side, back, (a - 110) / 70); };
   }
+  // ----------------------------------------------------------- 五官第二版 --
+  // 新头（headStyle ≥ 1）的五官不再是贴上去的小球小盒，而是「画」在脸上的贴面（Kit.decal：逐点投到脸上、随脸受光）：
+  // 眼 = 睫线 + 眼白（上缘有睑的影）+ 渐变的虹膜 + 瞳 + 高光；眉 = 一笔（眉头钝、眉梢收尖）；鼻 = 小小的立体鼻梁（侧面看有鼻尖）
+  // 加一笔鼻影；口 = 一道口缝，女将有唇色。四种造型（HSTY.feat）在大小、线的粗细与用色上不同。
+  // 眼形（R 为单位；左眼，外眼角在 +X）：w 半宽、up 上睑峰高、lo 下睑深、pk 上睑峰的位置（−1 内 … +1 外）、tilt 外眼角上挑（度）
+  const EYE2 = {
+    normal: { w: 0.2, up: 0.078, lo: 0.044, pk: 0.05, tilt: 5 },
+    sharp: { w: 0.212, up: 0.07, lo: 0.038, pk: -0.25, tilt: 9 },
+    phoenix: { w: 0.238, up: 0.06, lo: 0.03, pk: 0.3, tilt: 13 },
+    round: { w: 0.192, up: 0.098, lo: 0.056, pk: 0, tilt: 2 },
+    narrow: { w: 0.21, up: 0.054, lo: 0.032, pk: 0.1, tilt: 5 },
+    gentle: { w: 0.2, up: 0.084, lo: 0.048, pk: 0.1, tilt: 1 },
+    big: { w: 0.2, up: 0.1, lo: 0.056, pk: 0, tilt: 4 },
+    sleepy: { w: 0.205, up: 0.052, lo: 0.046, pk: 0.2, tilt: -4 },
+  };
+  // 眉形：[眉头、眉峰、眉梢的高度（相对眉的基线，R）, 粗细（半宽，R）, 眉峰的位置（0 眉头 … 1 眉梢）, 眉梢的粗细（0 = 收尖）]
+  const BROW2 = {
+    straight: [0, 0.008, -0.004, 0.03, 0.55, 0.12],
+    arched: [-0.012, 0.03, -0.012, 0.024, 0.55, 0],
+    angled: [-0.026, 0.04, 0.012, 0.032, 0.68, 0],
+    bushy: [-0.012, 0.022, -0.014, 0.05, 0.5, 0.3],
+    thin: [-0.006, 0.02, -0.008, 0.018, 0.55, 0],
+    knit: [-0.042, 0.03, 0.006, 0.036, 0.6, 0.08],
+    silkworm: [-0.008, 0.034, 0, 0.052, 0.5, 0.42],
+    sword: [-0.032, 0.034, 0.03, 0.034, 0.8, 0],
+    worried: [0.03, 0.012, -0.026, 0.026, 0.4, 0],
+  };
+  function face2(kit, X, o) {
+    const M = kit.M, D = kit.D, R = kit.R, P = kit.P, V = kit.V, look = kit.look, fem = kit.fem, det = D.det;
+    const st = HSTY[kit.hstyle], feat = st.feat, soldier = look.kind === 'soldier';
+    const keepJ = M.jitter, keepE = M.emission;
+    kit.bone('head'); M.jitter = 0; M.ink = 0;
+    const skin = X.skin, INK = feat === 'ink' ? [0.09, 0.08, 0.09] : [0.15, 0.11, 0.11];
+    // ---------------- 眼
+    const E0 = EYE2[o.eyeShape] || (fem ? EYE2.gentle : EYE2.normal);
+    const ek = st.eye * (fem ? 1.08 : 1) * clamp(o.eyeSize || 1, 0.9, 1.12);
+    const hk = 1 + (ek - 1) * 1.35, wk = 1 + (ek - 1) * 0.55;          // 放大时高度长得多、宽度长得少
+    const w = E0.w * wk, up = E0.up * hk, lo = E0.lo * hk, tl = (E0.tilt + (o.eyeTilt || 0) * 0.3) * D2R, ct = Math.cos(tl), sn = Math.sin(tl);
+    const hp = kit.headG.hp, fy = y => jawY(hp, y - 0.03) + 0.03;        // 五官的高度随下颌的长短
+    const spread = 0.42 + (o.gap || 0) * 2, eyeY = fy(st.eyeY) + (o.eyeY || 0) * 2, noseY = fy(st.noseY), mouthY = fy(st.mouthY);
+    const ir = Math.min(0.086 * (1 + (ek - 1) * 0.9), (up + lo) * 0.64), iy = -lo + ir * 0.9, rp = ir * 0.42;
+    const lash = (feat === 'real' ? 0.017 : feat === 'anime' ? 0.034 : feat === 'ink' ? 0.038 : 0.03) * (fem ? 1.2 : 1), lashLo = feat === 'real' ? 0.005 : feat === 'ink' ? 0.004 : 0.011;
+    const wing = (feat === 'real' ? 0.012 : feat === 'ink' ? 0.075 : 0.05) * (fem ? 1.7 : 1) * (E0.tilt > 8 ? 1.3 : 1);
+    const irisL = P.mix(o.iris, [0.86, 0.56, 0.28], feat === 'anime' ? 0.68 : feat === 'ink' ? 0.12 : feat === 'real' ? 0.42 : 0.58), irisD = P.shade(o.iris, feat === 'ink' ? -0.7 : -0.35), pupil = [0.06, 0.05, 0.06];
+    const white = feat === 'ink' ? [0.95, 0.93, 0.87] : [0.95, 0.93, 0.91], whiteS = feat === 'real' ? [0.8, 0.78, 0.77] : [0.7, 0.69, 0.74];
+    const rot = p => [p[0] * ct - p[1] * sn, p[0] * sn + p[1] * ct];
+    const upper = u => { const uu = u - E0.pk * 0.4 * (1 - u * u); return up * (1 - Math.pow(Math.abs(uu), 2.3)); };
+    const lower = u => { const uu = u - 0.2 * (1 - u * u); return -lo * (1 - Math.pow(Math.abs(uu), 2.1)); };
+    for (const s of [1, -1]) {
+      const d = kit.decal(s * spread, eyeY, 0.02, s);
+      if (o.patch && s === 1) {
+        // 眼罩（夏侯惇）：深色皮罩盖住左目
+        const pc = P.hex ? C3(PALF.black) : [0.16, 0.13, 0.14];
+        d.dot(0, 0.01, w * 1.3, (up + lo) * 1.25, pc, det >= 2 ? 10 : 6);
+        continue;
+      }
+      if (det < 2) {
+        // 中 / 低细节：一枚深色的眼形（中细节再点一粒高光）
+        const B = det >= 1 ? [[-w, 0], [-w * 0.3, up], [w * 0.5, up * 0.9], [w * 1.08, up * 0.25], [w * 0.4, -lo], [-w * 0.4, -lo * 0.9]] : [[-w, 0], [0, up * 1.1], [w * 1.05, up * 0.2], [0, -lo * 1.1]];
+        const ring = B.map(p => { const q = rot(p); return d.v(q[0], q[1], INK); });
+        d.fan(d.v(0, 0, P.shade(o.iris, -0.4)), ring);
+        if (det >= 1) { M.emission = 0.55; const h = kit.decal(s * spread, eyeY, 0.03, s); h.dot(-s * ir * 0.3, iy + ir * 0.35, ir * 0.36, ir * 0.36, [1, 1, 0.97], 3); M.emission = keepE; }
+        continue;
+      }
+      // 眼的轮廓：上睑 NU 段（内 → 外，两端加密）、下睑 NL 段（外 → 内）
+      const NU = 7, NL = 4, B = [];
+      for (let k = 0; k <= NU; k++) { const u = -Math.cos(PI * k / NU); B.push({ p: [u * w, upper(u)], up: 1, t: (u + 1) / 2 }); }
+      for (let k = 1; k < NL; k++) { const u = Math.cos(PI * k / NL); B.push({ p: [u * w, lower(u)], up: 0, t: (u + 1) / 2 }); }
+      const pW = [], pI = [], pP = [], pL = [];
+      B.forEach((b, j) => {
+        const dx = b.p[0], dy = b.p[1] - iy, dist = Math.hypot(dx, dy) || 1e-6, ux = dx / dist, uy = dy / dist;
+        const ri = Math.min(ir, dist), rq = Math.min(rp, dist * 0.9);
+        pW.push(b.p); pI.push([ux * ri, iy + uy * ri]); pP.push([ux * rq, iy + uy * rq]);
+        // 睫线：上睑厚（向外眼角加厚，外眼角挑出一笔），下睑只在外半有一道细线
+        let ox = b.p[0], oy = b.p[1] - (up - lo) * 0.25; const ol = Math.hypot(ox, oy) || 1; ox /= ol; oy /= ol;
+        const th = b.up ? lash * (0.42 + 0.72 * sstep(0, 0.8, b.t)) : lashLo * sstep(0.25, 0.9, b.t);
+        let L = [b.p[0] + ox * th, b.p[1] + oy * th];
+        if (j === NU) L = [b.p[0] + wing * Math.cos(24 * D2R), b.p[1] + wing * Math.sin(24 * D2R) + lash * 0.3];
+        if (j === 0) L = [b.p[0] - lash * 0.55, b.p[1] - lash * 0.3];
+        pL.push(L);
+      });
+      const ring = (pts, colOf) => pts.map((p, j) => { const q = rot(p); return d.v(q[0], q[1], typeof colOf === 'function' ? colOf(p, j) : colOf); });
+      const irisC = p => P.mix(irisL, irisD, Math.pow(clamp01((p[1] - (iy - ir)) / (2 * ir)), 1.3));
+      const c0 = rot([0, iy]);
+      d.fan(d.v(c0[0], c0[1], pupil), ring(pP, pupil));
+      d.loft(ring(pP, feat === 'ink' ? pupil : irisD), ring(pI, feat === 'ink' ? p => P.mix(irisL, pupil, 0.6) : irisC));
+      d.loft(ring(pI, (p, j) => (B[j].up ? whiteS : white)), ring(pW, (p, j) => (B[j].up ? whiteS : white)));
+      d.loft(ring(pW, INK), ring(pL, INK));
+      // 女将（国风 / 水墨）：外眼角一抹桃红的眼影
+      if (fem && (feat === 'guofeng' || feat === 'ink')) {
+        const sh = kit.decal(s * spread, eyeY, 0.014, s), rc = P.mix(skin, [0.9, 0.36, 0.42], feat === 'ink' ? 0.34 : 0.4);
+        const pts = [[w * 0.4, upper(0.4) + lash * 1.2], [w * 0.85, upper(0.85) + lash * 1.8 + 0.018 * hk], [w * 1.36, wing * 0.55 + 0.014 * hk], [w * 1.02, -lo * 0.2], [w * 0.7, upper(0.7) + lash]].map(q => { const r2 = rot(q); return sh.v(r2[0], r2[1], rc); });
+        sh.fan(pts[4], [pts[0], pts[1], pts[2], pts[3]]);
+      }
+      // 双眼皮的一道细线（女将、漫画 / 动画造型）
+      if (fem || feat === 'anime' || feat === 'guofeng') {
+        const cg = (feat === 'anime' ? 0.034 : 0.026) * hk, pts = [];
+        for (let k = 0; k <= 5; k++) { const u = lerp(-0.5, 0.8, k / 5); pts.push(rot([u * w, upper(u) + lash * 0.6 + cg])); }
+        d.stroke(pts, t => 0.0045 * Math.sin(PI * clamp(t, 0.04, 0.96)), feat === 'ink' ? INK : P.shade(skin, -0.42));
+      }
+      // 高光：两眼的高光在同一侧（光自画面左上来），动画造型再加一粒小的
+      M.emission = 0.6;
+      const h = kit.decal(s * spread, eyeY, 0.028, s), hr = ir * (feat === 'anime' ? 0.36 : feat === 'real' ? 0.22 : 0.3);
+      let q = rot([-s * ir * 0.36, iy + ir * 0.4]); h.dot(q[0], q[1], hr, hr, [1, 1, 0.97], 5);
+      if (feat === 'anime') { q = rot([s * ir * 0.34, iy - ir * 0.42]); h.dot(q[0], q[1], hr * 0.5, hr * 0.5, [1, 1, 0.97], 4); }
+      M.emission = keepE;
+    }
+    // ---------------- 眉：一笔——眉头钝、眉峰处最厚、眉梢收尖；表情再整体转一点（怒：眉头压低）
+    {
+      const bs = BROW2[o.browShape] || (fem ? BROW2.arched : soldier ? BROW2.straight : BROW2.angled);
+      const bth = bs[3] * (0.75 + 0.35 * (o.thick || 1)) * (fem ? 0.95 : 1.4) * (feat === 'anime' ? 0.85 : feat === 'ink' ? 1.25 : 1) * (1 + (ek - 1) * 0.4);
+      const bx0 = -w * 1.1, bx2 = w * 1.34, bxp = lerp(bx0, bx2, bs[4]), xm = (bx0 + bx2) / 2;
+      const by = up * 0.9 + (fem ? 0.1 : 0.074) * (1 + (ek - 1) * 0.5) + (o.browY || 0);
+      const bt = (o.browTilt || 0) * D2R, cb = Math.cos(bt), sb = Math.sin(bt), bc = crv([[bx0, bs[0]], [bxp, bs[1]], [bx2, bs[2]]]);
+      for (const s of [1, -1]) {
+        const d = kit.decal(s * spread, eyeY, 0.024, s), n = det >= 2 ? 7 : det >= 1 ? 4 : 2, pts = [];
+        for (let i = 0; i < n; i++) { const x = lerp(bx0, bx2, i / (n - 1)), y = bc(x); pts.push([xm + (x - xm) * cb - y * sb, by + (x - xm) * sb + y * cb]); }
+        d.stroke(pts, t => bth * (t < 0.12 ? lerp(0.62, 1, t / 0.12) : t < 0.5 ? 1 : lerp(1, n > 2 ? bs[5] : 0.5, Math.pow((t - 0.5) / 0.5, 1.4))), o.brow);
+      }
+    }
+    // ---------------- 鼻：立体的小鼻梁（侧面有鼻尖；梁的一侧自然成影）+ 一笔鼻影
+    {
+      const nm = o.nose, nsz = nm[0] * (fem ? 0.86 : 1);
+      const proj = nm[1] * nsz * (feat === 'real' ? 0.82 : feat === 'anime' ? 0.46 : feat === 'ink' ? 0.5 : 0.6) * (fem ? 0.82 : 1), nw = nm[2] * nsz * (feat === 'real' ? 0.8 : 0.58);
+      const root = kit.facePoint(0, eyeY + 0.03, 0.008), tip = kit.facePoint(0, noseY + 0.055, proj), mid = kit.facePoint(0, lerp(eyeY, noseY, 0.56), proj * 0.44), base = kit.facePoint(0, noseY - 0.04, 0.012);
+      const lit = shT(skin, 1.03), under = shT(skin, feat === 'real' ? 0.82 : 0.9);
+      M.ink = feat === 'real' ? 0.45 : 0.3;
+      // 法线朝前偏侧（不是各面自己的法线）：鼻的侧面随脸受光，只在背光侧淡淡地暗一档——不再是脸中间一块深色的楔子
+      const sk = feat === 'real' ? 0.95 : feat === 'ink' ? 0.15 : 0.3;
+      const tri = (a, b, c, hint) => { const A = M.P.slice(a * 3, a * 3 + 3), Bq = M.P.slice(b * 3, b * 3 + 3), Cc = M.P.slice(c * 3, c * 3 + 3); if (V.dot(V.cross(V.sub(Bq, A), V.sub(Cc, A)), hint) >= 0) M.addTri(a, b, c); else M.addTri(a, c, b); };
+      for (const s of [1, -1]) {
+        const nc = [s * sk * 0.5, 0.12, 1], ns = [s * sk * 1.6, 0.05, 1], hint = [s, 0.1, 0.6];
+        const wg = kit.facePoint(s * nw, noseY + 0.012, 0.028 * nsz);
+        if (det >= 1) {
+          const sm = kit.facePoint(s * nw * 0.5, lerp(eyeY, noseY, 0.56), 0.003), rs = kit.facePoint(s * nw * 0.2, eyeY + 0.03, 0.003);
+          const iR = M.addVertex(root, nc, skin), iM = M.addVertex(mid, nc, lit), iT = M.addVertex(tip, nc, lit), iRs = M.addVertex(rs, ns, skin), iSm = M.addVertex(sm, ns, skin), iW = M.addVertex(wg, ns, skin);
+          tri(iR, iRs, iSm, hint); tri(iR, iSm, iM, hint); tri(iM, iSm, iW, hint); tri(iM, iW, iT, hint);
+        } else {
+          const iR = M.addVertex(root, nc, skin), iT = M.addVertex(tip, nc, skin), iW = M.addVertex(wg, ns, skin);
+          tri(iR, iW, iT, hint);
+        }
+        M.color = under; M.triangleFacing(wg, base, tip, [s * 0.3, -1, 0.5]);
+      }
+      M.ink = 0;
+      if (det >= 2 && feat !== 'real') {
+        // 鼻影的一笔（背光的一侧，人物的左侧）：沿鼻翼外缘下行，在鼻底勾回
+        const d = kit.decal(0, noseY, 0.012, 1), ky = kit.Ry / R, xw = nw * kit.Rx / R, sc = feat === 'ink' ? INK : P.shade(skin, -0.4);
+        if (feat === 'anime') d.stroke([[xw * 0.1, -0.012], [xw * 0.45, -0.02], [xw * 0.8, -0.008]], t => 0.0055 * Math.sin(PI * clamp(t, 0.05, 0.95)), sc);
+        else if (feat === 'guofeng') d.stroke([[xw * 1.0, 0.075 * ky], [xw * 1.14, 0.03 * ky], [xw * 1.0, -0.022 * ky], [xw * 0.5, -0.04 * ky]], t => 0.005 * Math.pow(Math.sin(PI * clamp(t, 0.03, 0.97)), 0.7), sc);
+        else d.stroke([[xw * 0.5, (lerp(eyeY, noseY, 0.18) - noseY) * ky], [xw * 0.98, 0.07 * ky], [xw * 1.12, 0.02 * ky], [xw * 0.86, -0.03 * ky], [xw * 0.3, -0.045 * ky]],
+          t => (feat === 'ink' ? 0.0115 * (0.35 + 0.65 * t) : 0.0055) * Math.pow(Math.sin(PI * clamp(t, 0.03, 0.97)), 0.7), sc);
+      }
+    }
+    // ---------------- 口：一道口缝（两端收尖），女将有唇色；男将口下一抹下唇的影
+    if (!o.hideMouth) {
+      const mw = (feat === 'real' ? 0.21 : feat === 'anime' ? 0.14 : 0.185) * clamp(o.mouthW || 1, 0.85, 1.2) * (fem ? 0.84 : 1), cv = o.mcurve || 0;
+      const lineC = feat === 'ink' ? INK : P.mix(P.shade(skin, -0.62), [0.42, 0.1, 0.1], 0.4), n = det >= 2 ? 7 : det >= 1 ? 3 : 2;
+      const my = u => cv * mw * u * u - (fem ? 0 : 0.004) * (1 - u * u);
+      if (det >= 2) {
+        const f = kit.decal(0, mouthY, 0.011, 1);
+        if (fem) {
+          const lip = feat === 'ink' ? [0.72, 0.22, 0.2] : P.mix(P.shade(skin, -0.2), [0.82, 0.3, 0.3], 0.6), lipD = P.shade(lip, -0.18);
+          // 下唇：一瓣（中间饱满）；上唇：薄薄的两峰
+          const lw = mw * (feat === 'ink' ? 0.5 : 0.7), ring = [];
+          for (let k = 0; k <= 6; k++) { const u = -1 + k / 3; ring.push(f.v(u * lw, my(u * lw / mw) - 0.034 * Math.pow(1 - u * u, 0.7), lip)); }
+          f.fan(f.v(0, my(0) - 0.004, lip), ring);
+          const top = [[-lw * 1.1, my(-1)], [-lw * 0.42, my(-0.4) + 0.02], [0, my(0) + 0.011], [lw * 0.42, my(0.4) + 0.02], [lw * 1.1, my(1)]].map(p => f.v(p[0], p[1], lipD));
+          f.fan(f.v(0, my(0) - 0.002, lipD), top);
+        } else if (feat === 'real') {
+          // 写实：一瓣淡淡的下唇
+          const lipM = P.mix(skin, [0.62, 0.3, 0.26], 0.3), ring = [];
+          for (let k = 0; k <= 6; k++) { const u = -1 + k / 3; ring.push(f.v(u * mw * 0.62, my(u * 0.62) - 0.03 * Math.pow(1 - u * u, 0.7), lipM)); }
+          f.fan(f.v(0, my(0) - 0.004, lipM), ring);
+        } else if (feat === 'ink') {
+          f.stroke([[-mw * 0.3, -0.046], [0, -0.054], [mw * 0.3, -0.046]], t => 0.006 * Math.sin(PI * clamp(t, 0.06, 0.94)), INK);
+        } else {
+          f.stroke([[-mw * 0.42, -0.04], [0, -0.05], [mw * 0.42, -0.04]], t => 0.009 * Math.sin(PI * clamp(t, 0.06, 0.94)), P.shade(skin, -0.13));
+        }
+      }
+      const d = kit.decal(0, mouthY, 0.016, 1), pts = [];
+      for (let i = 0; i < n; i++) { const u = -1 + 2 * i / (n - 1); pts.push([u * mw, my(u)]); }
+      d.stroke(pts, t => (feat === 'real' ? 0.0085 : feat === 'ink' ? 0.011 : 0.0095) * (det >= 2 ? Math.pow(Math.sin(PI * clamp(t, 0.02, 0.98)), 0.55) : 1), lineC);
+    }
+    // ---------------- 年长者的法令纹
+    if (det >= 2 && (look.age || 30) >= 50 && !o.hideMouth) {
+      const lc = P.shade(skin, feat === 'ink' ? -0.5 : -0.2), ky = kit.Ry / R;
+      for (const s of [1, -1]) {
+        const d = kit.decal(0, noseY, 0.012, s);
+        d.stroke([[0.15, 0.03 * ky], [0.21, -0.07 * ky], [0.235, (mouthY - noseY + 0.02) * ky]], t => 0.005 * Math.sin(PI * clamp(t, 0.05, 0.95)), lc);
+      }
+    }
+    M.jitter = keepJ; M.emission = keepE; M.ink = 1;
+  }
   function faceLP(kit, X) {
     const M = kit.M, look = kit.look, sp = look.spec || {}, D = kit.D, R = kit.R, P = kit.P, V = kit.V;
     const acc = look.acc || [], marks = look.marks || [];
     const fo = (look.sig && look.sig.face) || null;          // 名将的定妆（如试点关羽）
     // 脸：眉下的颊面略暗（眉弓受光多）
-    kit.headShape(X.skin, fo && fo.cheek ? fo.cheek : 0.92);
-    if (D.ears) kit.ears(X.skin, acc.includes('bigears') || (sp.ears && sp.ears.size >= 1.3));
+    const v2 = kit.hstyle > 0;
+    if (v2) kit.headShape2(X.skin); else kit.headShape(X.skin, fo && fo.cheek ? fo.cheek : 0.92);
+    if (D.ears) (v2 ? kit.ears2 : kit.ears).call(kit, X.skin, acc.includes('bigears') || (sp.ears && sp.ears.size >= 1.3));
     const eyesS = sp.eyes || {}, browsS = sp.brows || {}, expr = sp.expr || look.expr || 'neutral';
     let em = EYE_MAP[eyesS.shape] || (look.kind === 'soldier' ? ['almond', 0, 1.1] : ['almond', 0, 1]);
     if (look.sex === 'f' && !eyesS.shape) em = ['round', 0, 1.06];
@@ -2619,18 +3117,30 @@
     const brow = hairTone(browsS.color || (look.hair && look.hair.color) || '#221a18');
     const size = em[2] * clamp(eyesS.size || 1, 0.88, 1.15) * (look.kind === 'soldier' ? 1.1 : 1.15);
     const thick = clamp(browsS.thick || 1, 0.6, 1.5);
+    const bst = (look.beard && look.beard.style) || 'none';
+    const mshape = (sp.mouth && sp.mouth.shape) || (expr === 'smile' ? 'smile' : expr === 'fierce' || expr === 'stern' ? 'grim' : 'neutral');
+    const hideMouth = (bst === 'full' || bst === 'bristle' || bst === 'flowing' || bst === 'long' || bst === 'curled' || bst === 'braided') && look.sex !== 'f';
+    const nm = fo && fo.nose ? [fo.nose[0], fo.nose[1], fo.nose[2]] : NOSE_MAP[(sp.nose && sp.nose.shape) || 'straight'] || NOSE_MAP.straight;
+    if (v2) {
+      face2(kit, X, {
+        eyeShape: eyesS.shape || (fo && fo.eye === 'narrow' ? 'phoenix' : null), eyeSize: eyesS.size, eyeTilt: 0, gap: eyesS.gap, eyeY: eyesS.y,
+        iris: fo && fo.iris ? C3(fo.iris) : iris, brow: fo && fo.brow ? C3(fo.brow) : brow, browShape: browsS.shape, thick,
+        browTilt: expr === 'fierce' ? 6 : expr === 'stern' ? 3 : expr === 'smile' ? -3 : 0,
+        nose: [nm[0] * (fo && fo.nose ? 1 : clamp((sp.nose && sp.nose.size) || 1, 0.85, 1.2)), nm[1], nm[2] * (fo && fo.nose ? 1 : clamp((sp.nose && sp.nose.w) || 1, 0.85, 1.25))],
+        hideMouth, mouthW: sp.mouth && sp.mouth.w, mcurve: mshape === 'smile' ? 0.16 : mshape === 'grim' ? -0.1 : mshape === 'smirk' ? 0.06 : 0.03,
+        patch: acc.includes('eyepatch'),
+      });
+    } else {
     if (fo) kit.eyes(C3(fo.iris || '#2E2224'), C3(fo.brow), fo.eye || em[0], fo.browTilt, -0.03, fo.spread || 0.42, fo.size || size, fo.eyeTilt || 0, fo.browK || 1, { patch: acc.includes('eyepatch') });
     else kit.eyes(iris, brow, em[0], tilt, -0.03 + (eyesS.y || 0) * 2, 0.41 + (eyesS.gap || 0) * 2, size, em[1], bm[1] * (0.75 + 0.3 * thick) * (look.sex === 'f' ? 0.75 : 1),
       { patch: acc.includes('eyepatch'), browH: look.sex === 'f' ? 0.7 : 1 });
-    const nm = fo && fo.nose ? [fo.nose[0], fo.nose[1], fo.nose[2]] : NOSE_MAP[(sp.nose && sp.nose.shape) || 'straight'] || NOSE_MAP.straight;
     const nk = fo && fo.nose ? 1 : 0;
     kit.nose(P.shade(X.skin, 0.84), nm[0] * (nk ? 1 : clamp((sp.nose && sp.nose.size) || 1, 0.85, 1.2) * (look.sex === 'f' ? 0.85 : 1)), -0.42, nm[1], nm[2] * (nk ? 1 : clamp((sp.nose && sp.nose.w) || 1, 0.85, 1.25)));
     // 嘴：有长须 / 满腮胡时藏在须下
-    const bst = (look.beard && look.beard.style) || 'none';
-    const mshape = (sp.mouth && sp.mouth.shape) || (expr === 'smile' ? 'smile' : expr === 'fierce' || expr === 'stern' ? 'grim' : 'neutral');
-    if (!(bst === 'full' || bst === 'bristle' || bst === 'flowing' || bst === 'long' || bst === 'curled' || bst === 'braided') || look.sex === 'f') {
+    if (!hideMouth) {
       const lip = look.sex === 'f' ? P.mix(P.shade(X.skin, 0.72), [0.75, 0.28, 0.26], 0.45) : P.mix(P.shade(X.skin, 0.62), [0.55, 0.25, 0.22], 0.25);
       kit.mouth(lip, -0.68, 0.3 * clamp((sp.mouth && sp.mouth.w) || 1, 0.85, 1.2), mshape === 'smile' ? 0.08 : mshape === 'grim' ? -0.05 : mshape === 'smirk' ? 0.03 : 0.02);
+    }
     }
     // 面部标记
     const mark = (x0, y0, x1, y1, w, c, ink) => {
@@ -2640,7 +3150,7 @@
       M.ink = 1;
     };
     kit.bone('head');
-    if (marks.includes('scar') || marks.includes('scars')) mark(0.5, 0.28, 0.22, -0.4, 0.07, P.mix(X.skin, [0.95, 0.85, 0.8], 0.4));
+    if (marks.includes('scar') || marks.includes('scars')) { if (v2) mark(0.6, -0.2, 0.36, -0.56, 0.045, P.mix(X.skin, [0.95, 0.85, 0.8], 0.4)); else mark(0.5, 0.28, 0.22, -0.4, 0.07, P.mix(X.skin, [0.95, 0.85, 0.8], 0.4)); }
     if (marks.includes('scars')) mark(-0.18, 0.35, -0.5, -0.2, 0.06, P.mix(X.skin, [0.95, 0.85, 0.8], 0.4));
     if (marks.includes('mole') && D.det >= 1) { M.color = P.shade(X.skin, 0.45); M.ink = 0.2; M.sphere(kit.facePoint(-0.32, -0.55, 0.02), 0.035 * R, 4, 2); M.ink = 1; }
     if (marks.includes('warpaint')) for (const s of [1, -1]) { mark(s * 0.22, -0.2, s * 0.62, -0.26, 0.07, C3('#B83A2A')); if (D.det >= 1) mark(s * 0.25, -0.34, s * 0.6, -0.4, 0.06, C3('#B83A2A')); }
@@ -3173,7 +3683,9 @@
       // 鬓发（与头像同）：耳前各一绺扁扁的发片，贴着脸侧垂过下颌、往下收尖
       const vs = M.vertexCount;
       for (const s of [1, -1]) {
-        const a = kit.sidePoint(s * 64, 0.3, 0.035), m = kit.sidePoint(s * 60, -0.3, 0.06), e0 = kit.sidePoint(s * 56, -0.62, 0.075), e = [e0[0] * 1.03, kit.headCY - 1.02 * kit.Ry, e0[2] + 0.004 * k];
+        const a = kit.sidePoint(s * 64, 0.3, 0.035), m = kit.sidePoint(s * 60, -0.3, 0.06);
+        // （新头：下颌比颧窄——发绺自颧侧直垂下去，不跟着下颌往里拐）
+        const e0 = kit.hstyle ? [m[0] * 1.01, kit.headCY - 0.62 * kit.Ry, m[2] + 0.002 * k] : kit.sidePoint(s * 56, -0.62, 0.075), e = [e0[0] * 1.03, kit.headCY - 1.02 * kit.Ry, e0[2] + 0.004 * k];
         M.color = hc;
         kit.ribbon([a, m, e0, e], 0.03 * k, 0.007 * k, [s * 0.87, 0, 0.5], { seg: hi ? 5 : 3, thick: 0.004, back: shT(hc, 0.8) });
       }
@@ -4555,6 +5067,8 @@
     const seed = (hashStr((look.name || '') + '|' + look.culture + '|' + (look.type || '') + '|' + (look.seed | 0)) % 9973) + 1;
     const kit = new Kit(look, pr, D, team, seed);
     const X = kit.X = paletteOf(kit);
+    // 水墨白描造型：肤色向纸色淡一些（设色淡彩）
+    if (kit.hstyle && HSTY[kit.hstyle].feat === 'ink' && Array.isArray(X.skin)) X.skin = [lerp(X.skin[0], 0.95, 0.34), lerp(X.skin[1], 0.9, 0.34), lerp(X.skin[2], 0.8, 0.34)];
     const M = kit.M;
     legsLP(kit, X);
     const bodyStart = M.vertexCount;
@@ -5703,7 +6217,7 @@
     }
   }
   function crowd(opts) { return new Crowd(opts); }
-  function crowdKey(look) { return ['S', look.type, look.culture, look.lod, look.seed, '*'].join('|'); }
+  function crowdKey(look) { return ['S', look.type, look.culture, look.lod, look.seed, '*', 'h' + (look.headStyle || 0)].join('|'); }
   // 预烘焙（生成器，按片段分片）：士兵规格 { type, culture, seed, mounted, horse }
   function* bakeCrowdGen(o, lod) {
     lod = lod || 'low';
@@ -5726,7 +6240,7 @@
   // 单个人物的模板键：外观 × LOD × 势力色（势力色烘进顶点色）
   function generalKey(look) {
     const sp = look.spec || {};
-    return ['G', look.name, look.culture, look.lod, look.weapon, look.shield || '', sp.key || '', String(look.factionHex || '').toLowerCase()].join('|');
+    return ['G', look.name, look.culture, look.lod, look.weapon, look.shield || '', sp.key || '', String(look.factionHex || '').toLowerCase(), 'h' + (look.headStyle || 0)].join('|');
   }
   function general(gen, opts) {
     opts = opts || {};
@@ -5737,7 +6251,7 @@
   function soldier(opts) {
     opts = opts || {};
     const look = lookOfSoldier(opts);
-    const key = ['S', look.type, look.culture, look.lod, look.seed, String(look.factionHex).toLowerCase()].join('|');
+    const key = ['S', look.type, look.culture, look.lod, look.seed, String(look.factionHex).toLowerCase(), 'h' + (look.headStyle || 0)].join('|');
     const tpl = getTemplate(look, key, 'single', look.factionHex);
     return new Figure(tpl, Object.assign({ color: look.factionHex }, opts));
   }
@@ -5868,6 +6382,11 @@
     atlas() { return null; },
     ready: ensureLP,
     POLE_LEAN,
+    // 头颈造型（0 = 原版；1 英武写实、2 国风漫画、3 日系动画、4 水墨白描）：headStyles 列表；setHeadStyle(id) 设缺省（之后新建的人物用它），
+    // general / soldier 的 opts.headStyle 可单独指定
+    headStyles: HEAD_STYLES.map(h => ({ id: h.id, key: h.key, name: h.name })),
+    get headStyle() { return HEAD_STYLE_DEFAULT; },
+    setHeadStyle(v) { HEAD_STYLE_DEFAULT = headStyleOf(v); return HEAD_STYLE_DEFAULT; },
     budgets: { high: TRI_BUDGET.high, hero: TRI_BUDGET.hero, mid: TRI_BUDGET.mid, low: TRI_BUDGET.low, soldier: TRI_BUDGET.low, horseHigh: 2600, horseMid: 1800, horseLow: 900 },
     _internal: { bakeCrowdGen, makeProps, headSpec, headGrid, Kit, LODK, SQUEEZE, TRI_BUDGET, buildWeaponLP, buildShieldLP, buildHorseLP, weaponGeo, STANCE, CL, compiled, TEMPLATES, HTPL, WGEO, BAKES, paletteOf, teamTone },
   };

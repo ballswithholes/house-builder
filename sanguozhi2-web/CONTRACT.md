@@ -368,6 +368,19 @@ swaps materials for derived LP shaders (same `lpBase`, so looks/flashes still wo
 `screen.camFovK` / `camHook` / `poseHook`. Duel-local settings `fstyle` / `bg` (not the 54-row settings table);
 V cycles the style and B the backdrop during a duel; chips on the move-list card do the same.
 
+### Head styles (sketch, not yet the default)
+
+`SG.Figure.headStyles` lists the head/neck/face constructions: `0` the original egg head (still the default),
+`1` real, `2` guofeng, `3` anime, `4` ink. `SG.Figure.setHeadStyle(id)` sets the default for figures built
+afterwards; `general(gen, { headStyle })` / `soldier({ headStyle })` override per figure (the style is part of
+the template cache key). Styles ≥ 1 use a new skull (`headGrid2`: same rows × columns as before, with a vertical
+face, jaw angle, chin and an under-jaw plane; the cranium stays inside the unit ellipsoid so hair, caps and
+helmets still fit), a narrower set-back neck, and features drawn as surface decals (`Kit.decal`, `face2`).
+`Kit.facePoint` / `sidePoint` ray-cast against that mesh. With a style ≥ 1, generals also take their height,
+build and fat from `PHYS` / `physOf` (named generals by description, the rest from stats plus a name-seeded
+jitter); style 0 keeps the old sizes. `tests/faces.html` renders comparison sheets (`names`, `styles`, `yaws`,
+`view=head|bust|body`, `look`, `lod`, `top`, `spanh`); `tests/duel.html?head=N` runs a duel with a style.
+
 ## `audio.js`
 
 `SG.Sfx`: `init()`, `unlock()` (create/resume the AudioContext; call from the

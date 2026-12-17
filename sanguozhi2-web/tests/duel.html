@@ -121,6 +121,7 @@
     const SG = window.SG;
     if (Q.has('seed')) SG.Random.seed(parseInt(Q.get('seed'), 10) || 1);
     if (Q.has('speed')) SG.DuelGame.speed = parseFloat(Q.get('speed')) || 1;
+    if (Q.has('head') && SG.Figure && SG.Figure.setHeadStyle) SG.Figure.setHeadStyle(Q.get('head'));   // &head=1..4：头颈造型试样（0 = 原版）
     if (Q.has('pr')) SG.Gfx.maxPixelRatio = Math.max(0.25, parseFloat(Q.get('pr')) || 1);   // 软件渲染测试时降低像素比
     SG.Gfx.init(document.getElementById('app'));
     try { SG.Sfx && SG.Sfx.init(); } catch (e) { /* 无音频 */ }

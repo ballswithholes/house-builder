@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三国志-霸王的世界 · 面部造型试样（SG.Figure 头颈 × 画风）</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #EFE6D2; color: #2a2420; font: 13px/1.3 "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif; }
+  #cv { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #labels { position: fixed; inset: 0; pointer-events: none; }
+  #labels div { position: absolute; white-space: nowrap; }
+  #labels .c { transform: translate(-50%, 0); font-size: 15px; font-weight: 700; letter-spacing: .1em; color: #2a2420; }
+  #labels .r { font-size: 16px; font-weight: 700; color: #8a2a1c; letter-spacing: .04em; background: rgba(239,230,210,.82); padding: 1px 6px; border-radius: 3px; }
+  #labels .n { transform: translate(-50%, 0); font-size: 11px; color: #6a5e50; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="labels"></div>
+<script src="../vendor/three.min.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data.js"></script>
+<script src="../js/world-data.js"></script>
+<script src="../js/portrait-data.js"></script>
+<script src="../js/portrait.js"></script>
+<script src="../js/lowpoly.js"></script>
+<script src="../js/figure.js"></script>
+<script src="../js/duel-ink.js"></script>
+<script>
+'use strict';
+/* 面部造型试样页：行 = 头颈造型（SG.Figure 的 headStyle），列 = 武将；每格一个近景（头 / 半身 / 全身）。
+   参数：&names=关羽,张飞,…  &styles=0,1,2,3,4（0 = 现在的头）  &look=ink2d|arena3d|gongbi|classic（人物画风，缺省 ink2d）
+         &view=head|bust|body  &yaw=35（人物转向镜头的角度，0 = 正面，90 = 正侧）  &yaws=0,35,90（每格并排几个角度）  &rows=styles|yaw
+         &pose=idle &t=0  &bg=#EFE6D2  &cols= 每行几格（缺省 = 武将数）
+   测试钩子：window.__faces = { ready, errors } */
+(function () {
+  if (THREE.ColorManagement) THREE.ColorManagement.enabled = false;
+  const Q = new URLSearchParams(location.search), qv = (k, d) => (Q.has(k) ? Q.get(k) : d);
+  window.__faces = { ready: false, errors: [] };
+  window.addEventListener('error', e => window.__faces.errors.push(String(e.message)));
+  const cv = document.getElementById('cv'), labels = document.getElementById('labels');
+  const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.autoClear = false;
+  const LP = SG.LP;
+  LP.setOutputEncoded(true);
+  const bg = new THREE.Color(qv('bg', '#EFE6D2'));
+  const scene = new THREE.Scene();
+  // 与水墨单挑场地同一套灯（SG.DuelInk.MOODS.day；强度 × π）
+  const MO = SG.DuelInk.MOODS[qv('mood', 'day')] || SG.DuelInk.MOODS.day;
+  const hemi = new THREE.HemisphereLight(new THREE.Color(MO.hemiS), new THREE.Color(MO.hemiG), Math.PI * MO.hemiI);
+  const key = new THREE.DirectionalLight(new THREE.Color(MO.key), Math.PI * MO.keyI);
+  const rim = new THREE.DirectionalLight(new THREE.Color(MO.rim), Math.PI * MO.rimI);
+  scene.add(hemi, key, key.target, rim, rim.target);
+  key.position.set(-6, 11, 8); rim.position.set(5, 5, -9); rim.target.position.set(0, 1, 0);
+  const camera = new THREE.PerspectiveCamera(+qv('fov', 13), 1, 0.05, 200);
+
+  const W = SG.Scenarios && SG.Scenarios.world, GEN = {}, facColor = {};
+  if (W) {
+    for (const l of W.Factions) { const p = l.split('|'); facColor[p[0]] = p[3]; }
+    for (const l of W.Generals) { const p = l.split('|'); GEN[p[0]] = { name: p[0], war: +p[1], intel: +p[2], pol: +p[3], culture: p[9] || 'han', color: facColor[p[4]] || '#8a8a8a' }; }
+  }
+  const gen = n => GEN[n] || { name: n, war: 80, intel: 60, pol: 50 };
+  const names = qv('names', '关羽,张飞,赵云,吕布,诸葛亮,貂蝉').split(',');
+  const styles = qv('styles', '0').split(',').map(s => isNaN(+s) ? s : +s);
+  const yaws = qv('yaws', qv('yaw', '35')).split(',').map(Number);
+  const view = qv('view', 'head'), lookId = qv('look', 'ink2d');
+  // 行标（试样图给玩家看，中英并列）
+  const STYLE_EN = { 0: '现在 · Current', 1: 'A · 英武写实 Realistic heroic', 2: 'B · 国风漫画 Guofeng comic', 3: 'C · 日系动画 Anime', 4: 'D · 水墨白描 Ink line-drawing' };
+  const STYLE_NAMES = (SG.Figure.headStyles || []).reduce((m, s) => { m[s.id] = STYLE_EN[s.id] || s.name; return m; }, {});
+
+  const cells = [];
+  function build() {
+    for (const st of styles) for (const n of names) {
+      let fig = null;
+      try {
+        fig = SG.Figure.general(gen(n), { lod: qv('lod', 'high'), color: gen(n).color, headStyle: st });
+        fig.setPose(qv('pose', 'idle'), +qv('t', 0), { lean: true });
+        if (lookId !== 'classic' && SG.DuelStyle) SG.DuelStyle.styleFigure(fig, lookId);
+        fig.root.visible = false;
+        scene.add(fig.root);
+      } catch (e) { window.__faces.errors.push(n + ' / ' + st + ': ' + e.message); console.error(e); }
+      cells.push({ fig, name: n, style: st });
+    }
+  }
+  const v = new THREE.Vector3(), v2 = new THREE.Vector3();
+  function draw() {
+    const w = innerWidth, h = innerHeight;
+    renderer.setSize(w, h, false);
+    renderer.setScissorTest(false);
+    renderer.setClearColor(bg, 1); renderer.clear();
+    renderer.setScissorTest(true);
+    labels.innerHTML = '';
+    const nc = +qv('cols', names.length), nr = Math.ceil(cells.length / nc), padL = 6, padT = 26;
+    const cw = (w - padL) / nc, ch = (h - padT) / nr;
+    cells.forEach((c, i) => {
+      const cx = padL + (i % nc) * cw, cy = padT + Math.floor(i / nc) * ch;
+      if (i < nc) { const d = document.createElement('div'); d.className = 'c'; d.textContent = c.name; d.style.left = (cx + cw / 2) + 'px'; d.style.top = '4px'; labels.appendChild(d); }
+      if (i % nc === 0 && styles.length > 1) { const d = document.createElement('div'); d.className = 'r'; d.textContent = STYLE_NAMES[c.style] || ('造型 ' + c.style); d.style.left = '8px'; d.style.top = (cy + 4) + 'px'; labels.appendChild(d); }
+      if (!c.fig) return;
+      const fig = c.fig, pr = fig.pr, HS = pr.head;
+      const sw = cw / yaws.length;
+      yaws.forEach((yw, k) => {
+        fig.root.visible = true;
+        fig.root.rotation.y = -yw * Math.PI / 180;        // 人物转向（镜头在 +Z）
+        fig.root.updateMatrixWorld(true);
+        // 取景：头 / 半身 / 全身
+        fig.bones.head.getWorldPosition(v);
+        const headTop = pr.H, chin = HS.c[1] - HS.Ry;
+        let y0, y1;
+        if (view === 'body') { y0 = -0.06; y1 = Q.has('top') ? +Q.get('top') : headTop + 0.42; v.set(0, 0, 0); }      // &top=2.5：各格同一比例（比身高用）
+        else if (view === 'bust') { y0 = chin - 2.3 * HS.H; y1 = headTop + 0.42 * HS.H + 0.12; }
+        else { y0 = chin - 0.5 * HS.H; y1 = headTop + 0.3 * HS.H; }
+        const span = y1 - y0, aspect = sw / ch, spanH = +qv('spanh', view === 'body' ? 1.7 : view === 'bust' ? 0.86 : 0.37 * HS.W / 0.155);
+        const tanV = Math.tan(camera.fov * Math.PI / 360), dist = Math.max(span / (2 * tanV), spanH / (2 * tanV * aspect));
+        const cyw = (y0 + y1) / 2;
+        camera.aspect = aspect; camera.updateProjectionMatrix();
+        camera.position.set(v.x, cyw + dist * 0.035, dist); camera.lookAt(v.x, cyw, 0);
+        key.target.position.set(0, 0, 0); key.target.updateMatrixWorld(); rim.target.updateMatrixWorld();
+        const vx = Math.round(cx + k * sw), vy = Math.round(h - cy - ch);
+        renderer.setViewport(vx, vy, Math.round(sw), Math.round(ch));
+        renderer.setScissor(vx, vy, Math.round(sw), Math.round(ch));
+        renderer.render(scene, camera);
+        fig.root.visible = false;
+      });
+    });
+    renderer.setScissorTest(false);
+  }
+  const start = () => { build(); draw(); window.__faces.ready = true; window.addEventListener('resize', draw); };
+  if (SG.Figure.preload) SG.Figure.preload({ cultures: [], types: [], lods: [] }).then(start, start); else start();
+  window.__faces.draw = draw; window.__faces.cells = cells;
+})();
+</script>
+</body>
+</html>

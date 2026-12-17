@@ -879,6 +879,8 @@ vec3 sgPost( vec3 col, vec3 alb, vec3 n, vec3 v, vec3 L, float R, vec3 C ) {
       scr.snapCam = true;
       return id;
     },
+    // 单个人物（不在单挑画面里：头像、测试页）换画风；root = fig.root
+    styleFigure(fig, id) { styleWarrior({ root: fig.root || fig }, DuelStyle.norm(id)); return fig; },
     _styleFrag: styleFrag,
   };
   SG.DuelStyle = DuelStyle;
