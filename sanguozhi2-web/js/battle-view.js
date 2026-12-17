@@ -1693,20 +1693,34 @@ vec3 sgCrop( float h ) {
     broadT: [['tree_huai', 1.6], ['tree_oak', 1.55]],
     pine: [['tree_pine', 1.95]], spruce: [['tree_spruce', 2.05]], poplar: [['tree_poplar', 2.25]],
     palm: [['palm_date', 1.95]], palmT: [['palm_coconut', 1.9]], cypress: [['tree_cypress', 1.85]], acacia: [['tree_acacia', 1.42]],
-    olive: [['tree_olive', 1.2]], umbrella: [['tree_pine_cloud', 1.55]], willow: [['tree_willow', 1.7]], bamboo: [['bamboo', 1.55]],
+    olive: [['tree_olive', 1.2]], umbrella: [['tree_stonepine', 1.75]], willow: [['tree_willow', 1.7]], bamboo: [['bamboo', 1.55]],
     snowpine: [['pine_snow', 1.95]],
   };
+  // 修订：伞形树（只出现在地中海群落）缺省是伞松；东亚诸文化在花木表里另换成黄山松（见 lpPropSpec 的 FT）
   const LP_FENCE = { han: 'fence_wood', korea: 'fence_wood', wa: 'fence_bamboo', roman: 'wall_stone', persia: 'wall_stone', arab: 'wall_stone', africa: 'wall_stone', moor: 'wall_stone',
     tarim: 'wall_stone', kushan: 'wall_stone', india: 'fence_bamboo', seasia: 'fence_bamboo', nanman: 'fence_bamboo', yi: 'fence_bamboo', celt: 'fence_wattle', german: 'fence_wattle',
     steppe: 'fence_wattle', sarmatian: 'fence_wattle' };
   const LP_HUT = { han: ['house_han', 0], tile: ['house_med', 0], flat: ['house_mud', 0], yurt: ['yurt', 0], thatch: ['house_thatch', 1], long: ['house_thatch', 0], round: ['house_thatch', 1], stilt: ['house_thatch', 2] };   // 修订：干栏用两坡顶（圆顶在棋盘上像一只只草垛 / 木桶）
   const _lpH = {};
   // 配方的模型高度 / 宽度（近景几何体，按配方 + 种子缓存）
-  function lpSize(name, seed) {
-    const k = name + '|' + seed;
+  function lpSize(name, seed, opts) {
+    const k = name + '|' + seed + (opts ? '|' + JSON.stringify(opts) : '');
     if (_lpH[k]) return _lpH[k];
-    const g = SG.LPProps.geometry(name, { seed });
+    const g = SG.LPProps.geometry(name, opts ? Object.assign({ seed }, opts) : { seed });
     return (_lpH[k] = { w: Math.max(0.01, g.size[0]), h: Math.max(0.01, g.size[1]), d: Math.max(0.01, g.size[2]) });
+  }
+  // ---- 各文化的花木与小景（SG.LPProps.flora：防守城池的文化 + 纬度 → 每个树位换成的树、路边的小物件）--
+  // 花木表里的树在棋盘上的目标高度：LP_TREE 里已有的配方沿用原数，其余按模型高度折算（花树、芭蕉矮，悬铃木高）
+  const LP_TREE_H = {};
+  for (const k in LP_TREE) for (const [n, h] of LP_TREE[k]) if (LP_TREE_H[n] == null) LP_TREE_H[n] = h;
+  const floraTreeH = (name, opts) => (LP_TREE_H[name] != null && !opts ? LP_TREE_H[name] : 0.34 + 0.155 * lpSize(name, 0, opts).h);
+  // 花、红叶、金叶不乘群落的叶色（乘了就发灰、发绿）
+  const FLORA_SHOWY = { tree_blossom: 1, tree_autumn: 1, tree_huyang: 1, tree_pomegranate: 1, tamarisk: 1 };
+  // 小物件（石灯、碑、鸟居、敖包、断柱……）与矮植物：模型 → 棋盘的缩放（矮的略放大些才看得见，宽的不超过约半格）
+  function lpFloraProp(it, e, small) {
+    const seed = Math.floor(phash(e.x, e.z, 67) * 2), sz = lpSize(it[0], seed, it[2]);
+    const k = small ? (0.3 + 0.17 * sz.h) * e.s / sz.h : Math.min(0.24 + 0.1 * M.clamp01(1 - sz.h / 4), 1.15 / Math.max(sz.w, sz.d));
+    return { name: it[0], seed, opts: it[2] || undefined, lod: 'near', sc: k, tint: [1, 1, 1], ink: true, inkW: small ? 0 : 1.1, cast: !small };
   }
   const phash = (x, z, s) => SG.LP.hash01([x, s, z], 29);
   const HIDE_M = new THREE.Matrix4().makeScale(0, 0, 0), _fm = new THREE.Matrix4(), _lodV = new THREE.Vector3(), _fv = new THREE.Vector3();
@@ -1796,34 +1810,62 @@ float sgCutCov( vec3 p, bool keepBehind ) {
     const far = !(e.near || e.hi) || /Lo$/.test(kind);
     let base = kind.replace(/Lo$/, '');
     const T = (list, s) => {
-      const [name, tH] = list[Math.floor(h0 * list.length) % list.length];
+      const [name, tH, opts] = list[Math.floor(h0 * list.length) % list.length];
       // 棋盘外远处的树只用一个变体；修订：近景树每块（ctx.chunk）一个变体，相邻块交替（块多了也不多出绘制）
       const seed = far ? 0 : ctx.chunkSeed ? ctx.chunkSeed(e) : Math.floor(phash(e.x, e.z, 7) * 2);
-      const sz = lpSize(name, seed), k = tH * s / sz.h;
-      return { name, seed, lod: far ? 'far' : 'near', sc: [k * e.ax, k * e.ay, k * e.ax], tint: e.c, ink: !!near, cast: !!near, fade: !!e.near, tree: true };
+      const sz = lpSize(name, seed, opts), k = tH * s / sz.h;
+      return { name, seed, opts: opts || undefined, lod: far ? 'far' : 'near', sc: [k * e.ax, k * e.ay, k * e.ax], tint: FLORA_SHOWY[name] ? [1, 1, 1] : e.c, ink: !!near, cast: !!near, fade: !!e.near, tree: true };
+    };
+    // 花木表：本文化在这个树位上换成的树。同一块（ctx.cell，约 5 格见方）里只取表中两种——成片的竹林、桃林，
+    // 而不是一棵一样；也少一些绘制批次。只按位置哈希，_buildProps 的随机数序列不变
+    const F = ctx.flora, FP = SG.LPProps.floraPick;
+    const FT = (slot, s) => {
+      const list = F && F.slots[slot];
+      if (!list || !list.length) return null;
+      const c = ctx.cell ? ctx.cell(e) : [0, 0];
+      const a = FP(list, phash(c[0], c[1], 51));
+      let b2 = a;
+      for (let i = 0; i < 4 && b2 === a && list.length > 1; i++) b2 = FP(list, phash(c[0], c[1], 53 + i * 7));
+      const it = phash(e.x, e.z, 57) < 0.6 ? a : b2;
+      return T([[it[0], floraTreeH(it[0], it[2]), it[2]]], s);
+    };
+    // 灌木 / 矮灌的替身（针茅、红柳、蕨）：表中的 'bush' 表示保留原来的灌木
+    const FS = slot => {
+      const list = F && F.slots[slot];
+      if (!list || !list.length) return null;
+      const it = FP(list, phash(e.x, e.z, 61));
+      return it[0] === 'bush' ? null : lpFloraProp(it, e, true);
     };
     switch (base) {
       case 'broad': {
         const bi = e.bi | 0;
-        if (ctx.wet && ctx.wet(e) && (bi === 0 || bi === 5) && h0 < 0.35) return T(LP_TREE.willow, e.s);
+        if (ctx.wet && ctx.wet(e) && (bi === 0 || bi === 5) && h0 < 0.35) {
+          // 水边：东亚是垂柳，别处按花木表（杨、桦、椰枣、气根树……）
+          if (!F) return T(LP_TREE.willow, e.s);
+          if (F.wet && F.wet.length) { const w = FP(F.wet, phash(e.x, e.z, 59)); return T([[w[0], floraTreeH(w[0], w[2]), w[2]]], e.s); }
+        }
+        const ft = FT('broad', e.s);
+        if (ft) return ft;
         if ((bi === 3 || ctx.south) && h0 > 0.78) return T(LP_TREE.bamboo, e.s);
         return T(bi === 3 ? LP_TREE.broadT : LP_TREE.broad, e.s);
       }
-      case 'pine': return T((e.bi === 6 || e.bi === 7) && e.y > BASE_Y + 1.6 ? LP_TREE.snowpine : LP_TREE.pine, e.s);
-      case 'spruce': case 'poplar': case 'cypress': case 'acacia': case 'olive': case 'umbrella': return T(LP_TREE[base], e.s);
-      case 'palm': return T(e.bi === 3 || ctx.south ? LP_TREE.palmT : LP_TREE.palm, e.s);
+      case 'pine': return (e.bi === 6 || e.bi === 7) && e.y > BASE_Y + 1.6 ? T(LP_TREE.snowpine, e.s) : FT('pine', e.s) || T(LP_TREE.pine, e.s);
+      case 'spruce': return T(LP_TREE.spruce, e.s);
+      case 'poplar': case 'cypress': case 'acacia': case 'olive': case 'umbrella': return FT(base, e.s) || T(LP_TREE[base], e.s);
+      case 'palm': return FT('palm', e.s) || T(e.bi === 3 || ctx.south ? LP_TREE.palmT : LP_TREE.palm, e.s);
       case 'rock': {
         // 修订：每种石头一个变体（随机朝向、高矮已够变化），只有巨石投影（第三轮：石头原来分成九组、二十多次绘制）
         const name = e.s < 0.17 ? 'rock_small' : e.s < 0.3 ? 'rock_large' : 'boulder', seed = 0;
         const sz = lpSize(name, seed), k = 1.9 * e.s / sz.w;
         return { name, seed, lod: 'near', sc: [k, k * (0.85 + phash(e.x, e.z, 11) * 0.3), k], tint: e.c, ink: true, cast: name === 'boulder', dy: -0.05 * e.s };
       }
-      case 'bush': { const v = h0 < 0.5 ? 'pilot' : h0 < 0.8 ? 'round' : 'flowering'; const k = 0.62 * e.s / lpSize('bush', 0).w; return { name: 'bush', seed: 0, opts: { variant: v }, lod: 'near', sc: k, tint: e.c, ink: true, cast: false }; }
-      case 'scrub': { const k = 0.5 * e.s / lpSize('bush', 0).w; return { name: 'bush', seed: 1, opts: { variant: 'round' }, lod: 'near', sc: [k, k * 0.6, k], tint: [e.c[0] * 1.05, e.c[1] * 0.98, e.c[2] * 0.72], ink: true, cast: false }; }
+      case 'bush': { const fs = FS('bush'); if (fs) return fs; const v = h0 < 0.5 ? 'pilot' : h0 < 0.8 ? 'round' : 'flowering'; const k = 0.62 * e.s / lpSize('bush', 0).w; return { name: 'bush', seed: 0, opts: { variant: v }, lod: 'near', sc: k, tint: e.c, ink: true, cast: false }; }
+      case 'scrub': { const fs = FS('scrub'); if (fs) return fs; const k = 0.5 * e.s / lpSize('bush', 0).w; return { name: 'bush', seed: 1, opts: { variant: 'round' }, lod: 'near', sc: [k, k * 0.6, k], tint: [e.c[0] * 1.05, e.c[1] * 0.98, e.c[2] * 0.72], ink: true, cast: false }; }
       case 'hay': { const k = 0.4 * e.s / lpSize('haystack', 0).h; return { name: 'haystack', seed: 0, lod: 'near', sc: k, ink: true, cast: true }; }
       // 修订：墨线细一些（栅栏 / 石垣是点缀，不要比树还醒目）
       case 'fence': { const name = ctx.fence; const k = 0.84 * e.s / lpSize(name, 0).w; return { name, seed: 0, lod: 'near', sc: k, ink: true, inkW: 0.9, cast: false }; }
-      case 'cairn': { const k = 0.34 / lpSize('rock_small', 1).w; return { name: 'rock_small', seed: 1, lod: 'near', sc: [k, k * 1.4, k], tint: [1.08, 1.06, 1.02], ink: true, cast: false }; }
+      case 'flora': return lpFloraProp(e.it, e, false);                       // 文化小景（_buildPropsLP 另加的一遍）
+      case 'cairn': { if (F && F.cairn && F.cairn.length) return lpFloraProp(FP(F.cairn, h0), e, false); const k = 0.34 / lpSize('rock_small', 1).w; return { name: 'rock_small', seed: 1, lod: 'near', sc: [k, k * 1.4, k], tint: [1.08, 1.06, 1.02], ink: true, cast: false }; }
       case 'well': return { name: 'well', seed: 0, lod: 'near', sc: 0.5 / lpSize('well', 0).w, ink: true, cast: true };
       case 'cart': return { name: 'cart', seed: 0, opts: { color: '#B89A66' }, lod: 'near', sc: 1.0 / lpSize('cart', 0).d, ink: true, cast: true };
       default:
@@ -3191,16 +3233,42 @@ float sgCutCov( vec3 p, bool keepBehind ) {
       const LP = SG.LP, Props = SG.LPProps, Tm = this.ter, G = Tm.G, m = this.model, Tn = TR(), W = m.W, H = m.H, nu = G.nu, nv = G.nv;
       const cult = (this.look && this.look.culture) || 'han', base = SG.cultureBase ? SG.cultureBase(cult) : cult;
       const gIdx = (u, v) => M.clamp(Math.round(Tm.gj(v)), 0, nv - 1) * nu + M.clamp(Math.round(Tm.gi(u)), 0, nu - 1);
+      const tgt0 = (m.setup || {}).target, lat0 = tgt0 && typeof tgt0.lat === 'number' ? tgt0.lat : undefined;
       const ctx = {
         fence: LP_FENCE[cult] || LP_FENCE[base] || 'fence_wood',
         south: cult === 'seasia' || cult === 'nanman' || cult === 'yi' || base === 'seasia',
         wet: e => { const o = gIdx(e.u, e.v); return G.river[o] < 1.6 || (G.water[o] | 0) > 0; },
+        // 本城文化（+ 纬度）的花木表：树位换成的树、路边的小物件（BattleView.FLORA = false 时照旧）
+        flora: BattleView.FLORA !== false && Props.flora ? Props.flora(cult, lat0) : null,
       };
       // 修订：近景树按棋盘上的方块分组（BattleView.PROP_CHUNK_TILES 格见方；棋盘外镜头一侧的近景树自成几块）
       const CT = Math.max(2, BattleView.PROP_CHUNK_TILES || 5);
       const chunkXY = e => [Math.floor((e.u + 0.5) / CT), Math.floor((e.v + 0.5) / CT)];
       ctx.chunk = e => chunkXY(e).join(',');
       ctx.chunkSeed = e => { const c = chunkXY(e); return (((c[0] + c[1]) % 2) + 2) % 2; };
+      ctx.cell = chunkXY;
+      // 文化小景（路口、田头、村边的石灯、碑、鸟居、敖包、断柱……）：约 BattleView.FLORA_PROP_RATE 的平原空格，摆在格内靠角处
+      // （离格心约 0.66 格：不占部队站的位置，纯装饰）；起始时近旁一格内有部队、道路格、桥、城内、水边都不放。
+      // 取舍与选样只按格坐标的哈希，不动随机数序列
+      if (ctx.flora && ctx.flora.props && ctx.flora.props.length) {
+        const rate = BattleView.FLORA_PROP_RATE == null ? 0.07 : BattleView.FLORA_PROP_RATE, extra = [];
+        const taken = [];
+        for (const k of Object.keys(lists)) if (/^hut_|^well$|^cart$/.test(k)) for (const q of lists[k]) taken.push(q);
+        for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) {
+          if (m.map[x][y] !== Tn.Plain || Tm.inFort(x, y) || Tm.bridges.has(x + ',' + y)) continue;
+          if (phash(x * 3.7 + 1.3, y * 5.3 + 2.1, 71) > rate) continue;
+          if (Tm.Tr && G.road[gIdx(x, y)] < 0.14) continue;
+          if (m.units.some(q => q.alive && Math.abs(q.x - x) <= 1 && Math.abs(q.y - y) <= 1)) continue;
+          const a = (Math.floor(phash(x + 0.5, y + 0.5, 73) * 4) + 0.5) * Math.PI / 2, u = x + Math.cos(a) * 0.66, v = y + Math.sin(a) * 0.66;
+          const gy = this._gridH(u, v);
+          if (gy < WATER_Y + 0.16) continue;
+          if (taken.some(q => Math.abs(q.u - u) < 0.6 && Math.abs(q.v - v) < 0.6)) continue;
+          const wx = ORIGIN.x + (u + 0.5) * T, wz = -(ORIGIN.z + (v + 0.5) * T);
+          const it = Props.floraPick(ctx.flora.props, phash(x + 0.5, y + 0.5, 79));
+          extra.push({ x: wx, y: gy - 0.02, z: wz, s: 1, yaw: (phash(x + 0.5, y + 0.5, 83) - 0.5) * 0.7, c: [1, 1, 1], near: true, hi: false, u, v, ax: 1, ay: 1, bi: 0, it });
+        }
+        if (extra.length) lists.flora = extra;
+      }
       const groups = new Map(), grass = [];
       for (const kind of Object.keys(lists)) for (let e of lists[kind]) {
         if (kind === 'tuft') { grass.push({ t: 'tuft', x: e.x, y: e.y, z: e.z, k: e.s, bi: e.bi, dim: e.near ? 1 : 0.94 }); continue; }
@@ -3297,7 +3365,7 @@ float sgCutCov( vec3 p, bool keepBehind ) {
         };
         const fadeItem = (it, el, refs, chunk) => {
           if (!it.sp.fade) return null;
-          const f = { lp: true, refs, chunk, el, tint: sp.tint || null, gg, fg, x: it.e.x, z: it.e.z, s: lpSize(sp.name, sp.seed).h * sv.y / 1.55, t: 0, cur: 0, proxy: null, look: null };
+          const f = { lp: true, refs, chunk, el, tint: sp.tint || null, gg, fg, x: it.e.x, z: it.e.z, s: lpSize(sp.name, sp.seed, sp.opts).h * sv.y / 1.55, t: 0, cur: 0, proxy: null, look: null };
           this._fade.items.push(f);
           const key = Math.round(it.e.u) + ',' + Math.round(it.e.v);
           (this._fade.byTile.get(key) || this._fade.byTile.set(key, []).get(key)).push(f);
@@ -3312,7 +3380,7 @@ float sgCutCov( vec3 p, bool keepBehind ) {
           items.forEach((it, k) => {
             const el = place(it, k, ims);
             fadeItem(it, el, [{ ims: ims.filter(Boolean), k }], null);
-            if (cull) { const h = sv.y * lpSize(sp.name, sp.seed).h; cull.els.push(el); cull.sph.push(el[12], el[13] + h * 0.5, el[14], h * 0.75 + 0.2); }
+            if (cull) { const h = sv.y * lpSize(sp.name, sp.seed, sp.opts).h; cull.els.push(el); cull.sph.push(el[12], el[13] + h * 0.5, el[14], h * 0.75 + 0.2); }
           });
           for (const x of ims) if (x) { x.count = n; addMesh(x); }
           if (cull) this._farCull.push(cull);
@@ -3336,7 +3404,7 @@ float sgCutCov( vec3 p, bool keepBehind ) {
               const fr = { el: place(it, kf, fims), chunk: rec, f: null, idx: kf++ };
               const el = place(it, kn, nims);
               rec.center.x += it.e.x; rec.center.y += it.e.y; rec.center.z += it.e.z; rec.cn++;
-              rec.pts.push(it.e.x, it.e.z, sv.y * lpSize(sp.name, sp.seed).h);
+              rec.pts.push(it.e.x, it.e.z, sv.y * lpSize(sp.name, sp.seed, sp.opts).h);
               fr.f = fadeItem(it, el, [{ ims: nims.filter(Boolean), k: kn }, { far: fr, ims: fgp.ims }], rec);
               fgp.recs.push(fr);
             });
@@ -6297,6 +6365,9 @@ void main() {
   // 第三轮：被树挡住的部队周围在树上挖洞（Lanternvale 的 cut-outs）；false = 退回整棵树抖动溶到 35%（构建棋盘时读取）
   BattleView.TREE_CUTOUTS = true;
   BattleView.PROP_CHUNK_TILES = 5;
+  // 各文化的花木与小景（SG.LPProps.flora）：FLORA = false 关掉（一律按群落种原来的树）；FLORA_PROP_RATE：平原空格里摆小景的比例
+  BattleView.FLORA = true;
+  BattleView.FLORA_PROP_RATE = 0.07;
   BattleView.TREE_LOD = null;
 
   SG.BattleView = BattleView;

@@ -703,15 +703,20 @@
   function foliage(kind) {
     if (!FOLIAGE) FOLIAGE = {};
     if (FOLIAGE[kind]) return FOLIAGE[kind];
+    // 花树与红叶（汉地的桃、倭的樱、三韩的枫）：直接给上 / 侧 / 底三色（不走绿叶的色相推算）
+    const showy = { blossom: ['#F8CCD6', '#E8A2B6', '#A86A80'], cherry: ['#FFDCE8', '#F4B0C6', '#C27892'], maple: ['#F4A452', '#D8682E', '#8A3A28'] }[kind];
+    if (showy) return (FOLIAGE[kind] = { top: H(showy[0]), side: H(showy[1]), bottom: H(showy[2]) });
     const base = { huai: '#376634', oak: '#4E7A3A', poplar: '#5C8A3A', cypress: '#3F6446', cedar: '#3A5C40', pine: '#3E6446', palm: '#4E8A3C', olive: '#7A8E5A', fig: '#3F7A3A', bodhi: '#3F7A3A', willow: '#6E9A4E' }[kind] || '#4E7A3A';
     const f = LP.foliage(1, H(base), 7, { topVal: 0.96, coolMix: 0.58 });
     return (FOLIAGE[kind] = f);
   }
-  /** 小树（地图尺度）：多边形树干 + 1–3 个软团树冠（canopyRamp：上暖下青）；kind: huai / oak / poplar / cypress / olive / bodhi */
+  /** 小树（地图尺度）：多边形树干 + 1–3 个软团树冠（canopyRamp：上暖下青）；kind: huai / oak / poplar / cypress / olive / bodhi /
+   *  blossom 桃 / cherry 樱 / maple 枫（花与红叶的底面不往青里偏） */
   function tree(K, x, z, s, kind, y0) {
     const M = K.M, f = foliage(kind || 'huai'), r = K.r;
     y0 = y0 || 0;
-    const bark = H(kind === 'olive' ? '#8A7E6C' : '#8A6644');
+    const showy = kind === 'blossom' || kind === 'cherry' || kind === 'maple', cool = showy ? 0.12 : 0.58;
+    const bark = H(kind === 'olive' ? '#8A7E6C' : showy && kind !== 'maple' ? '#5E4438' : '#8A6644');
     M.color = bark;
     if (kind === 'poplar' || kind === 'cypress') {
       const h = (kind === 'poplar' ? 9 : 7.5) * s, w = (kind === 'poplar' ? 1.5 : 1.15) * s;
@@ -724,7 +729,7 @@
     }
     const h = 3.0 * s, cr = (kind === 'olive' ? 2.3 : kind === 'bodhi' ? 3.4 : 2.7) * s;
     M.segment([x, y0, z], [x + 0.15 * s, y0 + h, z - 0.1 * s], 0.42 * s, 0.26 * s, 5, false, false);
-    const ramp = LP.canopyRamp(f.top, f.side, f.bottom, y0 + h - cr * 0.4, y0 + h + cr * 1.6, { coolMix: 0.58 });
+    const ramp = LP.canopyRamp(f.top, f.side, f.bottom, y0 + h - cr * 0.4, y0 + h + cr * 1.6, { coolMix: cool });
     M.wind = 0.25; M.windGradient = true; M.windY0 = y0 + h * 0.8; M.windY1 = y0 + h + cr * 1.6;
     M.softLump([x, y0 + h + cr * 0.55, z], [cr, cr * 0.82, cr * 0.95], 0, (x * 31 + z * 17) % 360, ramp, 0.12);
     if (s > 0.8 && kind !== 'olive' && K.mid) r();
@@ -1503,7 +1508,8 @@
     mark(K, 'houses');
     // 槐树
     const trees = cap ? [[-7, -13.5, 0.8], [7, -13.5, 0.85]] : v ? [[-6.5, -13, 0.85], [7.5, -14, 0.8], [-15.5, 13.5, 0.7]] : [[-7, -13.5, 0.8], [7, -13.5, 0.85], [15.5, 14, 0.7]];
-    for (const [x, z, s] of trees) tree(K, x, z, s, 'huai');
+    // 修订：其中一棵是桃花（各地的花木：汉地的城里城外有桃李）
+    trees.forEach(([x, z, s], i) => (i === 1 ? tree(K, x, z, s * 0.78, 'blossom') : tree(K, x, z, s, 'huai')));
   };
   // -------------------------------------------------------------- 罗马 --
   // 石砌方城（垛口、勒脚、错缝色带）、红瓦圆锥顶的圆塔、南门双圆塔夹拱门、主街、广场与柱廊、六柱神庙、红瓦民居（insulae）、柏树；
@@ -1953,7 +1959,10 @@
       }
     });
     mark(K, 'houses');
-    for (const [x, z, s] of v ? [[-13, -9, 0.8], [9.5, -15, 0.75], [15, 8, 0.6], [-15.5, 14, 0.55]] : [[-12.5, -12, 0.8], [8.5, -15.5, 0.7], [-16, 9, 0.6], [15.5, 14.5, 0.55]]) conifer(K, x, z, s, 'pine', x < 10 && z < -6 ? hy * 0.55 : 0);
+    for (const [x, z, s] of v ? [[-13, -9, 0.8], [9.5, -15, 0.75], [15, 8, 0.6], [-15.5, 14, 0.55]] : [[-12.5, -12, 0.8], [8.5, -15.5, 0.7], [-16, 9, 0.6], [15.5, 14.5, 0.55]]) {
+      // 修订：城边的一棵是红枫（三韩的山城：松与枫）
+      if (s === 0.6) tree(K, x, z, 0.62, 'maple'); else conifer(K, x, z, s, 'pine', x < 10 && z < -6 ? hy * 0.55 : 0);
+    }
   };
 
   // -------------------------------------------------------------- 倭 --
@@ -2003,7 +2012,8 @@
     pits.forEach(([x, z], i) => pitHouse(K, x + (v ? 0.6 : 0), z, 2.8 + (i % 3) * 0.3, { yaw: (i * 47 + v * 20) % 60 - 30 }));
     fire(K, v ? 2 : -1.5, 0, 3.5, { s: 0.6 });
     mark(K, 'houses');
-    for (const [x, z] of v ? [[-15, 10], [15.5, -10]] : [[15, 9.5], [-15.5, -9]]) tree(K, x, z, 0.65, 'oak');
+    // 修订：环壕内的两棵树，一棵是樱
+    (v ? [[-15, 10], [15.5, -10]] : [[15, 9.5], [-15.5, -9]]).forEach(([x, z], i) => tree(K, x, z, 0.65, i ? 'oak' : 'cherry'));
   };
   /** 椭圆环形水面（不描墨线）：中心半径 R / Rz、宽 w，南面缺口 gap（弧度，土桥） */
   function waterRing(K, R, Rz, w, y, col, gap, nSeg, noBanks) {
@@ -2475,6 +2485,7 @@
       fWin(K, x, 1.8, z + d / 2, 0, 1, 2.2, 1.4, '#D8A868');
       farRoof(K, x, 3.3, z, w + 1.4, d + 1.4, 1.9, houseSlate(), 'gable');
     }
+    fTree(K, 7, -13.5, 0.62, 'blossom');         // 与近景（变体 0）的桃花同位：远看城里也有一点粉
   };
   /** 远景坡顶：hip / gable / pyramid（每面一块） */
   function farRoof(K, x, y, z, w, d, rise, pal, style) {
@@ -2537,7 +2548,7 @@
   function fTree(K, x, z, s, kind, y0) {
     const M = K.M, f = foliage(kind || 'oak'), y = y0 || 0, tall = kind === 'poplar' || kind === 'cypress' || kind === 'pine' || kind === 'cedar';
     M.color = H('#8A6644'); M.cylinder([x, y, z], 0.4 * s, 0.3 * s, 2.2 * s, 4, false, false, false);
-    const ramp = LP.canopyRamp(f.top, f.side, f.bottom, y + 1.6 * s, y + (tall ? 9 : 7) * s, { coolMix: 0.58 });
+    const ramp = LP.canopyRamp(f.top, f.side, f.bottom, y + 1.6 * s, y + (tall ? 9 : 7) * s, { coolMix: kind === 'blossom' || kind === 'cherry' || kind === 'maple' ? 0.12 : 0.58 });
     M.softLump([x, y + (tall ? 5 : 4.4) * s, z], tall ? [1.5 * s, 3.6 * s, 1.5 * s] : [2.7 * s, 2.2 * s, 2.5 * s], 0, (x * 31 + z) % 360, ramp, 0.1);
   }
   /** 远景棕榈：细干 + 5 片叶（单面三角） */
@@ -2673,6 +2684,7 @@
     fHouse(K, -1.5, -9.5, o.cap ? 11.6 : 9.6, 6.2, 4.4, '#C9503A', 'grey', 'hip', 5.2);
     for (const [x, z, w, d, rf] of [[-11.5, 9.5, 5.8, 4.2, 'grey'], [11, 9.5, 5.8, 4.2, strawC('#C4A86A')], [-13, 2.5, 5.2, 4, strawC('#C4A86A')], [12.5, 2.5, 5.2, 4.2, 'grey']]) fHouse(K, x, z, w, d, 3.0, '#E6DCC4', rf, rf === 'grey' ? 'hip' : 'loaf');
     fTree(K, -12.5, -12, 0.8, 'pine', 2.3); fTree(K, 15.5, 14.5, 0.55, 'pine');
+    fTree(K, -16, 9, 0.5, 'maple');            // 与近景（变体 0）的红枫同位
   };
   F.wa = function (K, o) {
     basePad(K, 'wa', true);
@@ -2683,6 +2695,7 @@
     if (o.cap) { fBox(K, 0, 0, -5.5, 10, 5.5, 6.6, '#A88660'); fWin(K, 0, 3.8, -2.2, 0, 1, 2.6, 1.6); fHouse(K, 0, -5.5, 10, 6.6, 0.01, '#A88660', strawC('#B49660'), 'loaf', 5.6); }
     for (const [x, z] of o.cap ? [[-9.5, -11], [9.5, -11]] : [[-5, -9.5], [3.5, -10.5]]) { fBox(K, x, 0, z, 4.6, 4.0, 3.8, '#B89A6A'); fHouse(K, x, z, 4.6, 3.8, 0.01, '#B89A6A', strawC('#B89A62'), 'loaf', 4.0); }
     for (const [x, z] of [[-10.5, 1], [10.5, 2], [-4.5, 5.5], [4.5, 7.5], [-11, -8.5]]) { const M = K.M; M.push().translate(x, 0, z); M.color = strawC('#B49A62'); M.lathe([[2.9, 0], [0, 3.2]], 6, false, false, false, [sh(strawC('#B49A62'), 0.8), sh(strawC('#B49A62'), 1.1)], 30); M.pop(); }
+    fTree(K, 15, 9.5, 0.6, 'cherry');             // 与近景（变体 0）的樱同位
   };
   F.steppe = function (K, o) {
     basePad(K, 'steppe', true);

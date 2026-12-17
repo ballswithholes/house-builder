@@ -174,7 +174,8 @@
     /** 同一件事分三片做（进城时一帧一片）：树与零碎 → 草庐、地标、营建 → 合并上传。 */
     _propSteps() {
       const S = this.S, L = this.layout, list = [], lamps = [], smoke = [], extra = [], P = (name, o) => Kit.prop(name, o || {});
-      const addProp = (name, x, z, rot, sc, o) => { let g; try { g = P(name, o); } catch (e) { return; } const m = mat4(x, z, rot, 0, sc); if (g.ink) list.push({ geo: g.ink, matrix: m }); if (g.plain) list.push({ geo: g.plain, matrix: m }); };
+      // 修订：配方名可带变体（'tree_blossom:peach'、'stele:plain'——皮肤里的花木与小景，见 city-kit.js）
+      const addProp = (name, x, z, rot, sc, o) => { const q = String(name).split(':'); if (q[1]) o = Object.assign({}, o, { variant: q[1] }); let g; try { g = P(q[0], o); } catch (e) { return; } const m = mat4(x, z, rot, 0, sc); if (g.ink) list.push({ geo: g.ink, matrix: m }); if (g.plain) list.push({ geo: g.plain, matrix: m }); };
       const farm = Math.max(0, this.stages.farms), phone = this.tier === 'phone';
       const stepA = () => {
       // ---- 树：没开垦的田块上、地块外的一圈、城里空着的屋基 ----
@@ -210,12 +211,31 @@
         for (let gx = -R, i = 0; gx <= R; gx += step) for (let gz = -R; gz <= R; gz += step, i++) { const x = gx + (h01(i, this.seed + 51) - 0.5) * 4.5, z = gz + (h01(i, this.seed + 53) - 0.5) * 4.5; if (open(x, z)) cand.push([x, z, h01(i, this.seed + 55), i]); }
         cand.sort((u, v) => u[2] - v[2]);
         let nTree = 0, nBush = 0; const capT = inPool.length ? (phone ? 5 : 12) : 0, capB = phone ? 4 : 10;
+        // 城里的小景（皮肤的 decor：石灯、园石、园池、神屋……）：空场上先留三四处，朝南摆正
+        const decor = S.decor || [], capD = decor.length ? (phone ? 2 : 4) : 0; let nDec = 0;
         for (const c of cand) {
           const r = h01(c[3], this.seed + 57);
+          if (nDec < capD && h01(c[3], this.seed + 65) < 0.3) { addProp(decor[(nDec + (this.seed & 3)) % decor.length], c[0], c[1], (h01(c[3], this.seed + 67) - 0.5) * 30, 1.25); nDec++; boxes.push([c[0], c[1], 5, 5]); continue; }
           if (r < 0.55 && nTree < capT) { addProp(inPool[Math.floor(h01(c[3], this.seed + 59) * inPool.length)], c[0], c[1], r * 4000, 0.85 + h01(c[3], this.seed + 61) * 0.4, { lod: 'far' }); nTree++; boxes.push([c[0], c[1], 5, 5]); }
           else if (nBush < capB) { addProp('bush', c[0], c[1], r * 2000, 1.3 + h01(c[3], this.seed + 63) * 0.7, { lod: 'far' }); if (r > 0.8) addProp('bush', c[0] + 1.4, c[1] + 0.8, r * 700, 1.0, { lod: 'far' }); nBush++; }
           if (nTree >= capT && nBush >= capB) break;
         }
+      }
+      // ---- 城门外路旁的小景（皮肤的 decorOut：阙、碑、鸟居、敖包、石人、里程碑、断柱……）：每座城门外一两处，
+      // 离门 13–27、偏路一侧；不进水边、不压已开垦的田块 ----
+      {
+        const out = S.decorOut || [];
+        if (out.length) L.walls.gates.forEach((g, gi) => {
+          const v = CL.SIDE_VEC[g.side]; if (!v) return;
+          for (let k = 0; k < (phone ? 1 : 2); k++) {
+            const hk = gi * 7 + k, d = 13 + k * 9 + h01(hk, this.seed + 71) * 5, off = (k % 2 ? -1 : 1) * (gi % 2 ? -1 : 1) * (6.5 + h01(hk, this.seed + 73) * 2.5);
+            const x = g.x + v[0] * d - v[1] * off, z = g.z + v[1] * d + v[0] * off;
+            if (wet(x, z) || this.tiles.some((p, ti) => ti < this.fieldN + 2 && Math.abs(p[0] - x) < 6 && Math.abs(p[1] - z) < 6)) continue;
+            // 朝着走来的人（正面向外）
+            const rot = Math.atan2(v[0], -v[1]) / D2R + (h01(hk, this.seed + 75) - 0.5) * 24;
+            addProp(out[(gi + k + (this.seed & 3)) % out.length], x, z, rot, 1.3);
+          }
+        });
       }
       // ---- 田舍、草垛、井 ----
       const spare = this.tiles.slice(this.fieldN);

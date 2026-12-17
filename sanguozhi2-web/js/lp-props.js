@@ -28,9 +28,12 @@
              tree_pine_cloud 黄山松（云片） · tree_spruce 云杉 · tree_cypress 柏（地中海） · tree_cedar 雪松 · bamboo 竹丛 ·
              palm_date 海枣 · palm_coconut 椰子 · tree_olive 橄榄 · tree_acacia 金合欢 · tree_baobab 猴面包树 ·
              tree_mangrove 红树 · tree_autumn 秋树（variant: maple 枫 / ginkgo 银杏） · tree_blossom 花树（variant: plum 梅 / peach 桃） ·
-             pine_snow 雪松树 · tree_dead 枯树
-     plant   bush（variant: pilot 默认 / round / flowering） · flowers 花丛 · grass 草丛 · reeds 芦苇 · cattails 香蒲 · lotus 荷叶 · fern 蕨
-     rock    rock_small · rock_large · boulder 巨石 · cliff 崖石 · rock_snow · stones 碎石
+             pine_snow 雪松树 · tree_dead 枯树 · tree_banyan 气根树（菩提树一类） · banana 芭蕉 · tree_plane 悬铃木 · tree_pomegranate 丹若 ·
+             tree_stonepine 伞松 · tree_huyang 胡杨（tree_blossom 另有 cherry 樱 / red 红梅）
+     plant   bush（variant: pilot 默认 / round / flowering） · flowers 花丛 · grass 草丛 · reeds 芦苇 · cattails 香蒲 · lotus 荷叶 · fern 蕨 ·
+             tamarisk 红柳 · feather_grass 针茅
+     rock    rock_small · rock_large · boulder 巨石 · cliff 崖石 · rock_snow · stones 碎石 · rock_scholar 太湖石 · dune 沙丘 ·
+             rock_desert 风蚀岩 · standing_stone 立石（variant: menhir / dolmen） · termite_mound 蚁丘
      crop    rice_paddy 水田 · wheat 麦 / 粟（variant: wheat / millet） · vegetables 菜畦 · haystack 草垛
      fence   fence_wood 木栅 · fence_wattle 篱笆 · wall_stone 石垣 · fence_bamboo 竹篱
      light   lamp_post 汉式灯杆 · lantern_hanging 挂灯笼 · oil_lamp 铜灯台 · brazier 火盆 · torch 火把 · stone_lantern 石灯笼
@@ -39,9 +42,14 @@
      vehicle cart 马车（辎重车） · wheelbarrow 独轮车
      boat    boat_river 乌篷船 · junk 海船（沙船） · galley 罗马桨帆船 · dhow 三角帆船
      village well 水井 · signpost 路牌 · tent_army 军帐 · tent_command 主帅大帐 · yurt 蒙古包 · bridge_wood 木桥 ·
-             bridge_stone 石拱桥 · shrine 土地庙 · stele 石碑（variant: turtle 赑屃 / plain） · pavilion 亭
+             bridge_stone 石拱桥 · shrine 土地庙 · stele 石碑（variant: turtle 赑屃 / plain） · pavilion 亭 · torii 鸟居 ·
+             jangseung 将军标 · que 阙 · ovoo 敖包 · stone_man 石人 · tent_bedouin 黑帐 · fire_altar 拜火坛 · garden_pool 园池 ·
+             spirit_house 神屋 · shrine_indic 石祠 · obelisk 高石碑 · column_broken 断柱 · milestone 里程碑
+             （clutter 另有 caravan_load 驼队货包 · bronze_drum 铜鼓）
      building house_han 汉式民居 · house_thatch 茅屋 · house_med 地中海民居 · house_mud 平顶土屋 · dome_hall 穹顶殿 ·
              stupa 佛塔（窣堵坡） · watchtower 望楼 · gate_tower 城门楼 · city_wall 城墙段 · wall_segment 墙段 · tower_round 圆塔
+   花木表：SG.LPProps.flora(culture, lat?) → { key, region, feature, slots: { broad, pine, poplar, palm, … }, wet, props, cairn }（各文化 / 地域
+        的树种与小景，表项为 [配方, 权重, 选项?]；战场、交锋画面按它换树、摆小物件）· SG.LPProps.floraPick(list, r) → 表项
    建筑部件（给城池工作流组合用）：SG.LPProps.parts.*(M, opts) 直接画进一个 LP.MeshBuilder（当前变换下）：
      hanRoof（歇山 xieshan / 庑殿 hip / 悬山 gable / 攒尖 pyramid；筒瓦、瓦当、起翘、正脊与鸱吻）· thatchRoof（loaf Lanternvale 圆顶 / gable / hip）· terracottaRoof ·
      flatRoof · dome · stupa · wall（rammed / brick / stone / mud / plaster；垛口、收分）· gate（券门 / 方门，门钉）· tower ·
@@ -673,9 +681,9 @@
   });
 
   // 海枣 (date palm): a tall straight trunk of leaf scars, a crown of arching fronds over a skirt of dry ones, date clusters.
-  function palmFrond(M, base, az, len, rise, droop, width, ramp, twist = 0) {
+  function palmFrond(M, base, az, len, rise, droop, width, ramp, twist = 0, n = 5) {
     const dir = [Math.cos(az), 0, Math.sin(az)], tang = V.norm([-Math.sin(az), 0, Math.cos(az)]);
-    const n = 5, pts = [], w = [], t = [];
+    const pts = [], w = [], t = [];
     for (let i = 0; i <= n; i++) {
       const s = i / n;
       pts.push(V.add(base, [dir[0] * len * s, rise * s - droop * s * s, dir[2] * len * s]));
@@ -902,16 +910,19 @@
   });
   // 花树: blossom trees — plum (梅: a dark, angular, gnarled trunk; sparse pale-pink and white blossom clouds) and peach (桃:
   // a rounder crown of pink blossom); fallen petals on the ground (plain).
+  // 另两种：cherry（樱：高一头、横展的枝上一大片粉云）、red（红梅：梅的枝干，深红的花——水墨滤镜下最醒目的一点红）
   const BLOSSOM = {
     plum: { side: H6('#F2C8D2', '#F6D8DE', '#EEBCCA', '#FAE4E8'), top: H6('#FFF0F2', '#FFF6F6', '#FCE6EC', '#FFFFFF'), bottom: H6('#C890A6', '#D0A0B2', '#BC849C', '#D6AABC'), bark: H('#4E3A34') },
     peach: { side: H6('#E8A2B6', '#E496AC', '#ECAEBE', '#E08EA6'), top: H6('#F8CCD6', '#F6C2CE', '#FAD6DE', '#F4BAC8'), bottom: H6('#A86A80', '#9E5E76', '#B2788C', '#965870'), bark: H('#6A4C40') },
+    cherry: { side: H6('#F4B0C6', '#F0A2BC', '#F7BCCE', '#EC98B6'), top: H6('#FFDCE8', '#FFD2E0', '#FFE6EE', '#FCC8DA'), bottom: H6('#C27892', '#B86C88', '#CA869E', '#AE6280'), bark: H('#5A4038') },
+    red: { side: H6('#D94C6E', '#D0405F', '#E05C7C', '#C83858'), top: H6('#F28AA2', '#EE7C96', '#F598AE', '#E86E8C'), bottom: H6('#8E2A44', '#84243C', '#9A324E', '#7A2038'), bark: H('#46332E') },
   };
   recipe('tree_blossom', {
     group: 'tree', label: '花树', lod: true, keys: ['variant'], defaults: { variant: 'plum' },
     build(o) {
-      const b = o.bucket, plum = o.variant !== 'peach', pal = plum ? BLOSSOM.plum : BLOSSOM.peach;
+      const b = o.bucket, kind = BLOSSOM[o.variant] ? o.variant : 'plum', plum = kind === 'plum' || kind === 'red', cherry = kind === 'cherry', pal = BLOSSOM[kind];
       const M = builder(o, o.variant, 0.06, 0.25, 1.0), L = builder(o, 'petals', 0.1, 0, 1);
-      M.windGradient = true; M.windY0 = 1.6; M.windY1 = 5.5; M.wind = 1.3;
+      M.windGradient = true; M.windY0 = 1.6; M.windY1 = cherry ? 6.8 : 5.5; M.wind = 1.3;
       const bark = pal.bark;
       M.color = bark;
       const s = b % 2 ? -1 : 1;
@@ -920,24 +931,33 @@
         rib(M, [[0, 0, 0], [0.2 * s, 0.9, 0.05], [-0.15 * s, 1.7, -0.05], [0.25 * s, 2.5, 0.1]], 0.26, 0.15, o.far ? 5 : 6);
         const limbs = [[[0.25 * s, 2.5, 0.1], [1.6 * s, 3.3, 0.2], [2.3 * s, 4.3, 0]], [[-0.15 * s, 1.7, -0.05], [-1.3 * s, 2.6, 0.2], [-1.9 * s, 3.6, -0.2]], [[0.25 * s, 2.5, 0.1], [-0.3 * s, 3.6, -0.3], [0.2 * s, 4.6, 0.1]], [[0.25 * s, 2.5, 0.1], [0.6 * s, 3.4, 0.9]]];
         for (const l of o.far ? limbs.slice(0, 2) : limbs) rib(M, l, 0.12, 0.04, 4);
+      } else if (cherry) {
+        // 樱：带横纹的深色树干，低处分出五根横展的大枝
+        trunk(M, [[0.42, 0], [0.31, 0.3], [0.27, 1.3], [0.24, 2.2]], o.far ? 5 : 7, bark, 0.85, [P.shade(bark, 0.8), bark, P.shade(bark, 1.12), bark]);
+        const tips = [[-2.0 * s, 4.0, 0.2], [2.1 * s, 4.2, 0.1], [0.2, 4.9, -0.7], [-0.3, 4.5, 1.1], [1.0 * s, 4.6, 1.0]];
+        for (const t of o.far ? tips.slice(0, 2) : tips) M.segment([0, 2.05, 0], t, 0.16, 0.06, o.far ? 4 : 5);
       } else {
         trunk(M, [[0.3, 0], [0.24, 0.3], [0.2, 1.2], [0.17, 1.8]], o.far ? 5 : 6, bark, 0.85);
         for (const t of [[-1.2, 3.2, 0.2], [1.2, 3.3, 0], [0.1, 3.8, -0.4], [0.0, 3.5, 0.8]]) M.segment([0, 1.7, 0], t, 0.13, 0.05, 5);
       }
-      if (!o.far) roots(M, 4, 0.45, 0.15, 0.6, b * 19, bark);
-      const tune = { coolMix: 0.25, cool: plum ? '#9A7A90' : '#8E5A78', warmMix: 0.05 };
-      const ramp = LP.canopyRamp(pal.top[b], pal.side[b], pal.bottom[b], plum ? 2.6 : 2.4, plum ? 5.0 : 5.4, tune);
+      if (!o.far) roots(M, 4, cherry ? 0.55 : 0.45, cherry ? 0.19 : 0.15, 0.6, b * 19, bark);
+      const tune = { coolMix: 0.25, cool: plum ? '#9A7A90' : cherry ? '#96688A' : '#8E5A78', warmMix: 0.05 };
+      const ramp = LP.canopyRamp(pal.top[b], pal.side[b], pal.bottom[b], plum ? 2.6 : cherry ? 3.0 : 2.4, plum ? 5.0 : cherry ? 6.7 : 5.4, tune);
       const blobs = plum
         ? [[[2.1 * s, 4.15, 0.1], [0.66, 0.46, 0.6]], [[-1.75 * s, 3.5, -0.1], [0.62, 0.44, 0.56]], [[0.15 * s, 4.55, 0.1], [0.62, 0.46, 0.58]], [[1.4 * s, 3.3, 0.3], [0.5, 0.38, 0.46]], [[-1.1 * s, 2.7, 0.3], [0.46, 0.36, 0.42]], [[0.6 * s, 3.4, 0.95], [0.48, 0.36, 0.44]], [[-0.25 * s, 3.65, -0.3], [0.44, 0.34, 0.4]], [[1.0 * s, 4.0, -0.4], [0.42, 0.32, 0.4]]]
-        : [[[0, 3.8, 0.1], [1.35, 1.0, 1.2]], [[-1.25, 3.3, 0.2], [0.85, 0.7, 0.8]], [[1.25, 3.35, 0.0], [0.85, 0.72, 0.8]], [[0.2, 4.55, 0.0], [0.95, 0.7, 0.85]], [[0.1, 3.2, 1.0], [0.8, 0.62, 0.65]], [[-0.4, 3.4, -0.9], [0.75, 0.6, 0.6]]];
+        : cherry
+          ? [[[0, 4.9, 0.1], [1.9, 1.25, 1.6]], [[-1.9 * s, 4.3, 0.2], [1.3, 0.95, 1.15]], [[2.0 * s, 4.45, 0.1], [1.3, 1.0, 1.15]], [[0.3, 5.8, 0.0], [1.3, 0.9, 1.15]], [[-0.3, 4.3, 1.3], [1.15, 0.85, 0.9]], [[0.5, 4.5, -1.2], [1.1, 0.8, 0.85]], [[1.1 * s, 4.5, 1.0], [0.9, 0.7, 0.8]]]
+          : [[[0, 3.8, 0.1], [1.35, 1.0, 1.2]], [[-1.25, 3.3, 0.2], [0.85, 0.7, 0.8]], [[1.25, 3.35, 0.0], [0.85, 0.72, 0.8]], [[0.2, 4.55, 0.0], [0.95, 0.7, 0.85]], [[0.1, 3.2, 1.0], [0.8, 0.62, 0.65]], [[-0.4, 3.4, -0.9], [0.75, 0.6, 0.6]]];
       const lumps = plum
         ? [[[2.6 * s, 4.6, 0.3], [0.4, 0.32, 0.36]], [[-2.2 * s, 3.9, 0.2], [0.4, 0.3, 0.36]], [[-0.3 * s, 3.8, -0.4], [0.45, 0.35, 0.4]], [[0.5 * s, 5.0, 0.2], [0.38, 0.3, 0.34]]]
-        : [[[-2.0, 3.5, 0.3], [0.5, 0.42, 0.46]], [[2.0, 3.55, 0.1], [0.5, 0.42, 0.46]], [[-0.8, 4.5, 0.5], [0.48, 0.4, 0.44]], [[1.0, 4.45, 0.4], [0.48, 0.4, 0.44]], [[0, 5.15, 0.1], [0.48, 0.36, 0.44]], [[1.5, 2.9, 0.7], [0.42, 0.34, 0.4]], [[-1.5, 2.85, -0.4], [0.42, 0.34, 0.4]]];
+        : cherry
+          ? [[[-3.0 * s, 4.2, 0.3], [0.6, 0.5, 0.55]], [[3.1 * s, 4.4, 0.2], [0.6, 0.5, 0.55]], [[-1.3, 5.7, 0.4], [0.62, 0.5, 0.55]], [[1.5, 5.8, 0.3], [0.62, 0.5, 0.55]], [[0.2, 6.5, 0.1], [0.6, 0.42, 0.55]], [[-2.2 * s, 3.6, 0.8], [0.5, 0.4, 0.45]]]
+          : [[[-2.0, 3.5, 0.3], [0.5, 0.42, 0.46]], [[2.0, 3.55, 0.1], [0.5, 0.42, 0.46]], [[-0.8, 4.5, 0.5], [0.48, 0.4, 0.44]], [[1.0, 4.45, 0.4], [0.48, 0.4, 0.44]], [[0, 5.15, 0.1], [0.48, 0.36, 0.44]], [[1.5, 2.9, 0.7], [0.42, 0.34, 0.4]], [[-1.5, 2.85, -0.4], [0.42, 0.34, 0.4]]];
       crown(M, o, blobs, lumps, ramp, 31, 0.16, 0.15);
       if (!o.far) {
         const cols = [pal.side[b], pal.top[b], P.mix(pal.side[b], pal.bottom[b], 0.4)];
-        for (let i = 0; i < 40; i++) {
-          const a = L.random01() * Math.PI * 2, d = Math.sqrt(L.random01()) * (plum ? 2.2 : 2.4), x = Math.cos(a) * d, z = Math.sin(a) * d * 0.8 + 0.2;
+        for (let i = 0; i < (cherry ? 44 : 40); i++) {
+          const a = L.random01() * Math.PI * 2, d = Math.sqrt(L.random01()) * (plum ? 2.2 : cherry ? 3.1 : 2.4), x = Math.cos(a) * d, z = Math.sin(a) * d * 0.8 + 0.2;
           if (Math.hypot(x, z - 0.2) < 0.4) continue;
           L.color = P.shade(cols[i % 3], 0.94 + L.random01() * 0.1);
           L.push().translate(x, 0.02, z).rotate(0, L.random01() * 360, 0);
@@ -1011,6 +1031,195 @@
       return M;
     },
   });
+
+  // ================================================ 各地的花木（按文化 / 地域选用，见文件末的花木表 Props.flora）==
+  // 气根树（菩提树一类的大无花果树）：几股气根绞成的粗干、横展的大枝上垂下一根根落地的气根，一顶宽阔低垂的浓绿树冠——天竺、南海、南中的村口大树
+  recipe('tree_banyan', {
+    group: 'tree', label: '气根树', lod: true,
+    build(o) {
+      const b = o.bucket, M = builder(o, '', 0.06, 0.25, 1.4), sd = 911 + b;
+      const bark = H('#8A7868'), barkD = H('#6E5E52');
+      trunk(M, [[0.95, 0], [0.7, 0.4], [0.6, 1.4], [0.56, 2.4], [0.5, 3.0]], o.far ? 6 : 8, bark, 0.85, [barkD, bark, P.shade(bark, 1.05), bark, bark], b * 20);
+      if (!o.far) {
+        // 贴着主干的几股气根
+        M.color = P.shade(bark, 0.94);
+        for (let i = 0; i < 5; i++) {
+          const a = (i * 72 + b * 25) * D2R;
+          rib(M, [[Math.cos(a) * 0.86, 0, Math.sin(a) * 0.72], [Math.cos(a + 0.2) * 0.62, 1.2, Math.sin(a + 0.2) * 0.52], [Math.cos(a + 0.35) * 0.5, 2.6, Math.sin(a + 0.35) * 0.42]], 0.16, 0.09, 4);
+        }
+        roots(M, 6, 1.25, 0.3, 0.7, b * 17, bark);
+      }
+      M.color = bark;
+      const fork = [0, 2.8, 0];
+      const limbs = [[-3.6, 4.3, 0.3], [3.7, 4.4, -0.2], [-1.4, 4.9, -2.0], [1.6, 4.8, 2.1], [0.2, 5.6, 0.2], [-2.6, 4.2, 2.0]];
+      for (const l of o.far ? limbs.slice(0, 3) : limbs) M.segment(fork, l, 0.3, 0.11, o.far ? 4 : 5);
+      // 落地的气根（支柱根）
+      const drops = o.far ? [[-2.9, 3.95, 0.25], [2.95, 4.05, -0.15]] : [[-2.9, 3.95, 0.25], [2.95, 4.05, -0.15], [-1.1, 4.4, -1.6], [1.3, 4.35, 1.7], [-2.1, 3.9, 1.6], [-3.4, 4.2, 0.3]];
+      M.color = P.shade(bark, 0.95);
+      drops.forEach((d, i) => M.segment(d, [d[0] * 1.04 + hashN(i, 1, sd) * 0.15, 0, d[2] * 1.04], 0.07, 0.1, 4, false, false));
+      M.windGradient = true; M.windY0 = 4; M.windY1 = 8.6; M.wind = 1.2;
+      const tune = { coolMix: 0.5 };
+      const f = LP.foliage(b, H('#3F6E3A'), 6, tune);
+      const ramp = LP.canopyRamp(f.top, f.side, f.bottom, 3.9, 8.6, tune);
+      const blobs = [[[0, 6.3, 0.1], [3.3, 1.7, 2.8]], [[-3.4, 5.4, 0.3], [2.2, 1.3, 1.9]], [[3.5, 5.5, -0.2], [2.2, 1.35, 1.9]], [[-1.3, 5.9, -2.0], [2.0, 1.2, 1.5]], [[1.5, 5.8, 2.1], [2.1, 1.2, 1.5]], [[0.3, 7.5, 0.2], [2.1, 1.1, 1.8]], [[-2.4, 5.2, 2.0], [1.7, 1.0, 1.3]]];
+      const lumps = [[[-5.2, 5.2, 0.4], [1.0, 0.75, 0.9]], [[5.3, 5.3, -0.1], [1.0, 0.75, 0.9]], [[-2.2, 7.2, 0.4], [1.0, 0.7, 0.9]], [[2.4, 7.3, 0.2], [1.05, 0.7, 0.9]]];
+      crown(M, o, blobs, lumps, ramp, 37, 0.12, 0.25);
+      if (!o.far) {
+        // 树冠下垂着的细气根
+        M.wind = 1.6; M.windY0 = 5.2; M.windY1 = 2.6; M.color = P.shade(bark, 1.05);
+        for (let i = 0; i < 6; i++) { const a = (i * 60 + b * 20) * D2R, c = [Math.cos(a) * 2.6, 4.7, Math.sin(a) * 2.0]; M.segment(c, [c[0] * 1.03, 2.6 + 0.5 * hashN(i, 2, sd), c[2] * 1.03], 0.03, 0.012, 3, false, false); }
+      }
+      M.wind = 0; M.windGradient = false;
+      return M;
+    },
+  });
+  // 芭蕉：两三根青黄的假茎，各顶一圈阔大下垂的叶片，主茎上垂一串蕉与紫红的花苞——南方的檐下、溪边与山寨
+  recipe('banana', {
+    group: 'tree', label: '芭蕉', lod: true,
+    build(o) {
+      const b = o.bucket, M = builder(o, '', 0.06, 0.25, 0.8), sd = 941 + b;
+      const stem = H('#9CAE5A'), stemD = H('#7E8E48');
+      const f = { top: H('#B4D068'), side: H('#7FAE48'), bottom: H('#4E7E3C') };
+      const ramp = t => (t < 0.5 ? P.mix(f.bottom, f.side, t / 0.5) : P.mix(f.side, f.top, (t - 0.5) / 0.5));
+      const all = [[0, 0, 3.1], [0.8, 0.25, 2.3], [-0.65, -0.35, 1.9]];
+      const stems = all.slice(0, o.far ? 2 : 2 + (b & 1));
+      stems.forEach(([x, z, h], si) => {
+        const k = h / 3.1, top = [x + hashN(si, 1, sd) * 0.25, h, z + hashN(si, 2, sd) * 0.2];
+        M.wind = 0; M.windGradient = false;
+        M.color = stemD; M.segment([x, 0, z], V.lerp([x, 0, z], top, 0.3), 0.24 * k, 0.2 * k, o.far ? 5 : 6, false, false);
+        M.color = stem; M.segment(V.lerp([x, 0, z], top, 0.3), top, 0.2 * k, 0.13 * k, o.far ? 5 : 6, false, true);
+        M.windGradient = true; M.windY0 = h - 0.3; M.windY1 = h + 2.0 * k; M.wind = 1.3;
+        const nL = o.far ? 4 : 6 + (si === 0 ? 1 : 0);
+        for (let i = 0; i < nL; i++) {
+          const az = (i * 360 / nL + si * 40 + hashN(i, si + 3, sd) * 14) * D2R, up = i % 2 === 0;
+          palmFrond(M, top, az, (up ? 1.9 : 2.2) * k, (up ? 1.5 : 0.7) * k, (up ? 1.0 : 1.5) * k, 0.44 * k, ramp, 0.15, o.far ? 3 : 5);
+        }
+        if (si === 0 && !o.far) {
+          // 蕉串与花苞
+          M.wind = 0.4;
+          const at = V.add(top, [0.22, -0.25, 0.2]), bud = V.add(top, [0.42, -1.05, 0.34]);
+          M.color = stemD; M.segment(at, bud, 0.035, 0.03, 4, false, false);
+          M.color = H('#D8C24E'); for (let i = 0; i < 4; i++) { const a = i * 90 * D2R; gem(M, V.add(V.lerp(at, bud, 0.45), [Math.cos(a) * 0.11, 0.06 * (i % 2), Math.sin(a) * 0.11]), [0.09, 0.17, 0.09]); }
+          M.color = H('#8A3A5A'); gem(M, bud, [0.1, 0.19, 0.1]);
+        }
+      });
+      M.wind = 0; M.windGradient = false;
+      return M;
+    },
+  });
+  // 悬铃木（波斯的「钦纳尔」）：高大通直、斑驳的浅色树皮，宽阔高举的圆冠——波斯园林与中亚渠边的行道树
+  recipe('tree_plane', {
+    group: 'tree', label: '悬铃木', lod: true,
+    build(o) {
+      const b = o.bucket, M = builder(o, '', 0.06, 0.22, 1.3);
+      M.windGradient = true; M.windY0 = 3.4; M.windY1 = 11; M.wind = 1.5;
+      const bark = H('#B4AC98'), patch = H('#D6D0BC'), olive = H('#8E8E6E');
+      M.push().rotate(0, b * 45, (b - 1.5) * 1.2);
+      trunk(M, [[0.6, 0], [0.45, 0.35], [0.4, 1.3], [0.37, 2.4], [0.34, 3.4], [0.28, 4.3]], o.far ? 5 : 7, bark, 0.85, [P.shade(bark, 0.8), olive, patch, bark, patch, bark]);
+      if (!o.far) roots(M, 5, 0.75, 0.25, 0.6, b * 27, bark);
+      M.color = patch;
+      const fork = [0, 4.0, 0];
+      const tips = [[-2.3, 6.6, 0.2], [2.4, 6.8, 0], [0.3, 7.6, -1.0], [-0.3, 7.2, 1.2], [0.2, 8.2, 0.1]];
+      for (const t of o.far ? tips.slice(0, 2) : tips) M.segment(fork, t, 0.24, 0.09, o.far ? 4 : 5);
+      M.pop();
+      const f = LP.foliage(b, H('#5C8A42'), 7);
+      const ramp = LP.canopyRamp(f.top, f.side, f.bottom, 5.0, 10.8);
+      const blobs = [[[0, 8.0, 0.1], [2.8, 2.0, 2.4]], [[-2.4, 7.0, 0.2], [1.8, 1.5, 1.6]], [[2.5, 7.2, 0], [1.8, 1.55, 1.6]], [[0.3, 9.4, 0.1], [2.0, 1.3, 1.7]], [[-0.4, 6.7, 1.5], [1.6, 1.25, 1.2]], [[0.5, 6.8, -1.4], [1.6, 1.2, 1.2]], [[-1.3, 8.9, 0.4], [1.5, 1.1, 1.3]]];
+      const lumps = [[[-3.9, 7.2, 0.3], [0.95, 0.8, 0.85]], [[4.0, 7.5, 0.2], [0.95, 0.8, 0.85]], [[-2.2, 9.3, 0.3], [0.9, 0.7, 0.8]], [[2.2, 9.3, 0.2], [0.95, 0.72, 0.8]], [[0.2, 10.4, 0.2], [0.9, 0.55, 0.8]], [[1.4, 5.9, 1.2], [0.85, 0.65, 0.75]], [[-1.6, 5.8, -0.9], [0.85, 0.65, 0.75]]];
+      crown(M, o, blobs, lumps, ramp, 41);
+      return M;
+    },
+  });
+  // 丹若（安息传来的红花果树）：丛生的细干、浓绿的小圆冠，缀满朱红的花与果——西域、安息、贵霜的果园（水墨里的一点朱）
+  recipe('tree_pomegranate', {
+    group: 'tree', label: '丹若', lod: true,
+    build(o) {
+      const b = o.bucket, M = builder(o, '', 0.06, 0.25, 0.8);
+      M.windGradient = true; M.windY0 = 1.2; M.windY1 = 4.3; M.wind = 1.2;
+      const bark = H('#8A7460');
+      M.color = bark;
+      rib(M, [[0, 0, 0], [0.18, 0.7, 0.05], [0.05, 1.4, -0.05], [0.4, 2.1, 0.1]], 0.17, 0.08, o.far ? 4 : 5);
+      rib(M, [[0.05, 0, 0.05], [-0.25, 0.8, 0], [-0.5, 1.6, 0.15], [-0.9, 2.2, 0]], 0.14, 0.07, o.far ? 4 : 5);
+      if (!o.far) { M.segment([0.05, 1.4, -0.05], [0.1, 2.4, -0.6], 0.07, 0.04, 4); M.segment([-0.25, 0.8, 0], [0.1, 2.0, 0.8], 0.07, 0.04, 4); }
+      const tune = { coolMix: 0.4 };
+      const f = LP.foliage(b, H('#4E8240'), 6, tune);
+      const ramp = LP.canopyRamp(f.top, f.side, f.bottom, 1.6, 4.3, tune);
+      const blobs = [[[0, 2.9, 0.1], [1.25, 1.0, 1.1]], [[-0.95, 2.5, 0.1], [0.85, 0.75, 0.8]], [[0.95, 2.6, 0], [0.85, 0.75, 0.8]], [[0.1, 3.6, 0], [0.85, 0.62, 0.78]], [[0.1, 2.4, 0.85], [0.75, 0.6, 0.6]]];
+      const lumps = [[[-1.6, 2.6, 0.2], [0.45, 0.4, 0.42]], [[1.6, 2.75, 0.1], [0.45, 0.4, 0.42]], [[-0.5, 3.75, 0.3], [0.45, 0.36, 0.42]]];
+      crown(M, o, blobs, lumps, ramp, 43, 0.14, 0.1);
+      // 花与果：树冠表面的朱红（近景是一颗颗小球，远景只留三团）
+      const red = H('#D8402E'), orange = H('#F0703A'), redR = y => P.mix(H('#A82E24'), red, clamp01((y - 2.2) / 1.6));
+      for (const [c, r, i] of [[[-1.05, 3.1, 0.55], 0.3, 0], [[1.0, 3.25, 0.5], 0.28, 1], [[0.15, 4.0, 0.35], 0.26, 2]]) M.softLump(c, [r, r * 0.8, r], 0, i * 41 + b * 7, redR, 0.2);
+      if (!o.far) for (let i = 0; i < 12; i++) {
+        const [c, r] = blobs[i % 4], th = (i * 137.5 + b * 40) * D2R, ph = (35 + ((i * 29) % 55)) * D2R;
+        const u = [Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.abs(Math.sin(ph) * Math.sin(th)) * (i % 4 ? 1 : -1)];
+        M.color = i % 3 ? red : orange;
+        gem(M, [c[0] + u[0] * r[0] * 1.03, c[1] + u[1] * r[1] * 1.03, c[2] + u[2] * r[2] * 1.03], i % 3 ? 0.15 : 0.12);
+      }
+      M.windGradient = false; M.wind = 0;
+      return M;
+    },
+  });
+  // 伞松（意大利石松）：略斜的红褐高干，顶上几根上扬的枝托着一顶扁圆的伞盖——罗马大道与地中海岸的剪影
+  recipe('tree_stonepine', {
+    group: 'tree', label: '伞松', lod: true,
+    build(o) {
+      const b = o.bucket, M = builder(o, '', 0.06, 0.25, 1.0), s = b % 2 ? -1 : 1, k = 0.92 + b * 0.05;
+      const bark = H('#8E6248'), barkD = H('#6E4A38');
+      const top = [0.5 * s, 6.4 * k, 0.1];
+      M.color = bark;
+      rib(M, [[0, 0, 0], [0.12 * s, 2.2 * k, 0.03], [0.3 * s, 4.4 * k, 0.06], top], 0.34, 0.2, o.far ? 5 : 6);
+      if (!o.far) roots(M, 4, 0.5, 0.18, 0.6, b * 23, bark);
+      M.color = barkD;
+      const tips = [[-1.9, 0.9, 0.2], [2.0, 1.0, -0.1], [0.2, 1.3, 1.3], [-0.2, 1.2, -1.4], [0.1, 1.6, 0]];
+      for (const t of o.far ? tips.slice(0, 3) : tips) M.segment(top, [top[0] + t[0], top[1] + t[1] * k, top[2] + t[2]], 0.15, 0.06, o.far ? 4 : 5);
+      M.windGradient = true; M.windY0 = 6.5 * k; M.windY1 = 9.2 * k; M.wind = 1.0;
+      const tune = { coolMix: 0.5 };
+      const f = LP.foliage(b, H('#3C6640'), 5, tune);
+      const cx = top[0], yC = 7.9 * k, R = 3.0;
+      const ramp = LP.canopyRamp(f.top, f.side, f.bottom, 7.0 * k, 9.2 * k, tune);
+      const blobs = [[[cx, yC, 0.1], [R, 1.0, R * 0.85]], [[cx - 2.0, yC - 0.2, 0.2], [1.6, 0.75, 1.4]], [[cx + 2.1, yC - 0.15, -0.1], [1.6, 0.78, 1.4]], [[cx + 0.2, yC - 0.15, 1.6], [1.5, 0.7, 1.1]], [[cx - 0.2, yC - 0.2, -1.6], [1.5, 0.7, 1.1]], [[cx + 0.2, yC + 0.6, 0], [1.8, 0.65, 1.5]]];
+      const lumps = [[[cx - 3.3, yC - 0.3, 0.3], [0.75, 0.45, 0.65]], [[cx + 3.4, yC - 0.25, 0], [0.75, 0.45, 0.65]], [[cx - 1.4, yC + 0.75, 0.5], [0.9, 0.42, 0.75]], [[cx + 1.5, yC + 0.8, -0.3], [0.9, 0.42, 0.75]], [[cx + 1.6, yC - 0.3, 1.9], [0.7, 0.4, 0.55]]];
+      crown(M, o, blobs, lumps, ramp, 47, 0.1, 0.12);
+      M.wind = 0; M.windGradient = false;
+      return M;
+    },
+  });
+  // 胡杨：粗短扭曲的老干、伸出树冠的枯梢，一树金黄——塔里木河岸与绿洲边缘；地上一圈落叶（不描墨线）
+  recipe('tree_huyang', {
+    group: 'tree', label: '胡杨', lod: true,
+    build(o) {
+      const b = o.bucket, M = builder(o, '', 0.07, 0.3, 1.0), L = builder(o, 'leaves', 0.1, 0, 1), s = b % 2 ? -1 : 1;
+      const bark = H('#8E7A62');
+      M.color = bark;
+      rib(M, [[0, 0, 0], [0.3 * s, 0.9, 0.1], [-0.1 * s, 1.9, -0.05], [0.35 * s, 2.9, 0.1], [0.15 * s, 3.6, 0]], 0.5, 0.24, o.far ? 5 : 7);
+      if (!o.far) roots(M, 5, 0.75, 0.26, 0.6, b * 31, bark);
+      const fork = [0.3 * s, 3.0, 0.1];
+      const tips = [[-1.9 * s, 4.6, 0.2], [2.0 * s, 4.9, 0], [0.3 * s, 5.6, -0.6], [0, 5.0, 1.0]];
+      for (const t of o.far ? tips.slice(0, 2) : tips) M.segment(fork, t, 0.2, 0.08, o.far ? 4 : 5);
+      // 枯梢
+      M.color = P.shade(bark, 1.12);
+      M.segment([0.15 * s, 3.6, 0], [1.2 * s, 7.4, -0.3], 0.1, 0.02, 4);
+      if (!o.far) { M.segment([0.9 * s, 6.4, -0.2], [1.7 * s, 6.9, 0.1], 0.04, 0.012, 3, false, false); M.segment([-1.2 * s, 4.0, 0.1], [-2.9 * s, 4.3, 0.5], 0.07, 0.015, 4); }
+      M.windGradient = true; M.windY0 = 3.2; M.windY1 = 7; M.wind = 1.5;
+      const G = [['#E2A632', '#F6D25E', '#A8722A'], ['#D8B040', '#F2DC72', '#9E7C30'], ['#E6B238', '#F8DA6A', '#AE7A2C'], ['#D2B444', '#EEDC76', '#96802F']][b].map(H);
+      const ramp = autumnRamp(G[1], G[0], G[2], 3.4, 7.0);
+      const blobs = [[[0.1 * s, 5.2, 0.1], [1.9, 1.5, 1.6]], [[-1.6 * s, 4.6, 0.2], [1.3, 1.0, 1.1]], [[1.7 * s, 4.9, 0], [1.3, 1.05, 1.1]], [[0.2 * s, 6.2, 0], [1.25, 0.9, 1.1]], [[0, 4.5, 1.1], [1.1, 0.85, 0.85]]];
+      const lumps = [[[-2.6 * s, 4.5, 0.3], [0.65, 0.55, 0.6]], [[2.7 * s, 4.9, 0.2], [0.65, 0.55, 0.6]], [[-0.9 * s, 6.3, 0.3], [0.65, 0.5, 0.6]], [[1.1 * s, 6.3, 0.3], [0.65, 0.5, 0.6]]];
+      crown(M, o, blobs, lumps, ramp, 53, 0.15, 0.2);
+      M.wind = 0; M.windGradient = false;
+      if (!o.far) for (let i = 0; i < 30; i++) {
+        const a = L.random01() * Math.PI * 2, d = Math.sqrt(L.random01()) * 2.5, x = Math.cos(a) * d, z = Math.sin(a) * d * 0.8 + 0.3;
+        if (Math.hypot(x, z - 0.3) < 0.6) continue;
+        L.color = P.shade(G[i % 3], 0.9 + L.random01() * 0.16);
+        L.push().translate(x, 0.02 + (i % 3) * 0.002, z).rotate(0, L.random01() * 360, 0);
+        L.disc([0, 0, 0], 0.07 + L.random01() * 0.04, 4);
+        L.pop();
+      }
+      return { ink: M, plain: o.far ? null : L };
+    },
+  });
+
 
 
   // ============================================================= plants ==
@@ -1170,6 +1379,52 @@
     },
   });
 
+  // 红柳：沙地上丛生的细枝，灰绿的羽状叶，枝梢一片粉紫的花穗——西域、阿拉伯的干河床
+  recipe('tamarisk', {
+    group: 'plant', label: '红柳', lod: true,
+    build(o) {
+      const b = o.bucket, M = builder(o, '', 0.07, 0.3, 0.5), sd = 977 + b;
+      const bark = H('#8A5A48'), tune = { coolMix: 0.4, cool: '#8E9A90' };
+      const f = LP.foliage(b, H('#7C9470'), 6, tune);
+      const ramp = LP.canopyRamp(f.top, f.side, f.bottom, 0.3, 2.2, tune);
+      const pink = LP.canopyRamp(H('#F2B4CC'), H('#DC8AAE'), H('#A8648A'), 1.2, 2.6, { coolMix: 0.1 });
+      const n = o.far ? 4 : 6;
+      M.windGradient = true; M.windY0 = 0.3; M.windY1 = 2.6; M.wind = 1.4;
+      for (let i = 0; i < n; i++) {
+        const a = (i * 360 / n + b * 30 + hashN(i, 1, sd) * 15) * D2R, d = 0.75 + 0.3 * (hashN(i, 2, sd) * 0.5 + 0.5), h = 1.7 + 0.6 * (hashN(i, 3, sd) * 0.5 + 0.5);
+        const dir = [Math.cos(a), 0, Math.sin(a) * 0.85], tip = [dir[0] * d, h, dir[2] * d], mid = [dir[0] * d * 0.35, h * 0.55, dir[2] * d * 0.35];
+        M.color = bark;
+        M.segment([dir[0] * 0.08, 0, dir[2] * 0.08], mid, 0.05, 0.035, 4, false, false);
+        if (!o.far) M.segment(mid, tip, 0.035, 0.015, 4, false, false);
+        M.softLump(V.lerp(mid, tip, 0.35), [0.42, 0.5, 0.38], !o.far && i < 2 ? 1 : 0, i * 37 + b * 11, ramp, 0.16);
+        M.softLump(V.add(tip, [dir[0] * 0.08, 0.05, dir[2] * 0.08]), [0.26, 0.4, 0.24], 0, i * 53 + b * 7, pink, 0.18);
+      }
+      M.softLump([0, 0.55, 0], [0.6, 0.5, 0.5], 0, b * 19, ramp, 0.14);
+      M.wind = 0; M.windGradient = false;
+      return M;
+    },
+  });
+  // 针茅（草原的「草海」）：一大丛细长的草叶向外披散，高处是随风起伏的浅金色穗——不描墨线
+  recipe('feather_grass', {
+    group: 'plant', label: '针茅',
+    build(o) {
+      const b = o.bucket, F = builder(o, '', 0.08, 0.3, 0.5), sd = 991 + b;
+      F.windGradient = true; F.windY0 = 0; F.windY1 = 1.1; F.wind = 2.0;
+      const green = H('#A8AE62'), straw = H('#D2C084'), plume = H('#EEE4BC'), n = 20 + b * 2;
+      for (let i = 0; i < n; i++) {
+        const a = (i * 137.5 + b * 29) * D2R, d = 0.05 + 0.24 * Math.sqrt((i + 0.5) / n);
+        const root = [Math.cos(a) * d, 0, Math.sin(a) * d * 0.85], h = 0.55 + 0.5 * (hashN(i, 1, sd) * 0.5 + 0.5);
+        const lean = [Math.cos(a) * (0.25 + d), 0, Math.sin(a) * (0.25 + d) * 0.85];
+        const mid = V.add(root, [lean[0] * h * 0.5, h * 0.6, lean[2] * h * 0.5]), tip = V.add(root, [lean[0] * h * 1.3 + 0.12, h, lean[2] * h * 1.3]);
+        const side = [-Math.sin(a), 0, Math.cos(a)];
+        F.color = P.mix(green, straw, hashN(i, 2, sd) * 0.5 + 0.5); F.blade(root, mid, 0.05, side);
+        F.color = P.mix(straw, plume, 0.3 + 0.5 * (hashN(i, 3, sd) * 0.5 + 0.5)); F.blade(mid, tip, 0.035, side);
+        if (i % 3 === 0) { F.color = plume; const d2 = V.norm(V.sub(tip, mid)); F.blade(V.madd(tip, d2, -0.04), V.add(V.madd(tip, d2, 0.26), [0.05, -0.06, 0]), 0.06, side); }
+      }
+      return { plain: F };
+    },
+  });
+
   // ============================================================== rocks ==
   recipe('rock_small', {
     group: 'rock', label: '小石',
@@ -1260,6 +1515,120 @@
         M.lathe([[r, 0.005], [r * 0.8, r * 0.5], [0, r * 0.7]], 5, false, false, false);
         M.pop();
       }
+      return M;
+    },
+  });
+
+  // 太湖石（园石）：瘦、皱的一峰灰白湖石立在小石座上——中原、江南的庭院与路口
+  recipe('rock_scholar', {
+    group: 'rock', label: '太湖石',
+    build(o) {
+      const b = o.bucket, M = builder(o, '', 0.08, 0.3, 0.6), sd = 1009 + b * 13, s = b % 2 ? -1 : 1;
+      const st = P.hsv(H('#C4C2BA'), (b - 1.5) * 3, 0.9), col = LP.byNormal(P.shade(st, 1.08), st, P.shade(st, 0.74), 0.4);
+      M.facetBlob([0, 0.18, 0], [0.62, 0.2, 0.5], 0, 0.14, sd, 0.5, mossy(P.shade(st, 0.85), PAL.moss, 0.3));
+      const parts = [[[0.05 * s, 0.75, 0], [0.34, 0.5, 0.3]], [[-0.22 * s, 1.5, 0.05], [0.46, 0.5, 0.34]], [[0.2 * s, 2.25, -0.03], [0.4, 0.5, 0.3]], [[-0.05 * s, 2.95, 0.02], [0.52, 0.42, 0.36]], [[0.42 * s, 1.35, 0.1], [0.2, 0.3, 0.18]]];
+      parts.forEach(([c, r], i) => M.facetBlob(c, r, i < 4 ? 1 : 0, 0.3, sd + i * 7, 0, col));
+      return M;
+    },
+  });
+  // 沙丘（新月形）：迎风面缓、背风面陡的一弯沙脊，两角顺风伸出——沙漠战场与绿洲边（墨线收细，不投影）
+  recipe('dune', {
+    group: 'rock', label: '沙丘', castShadow: false,
+    build(o) {
+      const b = o.bucket, M = builder(o, '', 0.05, 0, 1), k = 0.85 + b * 0.1;
+      const sand = P.hsv(H('#E2C48A'), (b - 1.5) * 2), lee = P.shade(sand, 0.82), foot = P.shade(sand, 0.94);
+      M.ink = 0.6;
+      const N = 9, st = [];
+      for (let i = 0; i < N; i++) {
+        const t = -1 + 2 * i / (N - 1), h = 0.8 * k * Math.pow(Math.max(0, 1 - t * t), 0.9), cx = (1.5 * t * t - 0.3) * k, z = t * 2.3 * k, ww = 2.3 * k * (1 - 0.55 * t * t);
+        st.push({ c: [cx, h, z], w: [cx - ww, -0.05, z], m: [cx - ww * 0.42, h * 0.78, z], l: [cx + h * 1.45 + 0.02, -0.05, z] });
+      }
+      for (let i = 0; i < N - 1; i++) {
+        const a = st[i], c = st[i + 1];
+        M.quad(a.w, c.w, c.m, a.m, [-0.3, 1, 0], foot);
+        M.quad(a.m, c.m, c.c, a.c, [-0.1, 1, 0], sand);
+        M.quad(a.c, c.c, c.l, a.l, [1, 0.6, 0], lee);
+      }
+      return M;
+    },
+  });
+  // 风蚀岩：赭红与浅黄相间的层状砂岩，腰细顶宽（雅丹）——大漠与干谷
+  recipe('rock_desert', {
+    group: 'rock', label: '风蚀岩', lod: true,
+    build(o) {
+      const b = o.bucket, M = builder(o, '', 0.07, 0.3, 1.0), sd = 1021 + b * 11;
+      const cols = H6('#C98A5C', '#B4744A', '#DCA878', '#A8683E');
+      M.jitterAll = true;
+      // 层：[底高, 层高, 宽, 深]
+      const layers = b % 2 ? [[0, 0.9, 2.4, 1.8], [0.85, 0.8, 1.6, 1.3], [1.6, 0.7, 1.3, 1.0], [2.25, 0.6, 1.9, 1.5], [2.8, 0.45, 2.3, 1.7]] : [[0, 1.0, 2.8, 2.0], [0.95, 0.9, 2.3, 1.7], [1.8, 0.8, 1.9, 1.4], [2.55, 0.6, 1.5, 1.1]];
+      layers.forEach(([y, h, w, d], i) => {
+        const ox = hashN(i, 1, sd) * 0.18, oz = hashN(i, 2, sd) * 0.12, n = o.far ? 5 : 7;
+        const poly = [], polyT = [];
+        for (let j = 0; j < n; j++) {
+          const a = (j / n) * Math.PI * 2 + i * 0.5, rr = 1 + 0.14 * hashN(i, j + 3, sd);
+          poly.push([ox + Math.cos(a) * w * 0.5 * rr, oz + Math.sin(a) * d * 0.5 * rr]);
+          polyT.push([ox + Math.cos(a) * w * 0.47 * rr, oz + Math.sin(a) * d * 0.47 * rr]);
+        }
+        const c0 = cols[(i + b) % 4], ct = [ox, y + h, oz], cb = [ox, y, oz];
+        for (let j = 0; j < n; j++) {
+          const p = poly[j], q = poly[(j + 1) % n], pt = polyT[j], qt = polyT[(j + 1) % n];
+          M.quad([p[0], y, p[1]], [q[0], y, q[1]], [qt[0], y + h, qt[1]], [pt[0], y + h, pt[1]], [(p[0] + q[0]) / 2 - ox, 0.1, (p[1] + q[1]) / 2 - oz], P.shade(c0, j % 2 ? 1 : 0.9));
+          M.triangleFacing(ct, [pt[0], y + h, pt[1]], [qt[0], y + h, qt[1]], [0, 1, 0], P.shade(cols[2], 1.04));
+          if (i > 0) M.triangleFacing(cb, [p[0], y, p[1]], [q[0], y, q[1]], [0, -1, 0], P.shade(c0, 0.7));   // 悬出的层底
+        }
+      });
+      M.jitterAll = false;
+      if (!o.far) {
+        M.facetBlob([1.7, 0.2, 0.6], [0.36, 0.26, 0.3], 0, 0.2, sd + 1, 0.3, LP.byNormal(cols[2], cols[0], cols[3], 0.4));
+        M.facetBlob([-1.6, 0.14, 0.8], [0.26, 0.18, 0.22], 0, 0.2, sd + 5, 0.3, LP.byNormal(cols[2], cols[1], cols[3], 0.4));
+        M.tuft([1.2, 0, 1.0], 0.34, 4, H('#C8B46A'));
+      }
+      return M;
+    },
+  });
+  // 立石（凯尔特、日耳曼地方的巨石）：menhir 一根粗糙高耸的石柱，脚边两块小石；dolmen 三块立石托一块盖石
+  recipe('standing_stone', {
+    group: 'rock', label: '立石', keys: ['variant'], defaults: { variant: 'menhir' },
+    build(o) {
+      const b = o.bucket, M = builder(o, o.variant, 0.08, 0.3, 0.7), sd = 1033 + b * 17;
+      const st = P.hsv(H('#9E9A90'), (b - 1.5) * 3, 0.85), stD = P.shade(st, 0.8), lichen = P.mix(st, H('#B4B46A'), 0.45);
+      const col = mossy(st, P.mix(PAL.moss, H('#B4B46A'), 0.4), 0.3);
+      if (o.variant === 'dolmen') {
+        M.jitterAll = true;
+        for (const [x, z, w, d, h, yaw] of [[-1.0, 0.05, 0.5, 1.5, 1.5, 6], [1.0, 0, 0.5, 1.4, 1.45, -8], [0, -0.85, 1.5, 0.4, 1.5, 3]]) {
+          M.color = st; M.push().translate(x, 0, z).rotate(0, yaw, 0); M.taperedBox([0, -0.1, 0], [w, h + 0.1, d], 0.22, 0.12); M.pop();
+        }
+        M.jitterAll = false;
+        M.facetBlob([0, 1.72, -0.05], [1.6, 0.32, 1.2], 1, 0.18, sd + 31, 0.3, col);
+      } else {
+        const hgt = 2.8 + b * 0.25;
+        M.push().rotate(0, b * 35, (b - 1.5) * 2.5).scale(1, 1, 0.6);
+        M.color = st;
+        M.lathe([[0.58, -0.1], [0.62, 0.5], [0.52, hgt * 0.62], [0.38, hgt * 0.9], [0.14, hgt]], 5, false, false, true, [stD, st, P.shade(st, 1.05), lichen, lichen], b * 20);
+        M.pop();
+        M.facetBlob([0.8, 0.2, 0.3], [0.34, 0.26, 0.28], 0, 0.2, sd + 3, 0.3, col);
+        M.facetBlob([-0.7, 0.14, 0.4], [0.26, 0.18, 0.22], 0, 0.2, sd + 9, 0.3, col);
+      }
+      M.tuft([0.4, 0, 0.6], 0.32, 4, PAL.leaf);
+      return M;
+    },
+  });
+  // 蚁丘：赭红泥土垒成的尖塔，一主两副——稀树草原
+  recipe('termite_mound', {
+    group: 'rock', label: '蚁丘',
+    build(o) {
+      const b = o.bucket, M = builder(o, '', 0.08, 0.35, 0.8), sd = 1049 + b * 7;
+      const earth = P.hsv(H('#B4744A'), (b - 1.5) * 3, 0.95);
+      const spire = (x, z, r, h, i) => {
+        M.push().translate(x, 0, z).rotate(hashN(i, 1, sd) * 5, i * 70, hashN(i, 2, sd) * 6);
+        M.color = earth;
+        M.lathe([[r * 1.25, -0.05], [r, h * 0.2], [r * 0.72, h * 0.55], [r * 0.42, h * 0.85], [0.03, h]], 6, false, false, false, [P.shade(earth, 0.8), earth, P.shade(earth, 1.05), earth, P.shade(earth, 1.1)], i * 25);
+        M.pop();
+      };
+      spire(0, 0, 0.62, 2.3 + b * 0.2, 0); spire(0.62, 0.2, 0.36, 1.3, 1); spire(-0.5, 0.3, 0.3, 0.95, 2);
+      if (b & 1) spire(0.1, -0.55, 0.3, 1.1, 3);
+      M.facetBlob([0.05, 0.06, 0.1], [0.95, 0.16, 0.75], 0, 0.2, sd, 0.5, LP.byNormal(P.shade(earth, 1.1), earth, P.shade(earth, 0.78), 0.45));
+      M.tuft([0.95, 0, 0.6], 0.4, 4, H('#C8B46A'));
       return M;
     },
   });
@@ -2720,6 +3089,360 @@
     },
   });
 
+  // ---------------------------------------------------------------- 各地的小景（路口、村边、坟前、园中）--
+  // 鸟居：两根略向内倾的朱柱、横穿两柱的贯、当中的额束，上压两端起翘的岛木与黑色的顶木——倭地的神域入口
+  recipe('torii', {
+    group: 'village', label: '鸟居',
+    build(o) {
+      const M = builder(o, '', 0.05, 0.25, 0.6), red = H('#C8442E'), redD = H('#A03626'), black = H('#3A3134');
+      const W = 1.5, Ht = 3.3;
+      for (const s of [-1, 1]) {
+        M.color = PAL.stone; M.cylinder([s * W, 0, 0], 0.3, 0.26, 0.22, 8, false, false, true);
+        M.color = black; M.cylinder([s * W, 0.22, 0], 0.2, 0.19, 0.3, 8, false, false, false);
+        M.color = red; M.segment([s * W, 0.5, 0], [s * (W - 0.12), Ht, 0], 0.17, 0.15, 8, false, false);
+      }
+      M.color = red; M.box([0, Ht - 0.75, 0], [W * 2 + 0.9, 0.22, 0.16], redD, 'tbfkrl');
+      M.box([0, Ht - 0.35, 0], [0.2, 0.58, 0.14], null, 'fkrl');
+      // 岛木 + 顶木：中段平、两端上翘（分四段）
+      const xs = [-W - 0.85, -W * 0.55, 0, W * 0.55, W + 0.85], lift = [0.22, 0.04, 0, 0.04, 0.22];
+      for (let i = 0; i < 4; i++) {
+        const a = [xs[i], Ht + 0.12 + lift[i], 0], c = [xs[i + 1], Ht + 0.12 + lift[i + 1], 0];
+        M.color = red; M.beam(a, c, 0.24, 0.2);
+        M.color = black; M.beam(V.add(a, [0, 0.2, 0]), V.add(c, [0, 0.2, 0]), 0.34, 0.12);
+      }
+      return M;
+    },
+  });
+  // 将军标（三韩村口的木刻人面桩）：一高一矮两根原木，顶上刻出瞪眼的人面，戴斗形的帽；奇数种子旁立一根鸟杆
+  recipe('jangseung', {
+    group: 'village', label: '将军标',
+    build(o) {
+      const b = o.bucket, M = builder(o, '', 0.07, 0.3, 0.6);
+      const wood = H('#8E6E4E'), woodD = H('#6A5038'), white = H('#EEE6D2'), red = H('#C8442E'), dark = H('#2E2624');
+      const post = (x, z, h, yaw, lean) => {
+        M.push().translate(x, 0, z).rotate(0, yaw, lean);
+        M.color = wood; M.lathe([[0.2, 0], [0.19, h * 0.62], [0.23, h * 0.66], [0.22, h * 0.94], [0.12, h]], 7, false, false, true, [woodD, wood, P.shade(wood, 1.08), P.shade(wood, 1.05), wood], 180 / 7);
+        M.color = woodD; M.lathe([[0.28, h * 0.94], [0.1, h * 1.04], [0, h * 1.07]], 7, false, true, false);
+        const fy = h * 0.8;
+        for (const s of [-1, 1]) { M.color = white; M.sphere([s * 0.09, fy + 0.05, 0.19], [0.06, 0.05, 0.035], 6, 3, false); M.color = dark; M.sphere([s * 0.09, fy + 0.05, 0.215], [0.025, 0.025, 0.02], 4, 2, false); }
+        M.color = P.shade(wood, 1.1); M.box([0, fy - 0.05, 0.22], [0.06, 0.16, 0.06], null, 'tfrl');
+        M.color = red; M.box([0, fy - 0.19, 0.205], [0.16, 0.05, 0.03], null, 'tfrl');
+        M.color = P.shade(white, 0.92); M.box([0, h * 0.36, 0.195], [0.13, h * 0.42, 0.02], null, 'f');
+        M.pop();
+      };
+      post(-0.4, 0, 2.5 + b * 0.1, 8, -3); post(0.45, 0.1, 2.1, -10, 4);
+      if (b & 1) {
+        M.color = woodD; M.segment([1.2, 0, -0.2], [1.25, 3.6, -0.2], 0.05, 0.035, 5);
+        M.color = wood; M.sphere([1.25, 3.68, -0.14], [0.07, 0.07, 0.16], 6, 3, false);
+        M.spike([1.25, 3.7, 0.0], [0, 0.2, 1], 0.03, 0.14, 4); M.spike([1.25, 3.68, -0.28], [0, 0.5, -1], 0.04, 0.16, 4);
+      }
+      M.color = PAL.stone; gem(M, [-0.75, 0.07, 0.2], [0.14, 0.09, 0.11]); gem(M, [0.1, 0.06, 0.3], [0.12, 0.08, 0.1]);
+      return M;
+    },
+  });
+  // 阙（汉代的石阙）：收分的石身、出挑的楼部、庑殿瓦顶，旁附一座矮一头的子阙——陵道、官道与城外的标志
+  recipe('que', {
+    group: 'village', label: '阙',
+    build(o) {
+      const b = o.bucket, M = builder(o, '', 0.06, 0.3, 0.9), st = P.hsv(H('#B4AC9A'), (b - 1.5) * 3), stD = P.shade(st, 0.85);
+      const tile = PAL.tileSlate, tileD = PAL.tileSlateDark;
+      const tower = (x, w, d, h) => {
+        M.jitterAll = true;
+        M.color = stD; M.box([x, 0.15, 0], [w + 0.4, 0.3, d + 0.4], P.shade(st, 1.05), 'tfkrl');
+        M.color = st; M.taperedBox([x, 0.3, 0], [w, h, d], 0.14);
+        const y = 0.3 + h, tw = w * 0.86, td = d * 0.86;
+        M.color = PAL.hanRed; M.box([x, y + 0.08, 0], [tw * 0.96, 0.16, td * 0.96], null, 'fkrl');
+        M.color = st; M.box([x, y + 0.38, 0], [tw * 1.22, 0.44, td * 1.25], P.shade(st, 1.06), 'tbfkrl');
+        M.color = stD; for (const s of [-1, 1]) M.box([x + s * tw * 0.33, y + 0.38, td * 0.63], [tw * 0.2, 0.2, 0.02], null, 'f');
+        M.jitterAll = false;
+        // 庑殿顶：四坡 + 正脊
+        const ye = y + 0.6, rw = tw * 0.61 + 0.3, rd = td * 0.63 + 0.3, rise = 0.55, rl = Math.max(0.12, rw - rd * 0.8);
+        const E = (sx, sz) => [x + sx * rw, ye, sz * rd], Rg = sx => [x + sx * rl, ye + rise, 0];
+        M.quad(E(-1, 1), E(1, 1), Rg(1), Rg(-1), [0, 1, 1], tile); M.quad(E(1, -1), E(-1, -1), Rg(-1), Rg(1), [0, 1, -1], tileD);
+        for (const s of [-1, 1]) M.triangleFacing(E(s, 1), E(s, -1), Rg(s), [s, 1, 0], P.shade(tile, 0.92));
+        M.quad(E(-1, -1), E(1, -1), E(1, 1), E(-1, 1), [0, -1, 0], P.shade(stD, 0.8));
+        M.color = tileD; M.beam(V.add(Rg(-1), [-0.1, 0.03, 0]), V.add(Rg(1), [0.1, 0.03, 0]), 0.14, 0.12);
+      };
+      tower(-0.45, 1.3, 0.95, 3.2); tower(0.85, 0.9, 0.75, 2.0);
+      return M;
+    },
+  });
+  // 敖包：垒成锥形的石堆，当中立一根系着蓝、白长巾的木杆，杆顶三叉；石堆上插几根柳枝——草原的路标与祭所
+  recipe('ovoo', {
+    group: 'village', label: '敖包',
+    build(o) {
+      const b = o.bucket, M = builder(o, '', 0.08, 0.3, 0.6), sd = 1061 + b * 5;
+      const st = P.hsv(H('#A49C8E'), (b - 1.5) * 3, 0.85);
+      M.facetBlob([0, 0.38, 0], [1.25, 0.5, 1.1], 1, 0.22, sd, 0.5, mossy(st, PAL.moss, 0.2));
+      M.facetBlob([0.05, 0.85, 0], [0.8, 0.42, 0.72], 1, 0.24, sd + 3, 0.3, mossy(P.shade(st, 1.06), PAL.mossLight, 0.2));
+      M.facetBlob([0, 1.2, 0.02], [0.45, 0.3, 0.4], 0, 0.24, sd + 7, 0.2, mossy(P.shade(st, 0.95), PAL.moss, 0.2));
+      for (let i = 0; i < 7; i++) { const a = (i * 51 + b * 20) * D2R; M.color = P.shade(st, 0.9 + 0.2 * (hashN(i, 1, sd) * 0.5 + 0.5)); gem(M, [Math.cos(a) * 1.35, 0.08, Math.sin(a) * 1.2], [0.16, 0.1, 0.13]); }
+      M.color = WOOD.dark; M.segment([0, 1.2, 0], [0.04, 3.3, 0], 0.045, 0.03, 5);
+      M.color = PAL.iron; M.spike([0.04, 3.3, 0], [0, 1, 0], 0.035, 0.32, 4);
+      for (const s of [-1, 1]) M.segment([0.04, 3.3, 0], [0.04 + s * 0.14, 3.52, 0], 0.014, 0.008, 3, false, false);
+      // 长巾（随风）
+      const blue = H('#3C78C8'), white = H('#F0EEE6'), yellow = H('#E8B83C');
+      [[2.9, blue, 1.0, 0.95], [2.55, white, -0.8, 0.75], [2.2, blue, 0.7, 1.05], [1.9, yellow, -0.9, 0.6]].forEach(([y, col, dir, len]) => {
+        const start = M.vertexCount;
+        M.color = col;
+        M.strip([0.04, y, 0.03], [0.04 + dir * len * 0.6, y - len * 0.75, 0.12], 0.2, 0.14, [0, 0.3, 1], 0.014);
+        M.windBy(start, p => clamp01((y - p[1]) / len) * 1.6);
+      });
+      M.color = H('#7A6A52');
+      for (let i = 0; i < 3; i++) { const a = (i * 120 + 40 + b * 30) * D2R, p = [Math.cos(a) * 0.55, 0.9, Math.sin(a) * 0.5]; M.segment(p, V.add(p, [Math.cos(a) * 0.5, 1.5, Math.sin(a) * 0.4]), 0.025, 0.01, 3, false, false); }
+      return M;
+    },
+  });
+  // 草原石人：扁平的石板刻出圆头、一手托杯的人形，立在坟前；身后一列小立石
+  recipe('stone_man', {
+    group: 'village', label: '石人',
+    build(o) {
+      const b = o.bucket, M = builder(o, '', 0.08, 0.3, 0.6), st = P.hsv(H('#A8A294'), (b - 1.5) * 3, 0.85), stD = P.shade(st, 0.78);
+      M.jitterAll = true;
+      M.push().rotate(0, 0, (b - 1.5) * 2);
+      M.color = st; M.taperedBox([0, -0.05, 0], [0.62, 1.3, 0.3], 0.18, 0.1);
+      M.sphere([0, 1.47, 0], [0.25, 0.27, 0.2], 6, 4, false);
+      M.color = stD;
+      M.box([0, 1.52, 0.19], [0.26, 0.03, 0.02], null, 'f');
+      M.box([0, 1.43, 0.2], [0.05, 0.12, 0.03], null, 'tfrl');
+      M.box([0, 1.33, 0.19], [0.14, 0.025, 0.02], null, 'f');
+      M.box([-0.1, 0.82, 0.16], [0.3, 0.07, 0.03], null, 'tfrl'); M.box([0.06, 0.92, 0.17], [0.09, 0.12, 0.04], null, 'tfrl');
+      M.box([0, 0.55, 0.16], [0.56, 0.05, 0.02], null, 'f');
+      M.pop();
+      for (let i = 0; i < 3; i++) { M.color = P.shade(st, 0.9 + 0.08 * i); M.push().translate(-0.9 - i * 0.75, 0, -0.3 - i * 0.12).rotate(0, i * 40, (i - 1) * 5); M.taperedBox([0, -0.05, 0], [0.3 - i * 0.03, 0.66 - i * 0.12, 0.2], 0.3); M.pop(); }
+      M.jitterAll = false;
+      M.tuft([0.5, 0, 0.3], 0.32, 4, H('#B8B46A'));
+      return M;
+    },
+  });
+  // 驼队的货：卸在地上的货包（彩织的方包、捆绳）、木驮架、陶瓶与皮囊、一卷地毯——丝路的歇脚处
+  recipe('caravan_load', {
+    group: 'clutter', label: '驼队货包',
+    build(o) {
+      const b = o.bucket, M = builder(o, '', 0.06, 0.3, 0.5);
+      const cols = H6('#B8452F', '#3E6A9A', '#C99A2E', '#7A4A8A'), hemp = H('#CDBE96');
+      const bale = (x, y, z, w, h, d, yaw, col) => {
+        M.push().translate(x, y, z).rotate(0, yaw, 0);
+        M.color = col; M.box([0, h / 2, 0], [w, h, d], P.shade(col, 1.08), 'tfkrl');
+        M.color = hemp; M.box([0, h / 2, 0], [w * 0.36, h + 0.02, d + 0.02], null, 'tfk');
+        M.color = WOOD.rope; for (const s of [-1, 1]) M.box([s * w * 0.32, h / 2, 0], [0.04, h + 0.03, d + 0.03], null, 'tfk');
+        M.pop();
+      };
+      bale(-0.55, 0, 0, 1.0, 0.6, 0.7, 12, cols[b]); bale(0.55, 0, -0.1, 0.95, 0.55, 0.7, -8, cols[(b + 1) % 4]); bale(0, 0.58, -0.05, 0.9, 0.5, 0.65, 20, cols[(b + 2) % 4]);
+      M.color = WOOD.mid;
+      for (const z of [0.75, 1.25]) { M.beam([1.3, 0, z], [1.62, 0.75, z], 0.06, 0.06); M.beam([1.95, 0, z], [1.62, 0.75, z], 0.06, 0.06); }
+      M.beam([1.62, 0.72, 0.7], [1.62, 0.72, 1.3], 0.06, 0.06); M.beam([1.42, 0.3, 0.75], [1.42, 0.3, 1.25], 0.05, 0.05); M.beam([1.83, 0.3, 0.75], [1.83, 0.3, 1.25], 0.05, 0.05);
+      M.color = H('#B87A4E'); M.push().translate(-1.3, 0, 0.6); M.lathe([[0.12, 0], [0.24, 0.2], [0.26, 0.42], [0.12, 0.62], [0.1, 0.74], [0.13, 0.78]], 7, false, true, true); M.pop();
+      M.facetBlob([-0.95, 0.17, 0.85], [0.3, 0.18, 0.2], 0, 0.15, 5 + b, 0.3, n => (n[1] > 0.3 ? H('#8E6C4E') : H('#6E5038')));
+      M.push().translate(0.3, 0.16, 0.8).rotate(0, 15, 90);
+      M.color = cols[(b + 3) % 4]; M.lathe([[0.16, -0.7], [0.16, 0.7]], 8, false, true, true);
+      M.color = hemp; M.band([0, 0, 0], 0.165, 0.165, -0.45, -0.35, 8); M.band([0, 0, 0], 0.165, 0.165, 0.35, 0.45, 8);
+      M.pop();
+      return M;
+    },
+  });
+  // 黑帐：贝都因人的山羊毛帐——三根中柱撑起低而宽的帐顶，前檐敞开，后面与两端垂到地面；帐前铺一块红毯
+  recipe('tent_bedouin', {
+    group: 'village', label: '黑帐',
+    build(o) {
+      const b = o.bucket, M = builder(o, '', 0.06, 0.3, 0.8);
+      const hair = P.shade(H('#3E3430'), 1 + b * 0.05), stripe = H('#D8CCB0'), red = H('#B8452F');
+      const L = 3.0, D0 = 1.9;
+      const xs = [-L, -L / 2, 0, L / 2, L];
+      const ridge = xs.map((x, i) => [x, i % 2 ? 1.78 : i === 2 ? 2.0 : 1.65, 0]);
+      const front = xs.map((x, i) => [x * 1.05, 1.45 - (i % 2 ? 0.12 : 0), D0]), back = xs.map(x => [x * 1.05, 0.85, -D0]);
+      for (let i = 0; i < 4; i++) {
+        const c = i % 2 ? hair : P.shade(hair, 1.14);
+        slab(M, [ridge[i], ridge[i + 1], front[i + 1], front[i]], [0, 1, 0.3], 0.05, c);
+        slab(M, [back[i], back[i + 1], ridge[i + 1], ridge[i]], [0, 1, -0.5], 0.05, c);
+        slab(M, [[back[i][0], 0, -D0 - 0.25], [back[i + 1][0], 0, -D0 - 0.25], back[i + 1], back[i]], [0, 0.2, -1], 0.04, P.shade(c, 0.9));
+        // 前坡上一道浅色条纹
+        const a = V.add(V.lerp(ridge[i], front[i], 0.55), [0, 0.03, 0]), a2 = V.add(V.lerp(ridge[i], front[i], 0.72), [0, 0.03, 0]);
+        const c1 = V.add(V.lerp(ridge[i + 1], front[i + 1], 0.55), [0, 0.03, 0]), c2 = V.add(V.lerp(ridge[i + 1], front[i + 1], 0.72), [0, 0.03, 0]);
+        M.quad(a, c1, c2, a2, [0, 1, 0.3], stripe);
+      }
+      for (const s of [-1, 1]) { const x = s * L * 1.05; slab(M, [[x, 0, -D0 - 0.25], [x, 0.85, -D0], [x * 0.96, 1.65, 0], [x, 1.45, D0], [x, 0, D0 * 0.6]], [s, 0.1, 0], 0.04, P.shade(hair, 0.92)); }
+      M.color = WOOD.dark;
+      for (const i of [0, 2, 4]) { M.segment([xs[i], 0, 0], [xs[i], ridge[i][1] + 0.12, 0], 0.045, 0.04, 4); M.segment([front[i][0], 0, D0], [front[i][0], front[i][1] + 0.08, D0], 0.04, 0.035, 4); }
+      M.color = WOOD.rope;
+      for (const i of [0, 2, 4]) M.segment([front[i][0], front[i][1], D0], [front[i][0] * 1.08, 0, D0 + 1.3], 0.012, 0.012, 3, false, false);
+      M.color = red; M.box([0.4, 0.02, D0 + 0.5], [1.8, 0.04, 1.1], P.shade(red, 1.08), 'tfkrl');
+      M.color = stripe; for (const s of [-1, 1]) M.box([0.4 + s * 0.7, 0.03, D0 + 0.5], [0.08, 0.045, 1.1], null, 't');
+      M.color = H('#8A7A5A'); M.push().translate(-0.9, 0, D0 + 0.35); M.lathe([[0.1, 0], [0.16, 0.14], [0.08, 0.3], [0.05, 0.42]], 6, false, true, true); M.pop();
+      return M;
+    },
+  });
+  // 拜火坛：三级石阶上一座束腰的石坛，坛顶铜盆里燃着长明火
+  recipe('fire_altar', {
+    group: 'village', label: '拜火坛',
+    build(o) {
+      const b = o.bucket, M = builder(o, '', 0.06, 0.3, 0.6), F = builder(o, 'flame', 0, 0, 1), st = P.hsv(H('#C8B898'), (b - 1.5) * 3), stD = P.shade(st, 0.85);
+      M.jitterAll = true;
+      [[2.4, 0.22], [1.9, 0.22], [1.4, 0.22]].forEach(([w, h], i) => { M.color = i % 2 ? st : stD; M.box([0, h * (i + 0.5), 0], [w, h, w], P.shade(st, 1.06), 'tfkrl'); });
+      const y0 = 0.66;
+      [[0.95, 0.12], [0.8, 0.1], [0.66, 0.1]].forEach(([w, h], i) => { M.color = i % 2 ? stD : st; M.box([0, y0 + 0.06 + i * 0.11, 0], [w, h, w], null, 'tfkrl'); });
+      M.color = st; M.box([0, y0 + 0.63, 0], [0.5, 0.6, 0.5], null, 'fkrl');
+      [[0.66, 0.1], [0.8, 0.1], [0.98, 0.12]].forEach(([w, h], i) => { M.color = i % 2 ? stD : st; M.box([0, y0 + 0.98 + i * 0.11, 0], [w, h, w], P.shade(st, 1.06), 'tbfkrl'); });
+      M.jitterAll = false;
+      const yt = y0 + 1.27;
+      M.color = PAL.brass; M.lathe([[0.2, yt], [0.38, yt + 0.12], [0.4, yt + 0.2], [0.34, yt + 0.2]], 8, false, true, false);
+      M.color = H('#3A2E2A'); M.disc([0, yt + 0.17, 0], 0.34, 8);
+      flame(F, [0, yt + 0.16, 0], 0.75, 0.2, b);
+      return { ink: M, plain: F, lamps: [{ pos: [0, yt + 0.5, 0], color: '#ff9a4a', intensity: 1.1, range: 6, flicker: 0.25, nightOnly: false, haloSize: 1.5 }] };
+    },
+  });
+  // 园池（波斯「四分园」的一角）：石沿围着一方清水，沿外一圈孔雀蓝的釉砖，池心一只石盆
+  recipe('garden_pool', {
+    group: 'village', label: '园池',
+    build(o) {
+      const M = builder(o, '', 0.06, 0.25, 0.4), W = builder(o, 'water', 0.03, 0, 1), st = H('#D6C8A8'), tile = H('#3E9AA8'), tileD = H('#2E7E94');
+      const w = 3.2, d = 2.2, k = 0.28, hgt = 0.3;
+      M.jitterAll = true;
+      M.color = st;
+      for (const s of [-1, 1]) { M.box([0, hgt / 2, s * (d / 2 - k / 2)], [w, hgt, k], P.shade(st, 1.06), 'tfkrl'); M.box([s * (w / 2 - k / 2), hgt / 2, 0], [k, hgt, d - 2 * k], P.shade(st, 1.06), 'tfkrl'); }
+      const n = 8;
+      for (let i = 0; i < n; i++) { M.color = i % 2 ? tile : tileD; const x = -w / 2 + (i + 0.5) * w / n; for (const s of [-1, 1]) M.box([x, hgt * 0.55, s * (d / 2 + 0.006)], [w / n - 0.04, hgt * 0.42, 0.02], null, s > 0 ? 'f' : 'k'); }
+      for (let i = 0; i < 5; i++) { M.color = i % 2 ? tileD : tile; const z = -d / 2 + (i + 0.5) * d / 5; for (const s of [-1, 1]) M.box([s * (w / 2 + 0.006), hgt * 0.55, z], [0.02, hgt * 0.42, d / 5 - 0.04], null, s > 0 ? 'r' : 'l'); }
+      M.jitterAll = false;
+      M.color = st; M.cylinder([0, 0.1, 0], 0.12, 0.1, 0.5, 6, false, false, false); M.lathe([[0.1, 0.6], [0.34, 0.7], [0.36, 0.76], [0.3, 0.76]], 8, false, true, false);
+      W.color = H('#5FB0B8'); W.emission = 0.05;
+      W.quad([-w / 2 + k, hgt * 0.78, -d / 2 + k], [w / 2 - k, hgt * 0.78, -d / 2 + k], [w / 2 - k, hgt * 0.78, d / 2 - k], [-w / 2 + k, hgt * 0.78, d / 2 - k], [0, 1, 0]);
+      W.color = H('#8FD0D4'); W.disc([0, 0.75, 0], 0.3, 8); W.emission = 0;
+      return { ink: M, plain: W };
+    },
+  });
+  // 神屋：一根木柱顶着的小高脚屋——陡峭的鞍形草顶、屋前一方供台摆着果品，柱上系红布（南海诸国的村口、田头）
+  recipe('spirit_house', {
+    group: 'village', label: '神屋',
+    build(o) {
+      const b = o.bucket, M = builder(o, '', 0.06, 0.3, 0.6), wood = H('#8A6844'), woodD = H('#6A4E36'), thatch = P.hsv(H('#B09A5A'), (b - 1.5) * 3), red = H('#C8442E');
+      M.color = PAL.stone; M.box([0, 0.08, 0], [0.5, 0.16, 0.5], null, 'tfkrl');
+      M.color = woodD; M.cylinder([0, 0.16, 0], 0.09, 0.08, 1.25, 6, false, false, false);
+      M.color = red; M.band([0, 0, 0], 0.1, 0.095, 0.85, 1.05, 6);
+      const y = 1.4;
+      M.color = wood; M.box([0, y + 0.04, 0.12], [1.0, 0.08, 1.1], P.shade(wood, 1.1), 'tbfkrl');
+      M.color = P.shade(wood, 1.12); M.box([0, y + 0.36, -0.12], [0.66, 0.56, 0.5], null, 'fkrl');
+      M.color = H('#3A2E2A'); M.box([0, y + 0.32, 0.135], [0.26, 0.4, 0.01], null, 'f');
+      const ridge = [[-0.62, y + 1.18, -0.12], [0, y + 1.02, -0.12], [0.62, y + 1.18, -0.12]];
+      for (const s of [-1, 1]) for (let i = 0; i < 2; i++) {
+        const e0 = [ridge[i][0] * 0.82, y + 0.56, -0.12 + s * 0.48], e1 = [ridge[i + 1][0] * 0.82, y + 0.56, -0.12 + s * 0.48];
+        slab(M, [ridge[i], ridge[i + 1], e1, e0], [0, 0.6, s], 0.04, P.shade(thatch, s > 0 ? 1 : 0.9));
+      }
+      for (const s of [-1, 1]) { M.color = P.shade(wood, 1.05); M.triangleFacing([s * 0.33, y + 0.64, -0.37], [s * 0.33, y + 0.64, 0.13], [s * 0.4, y + 1.05, -0.12], [s, 0, 0]); }
+      M.color = PAL.gold; M.spike([0, y + 1.02, -0.12], [0, 1, 0], 0.03, 0.2, 4);
+      M.color = H('#E8963A'); gem(M, [-0.2, y + 0.14, 0.42], 0.06); gem(M, [-0.08, y + 0.14, 0.46], 0.06);
+      M.color = H('#F2E6C0'); M.cylinder([0.18, y + 0.08, 0.42], 0.07, 0.09, 0.07, 6, false, false, true);
+      return M;
+    },
+  });
+  // 铜鼓：束腰的青铜鼓搁在矮木架上，鼓面一轮金色的太阳纹，鼓沿蹲着四只小蛙——南中、百越的重器
+  recipe('bronze_drum', {
+    group: 'clutter', label: '铜鼓',
+    build(o) {
+      const b = o.bucket, M = builder(o, '', 0.05, 0.25, 0.4), br = P.hsv(H('#5E8A76'), (b - 1.5) * 4), brD = P.shade(br, 0.8), gold = H('#D8B04A');
+      M.color = WOOD.dark; for (const s of [-1, 1]) M.box([s * 0.42, 0.12, 0], [0.12, 0.24, 1.0], null, 'tfkrl');
+      const y = 0.24, yt = y + 0.72;
+      M.color = br; M.lathe([[0.5, y], [0.4, y + 0.22], [0.46, y + 0.42], [0.62, y + 0.6], [0.6, yt]], 10, false, true, false, [brD, br, P.shade(br, 1.06), br, P.shade(br, 1.1)]);
+      M.color = P.shade(br, 1.08); M.disc([0, yt, 0], 0.6, 10);
+      M.color = gold; M.disc([0, yt + 0.006, 0], 0.2, 8);
+      for (let i = 0; i < 8; i++) { const a = i * 45 * D2R; M.triangleFacing([Math.cos(a - 0.2) * 0.2, yt + 0.006, Math.sin(a - 0.2) * 0.2], [Math.cos(a + 0.2) * 0.2, yt + 0.006, Math.sin(a + 0.2) * 0.2], [Math.cos(a) * 0.4, yt + 0.006, Math.sin(a) * 0.4], [0, 1, 0]); }
+      M.color = brD;
+      for (let i = 0; i < 4; i++) { const a = (i * 90 + 45) * D2R; gem(M, [Math.cos(a) * 0.5, yt + 0.05, Math.sin(a) * 0.5], [0.07, 0.05, 0.07]); }
+      for (const s of [-1, 1]) M.box([s * 0.47, y + 0.4, 0], [0.06, 0.16, 0.1], null, 'tbfkrl');
+      return M;
+    },
+  });
+  // 石祠（天竺路边的小神龛）：方台、开一道暗门的小室、曲线收分的塔顶，顶上饼形宝轮与金瓶，旁插一面杏黄三角幡
+  recipe('shrine_indic', {
+    group: 'village', label: '石祠',
+    build(o) {
+      const b = o.bucket, M = builder(o, '', 0.06, 0.3, 0.7), st = P.hsv(H('#C8B49A'), (b - 1.5) * 3), stD = P.shade(st, 0.84);
+      M.jitterAll = true;
+      M.color = stD; M.box([0, 0.2, 0.15], [1.9, 0.4, 2.1], P.shade(st, 1.05), 'tfkrl');
+      M.color = st; M.box([0, 0.95, 0], [1.3, 1.1, 1.3], null, 'fkrl');
+      M.color = stD; M.box([0, 1.55, 0], [1.5, 0.14, 1.5], P.shade(st, 1.06), 'tbfkrl');
+      M.jitterAll = false;
+      M.color = H('#3A2E2A'); M.box([0, 0.9, 0.655], [0.5, 0.85, 0.01], null, 'f');
+      M.color = stD; for (const s of [-1, 1]) M.box([s * 0.33, 0.9, 0.67], [0.1, 0.95, 0.06], null, 'tfrl');
+      M.box([0, 1.38, 0.67], [0.78, 0.1, 0.06], null, 'tfrl');
+      M.color = st; M.lathe([[0.72, 1.62], [0.68, 1.95], [0.56, 2.35], [0.4, 2.7], [0.24, 2.95]], 4, false, false, true, [stD, st, P.shade(st, 1.05), st, stD], 45);
+      M.color = P.shade(st, 1.08); M.lathe([[0.2, 2.95], [0.34, 3.02], [0.34, 3.1], [0.2, 3.17]], 8, false, true, true);
+      M.color = PAL.gold; M.lathe([[0.06, 3.17], [0.13, 3.26], [0.05, 3.38], [0, 3.5]], 6, false, true, false);
+      M.color = WOOD.dark; M.segment([0.85, 0.4, 0.75], [0.85, 2.9, 0.75], 0.03, 0.025, 4);
+      const start = M.vertexCount;
+      slab(M, [[0.86, 2.85, 0.75], [1.6, 2.62, 0.75], [0.86, 2.4, 0.75]], [0, 0, 1], 0.02, H('#F08A2E'));
+      M.windBy(start, p => clamp01((p[0] - 0.86) / 0.7) * 1.4);
+      M.color = H('#E8963A'); gem(M, [-0.3, 0.46, 0.95], 0.07); gem(M, [0.28, 0.46, 0.9], 0.07);
+      M.color = H('#F2D25A'); gem(M, [0, 0.46, 1.0], 0.06);
+      return M;
+    },
+  });
+  // 高石碑（阿克苏姆的石碑）：整块花岗岩凿成的高碑，正面刻出假门与一层层假窗，碑顶半圆——立在两级石台上
+  recipe('obelisk', {
+    group: 'village', label: '高石碑',
+    build(o) {
+      const b = o.bucket, M = builder(o, '', 0.06, 0.3, 1.0), st = P.hsv(H('#A8A49C'), (b - 1.5) * 3, 0.9), stD = P.shade(st, 0.72);
+      const hgt = 4.6 + b * 0.3, w = 0.9, d = 0.5, y0 = 0.54;
+      M.jitterAll = true;
+      M.color = P.shade(st, 0.9); M.box([0, 0.15, 0], [2.2, 0.3, 1.6], P.shade(st, 1.05), 'tfkrl'); M.box([0, 0.42, 0], [1.6, 0.24, 1.1], P.shade(st, 1.05), 'tfkrl');
+      M.color = st; M.taperedBox([0, y0, 0], [w, hgt, d], 0.2, 0.15);
+      M.jitterAll = false;
+      const r = w * 0.4, arc = [[-r, 0], [r, 0]];
+      for (let i = 1; i < 5; i++) { const a = Math.PI * i / 5; arc.push([Math.cos(a) * r, Math.sin(a) * r]); }
+      M.color = P.shade(st, 1.05); M.push().translate(0, y0 + hgt, 0); M.flat(arc, d * 0.84); M.pop();
+      const zAt = y => d / 2 * (1 - 0.15 * (y - y0) / hgt) + 0.008, kAt = y => 1 - 0.2 * (y - y0) / hgt;
+      M.color = stD; M.box([0, 1.05, zAt(1.05)], [0.34, 0.6, 0.02], null, 'f');
+      for (let i = 0; i < 5; i++) {
+        const y = 1.9 + i * 0.62;
+        M.color = stD; M.box([0, y, zAt(y)], [0.5 * kAt(y), 0.22, 0.02], null, 'f');
+        M.color = P.shade(st, 0.84); M.box([0, y + 0.22, zAt(y + 0.22)], [0.66 * kAt(y), 0.05, 0.02], null, 'f');
+      }
+      return M;
+    },
+  });
+  // 断柱：白石柱的残段——种子 0 / 2 一根斜断的残柱与倒地的鼓石，种子 1 / 3 两根带柱头的柱子托一截额枋
+  recipe('column_broken', {
+    group: 'village', label: '断柱',
+    build(o) {
+      const b = o.bucket, M = builder(o, '', 0.05, 0.28, 0.8), mar = P.hsv(H('#E6DECC'), (b - 1.5) * 2), marD = P.shade(mar, 0.84);
+      const column = (x, z, h, cap) => {
+        M.push().translate(x, 0, z);
+        M.color = marD; M.box([0, 0.1, 0], [0.86, 0.2, 0.86], P.shade(mar, 1.02), 'tfkrl');
+        M.color = mar; M.lathe([[0.4, 0.2], [0.42, 0.27], [0.34, 0.35], [0.32, h * 0.5], [0.3, h]], 10, false, false, false, [marD, mar, mar, P.shade(mar, 1.04), mar]);
+        if (cap) { M.lathe([[0.3, h], [0.43, h + 0.15]], 10, false, false, false); M.color = P.shade(mar, 1.03); M.box([0, h + 0.22, 0], [0.92, 0.14, 0.92], null, 'tbfkrl'); }
+        else { M.push().translate(0, h, 0).rotate(16, b * 50, 8); M.color = P.shade(mar, 0.93); M.cylinder([0, -0.06, 0], 0.3, 0.2, 0.22, 10, false, false, true); M.pop(); }
+        M.pop();
+      };
+      const drum = (x, z, yaw, len) => { M.push().translate(x, 0.3, z).rotate(0, yaw, 90); M.color = P.shade(mar, 0.96); M.lathe([[0.3, -len / 2], [0.3, len / 2]], 10, false, true, true); M.pop(); };
+      if (b % 2 === 0) { column(0, 0, 2.3 + b * 0.25, false); drum(1.3, 0.5, 25, 0.9); if (b === 2) drum(-1.2, 0.7, -50, 0.6); }
+      else {
+        column(-1.0, 0, 3.0, true); column(1.0, 0, 3.0, true);
+        M.color = mar; M.box([0, 3.5, 0], [3.0, 0.42, 0.8], P.shade(mar, 1.04), 'tbfkrl');
+        M.color = marD; M.box([0, 3.76, 0], [3.1, 0.1, 0.9], null, 'tbfkrl');
+        if (b === 3) drum(0.2, 1.2, 80, 0.8);
+      }
+      M.color = marD; gem(M, [0.7, 0.08, 0.9], [0.16, 0.1, 0.13]); gem(M, [-0.6, 0.06, 0.8], [0.12, 0.08, 0.1]);
+      M.tuft([-0.5, 0, 0.5], 0.3, 4, PAL.leaf);
+      return M;
+    },
+  });
+  // 里程碑（罗马大道旁的圆石柱）：方础上一根齐人高的圆柱，朝路的一面几行刻字
+  recipe('milestone', {
+    group: 'village', label: '里程碑',
+    build(o) {
+      const b = o.bucket, M = builder(o, '', 0.06, 0.3, 0.5), st = P.hsv(H('#CFC6B2'), (b - 1.5) * 3), stD = P.shade(st, 0.82);
+      M.color = stD; M.box([0, 0.16, 0], [0.8, 0.32, 0.8], P.shade(st, 1.04), 'tfkrl');
+      M.push().rotate(0, 0, (b - 1.5) * 1.5);
+      M.color = st; M.lathe([[0.3, 0.32], [0.28, 1.0], [0.27, 1.75], [0.2, 1.9], [0, 1.95]], 8, false, false, false, [stD, st, P.shade(st, 1.05), st, stD], 22.5);
+      M.color = P.shade(st, 0.68);
+      for (let i = 0; i < 4; i++) M.box([0, 1.5 - i * 0.14, 0.262], [0.26 - (i % 2) * 0.06, 0.035, 0.01], null, 'f');
+      M.pop();
+      M.tuft([0.45, 0, 0.3], 0.3, 4, PAL.leaf);
+      return M;
+    },
+  });
+
+
 
   // ======================================================= buildings ==
   const PCOL = { gold: H('#D9A441'), goldLight: H('#EDC46A'), barding: H('#2F7D4A'), bardingTrim: H('#EBDDB0'), wood: H('#8C6A48'), steel: H('#C9D2DA'), tassel: H('#D2402E') };
@@ -3522,6 +4245,304 @@
       return M;
     },
   });
+
+  // ================================================================ 花木表 ==
+  // 各文化 / 地域的花木与小景。战场（battle-view.js）、交锋画面（clash.js）都照这一张表取树与小物件，城池视图
+  // （city-kit.js 的 trees / treeIn / decor）、战略地图（map-view.js、culture-art.js）的选种与它一致。
+  //   slots  场景里的「树位」→ 换成的配方表 [配方, 权重, 选项?]；没列出的树位沿用场景原来的树。
+  //          树位：broad 阔叶 · pine 针叶 · poplar 杨 · palm 棕榈 · olive 橄榄 · cypress 柏 · acacia 金合欢 · umbrella 伞形树 ·
+  //          bush 灌木 · scrub 荒地矮灌（表中的 'bush' 表示保留原来的灌木）
+  //   wet    水边的树；props 路口、村边的小物件 [配方, 权重, 选项?]；cairn 草原石堆的替身
+  //   feature 最能代表这一地的两三种树（交锋画面里框住画面的近景树、村舍旁的树依次取用）
+  // 同一文化按纬度另有南北两种（江南多竹与柳，塞北多杨与松；罗马的北疆是栎与桦，南岸是椰枣与橄榄）。
+  const VAR = v => ({ variant: v });
+  const FLORA = {
+    han: {
+      region: 'east',
+      feature: [['tree_blossom', 1, VAR('peach')], ['bamboo', 1], ['tree_blossom', 1, VAR('red')]],
+      slots: {
+        broad: [['tree_huai', 3], ['tree_elm', 2], ['tree_oak', 1.5], ['tree_blossom', 2.8, VAR('peach')], ['tree_blossom', 1.3, VAR('plum')], ['tree_blossom', 0.9, VAR('red')], ['bamboo', 3], ['tree_autumn', 0.9, VAR('maple')], ['tree_autumn', 0.8, VAR('ginkgo')]],
+        pine: [['tree_pine_cloud', 1.3], ['tree_pine', 1]],
+        poplar: [['tree_poplar', 2], ['bamboo', 1.2]],
+        umbrella: [['tree_pine_cloud', 1]],
+      },
+      wet: [['tree_willow', 1]],
+      props: [['stone_lantern', 3], ['stele', 2], ['stele', 1, VAR('plain')], ['que', 1.2], ['rock_scholar', 1.5], ['shrine', 1], ['fence_bamboo', 1]],
+    },
+    han_s: {
+      base: 'han',
+      feature: [['bamboo', 1], ['tree_blossom', 1, VAR('plum')], ['tree_willow', 1]],
+      slots: {
+        broad: [['tree_huai', 2], ['tree_elm', 1], ['tree_oak', 1], ['tree_blossom', 2, VAR('peach')], ['tree_blossom', 1.6, VAR('plum')], ['tree_blossom', 0.8, VAR('red')], ['bamboo', 4], ['tree_autumn', 0.6, VAR('maple')], ['tree_autumn', 0.6, VAR('ginkgo')], ['tree_willow', 0.8]],
+        pine: [['tree_pine_cloud', 1.5], ['tree_pine', 0.8]],
+        poplar: [['bamboo', 2], ['tree_willow', 1]],
+      },
+    },
+    han_n: {
+      base: 'han',
+      feature: [['tree_blossom', 1, VAR('peach')], ['tree_poplar', 1], ['tree_pine_cloud', 1]],
+      slots: {
+        broad: [['tree_huai', 3], ['tree_elm', 3], ['tree_oak', 1.5], ['tree_blossom', 2, VAR('peach')], ['tree_blossom', 0.6, VAR('red')], ['tree_autumn', 0.8, VAR('maple')], ['tree_autumn', 0.6, VAR('ginkgo')], ['bamboo', 0.5]],
+        pine: [['tree_pine', 1.2], ['tree_pine_cloud', 1]],
+        poplar: [['tree_poplar', 1]],
+      },
+    },
+    korea: {
+      region: 'east',
+      feature: [['tree_autumn', 1, VAR('maple')], ['tree_pine_cloud', 1], ['tree_blossom', 1, VAR('peach')]],
+      slots: {
+        broad: [['tree_oak', 3], ['tree_elm', 1.5], ['tree_birch', 1], ['tree_blossom', 1.6, VAR('peach')], ['tree_blossom', 1, VAR('cherry')], ['tree_autumn', 1.8, VAR('maple')], ['tree_autumn', 0.8, VAR('ginkgo')], ['bamboo', 0.6]],
+        pine: [['tree_pine_cloud', 2], ['tree_pine', 1]],
+        poplar: [['tree_poplar', 1], ['tree_birch', 1]],
+        umbrella: [['tree_pine_cloud', 1]],
+      },
+      wet: [['tree_willow', 1]],
+      props: [['jangseung', 3], ['stone_lantern', 1.5], ['stele', 1.5, VAR('plain')], ['standing_stone', 1.2, VAR('dolmen')], ['shrine', 0.5]],
+    },
+    wa: {
+      region: 'east',
+      feature: [['tree_blossom', 1, VAR('cherry')], ['bamboo', 1], ['tree_pine_cloud', 1]],
+      slots: {
+        broad: [['tree_oak', 2], ['tree_huai', 1.5], ['tree_blossom', 3.2, VAR('cherry')], ['tree_blossom', 0.8, VAR('plum')], ['tree_autumn', 1.6, VAR('maple')], ['bamboo', 2.4]],
+        pine: [['tree_pine_cloud', 2], ['tree_cedar', 1.6], ['tree_pine', 0.8]],
+        poplar: [['bamboo', 2], ['tree_cedar', 1]],
+        umbrella: [['tree_pine_cloud', 1]],
+      },
+      wet: [['tree_willow', 1]],
+      props: [['torii', 3], ['stone_lantern', 2.5], ['fence_bamboo', 1], ['standing_stone', 0.8]],
+    },
+    nanman: {
+      region: 'south',
+      feature: [['bamboo', 1], ['banana', 1], ['tree_banyan', 1]],
+      slots: {
+        broad: [['tree_huai', 2], ['tree_banyan', 2], ['bamboo', 3.5], ['banana', 2.2], ['tree_blossom', 0.7, VAR('peach')]],
+        pine: [['tree_pine', 1], ['tree_pine_cloud', 1]],
+        palm: [['palm_coconut', 1], ['banana', 1], ['bamboo', 1]],
+        poplar: [['bamboo', 1]],
+        bush: [['bush', 3], ['fern', 1.5]],
+      },
+      wet: [['bamboo', 1], ['tree_willow', 1]],
+      props: [['bronze_drum', 3], ['fence_bamboo', 1.5], ['spirit_house', 1.5], ['stele', 0.5, VAR('plain')]],
+    },
+    yi: {
+      region: 'south',
+      feature: [['palm_coconut', 1], ['banana', 1], ['bamboo', 1]],
+      slots: {
+        broad: [['tree_banyan', 2.2], ['tree_huai', 1], ['bamboo', 3], ['banana', 2.5]],
+        palm: [['palm_coconut', 3], ['banana', 1]],
+        poplar: [['bamboo', 1]],
+        bush: [['bush', 3], ['fern', 1.5]],
+      },
+      wet: [['bamboo', 1], ['tree_mangrove', 1]],
+      props: [['spirit_house', 2], ['fence_bamboo', 2], ['bronze_drum', 1]],
+    },
+    seasia: {
+      region: 'south',
+      feature: [['palm_coconut', 1], ['banana', 1], ['tree_banyan', 1]],
+      slots: {
+        broad: [['tree_banyan', 2.5], ['tree_huai', 1], ['bamboo', 2.5], ['banana', 2.5], ['palm_coconut', 1]],
+        palm: [['palm_coconut', 3], ['banana', 1]],
+        poplar: [['bamboo', 1]],
+        bush: [['bush', 3], ['fern', 1.5]],
+      },
+      wet: [['tree_mangrove', 1], ['bamboo', 1]],
+      props: [['spirit_house', 3], ['fence_bamboo', 1.5], ['bronze_drum', 1], ['jar', 1]],
+    },
+    india: {
+      region: 'indic',
+      feature: [['tree_banyan', 1], ['palm_coconut', 1], ['banana', 1]],
+      slots: {
+        broad: [['tree_banyan', 3], ['tree_huai', 1.5], ['banana', 1.5], ['bamboo', 0.8], ['tree_acacia', 0.8]],
+        palm: [['palm_coconut', 1.5], ['palm_date', 1.5], ['banana', 0.6]],
+        acacia: [['tree_acacia', 2], ['tree_banyan', 1]],
+        poplar: [['palm_date', 1], ['bamboo', 1]],
+      },
+      wet: [['tree_banyan', 1], ['bamboo', 1]],
+      props: [['shrine_indic', 3], ['stupa', 1.5], ['jar', 1]],
+    },
+    kushan: {
+      region: 'indic',
+      feature: [['tree_plane', 1], ['tree_pomegranate', 1], ['tree_poplar', 1]],
+      slots: {
+        broad: [['tree_plane', 2], ['tree_elm', 2], ['tree_oak', 1], ['tree_pomegranate', 1.6], ['tree_poplar', 1]],
+        poplar: [['tree_poplar', 2], ['tree_plane', 1]],
+        pine: [['tree_cedar', 2], ['tree_pine', 1]],
+        scrub: [['bush', 2], ['tamarisk', 1]],
+      },
+      wet: [['tree_poplar', 1], ['tree_plane', 1]],
+      props: [['stupa', 2.5], ['shrine_indic', 1], ['stele', 1, VAR('plain')], ['caravan_load', 1]],
+    },
+    tarim: {
+      region: 'tarim',
+      feature: [['tree_huyang', 1], ['tree_poplar', 1], ['tree_pomegranate', 1]],
+      slots: {
+        broad: [['tree_huyang', 2], ['tree_elm', 2], ['tree_pomegranate', 1.2], ['tree_poplar', 1]],
+        poplar: [['tree_huyang', 3], ['tree_poplar', 2]],
+        palm: [['tree_huyang', 2], ['tree_poplar', 1]],
+        scrub: [['tamarisk', 2], ['bush', 1]],
+      },
+      wet: [['tree_huyang', 2], ['tree_poplar', 1]],
+      props: [['caravan_load', 3], ['dune', 2], ['rock_desert', 1], ['jar', 1]],
+    },
+    steppe: {
+      region: 'steppe',
+      feature: [['tree_poplar', 1], ['tree_birch', 1]],
+      slots: {
+        broad: [['tree_elm', 2], ['tree_birch', 2], ['tree_oak', 1]],
+        pine: [['tree_pine', 1], ['tree_spruce', 1]],
+        scrub: [['feather_grass', 3], ['bush', 1]],
+        bush: [['feather_grass', 2], ['bush', 2]],
+      },
+      wet: [['tree_poplar', 1], ['tree_birch', 1]],
+      cairn: [['ovoo', 1]],
+      props: [['ovoo', 3], ['stone_man', 2.5], ['cart', 0.8]],
+    },
+    sarmatian: {
+      region: 'steppe',
+      feature: [['tree_oak', 1], ['tree_birch', 1]],
+      slots: {
+        broad: [['tree_oak', 2], ['tree_elm', 2], ['tree_birch', 2]],
+        scrub: [['feather_grass', 3], ['bush', 1]],
+        bush: [['feather_grass', 1.5], ['bush', 2.5]],
+      },
+      wet: [['tree_poplar', 1], ['tree_birch', 1]],
+      props: [['stone_man', 3], ['standing_stone', 1], ['cart', 1]],
+    },
+    persia: {
+      region: 'persia',
+      feature: [['tree_cypress', 1], ['tree_pomegranate', 1], ['tree_plane', 1]],
+      slots: {
+        broad: [['tree_plane', 3], ['tree_elm', 1], ['tree_pomegranate', 1.6], ['tree_cypress', 1.5]],
+        palm: [['palm_date', 2], ['tree_cypress', 1.6], ['tree_plane', 1], ['tree_pomegranate', 1]],
+        olive: [['tree_pomegranate', 2], ['tree_olive', 1], ['tree_plane', 1]],
+        pine: [['tree_cypress', 1], ['tree_cedar', 1]],
+        poplar: [['tree_poplar', 1], ['tree_cypress', 1]],
+        scrub: [['bush', 2], ['tamarisk', 1]],
+      },
+      wet: [['tree_plane', 1], ['tree_poplar', 1]],
+      props: [['fire_altar', 2.5], ['garden_pool', 2], ['jar', 1], ['caravan_load', 0.8]],
+    },
+    persia_n: {
+      base: 'persia',
+      feature: [['tree_plane', 1], ['tree_oak', 1], ['tree_pomegranate', 1]],
+      slots: { broad: [['tree_oak', 2], ['tree_plane', 2], ['tree_elm', 1.5], ['tree_pomegranate', 1], ['tree_cypress', 0.8]] },
+    },
+    arab: {
+      region: 'arab',
+      feature: [['palm_date', 1], ['tree_acacia', 1]],
+      slots: {
+        broad: [['tree_acacia', 2], ['palm_date', 2]],
+        palm: [['palm_date', 4], ['tree_acacia', 1], ['tamarisk', 1]],
+        olive: [['tree_acacia', 2], ['tamarisk', 1.5], ['tree_olive', 0.8]],
+        scrub: [['tamarisk', 2], ['bush', 1]],
+      },
+      wet: [['palm_date', 1]],
+      props: [['well', 2], ['tent_bedouin', 2], ['rock_desert', 2], ['dune', 2], ['caravan_load', 1.5]],
+    },
+    africa: {
+      region: 'africa',
+      feature: [['tree_baobab', 1], ['tree_acacia', 1], ['palm_date', 1]],
+      slots: {
+        broad: [['tree_acacia', 2], ['tree_baobab', 1], ['tree_banyan', 0.8]],
+        acacia: [['tree_acacia', 4], ['tree_baobab', 1.2]],
+        palm: [['palm_date', 2], ['tree_acacia', 1]],
+      },
+      wet: [['palm_date', 1]],
+      props: [['termite_mound', 3], ['obelisk', 2], ['jar', 1]],
+    },
+    moor: {
+      region: 'africa',
+      feature: [['palm_date', 1], ['tree_cedar', 1], ['tree_olive', 1]],
+      slots: {
+        broad: [['tree_oak', 2], ['tree_olive', 1.5], ['palm_date', 1.5], ['tree_cedar', 1]],
+        olive: [['tree_olive', 2], ['palm_date', 1]],
+        cypress: [['tree_cypress', 1], ['tree_cedar', 1.5]],
+        umbrella: [['tree_stonepine', 1], ['tree_cedar', 1]],
+        scrub: [['bush', 2], ['tamarisk', 1]],
+      },
+      wet: [['palm_date', 1]],
+      props: [['rock_desert', 2], ['tent_bedouin', 1.5], ['well', 1], ['dune', 1], ['jar', 0.6]],
+    },
+    roman: {
+      region: 'med',
+      feature: [['tree_cypress', 1], ['tree_stonepine', 1], ['tree_olive', 1]],
+      slots: {
+        broad: [['tree_oak', 3], ['tree_elm', 1.2], ['tree_plane', 1], ['tree_cypress', 2.2], ['tree_stonepine', 1.4], ['tree_olive', 1.4]],
+        pine: [['tree_stonepine', 2], ['tree_pine', 1]],
+        poplar: [['tree_cypress', 1.5], ['tree_poplar', 1]],
+        umbrella: [['tree_stonepine', 1]],
+      },
+      wet: [['tree_poplar', 1]],
+      props: [['column_broken', 3], ['milestone', 3], ['jar', 0.8], ['wall_stone', 0.6]],
+    },
+    roman_n: {
+      base: 'roman',
+      feature: [['tree_oak', 1], ['tree_birch', 1]],
+      slots: {
+        broad: [['tree_oak', 4], ['tree_elm', 2], ['tree_birch', 1.5], ['tree_cypress', 0.4]],
+        pine: [['tree_pine', 2], ['tree_spruce', 1]],
+        poplar: [['tree_poplar', 1], ['tree_birch', 1]],
+      },
+      props: [['milestone', 3], ['column_broken', 1.5], ['standing_stone', 1]],
+    },
+    roman_s: {
+      base: 'roman',
+      feature: [['palm_date', 1], ['tree_cypress', 1], ['tree_olive', 1]],
+      slots: {
+        broad: [['palm_date', 2], ['tree_olive', 2], ['tree_cypress', 2], ['tree_stonepine', 1], ['tree_oak', 1]],
+        pine: [['tree_stonepine', 1]],
+      },
+    },
+    celt: {
+      region: 'north',
+      feature: [['tree_oak', 1], ['tree_birch', 1]],
+      slots: {
+        broad: [['tree_oak', 4], ['tree_elm', 1.5], ['tree_birch', 2]],
+        pine: [['tree_pine', 1.2], ['tree_spruce', 1]],
+        poplar: [['tree_birch', 2], ['tree_poplar', 1]],
+        bush: [['bush', 3], ['fern', 1.5]],
+      },
+      wet: [['tree_birch', 1], ['tree_poplar', 1]],
+      props: [['standing_stone', 3], ['standing_stone', 2, VAR('dolmen')], ['woodpile', 1], ['fence_wattle', 0.8]],
+    },
+    german: {
+      region: 'north',
+      feature: [['tree_spruce', 1], ['tree_oak', 1], ['tree_birch', 1]],
+      slots: {
+        broad: [['tree_oak', 2.2], ['tree_birch', 2.2], ['tree_elm', 1], ['tree_spruce', 1.5]],
+        pine: [['tree_spruce', 3], ['tree_pine', 1]],
+        poplar: [['tree_birch', 2], ['tree_spruce', 1]],
+        bush: [['bush', 3], ['fern', 1.5]],
+      },
+      wet: [['tree_birch', 1], ['tree_poplar', 1]],
+      props: [['standing_stone', 2], ['woodpile', 2], ['standing_stone', 1, VAR('dolmen')], ['fence_wattle', 1]],
+    },
+  };
+  const _floraCache = {};
+  /** 某文化（可带纬度）的花木表：{ key, region, feature, slots, wet, props, cairn }；没有专门条目的文化按 SG.cultureBase 回退。 */
+  Props.flora = function (culture, lat) {
+    let c = FLORA[culture] && !FLORA[culture].base ? culture : (SG.cultureBase ? SG.cultureBase(culture) : 'han');
+    if (!FLORA[c] || FLORA[c].base) c = 'han';
+    if (typeof lat === 'number') {
+      if (c === 'han') c = lat < 33 ? 'han_s' : lat >= 39.5 ? 'han_n' : c;
+      else if (c === 'roman') c = lat >= 46 ? 'roman_n' : lat < 34 ? 'roman_s' : c;
+      else if (c === 'persia' && lat >= 39) c = 'persia_n';
+    }
+    if (_floraCache[c]) return _floraCache[c];
+    const f = FLORA[c], base = f.base ? FLORA[f.base] : null;
+    const out = Object.assign({}, base || {}, f, { key: c, slots: Object.assign({}, base ? base.slots : {}, f.slots || {}) });
+    delete out.base;
+    return (_floraCache[c] = out);
+  };
+  /** 按权重从表里取一项（r：0–1 的随机数或位置哈希）→ [配方, 权重, 选项?]。 */
+  Props.floraPick = function (list, r) {
+    let tot = 0;
+    for (const e of list) tot += e[1];
+    let u = clamp01(r) * tot;
+    for (const e of list) { u -= e[1]; if (u <= 0) return e; }
+    return list[list.length - 1];
+  };
+  Props.floraKeys = Object.keys(FLORA);
 
   Props.version = '1.0';
 })();
