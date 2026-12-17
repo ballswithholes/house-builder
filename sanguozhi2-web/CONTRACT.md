@@ -601,6 +601,16 @@ wrappers build from SG.LPProps). The full API of each module is in its file head
   `addLamps(obj, mood)`, `scatter(sc, …)`, `batch(sb, …)`, `parts.*(M, opts)` (building parts), `clearCache()`.
   Options: `{ seed, lod: 'near' | 'far', color, variant, lit }` plus per-recipe keys; `gate_tower` takes `name`
   (gate plaque) and `hallName` (hall plaque) — the plaques are decals, the mesh is shared between names.
+- **Regional flora** (`SG.LPProps.flora(culture, lat?)` → `{ key, region, feature, slots, wet, props, cairn }`,
+  `floraPick(list, r)`): one table of trees and small roadside props for the 18 culture keys (north / south variants by
+  latitude for `han`, `roman`, `persia`; other keys fall back through `SG.cultureBase`). Entries are
+  `[recipe, weight, opts?]`. `slots` maps a scene's tree slot (`broad pine poplar palm olive cypress acacia umbrella bush
+  scrub`) to what grows there; `feature` are the two or three most typical trees; `props` the lanterns, steles, torii,
+  ovoo, columns… Battle maps (`BattleView.FLORA`, `BattleView.FLORA_PROP_RATE`) and clash scenes (`SG.Clash.FLORA`) read
+  it directly; city skins (`trees` / `treeIn` / `decor` / `decorOut` in `city-kit.js`, entries may be `'recipe:variant'`),
+  the strategy map (`MapView.FLORA`) and the city models in `culture-art.js` follow the same choices. Selection and
+  placement use position hashes only (no change to the scenes' seeded random sequences); decoration never occupies a
+  unit's spot on the battle board.
 - **Budgets** (triangles): character ≤ ~3.1k (`SG.Figure.budgets`: high 3100, **hero 3200**, mid 1800,
   low / soldier 900, horse 2600 / 1800 / 900), big building ≤ ~3.2k, tree ≤ 1.5k, small prop ≤ 400.
   Characters have real adult proportions (≈ 7.5 heads, heroic generals up to ~7.8).
