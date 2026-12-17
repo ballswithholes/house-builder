@@ -94,9 +94,9 @@
     renderer.setScissorTest(true);
     labels.innerHTML = '';
     const nc = +qv('cols', names.length), nr = Math.ceil(cells.length / nc), padL = 6, padT = 26;
-    const cw = (w - padL) / nc, ch = (h - padT) / nr;
+    const cw = (w - padL) / nc, ch = h / nr - padT;          // 每行上方留一条放姓名
     cells.forEach((c, i) => {
-      const cx = padL + (i % nc) * cw, cy = padT + Math.floor(i / nc) * ch;
+      const cx = padL + (i % nc) * cw, cy = padT + Math.floor(i / nc) * (ch + padT);
       if (i < nc || styles.length === 1) { const d = document.createElement('div'); d.className = 'c'; d.textContent = c.name; d.style.left = (cx + cw / 2) + 'px'; d.style.top = (cy - padT + 4) + 'px'; labels.appendChild(d); }
       if (i % nc === 0 && styles.length > 1) { const d = document.createElement('div'); d.className = 'r'; d.textContent = STYLE_NAMES[c.style] || ('造型 ' + c.style); d.style.left = '8px'; d.style.top = (cy + 4) + 'px'; labels.appendChild(d); }
       if (!c.fig) return;
