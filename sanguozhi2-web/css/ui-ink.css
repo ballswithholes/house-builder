@@ -95,7 +95,8 @@ html.sg-ink {
   --ik-stroke-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='200' viewBox='0 0 8 200' preserveAspectRatio='none'%3E%3Cpath transform='matrix(0 1 1 0 0 0)' d='M2 3.2L9 3L16 2.8L23 2.9L30 2.9L37 2.9L44 2.8L51 2.6L58 2.2L65 2L72 1.9L79 1.7L86 1.5L93 1L100 1.2L107 0.9L114 0.8L121 0.8L128 1.1L135 1.4L142 1.4L149 1.5L156 2L163 2L170 2.1L177 2.9L184 3.6L191 4L198 4.1L198 4.7L191 4.8L184 5.3L177 5.8L170 6L163 6.5L156 6.9L149 6.3L142 6.2L135 6.5L128 6.1L121 6.6L114 6.5L107 6.4L100 6.1L93 6.2L86 6.1L79 6.1L72 6.5L65 6.2L58 6.2L51 6.1L44 6.3L37 5.8L30 5.9L23 5.4L16 5.3L9 4.8L2 4.4ZM158.5 5.6L198.2 5.3L158.5 6.2ZM167 2.8L197.6 2.5L167 3.3ZM160.9 5.2L197.9 4.9L160.9 5.8Z' fill='%231E1A19' fill-opacity='0.6'/%3E%3C/svg%3E");
   --ik-stroke-v-pale: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='200' viewBox='0 0 8 200' preserveAspectRatio='none'%3E%3Cpath transform='matrix(0 1 1 0 0 0)' d='M2 2.6L9 1.9L16 1.4L23 1.2L30 0.8L37 1L44 1.1L51 0.9L58 1.3L65 1.2L72 1.5L79 1.7L86 2.1L93 2.2L100 2.2L107 2.4L114 2.6L121 2.7L128 2.8L135 2.8L142 2.6L149 2.7L156 2.7L163 2.4L170 2.6L177 2.8L184 2.9L191 3.6L198 3.6L198 4.2L191 4.3L184 4.4L177 4.7L170 5L163 4.6L156 5.1L149 5.3L142 5.1L135 5.5L128 5.8L121 5.7L114 6.2L107 6.4L100 5.9L93 6.7L86 6.7L79 6.5L72 6.6L65 6.7L58 6.8L51 6.1L44 6.8L37 6.4L30 6.3L23 6.5L16 6.8L9 5.9L2 4.9ZM170.4 4.8L198.2 4.5L170.4 5.4ZM159.9 4L198.1 3.7L159.9 4.6ZM167.1 4.9L198.6 4.6L167.1 5.4Z' fill='%23EFE6D2' fill-opacity='0.85'/%3E%3C/svg%3E");
   --ik-stroke-v-red: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='200' viewBox='0 0 8 200' preserveAspectRatio='none'%3E%3Cpath transform='matrix(0 1 1 0 0 0)' d='M2 2.7L9 2.1L16 2.1L23 2.3L30 2.5L37 2.6L44 2.7L51 2.6L58 2.7L65 2.6L72 2.6L79 2.6L86 2.4L93 2.4L100 2.4L107 2.2L114 2.2L121 2.5L128 2.5L135 2.3L142 2.1L149 2.3L156 2.1L163 1.9L170 1.8L177 2.4L184 2.8L191 3.6L198 3.6L198 4.6L191 4.9L184 5.4L177 6.6L170 6.4L163 6.7L156 6.4L149 6.7L142 6L135 5.8L128 5.6L121 5.7L114 5.2L107 4.8L100 5L93 4.9L86 4.8L79 5.2L72 5.1L65 5.4L58 5.6L51 5.5L44 6.1L37 5.9L30 6.1L23 6.2L16 6.3L9 5.7L2 5.2ZM161.1 2.8L197.5 2.5L161.1 3.3ZM156.8 3.8L199 3.5L156.8 4.4ZM159.2 5.3L197.6 5L159.2 5.8Z' fill='%23B8392A' fill-opacity='1'/%3E%3C/svg%3E");
-  --ik-bar-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='12' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M3 2.4Q0 6 3 10.1L15.7 9.7L28.4 11L41.1 10.5L53.9 10.1L66.6 10.5L79.3 10.1L92 10.5L104.7 10.8L117.4 10.9L130.1 9.7L142.9 9.7L155.6 10.4L168.3 9.8L181 9.7L199 9.4L183.5 8.5L191 7.2L183.3 6.4L197 5.5L180.8 4.7L188 3.6L182.7 2.8L195 2.2L180.2 1.3L181 2.2L168.3 1.5L155.6 1.5L142.9 1.6L130.1 1L117.4 1.7L104.7 1.7L92 2L79.3 1L66.6 1L53.9 2.2L41.1 2.2L28.4 1.5L15.7 1Z' fill='%23000'/%3E%3Cpath d='M123.4 6.1L140.8 6.3L125.1 6.5ZM112.7 7.4L139.7 7.6L115.4 8ZM61.4 4L111.1 4.2L66.4 4.6ZM77.6 5.8L132.4 6.1L83.1 6.6Z' fill='%23000' fill-opacity='0'/%3E%3C/svg%3E");
+  --ik-bar-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='12' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M3 2.4Q0 6 3 10.1L15.7 9.7L28.4 11L41.1 10.5L53.9 10.1L66.6 10.5L79.3 10.1L92 10.5L104.7 10.8L117.4 10.9L130.1 9.7L142.9 9.7L155.6 10.4L168.3 9.8L181 9.7L199 9.4L183.5 8.5L191 7.2L183.3 6.4L197 5.5L180.8 4.7L188 3.6L182.7 2.8L195 2.2L180.2 1.3L181 2.2L168.3 1.5L155.6 1.5L142.9 1.6L130.1 1L117.4 1.7L104.7 1.7L92 2L79.3 1L66.6 1L53.9 2.2L41.1 2.2L28.4 1.5L15.7 1Z' fill='%23000'/%3E%3C/svg%3E");
+  --ik-bar-mask-r: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='12' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M3 2.4Q0 6 3 10.1L15.7 9.7L28.4 11L41.1 10.5L53.9 10.1L66.6 10.5L79.3 10.1L92 10.5L104.7 10.8L117.4 10.9L130.1 9.7L142.9 9.7L155.6 10.4L168.3 9.8L181 9.7L199 9.4L183.5 8.5L191 7.2L183.3 6.4L197 5.5L180.8 4.7L188 3.6L182.7 2.8L195 2.2L180.2 1.3L181 2.2L168.3 1.5L155.6 1.5L142.9 1.6L130.1 1L117.4 1.7L104.7 1.7L92 2L79.3 1L66.6 1L53.9 2.2L41.1 2.2L28.4 1.5L15.7 1Z' fill='%23000' transform='matrix(-1 0 0 1 200 0)'/%3E%3C/svg%3E");
   --ik-mountain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='170' viewBox='0 0 640 170' preserveAspectRatio='xMidYMax meet'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231E1A19' stop-opacity='0.2'/%3E%3Cstop offset='.55' stop-color='%231E1A19' stop-opacity='0.09'/%3E%3Cstop offset='1' stop-color='%231E1A19' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231E1A19' stop-opacity='0.32'/%3E%3Cstop offset='.55' stop-color='%231E1A19' stop-opacity='0.14'/%3E%3Cstop offset='1' stop-color='%231E1A19' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='c' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231E1A19' stop-opacity='0.5'/%3E%3Cstop offset='.55' stop-color='%231E1A19' stop-opacity='0.23'/%3E%3Cstop offset='1' stop-color='%231E1A19' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cfilter id='f' x='-2%25' y='-10%25' width='104%25' height='120%25'%3E%3CfeGaussianBlur stdDeviation='1.1'/%3E%3C/filter%3E%3ClinearGradient id='h'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.16' stop-color='%23fff'/%3E%3Cstop offset='.84' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cmask id='k'%3E%3Crect width='640' height='170' fill='url(%23h)'/%3E%3C/mask%3E%3C/defs%3E%3Cg filter='url(%23f)' mask='url(%23k)'%3E%3Cpath d='M0 170L0 108L12 101L24 95L36 92L48 91L60 88L72 84L84 78L96 75L108 69L120 63L132 58L144 52L156 48L168 45L180 47L192 52L204 55L216 60L228 65L240 73L252 88L264 101L276 106L288 105L300 103L312 103L324 102L336 99L348 93L360 87L372 83L384 85L396 88L408 94L420 95L432 91L444 82L456 75L468 71L480 67L492 64L504 64L516 68L528 74L540 85L552 95L564 101L576 103L588 106L600 107L612 107L624 107L636 106L640 170Z' fill='url(%23a)'/%3E%3Cpath d='M0 170L0 122L12 116L24 113L36 113L48 118L60 125L72 128L84 129L96 129L108 130L120 130L132 134L144 132L156 127L168 119L180 102L192 92L204 85L216 81L228 78L240 79L252 87L264 96L276 103L288 101L300 96L312 95L324 100L336 114L348 130L360 144L372 148L384 141L396 127L408 116L420 106L432 98L444 92L456 93L468 98L480 109L492 115L504 113L516 113L528 112L540 117L552 126L564 133L576 138L588 142L600 143L612 143L624 141L636 139L640 170Z' fill='url(%23b)'/%3E%3Cpath d='M0 170L0 158L12 150L24 147L36 145L48 146L60 148L72 154L84 153L96 153L108 157L120 156L132 155L144 157L156 149L168 140L180 131L192 122L204 120L216 126L228 134L240 135L252 143L264 151L276 157L288 164L300 169L312 157L324 142L336 127L348 119L360 119L372 127L384 133L396 135L408 137L420 144L432 155L444 165L456 169L468 160L480 150L492 144L504 144L516 149L528 154L540 152L552 152L564 153L576 155L588 160L600 164L612 165L624 163L636 162L640 170Z' fill='url(%23c)'/%3E%3C/g%3E%3C/svg%3E");
   --ik-mountain-faint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='170' viewBox='0 0 640 170' preserveAspectRatio='xMidYMax meet'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231E1A19' stop-opacity='0.04'/%3E%3Cstop offset='.55' stop-color='%231E1A19' stop-opacity='0.02'/%3E%3Cstop offset='1' stop-color='%231E1A19' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231E1A19' stop-opacity='0.07'/%3E%3Cstop offset='.55' stop-color='%231E1A19' stop-opacity='0.03'/%3E%3Cstop offset='1' stop-color='%231E1A19' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='c' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231E1A19' stop-opacity='0.11'/%3E%3Cstop offset='.55' stop-color='%231E1A19' stop-opacity='0.05'/%3E%3Cstop offset='1' stop-color='%231E1A19' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cfilter id='f' x='-2%25' y='-10%25' width='104%25' height='120%25'%3E%3CfeGaussianBlur stdDeviation='1.1'/%3E%3C/filter%3E%3ClinearGradient id='h'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.16' stop-color='%23fff'/%3E%3Cstop offset='.84' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cmask id='k'%3E%3Crect width='640' height='170' fill='url(%23h)'/%3E%3C/mask%3E%3C/defs%3E%3Cg filter='url(%23f)' mask='url(%23k)'%3E%3Cpath d='M0 170L0 108L12 101L24 95L36 92L48 91L60 88L72 84L84 78L96 75L108 69L120 63L132 58L144 52L156 48L168 45L180 47L192 52L204 55L216 60L228 65L240 73L252 88L264 101L276 106L288 105L300 103L312 103L324 102L336 99L348 93L360 87L372 83L384 85L396 88L408 94L420 95L432 91L444 82L456 75L468 71L480 67L492 64L504 64L516 68L528 74L540 85L552 95L564 101L576 103L588 106L600 107L612 107L624 107L636 106L640 170Z' fill='url(%23a)'/%3E%3Cpath d='M0 170L0 122L12 116L24 113L36 113L48 118L60 125L72 128L84 129L96 129L108 130L120 130L132 134L144 132L156 127L168 119L180 102L192 92L204 85L216 81L228 78L240 79L252 87L264 96L276 103L288 101L300 96L312 95L324 100L336 114L348 130L360 144L372 148L384 141L396 127L408 116L420 106L432 98L444 92L456 93L468 98L480 109L492 115L504 113L516 113L528 112L540 117L552 126L564 133L576 138L588 142L600 143L612 143L624 141L636 139L640 170Z' fill='url(%23b)'/%3E%3Cpath d='M0 170L0 158L12 150L24 147L36 145L48 146L60 148L72 154L84 153L96 153L108 157L120 156L132 155L144 157L156 149L168 140L180 131L192 122L204 120L216 126L228 134L240 135L252 143L264 151L276 157L288 164L300 169L312 157L324 142L336 127L348 119L360 119L372 127L384 133L396 135L408 137L420 144L432 155L444 165L456 169L468 160L480 150L492 144L504 144L516 149L528 154L540 152L552 152L564 153L576 155L588 160L600 164L612 165L624 163L636 162L640 170Z' fill='url(%23c)'/%3E%3C/g%3E%3C/svg%3E");
   --ik-mountain-pale: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='170' viewBox='0 0 640 170' preserveAspectRatio='xMidYMax meet'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23EFE6D2' stop-opacity='0.07'/%3E%3Cstop offset='.55' stop-color='%23EFE6D2' stop-opacity='0.03'/%3E%3Cstop offset='1' stop-color='%23EFE6D2' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23EFE6D2' stop-opacity='0.11'/%3E%3Cstop offset='.55' stop-color='%23EFE6D2' stop-opacity='0.05'/%3E%3Cstop offset='1' stop-color='%23EFE6D2' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='c' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23EFE6D2' stop-opacity='0.17'/%3E%3Cstop offset='.55' stop-color='%23EFE6D2' stop-opacity='0.08'/%3E%3Cstop offset='1' stop-color='%23EFE6D2' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cfilter id='f' x='-2%25' y='-10%25' width='104%25' height='120%25'%3E%3CfeGaussianBlur stdDeviation='1.1'/%3E%3C/filter%3E%3ClinearGradient id='h'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.16' stop-color='%23fff'/%3E%3Cstop offset='.84' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cmask id='k'%3E%3Crect width='640' height='170' fill='url(%23h)'/%3E%3C/mask%3E%3C/defs%3E%3Cg filter='url(%23f)' mask='url(%23k)'%3E%3Cpath d='M0 170L0 108L12 101L24 95L36 92L48 91L60 88L72 84L84 78L96 75L108 69L120 63L132 58L144 52L156 48L168 45L180 47L192 52L204 55L216 60L228 65L240 73L252 88L264 101L276 106L288 105L300 103L312 103L324 102L336 99L348 93L360 87L372 83L384 85L396 88L408 94L420 95L432 91L444 82L456 75L468 71L480 67L492 64L504 64L516 68L528 74L540 85L552 95L564 101L576 103L588 106L600 107L612 107L624 107L636 106L640 170Z' fill='url(%23a)'/%3E%3Cpath d='M0 170L0 122L12 116L24 113L36 113L48 118L60 125L72 128L84 129L96 129L108 130L120 130L132 134L144 132L156 127L168 119L180 102L192 92L204 85L216 81L228 78L240 79L252 87L264 96L276 103L288 101L300 96L312 95L324 100L336 114L348 130L360 144L372 148L384 141L396 127L408 116L420 106L432 98L444 92L456 93L468 98L480 109L492 115L504 113L516 113L528 112L540 117L552 126L564 133L576 138L588 142L600 143L612 143L624 141L636 139L640 170Z' fill='url(%23b)'/%3E%3Cpath d='M0 170L0 158L12 150L24 147L36 145L48 146L60 148L72 154L84 153L96 153L108 157L120 156L132 155L144 157L156 149L168 140L180 131L192 122L204 120L216 126L228 134L240 135L252 143L264 151L276 157L288 164L300 169L312 157L324 142L336 127L348 119L360 119L372 127L384 133L396 135L408 137L420 144L432 155L444 165L456 169L468 160L480 150L492 144L504 144L516 149L528 154L540 152L552 152L564 153L576 155L588 160L600 164L612 165L624 163L636 162L640 170Z' fill='url(%23c)'/%3E%3C/g%3E%3C/svg%3E");
@@ -791,3 +792,317 @@ html.sg-ink .sg-stage-plat { background: radial-gradient(ellipse at 50% 35%, #55
 html.sg-ink .sg-char-name { font-family: var(--f-brush); color: var(--ink-paper); -webkit-text-stroke: 0; text-shadow: 0 1px 0 rgba(0, 0, 0, .55); }
 html.sg-ink .sg-char-meta { color: #ddd4c1; }
 html.sg-ink .sg-char-meta .sg-muted { color: var(--ik-muted); }
+
+/* ==========================================================================
+   各模块运行时注入的样式（单挑、合战、战场……）：它们的颜色多是写死的，这里逐件改成水墨。
+   两处要留意：
+     · #ui b { color: var(--c-strong) }（style.css）带 ID，压得过普通的类选择器——所以凡是 <b> 的颜色，都在容器上改 --c-strong，
+       同时也直接写 color（测试页里这些部件不在 #ui 里）；
+     · 单挑的出招表用 :is(#ui, html) 开头（特异度带 ID）：对应的规则用 html.sg-ink:is(html, #ui) 开头，才压得过。
+   场景上的字（姓名、标签）下面是画面而不是牌子：用墨色 + 纸色的晕，亮底暗底都看得清。
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- 单挑 HUD（js/duel-game.js） -- */
+html.sg-ink .sgd { color: var(--ink-paper); --ik-halo: 0 0 .22em var(--ink-paper), 0 0 .5em var(--ink-paper), 0 0 .9em rgba(239, 230, 210, .9); }
+html.sg-ink .sgd-vig { background: radial-gradient(ellipse 75% 70% at 50% 52%, rgba(30, 26, 25, 0) 58%, rgba(30, 26, 25, .22) 100%); }
+html.sg-ink .sgd-port { border-radius: 2px; background: var(--ik-grey); box-shadow: 0 0 0 1px var(--ik-black), 0 .25em .7em rgba(0, 0, 0, .35); }
+html.sg-ink .sgd-port .sgd-medal { color: var(--ink-paper); text-shadow: 0 2px 0 rgba(0, 0, 0, .4); }
+html.sg-ink .sgd-name { --c-strong: var(--ink-ink); }
+html.sg-ink .sgd-name b { font-family: var(--f-brush); font-weight: 400; color: var(--ink-ink); text-shadow: var(--ik-halo); }
+/* 武力签：一张纸签 */
+html.sg-ink .sgd-war { color: var(--ink-ink); background: var(--ink-paper); border-radius: 1px; box-shadow: inset 0 0 0 1px var(--ink-ink), 0 1px 2px rgba(0, 0, 0, .25); }
+html.sg-ink .sgd-tag { color: var(--ik-ink-2); opacity: 1; text-shadow: var(--ik-halo); }
+html.sg-ink .sgd-persona { color: #fff8ea; background: var(--ink-zhu); border-color: var(--ik-zhu-lo); border-radius: 1px; box-shadow: inset 0 0 0 1px rgba(255, 244, 228, .3); }
+/* 体力：一笔浓墨（垫一道淡墨），残血转朱；收笔处飞白，随体力退 */
+html.sg-ink .sgd-hp, html.sg-ink .sgd-side.b .sgd-hp {
+  transform: none; border-color: transparent; box-shadow: none;
+  background: linear-gradient(rgba(30, 26, 25, .2), rgba(30, 26, 25, .2)), rgba(239, 230, 210, .8);
+  -webkit-mask: var(--ik-bar-mask) left center / 100% 100% no-repeat; mask: var(--ik-bar-mask) left center / 100% 100% no-repeat;
+}
+html.sg-ink .sgd-side.b .sgd-hp { -webkit-mask-image: var(--ik-bar-mask-r); mask-image: var(--ik-bar-mask-r); }
+html.sg-ink .sgd-hp .trail { background: var(--ik-zhu-hi); }
+html.sg-ink .sgd-hp .fill { background: var(--ink-ink); box-shadow: none; }
+html.sg-ink .sgd-hp .trail, html.sg-ink .sgd-hp .fill { -webkit-mask: var(--ik-bar-mask) left center / 100% 100% no-repeat; mask: var(--ik-bar-mask) left center / 100% 100% no-repeat; }
+html.sg-ink .sgd-side.b .sgd-hp .trail, html.sg-ink .sgd-side.b .sgd-hp .fill { -webkit-mask-image: var(--ik-bar-mask-r); mask-image: var(--ik-bar-mask-r); }
+html.sg-ink .sgd-hp.low .fill { background: var(--ink-zhu); }
+html.sg-ink .sgd-hp .fill::after { display: none; }
+html.sg-ink .sgd-hp .tick { background: rgba(239, 230, 210, .5); }
+/* 怒气：一道细朱线 */
+html.sg-ink .sgd-rage, html.sg-ink .sgd-side.b .sgd-rage { transform: none; border-color: transparent; background: linear-gradient(rgba(30, 26, 25, .22), rgba(30, 26, 25, .22)), rgba(239, 230, 210, .75); }
+html.sg-ink .sgd-rage i, html.sg-ink .sgd-side.b .sgd-rage i { background: var(--ink-zhu); }
+html.sg-ink .sgd-rage.full { border-color: transparent; box-shadow: 0 0 .6em rgba(184, 57, 42, .55); }
+html.sg-ink .sgd-rage.full i, html.sg-ink .sgd-side.b .sgd-rage.full i { background: linear-gradient(90deg, #b8392a, #ec7a64, #b8392a); background-size: 200% 100%; }
+html.sg-ink .sgd-ragelbl { color: var(--ik-ink-2); text-shadow: var(--ik-halo); }
+html.sg-ink .sgd-ragelbl.full { color: var(--ink-zhu); }
+/* 计时：一团浓墨，纸色的数 */
+html.sg-ink .sgd-timer { --c-strong: var(--ink-paper); }
+html.sg-ink .sgd-timer.low { --c-strong: var(--ik-zhu-pale); }
+html.sg-ink .sgd-timer b { background: radial-gradient(circle at 50% 36%, #3b3633, var(--ink-ink) 72%); border-color: var(--ink-paper); box-shadow: 0 0 0 2px var(--ik-black), 0 .25em .7em rgba(0, 0, 0, .35); color: var(--ink-paper); text-shadow: none; }
+html.sg-ink .sgd-timer.low b { color: var(--ik-zhu-pale); }
+html.sg-ink .sgd-timer small { color: var(--ink-ink); text-shadow: var(--ik-halo); }
+html.sg-ink .sgd-mom { border-color: var(--ink-ink); box-shadow: 0 0 0 1px rgba(239, 230, 210, .6); background: linear-gradient(90deg, var(--ca, #b8392a) 0, rgba(30, 26, 25, .8) 42%, rgba(30, 26, 25, .8) 58%, var(--cb, #3f6590) 100%); }
+html.sg-ink .sgd-mom::after { background: rgba(239, 230, 210, .5); }
+html.sg-ink .sgd-mom i { background: var(--ink-paper); border-color: var(--ink-ink); box-shadow: 0 0 .3em rgba(0, 0, 0, .5); }
+html.sg-ink .sgd-mom.hot i { background: var(--ink-zhu); box-shadow: 0 0 .5em rgba(184, 57, 42, .8); }
+/* 格开的冷却圈：纸色的一圈，转满即亮；反击的一瞬是朱 */
+html.sg-ink .sgd-pchip { color: rgba(239, 230, 210, .6); background: var(--ink-ink); }
+html.sg-ink .sgd-pchip::before { background: conic-gradient(var(--ink-paper) calc(var(--p, 1) * 360deg), rgba(30, 26, 25, .35) 0); }
+html.sg-ink .sgd-pchip.ready { color: var(--ink-paper); box-shadow: 0 0 0 1px var(--ik-black); }
+html.sg-ink .sgd-pchip.ready::before { background: var(--ink-paper); }
+html.sg-ink .sgd-pchip.ctr { color: #fff8ea; background: var(--ink-zhu); box-shadow: 0 0 .8em rgba(204, 74, 57, .9); }
+html.sg-ink .sgd-pchip.ctr::before { background: var(--ik-zhu-pale); }
+html.sg-ink .sgd.sgd-compact .sgd-pchip { background: var(--ink-ink); }
+html.sg-ink .sgd.sgd-compact .sgd-pchip::before { background: conic-gradient(var(--ink-paper) calc(var(--p, 1) * 360deg), rgba(30, 26, 25, .4) 0); }
+html.sg-ink .sgd.sgd-compact .sgd-pchip.ready::before { background: var(--ink-paper); }
+html.sg-ink .sgd.sgd-compact .sgd-pchip.ctr::before { background: var(--ik-zhu-pale); }
+/* 武技章：墨牌；可用时亮出各自的颜色 */
+html.sg-ink .sgd-sk { color: rgba(239, 230, 210, .68); background: rgba(30, 26, 25, .9); border-color: var(--ik-line); border-radius: 1px; text-shadow: none; }
+html.sg-ink .sgd-sk::before { opacity: .3; }
+html.sg-ink .sgd-sk.ready { color: var(--ik-text-hi); border-color: var(--skc, var(--ink-paper)); box-shadow: 0 0 0 1px var(--ik-black); }
+html.sg-ink .sgd-sk.sig .n::after { color: var(--ik-zhu-pale); }
+/* 键帽是 <b>：颜色要压过 #ui b */
+html.sg-ink .sgd-sk kbd, html.sg-ink:is(html, #ui) .sgd-k { color: var(--ink-ink); background: var(--ink-paper); border: 0; border-radius: 2px; box-shadow: 0 1px 0 var(--ik-black), 0 2px 3px rgba(0, 0, 0, .3); }
+html.sg-ink:is(html, #ui) .sgd-k.r { color: #fff8ea; background: var(--ink-zhu); box-shadow: 0 1px 0 var(--ik-zhu-lo), 0 2px 3px rgba(0, 0, 0, .3); }
+html.sg-ink:is(html, #ui) .sgd-k.pk { color: var(--ink-ink); background: #b9cbd6; box-shadow: 0 1px 0 #3f5868, 0 2px 3px rgba(0, 0, 0, .3); }
+html.sg-ink:is(html, #ui) .sgd-k.sk { color: var(--ink-ink); background: var(--ink-paper2); box-shadow: 0 1px 0 var(--ik-black), 0 2px 3px rgba(0, 0, 0, .3); }
+/* 操作提示、招式谱：墨牌 */
+html.sg-ink .sgd-legend { color: var(--ink-paper); background: var(--ik-tx-wash) 0 0 / 384px 384px, var(--ink-ink); border-color: var(--ik-black); border-radius: 2px; box-shadow: inset 0 0 0 1px var(--ik-line-soft), 0 4px 12px rgba(0, 0, 0, .3); }
+html.sg-ink .sgd-touchhint { color: var(--ik-ink-2); text-shadow: var(--ik-halo); }
+html.sg-ink .sgd-skip { color: var(--ink-paper); background: rgba(30, 26, 25, .9); border-color: var(--ik-line); border-radius: 2px; }
+html.sg-ink .sgd-watch { color: var(--ink-ink); text-shadow: var(--ik-halo); }
+html.sg-ink .sgd-rib { border-radius: 2px; background: var(--ik-tx-wash) 0 0 / 384px 384px, var(--ink-ink); box-shadow: inset 0 0 0 1px var(--ik-line-soft), 0 4px 12px rgba(0, 0, 0, .3); }
+html.sg-ink .sgd-rib i { background: var(--ink-paper); border-color: var(--ik-black); box-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+html.sg-ink .sgd-rib i kbd { color: var(--ink-paper); background: var(--ink-ink); border-color: rgba(239, 230, 210, .6); border-radius: 2px; }
+html.sg-ink .sgd-rib i.ink { background: var(--gc); color: #fff8ea; border-color: var(--ik-black); }
+html.sg-ink .sgd-rib i.blk { background: linear-gradient(180deg, var(--ink-paper) 50%, var(--gc) 50%); }
+html.sg-ink .sgd-rib i.cur { border-color: var(--ink-zhu); box-shadow: 0 0 0 2px var(--ink-zhu), 0 0 10px rgba(204, 74, 57, .6), 0 2px 4px rgba(0, 0, 0, .5); }
+html.sg-ink .sgd-rib i .rg { border-color: var(--ink-paper); box-shadow: 0 0 6px rgba(239, 230, 210, .7); }
+html.sg-ink .sgd-rib i.next.now { box-shadow: 0 0 0 3px var(--ik-zhu-hi), 0 0 14px rgba(204, 74, 57, .9); }
+html.sg-ink .sgd-rib i.next.now .rg { border-color: #fff8ea; }
+html.sg-ink .sgd-rib i.miss { color: rgba(30, 26, 25, .3); }
+html.sg-ink .sgd-rib i.miss::before { color: var(--ink-zhu); }
+html.sg-ink .sgd-rib i.brk::before { color: var(--ink-ink); text-shadow: 0 0 2px var(--ink-paper); }
+html.sg-ink .sgd-rib i.m-on::after { color: var(--ik-zhu-pale); }
+html.sg-ink .sgd-rib i.m-late::after { color: var(--ik-muted); }
+html.sg-ink .sgd-rib i.fin { border-color: var(--ink-zhu); border-radius: 2px; box-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+html.sg-ink .sgd-rib i.fin span { color: var(--ik-zhu-lo); }
+html.sg-ink .sgd-rib i.fin.ink span { color: #fff8ea; }
+html.sg-ink .sgd-rib .sep { color: rgba(239, 230, 210, .7); }
+html.sg-ink .sgd-rib .sep.fin { color: var(--ik-zhu-pale); }
+html.sg-ink .sgd-hint span { background: var(--ink-paper); }
+/* 连击数、连段横幅、终结技名：朱 / 墨的毛笔字，纸色的晕（原是金色渐变字） */
+html.sg-ink .sgd-combo, html.sg-ink .sgd-chain { --c-strong: var(--ink-zhu); }
+html.sg-ink:is(html, #ui) .sgd-combo b, html.sg-ink:is(html, #ui) .sgd-chain b { background: none; color: var(--ink-zhu); -webkit-text-fill-color: currentColor; -webkit-text-stroke: 0; filter: none; text-shadow: var(--ik-halo); }
+html.sg-ink:is(html, #ui) .sgd-chain.k-brk b { color: var(--ik-ink-2); }
+html.sg-ink .sgd-combo span, html.sg-ink .sgd-combo em, html.sg-ink .sgd-chain span { color: var(--ink-ink); text-shadow: var(--ik-halo); }
+html.sg-ink .sgd-chain.k-brk span { color: var(--ik-ink-2); }
+html.sg-ink .sgd-seal8 { color: #fff8ea; background: var(--ink-zhu); border-color: var(--ik-zhu-lo); border-radius: 1px; box-shadow: inset 0 0 0 1px rgba(255, 244, 228, .35), 0 .15em .4em rgba(0, 0, 0, .3); }
+html.sg-ink .sgd-fin em { color: var(--ik-ink-2); text-shadow: var(--ik-halo); }
+html.sg-ink .sgd-fin strong { font-family: var(--f-brush); font-weight: 400; color: var(--ink-ink); -webkit-text-stroke: 0; text-shadow: var(--ik-halo); }
+html.sg-ink .sgd-fin.skb strong { color: var(--ink-zhu); }
+/* 飘字：墨色的数，重击与会心转朱 */
+html.sg-ink .sgd-dmg { color: var(--ink-ink); text-shadow: var(--ik-halo); -webkit-text-stroke: 0; }
+html.sg-ink .sgd-dmg.g { color: var(--int-t); }
+html.sg-ink .sgd-dmg.big, html.sg-ink .sgd-dmg.crit, html.sg-ink .sgd-dmg.lbl.crit, html.sg-ink .sgd-dmg.lbl.ctr, html.sg-ink .sgd-dmg.lbl.parry, html.sg-ink .sgd-dmg.lbl.lock, html.sg-ink .sgd-dmg.lbl.mom { color: var(--ink-zhu); text-shadow: var(--ik-halo); -webkit-text-stroke: 0; }
+html.sg-ink .sgd-dmg.lbl { color: var(--ik-zhu-lo); }
+html.sg-ink .sgd-dmg.lbl.miss { color: var(--ik-ink-3); }
+html.sg-ink .sgd-dmg.lbl.sk { color: var(--ink-ink); -webkit-text-stroke: 0; text-shadow: var(--ik-halo); }
+html.sg-ink .sgd-dmg.lbl.ev { color: var(--int-t); text-shadow: var(--ik-halo); }
+html.sg-ink .sgd-dmg.lbl.heal { color: var(--pol-t); }
+html.sg-ink .sgd-edge { background: radial-gradient(ellipse at center, rgba(239, 230, 210, 0) 55%, rgba(239, 230, 210, .5) 85%, rgba(255, 252, 244, .9) 100%); }
+html.sg-ink .sgd-fade { background: var(--ik-black); }
+/* 拼刀角力 */
+html.sg-ink .sgd-lock { border-color: var(--ik-black); border-radius: 2px; background: var(--ik-tx-wash) 0 0 / 384px 384px, var(--ink-ink); box-shadow: inset 0 0 0 1px var(--ik-line), 0 .3em 1em rgba(0, 0, 0, .4); }
+html.sg-ink .sgd-lock strong { color: var(--ink-paper); text-shadow: 0 .06em 0 rgba(0, 0, 0, .6); }
+html.sg-ink .sgd-lock .bar { border-color: var(--ik-black); border-radius: 0; }
+html.sg-ink .sgd-lock .bar i { background: var(--ink-paper); box-shadow: 0 0 .5em rgba(239, 230, 210, .9); }
+html.sg-ink .sgd-lock small { color: var(--ik-muted); }
+/* 触摸键：一团墨，淡墨圈；按下提亮 */
+html.sg-ink .sgd-tb { background: radial-gradient(circle at 50% 35%, rgba(59, 54, 51, .72), rgba(19, 17, 16, .72)); border-color: rgba(239, 230, 210, .6); box-shadow: 0 .2em .6em rgba(0, 0, 0, .35); color: var(--ink-paper); }
+html.sg-ink .sgd-tb.ovh { border-color: rgba(239, 230, 210, .85); background: radial-gradient(circle at 50% 35%, rgba(184, 57, 42, .7), rgba(94, 27, 19, .7)); }
+html.sg-ink .sgd-tb.on { background: radial-gradient(circle at 50% 35%, rgba(239, 230, 210, .8), rgba(143, 136, 124, .7)); box-shadow: 0 0 0 3px rgba(239, 230, 210, .95), 0 0 1em .2em rgba(239, 230, 210, .6); border-color: #fff8ea; color: var(--ink-ink); text-shadow: none; }
+html.sg-ink .sgd-tb.big { border-color: rgba(255, 244, 228, .8); background: radial-gradient(circle at 50% 35%, rgba(204, 74, 57, .82), rgba(140, 42, 30, .78)); }
+html.sg-ink .sgd-tb.sp { border-color: rgba(239, 230, 210, .4); color: rgba(239, 230, 210, .6); }
+html.sg-ink .sgd-tb.sp.ready { border-color: #fff8ea; color: #fff8ea; background: radial-gradient(circle at 50% 35%, rgba(204, 74, 57, .9), rgba(140, 42, 30, .85)); }
+html.sg-ink .sgd-tb.pa { border-color: rgba(185, 203, 214, .85); background: radial-gradient(circle at 50% 35%, rgba(63, 88, 104, .7), rgba(19, 17, 16, .7)); color: #e8eef2; }
+html.sg-ink .sgd-tb.pa .cd { background: conic-gradient(#b9cbd6 calc(var(--p, 1) * 360deg), rgba(239, 230, 210, .14) 0); }
+html.sg-ink .sgd-tb.pa:not(.ready) { color: rgba(232, 238, 242, .5); border-color: rgba(185, 203, 214, .35); }
+html.sg-ink .sgd-tb.pa.ready .cd { background: #d5e1e8; box-shadow: none; }
+html.sg-ink .sgd-tb.sk { background: radial-gradient(circle at 50% 35%, rgba(59, 54, 51, .76), rgba(19, 17, 16, .72)); color: var(--ink-paper); }
+html.sg-ink .sgd-tb.sk:not(.ready) { color: rgba(239, 230, 210, .5); border-color: rgba(239, 230, 210, .25); }
+/* 开场的对阵、过场、胜负 */
+html.sg-ink .sgd-vs::before { background: linear-gradient(0deg, rgba(30, 26, 25, .82) 0%, rgba(30, 26, 25, .52) 45%, rgba(30, 26, 25, 0) 100%); }
+html.sg-ink .sgd-vs .p .n { font-family: var(--f-brush); font-weight: 400; color: var(--ink-paper); }
+html.sg-ink .sgd-vs .p .w { color: #ddd4c1; }
+html.sg-ink .sgd-vs .x { color: #fff8ea; text-shadow: 0 0 .2em var(--ink-zhu), 0 .08em 0 var(--ik-zhu-lo); }
+html.sg-ink .sgd-cut .sgd-port { border-color: var(--ink-paper); }
+html.sg-ink .sgd-win .g { color: var(--ink-zhu); }
+html.sg-ink .sgd-win.lose .g { color: var(--ik-ink-2); }
+html.sg-ink .sgd-win .n { font-family: var(--f-brush); font-weight: 400; color: var(--ink-ink); text-shadow: var(--ik-halo); }
+html.sg-ink .sgd-win .s { color: var(--ik-ink-2); text-shadow: var(--ik-halo); }
+html.sg-ink .sgd-win .h { color: var(--ik-ink-3); text-shadow: var(--ik-halo); }
+/* 说明卡（旧式）与出招表：墨底、毛边框；题名一笔朱；去掉金属斜面与扫描线 */
+html.sg-ink .sgd-card { color: var(--ink-paper); background: var(--ik-wash); border-color: var(--ik-black); border-radius: 2px; border-image: var(--ik-frame); box-shadow: var(--ik-shadow); --c-strong: var(--ik-text-hi); }
+html.sg-ink .sgd-card h2 { font-family: var(--f-brush); font-weight: 400; color: var(--ink-paper); text-shadow: 0 2px 0 rgba(0, 0, 0, .5); }
+html.sg-ink .sgd-card .vs { color: #ddd4c1; }
+html.sg-ink .sgd-card .vs b { color: var(--ik-text-hi); }
+html.sg-ink .sgd-rows .desc small, html.sg-ink .sgd-tl .row small, html.sg-ink .sgd-seq small { color: var(--ik-muted); }
+html.sg-ink .sgd-card .go { color: var(--ink-paper); }
+html.sg-ink .sgd-seq { border-top-color: var(--ik-line-soft); }
+html.sg-ink .sgd-seq i { color: var(--ik-text-hi); }
+html.sg-ink .sgd-chip { border-color: var(--ik-line-hi); background: var(--ik-grey); color: var(--ink-paper); }
+html.sg-ink .sgd-chip.big { background: var(--ink-zhu); border-color: rgba(255, 244, 228, .7); }
+html.sg-ink .sgd-chip.pa { background: #3f5868; border-color: #b9cbd6; }
+html.sg-ink .sgd-chip.sk { background: var(--ik-grey-2); border-color: var(--ink-paper); }
+html.sg-ink:is(html, #ui) .sgd-card.ak {
+  --ak-gold: #cfc6b3; --ak-hi: var(--ink-paper); --ak-lo: #8c857a; --ak-zhu: var(--ink-zhu);
+  color: var(--ink-paper); border: 3px solid var(--ik-black); border-radius: 2px;
+  border-image: var(--ik-edge) 16 / 16px / 4px round;
+  background: var(--ik-wash);
+  box-shadow: var(--ik-shadow);
+}
+html.sg-ink:is(html, #ui) .sgd-card.ak::before { border-color: transparent; }
+html.sg-ink:is(html, #ui) .sgd-card.ak::after { background: none; }
+html.sg-ink:is(html, #ui) .ak-hd { border-bottom-color: transparent; }
+/* 题名栏：一笔朱（收笔飞白），不再是渐变的斜切条 */
+html.sg-ink:is(html, #ui) .ak-hd::before { background: var(--ink-zhu); box-shadow: none; -webkit-mask: var(--ik-bar-mask) left center / 100% 100% no-repeat; mask: var(--ik-bar-mask) left center / 100% 100% no-repeat; }
+html.sg-ink:is(html, #ui) .ak-hd::after { display: none; }
+html.sg-ink:is(html, #ui) .ak-hd > b { color: #fff8ea; text-shadow: 0 2px 0 rgba(80, 16, 8, .5); transform: none; }
+html.sg-ink:is(html, #ui) .ak-who > span { color: #fff8ea; text-shadow: 0 1px 0 rgba(80, 16, 8, .5); }
+html.sg-ink:is(html, #ui) .ak-who small { color: #fff8ea; }
+html.sg-ink:is(html, #ui) .ak-vs { color: var(--ink-paper); }
+html.sg-ink:is(html, #ui) .ak-vs i, html.sg-ink:is(html, #ui) .ak-fin small, html.sg-ink:is(html, #ui) .ak-t { color: var(--ink-ink); background: var(--ink-paper); }
+html.sg-ink:is(html, #ui) .ak-new { color: var(--ik-zhu-pale); }
+html.sg-ink:is(html, #ui) .ak-new i { color: #fff8ea; background: var(--ink-zhu); box-shadow: none; }
+html.sg-ink:is(html, #ui) .ak-combo { background: linear-gradient(90deg, rgba(239, 230, 210, .13), rgba(239, 230, 210, .04) 60%, rgba(184, 57, 42, .2)); border-color: var(--ik-line); border-left-color: var(--ink-paper); }
+html.sg-ink:is(html, #ui) .ak-lab b { color: var(--ink-paper); text-shadow: none; }
+html.sg-ink:is(html, #ui) .ak-lab small, html.sg-ink:is(html, #ui) .ak-row .n small { color: var(--ik-muted); }
+html.sg-ink:is(html, #ui) .ak-st small { color: var(--ik-muted); }
+html.sg-ink:is(html, #ui) .ak-st.fin small { color: var(--ink-paper); }
+html.sg-ink:is(html, #ui) .ak-st .ak-b.big { box-shadow: 0 0 0 3px var(--ink-paper), 0 3px 0 3px rgba(0, 0, 0, .5), inset 0 -4px 5px rgba(0, 0, 0, .3); }
+html.sg-ink:is(html, #ui) .ak-arr { color: var(--ik-muted); }
+html.sg-ink:is(html, #ui) .ak-arr.fin { color: var(--ik-zhu-pale); text-shadow: none; }
+html.sg-ink:is(html, #ui) .ak-fin b { color: var(--ik-text-hi); text-shadow: 0 2px 0 rgba(0, 0, 0, .5); }
+html.sg-ink:is(html, #ui) .ak-b { border-color: rgba(239, 230, 210, .6); box-shadow: 0 2px 0 rgba(0, 0, 0, .5), inset 0 -3px 4px rgba(0, 0, 0, .3); background: radial-gradient(circle at 50% 42%, var(--c1), var(--c2) 74%); }
+/* 键帽的颜色往矿物颜料收：轻 石绿、中 赭、重 朱、格 石青、绝 紫、武技 纸 */
+html.sg-ink:is(html, #ui) .ak-b.t-L { --c1: #86b3a6; --c2: #2f5a52; }
+html.sg-ink:is(html, #ui) .ak-b.t-M { --c1: #c9a66a; --c2: #7a5a26; }
+html.sg-ink:is(html, #ui) .ak-b.t-H { --c1: #cc4a39; --c2: #7a2318; }
+html.sg-ink:is(html, #ui) .ak-b.t-U { --c1: #8fa9bd; --c2: #33506a; }
+html.sg-ink:is(html, #ui) .ak-b.t-I { --c1: #a98bb8; --c2: #553a66; }
+html.sg-ink:is(html, #ui) .ak-b.t-S { --c1: #efe6d2; --c2: #a59a86; color: var(--ink-ink); text-shadow: none; }
+html.sg-ink:is(html, #ui) .ak-b.t-S.sig { box-shadow: 0 0 0 2px var(--ink-zhu), 0 2px 0 2px rgba(0, 0, 0, .5), inset 0 -3px 4px rgba(0, 0, 0, .25); }
+html.sg-ink:is(html, #ui) .ak-b.t-O { background: linear-gradient(90deg, #7a5a26 50%, #7a2318 50%); }
+html.sg-ink:is(html, #ui) .ak-b.t-G { --c1: #b9b0a0; --c2: #55504b; }
+html.sg-ink:is(html, #ui) .ak-d circle { fill: rgba(19, 17, 16, .6); stroke: var(--ink-paper); }
+html.sg-ink:is(html, #ui) .ak-d path { fill: var(--ink-paper); }
+html.sg-ink:is(html, #ui) .ak-p { color: var(--ink-paper); }
+html.sg-ink:is(html, #ui) .ak-row { border-bottom-color: var(--ik-line-soft); }
+html.sg-ink:is(html, #ui) .ak-row:nth-child(odd) { background: linear-gradient(90deg, rgba(239, 230, 210, .06), rgba(239, 230, 210, 0) 80%); }
+html.sg-ink:is(html, #ui) .ak-row .n { color: var(--ink-paper); }
+html.sg-ink:is(html, #ui) .ak-row .n q { color: var(--ik-text-hi); }
+html.sg-ink:is(html, #ui) .ak-note, html.sg-ink:is(html, #ui) .ak-view { color: var(--ik-muted); }
+html.sg-ink:is(html, #ui) .ak-view .ak-vl { color: var(--ink-paper); }
+html.sg-ink:is(html, #ui) .ak-view button { color: var(--ink-paper); background: rgba(239, 230, 210, .06); border-color: var(--ik-line); border-radius: 1px; }
+html.sg-ink:is(html, #ui) .ak-view button:hover { border-color: var(--ik-line-hi); color: var(--ik-text-hi); }
+html.sg-ink:is(html, #ui) .ak-view button.on { color: #fff8ea; background: var(--ink-zhu); border-color: var(--ik-zhu-lo); }
+html.sg-ink:is(html, #ui) .ak-view kbd, html.sg-ink:is(html, #ui) .sgd-view kbd { color: var(--ink-ink); background: var(--ink-paper); border: 0; box-shadow: none; }
+html.sg-ink:is(html, #ui) .sgd-view { color: var(--ink-paper); background: rgba(30, 26, 25, .9); border-color: var(--ik-line); border-radius: 2px; }
+html.sg-ink:is(html, #ui) .sgd-view b { color: var(--ik-text-hi); }
+html.sg-ink:is(html, #ui) .sgd-view small { color: var(--ik-muted); }
+html.sg-ink:is(html, #ui) .ak-go { color: var(--ink-paper); }
+html.sg-ink:is(html, #ui) .ak-go i { color: var(--ik-zhu-pale); }
+
+/* ---------------------------------------------------------------- 合战 HUD（js/clash.js） -- */
+html.sg-ink .sg-clash { color: var(--ink-paper); --ik-halo: 0 0 .22em var(--ink-paper), 0 0 .5em var(--ink-paper), 0 0 .9em rgba(239, 230, 210, .9); }
+html.sg-ink .sg-clash-vig { background: radial-gradient(ellipse 75% 70% at 50% 58%, rgba(30, 26, 25, 0) 58%, rgba(30, 26, 25, .24) 100%); }
+html.sg-ink .sg-clash-shade { background: linear-gradient(180deg, rgba(30, 26, 25, .3), rgba(30, 26, 25, .12) 55%, rgba(30, 26, 25, 0)); }
+/* 双方的牌：墨底、毛边（保持原来的斜切） */
+html.sg-ink .sg-clash-side::before { border-radius: 2px; background: var(--ik-tx-wash) 0 0 / 384px 384px, var(--ink-ink); border-color: var(--ik-black); border-image: var(--ik-edge-bare) 16 / 10px / 3px round; box-shadow: 0 calc(var(--u) * .3) calc(var(--u) * 1) rgba(0, 0, 0, .35); }
+/* 牌底的一道：本方颜色的一笔（原是发光的细线） */
+html.sg-ink .sg-clash-side::after { border-radius: 0; height: calc(var(--u) * .3); background: var(--c); box-shadow: none; opacity: 1; -webkit-mask: var(--ik-bar-mask) left center / 100% 100% no-repeat; mask: var(--ik-bar-mask) left center / 100% 100% no-repeat; }
+html.sg-ink .sg-clash-side.s1::after { -webkit-mask-image: var(--ik-bar-mask-r); mask-image: var(--ik-bar-mask-r); }
+html.sg-ink .sg-clash-pic { border-radius: 2px; background: var(--ik-grey); box-shadow: 0 0 0 2px var(--fc), 0 0 0 3.5px var(--ink-paper), 0 calc(var(--u) * .3) calc(var(--u) * .8) rgba(0, 0, 0, .4); }
+html.sg-ink .sg-clash-medal span { color: var(--ink-paper); }
+html.sg-ink .sg-clash-name, html.sg-ink .sg-clash-num { --c-strong: var(--ik-text-hi); }
+html.sg-ink .sg-clash-name b { font-family: var(--f-brush); font-weight: 400; color: var(--ik-text-hi); text-shadow: 0 2px 0 rgba(0, 0, 0, .5); }
+html.sg-ink .sg-clash-name em { border-radius: 1px; color: var(--ink-ink); }
+html.sg-ink .sg-clash-name em.me { background: var(--ink-paper); }
+html.sg-ink .sg-clash-form { color: #ddd4c1; }
+html.sg-ink .sg-clash-form i { color: var(--ik-zhu-pale); }
+html.sg-ink .sg-clash-num small { color: var(--ik-muted); }
+html.sg-ink .sg-clash-num b { color: var(--ik-text-hi); text-shadow: 0 2px 0 rgba(0, 0, 0, .5); }
+html.sg-ink .sg-clash-num.is-hit { --c-strong: var(--ik-zhu-pale); }
+html.sg-ink .sg-clash-num.is-hit b { color: var(--ik-zhu-pale); }
+/* 兵力：一笔 */
+html.sg-ink .sg-clash-bar { border-radius: 0; background: rgba(239, 230, 210, .16); box-shadow: none; }
+html.sg-ink .sg-clash-bar i { border-radius: 0; }
+html.sg-ink .sg-clash-bar .trail { background: var(--ik-zhu-hi); }
+html.sg-ink .sg-clash-bar .fill { background: var(--c); -webkit-mask: var(--ik-bar-mask) left center / 100% 100% no-repeat; mask: var(--ik-bar-mask) left center / 100% 100% no-repeat; }
+html.sg-ink .sg-clash-side.s1 .sg-clash-bar .fill { -webkit-mask-image: var(--ik-bar-mask-r); mask-image: var(--ik-bar-mask-r); }
+html.sg-ink .sg-clash-loss { color: var(--ik-zhu-pale); text-shadow: 0 1px 0 rgba(0, 0, 0, .6); }
+html.sg-ink .sg-clash-loss.crit { color: #fff8ea; text-shadow: 0 0 5px rgba(204, 74, 57, .9), 0 1px 0 var(--ik-zhu-lo); }
+/* 中间的「战」：一方朱印 */
+html.sg-ink .sg-clash-seal { border-radius: 3px; background: var(--ik-tx-veil) 0 0 / 256px 256px, var(--ink-zhu); color: #fff8ea; box-shadow: inset 0 0 0 2px var(--ink-zhu), inset 0 0 0 3.5px rgba(255, 244, 228, .5), 0 calc(var(--u) * .3) calc(var(--u) * .8) rgba(0, 0, 0, .35); }
+html.sg-ink .sg-clash-terr { color: var(--ink-ink); text-shadow: var(--ik-halo); }
+/* 伤亡的大字：朱，墨色的描边；会心的再大一号 */
+html.sg-ink .sg-clash-pop span { color: var(--ink-zhu); -webkit-text-stroke: max(1px, calc(var(--u) * .07)) var(--ink-paper); text-shadow: 0 0 calc(var(--u) * .5) var(--ink-paper), 0 0 calc(var(--u) * 1) rgba(239, 230, 210, .8); }
+html.sg-ink .sg-clash-pop.big span, html.sg-ink .sg-clash-pop.crit span { color: var(--ink-zhu); -webkit-text-stroke: max(1.5px, calc(var(--u) * .1)) var(--ink-paper); text-shadow: 0 0 calc(var(--u) * .6) var(--ink-paper), 0 0 calc(var(--u) * 1.2) rgba(239, 230, 210, .85); }
+html.sg-ink .sg-clash-stamp small { color: var(--ink-ink); text-shadow: var(--ik-halo); }
+html.sg-ink .sg-clash-stamp b { color: #fff8ea; border-radius: 2px; background: var(--ik-tx-veil) 0 0 / 256px 256px, var(--ink-zhu); box-shadow: inset 0 0 0 .05em var(--ink-zhu), inset 0 0 0 .1em rgba(255, 244, 228, .5), 0 .1em .4em rgba(0, 0, 0, .4); text-shadow: none; }
+html.sg-ink .sg-clash-stamp.seal b { color: #fff8ea; background: var(--ik-tx-veil) 0 0 / 256px 256px, var(--ink-zhu); border-radius: .08em; box-shadow: 0 0 0 .05em var(--ink-zhu), 0 0 0 .1em rgba(255, 244, 228, .9) inset, 0 0 0 .15em var(--ink-zhu) inset, 0 .06em .3em rgba(0, 0, 0, .35); text-shadow: none; }
+html.sg-ink .sg-clash-skip, html.sg-ink .sg-clash-mode { color: var(--ink-paper); background: rgba(30, 26, 25, .86); border-color: var(--ik-line); border-radius: 2px; }
+html.sg-ink .sg-clash-skip i { color: var(--ink-paper); }
+html.sg-ink .sg-clash-mode { --c-strong: var(--ik-text-hi); }
+html.sg-ink .sg-clash-mode b { color: var(--ik-text-hi); }
+
+/* ---------------------------------------------------------------- 战场 HUD（js/battle-controller.js、js/battle-view.js） -- */
+html.sg-ink .sg-battle-top .sg-sep { color: var(--ik-line); }
+html.sg-ink .sg-card-name { font-family: var(--f-brush); font-weight: 400; color: var(--ik-text-hi); }
+html.sg-ink .sg-card-sub { color: var(--ik-muted); }
+html.sg-ink .sg-card-lv { color: var(--ik-muted); --c-strong: var(--ik-text-hi); }
+html.sg-ink .sg-card-lv > b { color: var(--ik-text-hi); }
+html.sg-ink .sg-card-exp { border-radius: 0; background: rgba(239, 230, 210, .16); box-shadow: none; }
+html.sg-ink .sg-card-exp::after { background: var(--ink-paper); }
+html.sg-ink .sg-expbar { background: rgba(239, 230, 210, .16); }
+html.sg-ink .sg-expbar > i { background: var(--ink-paper); box-shadow: none; }
+html.sg-ink .sg-paper .sg-expbar, html.sg-ink .is-paper .sg-expbar, html.sg-ink .sg-page .sg-expbar { background: rgba(30, 26, 25, .14); }
+html.sg-ink .sg-paper .sg-expbar > i, html.sg-ink .is-paper .sg-expbar > i, html.sg-ink .sg-page .sg-expbar > i { background: var(--ink-ink); }
+html.sg-ink .sg-battle-actions .sg-btn { border-radius: 2px; }
+html.sg-ink .sg-battle-actions .sg-btn:not(.primary) { background: var(--ik-tx-wash) 0 0 / 384px 384px, var(--ink-ink); border-color: var(--ik-black); box-shadow: inset 0 0 0 1px var(--ik-line), 0 4px 12px rgba(0, 0, 0, .3); }
+@media (hover: hover) { html.sg-ink .sg-battle-actions .sg-btn:not(.primary):hover:not(:disabled) { background: var(--ik-tx-wash) 0 0 / 384px 384px, var(--ik-grey-2); box-shadow: inset 0 0 0 1px var(--ik-line-hi), 0 4px 12px rgba(0, 0, 0, .3); } }
+html.sg-ink .sg-battle-anim { --c-strong: var(--ik-text-hi); }
+html.sg-ink .sg-battle-anim b { color: var(--ik-text-hi); }
+html.sg-ink .sg-battle-anim[data-mode="off"] { --c-strong: var(--ik-muted); }
+html.sg-ink .sg-battle-anim[data-mode="off"] b { color: var(--ik-muted); }
+html.sg-ink .sg-sp-tier { color: var(--ink-paper); background: rgba(239, 230, 210, .14); box-shadow: inset 0 0 0 1px var(--ik-line); border-radius: 1px; }
+html.sg-ink .sg-sp-tier.is-sig { color: #fff8ea; background: var(--ink-zhu); box-shadow: none; }
+/* 部队名牌：小墨牌，左缘一道势力色；兵力是一笔 */
+html.sg-ink .sg-uinfo-anchor .sg-stem { background: linear-gradient(0deg, rgba(30, 26, 25, .3), rgba(30, 26, 25, .85)); box-shadow: none; }
+html.sg-ink .sg-uinfo-anchor .sg-stem::after { background: var(--ink-ink); box-shadow: 0 0 0 1px var(--ink-paper); }
+html.sg-ink .sg-uinfo, html.sg-ink .sg-unitinfo {
+  color: var(--ink-paper); background: rgba(30, 26, 25, .9); border-color: var(--ik-black); border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--ik-line-soft), 0 .25em .7em rgba(0, 0, 0, .3); -webkit-backdrop-filter: none; backdrop-filter: none; text-shadow: none;
+}
+html.sg-ink .sg-uinfo.cmd, html.sg-ink .sg-unitinfo.is-commander { border-color: var(--ik-black); box-shadow: inset 0 0 0 1px var(--ik-line-hi), 0 .25em .7em rgba(0, 0, 0, .3); }
+html.sg-ink .sg-uinfo.sel { border-color: var(--ink-zhu); box-shadow: 0 0 0 1px var(--ink-zhu), 0 .25em .7em rgba(0, 0, 0, .3); }
+html.sg-ink .sg-uinfo.side2 { border-color: var(--ochre); }
+html.sg-ink .sg-uinfo .sg-stripe, html.sg-ink .sg-unitinfo .sg-stripe { border-radius: 0; box-shadow: none; }
+html.sg-ink .sg-uinfo .sg-star, html.sg-ink .sg-unitinfo-name .sg-star { color: var(--ik-zhu-pale); }
+html.sg-ink .sg-uinfo .sg-tr, html.sg-ink .sg-unitinfo-troops { color: #ddd4c1; }
+html.sg-ink .sg-uinfo .sg-bar { border-radius: 0; background: rgba(239, 230, 210, .18); box-shadow: none; }
+html.sg-ink .sg-uinfo .sg-bar > i { border-radius: 0; }
+html.sg-ink .sg-uinfo .sg-utag { color: var(--ink-ink); background: var(--ochre); border-radius: 1px; box-shadow: none; }
+html.sg-ink .sg-uinfo .sg-utag.hid { background: #5e7a5a; color: #eef3e4; }
+html.sg-ink .sg-uinfo .sg-spb { border-radius: 1px; color: var(--ink-ink); }
+html.sg-ink .sg-bmark { color: var(--ink-paper); }
+html.sg-ink .sg-bmark b { color: #fff8ea; border-color: rgba(239, 230, 210, .7); border-radius: 2px; }
+html.sg-ink .sg-bmark span { background: rgba(30, 26, 25, .88); border-color: var(--ik-line); border-radius: 2px; }
+html.sg-ink .sg-side2 { color: #d9b56c; }
+html.sg-ink .sg-postag { color: #d9c9a0; }
+html.sg-ink .sg-scout-row > b { color: #fff8ea; background: var(--ink-zhu); border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(255, 244, 228, .3); }
+html.sg-ink .sg-scout-row.k-band > b { background: #7a5a26; }
+html.sg-ink .sg-scout-row.k-enc > b { background: #6b655f; }
+html.sg-ink .sg-scout-row.k-hint > b { background: #4f6b5a; }
+html.sg-ink .sg-scout-row.k-force > b, html.sg-ink .sg-scout-row.k-food > b { background: #3f5868; }
+html.sg-ink .sg-reward-name { color: var(--ik-text-hi); }
