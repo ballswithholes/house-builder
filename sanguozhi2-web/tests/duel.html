@@ -94,7 +94,7 @@
              window.botTally(n) · window.parryDemo(a, b) · window.viewString(name) · window.demo(kind) · window.__log */
 (function () {
   const Q = new URLSearchParams(location.search);
-  const optional = ['../js/data.js', '../js/world-data.js', '../js/model.js', '../js/strategy-ai.js', '../js/battle-model.js', '../js/audio.js', '../js/ui.js', '../js/lowpoly.js', '../js/lp-props.js', '../js/art.js',
+  const optional = ['../js/data.js', '../js/world-data.js', '../js/model.js', '../js/strategy-ai.js', '../js/battle-model.js', '../js/audio.js', '../js/ui.js', '../js/lowpoly.js', '../js/lp-props.js', '../js/ink-post.js', '../js/art.js',
     '../js/portrait-data.js', '../js/portrait.js', '../js/figure.js', '../js/specials-data.js', '../js/specials.js', '../js/combo-data.js', '../js/combos.js', '../js/duel-game.js', '../js/duel-ink.js', '../js/avatar3d.js'];
   if (Q.get('fig') === '0') optional.splice(optional.indexOf('../js/figure.js'), 1);   // &fig=0：不载入 figure.js（旧的低多边形模型，对照用）
   if (Q.get('lp') === '0') optional.splice(optional.indexOf('../js/lowpoly.js'), 2);   // &lp=0：不载入低多边形工具包与道具库（第三版场地，对照用；figure.js 仍会自行载入 lowpoly.js）

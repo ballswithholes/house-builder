@@ -34,7 +34,7 @@
 (function () {
   const Q = new URLSearchParams(location.search);
   const optional = ['../js/world-geo.js', '../js/data.js', '../js/world-data.js', '../js/model.js', '../js/strategy-ai.js', '../js/battle-model.js', '../js/battle-events.js', '../js/audio.js', '../js/ui.js',
-    '../js/portrait-data.js', '../js/portrait.js', '../js/lowpoly.js', '../js/lp-props.js', '../js/art.js', '../js/culture-art.js', '../js/camera.js'];
+    '../js/portrait-data.js', '../js/portrait.js', '../js/lowpoly.js', '../js/lp-props.js', '../js/ink-post.js', '../js/art.js', '../js/culture-art.js', '../js/camera.js'];
   if (Q.get('lp') === '0') { optional.splice(optional.indexOf('../js/lowpoly.js'), 2); }
   if (Q.get('terrain')) optional.push('../js/map-view.js');
   if (!Q.get('nofig')) optional.push('../js/figure.js');

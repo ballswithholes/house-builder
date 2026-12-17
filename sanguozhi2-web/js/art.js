@@ -547,14 +547,19 @@ void main() {
       if (SG.LP) SG.LP.setTime(this.time);
       shared.equator.value.copy(this.equatorColor).multiplyScalar(this.hemi.intensity);
       const top = this.topScreen();
-      if (top) {
-        if (typeof top.render === 'function') top.render(this.renderer);
-        else this.renderer.render(top.scene, top.camera);
-        this._trackPerf();
-        return;
+      // 全屏水墨化（js/ink-post.js）：这一帧先画进离屏图，画完再水墨化到屏幕；自己是水墨画法 / 自己管视口的场景（inkPost = false）不接管
+      const ink = SG.InkPost && SG.InkPost.begin(this.renderer, top) ? SG.InkPost : null;
+      try {
+        if (top) {
+          if (typeof top.render === 'function') top.render(this.renderer);
+          else this.renderer.render(top.scene, top.camera);
+        } else {
+          this.sky.position.copy(this.camera.position);
+          this.renderer.render(this.scene, this.camera);
+        }
+      } finally {
+        if (ink) ink.end(this.renderer, top && top.camera ? top.camera : this.camera, top);
       }
-      this.sky.position.copy(this.camera.position);
-      this.renderer.render(this.scene, this.camera);
       this._trackPerf();
     },
     _trackPerf() {

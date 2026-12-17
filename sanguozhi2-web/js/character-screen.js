@@ -134,7 +134,7 @@
     if (stageScreen) return;
     const Gfx = SG.Gfx;
     stageScreen = {
-      scene: Gfx.scene, camera: Gfx.camera, isCharStage: true,
+      scene: Gfx.scene, camera: Gfx.camera, isCharStage: true, inkPost: false,      // 立像自己管视口：只把垫底的地图水墨化（见 render）
       update(dt) {
         // 宿主被别处移走（窗口没走 close() 就被清掉）时自动收起，免得场景一直压在栈上
         for (const s of STAGES.slice()) if (!s.host.isConnected) s.dispose();
@@ -142,7 +142,7 @@
       },
       render(r) {
         // 先照常画地图（窗口四周的边与半透明遮罩下仍是地图）
-        try { if (Gfx.sky) Gfx.sky.position.copy(Gfx.camera.position); r.render(Gfx.scene, Gfx.camera); } catch (e) { /* 忽略 */ }
+        try { if (Gfx.sky) Gfx.sky.position.copy(Gfx.camera.position); if (SG.InkPost) SG.InkPost.render(r, Gfx.scene, Gfx.camera); else r.render(Gfx.scene, Gfx.camera); } catch (e) { /* 忽略 */ }
         const st = STAGES[STAGES.length - 1];
         if (st) { try { st._render(r); } catch (e) { if (!st._err) { st._err = true; console.error(e); } } }
       },
