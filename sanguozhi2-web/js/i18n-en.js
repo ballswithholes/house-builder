@@ -1,7 +1,7 @@
 'use strict';
 /* ==========================================================================
    js/i18n-en.js — 生成文件，请勿手改（node tools/i18n-build.js；源文件在 i18n/en/，说明见 i18n/GLOSSARY.md）
-   英文界面的词典：8955 条整句、1274 个模板、1036 个名字。由 js/i18n.js 使用。
+   英文界面的词典：8960 条整句、1277 个模板、1036 个名字。由 js/i18n.js 使用。
    ========================================================================== */
 (function () {
   const W = typeof window !== 'undefined' ? window : globalThis;
@@ -8935,6 +8935,11 @@
 "旄牛道":"The Maoniu Road",
 "狼路，旄牛夷帅。":"Lang Lu, chief of the Maoniu Yi.",
 "梅亚泰人住在安东尼长城附近，197年前后曾从罗马的不列颠总督手中得到大笔钱财以换取和平；208年塞维鲁亲征不列颠北部时，梅亚泰人与喀里多尼亚人一同抵抗。":"The Maeatae lived near the Antonine Wall, and around 197 received large sums from the Roman governor of Britain in exchange for peace; when Severus campaigned in northern Britain in person in 208, the Maeatae resisted alongside the Caledonians.",
+"五式进度与按键时机，默认一直显示":"Combo progress and key timing; shown by default",
+"依次按 · 下一格亮起就按":"In order · press when the next slot lights up",
+"按早了会先记住，慢一点也接得上；圈缩到格子上的那一刻按，最准（下方谱条）":"Early presses are remembered and slower presses still link; press as the ring closes on the slot for perfect timing (strip at the bottom)",
+"连段！":"COMBO!",
+"连段中断":"Combo broken",
 "语言 Language":"Language",
 "界面文字的语言 · Interface language":"Interface language",
 "中文":"中文 (Chinese)",
@@ -9936,6 +9941,8 @@
 "Develop (cost {0} gold)"],
 ["{0}已可出任{1}官。",
 "{0} can now hold the office of {1}."],
+["按错了 · 该按 {0}",
+"Wrong key · press {0}"],
 ["等级 {0}（已满级）",
 "Level {0} (max)"],
 ["智力不足（需 {0}）",
@@ -10024,6 +10031,8 @@
 "Tactic-grade damage ×{0}"],
 ["（{1}加入了我军）",
 "({1} joined your army)"],
+["第 {0} 式没接上",
+"Hit {0} didn't link"],
 ["{0} 支敌军相邻",
 "{0} enemy units adjacent"],
 ["{0}部会心一击！",
@@ -11086,6 +11095,8 @@
 "Prestige +{0}"],
 ["{0}（据险）",
 "{0} (dug in)"],
+["第 {0} 式",
+"Hit {0}"],
 ["智力 {0}",
 "Intellect {0}"],
 ["武力 {0}",

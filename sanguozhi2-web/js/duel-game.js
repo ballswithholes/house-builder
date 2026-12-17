@@ -111,6 +111,13 @@
     // 连段步的怒气（§8.6）：命中 攻 +2 + 0.6·伤害、守 +1.5 + 0.8·伤害；被挡 守 +1 + 伤害、攻 +1
     RAGE_HIT_A: [2, 0.6], RAGE_HIT_D: [1.5, 0.8], RAGE_BLK_D: [1, 1], RAGE_BLK_A: 1,
   };
+  // 连段宽容（玩家一方 f.assist，电脑不用）：玩家反映「不知道几个键要按多快才算连段」——
+  //   EARLY：窗口开前这么多秒（实际秒数）内按下的正确键先记住，窗口一开就生效（不再作废）；也记得住正在出的这一式之后的下一键（先按一步）
+  //   迟按照旧不是真连段（对手可能挡下），只是不再断
+  //   BEAT_EARLY：提前按下、离窗口开不到这么多秒的也算「准」
+  //   GRACE：这一式整个收招都可以接；收招完了再给这么多秒（站着 / 走动时），按下正确的键照样接上下一式
+  //   QUEUE：提前按下、排着等的键至多几个（打得比动作快时，整串按键依次生效）
+  const ASSIST = { EARLY: 0.30, BEAT_EARLY: 0.10, GRACE: 0.30, QUEUE: 3 };
   const scaleOf = n => COMBO.SCALE[Math.min(COMBO.SCALE.length, Math.max(1, n)) - 1];
   // 单挑会心（§3）
   const CRIT = { BASE: 0.03, WAR: 0.04, ITEM_CAP: 0.03, COUNTER: 0.15, FINISHER: 0.10, TIP: 0.08, TIP_K: 0.85, LOWHP: 0.05, LOWHP_AT: 30, CAP: 0.35, K: 1.5, MUL_CAP: 0.30, HITSTOP: 0.05, RAGE: 4, STUN_K: 1.1 };
@@ -694,6 +701,9 @@
       this.kStr = ce ? ce.kStr : 1;
       this.finName = ce ? ce.finisher.name : '';
       this.strIdx = -1; this.strOn = false;   // strOn：这一招是不是连段（单出的 L / M 为 false）
+      this.assist = false;    // 连段宽容（ASSIST；DuelGame 给玩家操作的一方打开）
+      this.strHold = null; this.holdQ = [];   // 宽容：提前按下、待窗口打开再生效的键 { type, t, step }（strHold 是本式之后那一式的；holdQ 排在更后面的）
+      this.chainGrace = null;                 // 宽容：这一式收招完了、还能接下一式的余裕 { step, until, entry, s1 }
       this.lockType = ''; this.pressAt = 0; this.lockBeat = false; this.lockT = 0;
       this.winOpen = 0; this.winClose = 0; this.cp = 0;
       this.delayT = 0; this.delaying = false; this.delayed = false;
@@ -851,7 +861,7 @@
       f.state = s; f.t = 0; f.seq++;
       f.hitIdx = 0;
       f.mv = MOVES[s] || null;
-      if (s !== 'str') { f.strOn = false; f.strIdx = -1; f.lockType = ''; f.delaying = false; }
+      if (s !== 'str') { f.strOn = false; f.strIdx = -1; f.lockType = ''; f.delaying = false; f.strHold = null; if (s !== 'idle' && s !== 'walk') f.holdQ.length = 0; }
       if (s !== 'skill') { f.skill = null; f.skI = -1; }
       f.stepIn = false;
     }
@@ -950,6 +960,7 @@
 
     updateFighter(f, o, dt) {
       const h = this.readInput(f);
+      if (f.chainGrace && (this.clock > f.chainGrace.until || (f.state !== 'idle' && f.state !== 'walk'))) this.endGrace(f);
       const mv = f.mv;
       if (f.state === 'str' && f.delaying) f.delayT += dt;
       else f.t += dt * (mv ? (f.state === 'special' ? 1 : f.spd) : 1);
@@ -1140,6 +1151,19 @@
     tryAttack(f, o, h, neutral, moving) {
       const crouch = MIXUPS && !!h.down && f.grounded;
       f.fromDash = f.state === 'dash';
+      // 宽容的余裕：按下连段下一式的键 → 接上（迟了，不是真连段）；按了别的攻击键 → 连段结束，那一键照常出招
+      const g = f.chainGrace;
+      if (g && neutral && !crouch) {
+        const k = TYPE_KEY[f.seqStr[g.step]];
+        if (this.fresh(f, k) && !this.fresh(f, 'ovh')) {
+          this.use(f, k); f.chainGrace = null;
+          f.entry = g.entry; f.s1Type = g.s1; f.lastBeat = 'late'; f.stats.late++; f.strAllBeat = false;
+          this.emit({ type: 'strLock', who: f.idx, step: g.step, buffered: false, beat: false, grace: true });
+          this.startStep(f, g.step, 0); f.vx *= 0.3;
+          return true;
+        }
+        if (this.fresh(f, 'light') || this.fresh(f, 'medium') || this.fresh(f, 'heavy') || this.fresh(f, 'ovh')) this.endGrace(f);
+      }
       if (this.fresh(f, 'ovh')) {
         this.use(f, 'ovh'); this.use(f, 'medium'); this.use(f, 'heavy');
         if (MIXUPS) { this.startAttack(f, 'ovh'); f.stats.overheads++; this.emit({ type: 'ovhGo', who: f.idx, su: OVH_SU }); } else this.startTyped(f, 'M');
@@ -1186,6 +1210,18 @@
       f.stats.swings++;
       if (name !== 'air' && name !== 'airM' && name !== 'airH') f.vx *= 0.3;
     }
+    // 宽容：把一个提前按下的键排到第 step 式（只收正确的键、按顺序、至多 QUEUE 个）
+    queueHold(f, type, t, step) {
+      const q = f.holdQ, at = step + q.length;
+      if (at > FIN_I || q.length >= ASSIST.QUEUE || type !== f.seqStr[at]) return;
+      q.push({ type, t, step: at });
+    }
+    // 宽容的余裕结束（超时、做了别的动作、按错键）：连段到此为止
+    endGrace(f) {
+      const g = f.chainGrace; if (!g) return;
+      f.chainGrace = null; f.holdQ.length = 0; f.strHold = null;
+      this.emit({ type: 'strEnd', who: f.idx, step: g.step });
+    }
     // L / M：与本人招式谱第 1 步同类 → 连段第 1 步；J 也能起连段（jEntry：代替第 1 步，或从第 2 步起）；否则单出（同一个 'str' 状态，strOn = false）
     startTyped(f, type) {
       const ent = type === f.seqStr[0] ? 0 : type === 'L' ? jEntry(f.seqStr) : -1;
@@ -1204,7 +1240,12 @@
       f.lockType = ''; f.strEnded = false; f.delaying = false; f.delayed = false; f.delayT = 0;
       if (i === (f.entry || 0)) { f.stats.strings++; f.blockedRun = 0; f.strHits = 0; f.strAllBeat = true; f.deflectUsed = false; f.strBeat = []; }
       f.winOpen = mv.startup - COMBO.WIN_EARLY;
-      f.winClose = mv.startup + mv.active + COMBO.WIN_LATE_K * mv.recovery;
+      // 宽容：整个收招都能接（收招完了还有 GRACE，见 rest / tryAttack）
+      f.winClose = f.assist ? mv.startup + mv.active + mv.recovery : mv.startup + mv.active + COMBO.WIN_LATE_K * mv.recovery;
+      // 宽容：排着的提前键里第一个若正是本式之后那一式的，转成本式的 strHold；起手一式清空
+      if (!f.assist || i === (f.entry || 0)) { f.strHold = null; f.holdQ.length = 0; }
+      else f.strHold = f.holdQ.length && f.holdQ[0].step === i + 1 ? f.holdQ.shift() : null;
+      f.chainGrace = null; f.buffered = false;
       f.cp = mv.startup + COMBO.CP_K * mv.active;
       f.stats.swings++;
       this.emit({ type: 'strStep', who: f.idx, step: i, kind: mv.type || f.seqStr[i], fin: i === FIN_I, beat: i === (f.entry || 0) ? null : f.lastBeat, entry: i === (f.entry || 0) });
@@ -1230,15 +1271,41 @@
       if (f.strOn && f.hitIdx === 0 && f.blockedRun && f.t >= su + mv.active) f.blockedRun = 0;
       // 按键（§8.2）：窗口 [winOpen, winClose] 内第一次 L / M / H 锁定；早于窗口 = 早（作废）；按错 = 本串到此为止，那一键转为缓冲的单出招
       if (f.strOn && f.strIdx < FIN_I && !f.strEnded) {
+        // 宽容：先按下的正确键，窗口一开就锁定（下一式在接续点开始，正好踩在节拍上）
+        if (f.strHold && !f.lockType && f.t >= f.winOpen - 1e-9) {
+          const hd = f.strHold, ht = f.t - (this.clock - hd.t) * f.spd;
+          f.strHold = null;
+          if (hd.type === f.seqStr[f.strIdx + 1] && ht >= f.winOpen - ASSIST.EARLY * f.spd - 1e-9) {
+            f.lockType = hd.type; f.pressAt = f.winOpen; f.buffered = true;
+            f.lockBeat = f.winOpen - ht <= ASSIST.BEAT_EARLY * f.spd + 1e-9;
+            if (!f.lockBeat) { f.stats.early++; f.strAllBeat = false; }
+            this.emit({ type: 'strLock', who: f.idx, step: f.strIdx + 1, buffered: true, beat: f.lockBeat });
+          }
+        }
         for (const p of f.pq) {
           const type = p.type === 'O' ? p.first : p.type, key = TYPE_KEY[type];
           const tp = f.t - (this.clock - p.t) * f.spd;
-          if (f.lockType) { if (f.buf[key] === p.t) this.use(f, key); continue; }
-          if (tp < f.winOpen - 1e-9) { f.stats.early++; f.strAllBeat = false; if (f.buf[key] === p.t) this.use(f, key); this.emit({ type: 'strEarly', who: f.idx, step: f.strIdx + 1 }); continue; }
+          if (f.lockType) {
+            if (f.buf[key] === p.t) this.use(f, key);
+            // 宽容：本式之后那一键已锁定，再按的若正是排在后面的那一式 → 记住，轮到时窗口一开就生效
+            if (f.assist) this.queueHold(f, type, p.t, f.strIdx + 2);
+            continue;
+          }
+          if (tp < f.winOpen - 1e-9) {
+            if (f.buf[key] === p.t) this.use(f, key);
+            // 宽容：早了但在 EARLY 之内的正确键先记住（按错的早键不算，也不断连段）
+            if (f.assist && tp >= f.winOpen - ASSIST.EARLY * f.spd - 1e-9) {
+              if (!f.strHold) { if (type === f.seqStr[f.strIdx + 1]) f.strHold = { type, t: p.t, step: f.strIdx + 1 }; }
+              else this.queueHold(f, type, p.t, f.strIdx + 2);
+              continue;
+            }
+            f.stats.early++; f.strAllBeat = false; this.emit({ type: 'strEarly', who: f.idx, step: f.strIdx + 1 }); continue;
+          }
           if (tp > f.winClose + 1e-9) continue;
           if (type === f.seqStr[f.strIdx + 1]) {
-            f.lockType = type; f.pressAt = Math.max(0, tp); f.lockBeat = tp <= f.cp + COMBO.ONBEAT;
+            f.lockType = type; f.pressAt = Math.max(0, tp); f.lockBeat = tp <= f.cp + COMBO.ONBEAT; f.buffered = false;
             if (f.buf[key] === p.t) this.use(f, key);
+            this.emit({ type: 'strLock', who: f.idx, step: f.strIdx + 1, buffered: false, beat: f.lockBeat });
             if (p.type === 'O') { this.use(f, 'ovh'); this.use(f, 'medium'); this.use(f, 'heavy'); }
           } else {
             f.strEnded = true;
@@ -1255,14 +1322,19 @@
       if (f.lockType) {
         const start = Math.max(f.cp, f.pressAt);
         if (f.t >= start - 1e-9) {
-          f.lastBeat = f.lockBeat ? 'on' : 'late';
-          if (f.lockBeat) f.stats.onBeat++; else { f.stats.late++; f.strAllBeat = false; }
+          f.lastBeat = f.lockBeat ? 'on' : f.buffered ? 'early' : 'late';
+          if (f.lockBeat) f.stats.onBeat++; else if (!f.buffered) { f.stats.late++; f.strAllBeat = false; }
           this.startStep(f, f.strIdx + 1, Math.max(0, f.t - start));
           return;
         }
       }
-      if (f.strOn && !f.lockType && !f.strEnded && f.strIdx < FIN_I && f.t > f.winClose) { f.strEnded = true; this.emit({ type: 'strEnd', who: f.idx, step: f.strIdx + 1 }); }
-      if (f.t >= total) this.rest(f, h);
+      if (f.strOn && !f.assist && !f.lockType && !f.strEnded && f.strIdx < FIN_I && f.t > f.winClose) { f.strEnded = true; this.emit({ type: 'strEnd', who: f.idx, step: f.strIdx + 1 }); }
+      if (f.t >= total) {
+        // 宽容：收招完了还没接上 → 站定后再给 GRACE 秒（tryAttack 里按对了键就接下一式）
+        const grace = f.assist && f.strOn && !f.lockType && !f.strEnded && f.strIdx < FIN_I ? { step: f.strIdx + 1, until: this.clock + ASSIST.GRACE, entry: f.entry || 0, s1: f.s1Type } : null;
+        this.rest(f, h);
+        if (grace && !f.strOn) { f.chainGrace = grace; if (f.state !== 'idle' && f.state !== 'walk') this.endGrace(f); }
+      }
     }
 
     startSpecial(f, o) {
@@ -6610,29 +6682,54 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
 .sgd-fin em{font:700 max(11px,calc(1*var(--u)))/1 ${SANS};font-style:normal;letter-spacing:.3em;color:#f3c969;text-shadow:0 1px 2px #000;}
 .sgd-fin strong{font:900 calc(3.4*var(--u))/1 ${KAI};letter-spacing:.12em;color:#fff2c8;white-space:nowrap;-webkit-text-stroke:1px #2a1408;paint-order:stroke fill;
   text-shadow:0 .06em 0 #3a1a08,0 0 .35em rgba(255,190,90,.6),0 .1em .3em rgba(0,0,0,.8);}
-.sgd-rib{position:absolute;left:50%;bottom:calc(var(--sab) + 3.6*var(--u));transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:5px 9px 13px;border-radius:6px;
-  background:linear-gradient(180deg,rgba(246,234,208,.34),rgba(214,192,150,.26));box-shadow:0 3px 10px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,244,220,.28);pointer-events:none;transition:opacity .3s ease;}
-.sgd-rib.idle{opacity:.72;}
+.sgd-rib{--rs:clamp(30px,2.6*var(--u),44px);position:absolute;left:50%;bottom:calc(var(--sab) + 3.6*var(--u));transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:6px 10px calc(var(--rs)*.5);border-radius:8px;
+  background:linear-gradient(180deg,rgba(26,16,10,.62),rgba(16,10,6,.5));box-shadow:0 3px 12px rgba(0,0,0,.45),inset 0 0 0 1px rgba(236,206,150,.32);pointer-events:none;transition:opacity .3s ease;}
+.sgd-rib.idle{opacity:.78;}
 .sgd-rib.off{opacity:0;}
-.sgd-rib i{position:relative;flex:none;width:26px;height:26px;display:grid;place-items:center;font:700 15px/1 ${KAI};font-style:normal;color:var(--gc);border-radius:50%;
-  background:rgba(250,242,224,.9);border:1.5px solid rgba(46,28,14,.75);box-shadow:0 1px 2px rgba(0,0,0,.35);}
+.sgd-rib i{position:relative;flex:none;width:var(--rs);height:var(--rs);display:grid;place-items:center;font-style:normal;color:var(--gc);border-radius:50%;
+  background:rgba(250,242,224,.94);border:2px solid rgba(46,28,14,.8);box-shadow:0 1px 3px rgba(0,0,0,.45);transition:transform .12s ease,box-shadow .12s ease;}
+.sgd-rib i em{font:700 calc(var(--rs)*.52)/1 ${KAI};font-style:normal;}
+.sgd-rib i kbd{position:absolute;right:-5px;bottom:-5px;min-width:1.45em;height:1.45em;padding:0 .2em;display:grid;place-items:center;box-sizing:border-box;border-radius:4px;
+  font:800 calc(var(--rs)*.34)/1 ${SANS};color:#fff6e2;background:#2a1a10;border:1px solid rgba(236,206,150,.7);box-shadow:0 1px 2px rgba(0,0,0,.5);}
 .sgd-rib i.skip{opacity:.32;}
 .sgd-rib i.ink{background:var(--gc);color:#fff8e6;border-color:#2a1a0c;}
-.sgd-rib i.blk{background:linear-gradient(180deg,rgba(250,242,224,.9) 50%,var(--gc) 50%);}
-.sgd-rib i.next{animation:sgd-ribp .2s ease-in-out infinite alternate;}
+.sgd-rib i.blk{background:linear-gradient(180deg,rgba(250,242,224,.94) 50%,var(--gc) 50%);}
+/* 正在出的这一式：抬起、金边 */
+.sgd-rib i.cur{transform:translateY(-3px) scale(1.12);border-color:#ffd77a;box-shadow:0 0 0 2px rgba(255,215,122,.55),0 0 14px rgba(255,200,90,.7),0 2px 4px rgba(0,0,0,.5);}
+/* 下一式：时机圈从外面缩进来，缩到格子上就是正好的节拍；收键期间（now）格子发亮跳动，余裕里慢慢淡（--fade） */
+.sgd-rib i .rg{position:absolute;inset:-3px;border-radius:50%;border:3px solid #ffe08a;opacity:0;transform:scale(calc(1 + 1.3*var(--k,1)));pointer-events:none;box-shadow:0 0 8px rgba(255,214,110,.8);}
+.sgd-rib i.fin .rg{border-radius:6px;}
+.sgd-rib i.next .rg{opacity:calc(.45 + .55*(1 - var(--k,1)));}
+.sgd-rib i.next.now{animation:sgd-ribp .2s ease-in-out infinite alternate;box-shadow:0 0 0 3px #ffe08a,0 0 18px rgba(255,214,110,.95);opacity:calc(.35 + .65*var(--fade,1));}
+.sgd-rib i.next.now .rg{border-color:#fff3c4;}
+/* 键已记下（含提前按下）：绿勾 */
+.sgd-rib i.lock{box-shadow:0 0 0 3px #7fe08a,0 0 14px rgba(120,230,140,.85);}
+.sgd-rib i.lock::before{content:"✓";position:absolute;left:-6px;top:-8px;width:1.2em;height:1.2em;display:grid;place-items:center;border-radius:50%;font:900 calc(var(--rs)*.34)/1 ${SANS};color:#fff;background:#2f9a48;box-shadow:0 1px 2px rgba(0,0,0,.5);}
 .sgd-rib i.miss{color:rgba(60,40,30,.32);}
-.sgd-rib i.miss::before,.sgd-rib i.brk::before{content:"✕";position:absolute;inset:0;display:grid;place-items:center;font:900 20px/1 ${SANS};font-style:normal;}
+.sgd-rib i.miss::before,.sgd-rib i.brk::before{content:"✕";position:absolute;inset:0;display:grid;place-items:center;font:900 calc(var(--rs)*.75)/1 ${SANS};font-style:normal;}
 .sgd-rib i.miss::before{color:#c8281c;}
-.sgd-rib i.brk::before{color:#1a0e08;font-size:24px;text-shadow:0 0 2px #fff4dc;}
-.sgd-rib i[data-m]::after{content:attr(data-m);position:absolute;left:50%;top:100%;transform:translate(-50%,1px);font:700 10px/1 ${SANS};font-style:normal;white-space:nowrap;text-shadow:0 1px 1px #000;}
+.sgd-rib i.brk::before{color:#1a0e08;font-size:calc(var(--rs)*.9);text-shadow:0 0 2px #fff4dc;}
+.sgd-rib i[data-m]::after{content:attr(data-m);position:absolute;left:50%;top:100%;transform:translate(-50%,6px);font:800 calc(var(--rs)*.34)/1 ${KAI};font-style:normal;white-space:nowrap;text-shadow:0 1px 1px #000,0 0 3px #000;}
 .sgd-rib i.m-on::after{color:#ffd24d;}
-.sgd-rib i.m-late::after{color:#c8c0b4;}
-.sgd-rib i.fin{width:auto;min-width:26px;padding:0 6px 0 4px;border-radius:4px;display:flex;gap:3px;border:2px solid #8a2a18;box-shadow:0 0 0 1px rgba(255,230,190,.4),0 1px 2px rgba(0,0,0,.35);}
-.sgd-rib i.fin em{font-style:normal;}
-.sgd-rib i.fin span{font:700 12px/1 ${KAI};color:#5a1a0c;letter-spacing:.04em;white-space:nowrap;}
+.sgd-rib i.m-late::after{color:#d8d0c4;}
+.sgd-rib i.fin{width:auto;min-width:var(--rs);padding:0 8px 0 6px;border-radius:6px;display:flex;gap:4px;border:2px solid #8a2a18;box-shadow:0 0 0 1px rgba(255,230,190,.4),0 1px 3px rgba(0,0,0,.45);}
+.sgd-rib i.fin span{font:700 calc(var(--rs)*.4)/1 ${KAI};color:#5a1a0c;letter-spacing:.04em;white-space:nowrap;}
 .sgd-rib i.fin.ink span{color:#fff4dc;}
-.sgd-rib .sep{flex:none;width:4px;height:4px;border-radius:50%;background:rgba(46,28,14,.6);}
-.sgd.sgd-compact .sgd-rib{bottom:calc(var(--sab) + 3*var(--u));}
+.sgd-rib .sep{flex:none;font:700 calc(var(--rs)*.45)/1 ${SANS};color:rgba(236,206,150,.75);}
+.sgd-rib .sep.fin{color:#f0a050;}
+/* 连段横幅：谱条上方，连段发动 / 第几式 / 终结技 / 断 */
+.sgd-chain{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);display:flex;align-items:baseline;gap:.5em;white-space:nowrap;opacity:0;transition:opacity .25s ease;}
+.sgd-chain.on{opacity:1;}
+.sgd-chain b{font:italic 900 calc(var(--rs)*.95)/1 ${KAI};letter-spacing:.06em;background:linear-gradient(180deg,#fff6c8,#ffc23a 55%,#e0601a);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 0 #2a1206) drop-shadow(0 0 6px rgba(255,170,60,.55));}
+.sgd-chain span{font:800 calc(var(--rs)*.5)/1 ${SANS};color:#ffe9b0;letter-spacing:.06em;text-shadow:0 1px 0 #000,0 0 4px rgba(0,0,0,.8);}
+.sgd-chain.k-fin b{background:linear-gradient(180deg,#fff,#ffd060 45%,#ff5a2a);-webkit-background-clip:text;background-clip:text;}
+.sgd-chain.k-brk b{background:none;color:#e9e1d4;filter:drop-shadow(0 2px 0 #000);}
+.sgd-chain.k-brk span{color:#f1c4b8;}
+.sgd-chain.pop b{animation:sgd-pop .22s cubic-bezier(.17,.89,.32,1.4);}
+#ui .sgd-chain b{color:transparent;}
+#ui .sgd-chain.k-brk b{color:#e9e1d4;}
+.sgd.sgd-compact .sgd-rib{bottom:calc(var(--sab) + 3*var(--u));--rs:clamp(28px,2.4*var(--u),38px);}
 .sgd.sgd-touch .sgd-rib{bottom:calc(var(--sab) + 2.3*var(--u));}
 .sgd-hint{position:absolute;left:0;top:0;width:30px;height:30px;opacity:0;pointer-events:none;will-change:transform,opacity;}
 .sgd-hint span{display:grid;place-items:center;width:100%;height:100%;font:700 18px/1 ${KAI};color:var(--gc);border-radius:50%;background:rgba(250,242,224,.92);
@@ -7231,6 +7328,8 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       // 测试钩子 opts.ctrl：[a, b] 各为 (fighter, sim) → 操作者（如 DuelGame.scriptBot），用于在真实画面里看脚本玩家打
       const cf = this.opts.ctrl || [];
       for (const f of sim.f) f.ctrl = cf[f.idx] ? cf[f.idx](f, sim) : (this.player === f.idx && !DuelGame.auto) ? this.input : new AI(f);
+      // 连段宽容：只给玩家亲手操作的一方（测试钩子可用 opts.assist 强制）
+      for (const f of sim.f) f.assist = this.opts.assist !== undefined ? !!this.opts.assist && this.player === f.idx : !!this.input && f.ctrl === this.input;
       // 场景
       const scene = new THREE.Scene();
       this.scene = scene;
@@ -7426,7 +7525,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
     ribbonOn() {
       const st = this.settings || {}, r = this.opts.ribbon || st.ribbon;     // opts.ribbon：测试页 / 演武场强制 'on' | 'off'
       if (this.player === null) return false;
-      return r === 'on' || (r !== 'off' && (st.duels | 0) < 5);
+      return r !== 'off';     // 「自动」= 一直显示（玩家反映看不出连段走到哪一式；第五版起不再只在前 5 场显示）
     }
     buildRibbon(h) {
       this.rib = null; this.hint = null; this.finCine = false;
@@ -7438,16 +7537,23 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       if (!this.ribbonOn()) return;
       const f = this.sim.f[this.player], seq = f.seqStr || DEFAULT_SEQ;
       const el = h('sgd-rib off');
+      // 每一格：字形 + 该按的键（键盘 J / K / L；纯触摸 轻 / 中 / 重）+ 时机圈（下一式的窗口：圈缩到格子上 = 正好的节拍）
+      const KL = SG.isTouch && !this.hybrid ? { L: '轻', M: '中', H: '重' } : keyLabels(this.settings);
+      const chain = document.createElement('div');
+      chain.className = 'sgd-chain';
+      chain.innerHTML = '<b></b><span></span>';
+      el.appendChild(chain);
       const slots = [];
       for (let i = 0; i < NSTEP; i++) {
-        if (i === FIN_I) { const d = document.createElement('span'); d.className = 'sep'; el.appendChild(d); }
+        if (i) { const d = document.createElement('span'); d.className = i === FIN_I ? 'sep fin' : 'sep'; d.textContent = i === FIN_I ? '▶' : '›'; el.appendChild(d); }
         const s = document.createElement('i'), t = seq[i];
         s.style.setProperty('--gc', GLYPH_COLOR[t]);
-        if (i === FIN_I) { s.className = 'fin'; s.innerHTML = '<em>' + GLYPH[t] + '</em>' + (f.finName ? '<span>' + SG.esc(f.finName) + '</span>' : ''); }
-        else s.textContent = GLYPH[t];
+        s.innerHTML = '<em>' + GLYPH[t] + '</em><kbd>' + SG.esc(KL[t]) + '</kbd>' + (i === FIN_I && f.finName ? '<span>' + SG.esc(f.finName) + '</span>' : '') + '<b class="rg"></b>';
+        if (i === FIN_I) s.className = 'fin';
         el.appendChild(s); slots.push(s);
       }
-      this.rib = { el, slots, next: -1, dirty: false, idleAt: 0, placed: false };
+      this.rib = { el, slots, next: -1, k: -1, now: false, lock: -1, cur: -1, dirty: false, idleAt: 0, placed: false,
+        chain, cb: chain.firstChild, cs: chain.lastChild, chainAt: 0, KL };
     }
     // 谱条放在图例之上（图例在窄屏会折成两行）：按图例的实际高度定位；没有图例（触摸）时用样式表的位置
     placeRibbon() {
@@ -7458,8 +7564,8 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
     }
     ribReset() {
       const R = this.rib; if (!R) return;
-      for (const s of R.slots) { s.classList.remove('ink', 'blk', 'next', 'miss', 'brk', 'skip', 'm-on', 'm-late'); s.removeAttribute('data-m'); }
-      R.next = -1; R.dirty = false;
+      for (const s of R.slots) { s.classList.remove('ink', 'blk', 'next', 'now', 'lock', 'cur', 'miss', 'brk', 'skip', 'm-on', 'm-late'); s.removeAttribute('data-m'); }
+      R.next = -1; R.k = -1; R.now = false; R.lock = -1; R.cur = -1; R.dirty = false;
     }
     // 第 i 式（0 起）：cls 填墨 / 半格 / 叉 / 跳过；m 节拍标记 准 · 迟 · 早（'' 清掉）
     ribMark(i, cls, m) {
@@ -7472,6 +7578,21 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       }
       R.dirty = true; R.idleAt = this.realT + 1.4;
       R.el.classList.remove('idle');
+    }
+    // 连段横幅（谱条上方）：kind 'go' 连段发动 · 'step' 第 n 式 · 'fin' 终结技 · 'brk' 连段中断（sub 写原因）
+    ribChain(kind, big, sub) {
+      const R = this.rib; if (!R) return;
+      const c = R.chain;
+      R.cb.textContent = big; R.cs.textContent = sub || '';
+      c.className = 'sgd-chain on k-' + kind;
+      void c.offsetWidth; c.classList.add('pop');
+      R.chainAt = this.realT + (kind === 'brk' ? 1.1 : kind === 'fin' ? 1.4 : 1.6);
+    }
+    ribCur(i) {
+      const R = this.rib; if (!R) return;
+      if (R.cur >= 0 && R.slots[R.cur]) R.slots[R.cur].classList.remove('cur');
+      R.cur = i;
+      if (i >= 0 && R.slots[i]) { R.slots[i].classList.add('cur'); R.slots[i].classList.remove('lock'); }
     }
     // 玩家认得对手招式谱的哪几式：存档里的见识（SG.Combos.known）+ 本场已经出过的步
     knownMask(f) {
@@ -7829,12 +7950,34 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
           case 'strStep': {
             if (!this.rib || e.who !== this.player) break;
             if (e.entry) { this.ribReset(); for (let j = 0; j < e.step; j++) this.ribMark(j, 'skip'); }
-            if (e.beat) this.ribMark(e.step, null, e.beat === 'on' ? '准' : '迟');
+            if (e.beat) this.ribMark(e.step, null, e.beat === 'on' ? '准' : e.beat === 'early' ? '早' : '迟');
             else this.ribMark(e.step, null, '');
+            this.ribCur(e.step);
+            // 连段横幅：接上第二式 = 连段发动；之后每一式报第几式；第五式 = 终结技
+            const ent = sim.f[e.who].entry || 0;
+            if (e.fin) this.ribChain('fin', '终结技', (e.step + 1) + ' / ' + NSTEP);
+            else if (e.step === ent + 1) { this.ribChain('go', '连段！', (e.step + 1) + ' / ' + NSTEP); sfxOr('comboTick', 0.25); }
+            else if (e.step > ent + 1) this.ribChain('step', '第 ' + (e.step + 1) + ' 式', (e.step + 1) + ' / ' + NSTEP);
             break;
           }
-          case 'strMiss': if (this.rib && e.who === this.player) this.ribMark(e.step, 'miss'); break;
+          case 'strLock': {
+            // 下一式的键已经记下（提前按下的也算）：那一格亮一下勾
+            if (!this.rib || e.who !== this.player) break;
+            const s = this.rib.slots[e.step];
+            if (s) { s.classList.remove('next', 'now'); s.classList.add('lock'); this.rib.lock = e.step; this.rib.dirty = true; }
+            break;
+          }
+          case 'strMiss':
+            if (this.rib && e.who === this.player) { this.ribMark(e.step, 'miss'); this.ribCur(-1); this.ribChain('brk', '连段中断', '按错了 · 该按 ' + (this.rib.KL[e.want] || '')); }
+            break;
           case 'strEarly': if (this.rib && e.who === this.player) this.ribMark(e.step, null, '早'); break;
+          case 'strEnd':
+            if (this.rib && e.who === this.player) {
+              this.ribCur(-1);
+              const s = this.rib.slots[e.step]; if (s) s.classList.add('miss');
+              if (e.step >= (sim.f[e.who].entry || 0) + 2) this.ribChain('brk', '连段中断', '第 ' + (e.step + 1) + ' 式没接上');   // 连段发动过才报「断」
+            }
+            break;
           // ---- 第五版事件：武技、闪身、战吼、振奋、拼刀、气势 ----
           case 'skill': {
             const f = sim.f[e.who], w = this.war[e.who], col = e.color || '#ffe9b0';
@@ -8216,10 +8359,25 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
         if (!R.placed) { R.placed = true; this.placeRibbon(); }
         const f = sim.f[this.player];
         const inStr = f.state === 'str' && f.strOn;
-        const nx = inStr && !f.strEnded && !f.lockType && f.strIdx >= 0 && f.strIdx < FIN_I && f.t >= f.winOpen && f.t <= f.winClose ? f.strIdx + 1 : -1;
-        if (nx !== R.next) { if (R.next >= 0) R.slots[R.next].classList.remove('next'); if (nx >= 0) R.slots[nx].classList.add('next'); R.next = nx; }
-        if (inStr) R.idleAt = this.realT + 1.4;
+        // 下一式的时机圈：从开始收键（宽容：窗口开前 EARLY 秒）起缩小，缩到格子上 = 接续点（正好的节拍）；收键期间那一格发亮（now），
+        // 收招完了的余裕（chainGrace）里继续亮着、慢慢淡出
+        let nx = -1, k = 0, now = false;
+        if (inStr && !f.strEnded && !f.lockType && f.strIdx >= 0 && f.strIdx < FIN_I) {
+          const a = f.winOpen - (f.assist ? ASSIST.EARLY * f.spd : 0);
+          if (f.t >= a && f.t <= f.winClose + 1e-9) { nx = f.strIdx + 1; k = M.clamp((f.cp - f.t) / Math.max(0.02, f.cp - a), 0, 1); now = f.t >= f.winOpen; }
+        } else if (f.chainGrace) { nx = f.chainGrace.step; now = true; k = 0; }
+        const kq = Math.round(k * 40) / 40;
+        if (nx !== R.next) { if (R.next >= 0) R.slots[R.next].classList.remove('next', 'now'); if (nx >= 0) R.slots[nx].classList.add('next'); R.next = nx; R.k = -1; R.now = false; }
+        if (nx >= 0) {
+          const sl = R.slots[nx];
+          if (kq !== R.k) { R.k = kq; sl.style.setProperty('--k', String(kq)); }
+          if (now !== R.now) { R.now = now; sl.classList.toggle('now', now); }
+          if (f.chainGrace) sl.style.setProperty('--fade', String(Math.round(M.clamp((f.chainGrace.until - sim.clock) / ASSIST.GRACE, 0, 1) * 20) / 20));
+          else sl.style.removeProperty('--fade');
+        }
+        if (inStr || f.chainGrace) R.idleAt = this.realT + 1.4;
         else if (R.dirty && this.realT > R.idleAt) { this.ribReset(); R.el.classList.add('idle'); }
+        if (R.chainAt && this.realT > R.chainAt) { R.chainAt = 0; R.chain.classList.remove('on'); }
       }
       // 招式提示：出招者头顶
       const Hn = this.hint;
@@ -8374,7 +8532,8 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       card.innerHTML = '<div class="ak-hd"><b>出招表</b><span class="ak-who"><span>' + esc(me.name) + '</span>' + (wpn ? '<small>' + esc(wpn) + '</small>' : '') + '</span>' +
         '<span class="ak-vs"><i>对</i><span>' + esc(foe.name) + '</span></span></div>' +
         news.map(t => '<div class="ak-new"><i>新</i><span>' + t + '</span></div>').join('') +
-        '<div class="ak-combo"><div class="ak-lab"><b>五式连段</b><small>依次按 · 踩准节拍</small></div><div class="ak-steps">' + steps + '</div>' + fin + '</div>' +
+        '<div class="ak-combo"><div class="ak-lab"><b>五式连段</b><small>依次按 · 下一格亮起就按</small></div><div class="ak-steps">' + steps + '</div>' + fin + '</div>' +
+        '<div class="ak-note">按早了会先记住，慢一点也接得上；圈缩到格子上的那一刻按，最准（下方谱条）</div>' +
         '<div class="ak-list"><div>' + L.join('') + '</div><div>' + R.join('') + '</div></div>' +
         (this.hybrid ? '<div class="ak-note">触摸屏：左下摇杆移动 / 蹲 / 跳，右下按钮出招</div>' : '') +
         '<div class="ak-go"><i>▶</i>' + (touchCard ? '轻触开始' : this.hybrid ? '按任意键或轻触开始' : '按任意键开始') + '</div>';
@@ -8650,7 +8809,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
     heavySU,
     MOVES, STEP, WEAPONS, LOOKS,
     // 第四版（COMBAT-V4 §15：Node 可测的规则数据与开关）
-    COMBO, GUARD, CRIT, KL_WAIT, OVH_SU, DUEL_ITEM_EFFECTS, DUEL_BUDGET,
+    COMBO, ASSIST, GUARD, CRIT, KL_WAIT, OVH_SU, DUEL_ITEM_EFFECTS, DUEL_BUDGET,
     stepMove, stepGap, jEntry, critBase, duelModsOf, lineOf,
     // 单挑设置（§5.3，localStorage）、键位预设、触摸布局数据（§5.2）
     settings: loadSettings, saveSettings, SETTINGS_DEFAULT, KEY_PRESETS, keymapOf, keyLabels, TOUCH_LAYOUT, padDir, GLYPH, GLYPH_COLOR,

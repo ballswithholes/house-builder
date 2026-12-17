@@ -1941,6 +1941,55 @@ section(18, 'martial skills: balance (AI with and without skills, personas, the 
   }
 });
 
+section(19, 'combo input assist for the human player (early presses kept, wide late window, grace after the move)', () => {
+  // 玩家反映「不知道几个键要按多快才算连段」：玩家一方（f.assist）提前按下的正确键先记住、整个收招都能接、收招后再给 GRACE 秒；电脑不用（上面各节照旧）
+  const AS = D.ASSIST;
+  ok(AS && AS.EARLY > 0 && AS.GRACE > 0 && AS.QUEUE >= 1, 'ASSIST constants exported');
+  // 张飞（LLMHH）连打站着不动的木人；keys 按固定间隔 gap 秒依次按下（真实秒数）
+  function chain(keys, gap, assist, opts) {
+    opts = opts || {};
+    const A = gens['张飞'], B = gens['简雍'];
+    const sim = new D._Sim(A, B, D.lookOf(A), D.lookOf(B), {});
+    const f = sim.f[0], o = sim.f[1];
+    f.assist = assist; o.x = f.x + f.face * 1.6;
+    keys = keys || f.seqStr;
+    const at = opts.at || keys.split('').map((_, i) => 0.3 + i * gap);
+    let k = 0;
+    f.ctrl = { held: { x: 0 }, taps: {}, update(dt, s) { while (k < keys.length && s.clock >= at[k] - 1e-9) { this.taps[TK[keys[k]]] = 1; k++; } } };
+    o.ctrl = { held: { x: 0 }, taps: null, update() {} };
+    sim.running = true;
+    let steps = 0, fin = false; const ev = [];
+    for (let i = 0; i < 60 * 5; i++) {
+      sim.step(1 / 60);
+      for (const e of sim.events.splice(0)) {
+        if (e.who !== 0) continue;
+        if (e.type === 'strStep') steps = Math.max(steps, e.step + 1);
+        if (e.type === 'finisher') fin = true;
+        if (/^str(End|Miss|Early|Lock)$/.test(e.type)) ev.push(e.type);
+      }
+    }
+    return { steps, fin, ev, seq: f.seqStr };
+  }
+  const seq = chain(null, 0.2, false).seq;
+  ok(seq === 'LLMHH', '张飞 combo is LLMHH (' + seq + ')');
+  // 严格（电脑同款）：只有很窄的一段节奏接得满五式
+  const strictOk = [0.07, 0.14, 0.18, 0.32].map(g => chain(null, g, false).steps);
+  ok(strictOk[0] < 5 && strictOk[3] < 5 && (strictOk[1] === 5 || strictOk[2] === 5), 'strict timing unchanged: only a narrow tempo completes (' + strictOk.join(',') + ')');
+  // 宽容：快、慢、中等节奏都接满五式，打出终结技
+  for (const g of [0.07, 0.1, 0.14, 0.22, 0.3, 0.4, 0.5, 0.6]) {
+    const r = chain(null, g, true);
+    ok(r.steps === 5 && r.fin, `assist: steady presses ${g}s apart complete all 5 hits and the finisher (${r.steps}/5)`);
+  }
+  // 不均匀的节奏（人手）：先快后慢
+  { const r = chain(null, 0, true, { at: [0.3, 0.38, 0.75, 0.9, 1.45] }); ok(r.steps === 5 && r.fin, 'assist: uneven human rhythm completes (' + r.steps + '/5)'); }
+  // 按错键照样断；停手照样断；太慢（超过余裕）照样断
+  { const r = chain('LLLHH', 0.2, true); ok(r.steps === 2 && r.ev.indexOf('strMiss') >= 0, 'assist: a wrong key still breaks the chain (' + r.steps + '/5, ' + r.ev.join(' ') + ')'); }
+  { const r = chain('LL', 0.2, true); ok(r.steps === 2 && r.ev[r.ev.length - 1] === 'strEnd', 'assist: stopping ends the chain with strEnd'); }
+  { const r = chain(null, 0.9, true); ok(r.steps < 5 && r.ev.indexOf('strEnd') >= 0, 'assist: presses far slower than the grace do not link (' + r.steps + '/5)'); }
+  // 每个接上的键都有 strLock（画面上那一格打勾）
+  { const r = chain(null, 0.12, true); ok(r.ev.filter(x => x === 'strLock').length === 4, 'assist: one strLock per linked key (' + r.ev.filter(x => x === 'strLock').length + ')'); }
+});
+
 console.log(`${checks} checks, ${((Date.now() - T0) / 1000).toFixed(0)} s`);
 console.log(fails === 0 ? "ALL OK" : "FAILURES: " + fails);
 process.exitCode = fails;

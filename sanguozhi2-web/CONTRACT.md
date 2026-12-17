@@ -347,6 +347,13 @@ on the whole combo (types + step variants + finisher), 20,032 identities. Add ge
 `tools/combo-migrations.json`. Old saves' `G.combos` migrate to v2 through `SG.MigrateV4`.
 Each general has two cooldown skills (Q / E) chosen from weapon and archetype, with signature
 skills for famous warriors; the result of `SG.DuelGame.play` / `simulate` keeps its v5 shape.
+Combo input assist (`SG.DuelGame.ASSIST`) applies only to the fighter the player controls
+(`f.assist`; computer fighters and `simulate` are unchanged): a correct key pressed up to
+`EARLY` s before the window is kept (up to `QUEUE` keys ahead), the whole recovery accepts the
+next key, and `GRACE` s after the move still links it (a late, non-true link). The sim emits
+`strLock` when the next key registers. The bottom combo strip (setting `duel.ribbon`, shown unless
+off) marks the current step, a timing ring closing on the next key, a ✓ on registered keys, and a
+banner (连段！ / 第 n 式 / 终结技 / 连段中断 with the reason).
 
 ## `audio.js`
 

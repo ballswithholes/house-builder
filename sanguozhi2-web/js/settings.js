@@ -223,7 +223,7 @@
     { id: 'duel.keys', owner: 'duel', tab: 'controls', row: 35, label: '单挑键位', sub: 'v4：J 轻 · K 中 · L 重；v3 习惯：K 重 · L 中', type: 'seg', options: seg([['v4', 'v4'], ['v3', 'v3习惯']]), store: { key: 'sanguozhi2_duel_v4', path: 'keys' }, defaultV: 'v4' },
     { id: 'duel.guardBtn', owner: 'duel', tab: 'controls', row: 36, label: '格挡键', sub: '另设 O 键 / 「防」按钮（后退即格挡照常）', type: 'toggle', store: { key: 'sanguozhi2_duel_v4', path: 'guardBtn' }, defaultV: false },
     { id: 'duel.hints', owner: 'duel', tab: 'controls', row: 37, label: '招式提示', type: 'toggle', store: { key: 'sanguozhi2_duel_v4', path: 'hints' }, defaultV: true },
-    { id: 'duel.ribbon', owner: 'duel', tab: 'controls', row: 38, label: '招式谱条', sub: '自动 = 前 5 场与演武场', type: 'seg', options: seg([['auto', '自动'], ['on', '开'], ['off', '关']]), store: { key: 'sanguozhi2_duel_v4', path: 'ribbon' }, defaultV: 'auto' },
+    { id: 'duel.ribbon', owner: 'duel', tab: 'controls', row: 38, label: '招式谱条', sub: '五式进度与按键时机，默认一直显示', type: 'seg', options: seg([['auto', '自动'], ['on', '开'], ['off', '关']]), store: { key: 'sanguozhi2_duel_v4', path: 'ribbon' }, defaultV: 'auto' },
     { id: 'engage.delegate', owner: 'engage', tab: 'game', row: 51, label: '内政委任', sub: '小事委任 = 次要事件按 ★ 自动回答并列入新闻', type: 'seg', options: seg([['minor', '小事委任'], ['ask', '全部询问']]), store: { key: 'sanguozhi2_engage_v4', path: 'delegate' } },
     { id: 'engage.festivalMemory', owner: 'engage', tab: 'game', row: 52, label: '节庆照此办理', type: 'button',
       action: { label: '清除记忆', run: () => { try { const g = SG.G, f = g && g.playerFaction; if (f && f.eng) delete f.eng.festivalAuto; } catch (e) { /* 忽略 */ } } } },

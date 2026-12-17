@@ -1,0 +1,11 @@
+{
+ "五式进度与按键时机，默认一直显示": "Combo progress and key timing; shown by default",
+ "依次按 · 下一格亮起就按": "In order · press when the next slot lights up",
+ "按早了会先记住，慢一点也接得上；圈缩到格子上的那一刻按，最准（下方谱条）": "Early presses are remembered and slower presses still link; press as the ring closes on the slot for perfect timing (strip at the bottom)",
+ "连段！": "COMBO!",
+ "终结技": "Finisher",
+ "第 {0} 式": "Hit {0}",
+ "第 {0} 式没接上": "Hit {0} didn't link",
+ "按错了 · 该按 {0}": "Wrong key · press {0}",
+ "连段中断": "Combo broken"
+}
