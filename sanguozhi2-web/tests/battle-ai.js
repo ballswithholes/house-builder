@@ -27,10 +27,19 @@
      8. 性格：谋士（智 − 武 ≥ 15）计策 ≥ 60%，武将（武 − 智 ≥ 15）计策 ≤ 25%、攻击 + 单挑 ≥ 50%，攻击的比例 谋士 < 文武兼备 < 武将
      9. 单挑：每场每方发起的次数 攻 0.8–2.0、守 0.5–2.0；被拒绝过的武将再发起的 ≤ 15%
     10. 同一天对同一目标重复同一计策 ≤ 计策总数的 5%
+    11. 战场事件（第六版，js/battle-events.js）：8 种守方方略里 ≥ 6 种在 ≥ 3 场抽样对局的地形上摆得开、主对局里电脑选过 ≥ 6 种；
+        电脑挑的方略比「一律据城死守」（同样的 298 场）攻方胜率变化在 −10…+6 个百分点内；每场都强制出现贼寇时攻方胜率变化 ≤ 8 个百分点；
+        强制出现的奇遇 ≥ 50% 有人夺得
+   第六版的改动：旧守方（第四版电脑）不懂方略，一律据城死守（与第五版的对照不变；山贼 / 奇遇照常）。关卡 1–10 的门槛不变。
+   战场事件的输出：主对局（新对新）里各方略被选的次数与攻方胜率 / 天数 / 期限结束、攻方的打法、伏兵 / 劫粮 / 收兵、贼寇与奇遇的频率；
+   每六场一场逐一指定方略（只作参考）；全量的「一律守城」「每场都有贼寇」；逐一强制四种奇遇（谁夺得、宝物稀有度）。
 
    --n=K      对局数量乘 K（调参时用小样本）      --alt=目录   同名规则文件优先从该目录读（固定其他文件的版本做对照）
    --verbose  列出各配对里期限结束 / 攻入本城 / 主将败走的对局      --trace=对局名[:配对序号 0–3]  逐手打印这一场
    --pairs=1,3  只跑这几种配对（调参用，关卡随之失去意义）      --ai=key:值,…  临时改 BattleModel.AI 的参数
+   --events=0   关掉战场事件（第五版的局面）      --geo  只统计各对局的地形摆得开哪些方略、电脑会选哪些，然后退出
+   --force=JSON  主对局一律按此指定事件，如 '{"posture":"pass","bandits":true}'      --sweep=K  每 K 场取一场逐一指定方略（默认 6）
+   --sweep-only  只打事件的专项对局      --postures=a,b  只逐一指定这几种方略（另加 --band 时也打贼寇）      --cfg=key:值,…  临时改 SG.BattleEvents.CFG
    ========================================================================== */
 const path = require('path');
 const { load } = require('./v4-load.js');
@@ -38,10 +47,13 @@ const { load } = require('./v4-load.js');
 const args = {};
 for (const a of process.argv.slice(2)) { const m = /^--([\w-]+)(?:=(.*))?$/.exec(a); if (m) args[m[1]] = m[2] === undefined ? true : m[2]; }
 const SCALE = args.n ? Math.max(0.02, parseFloat(args.n)) : 1;
-const SG = load({ v4: true, alt: args.alt ? path.resolve(args.alt) : undefined });
+const SG = load({ v4: true, extra: ['battle-events.js'], alt: args.alt ? path.resolve(args.alt) : undefined });
 const { GameState, Conquest, StrategyAI, BattleModel, Terrain } = SG;
 const Pg = SG.Progress;
 const BM = BattleModel;
+// 第六版战场事件（守方方略、山贼、奇遇）默认开着，与游戏里相同；--events=0 关掉（与第五版对照）
+const EVENTS = args.events !== '0' && !!SG.BattleEvents;
+BM.events = EVENTS;
 const t0 = Date.now();
 
 // ------------------------------------------------------------ 真实地形 --
@@ -261,7 +273,7 @@ let rawWorst = 0, retimed = 0;
 const samePlan = (a, b) => (!a && !b) || (!!a && !!b && a.unit === b.unit && a.kind === b.kind && a.target === b.target && a.tactic === b.tactic && a.special === b.special && a.formation === b.formation
   && (a.move ? !!b.move && a.move.x === b.move.x && a.move.y === b.move.y : !b.move));
 let planErrors = 0, rngInPlan = 0;
-const kinds = [{}, {}];   // 新电脑各类行动的次数（攻 / 守）
+const kinds = [{}, {}, {}];   // 新电脑各类行动的次数（攻 / 守 / 贼寇）
 // 行动构成（第二轮）：mix[0 新 | 1 旧][攻 | 守][类别]；byGen：新电脑各武将的行动；duel：新电脑发起的单挑；rep：同一天对同一目标重复同一计策
 const mix = [[{}, {}], [{}, {}]];
 const byGen = {};
@@ -271,9 +283,32 @@ const tacNames = [{}, {}];
 const OFF = ['attack', 'tactic', 'special', 'duel'];
 const genType = g => g.intel - g.war >= 15 ? 'strategist' : g.war - g.intel >= 15 ? 'warrior' : 'all-rounder';
 
-function fight(sp, legacy) {
+// 战场事件的统计（只看新对新）：贼寇的行动数
+const evSt = { bandActs: 0, bandHits: [0, 0], bandDmg: [0, 0], vsBand: [0, 0] };
+function evInfo(Mdl) {
+  const ev = Mdl.ev;
+  if (!ev) return null;
+  const band = ev.band, enc = ev.enc, bu = band ? band.units : [];
+  const by = [0, 0];
+  for (const L of [0, 1]) by[L] = ev.loot[L] ? ev.loot[L].bands : 0;
+  return {
+    posture: ev.posture ? ev.posture.id : null, pick: ev.pick, approach: ev.approach ? ev.approach.id : 'direct',
+    band: band ? band.type : null, late: !!(band && band.late), bandIn: !!(band && (!band.late || band.in)),
+    bandRouted: bu.filter(u => !u.alive && !u.left && !u.pending).length, bandLeft: bu.filter(u => u.left).length, bandN: bu.length, bandBy: by,
+    enc: enc ? enc.kind : null, encBy: enc ? enc.claimed : -1, item: enc && enc.item ? enc.item.rarity : null,
+    ambush: ev.news.filter(n => n.kind === 'ambush').length, spot: ev.news.filter(n => n.kind === 'spot').length, raid: !!ev.raided,
+    fallback: !!(ev.posture && ev.posture.state === 'fallback'),
+    geo: ev.options ? ev.options.list.filter(o => o.geo).map(o => o.id) : [], ok: ev.options ? ev.options.list.filter(o => o.ok).map(o => o.id) : [],
+    encGeo: Object.keys(ev.geo.encTiles).filter(k => ev.geo.encTiles[k].length).concat(['caravan']),
+  };
+}
+
+function fight(sp, legacy, evOpt) {
   curTerrain = sp.terrain;
   const s = build(sp);
+  if (evOpt) s.events = evOpt;
+  // 旧守方（第四版电脑）不懂方略、只会走向最近的敌人：据城死守，与第五版的对照不变（山贼 / 奇遇照常）
+  if (EVENTS && legacy[1] && !(evOpt && evOpt.posture)) s.events = Object.assign({}, evOpt || {}, { posture: 'hold' });
   SG.Random.seed(sp.seed);
   const Mdl = new BM(s);
   const T0 = [sum(s.atk, x => x.troops), sum(s.def, x => x.troops)];
@@ -304,6 +339,8 @@ function fight(sp, legacy) {
   let phaseTac = {};
   const note = (p, r) => {
     const sd = p.unit.side, old = legacy[sd] ? 1 : 0;
+    if (sd > 1) { evSt.bandActs++; if (p.target && p.target.side < 2 && r) { evSt.bandHits[p.target.side]++; evSt.bandDmg[p.target.side] += r.dmg || 0; } return; }
+    if (p.target && p.target.side > 1) evSt.vsBand[sd]++;
     mix[old][sd][p.kind] = (mix[old][sd][p.kind] || 0) + 1;
     // 每一手的伤害（新旧电脑都记）：普通攻击（及其反击）、火计（含失败）
     if (r && p.kind === 'attack' && r.dmg !== undefined) { dmgSt.atk.n++; dmgSt.atk.d += r.dmg; dmgSt.atk.c += r.counter || 0; }
@@ -326,12 +363,13 @@ function fight(sp, legacy) {
     }
   };
   const tr = TRACE && TRACE[0] === sp.label && (TRACE[1] === undefined || PAIRS[+TRACE[1]].legacy === legacy);
+  if (tr && Mdl.ev) console.log(`events: posture ${Mdl.ev.posture && Mdl.ev.posture.id} approach ${Mdl.ev.approach && Mdl.ev.approach.id} band ${Mdl.ev.band ? Mdl.ev.band.type + (Mdl.ev.band.late ? ' late d' + Mdl.ev.band.arrive : '') : '-'} enc ${Mdl.ev.enc ? Mdl.ev.enc.kind : '-'}`);
   if (tr) console.log(`--- ${sp.label} ratio ${sp.ratio.toFixed(2)} AP ${Mdl.actionPoints(0)}/${Mdl.actionPoints(1)} food ${Mdl.food.join('/')} terrain ${sp.terrain >= 0 ? TERRAINS[sp.terrain][0] : 'generated'}\n` + unitLine(Mdl) + '\n' + drawMap(Mdl));
   const name = u => String.fromCharCode((u.side === 0 ? 65 : 97) + Mdl.units.indexOf(u)) + u.gen.name;
   while (Mdl.result === 0 && guard++ < 200) {
-    BM.aiLegacy = legacy[Mdl.side];
+    BM.aiLegacy = !!legacy[Mdl.side];
     phaseTac = {};
-    Mdl.aiRunPhase((p, r) => { note(p, r); last = p.kind + (p.tactic ? ':' + p.tactic.name : '') + (p.special ? ':' + p.special.name : ''); if (tr) console.log(`  d${Mdl.day} ${p.unit.side ? '守' : '攻'} ${name(p.unit)}${p.move ? ' →' + p.move.x + ',' + p.move.y : ''} ${p.kind}${p.tactic ? ':' + p.tactic.name : ''}${p.special ? ':' + p.special.name : ''}${p.formation >= 0 && p.kind === 'formation' ? ':' + SG.Defs.formations[p.formation].name : ''}${p.target ? ' @' + name(p.target) : ''}${p.value !== undefined ? ' v=' + Math.round(p.value) : ''}${r && r.dmg !== undefined ? ' dmg ' + r.dmg + (r.counter ? '/' + r.counter : '') : ''}${r && r.success === false ? ' (failed)' : ''}${r && r.accepted !== undefined ? (r.accepted ? ' duel won by ' + (r.winner === 0 ? 'challenger' : 'target') : ' declined') : ''}`); });
+    Mdl.aiRunPhase((p, r) => { note(p, r); last = p.kind + (p.tactic ? ':' + p.tactic.name : '') + (p.special ? ':' + p.special.name : ''); if (tr) console.log(`  d${Mdl.day} ${['攻', '守', '贼'][p.unit.side]} ${name(p.unit)}${p.move ? ' →' + p.move.x + ',' + p.move.y : ''} ${p.kind}${p.tactic ? ':' + p.tactic.name : ''}${p.special ? ':' + p.special.name : ''}${p.formation >= 0 && p.kind === 'formation' ? ':' + SG.Defs.formations[p.formation].name : ''}${p.target ? ' @' + name(p.target) : ''}${p.value !== undefined ? ' v=' + Math.round(p.value) : ''}${r && r.dmg !== undefined ? ' dmg ' + r.dmg + (r.counter ? '/' + r.counter : '') : ''}${r && r.success === false ? ' (failed)' : ''}${r && r.accepted !== undefined ? (r.accepted ? ' duel won by ' + (r.winner === 0 ? 'challenger' : 'target') : ' declined') : ''}`); });
     if (Mdl.result === 0) { const side = Mdl.side; Mdl.endSide(); if (tr && side === 1) console.log(`day ${Mdl.day}: ` + unitLine(Mdl) + '\n' + drawMap(Mdl)); }
   }
   if (tr) console.log('=> ' + Mdl.resultReason + ' day ' + Mdl.day);
@@ -344,20 +382,55 @@ function fight(sp, legacy) {
     lossA: 1 - sum(s.atk, x => x.troops) / Math.max(1, T0[0]), lossD: 1 - sum(s.def, x => x.troops) / Math.max(1, T0[1]),
     left: [0, 1].map(sd => Mdl.units.filter(u => u.side === sd && u.alive).length),
     troops: [0, 1].map(sd => sum(Mdl.units.filter(u => u.side === sd && u.alive), u => u.troops)),
+    ev: evInfo(Mdl),
   };
 }
 
 // 调参用：--pairs=1,3 只跑这几种配对（关卡随之失去意义）；--ai=key:值,key:值 临时改 BattleModel.AI 的参数
 const PSEL = typeof args.pairs === 'string' ? args.pairs.split(',').map(Number) : null;
+// --cfg=key:值,…：临时改战场事件的参数（SG.BattleEvents.CFG 的数值项）
+if (typeof args.cfg === 'string' && SG.BattleEvents) for (const kv of args.cfg.split(',')) { const [k, v] = kv.split(':'); if (typeof SG.BattleEvents.CFG[k] !== 'number') throw new Error('unknown events parameter ' + k); SG.BattleEvents.CFG[k] = parseFloat(v); }
 if (typeof args.ai === 'string') for (const kv of args.ai.split(',')) { const [k, v] = kv.split(':'); if (!(k in BM.AI)) throw new Error('unknown AI parameter ' + k); BM.AI[k] = parseFloat(v); }
+// --geo：只统计各对局的地形特征与守方方略的可用 / 推荐情况（调参用）
+if (args.geo && EVENTS) {
+  const c = {}, okN = {}, geoN = {}, pickN = {}, chosenN = {}, advs = [];
+  const inc = (o, k) => { o[k] = (o[k] || 0) + 1; };
+  for (const sp of specs) {
+    curTerrain = sp.terrain;
+    const s = build(sp);
+    SG.Random.seed(sp.seed);
+    const Mdl = new BM(s), g = Mdl.ev.geo;
+    inc(c, sp.terrain >= 0 ? 'real' : 'generated');
+    if (g.choke) { inc(c, 'choke:' + g.choke.kind); (c.chokeAt = c.chokeAt || []).push(sp.label); } if (g.bank.length) inc(c, 'bank'); if (g.barrier) inc(c, 'barrier'); if (g.hills.length) inc(c, 'hills');
+    if (g.cover.length) inc(c, 'cover'); if (g.flankN.length + g.flankS.length) inc(c, 'flank'); if (g.depot) inc(c, 'depot'); if (g.sideGates.length) inc(c, 'sideGate');
+    for (const o of Mdl.ev.options.list) { if (o.ok) inc(okN, o.id); if (o.geo) inc(geoN, o.id); }
+    inc(chosenN, Mdl.ev.posture.id);
+    inc(pickN, Mdl.ev.pick);
+    advs.push(Mdl.ev.options.adv);
+  }
+  advs.sort((a, b) => a - b);
+  const at = c.chokeAt || []; delete c.chokeAt;
+  console.log(`geo over ${specs.length} setups: ` + Object.keys(c).map(k => k + ' ' + c[k]).join(', '));
+  console.log('setups with a pass: ' + at.join(' '));
+  console.log('posture possible (terrain): ' + Object.keys(geoN).map(k => k + ' ' + geoN[k]).join(', '));
+  console.log('posture considered by the computer: ' + Object.keys(okN).map(k => k + ' ' + okN[k]).join(', '));
+  console.log('posture chosen: ' + Object.keys(chosenN).map(k => k + ' ' + chosenN[k]).join(', '));
+  console.log('posture top pick: ' + Object.keys(pickN).map(k => k + ' ' + pickN[k]).join(', '));
+  console.log('defender advantage quartiles: ' + [0.1, 0.25, 0.5, 0.75, 0.9].map(q => advs[Math.floor(q * advs.length)].toFixed(2)).join(' / '));
+  process.exit(0);
+}
+
+// --force='{"posture":"pass","bandits":true}'：主对局的战场事件一律照此指定（调试用）
+const FORCE = typeof args.force === 'string' ? JSON.parse(args.force) : undefined;
 const res = PAIRS.map(() => []);
 let crashed = 0;
 for (const sp of specs) {
+  if (args['sweep-only']) break;
   if (TRACE && TRACE[0] !== sp.label) continue;
   for (let k = 0; k < PAIRS.length; k++) {
     if (TRACE && TRACE[1] !== undefined && +TRACE[1] !== k) continue;
     if (PSEL && PSEL.indexOf(k) < 0) continue;
-    try { res[k].push(Object.assign(fight(sp, PAIRS[k].legacy), { sp })); }
+    try { res[k].push(Object.assign(fight(sp, PAIRS[k].legacy, FORCE), { sp })); }
     catch (e) {
       crashed++; planErrors++;
       BM.aiLegacy = false;
@@ -366,6 +439,36 @@ for (const sp of specs) {
     }
   }
 }
+
+// 战场事件的专项对局（新对新）：每六场取一场，逐一指定守方方略（无贼寇、无奇遇），再分别强制出现贼寇、各种奇遇
+const sweep = { posture: {}, band: [], enc: {} };
+const SWEEP_K = args.sweep ? Math.max(1, parseInt(args.sweep, 10)) : 6;
+const SWEEP = EVENTS && !TRACE && !PSEL && !FORCE ? specs.filter((sp, i) => i % SWEEP_K === Math.min(3, SWEEP_K - 1)) : [];
+const sweepRun = (sp, o) => {
+  try { return Object.assign(fight(sp, [false, false], o), { sp }); }
+  catch (e) {
+    crashed++; planErrors++;
+    BM.aiLegacy = false;
+    if (crashed <= 5) console.log(`FAILED ${sp.label} [events ${JSON.stringify(o)}]: ${e.stack || e}`);
+    return null;
+  }
+};
+if (SWEEP.length) {
+  // 先打据城死守（同时得知每场的地形能摆哪些方略、放哪些奇遇），其余方略只打地形摆得开的对局
+  sweep.posture.hold = SWEEP.map(sp => sweepRun(sp, { posture: 'hold', bandits: false, encounter: false })).filter(r => r && r.ev);
+  const geoOf = new Map(sweep.posture.hold.map(r => [r.sp, r.ev]));
+  const can = (sp, f) => geoOf.has(sp) && f(geoOf.get(sp));
+  const PONLY = typeof args.postures === 'string' ? args.postures.split(',') : null;   // --postures=pass,ford：只打这几种（调参用）
+  for (const id of SG.BattleEvents.ORDER) if (id !== 'hold') sweep.posture[id] = PONLY && PONLY.indexOf(id) < 0 ? [] : SWEEP.filter(sp => can(sp, e => e.geo.indexOf(id) >= 0)).map(sp => sweepRun(sp, { posture: id, bandits: false, encounter: false })).filter(r => r && r.ev && r.ev.posture === id);
+  // 关卡用的两组全量对局（与主对局同样的种子；方略照取随机数，故其余事件与主对局相同）：
+  // 全部据城死守（电脑挑的方略比一律守城如何）、每场都有贼寇（贼寇左右胜负多少）
+  if (!PONLY) sweep.holdAll = specs.map(sp => sweepRun(sp, { posture: 'hold' })).filter(r => r && r.ev);
+  if (!PONLY || args.band) sweep.band = specs.map(sp => sweepRun(sp, { bandits: true })).filter(r => r && r.ev && r.ev.band);
+  if (!PONLY) for (const k of Object.keys(SG.BattleEvents.ENC)) sweep.enc[k] = SWEEP.filter(sp => can(sp, e => e.encGeo.indexOf(k) >= 0)).map(sp => sweepRun(sp, { bandits: false, encounter: k })).filter(r => r && r.ev && r.ev.enc === k);
+}
+
+// --evbal（调参用，配合 --pairs=3）：只另打全量的据城死守，看电脑挑的各方略比守城差多少
+if (EVENTS && args.evbal && !sweep.holdAll) sweep.holdAll = specs.map(sp => sweepRun(sp, { posture: 'hold' })).filter(r => r && r.ev);
 
 // ------------------------------------------------------------ 输出 --
 const pct = (a, b) => (b ? 100 * a / b : 0).toFixed(1) + '%';
@@ -416,7 +519,7 @@ tiers.forEach((t, i) => console.log(`  ratio ${t.length ? t[0].sp.ratio.toFixed(
 const tierOf = k => { const l = res[k].filter(r => !r.error).slice().sort((a, b) => a.sp.ratio - b.sp.ratio), t = Math.floor(l.length / 3); return [l.slice(0, t), l.slice(t, l.length - t), l.slice(l.length - t)].map(x => pct(x.filter(r => r.win).length, x.length)).join(' / '); };
 console.log('  same terciles, all pairings: ' + PAIRS.map((p, k) => p.name.trim().replace(/\s+/g, ' ') + ' ' + tierOf(k)).join(' | '));
 const q = (a, p) => { if (!a.length) return 0; const b = a.slice().sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(b.length * p))]; };
-const tm = a => `mean ${avg(a, x => x).toFixed(3)} ms, 99% ${q(a, 0.99).toFixed(3)}, 99.9% ${q(a, 0.999).toFixed(3)}, worst ${(a.length ? Math.max(...a) : 0).toFixed(3)} ms over ${a.length}`;
+const tm = a => `mean ${avg(a, x => x).toFixed(3)} ms, 99% ${q(a, 0.99).toFixed(3)}, 99.9% ${q(a, 0.999).toFixed(3)}, worst ${a.reduce((x, y) => Math.max(x, y), 0).toFixed(3)} ms over ${a.length}`;
 console.log('-- decision time per action --');
 console.log('  new (aiNext, whole side): ' + tm(timesNew) + ` (${retimed} re-timed, raw worst ${rawWorst.toFixed(3)} ms)`);
 console.log('  legacy (planFor + planAction, one unit): ' + tm(timesOld));
@@ -450,6 +553,65 @@ console.log('-- duels started by the new AI --');
 const duelRate = sd => duelSt[sd].asked / Math.max(1, duelSt[sd].battles);
 for (let sd = 0; sd < 2; sd++) { const d = duelSt[sd], pb = d.perBattle; console.log(`  ${sd ? 'defender' : 'attacker'}: ${duelRate(sd).toFixed(2)} challenges per battle (${d.asked} in ${d.battles}); accepted ${pct(d.accepted, d.asked)}, won ${pct(d.won, Math.max(1, d.accepted))} of accepted, vs commander ${pct(d.vsCmd, d.asked)}, by a general already refused this battle ${pct(d.reask, d.asked)}; battles with 0 / 1–2 / 3–4 / 5+ challenges: ${pb.filter(x => x === 0).length} / ${pb.filter(x => x >= 1 && x <= 2).length} / ${pb.filter(x => x >= 3 && x <= 4).length} / ${pb.filter(x => x >= 5).length}`); }
 
+// 战场事件（第六版）
+const evGate = { ok: true, info: 'events off' };
+if (EVENTS) {
+  const nnE = res[3].filter(r => !r.error && r.ev);
+  const cnt = (l, f) => l.filter(f).length;
+  console.log(`-- battle events (new atk / new def, ${nnE.length} battles) --`);
+  const byP = {};
+  for (const r of nnE) (byP[r.ev.posture] = byP[r.ev.posture] || []).push(r);
+  const heldOf = new Map((sweep.holdAll || []).map(h => [h.sp, h]));   // 同一场一律据城死守的结果
+  const heldW = l => { const h = l.map(r => heldOf.get(r.sp)).filter(Boolean); return h.length ? `, held ${pct(cnt(h, r => r.win), h.length)}` : ''; };
+  console.log('  defender postures chosen: ' + SG.BattleEvents.ORDER.filter(id => byP[id]).map(id => `${SG.BattleEvents.POSTURES[id].name} ${byP[id].length} (atk win ${pct(cnt(byP[id], r => r.win), byP[id].length)}${id === 'hold' ? '' : heldW(byP[id])}, ${avg(byP[id], r => r.days).toFixed(1)} d, timeouts ${cnt(byP[id], r => r.timeout)})`).join(', '));
+  if (args.verbose && heldOf.size) for (const id of SG.BattleEvents.ORDER) if (id !== 'hold' && byP[id]) console.log(`    ${id}: fell but held when holding ` + byP[id].filter(r => r.win && heldOf.get(r.sp) && !heldOf.get(r.sp).win).map(r => r.sp.label).join(' ') + ' | held but fell when holding ' + byP[id].filter(r => !r.win && heldOf.get(r.sp) && heldOf.get(r.sp).win).map(r => r.sp.label).join(' '));
+  const ap = {};
+  for (const r of nnE) ap[r.ev.approach] = (ap[r.ev.approach] || 0) + 1;
+  console.log('  attacker approach: ' + Object.keys(ap).map(k => k + ' ' + ap[k]).join(', ') + `; ambushes sprung ${sum(nnE, r => r.ev.ambush)}, spotted ${sum(nnE, r => r.ev.spot)}, supply raids ${cnt(nnE, r => r.ev.raid)}, fall-backs ${cnt(nnE, r => r.ev.fallback)}`);
+  const bb = nnE.filter(r => r.ev.band), ee = nnE.filter(r => r.ev.enc);
+  const nob = nnE.filter(r => !r.ev.band);
+  console.log(`  with bandits: atk win ${pct(cnt(bb, r => r.win), bb.length)}, ${avg(bb, r => r.days).toFixed(1)} d, timeouts ${pct(cnt(bb, r => r.timeout), bb.length)}; without: atk win ${pct(cnt(nob, r => r.win), nob.length)}, ${avg(nob, r => r.days).toFixed(1)} d, timeouts ${pct(cnt(nob, r => r.timeout), nob.length)}`);
+  console.log(`  bandits in ${bb.length} of ${nnE.length} (${pct(bb.length, nnE.length)}; late ${cnt(bb, r => r.ev.late)}), encounters in ${ee.length} (${pct(ee.length, nnE.length)}: ` + Object.keys(SG.BattleEvents.ENC).map(k => k + ' ' + cnt(ee, r => r.ev.enc === k)).join(', ') + `); bandit actions ${evSt.bandActs}`);
+  const pr = l => `atk win ${pct(cnt(l, r => r.win), l.length)}, ${avg(l, r => r.days).toFixed(1)} d, timeouts ${pct(cnt(l, r => r.timeout), l.length)}`;
+  let hold = null;
+  const agg = { n: 0, w: 0, hn: 0, hw: 0 };   // 各方略（据城死守以外）在电脑会考虑它的对局里合计的攻方胜率，与同样对局据城死守比
+  if (SWEEP.length) {
+    console.log(`  forced posture (${SWEEP.length} setups, no bandits / encounters):`);
+    hold = sweep.posture.hold.length ? cnt(sweep.posture.hold, r => r.win) / sweep.posture.hold.length : 0;
+    for (const id of SG.BattleEvents.ORDER) {
+      const l = sweep.posture[id];
+      if (!l.length) { console.log(`    ${id.padEnd(7)} never applicable`); continue; }
+      const w = cnt(l, r => r.win) / l.length;
+      // 与同样对局的据城死守比（只比这一方略能用的那些对局）
+      const same = sweep.posture.hold.filter(h => l.some(r => r.sp === h.sp));
+      const hw = same.length ? cnt(same, r => r.win) / same.length : hold;
+      // 关卡只看电脑会考虑这一方略的对局（兵力、粮草也合适）；强行在所有对局里摆出来的只作参考
+      const lo0 = l.filter(r => r.ev.ok.indexOf(id) >= 0), so0 = sweep.posture.hold.filter(h => lo0.some(r => r.sp === h.sp));
+      if (id !== 'hold') { agg.n += lo0.length; agg.w += cnt(lo0, r => r.win); agg.hn += so0.length; agg.hw += cnt(so0, r => r.win); }
+      if (args.verbose && id !== 'hold') console.log(`      held but fell with ${id}: ` + l.filter(r => r.win && same.some(h => h.sp === r.sp && !h.win)).map(r => r.sp.label).join(' ') + ` | fell when held but held with ${id}: ` + l.filter(r => !r.win && same.some(h => h.sp === r.sp && h.win)).map(r => r.sp.label).join(' '));
+      const lo = l.filter(r => r.ev.ok.indexOf(id) >= 0), so = sweep.posture.hold.filter(h => lo.some(r => r.sp === h.sp));
+      console.log(`    ${id.padEnd(7)} ${String(l.length).padStart(3)} battles: ${pr(l)}, def loss ${pct(avg(l, r => r.lossD), 1)}; same setups held: atk win ${pct(hw, 1)}; where the computer would consider it (${lo.length}): ${pct(cnt(lo, r => r.win), lo.length)} vs held ${pct(cnt(so, r => r.win), so.length)}` + (id === 'ambush' ? `; ambushes sprung ${sum(l, r => r.ev.ambush)} (spotted ${sum(l, r => r.ev.spot)})` : id === 'raid' ? `; raids ${cnt(l, r => r.ev.raid)}` : ''));
+    }
+    const ha = sweep.holdAll || [], hm = nnE.filter(r => ha.some(h => h.sp === r.sp));
+    // 主对局里本来就选了据城死守的那些，与全量守城对局应当一模一样（同种子、同方略）
+    const same = hm.filter(r => r.ev.posture === 'hold'), sameEq = same.filter(r => { const h = ha.find(x => x.sp === r.sp); return h && h.win === r.win && h.days === r.days && h.lossA === r.lossA; });
+    if (ha.length) console.log(`  every defender holds the city (${ha.length}): ${pr(ha)}, def loss ${pct(avg(ha, r => r.lossD), 1)} vs postures as chosen ${pr(hm)}, def loss ${pct(avg(hm, r => r.lossD), 1)}; battles where hold was chosen anyway replay identically: ${sameEq.length} of ${same.length}`);
+    const bl = sweep.band, nb = nnE.filter(r => bl.some(b => b.sp === r.sp));
+    console.log(`  bandits in every battle (${bl.length}): ${pr(bl)} vs the same battles as rolled (bandits in ${cnt(nb, r => r.ev.band)}) ${pr(nb)}; bands wiped by atk ${sum(bl, r => r.ev.bandBy[0])} / def ${sum(bl, r => r.ev.bandBy[1])} units, fled ${sum(bl, r => r.ev.bandLeft)} of ${sum(bl, r => r.ev.bandN)} units; types ` + Object.keys(SG.BattleEvents.BANDS).map(k => k + ' ' + cnt(bl, r => r.ev.band === k)).join(', ') + `; all battles: bandit attacks on atk ${evSt.bandHits[0]} (${evSt.bandDmg[0]} troops) / def ${evSt.bandHits[1]} (${evSt.bandDmg[1]}), actions against bandits atk ${evSt.vsBand[0]} / def ${evSt.vsBand[1]}`);
+    for (const k of Object.keys(sweep.enc)) {
+      const l = sweep.enc[k];
+      console.log(`  forced ${k.padEnd(7)} (${l.length}): claimed by atk ${cnt(l, r => r.ev.encBy === 0)}, def ${cnt(l, r => r.ev.encBy === 1)}, nobody ${cnt(l, r => r.ev.encBy < 0)}; items ` + ['legendary', 'epic', 'rare', 'uncommon'].map(x => x + ' ' + cnt(l, r => r.ev.item === x)).join(', ') + `; ${pr(l)}`);
+    }
+    const bandDelta = bl.length ? Math.abs(cnt(bl, r => r.win) / bl.length - cnt(nb, r => r.win) / Math.max(1, nb.length)) : 0;
+    const encClaim = Object.keys(sweep.enc).reduce((a, k) => a + cnt(sweep.enc[k], r => r.ev.encBy >= 0), 0), encN = Object.keys(sweep.enc).reduce((a, k) => a + sweep.enc[k].length, 0);
+    const okP = SG.BattleEvents.ORDER.filter(id => sweep.posture[id].length >= 3).length;
+    // 方略的分量：电脑挑的方略 vs 一律据城死守（同样的全部对局）。逐一指定的方略只有每六场一场、对照的守城对局重复计入，噪声太大，只作参考
+    const dP = ha.length && hm.length ? cnt(hm, r => r.win) / hm.length - cnt(ha, r => r.win) / ha.length : 0;
+    evGate.ok = okP >= 6 && Object.keys(byP).length >= 6 && dP <= 0.06 && dP >= -0.10 && bandDelta <= 0.08 && encClaim >= 0.5 * encN;
+    evGate.info = `postures usable ${okP}/8, chosen ${Object.keys(byP).length}; postures as chosen vs every defender holding: atk win ${pct(cnt(hm, r => r.win), hm.length)} vs ${pct(cnt(ha, r => r.win), ha.length)} (${dP >= 0 ? '+' : ''}${(dP * 100).toFixed(1)} pp); bandits in every battle shift atk win ${(bandDelta * 100).toFixed(1)} pp; encounters claimed ${pct(encClaim, encN)}`;
+  }
+}
+
 // ------------------------------------------------------------ 关卡 --
 const rate = k => { const ok = res[k].filter(r => !r.error); return ok.filter(r => r.win).length / Math.max(1, ok.length); };
 const lossOf = (k, f) => { const ok = res[k].filter(r => !r.error); return ok.reduce((a, r) => a + r[f], 0) / Math.max(1, ok.length); };
@@ -459,6 +621,7 @@ const gates = [
   ['new attacker beats legacy defender ≥ 15 pp more often than legacy attacker', (rate(1) - rate(0)) * 100 >= 15, `${((rate(1) - rate(0)) * 100).toFixed(1)} pp`],
   // 关卡 2、3 在第五版火计改为按施计者兵力折算（每放一次约为普通攻击的 1.3 倍）后改写：此前新守方多守住的约 15 个百分点，
   // 主要来自隔墙连放「三倍于普通攻击、不吃反击」的火计；规则改后它与旧守方守住的比例相当，优势在于保住兵力。
+  // 第六版（战场事件开）：旧守方（第四版电脑）不懂方略，一律据城死守（fight()）；新守方按方略出城的场次只占三成，两道门槛照旧
   ['new defender holds against legacy attacker at least as often as legacy defender, and loses ≥ 10 pp fewer troops', rate(0) - rate(2) >= -0.005 && (lossOf(0, 'lossD') - lossOf(2, 'lossD')) * 100 >= 10,
     `holds ${((rate(0) - rate(2)) * 100).toFixed(1)} pp more, troops lost ${(lossOf(2, 'lossD') * 100).toFixed(1)}% vs ${(lossOf(0, 'lossD') * 100).toFixed(1)}%`],
   ['day-30 endings ≤ 12% in every pairing with the new AI, and ≤ legacy/legacy + 2 pp', Math.max(toRate(1), toRate(2), toRate(3)) <= Math.min(0.12, toRate(0) + 0.02), `new/legacy ${(toRate(1) * 100).toFixed(1)}%, legacy/new ${(toRate(2) * 100).toFixed(1)}%, new/new ${(toRate(3) * 100).toFixed(1)}% (legacy/legacy ${(toRate(0) * 100).toFixed(1)}%)`],
@@ -475,6 +638,8 @@ const gates = [
   ['duels: challenges per battle attacker 0.8–2.0, defender 0.5–2.0; ≤ 15% by a general already refused', duelRate(0) >= 0.8 && duelRate(0) <= 2 && duelRate(1) >= 0.5 && duelRate(1) <= 2 && (duelSt[0].reask + duelSt[1].reask) <= 0.15 * Math.max(1, duelSt[0].asked + duelSt[1].asked),
     `attacker ${duelRate(0).toFixed(2)}, defender ${duelRate(1).toFixed(2)}, re-asked ${pct(duelSt[0].reask + duelSt[1].reask, duelSt[0].asked + duelSt[1].asked)}`],
   ['same tactic on the same target again on the same day ≤ 5% of tactic uses', repSt.repeats <= 0.05 * Math.max(1, repSt.tactics), pct(repSt.repeats, repSt.tactics)],
+  // 第六版：守方方略（电脑挑的 vs 同样的全部对局一律据城死守）、山贼（每场都有 vs 同样对局照常掷骰）、奇遇（有人夺得）
+  ['events: ≥ 6 of 8 postures usable in ≥ 3 sweep setups and ≥ 6 chosen; postures as the computer picks them change atk win vs every defender holding the city by −10…+6 pp; bandits in every battle shift atk win ≤ 8 pp; ≥ 50% of encounters claimed', evGate.ok, evGate.info],
 ];
 let failed = 0;
 console.log('-- gates --');

@@ -36,7 +36,14 @@
   const T = 2;
   const ORIGIN = { x: 400, y: 0, z: 0 };   // Unity 坐标
   const GRAVITY = 9.81;
-  const SIDE_BAR = ['#73bfff', '#ff806b'];  // C#：攻方 (0.45,0.75,1)，守方 (1,0.5,0.42)
+  const SIDE_BAR = ['#73bfff', '#ff806b', '#e0a040'];  // C#：攻方 (0.45,0.75,1)，守方 (1,0.5,0.42)；第六版：第三方（贼寇 / 奇遇）赭黄
+  const sideIx = u => (u.side > 1 ? 2 : u.side === 1 ? 1 : 0);
+  // 第六版：第三方部队的旗色（贼寇褐、隐士灰绿、商队土黄）与名牌上的小字
+  const BAND_HEX = { band: '#8a5a2b', hermit: '#7d8a6a', caravan: '#b08a3e' };
+  const bandKey = u => (u.enc === 'hermit' ? 'hermit' : u.enc === 'caravan' ? 'caravan' : 'band');
+  // 名牌前的小方块字（英文界面换成一个字母，data-no-i18n 不再翻译）
+  const isEn = () => !!(SG.I18n && typeof SG.I18n.isEn === 'function' && SG.I18n.isEn());
+  const BAND_TAG = { band: ['贼', 'B'], hermit: ['隐', 'H'], caravan: ['商', 'C'] };
   const FIRE_LIGHT = 4;                       // 点光源强度（three，decay 1；C# intensity 3 / range 6 略降以免过曝）
   const FIRE_FLARE = 1.8;                     // 火计起火的第一秒：光源与地面火光加强的倍数
   const HEAT_TINT = new THREE.Color(1, 0.42, 0.1);   // 被火计灼烧的部队染成橙色
@@ -520,7 +527,46 @@
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);}
 .sg-uinfo .sg-bar>i{display:block;height:100%;border-radius:.2em;transition:width .35s ease;}
 .sg-uinfo.sel{border-color:rgba(255,226,140,.95);box-shadow:0 .3em .9em rgba(0,0,0,.38),0 0 0 1px rgba(243,201,105,.35),inset 0 1px 0 rgba(255,255,255,.09);}
+/* 第六版：第三方（贼寇 / 隐士 / 商队）与伏兵的名牌、地图标记 */
+.sg-uinfo .sg-utag{display:inline-block;font-size:.72em;line-height:1.25;padding:0 .28em;margin-right:.3em;border-radius:.25em;vertical-align:.08em;
+  color:#1b130a;background:#e0a040;box-shadow:0 0 0 1px rgba(0,0,0,.35);font-family:var(--f-brush,inherit);}
+.sg-uinfo .sg-utag.hid{background:#5e7a5a;color:#eef3e4;}
+.sg-uinfo.side2{border-color:rgba(224,160,64,.6);}
+.sg-uinfo.hid{opacity:.78;border-style:dashed;}
+.sg-bmark{position:absolute;left:0;top:0;transform:translate(-50%,-100%);pointer-events:none;z-index:-25;display:flex;align-items:center;gap:.3em;
+  font:600 clamp(11px,calc(.9vmin + .4vmax),15px)/1.1 "SG Kai","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;color:#f5eddb;white-space:nowrap;
+  text-shadow:0 1px 2px rgba(0,0,0,.8);}
+.sg-bmark b{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:.3em;font-family:var(--f-brush,inherit);font-size:1.15em;
+  color:#fff7e6;background:var(--c);border:1px solid rgba(255,240,200,.7);box-shadow:0 .2em .6em rgba(0,0,0,.45),inset 0 0 .4em rgba(0,0,0,.35);
+  animation:sgBmark 1.6s ease-in-out infinite;}
+.sg-bmark span{padding:.12em .4em;border-radius:.3em;background:rgba(12,10,8,.72);border:1px solid rgba(243,201,105,.35);}
+@keyframes sgBmark{0%,100%{transform:translateY(0)}50%{transform:translateY(-.18em)}}
+.sg-side2{color:#e0a040;}
+.sg-postag{color:#e8c25a;}
+.sg-scout{display:flex;flex-direction:column;gap:.5em;text-align:left;}
+.sg-scout-row{display:flex;gap:.65em;align-items:flex-start;line-height:1.45;}
+.sg-scout-row>b{flex:none;display:inline-grid;place-items:center;width:1.75em;height:1.75em;margin-top:-.1em;border-radius:.3em;
+  font-family:var(--f-brush,inherit);font-weight:400;color:#fff3dc;background:var(--v6-zhu,#a3301e);box-shadow:inset 0 0 0 1px rgba(255,230,180,.35),0 .1em .3em rgba(0,0,0,.4);}
+.sg-scout-row.k-band>b{background:#8a5a2b;}
+.sg-scout-row.k-enc>b{background:var(--v6-gold,#d6b26a);color:#1b130a;}
+.sg-scout-row.k-hint>b{background:#5e7a5a;}
+.sg-scout-row.k-force>b,.sg-scout-row.k-food>b{background:#3d4a5c;}
+.sg-scout-row.k-hint>span{color:#b9c9b0;font-style:italic;}
+.sg-reward{display:flex;gap:1em;align-items:center;text-align:left;}
+.sg-reward-icon{flex:none;filter:drop-shadow(0 .2em .5em rgba(0,0,0,.5));}
+.sg-reward-text{display:flex;flex-direction:column;gap:.3em;line-height:1.45;}
+.sg-reward-name{font-family:var(--f-brush,inherit);font-size:1.4em;color:var(--v6-gold-hi,#ecd39a);}
+.sg-reward-name small{font-family:inherit;font-size:.6em;margin-left:.5em;padding:.05em .4em;border-radius:.3em;border:1px solid currentColor;vertical-align:.2em;}
+.sg-reward-name.r-epic{color:#d2a8ff;}
+.sg-reward-name.r-legendary{color:#ffb75e;}
+.sg-reward-name.r-rare{color:#8cc4ff;}
 @media (max-height:540px){
+  .sg-scout{gap:.3em;font-size:.92em;}
+  .sg-reward-text{font-size:.92em;}
+  .sg-post-note,.sg-post-note+br{display:none;}
+}
+@media (max-height:540px){
+  .sg-bmark span{display:none;}
   .sg-uinfo{font-size:11px;min-width:0;padding:.22em .5em .34em .9em;border-radius:.45em;
     box-shadow:0 .2em .5em rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);}
   .sg-uinfo .sg-stripe{left:.22em;top:.22em;bottom:.22em;width:.3em;}
@@ -2160,7 +2206,7 @@ float sgCutCov( vec3 p, bool keepBehind ) {
       // 兼容旧接口：受击闪白 / 火计灼烧 / 必杀着色写到 material.flash / flashColor，每帧转给人物模型
       this.material = { flash: 0, flashColor: new THREE.Color(1, 1, 1) };
       this._mesh = null;
-      this.ring = SG.Gfx.mesh(flatDisc(0.95), view.sideRing[unit.side === 0 ? 0 : 1], { castShadow: false, receiveShadow: false });
+      this.ring = SG.Gfx.mesh(flatDisc(0.95), view.sideRing[sideIx(unit)], { castShadow: false, receiveShadow: false });
       this.ring.position.y = 0.04;
       this.ring.renderOrder = 2;
       this.group.add(this.ring);
@@ -2180,7 +2226,7 @@ float sgCutCov( vec3 p, bool keepBehind ) {
       // 第三版：人物模型与动作
       this.fig = null; this.horse = null; this.figRoot = null; this.sold = [];
       this.anim = { t: Math.random() * 4, act: null, actT: 0, moving: 0, gait: 'walk', last: new THREE.Vector3(), routing: false, tintKey: '' };
-      this.culture = view.cultureOf(unit.side);
+      this.culture = unit.side > 1 && unit.gen && unit.gen.culture ? unit.gen.culture : view.cultureOf(unit.side);   // 第六版：贼寇 / 奇遇按其本地文化
       this.group.position.copy(this.pos);
       this.group.rotation.y = SG.yawToThree(this.yaw);
       this.anim.last.copy(this.pos);
@@ -2220,7 +2266,7 @@ float sgCutCov( vec3 p, bool keepBehind ) {
     _buildFigures() {
       const u = this.u, hex = cssHex(this.col);
       const g = this.fig = SG.Figure.general(u.gen, { color: hex, lod: 'mid', mounted: true });
-      const h = this.horse = SG.Figure.horse({ color: hex, lod: 'mid', seed: (u.gen.id | 0) % 5, culture: this.culture, general: true,
+      const h = this.horse = SG.Figure.horse({ color: hex, lod: 'mid', seed: Math.abs(u.gen.id | 0) % 5, culture: this.culture, general: true,
         armor: this.culture === 'persia' || this.culture === 'sarmatian' ? 'scale' : 'cloth' });
       h.mount(g);
       const root = this.figRoot = new THREE.Group();
@@ -2318,7 +2364,7 @@ float sgCutCov( vec3 p, bool keepBehind ) {
       const bar = document.createElement('div');
       bar.className = 'sg-bar';
       const fill = document.createElement('i');
-      fill.style.background = `linear-gradient(90deg, ${SIDE_BAR[u.side === 0 ? 0 : 1]}, ${SG.Gfx.shade(SIDE_BAR[u.side === 0 ? 0 : 1], 0.35).getStyle()})`;
+      fill.style.background = `linear-gradient(90deg, ${SIDE_BAR[sideIx(u)]}, ${SG.Gfx.shade(SIDE_BAR[sideIx(u)], 0.35).getStyle()})`;
       bar.appendChild(fill);
       card.appendChild(stripe); card.appendChild(name); card.appendChild(bar);
       const stem = document.createElement('i');   // 标签被挤开时连回部队的引线
@@ -2361,12 +2407,16 @@ float sgCutCov( vec3 p, bool keepBehind ) {
       }
       if (this.info) {
         const I = this.info;
-        const text = (u.commander ? '<span class="sg-star">★</span>' : '') + SG.esc(u.gen.name) + '<span class="sg-tr">' + u.troops + '</span>';
+        // 第六版：第三方的小字（贼 / 隐 / 商）、藏着的伏兵（本方与观战时才看得到）标「伏」
+        const en = isEn() ? 1 : 0;
+        const tag = (u.side > 1 ? '<span class="sg-utag" data-no-i18n>' + BAND_TAG[bandKey(u)][en] + '</span>' : '') + (u.hidden ? '<span class="sg-utag hid" data-no-i18n>' + (u.stealth ? ['潜', 'S'] : ['伏', 'A'])[en] + '</span>' : '');
+        const text = tag + (u.commander ? '<span class="sg-star">★</span>' : '') + SG.esc(u.gen.name) + '<span class="sg-tr">' + u.troops + '</span>';
         if (text !== I.lastText) { I.name.innerHTML = text; I.lastText = text; I.dirty = true; }
         const max = Math.max(1, SG.maxTroops ? SG.maxTroops(u.gen) : (u.gen.maxTroops || u.troops || 1));
         const w = M.clamp01(u.troops / max);
         if (w !== I.lastW) { I.fill.style.width = (w * 100).toFixed(1) + '%'; I.lastW = w; }
         I.card.classList.toggle('cmd', !!u.commander);
+        I.card.classList.toggle('hid', !!u.hidden);
         I.anchor.classList.toggle('cmd', !!u.commander);
         I.card.style.visibility = u.alive ? '' : 'hidden';
       }
@@ -2665,7 +2715,7 @@ float sgCutCov( vec3 p, bool keepBehind ) {
       this.group.add(this.cursorGlow);
       this.hlGeo = flatDisc(T * 0.5);
       // 部队脚下的阵营光环（攻方蓝、守方红，与兵力条同色）
-      this.sideRing = [0, 1].map(i => SG.Gfx.unlit(SIDE_BAR[i], SG.Gfx.ringTexture, 0.7));
+      this.sideRing = [0, 1, 2].map(i => SG.Gfx.unlit(SIDE_BAR[i], SG.Gfx.ringTexture, 0.7));
       // 粒子与光（绘制顺序：烟尘 → 火底热光 → 火舌 → 火花 / 炽热火芯）
       this.glow = new ParticlePool(1200, THREE.AdditiveBlending, 1.0, 14);   // 火花、法术光点、火芯
       this.flame = new ParticlePool(1400, THREE.NormalBlending, 1.0, 13, flameTexture());
@@ -2698,7 +2748,12 @@ float sgCutCov( vec3 p, bool keepBehind ) {
         this.group.add(this._blobs.mesh);
       }
       lap('fx');
-      for (const u of m.units) this.createUnit(u, u.side === 0 ? atkCol : defCol);
+      for (const u of m.units) {
+        const v = this.createUnit(u, u.side === 0 ? atkCol : u.side === 1 ? defCol : SG.Gfx.color(BAND_HEX[bandKey(u)]));
+        if (u.pending || !u.alive) v.group.visible = false;   // 第六版：迟到的贼寇在杀到之前不出现
+      }
+      this.viewer = -1;   // 第六版：看棋盘的一方（控制器设定；−1 = 观战，伏兵也看得到）
+      this.syncHidden();
       lap('units');
       // 人物模型：分片预载（面部贴图、模板、士兵群动作烘焙）后再建，不卡住开场；this.ready 在部队模型就绪后兑现
       this.ready = this.crowd ? this._prepareFigures() : Promise.resolve(this);
@@ -4058,6 +4113,74 @@ float sgCutCov( vec3 p, bool keepBehind ) {
     }
     refresh(u) { const v = this.vis(u); if (v) v.refresh(); }
 
+    // ---------------------------------------------------------- 第六版：伏兵、迟到的贼寇、奇遇标记 --
+    // 按模型同步各部队的显隐：敌方藏着的伏兵（u.hidden）对 this.viewer 一方不可见；本方与观战时照常显示（名牌标「伏」）。
+    // 返回此刻由隐转显的部队（调用方播 appear）
+    syncHidden() {
+      const out = [];
+      for (const v of this.visuals.values()) {
+        const u = v.u;
+        if (!u.alive) continue;
+        const cloak = !!u.hidden && this.viewer >= 0 && u.side !== this.viewer;
+        if (cloak && v.group.visible) { v.group.visible = false; v.cloaked = true; }
+        else if (!cloak && v.cloaked) { v.cloaked = false; out.push(u); }
+        v.refresh();
+      }
+      return out;
+    }
+    // 部队现身（伏兵杀出、贼寇从边缘杀入）：摆到所在格、扬起烟尘
+    async appear(u, opt) {
+      const v = this.vis(u);
+      if (!v || this.disposed) return;
+      v.cloaked = false;
+      this.place(u);
+      v.group.visible = true;
+      v.bucket = -1;
+      v.refresh();
+      if (v.info) v.info.card.style.visibility = '';
+      const p = this.tile(u.x, u.y);
+      this._emit(this.dust, p.clone().add(new THREE.Vector3(0, 0.4, 0)), 22, { color: C(0.55, 0.48, 0.36), alpha: 0.75, life: 0.9, speed: 1.6, size: 0.9, sizeEnd: 2.2, gravity: -0.05, radius: 0.7, drag: 1.6 });
+      if (v.act) v.act('special');
+      if (opt && opt.text) this.floatText(p.clone().add(new THREE.Vector3(0, 2.2, 0)), opt.text, opt.color || '#f3c969', 36);
+      await this._sleep(opt && opt.wait !== undefined ? opt.wait : 0.45);
+    }
+    // 把部队的画面摆回模型所在的格子（守方改了方略、重新布阵之后）
+    place(u) {
+      const v = this.vis(u);
+      if (!v) return;
+      if (u.x < 0 || u.y < 0) { v.group.visible = false; return; }
+      v.pos.copy(this.tile(u.x, u.y));
+      v.group.position.copy(v.pos);
+      v.anim.last.copy(v.pos);
+      v._ringKey = null;
+      v.facing = u.side === 0 ? 90 : -90;
+    }
+    // 地图上的标记（奇遇的秘藏 / 野马群、攻方的粮草）：印章式的小牌，跟随格子
+    mark(key, x, y, glyph, color, title) {
+      if (typeof document === 'undefined' || !SG.UI || !SG.UI.follow) return;
+      injectStyle();
+      this._marks = this._marks || new Map();
+      const old = this._marks.get(key);
+      if (old && old.x === x && old.y === y && old.glyph === glyph) return;
+      this.unmark(key);
+      const el = document.createElement('div');
+      el.className = 'sg-bmark';
+      el.style.setProperty('--c', color || '#f3c969');
+      el.innerHTML = '<b data-no-i18n>' + SG.esc(glyph) + '</b>' + (title ? '<span>' + SG.esc(title) + '</span>' : '');
+      const pos = this.tile(x, y).add(new THREE.Vector3(0, 1.25, 0));
+      const f = SG.UI.follow(el, () => pos, { offsetY: 0, hideBeyond: 90 });
+      this._marks.set(key, { el, f, x, y, glyph });
+      const p = this.tile(x, y);
+      this._emit(this.glow, p.clone().add(new THREE.Vector3(0, 0.5, 0)), 10, { color: SG.Gfx.color(color || '#f3c969'), alpha: 0.9, life: 0.8, speed: 0.8, size: 0.4, sizeEnd: 0.1, gravity: -0.3, radius: 0.5, drag: 1 });
+    }
+    unmark(key) {
+      const k = this._marks && this._marks.get(key);
+      if (!k) return;
+      try { k.f.remove(); } catch (e) { /* 忽略 */ }
+      if (k.el.parentNode) k.el.parentNode.removeChild(k.el);
+      this._marks.delete(key);
+    }
+
     // 溃散：士兵倒地、战马人立，随后沉入地下消失
     async rout(u) {
       const v = this.vis(u);
@@ -4356,6 +4479,7 @@ float sgCutCov( vec3 p, bool keepBehind ) {
       this.disposed = true;
       for (const v of this.visuals.values()) v.dispose();
       this.visuals.clear();
+      if (this._marks) for (const k of [...this._marks.keys()]) this.unmark(k);
       if (this.crowd) { try { this.crowd.dispose(); } catch (e) { console.error(e); } this.crowd = null; }
       this.clearHighlights();
       for (const mat of this.hlMats.values()) mat.dispose();

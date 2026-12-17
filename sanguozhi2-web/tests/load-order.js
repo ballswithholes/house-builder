@@ -41,6 +41,7 @@ const DEPS = {
   'js/strategy-ai.js': ['js/model.js', 'js/econ.js', 'js/migrate-v4.js'],
   'js/battle-math.js': ['js/econ.js', 'js/strategy-ai.js'],
   'js/battle-model.js': ['js/battle-math.js', 'js/strategy-ai.js', 'js/model.js'],
+  'js/battle-events.js': ['js/battle-model.js'],
   'js/music.js': ['js/audio.js'],
   'js/music-inst.js': ['js/music.js'],
   'js/music-han.js': ['js/music-inst.js'],

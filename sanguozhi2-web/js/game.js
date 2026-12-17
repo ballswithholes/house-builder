@@ -488,14 +488,14 @@
       // 进入战略画面后由 StrategyScreen 按「昼夜光影」改为跟随时钟）
       try { if (this.map && this.map.setMood) this.map.setMood('title'); } catch (e) { /* 地图无氛围 */ }
       rig.inputEnabled = false;
-      // ?start=<势力键>：直接开局（测试 / 版式检查用）
-      let quick = null;
-      try { quick = new URLSearchParams(location.search).get('start'); } catch (e) { quick = null; }
+      // ?start=<势力键>：直接开局（测试 / 版式检查用）；&scen=world 用世界剧本
+      let quick = null, quickScen = 'classic';
+      try { const q = new URLSearchParams(location.search); quick = q.get('start'); if (q.get('scen') === 'world') quickScen = 'world'; } catch (e) { quick = null; }
       if (quick) {
         try {
-          SG.ScenarioData = scenarioOf('classic');
-          await this.ensureMap('classic');
-          SG.G = SG.GameState.newGame(quick, 'classic');
+          SG.ScenarioData = scenarioOf(quickScen);
+          await this.ensureMap(quickScen);
+          SG.G = SG.GameState.newGame(quick, quickScen);
           { const d = new URLSearchParams(location.search).get('diff'); if (d === 'easy' || d === 'hard') SG.G.difficulty = d; }
           preloadPortraits();
           rig.desiredYaw = 0;

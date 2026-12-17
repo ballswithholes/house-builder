@@ -142,7 +142,7 @@
   const FRONT = 2.05;        // 列阵时前排离中线的距离
   const SP_F = 0.54, SP_L = 0.62;
   const FOG = [0.86, 0.84, 0.78];
-  const SIDE_COLOR = ['#73bfff', '#ff806b'];
+  const SIDE_COLOR = ['#73bfff', '#ff806b', '#e0a040'];   // 第六版：side 2 = 贼寇 / 奇遇（赭黄）
   const FORM_NAMES = ['方圆', '长蛇', '鱼鳞', '鹤翼', '偃月', '锋矢', '雁行', '衡轭'];
   const KIND_NAME = { plain: '平原', forest: '森林', hill: '山丘', mountain: '山岳', river: '河川', wall: '城墙', gate: '城门', castle: '本城' };
   const KAI = (SG.Fonts && SG.Fonts.brush) || '"STKaiti","Kaiti SC","KaiTi","BiauKai","Songti SC","Noto Serif SC",serif,"WenQuanYi Zen Hei"';
@@ -2684,7 +2684,7 @@ void main() {
     let after = side.troopsAfter === undefined ? before : Math.round(+side.troopsAfter || 0);
     after = clamp(after, 0, before);
     return {
-      gen, name: String(gen.name || '无名'), side: side.side === 1 ? 1 : 0,
+      gen, name: String(gen.name || '无名'), side: side.side === 1 ? 1 : side.side === 2 ? 2 : 0, label: side.label ? String(side.label) : null,
       color: hexOf(side.color || '#808080'),
       before, after, loss: before - after,
       formation: formIndex(side.formation !== undefined ? side.formation : gen.formation),
@@ -4679,7 +4679,7 @@ html.sg-clash-on #ui .sg-screens>:not(.sg-clash),html.sg-clash-on #ui .sg-toasts
         pic.appendChild(portraitEl(info.gen, info.color, u * 5.6, k === 0, 'angry'));   // 头像默认朝左；左侧攻方镜像朝向敌军
         const meta = el('div', 'sg-clash-meta', null, side);
         const me = sc.playerSide !== null && sc.playerSide === info.side;
-        el('div', 'sg-clash-name', `<b>${esc(info.name)}</b><em class="${me ? 'me' : ''}">${me ? '我军' : (info.side === 0 ? '攻方' : '守方')}</em>`, meta);
+        el('div', 'sg-clash-name', `<b>${esc(info.name)}</b><em class="${me ? 'me' : ''}">${me ? '我军' : esc(info.label || (info.side === 0 ? '攻方' : info.side === 2 ? '贼寇' : '守方'))}</em>`, meta);
         el('div', 'sg-clash-form', `<i>◆</i>${esc(formName(info.formation))}之阵`, meta);
         const tr = el('div', 'sg-clash-tr', null, side);
         const num = el('div', 'sg-clash-num', null, tr);
@@ -5127,15 +5127,23 @@ html.sg-clash-on #ui .sg-screens>:not(.sg-clash),html.sg-clash-on #ui .sg-toasts
     fromBattle(model, a, t, beforeA, beforeT, extra) {
       const g = SG.G;
       const fac = u => {
+        if (u.side === 2) return u.enc === 'hermit' ? '#7d8a6a' : u.enc === 'caravan' ? '#b08a3e' : '#8a5a2b';   // 第六版：贼寇 / 隐士 / 商队
         const st = model && model.setup;
         const idx = st ? (u.side === 0 ? st.attacker : st.defender) : -1;
         const f = g && g.factions && idx >= 0 ? g.factions[idx] : null;
         return f ? (SG.factionColor ? SG.factionColor(f) : f.color) : '#808080';
       };
       const form = u => (u.form && u.form.name) || u.formation;
+      // 第六版：第三方的称呼（贼寇按种类，奇遇的隐士 / 商队）
+      const lab = u => {
+        if (u.side !== 2) return null;
+        if (u.enc) return u.enc === 'hermit' ? '隐士' : '商队';
+        const B = SG.BattleEvents && SG.BattleEvents.BANDS && SG.BattleEvents.BANDS[u.band];
+        return B ? B.name : '贼寇';
+      };
       const o = {
-        attacker: { gen: a.gen, side: a.side, color: fac(a), troopsBefore: beforeA, troopsAfter: a.troops, formation: form(a), culture: a.gen && a.gen.culture },
-        defender: { gen: t.gen, side: t.side, color: fac(t), troopsBefore: beforeT, troopsAfter: t.troops, formation: form(t), culture: t.gen && t.gen.culture },
+        attacker: { gen: a.gen, side: a.side, color: fac(a), troopsBefore: beforeA, troopsAfter: a.troops, formation: form(a), culture: a.gen && a.gen.culture, label: lab(a) },
+        defender: { gen: t.gen, side: t.side, color: fac(t), troopsBefore: beforeT, troopsAfter: t.troops, formation: form(t), culture: t.gen && t.gen.culture, label: lab(t) },
         terrain: model && model.map ? model.map[t.x][t.y] : 0,
         special: null,
         playerSide: null,

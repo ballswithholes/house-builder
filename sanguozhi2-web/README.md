@@ -20,10 +20,11 @@ text on the page and on canvases using the dictionary in `js/i18n-en.js`.
   the steppe (鲜卑, 拓跋, 乌桓, 南匈奴), the Tarim city-states, 交州, 林邑 and 扶南,
   the Kushan Empire, the Deccan and Tamil kingdoms and Sri Lanka, Parthia and
   its vassal kings, Arabia, Aksum and Kush, and Rome under 康茂德 with the
-  peoples beyond its frontier — 70 factions, about 200 cities and 500 generals
+  peoples beyond its frontier — 70 factions, about 200 cities and 800 generals
   linked by land and sea routes. The research behind it, with sources and the
   liberties taken for gameplay, is in `research/` (start with `WORLD.md`;
-  the v3 additions are in `research/v3/`).
+  the v3 additions are in `research/v3/`, the v6 generals for the cultures
+  outside China in `research/v6/`).
 
 ## Features
 
@@ -80,10 +81,33 @@ text on the page and on canvases using the dictionary in `js/i18n-en.js`.
   also hit harder in battle: each level above 1 adds 4% to attack, defence and
   tactic power (老练, shown on the battle card and in the general's details).
   Under 委任 the AI casts learned tactics such as 伪报 and 挑拨.
-- **单挑** is a side-view fighting game (keyboard: ←→ move, ↑ jump, J light,
-  K heavy, L guard, U parry, I special; touch: on-screen pad and buttons).
-  A parry staggers the opponent and opens an unblockable counter; it has a
-  longer cooldown than attacks and guard. Damage and speed come from 武力.
+- **Battlefield strategies and events** (v6, `js/battle-events.js`): defenders no
+  longer always wait behind the walls. They pick a strategy from their strength,
+  food and the terrain on the attacker's road — 据城死守 hold the city, 出城迎击 sally
+  out, 扼守要隘 hold a pass or bridge, 半渡而击 strike at the ford, 依山布阵 take the
+  hills, 设伏 hidden ambushers in woods or hills, 内外夹击 a flank force that charges
+  when you reach the gates, 劫粮 a raid on your supply depot — and change it as the
+  fight turns. The computer attacker varies its approach too. Defending, you choose
+  the strategy (your advisor recommends one); attacking, a scout's report tells you
+  what they are doing, as accurately as your officers' intelligence allows, and
+  never where the ambush is. In about one battle in six a bandit band (山贼, 马贼,
+  海寇, 沙盗, 流寇 by terrain) joins as a third side that preys on both armies and pays
+  food, gold, morale, horses and now and then an item when routed. About one in 25
+  brings a rare encounter — a hermit warrior, a caravan, a hidden cache, a wild horse
+  herd — that awards a rare, epic or legendary item to whoever claims it first.
+  Position counts: flanking (夹击 ×1.15), adjacent allies (合击 ×1.05), high ground
+  ×1.1, a target in a river ×1.15, an ambush ×1.35, dug-in posts take ×0.8, and a
+  rout shakes nearby allies; the attack preview lists every modifier.
+- **单挑** is a side-view fighting game (keyboard: ←→ move, hold away from the foe to
+  guard, ↑ jump, ↓ crouch, J light, K medium, L heavy (hold to charge), K+L leaping
+  chop, U parry, I special, Q / E skills; touch: on-screen pad and buttons).
+  Every general has two cooldown skills from their weapon and style, and famous
+  warriors a signature one; heavy blows that meet lock blades (拼刀, mash to win).
+  Each general's own combo is five steps — four strikes and a named finisher — shown
+  with the full move list on an arcade-style 出招表 before the fight. A parry
+  staggers the opponent and opens an unblockable counter. Computer opponents fight
+  as 猛攻, 稳守 or 诡变. Damage and speed come from 武力, but a well-played general
+  10 war weaker still wins about half the time.
 - **Interface** (v6, `css/ui-v6.css`): matte lacquer panels framed by two fine gold
   rules with folded corners, flat vermilion seals for the main actions, paper slips
   for notes, and brush-written titles. Buttons light their gold rule and draw a thin

@@ -10,6 +10,11 @@
        播放各自的 V.specialFx 风格；电脑的 'special' / 'tactic' 计划走同一条路径（plan.special / plan.tactic）。
      子菜单（必杀 / 策略 / 目标 / 阵型）取消时回到行动菜单；行动菜单本身取消时与旧版相同（移动过则待机）。
      情报卡：姓名旁显示等级（Lv）与经验进度条（SG.Progress.expInfo）。
+   第六版（js/battle-events.js，Mdl.ev）：开战时斥候回报（E.report，伏兵不点破）；玩家亲自守城时先挑方略（E.setPosture）；
+     移动一律先 Mdl.move 再按 Mdl.lastMove.path 播放（伏兵让部队停在半路：现身、伏击、本次行动作废）；
+     syncEvents() 在每一手之后：伏兵现身（V.syncHidden / appear）、迟到的贼寇杀入（ev.arrived）、逃走的离场、
+     Mdl.ev.news 逐条提示（奇遇所得的宝物用 SG.ItemArt.icon 弹窗）、地图标记（秘藏 / 野马群 / 粮草）。
+     第三方（side 2：贼寇、隐士、商队）在顶栏另列兵力，行动阶段显示「贼寇」；攻击目标的预览列出地利（夹击、居高临下……）。
    ========================================================================== */
 (function () {
   const SG = window.SG;
@@ -20,7 +25,17 @@
   const MUTED = '#a8a194';
   const GOOD = '#73d98c';                       // UIKit.Good (0.45,0.85,0.55)
   // C# SideColor：攻方 (0.45,0.75,1)，守方 (1,0.5,0.42)
-  function sideColor(s) { return s === 0 ? '#73bfff' : '#ff806b'; }
+  function sideColor(s) { return s === 0 ? '#73bfff' : s === 2 ? '#e0a040' : '#ff806b'; }   // 第六版：side 2 = 贼寇 / 奇遇
+  // 第六版：第三方部队的称呼（贼寇按种类；奇遇的隐士 / 商队）
+  function bandLabel(u) {
+    if (!u || u.side !== 2) return '';
+    if (u.enc) return u.enc === 'hermit' ? '隐士' : '商队';
+    const B = SG.BattleEvents && SG.BattleEvents.BANDS && SG.BattleEvents.BANDS[u.band];
+    return B ? B.name : '贼寇';
+  }
+  // 小方块里的一个字：英文界面换成字母（元素带 data-no-i18n）
+  const glyph = (zh, en) => (SG.I18n && typeof SG.I18n.isEn === 'function' && SG.I18n.isEn() ? en : zh);
+  const ROLE_NAME = { field: '城前列阵', pass: '扼守要隘', ford: '沿河列阵', hill: '依山布阵', ambush: '埋伏', flank: '屯于侧翼', raid: '劫粮' };
   function G() { return SG.G; }
   function UI() { return SG.UI; }
   function sfx(name, vol) { try { if (SG.Sfx) SG.Sfx.play(name, vol === undefined ? 0.8 : vol); } catch (e) { /* 无音频 */ } }
@@ -159,6 +174,8 @@
       window.addEventListener('keydown', this._onKey);
       this.buildHud();
       this.updateHud();                          // 开场横幅期间顶栏即显示日数 / 兵力 / 粮草
+      V.viewer = this.playerSide;                // 第六版：敌方的伏兵对玩家不可见（观战时都看得到）
+      try { V.syncHidden(); this.syncMarks(); } catch (e) { console.error(e); }
       try {
         const an = G().factions[s.attacker].name;
         const dn = s.defender >= 0 ? G().factions[s.defender].name : '守军';
@@ -167,6 +184,7 @@
         await SG.wait(1.6);
         // 人物模型分片就绪后再开始第一回合（最多再等 4 秒；没有 figure.js 时 V.ready 立即兑现）
         if (V.ready) await Promise.race([V.ready, SG.wait(4)]);
+        try { await this.openingEvents(); } catch (e) { console.error(e); }
 
         while (Mdl.result === 0) {
           this.updateHud();
@@ -176,6 +194,7 @@
           V.clearHighlights(); V.setCursor(null);
           const newDay = Mdl.endSide();
           for (const u of Mdl.units) V.refresh(u);
+          await this.syncEvents();                 // 第六版：贼寇杀到 / 逃散、方略变化、伏兵撤回
           for (const u of Mdl.units.filter(x => !x.alive && V.isShown(x))) await V.rout(u);
           if (newDay) {
             for (const l of Mdl.dayLog) UI().toast(l, 2.5);
@@ -273,14 +292,19 @@
 
     updateHud() {
       const Mdl = this.M, B = SG.Balance;
-      const side = Mdl.side === 0 ? '<span class="sg-side0">攻方</span>' : '<span class="sg-side1">守方</span>';
+      const side = Mdl.side === 0 ? '<span class="sg-side0">攻方</span>' : Mdl.side === 2 ? '<span class="sg-side2">贼寇</span>' : '<span class="sg-side1">守方</span>';
       const dots = '●'.repeat(Math.max(0, Mdl.ap)) + '○'.repeat(Math.max(0, Mdl.actionPoints(Mdl.side) - Mdl.ap));
       const t0 = sumTroops(Mdl.alive(0)), t1 = sumTroops(Mdl.alive(1));
+      // 第六版：场上的第三方（贼寇 / 隐士 / 商队）另列；伏兵不计入敌方兵力（玩家看不见）
+      const third = Mdl.units.filter(u => u.side === 2 && u.alive);
+      const hidT = s => (this.playerSide >= 0 && s !== this.playerSide ? sumTroops(Mdl.units.filter(u => u.side === s && u.alive && u.hidden)) : 0);
+      const lb = third.length ? (third.every(u => u.enc) ? bandLabel(third[0]) : '贼') : '';
       // 两组：窄屏换行时在分隔符处断开
       this.top.innerHTML =
         `<span>第 <b>${Math.min(Mdl.day, B.BattleDays)}</b>/${B.BattleDays} 日　${side}行动　行动力 <span class="sg-tokens">${dots}</span></span>` +
         `<span class="sg-sep">｜</span>` +
-        `<span><span class="sg-side0">攻</span> <b>${t0}</b>&ensp;粮${Mdl.food[0]}　<span class="sg-side1">守</span> <b>${t1}</b>&ensp;粮${Mdl.food[1]}</span>`;
+        `<span><span class="sg-side0">攻</span> <b>${t0 - hidT(0)}</b>&ensp;粮${Mdl.food[0]}　<span class="sg-side1">守</span> <b>${t1 - hidT(1)}</b>&ensp;粮${Mdl.food[1]}` +
+        (third.length ? `　<span class="sg-side2">${lb}</span> <b>${sumTroops(third)}</b>` : '') + `</span>`;
       const sep = this.top.querySelector('.sg-sep');
       if (sep && sep.previousElementSibling && sep.nextElementSibling) {
         sep.style.display = '';
@@ -331,12 +355,12 @@
       }
       this._cardUnit = u;
       this.card.innerHTML =
-        `<div><span class="sg-card-name">${SG.esc(u.gen.name)}</span>${this.levelChip(u.gen)}<span class="sg-card-sub">${u.side === 0 ? '攻方' : '守方'}${u.commander ? '·主将' : ''}</span></div>` +
+        `<div><span class="sg-card-name">${SG.esc(u.gen.name)}</span>${u.side === 2 ? '' : this.levelChip(u.gen)}<span class="sg-card-sub">${u.side === 0 ? '攻方' : u.side === 2 ? bandLabel(u) : '守方'}${u.commander ? '·主将' : ''}</span></div>` +
         `<div class="sg-bar" style="--c:${sideColor(u.side)};--v:${M.clamp01(u.troops / max).toFixed(3)}"><i class="sg-bar-fill"></i></div>` +
         `<div>兵力 <b>${u.troops}</b>　士气 ${u.morale}　训练 ${u.gen.training}</div>` +
         `<div>武力 ${u.gen.war}　智力 ${u.gen.intel}${this.vetText(u.gen)}</div>` +
         `<div>阵型 <span class="sg-goldc">${f.name}</span>（攻×${f.atk.toFixed(2)} 防×${f.def.toFixed(2)}）${this.critText(u)}</div>` +
-        `<div>地形 ${SG.Defs.terrainName(this.M.map[u.x][u.y])}${u.confused > 0 ? '　<span style="color:#c79bff">混乱中</span>' : ''}</div>` +
+        `<div>地形 ${SG.Defs.terrainName(this.M.map[u.x][u.y])}${u.confused > 0 ? '　<span style="color:#c79bff">混乱中</span>' : ''}${this.roleText(u)}</div>` +
         this.specialLine(u) +
         this.titleLine(u);
       if (SG.Portrait) this.card.prepend(SG.Portrait.el(u.gen, { size: 70, className: u.alive ? '' : 'is-dead' }));
@@ -406,7 +430,7 @@
         const lu = this.unitFromLabel(tp.x, tp.y);
         const t = lu ? { x: lu.x, y: lu.y } : V.tileFromScreen(tp.x, tp.y);
         if (!t) continue;
-        const at = Mdl.unitAt(t.x, t.y);
+        const at = this.visibleUnitAt(t.x, t.y);   // 第六版：敌方藏着的伏兵当作空地
         if (sel == null) {
           if (at) this.showCard(at);
           if (at && at.side === Mdl.side && Mdl.canAct(at)) { sel = at; this.showRange(sel); click(); }
@@ -416,10 +440,10 @@
         const moves = Mdl.moveTargets(sel);
         if (at == null && moves.some(p => samePoint(p, t))) {
           V.clearHighlights();
-          const path = Mdl.pathTo(sel, t);
-          await V.moveUnit(sel, path);
-          Mdl.move(sel, t);
+          await this.moveTo(sel, t);
           if (Mdl.result !== 0) break;
+          // 第六版：中了埋伏（行动作废）或溃散
+          if (!sel.alive || !Mdl.canAct(sel)) { sel = null; V.setCursor(null); continue; }
           V.setCursor(sel);
           await this.actionMenu(sel, true);
           sel = null; V.setCursor(null);
@@ -429,6 +453,7 @@
           V.clearHighlights();
           await this.doAttack(sel, at);
           Mdl.spend(sel); sel = null; V.setCursor(null);
+          await this.syncEvents();
           continue;
         }
         if (at && at.side === Mdl.side && Mdl.canAct(at)) { sel = at; this.showRange(sel); continue; }
@@ -499,7 +524,7 @@
         const tacs = this.tacticsOf(u);
         const tacOk = tacs.filter(t => { try { return Mdl.tacticUsable(u, t).ok && Mdl.tacticTargets(u, t).length > 0; } catch (e) { return false; } }).length;
         const items = [
-          item('攻击', adj.length > 0 ? adj.length + ' 支敌军相邻' : '无相邻敌军', adj.length > 0),
+          item('攻击', adj.length === 1 ? SG.esc(adj[0].gen.name) + this.attackPreview(u, adj[0]) : adj.length > 0 ? adj.length + ' 支敌军相邻' : '无相邻敌军', adj.length > 0),
           item('策略', tacs.length ? '智力 ' + u.gen.intel + '<span class="sg-muted"> · ' + tacs.length + ' 计' + (tacOk < tacs.length ? ' · 可用 ' + tacOk : '') + '</span>' : '<span class="sg-muted">未习计策</span>', tacs.length > 0),
           item('单挑', '武力 ' + u.gen.war, adj.length > 0),
           item('阵型', u.form.name),
@@ -535,6 +560,7 @@
         if (done) break;
       }
       for (const x of Mdl.units) this.V.refresh(x);
+      await this.syncEvents();
     }
 
     // attacker（可缺省）：攻击目标的预览「预计 1100–1500（会心 ×1.5 · 7%）」（COMBAT-V4 §2.5）
@@ -548,10 +574,21 @@
       try {
         const Mdl = this.M;
         if (typeof Mdl.atkExpect !== 'function') return '';
-        const e = Mdl.atkExpect(a, t), lo = Math.max(10, Math.round(e * 0.85)), hi = Math.min(t.troops, Math.max(10, Math.round(e * 1.15)));
+        const pk = typeof Mdl.posMods === 'function' ? Mdl.posMods(a, t).k : 1;
+        const e = Mdl.atkExpect(a, t) * pk, lo = Math.max(10, Math.round(e * 0.85)), hi = Math.min(t.troops, Math.max(10, Math.round(e * 1.15)));
         const Mo = SG.Mods, on = Mo && typeof Mo.critChance === 'function' && !(typeof Mo.critEnabled === 'function' && !Mo.critEnabled()) && SG.BattleModel.critEnabled !== false;
         const p = on ? Mo.critChance(a) : 0, k = on && typeof Mo.critK === 'function' ? Mo.critK(a) : 1.5;
-        return '　预计 ' + Math.min(lo, hi) + '–' + hi + (p > 0 ? `<span style="color:#e8c25a">（会心 ×${k.toFixed(1)} · ${Math.round(p * 100)}%）</span>` : '');
+        return '　预计 ' + Math.min(lo, hi) + '–' + hi + (p > 0 ? `<span style="color:#e8c25a">（会心 ×${k.toFixed(1)} · ${Math.round(p * 100)}%）</span>` : '') + this.posText(a, t);
+      } catch (e) { return ''; }
+    }
+    // 第六版：这一击的地利（夹击、合击、居高临下、半渡而击、伏击、据险）
+    posText(a, t) {
+      try {
+        const Mdl = this.M;
+        if (typeof Mdl.posMods !== 'function') return '';
+        const pm = Mdl.posMods(a, t);
+        if (!pm.tags.length) return '';
+        return '　<span class="sg-postag">' + pm.tags.map(g => SG.esc(g.name) + ' ×' + g.k.toFixed(2).replace(/0$/, '')).join(' · ') + '</span>';
       } catch (e) { return ''; }
     }
 
@@ -675,6 +712,15 @@
       await V.lunge(a, t);
       const beforeA = a.troops, beforeT = t.troops;
       const r = Mdl.attack(a, t);
+      await this.showAttack(a, t, beforeA, beforeT, r);
+    }
+    // 演出一次已结算的普通攻击（攻击画面、受击、会心、溃散）；第六版：伏兵在移动中杀出时也走这里
+    async showAttack(a, t, beforeA, beforeT, r) {
+      const Mdl = this.M, V = this.V;
+      // 第六版：地利（夹击、伏击……）的小字
+      if (r && r.pos && r.pos.tags && r.pos.tags.length) {
+        try { V.floatText(up(V.tile(t.x, t.y), 2.4), r.pos.tags.map(g => g.name).join(' · '), r.pos.ambush ? '#ff9a4d' : GOLD, 30); } catch (e) { /* 忽略 */ }
+      }
       // 攻击画面（SG.Clash：开 / 快 / 关）。电脑行动时 ×1.5，委任时 ×1.8（再乘「快」的 ×2；第五版：一轮里第三次起再 ×1.6）。
       // 第四版（COMBAT-V4 §1.3–§1.4）：攻击画面放慢到 4.86 秒后，电脑行动 ×1.7、委任 ×2.0；clash.js 换上第四版时间轴（有 tlMap）之前仍用第三版的倍率
       if (SG.Clash && SG.Clash.enabled && typeof SG.Clash.play === 'function') {
@@ -903,6 +949,153 @@
       await V.rout(loser);
     }
 
+    // ---------------------------------------------------------- 第六版：战场事件 --
+    // 情报卡的「据守 / 埋伏」一行（守方出城的部队；敌方看不见的伏兵本就不显示）
+    roleText(u) {
+      if (!u || u.side !== 1 || !u.role || u.role === 'garrison' || !ROLE_NAME[u.role]) return '';
+      if (u.hidden && this.playerSide >= 0 && this.playerSide !== 1) return '';
+      const dug = SG.BattleModel.dug && SG.BattleModel.dug(u);
+      return '　<span class="sg-goldc">' + ROLE_NAME[u.role] + (dug ? '（据险）' : '') + '</span>';
+    }
+    // 玩家看得见的部队（敌方藏着的伏兵当作空地）
+    visibleUnitAt(x, y) {
+      const u = this.M.unitAt(x, y);
+      if (u && u.hidden && this.playerSide >= 0 && u.side !== this.playerSide) return null;
+      return u;
+    }
+    // 移动：先结算（伏兵、奇遇、劫粮，见 battle-events.js 的 onMove），再按实际走到的路播放，然后演出途中发生的事
+    async moveTo(u, t) {
+      const Mdl = this.M, V = this.V;
+      const path = Mdl.pathTo(u, t);
+      const ambushed = [];
+      const r = Mdl.move(u, t);
+      await V.moveUnit(u, r && r.path ? r.path : path);
+      if (!r) return null;
+      // 识破的伏兵现身
+      for (const h of r.spotted || []) { await V.appear(h, { text: '识破', color: '#9fd3ff', wait: 0.3 }); }
+      // 伏兵杀出：现身后逐一演出这一轮伏击
+      if (r.ambush && r.ambush.length) {
+        sfx('horn', 0.7);
+        UI().banner('伏兵四起！', r.ambush.map(x => x.unit.gen.name).join('、') + '部杀出', 1.4);
+        for (const x of r.ambush) if (!V.isShown(x.unit)) { ambushed.push(x.unit); await V.appear(x.unit, { text: '伏兵', color: '#ff9a4d', wait: 0.25 }); }
+        for (const x of r.ambush) {
+          if (!x.res) continue;
+          await this.showAttack(x.unit, u, x.beforeA, x.beforeT, x.res);
+          if (!u.alive || Mdl.result !== 0) break;
+        }
+      }
+      await this.syncEvents();
+      return r;
+    }
+    // 每一手之后：伏兵现身、贼寇杀到 / 离场、消息、地图标记、顶栏
+    async syncEvents() {
+      const Mdl = this.M, V = this.V, ev = Mdl.ev;
+      if (!ev || !V || V.disposed) return;
+      try {
+        for (const u of V.syncHidden()) await V.appear(u, { wait: 0.25 });
+        // 迟到的贼寇从边缘杀入
+        if (ev.arrived.length) {
+          const list = ev.arrived.splice(0);
+          const lead = list[0];
+          if (lead) { SG.Game.rig.focusWorld(V.tile(lead.x, lead.y)); this._aiMovedCam = true; }
+          sfx('horn', 0.6);
+          for (const u of list) await V.appear(u, { wait: 0.15 });
+        }
+        // 逃走的贼寇、走远的商队离场
+        for (const u of Mdl.units) if (u.left && V.isShown(u)) { V.vis(u).group.visible = false; V.smoke && V.smoke(V.tile(u.x, u.y)); }
+        await this.flushNews();
+        this.syncMarks();
+        this.updateHud();
+      } catch (e) { console.error(e); }
+    }
+    // 消息（battle-events.js 的 news）：逐条提示；本方夺得奇遇宝物时弹窗（宝物图标）
+    async flushNews() {
+      const ev = this.M.ev;
+      if (!ev) return;
+      const n0 = this._newsN | 0;
+      const list = ev.news.slice(n0);
+      this._newsN = ev.news.length;
+      for (const n of list) {
+        if (n.kind === 'ambush' || n.kind === 'spot') continue;   // 移动时已演出
+        if (n.kind === 'posture' && this.playerSide === n.side && !this.autoPlayer) continue;   // 自己的方略不必报
+        const mine = this.playerSide >= 0 && n.side === this.playerSide;
+        if (n.kind === 'enc' && n.item && mine) { await this.rewardPanel(n); continue; }
+        if ((n.kind === 'enc' || n.kind === 'loot') && n.at) {
+          try { this.V.floatText(up(this.V.tile(n.at.x, n.at.y), 2.2), n.kind === 'enc' ? '奇遇' : '战利品', '#f3c969', 34); } catch (e) { /* 忽略 */ }
+        }
+        if (n.kind === 'raid') sfx('horn', 0.5);
+        UI().toast(SG.esc(n.text), n.kind === 'enc' || n.kind === 'raid' || n.kind === 'band' ? 3 : 2.2);
+      }
+    }
+    // 夺得奇遇的宝物
+    async rewardPanel(n) {
+      const it = n.item;
+      let icon = '';
+      try { if (SG.ItemArt && typeof SG.ItemArt.icon === 'function') { const h = SG.ItemArt.icon(it.id, 72); icon = typeof h === 'string' ? h : (h && h.outerHTML) || ''; } } catch (e) { icon = ''; }
+      const rar = { legendary: '传说', epic: '史诗', rare: '珍品', uncommon: '良品' }[it.rarity] || '';
+      const encName = { hermit: '隐世豪杰', caravan: '商队', cache: '秘藏', herd: '野马群' }[n.enc] || '奇遇';
+      const body = '<div class="sg-reward">' + (icon ? '<div class="sg-reward-icon">' + icon + '</div>' : '') +
+        '<div class="sg-reward-text"><div class="sg-reward-name r-' + SG.esc(it.rarity || 'rare') + '">「' + SG.esc(it.name) + '」' + (rar ? '<small>' + rar + '</small>' : '') + '</div>' +
+        '<div>' + SG.esc(n.text) + '</div>' + (n.gold ? '<div class="sg-muted">另得金 ' + n.gold + '（入府库）</div>' : '') +
+        '<div class="sg-muted">宝物已收入府库，战后可在「宝物」中赐予武将。</div></div></div>';
+      sfx('win', 0.5);
+      await UI().notice('奇遇 · ' + encName, body, { ok: '收下', width: 620, className: 'sg-reward-dlg' });
+    }
+    // 地图标记：奇遇（秘藏 / 野马群）、攻方的粮草
+    syncMarks() {
+      const Mdl = this.M, V = this.V, ev = Mdl.ev;
+      if (!ev || !V || typeof V.mark !== 'function') return;
+      const enc = ev.enc;
+      if (enc && enc.tile && !enc.done) V.mark('enc', enc.tile.x, enc.tile.y, enc.kind === 'herd' ? glyph('马', 'H') : glyph('宝', 'T'), '#c9a227', enc.kind === 'herd' ? '野马群' : '秘藏');
+      else V.unmark('enc');
+      if (ev.depot && !ev.raided) V.mark('depot', ev.depot.x, ev.depot.y, glyph('粮', 'F'), '#6f8f3a', '攻方粮草');
+      else if (ev.depot && ev.raided) V.mark('depot', ev.depot.x, ev.depot.y, glyph('焚', 'X'), '#a3301e', '粮草被劫');
+    }
+    // 开战：玩家亲自守城时先挑方略；随后斥候回报（观战时只提示守方的方略）
+    async openingEvents() {
+      const Mdl = this.M, E = SG.BattleEvents, ev = Mdl.ev;
+      if (!ev || !E) return;
+      if (this.playerSide < 0) {
+        if (ev.posture) UI().toast('守方方略：' + ev.posture.name, 2.4);
+        return;
+      }
+      if (this.playerSide === 1 && !this.autoPlayer) await this.postureMenu();
+      const lines = E.report(Mdl, this.playerSide);
+      if (lines.length) await this.reportPanel(lines);
+      this._newsN = ev.news.length;
+      await this.syncEvents();
+    }
+    async postureMenu() {
+      const Mdl = this.M, V = this.V, E = SG.BattleEvents, ev = Mdl.ev;
+      const opts = E.postureOptions(Mdl);
+      if (!opts) return;
+      const list = opts.list;
+      const rows = list.map(o => {
+        const rec = o.id === ev.pick;
+        const right = !o.geo ? '<span class="sg-muted">' + SG.esc(o.why) + '</span>' : rec ? '<span class="sg-goldc">军师推荐</span>' : !o.ok ? '<span class="sg-muted">' + SG.esc(o.why) + '（仍可选）</span>' : '';
+        return item((rec ? '★ ' : '') + o.name, right, o.geo, SG.esc(E.postureTip(Mdl, o.id)));
+      });
+      const mine = Mdl.alive(1), foes = Mdl.alive(0);
+      const fd = Math.floor(opts.fA);
+      const info = `<span>我军 ${sumTroops(mine)} 人 · 敌军约 ${Math.round(sumTroops(foes) / 100) * 100} 人</span>` +
+        (fd >= SG.Balance.BattleDays ? `<span class="sg-muted">　敌军粮草充足（期限 ${SG.Balance.BattleDays} 日）</span>` : `<span class="sg-muted">　敌军粮草约可支撑 ${Math.max(1, fd)} 日（期限 ${SG.Balance.BattleDays} 日）</span>`) +
+        `<br><span class="sg-muted sg-post-note">主将坐镇本城；其余诸将按方略出城或守门。出城之军折损四成即退回城中。</span>`;
+      const r = await UI().choose('守城方略', rows, info, 760);
+      const id = r >= 0 && list[r].geo ? list[r].id : ev.pick;
+      if (!ev.posture || ev.posture.id !== id || ev.posture.by !== 'player') E.setPosture(Mdl, id);
+      for (const u of Mdl.units) V.place(u);
+      V.syncHidden();
+      for (const u of Mdl.units) V.refresh(u);
+      this.syncMarks();
+      this.updateHud();
+      UI().toast('方略：' + ev.posture.name, 1.6);
+    }
+    async reportPanel(lines) {
+      const ico = { posture: glyph('探', 'S'), hint: glyph('疑', '?'), force: glyph('兵', 'T'), food: glyph('粮', 'F'), band: glyph('贼', 'B'), enc: glyph('奇', '!') };
+      const body = '<div class="sg-scout">' + lines.map(l => '<div class="sg-scout-row k-' + l.kind + '"><b data-no-i18n>' + (ico[l.kind] || ico.posture) + '</b><span>' + SG.esc(l.text) + '</span></div>').join('') + '</div>';
+      await UI().notice('斥候回报', body, { ok: '出阵', width: 640, className: 'sg-scout-dlg' });
+    }
+
     // ---------------------------------------------------------- 电脑 --
     async aiPhase() {
       const Mdl = this.M, V = this.V, dist = SG.BattleModel.dist;
@@ -919,11 +1112,11 @@
           this._aiMovedCam = true;
           this.showCard(u); V.setCursor(u);
           if (plan.move) {
-            const path = Mdl.pathTo(u, plan.move);
-            await V.moveUnit(u, path);
-            Mdl.move(u, plan.move);
+            const mv = await this.moveTo(u, plan.move);
             V.setCursor(u);
             if (Mdl.result !== 0) break;
+            // 第六版：中伏（行动作废）、溃散，或被伏兵拦在半路
+            if (!u.alive || !Mdl.canAct(u) || (mv && mv.stopped)) { if (u.alive && Mdl.canAct(u)) Mdl.spend(u); this.updateHud(); await SG.wait(0.2); continue; }
           }
           if (plan.kind === 'attack') await this.doAttack(u, plan.target);
           else if (plan.kind === 'tactic') await this.doTactic(u, plan.tactic, plan.target);
@@ -936,13 +1129,14 @@
           }
           Mdl.spend(u);
           this.updateHud();
+          await this.syncEvents();
           await SG.wait(0.2);
         }
         V.setCursor(null); this.showCard(null);
         return;
       }
       const enemyDist = u => {
-        const es = Mdl.alive(1 - Mdl.side);
+        const es = Mdl.units.filter(o => o.alive && o.side !== Mdl.side && !o.hidden);
         if (es.length === 0) return 99;
         let m = Infinity;
         for (const e of es) m = Math.min(m, dist(e, u));
@@ -962,11 +1156,10 @@
         this._aiMovedCam = true;
         this.showCard(u); V.setCursor(u);
         if (plan.move) {
-          const path = Mdl.pathTo(u, plan.move);
-          await V.moveUnit(u, path);
-          Mdl.move(u, plan.move);
+          const mv = await this.moveTo(u, plan.move);
           V.setCursor(u);
           if (Mdl.result !== 0) break;
+          if (!u.alive || !Mdl.canAct(u) || (mv && mv.stopped)) { if (u.alive && Mdl.canAct(u)) Mdl.spend(u); continue; }
         }
         const act = Mdl.planAction(u);
         if (act.kind === 'attack') await this.doAttack(u, act.target);

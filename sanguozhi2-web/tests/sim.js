@@ -22,13 +22,16 @@ const vm = require('vm');
 
 global.window = global;
 const root = path.join(__dirname, '..', 'js');
+// 第六版：载入 battle-events.js（守方方略、山贼、奇遇；与游戏一致。每场战术战斗多取一个随机数，故 (1)–(3) 的数字与第五版不同）
 // 第四版：载入 econ.js / battle-math.js（SG.Mods：军队会心 COMBAT-V4 §2、战斗乘数；没有提供者时乘数为 1）——
 // attack() 每次先取一个会心随机数，(1)–(3) 的输出因随机数流后移而与第三版不同（COMBAT-V4 §2.2：只更新输出，不放宽容差）
-for (const f of ['core.js', 'data.js', 'econ.js', 'model.js', 'strategy-ai.js', 'battle-math.js', 'battle-model.js', 'specials-data.js', 'specials.js', 'tactics-data.js']) {
+for (const f of ['core.js', 'data.js', 'econ.js', 'model.js', 'strategy-ai.js', 'battle-math.js', 'battle-model.js', 'battle-events.js', 'specials-data.js', 'specials.js', 'tactics-data.js']) {
   vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f });
 }
 const SG = global.SG;
 const { GameState, Commands, Conquest, StrategyAI, BattleModel, DevKind } = SG;
+// 第六版：规则的单项测试（必杀、计策、单挑、成长……手摆的局面）不要战场事件；runBattle()（(1b)(1c) 的电脑对战）照游戏打开
+BattleModel.events = false;
 
 // 一致性检查（两组测试共用）
 function checkConsistency(g) {
@@ -144,7 +147,9 @@ function runBattle(seed, pr, stats) {
   const src = g.cityByKey(pr[0]); const tgt = g.cityByKey(pr[1]);
   const atk = g.officersIn(src).filter(x => x.troops > 0).slice(0, 5);
   const s = Conquest.prepare(src.owner, src, tgt, atk, 3000, 0);
-  const Mdl = new BattleModel(s);
+  BattleModel.events = true;
+  let Mdl;
+  try { Mdl = new BattleModel(s); } finally { BattleModel.events = false; }
   let guard = 0;
   while (Mdl.result === 0 && guard++ < 2000) {
     for (let pass = 0; pass < 4 && Mdl.result === 0; pass++) {
@@ -164,6 +169,7 @@ function runBattle(seed, pr, stats) {
           Mdl.move(u, plan.move);
         }
         if (Mdl.result !== 0) break;
+        if (!u.alive || u.acted) continue;   // 第六版：中了埋伏（溃散或失去本次行动）
         const act = Mdl.planAction(u);
         if (act.kind === 'attack') {
           const r = Mdl.attack(u, act.target);
