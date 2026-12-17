@@ -1193,7 +1193,10 @@ void main() {
     const culture = String(scn.culture || defCult || 'han');
     let biome = typeof scn.biome === 'number' ? BIOME_NAMES[scn.biome] : scn.biome;
     if (!BIOME_LOOK[biome]) biome = cultPick(BIOME_OF, culture, 'temperate');
-    return Object.assign({ culture, biome, wall: cultPick(WALL_STYLE, culture, 'han'), house: cultPick(HOUSE_STYLE, culture, 'han'), coast: !!scn.coast }, BIOME_LOOK[biome]);
+    // 花木表（SG.LPProps.flora）：这个文化（+ 城池纬度）的树与路边小景；SG.Clash.FLORA = false 时照旧
+    let flora = null;
+    try { if (SG.Clash && SG.Clash.FLORA === false) flora = null; else if (SG.LPProps && SG.LPProps.flora) flora = SG.LPProps.flora(culture, typeof scn.lat === 'number' ? scn.lat : undefined); } catch (e) { flora = null; }
+    return Object.assign({ culture, biome, wall: cultPick(WALL_STYLE, culture, 'han'), house: cultPick(HOUSE_STYLE, culture, 'han'), coast: !!scn.coast, flora }, BIOME_LOOK[biome]);
   }
   function pickTree(look, rnd) {
     let tot = 0;
@@ -1555,7 +1558,9 @@ void main() {
     const pickT = () => pickTree(look, rnd);
     // 近景框边的树：在本群落的树种里挑「大冠」的一种（温带仍是松 / 阔叶）
     const nearT = () => { const t = pickT(); return t === 'scrub' ? 'broad' : t === 'poplar' ? 'broad' : t; };
-    const tree = (x, z, s, type, near) => { if (dry(x, z) < 1.5) return; if (lp) { LPS.tree(x, H(x, z) - 0.05, z, s, type || pickT(), look, Math.abs(Math.round(x * 13 + z * 7)) % 97); return; } treeInto(z < -14 ? BF : B, x, H(x, z) - 0.05, z, s * (type === 'palm' || (!type && look.trees[0][0] === 'palm') ? 1.25 : 1), type || pickT(), leafC(), Math.abs(Math.round(x * 13 + z * 7)) % 97, near); };
+    // 修订：近景框边的树与村舍旁的树（feat 为真）取花木表的点景树，按出现的次序轮换（featN 只在 LP 路径里计数）
+    let featN = 0;
+    const tree = (x, z, s, type, near, feat) => { if (dry(x, z) < 1.5) return; if (lp) { LPS.tree(x, H(x, z) - 0.05, z, s, type || pickT(), look, Math.abs(Math.round(x * 13 + z * 7)) % 97, near || feat ? featN++ : null); return; } treeInto(z < -14 ? BF : B, x, H(x, z) - 0.05, z, s * (type === 'palm' || (!type && look.trees[0][0] === 'palm') ? 1.25 : 1), type || pickT(), leafC(), Math.abs(Math.round(x * 13 + z * 7)) % 97, near); };
     if (kind === 'forest') {
       const nF0 = Math.round(110 * Math.min(1, 0.55 + look.treeK * 0.45));
       for (let k = 0; k < nF0; k++) {
@@ -1583,6 +1588,13 @@ void main() {
         tree(x, z, 2 + rnd.nextDouble() * 1.4, null, false);
       }
       for (const [x, z, s] of [[-12.8, -2.5, 2.8], [13.6, -3.4, 3.0]]) tree(x, z, s, look.biome === 'temperate' ? 'broad' : nearT(), true);
+      // 修订（LP）：两军身后的两翼再立四棵点景树（花木表的 feature：汉地的桃与竹、倭的樱、罗马的柏与伞松……）——
+      // 原来的散树离得远又避开中景，画面里认不出是哪一方水土；位置固定，只微调（按哈希），不进河与海
+      if (lp && look.flora && look.flora.feature) for (const [x0, z0, s] of [[-12.4, -7.6, 3.0], [12.2, -8.4, 3.1], [-9.8, -12.2, 2.9], [9.6, -12.8, 2.9]]) {
+        const x = x0 + (lhash(x0, z0, 74) - 0.5) * 1.2, z = z0 + (lhash(x0, z0, 75) - 0.5) * 1.2;
+        if (kind === 'river' && Math.abs(x - RIVER.x) < 4) continue;
+        tree(x, z, s, 'broad', false, true);
+      }
       // 田间村舍（平原、河川）：按防守城池的文化（灰瓦、白墙赤陶瓦、平顶土坯、毡帐、长屋、圆屋、干栏、茅屋）
       if (kind === 'plain' || kind === 'river') {
         for (let k = 0; k < 6; k++) {
@@ -1593,7 +1605,7 @@ void main() {
           const z = lp ? z0 + (lhash(x, z0, 22) - 0.5) * 8 : z0;
           if (dry(x, z) < 3) continue;
           if (lp) {
-            if (lhash(x, z0, 21) < 0.22) { tree(x + 1.9, z - 0.8, 1.8, look.house === 'flat' ? 'palm' : look.biome === 'temperate' ? 'broad' : nearT(), false); continue; }
+            if (lhash(x, z0, 21) < 0.22) { tree(x + 1.9, z - 0.8, 1.8, look.house === 'flat' ? 'palm' : look.biome === 'temperate' ? 'broad' : nearT(), false, true); continue; }
             const yaw = (lhash(x, z0, 23) - 0.5) * 1.2, hs = 0.85 + lhash(x, z0, 24) * 0.25;
             LPS.house(look.house, x, H(x, z) - 0.03, z, hs, yaw);
             const c = lhash(x, z0, 25), side = lhash(x, z0, 26) < 0.5 ? -1 : 1, cx = x + side * (2.3 + c * 0.6), cz = z + 1.1 + c * 0.8;
@@ -1604,12 +1616,40 @@ void main() {
               else if (c < 0.9) LPS.add(dryHouse ? 'wall_stone' : 'fence_wood', { seed: 0 }, cx, H(cx, cz) - 0.02, cz, yaw + Math.PI / 2 * side * 0.2, FIG_S * 0.9);
             }
           } else houseInto(BF, look.house, x, H(x, z), z, rnd, 1);
-          tree(x + 1.9, z - 0.8, 1.8, look.house === 'flat' ? 'palm' : look.biome === 'temperate' ? 'broad' : nearT(), false);
+          tree(x + 1.9, z - 0.8, 1.8, look.house === 'flat' ? 'palm' : look.biome === 'temperate' ? 'broad' : nearT(), false, true);
         }
       }
     } else {
       // 城外两侧的树
       for (const [x, z, s] of [[-12.6, -2.2, 2.9], [-10.4, -5.6, 2.5], [14.4, -3.6, 2.7]]) tree(x, z, s, look.biome === 'temperate' ? 'broad' : nearT(), true);
+    }
+    // 文化小景（SG.LPProps.flora 的 props）：两军身后的中景与两翼各摆几处——汉地的石灯、碑、阙，倭的鸟居，草原的敖包、石人，
+    // 罗马的断柱、里程碑……不进两军交锋处与镜头正前方，不进河、海、城墙后；位置与选样只按哈希，地形的随机数序列不变
+    if (lp && look.flora && look.flora.props && look.flora.props.length) {
+      const FP = SG.LPProps.floraPick, PR = look.flora.props;
+      const spots = walled ? [[-13.2, -1.6], [13.6, -2.4], [-11.4, 2.6]] : [[-10.8, -5.4], [10.2, -6.0], [-4.6, -8.8], [5.4, -8.2], [-14.4, -1.2], [14.6, -2.0], [-8.2, -12.5], [8.8, -13.2]];
+      let used = null;
+      spots.forEach(([x0, z0], i) => {
+        if (lhash(x0, z0, 61) < 0.22) return;                 // 空出一两处
+        const x = x0 + (lhash(x0, z0, 62) - 0.5) * 1.6, z = z0 + (lhash(x0, z0, 63) - 0.5) * 1.4;
+        if (dry(x, z) < 2.5) return;
+        if (kind === 'river' && Math.abs(x - RIVER.x) < RIVER.w + RIVER.bank + 0.8) return;
+        if (walled && z < WALL_Z + 1.2) return;
+        // 头一处取表里最有代表性的一样（权重最大的），其余按权重随机，同一样不连着摆
+        let it = i === 0 ? PR.reduce((a, c) => (c[1] > a[1] ? c : a), PR[0]) : FP(PR, lhash(x0, z0, 64));
+        if (it === used && PR.length > 1) it = FP(PR, lhash(x0, z0, 65));
+        used = it;
+        LPS.floraProp(it, x, H(x, z) - 0.02, z, (lhash(x0, z0, 66) - 0.5) * 0.6);
+      });
+      // 荒地的矮植物（针茅、红柳、蕨）：花木表里灌木 / 矮灌的替身，散在两军周围的草地上
+      const SH = (look.flora.slots.scrub || look.flora.slots.bush || []).filter(q => q[0] !== 'bush');
+      if (SH.length && !walled) for (let i = 0; i < 16; i++) {
+        const x = (lhash(i, 3, 68) * 2 - 1) * 15, z = 2.5 - lhash(i, 5, 69) * 14;
+        if (Math.abs(x) < 6.5 && Math.abs(z - ZC) < 3.6) continue;
+        if (dry(x, z) < 2 || (kind === 'river' && Math.abs(x - RIVER.x) < RIVER.w + RIVER.bank)) continue;
+        const it = FP(SH, lhash(i, 7, 70)), o = it[2] ? Object.assign({ seed: i & 3 }, it[2]) : { seed: i & 3 };
+        LPS.add(it[0], o, x, H(x, z) - 0.02, z, lhash(i, 9, 71) * 6.283, FIG_S * (1.0 + 0.4 * lhash(i, 11, 72)));
+      }
     }
     // 登陆：海滩上搁浅的小船（攻方身后）
     if (coast) {
@@ -2128,6 +2168,9 @@ void main() {
   // 景物：LPProps 的配方经 LP.Scatter 实例化（同一配方 / 种子 / 选项的副本一次绘制 + 一次墨线），远处的块换远景细节
   // 镜头固定在两军前方：远近细节按位置一次定好（z < LP_FAR_Z 用远景细节、不投影），每种几何体只一个实例化网格 + 一个实例化墨线
   const LP_FAR_Z = -14;
+  // 花木表的树位（= 第三版的树种名）；花、红叶、金叶不乘群落的干湿色
+  const LP_SLOTS = { broad: 1, pine: 1, poplar: 1, palm: 1, cypress: 1, olive: 1, acacia: 1, umbrella: 1 };
+  const LP_SHOWY = { tree_blossom: 1, tree_autumn: 1, tree_huyang: 1, tree_pomegranate: 1, tamarisk: 1 };
   class LPSet {
     constructor() { this.sc = new SG.LP.Scatter({ chunk: 0, name: 'ClashProps' }); this.n = 0; this.tris = 0; }
     add(name, opts, x, y, z, yaw, scale, tint) {
@@ -2145,7 +2188,7 @@ void main() {
     }
     size(name, opts) { const g = SG.LPProps.geometry(name, opts || {}); return g.size; }
     // 树：type 为第三版的树种名，s ≈ 树高（场景单位）
-    tree(x, y, z, s, type, look, seed) {
+    tree(x, y, z, s, type, look, seed, feat) {
       const h = lhash(x, z, 5), b = look.biome;
       let name;
       switch (type) {
@@ -2160,10 +2203,34 @@ void main() {
         case 'scrub': return this.bush(x, y, z, s * 0.42, look, 'round', [1.06, 1.0, 0.8]);
         default: name = b === 'tropical' ? (h < 0.3 ? 'bamboo' : 'tree_huai') : b === 'steppe' || b === 'savanna' ? 'tree_elm' : h < 0.4 ? 'tree_huai' : h < 0.7 ? 'tree_oak' : 'tree_elm';
       }
-      const sd = (seed | 0) & 1, sz = this.size(name, { seed: sd }), k = 1.2 * s / Math.max(0.1, sz[1]);
-      const dry = b === 'steppe' || b === 'desert' || b === 'savanna' ? [1.06, 1.02, 0.86] : b === 'boreal' || b === 'alpine' ? [0.92, 0.97, 0.98] : [1, 1, 1];
+      // 花木表：防守城池的文化在这个树位上换成的树（约 9 单位见方的一片里只取表中两种——成片的竹、桃、柏；只按位置哈希，
+      // 地形的随机数序列不变）。换上的树按模型的真实高矮缩放（花树、芭蕉矮，杨、悬铃木高）
+      const F = look.flora, slot = type === 'broad2' || !LP_SLOTS[type] ? 'broad' : type, list = F && F.slots[slot];
+      let opts = null, rel = 1;
+      if (feat != null && F && F.feature && F.feature.length && type !== 'scrub') {
+        // 点景树（框住画面的近景树、村舍旁的树）：依次取这一地最有代表性的几种
+        const it = F.feature[((feat | 0) % F.feature.length + F.feature.length) % F.feature.length];
+        name = it[0]; opts = it[2] || null; rel = -1;
+      } else if (list && list.length) {
+        const FP = SG.LPProps.floraPick, cx = Math.floor(x / 9), cz = Math.floor(z / 9), a = FP(list, lhash(cx, cz, 51));
+        let b2 = a;
+        for (let i = 0; i < 4 && b2 === a && list.length > 1; i++) b2 = FP(list, lhash(cx, cz, 53 + i * 7));
+        const it = lhash(x, z, 57) < 0.6 ? a : b2;
+        name = it[0]; opts = it[2] || null; rel = -1;
+      }
+      const sd = (seed | 0) & 1, o = opts ? Object.assign({ seed: sd }, opts) : { seed: sd }, sz = this.size(name, o);
+      if (rel < 0) rel = Math.min(1.25, Math.max(0.5, sz[1] / 8.6));
+      const k = 1.2 * s * rel / Math.max(0.1, sz[1]);
+      const dry = LP_SHOWY[name] ? [1, 1, 1] : b === 'steppe' || b === 'desert' || b === 'savanna' ? [1.06, 1.02, 0.86] : b === 'boreal' || b === 'alpine' ? [0.92, 0.97, 0.98] : [1, 1, 1];
       const v = 0.93 + lhash(x, z, 9) * 0.14;
-      return this.add(name, { seed: sd }, x, y, z, lhash(x, z, 7) * 6.283, k, [dry[0] * v, dry[1] * v, dry[2] * v]);
+      return this.add(name, o, x, y, z, lhash(x, z, 7) * 6.283, k, [dry[0] * v, dry[1] * v, dry[2] * v]);
+    }
+    // 文化小景（石灯、碑、鸟居、敖包、断柱……）：按米建模的道具缩到场景尺寸，正面朝镜头
+    floraProp(it, x, y, z, yaw, k) {
+      const sd = Math.floor(lhash(x, z, 67) * 4) & 3, o = it[2] ? Object.assign({ seed: sd }, it[2]) : { seed: sd }, sz = this.size(it[0], o);
+      // 宽大的（黑帐、佛塔）收一收，免得比村舍还大
+      const sc = FIG_S * (k || 1.15) * Math.min(1, 5.2 / Math.max(sz[0], sz[2]));
+      return this.add(it[0], o, x, y, z, yaw || 0, sc);
     }
     bush(x, y, z, w, look, variant, tint) {
       const sz = this.size('bush', { variant: variant || 'pilot' }), k = w / Math.max(0.1, sz[0]);
@@ -5029,7 +5096,7 @@ html.sg-clash-on #ui .sg-screens>:not(.sg-clash),html.sg-clash-on #ui .sg-toasts
     const T = model && model.terrain;
     const out = { culture: (T && T.culture) || (t && t.gen && t.gen.culture) || 'han', biome: T && T.biome, coast: false };
     // 第四版：城门楼牌匾的城名、战场当前的时刻（攻击画面与战场同一时刻）
-    try { const tg = model && model.setup && model.setup.target; if (tg && tg.name) out.city = String(tg.name); } catch (e) { /* 无 */ }
+    try { const tg = model && model.setup && model.setup.target; if (tg && tg.name) out.city = String(tg.name); if (tg && typeof tg.lat === 'number') out.lat = tg.lat; } catch (e) { /* 无 */ }
     try { const st = SG.Gfx && SG.Gfx.moodState ? SG.Gfx.moodState() : null; if (st && typeof st.hour === 'number') out.hour = st.hour; } catch (e) { /* 无 */ }
     try {
       const G = T && T.grid;

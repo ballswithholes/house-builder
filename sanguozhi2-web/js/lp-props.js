@@ -48,7 +48,7 @@
              （clutter 另有 caravan_load 驼队货包 · bronze_drum 铜鼓）
      building house_han 汉式民居 · house_thatch 茅屋 · house_med 地中海民居 · house_mud 平顶土屋 · dome_hall 穹顶殿 ·
              stupa 佛塔（窣堵坡） · watchtower 望楼 · gate_tower 城门楼 · city_wall 城墙段 · wall_segment 墙段 · tower_round 圆塔
-   花木表：SG.LPProps.flora(culture, lat?) → { key, region, slots: { broad, pine, poplar, palm, … }, wet, props, cairn }（各文化 / 地域
+   花木表：SG.LPProps.flora(culture, lat?) → { key, region, feature, slots: { broad, pine, poplar, palm, … }, wet, props, cairn }（各文化 / 地域
         的树种与小景，表项为 [配方, 权重, 选项?]；战场、交锋画面按它换树、摆小物件）· SG.LPProps.floraPick(list, r) → 表项
    建筑部件（给城池工作流组合用）：SG.LPProps.parts.*(M, opts) 直接画进一个 LP.MeshBuilder（当前变换下）：
      hanRoof（歇山 xieshan / 庑殿 hip / 悬山 gable / 攒尖 pyramid；筒瓦、瓦当、起翘、正脊与鸱吻）· thatchRoof（loaf Lanternvale 圆顶 / gable / hip）· terracottaRoof ·
@@ -4253,13 +4253,15 @@
   //          树位：broad 阔叶 · pine 针叶 · poplar 杨 · palm 棕榈 · olive 橄榄 · cypress 柏 · acacia 金合欢 · umbrella 伞形树 ·
   //          bush 灌木 · scrub 荒地矮灌（表中的 'bush' 表示保留原来的灌木）
   //   wet    水边的树；props 路口、村边的小物件 [配方, 权重, 选项?]；cairn 草原石堆的替身
+  //   feature 最能代表这一地的两三种树（交锋画面里框住画面的近景树、村舍旁的树依次取用）
   // 同一文化按纬度另有南北两种（江南多竹与柳，塞北多杨与松；罗马的北疆是栎与桦，南岸是椰枣与橄榄）。
   const VAR = v => ({ variant: v });
   const FLORA = {
     han: {
       region: 'east',
+      feature: [['tree_blossom', 1, VAR('peach')], ['bamboo', 1], ['tree_blossom', 1, VAR('red')]],
       slots: {
-        broad: [['tree_huai', 3], ['tree_elm', 2], ['tree_oak', 1.5], ['tree_blossom', 2.4, VAR('peach')], ['tree_blossom', 1.3, VAR('plum')], ['tree_blossom', 0.8, VAR('red')], ['bamboo', 2.6], ['tree_autumn', 0.9, VAR('maple')], ['tree_autumn', 0.8, VAR('ginkgo')]],
+        broad: [['tree_huai', 3], ['tree_elm', 2], ['tree_oak', 1.5], ['tree_blossom', 2.8, VAR('peach')], ['tree_blossom', 1.3, VAR('plum')], ['tree_blossom', 0.9, VAR('red')], ['bamboo', 3], ['tree_autumn', 0.9, VAR('maple')], ['tree_autumn', 0.8, VAR('ginkgo')]],
         pine: [['tree_pine_cloud', 1.3], ['tree_pine', 1]],
         poplar: [['tree_poplar', 2], ['bamboo', 1.2]],
         umbrella: [['tree_pine_cloud', 1]],
@@ -4269,6 +4271,7 @@
     },
     han_s: {
       base: 'han',
+      feature: [['bamboo', 1], ['tree_blossom', 1, VAR('plum')], ['tree_willow', 1]],
       slots: {
         broad: [['tree_huai', 2], ['tree_elm', 1], ['tree_oak', 1], ['tree_blossom', 2, VAR('peach')], ['tree_blossom', 1.6, VAR('plum')], ['tree_blossom', 0.8, VAR('red')], ['bamboo', 4], ['tree_autumn', 0.6, VAR('maple')], ['tree_autumn', 0.6, VAR('ginkgo')], ['tree_willow', 0.8]],
         pine: [['tree_pine_cloud', 1.5], ['tree_pine', 0.8]],
@@ -4277,6 +4280,7 @@
     },
     han_n: {
       base: 'han',
+      feature: [['tree_blossom', 1, VAR('peach')], ['tree_poplar', 1], ['tree_pine_cloud', 1]],
       slots: {
         broad: [['tree_huai', 3], ['tree_elm', 3], ['tree_oak', 1.5], ['tree_blossom', 2, VAR('peach')], ['tree_blossom', 0.6, VAR('red')], ['tree_autumn', 0.8, VAR('maple')], ['tree_autumn', 0.6, VAR('ginkgo')], ['bamboo', 0.5]],
         pine: [['tree_pine', 1.2], ['tree_pine_cloud', 1]],
@@ -4285,6 +4289,7 @@
     },
     korea: {
       region: 'east',
+      feature: [['tree_autumn', 1, VAR('maple')], ['tree_pine_cloud', 1], ['tree_blossom', 1, VAR('peach')]],
       slots: {
         broad: [['tree_oak', 3], ['tree_elm', 1.5], ['tree_birch', 1], ['tree_blossom', 1.6, VAR('peach')], ['tree_blossom', 1, VAR('cherry')], ['tree_autumn', 1.8, VAR('maple')], ['tree_autumn', 0.8, VAR('ginkgo')], ['bamboo', 0.6]],
         pine: [['tree_pine_cloud', 2], ['tree_pine', 1]],
@@ -4296,6 +4301,7 @@
     },
     wa: {
       region: 'east',
+      feature: [['tree_blossom', 1, VAR('cherry')], ['bamboo', 1], ['tree_pine_cloud', 1]],
       slots: {
         broad: [['tree_oak', 2], ['tree_huai', 1.5], ['tree_blossom', 3.2, VAR('cherry')], ['tree_blossom', 0.8, VAR('plum')], ['tree_autumn', 1.6, VAR('maple')], ['bamboo', 2.4]],
         pine: [['tree_pine_cloud', 2], ['tree_cedar', 1.6], ['tree_pine', 0.8]],
@@ -4307,6 +4313,7 @@
     },
     nanman: {
       region: 'south',
+      feature: [['bamboo', 1], ['banana', 1], ['tree_banyan', 1]],
       slots: {
         broad: [['tree_huai', 2], ['tree_banyan', 2], ['bamboo', 3.5], ['banana', 2.2], ['tree_blossom', 0.7, VAR('peach')]],
         pine: [['tree_pine', 1], ['tree_pine_cloud', 1]],
@@ -4319,6 +4326,7 @@
     },
     yi: {
       region: 'south',
+      feature: [['palm_coconut', 1], ['banana', 1], ['bamboo', 1]],
       slots: {
         broad: [['tree_banyan', 2.2], ['tree_huai', 1], ['bamboo', 3], ['banana', 2.5]],
         palm: [['palm_coconut', 3], ['banana', 1]],
@@ -4330,6 +4338,7 @@
     },
     seasia: {
       region: 'south',
+      feature: [['palm_coconut', 1], ['banana', 1], ['tree_banyan', 1]],
       slots: {
         broad: [['tree_banyan', 2.5], ['tree_huai', 1], ['bamboo', 2.5], ['banana', 2.5], ['palm_coconut', 1]],
         palm: [['palm_coconut', 3], ['banana', 1]],
@@ -4341,6 +4350,7 @@
     },
     india: {
       region: 'indic',
+      feature: [['tree_banyan', 1], ['palm_coconut', 1], ['banana', 1]],
       slots: {
         broad: [['tree_banyan', 3], ['tree_huai', 1.5], ['banana', 1.5], ['bamboo', 0.8], ['tree_acacia', 0.8]],
         palm: [['palm_coconut', 1.5], ['palm_date', 1.5], ['banana', 0.6]],
@@ -4352,6 +4362,7 @@
     },
     kushan: {
       region: 'indic',
+      feature: [['tree_plane', 1], ['tree_pomegranate', 1], ['tree_poplar', 1]],
       slots: {
         broad: [['tree_plane', 2], ['tree_elm', 2], ['tree_oak', 1], ['tree_pomegranate', 1.6], ['tree_poplar', 1]],
         poplar: [['tree_poplar', 2], ['tree_plane', 1]],
@@ -4363,6 +4374,7 @@
     },
     tarim: {
       region: 'tarim',
+      feature: [['tree_huyang', 1], ['tree_poplar', 1], ['tree_pomegranate', 1]],
       slots: {
         broad: [['tree_huyang', 2], ['tree_elm', 2], ['tree_pomegranate', 1.2], ['tree_poplar', 1]],
         poplar: [['tree_huyang', 3], ['tree_poplar', 2]],
@@ -4374,6 +4386,7 @@
     },
     steppe: {
       region: 'steppe',
+      feature: [['tree_poplar', 1], ['tree_birch', 1]],
       slots: {
         broad: [['tree_elm', 2], ['tree_birch', 2], ['tree_oak', 1]],
         pine: [['tree_pine', 1], ['tree_spruce', 1]],
@@ -4386,6 +4399,7 @@
     },
     sarmatian: {
       region: 'steppe',
+      feature: [['tree_oak', 1], ['tree_birch', 1]],
       slots: {
         broad: [['tree_oak', 2], ['tree_elm', 2], ['tree_birch', 2]],
         scrub: [['feather_grass', 3], ['bush', 1]],
@@ -4396,6 +4410,7 @@
     },
     persia: {
       region: 'persia',
+      feature: [['tree_cypress', 1], ['tree_pomegranate', 1], ['tree_plane', 1]],
       slots: {
         broad: [['tree_plane', 3], ['tree_elm', 1], ['tree_pomegranate', 1.6], ['tree_cypress', 1.5]],
         palm: [['palm_date', 2], ['tree_cypress', 1.6], ['tree_plane', 1], ['tree_pomegranate', 1]],
@@ -4409,10 +4424,12 @@
     },
     persia_n: {
       base: 'persia',
+      feature: [['tree_plane', 1], ['tree_oak', 1], ['tree_pomegranate', 1]],
       slots: { broad: [['tree_oak', 2], ['tree_plane', 2], ['tree_elm', 1.5], ['tree_pomegranate', 1], ['tree_cypress', 0.8]] },
     },
     arab: {
       region: 'arab',
+      feature: [['palm_date', 1], ['tree_acacia', 1]],
       slots: {
         broad: [['tree_acacia', 2], ['palm_date', 2]],
         palm: [['palm_date', 4], ['tree_acacia', 1], ['tamarisk', 1]],
@@ -4424,6 +4441,7 @@
     },
     africa: {
       region: 'africa',
+      feature: [['tree_baobab', 1], ['tree_acacia', 1], ['palm_date', 1]],
       slots: {
         broad: [['tree_acacia', 2], ['tree_baobab', 1], ['tree_banyan', 0.8]],
         acacia: [['tree_acacia', 4], ['tree_baobab', 1.2]],
@@ -4434,6 +4452,7 @@
     },
     moor: {
       region: 'africa',
+      feature: [['palm_date', 1], ['tree_cedar', 1], ['tree_olive', 1]],
       slots: {
         broad: [['tree_oak', 2], ['tree_olive', 1.5], ['palm_date', 1.5], ['tree_cedar', 1]],
         olive: [['tree_olive', 2], ['palm_date', 1]],
@@ -4446,6 +4465,7 @@
     },
     roman: {
       region: 'med',
+      feature: [['tree_cypress', 1], ['tree_stonepine', 1], ['tree_olive', 1]],
       slots: {
         broad: [['tree_oak', 3], ['tree_elm', 1.2], ['tree_plane', 1], ['tree_cypress', 2.2], ['tree_stonepine', 1.4], ['tree_olive', 1.4]],
         pine: [['tree_stonepine', 2], ['tree_pine', 1]],
@@ -4457,6 +4477,7 @@
     },
     roman_n: {
       base: 'roman',
+      feature: [['tree_oak', 1], ['tree_birch', 1]],
       slots: {
         broad: [['tree_oak', 4], ['tree_elm', 2], ['tree_birch', 1.5], ['tree_cypress', 0.4]],
         pine: [['tree_pine', 2], ['tree_spruce', 1]],
@@ -4466,6 +4487,7 @@
     },
     roman_s: {
       base: 'roman',
+      feature: [['palm_date', 1], ['tree_cypress', 1], ['tree_olive', 1]],
       slots: {
         broad: [['palm_date', 2], ['tree_olive', 2], ['tree_cypress', 2], ['tree_stonepine', 1], ['tree_oak', 1]],
         pine: [['tree_stonepine', 1]],
@@ -4473,6 +4495,7 @@
     },
     celt: {
       region: 'north',
+      feature: [['tree_oak', 1], ['tree_birch', 1]],
       slots: {
         broad: [['tree_oak', 4], ['tree_elm', 1.5], ['tree_birch', 2]],
         pine: [['tree_pine', 1.2], ['tree_spruce', 1]],
@@ -4484,6 +4507,7 @@
     },
     german: {
       region: 'north',
+      feature: [['tree_spruce', 1], ['tree_oak', 1], ['tree_birch', 1]],
       slots: {
         broad: [['tree_oak', 2.2], ['tree_birch', 2.2], ['tree_elm', 1], ['tree_spruce', 1.5]],
         pine: [['tree_spruce', 3], ['tree_pine', 1]],
@@ -4495,7 +4519,7 @@
     },
   };
   const _floraCache = {};
-  /** 某文化（可带纬度）的花木表：{ key, region, slots, wet, props, cairn }；没有专门条目的文化按 SG.cultureBase 回退。 */
+  /** 某文化（可带纬度）的花木表：{ key, region, feature, slots, wet, props, cairn }；没有专门条目的文化按 SG.cultureBase 回退。 */
   Props.flora = function (culture, lat) {
     let c = FLORA[culture] && !FLORA[culture].base ? culture : (SG.cultureBase ? SG.cultureBase(culture) : 'han');
     if (!FLORA[c] || FLORA[c].base) c = 'han';
