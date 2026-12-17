@@ -66,11 +66,11 @@ html.sg-ink .sgd-ann small { color: var(--ink-ink); text-shadow: 0 0 .25em var(-
 @keyframes ink-sweep { from { clip-path: inset(0 100% 0 0); opacity: .3; } to { clip-path: inset(0 0 0 0); } }
 
 /* ---------------------------------------------------------------- 窗口与对话：像展开一幅卷子 -- */
-html.sg-ink .sg-modal > .sg-dialog, html.sg-ink .sg-modal > .sg-window, html.sg-ink .sg-modal > .sg-panel { animation: ink-unroll .34s cubic-bezier(.2, .8, .2, 1) both; }
+html.sg-ink .sg-modal > .sg-dialog, html.sg-ink .sg-modal > .sg-window, html.sg-ink .sg-modal > .sg-panel { animation: ink-unroll .34s cubic-bezier(.2, .8, .2, 1) backwards; }   /* 只管开头：展开完不再裁切（投影照常） */
 @keyframes ink-unroll {
   from { clip-path: inset(0 50% 0 50%); opacity: .2; }
   60%  { opacity: 1; }
-  to   { clip-path: inset(-6% -6% -6% -6%); }
+  to   { clip-path: inset(0 -8% 0 -8%); }
 }
 
 /* ---------------------------------------------------------------- 内政演出的牌面：一幅淡彩的小品 -- */
