@@ -26,7 +26,7 @@ html.sg-ink {
   --ik-line: rgba(239, 230, 210, .3); --ik-line-soft: rgba(239, 230, 210, .13); --ik-line-hi: rgba(239, 230, 210, .8);
   --ik-black: #131110; --ik-grey: #2b2725; --ik-grey-2: #3b3633;
   /* 纸面上的字与线 */
-  --ik-ink-2: #3d3734; --ik-ink-3: #5f5852;
+  --ik-ink-2: #3d3734; --ik-ink-3: #595249;
   --ik-pline: rgba(30, 26, 25, .36); --ik-pline-soft: rgba(30, 26, 25, .16); --ik-pwash: rgba(30, 26, 25, .06);
   /* 朱的深浅；深色面上的朱字用提亮的一档 */
   --ik-zhu-hi: #cc4a39; --ik-zhu-lo: #8c2a1e; --ik-zhu-pale: #ec9482;
@@ -44,13 +44,13 @@ html.sg-ink {
   --ink: var(--ink-ink); --ink-2: var(--ik-ink-2); --ink-3: var(--ik-ink-3); --ink-wash: rgba(30, 26, 25, .08);
   --gold: #cfc6b3; --gold-hi: var(--ink-paper); --gold-lo: #8c857a;
   --bronze: #6b655f; --bronze-hi: #9a938a; --bronze-lo: #2f2b29;
-  --patina: #4a7f74; --patina-hi: #86b3a6; --patina-lo: #2f5a52;
+  --patina: #40706a; --patina-hi: #86b3a6; --patina-lo: #2f5a52;
   --dai: #262220; --dai-hi: #34302d; --dai-lo: #171413;
   --lamp: #f4ecd9; --amber: #c9a66a; --lamp-glow: rgba(239, 230, 210, .2);
   --cinnabar: #b8392a; --ochre: #a98a45; --jade: #4f8f73;
   /* 三系与增减：往矿物颜料的色调收一点（朱砂、石青、石绿） */
-  --war: #b5412e; --int: #3f6590; --pol: #4a8466; --war-t: #9c2f1f; --int-t: #335a86; --pol-t: #2f6a49;
-  --good-hi: #9fd09c; --bad-hi: #f09480; --bad: #a3301f;
+  --war: #b5412e; --int: #3f6590; --pol: #4a8466; --war-t: #9c2f1f; --int-t: #335a86; --pol-t: #2a6143;
+  --good: #245f30; --good-hi: #9fd09c; --bad-hi: #f09480; --bad: #96291a;
   --sh-1: 0 1px 2px rgba(0, 0, 0, .3);
   --sh-2: 0 8px 22px -8px rgba(0, 0, 0, .55), 0 1px 3px rgba(0, 0, 0, .28);
   --sh-3: var(--ik-shadow);
@@ -123,13 +123,15 @@ html.sg-ink {
      --ik-lock 锁印、--ik-cont「继续」的笔尖、--ik-caret* 下拉箭头
    纸面里的金色改指墨色（金在深色面上是纸色，在纸上要反过来才看得清）。 */
 html.sg-ink .sg-paper, html.sg-ink .is-paper, html.sg-ink .sg-page, html.sg-ink .sg-dialog.sg-say, html.sg-ink .sg-dialog.sg-sheet,
-html.sg-ink .sg-slip, html.sg-ink .sg-cal, html.sg-ink .sg-citylabel, html.sg-ink .sg-ais-paper {
+html.sg-ink .sg-slip, html.sg-ink .sg-cal, html.sg-ink .sg-citylabel, html.sg-ink .sg-ais-paper, html.sg-ink .sg-tourney .sg-win-side {
   --gold: var(--ik-ink-3); --gold-hi: var(--ink-paper2); --gold-lo: var(--ik-ink-2);
   --c-text: var(--ink-ink); --c-muted: var(--ik-ink-3); --c-strong: var(--ink-ink); --c-gold: var(--ik-ink-2); --c-good: var(--good); --c-bad: var(--bad);
   --sg-text: var(--ink-ink); --sg-muted: var(--ik-ink-3); --sg-muted2: var(--ik-ink-3); --sg-gold: var(--ik-ink-2); --sg-good: var(--good); --sg-bad: var(--bad);
   --v6-gold: var(--ik-ink-3); --v6-gold-hi: var(--ik-ink-2); --v6-gold-lo: var(--ik-ink-2); --v6-muted: var(--ik-ink-3); --v6-text: var(--ink-ink);
   --v6-line: var(--ik-pline); --v6-line-soft: var(--ik-pline-soft); --v6-line-hi: rgba(30, 26, 25, .7);
   --lamp-glow: rgba(30, 26, 25, .14);
+  /* 连段三色（轻 / 中 / 重的图形）在纸上压深，至少 3 : 1 */
+  --combo-l: #2c7268; --combo-m: #9a6410; --combo-h: #b23b2a;
 }
 /* 纸面里再嵌的深色面：变量换回来 */
 html.sg-ink .sg-lacquer, html.sg-ink .is-lacquer, html.sg-ink .sg-panel, html.sg-ink .sg-tip, html.sg-ink .sg-toast {
@@ -203,6 +205,8 @@ html.sg-ink .sg-page {
 html.sg-ink .sg-page.has-tabs { border-top-left-radius: 0; }
 /* 行内的势力色 / 招式色（为深色面提亮过）在纸上压暗、收饱和 */
 html.sg-ink .is-paper [style^="color:"]:not(.sg-keepc), html.sg-ink .sg-paper [style^="color:"]:not(.sg-keepc), html.sg-ink .sg-page [style^="color:"]:not(.sg-keepc) { filter: brightness(.55) saturate(1.1); }
+/* 标了「保留原色」的（外交的好感数字）：在纸上也压暗一点，够 4.5 : 1 */
+html.sg-ink .sg-page .sg-keepc[style*="color"], html.sg-ink .is-paper .sg-keepc[style*="color"] { filter: brightness(.68) saturate(1.2); }
 html.sg-ink .sg-page .sg-sec { color: var(--ik-ink-2); }
 html.sg-ink .sg-page .sg-sec::after { background: var(--ik-stroke-dry) left center / 100% 100% no-repeat; opacity: .55; }
 html.sg-ink .sg-sec { color: var(--ik-ink-2); }
@@ -405,6 +409,7 @@ html.sg-ink .sg-search input { color: var(--ink-ink); }
 html.sg-ink .sg-search input::placeholder { color: var(--ik-ink-3); }
 html.sg-ink .sg-pennant, html.sg-ink .sg-flag { border-left-color: var(--ik-black); }
 html.sg-ink .sg-stars { color: var(--ik-ink-2); }
+html.sg-ink .sg-stars i { opacity: .5; }
 html.sg-ink kbd { color: var(--ink-ink); background: #f7f1e3; border-color: var(--ink-ink); box-shadow: 0 1px 0 var(--ink-ink); }
 
 /* 滚动条：一道细墨线 */
@@ -545,7 +550,7 @@ html.sg-ink .sg-slip.plum { border-left-color: #7d5a9c; }
 html.sg-ink .sg-slip.warn { border-left-color: var(--bad); }
 html.sg-ink .sg-slip-t b { -webkit-text-stroke: 0; color: var(--ink-ink) !important; }
 html.sg-ink .sg-slip-t span { color: var(--ik-ink-2); }
-html.sg-ink .sg-slip-go { color: var(--ink-zhu); }
+html.sg-ink .sg-slip-go { color: var(--ik-zhu-lo); }
 html.sg-ink .sg-slip-faces .sg-frame { box-shadow: 0 0 0 1.5px var(--ik-black); }
 @media (hover: hover) { html.sg-ink .sg-slip:hover { box-shadow: 0 8px 18px -8px rgba(0, 0, 0, .6), 0 0 0 1px var(--ik-black); } }
 html.sg-ink .sg-slip:focus-visible { outline: 2px solid var(--ink-zhu); outline-offset: 2px; }
@@ -1154,6 +1159,7 @@ html.sg-ink .sg-dialog.sg-shop .sg-shop-side .sg-shop-slot { border-radius: 2px;
 html.sg-ink .sg-shop-slot.is-sel { border-color: var(--ink-zhu); }
 html.sg-ink .sg-dialog.sg-shop .sg-shop-side .sg-shop-card { border-radius: 2px; background: rgba(255, 252, 244, .6); }
 html.sg-ink .sg-dialog.sg-shop .sg-shop-side .sg-shop-ability { color: var(--ik-ink-2); }
+html.sg-ink .sg-dialog.sg-shop .sg-shop-main :is(.sg-shop-tname, .sg-shop-cname, .sg-shop-sname), html.sg-ink .sg-dialog.sg-shop .sg-shop-side :is(.sg-shop-cname, .sg-shop-sname, .sg-shop-ability b) { filter: brightness(.5) saturate(1.2); }
 html.sg-ink .sg-dialog.sg-shop .sg-shop-side .sg-shop-gens .sg-btn.is-on, html.sg-ink .sg-dialog.sg-shop .sg-shop-tabs .sg-btn.is-on { color: var(--ik-text-hi); }
 html.sg-ink .sg-dialog.sg-shop .sg-shop-side .sg-shop-gens .sg-btn.is-on { color: var(--ik-zhu-lo); }
 html.sg-ink .sg-shop-actions { background: var(--ink-paper); box-shadow: 0 -6px 10px -6px rgba(30, 26, 25, .3); border-radius: 0; }
@@ -1179,7 +1185,7 @@ html.sg-ink .sg-office-corner { background: var(--ink-ink); border-bottom-color:
 html.sg-ink .sg-office-grade { border-bottom-color: var(--ik-pline); background: rgba(30, 26, 25, .05); }
 html.sg-ink .sg-office-grade b { font-family: var(--f-brush); }
 html.sg-ink .sg-office-grade .sg-office-cap { color: var(--ik-ink-2); }
-html.sg-ink .sg-office-grade .sg-office-req { color: var(--ik-ink-3); }
+html.sg-ink .sg-office-grade .sg-office-req { color: var(--ik-ink-2); }
 html.sg-ink .sg-office-grade.is-locked b { color: var(--ik-ink-3); }
 html.sg-ink .sg-office-cell { border-left-color: var(--ink-ink); border-bottom-color: var(--ik-pline); background: linear-gradient(90deg, color-mix(in srgb, var(--fc) 9%, transparent), color-mix(in srgb, var(--fc) 2%, transparent)); }
 html.sg-ink .sg-office-pn { color: var(--ik-ink-2); }
@@ -1239,18 +1245,28 @@ html.sg-ink .sg-office-cer .sg-office-skip, html.sg-ink .sg-office-cer.is-small 
 html.sg-ink .sg-office-tab { color: var(--sg-text); }
 html.sg-ink .sg-office-rung { border-radius: 2px; background: rgba(30, 26, 25, .05); }
 html.sg-ink .sg-office-rung.is-cur { box-shadow: inset 0 0 0 2px var(--fc, var(--ink-zhu)); }
+html.sg-ink .sg-office-tab.is-v4 .sg-office-rung .sg-office-rr .ok { color: #1c5a31; } html.sg-ink .sg-office-tab.is-v4 .sg-office-rung .sg-office-rr .no { color: var(--bad); }
 
 /* ---------------------------------------------------------------- 武林大会（css/style.css、js/tourney-screen.js） -- */
 html.sg-ink .sg-tny-card::before { background: var(--ink-zhu); border-bottom-color: var(--ink-ink); }
+/* 窗口右栏是纸底（没有带纸面的类名）：宣纸、墨线；里面的普通按钮按纸面的规矩 */
+html.sg-ink .sg-tourney .sg-win-side { color: var(--ink-ink); border-radius: 2px; background: var(--ik-stroke-faint) left 6px top 2px / calc(100% - 12px) 4px no-repeat, var(--ik-tx-paper) 0 0 / 320px 320px repeat, var(--ink-paper); box-shadow: inset 0 0 0 1px var(--ik-pline-soft), inset 0 0 26px rgba(30, 26, 25, .07); scrollbar-color: rgba(30, 26, 25, .5) transparent; }
+html.sg-ink .sg-tourney .sg-win-side .sg-btn:not(.primary):not(.k-seal):not(.k-paper):not(.k-icon):not(.k-close) { color: var(--ik-ink-2); border-color: var(--ik-pline); background: rgba(255, 252, 244, .34); box-shadow: none; }
+html.sg-ink .sg-tourney .sg-win-side .sg-btn:not(.primary):not(.k-seal):not(.k-paper):not(.k-icon):not(.k-close)::before { background-image: var(--ik-stroke-short); }
+@media (hover: hover) { html.sg-ink .sg-tourney .sg-win-side .sg-btn:not(.primary):not(.k-seal):not(.k-paper):not(.k-icon):not(.k-close):hover:not(:disabled) { color: var(--ink-ink); border-color: rgba(30, 26, 25, .7); background: rgba(255, 252, 244, .64); } }
+html.sg-ink .sg-tourney .sg-win-side .sg-btn:focus-visible { outline-color: var(--ink-zhu); }
+html.sg-ink .sg-tourney .sg-win-side .sg-btn:disabled { color: var(--ik-ink-3); }
+html.sg-ink .sg-tourney .sg-win-side .sg-bbar { background: rgba(30, 26, 25, .13); }
+html.sg-ink .sg-tny-h small { color: var(--ik-ink-3); }
 html.sg-ink .sg-tny-vig { border-color: var(--ink-ink); border-radius: 2px; box-shadow: none; }
 /* 会场的小画与全屏场景是画布上的彩画：收饱和，成一幅设色很淡的画 */
 html.sg-ink .sg-tny-vig canvas, html.sg-ink .sg-tny-arena { filter: saturate(.3) sepia(.16) contrast(.96) brightness(1.03); }
-html.sg-ink .sg-tny-vig-cap { color: var(--ink-paper); text-shadow: 0 1px 0 var(--ink-ink), 0 0 8px rgba(0, 0, 0, .7); }
+html.sg-ink .sg-tny-vig-cap { color: var(--ink-ink); text-shadow: 0 0 .2em var(--ink-paper), 0 0 .45em var(--ink-paper), 0 0 .8em var(--ink-paper); }
 html.sg-ink .sg-tny-cr.is-on, html.sg-ink .sg-tny-p.mine { background: rgba(74, 132, 102, .16); box-shadow: inset 0 0 0 2px var(--pol); }
 /* 正要打的一场：朱框 */
 html.sg-ink .sg-tny-m.is-now .sg-tny-p { box-shadow: inset 0 0 0 2px var(--ink-zhu); background: rgba(255, 252, 244, .95); }
 html.sg-ink .sg-tny-p.is-tbd { background: rgba(30, 26, 25, .05); box-shadow: inset 0 0 0 1px var(--ik-pline-soft); color: var(--ik-ink-3); }
-html.sg-ink .sg-tny-flag { box-shadow: inset 0 0 0 1px var(--ink-ink); color: #fff8ea; }
+html.sg-ink .sg-tny-flag { box-shadow: inset 0 0 0 1px var(--ink-ink); color: #fff8ea; background: linear-gradient(180deg, color-mix(in srgb, var(--fc) 70%, var(--ink-ink)), color-mix(in srgb, var(--fc) 56%, var(--ink-ink))); text-shadow: none; }
 html.sg-ink .sg-tny-flag.is-empty { background: repeating-linear-gradient(135deg, rgba(30, 26, 25, .08) 0 6px, transparent 6px 12px), rgba(255, 252, 244, .4); color: var(--ik-ink-3); }
 html.sg-ink .sg-tny-ped { border-radius: 2px; background: rgba(255, 252, 244, .55); }
 html.sg-ink .sg-tny-mini, html.sg-ink .sg-tny-step { border-radius: 2px; background: rgba(30, 26, 25, .05); }
@@ -1288,8 +1304,13 @@ html.sg-ink .sg-eng-detail > .sg-eng-acts { background: linear-gradient(180deg, 
 html.sg-ink .sg-eng-strip { border-radius: 2px; background: rgba(30, 26, 25, .05); box-shadow: inset 0 0 0 1px var(--ik-pline-soft); }
 html.sg-ink .sg-eng-bar { border-radius: 0; background: rgba(30, 26, 25, .13); -webkit-mask: var(--ik-bar-mask) left center / 100% 100% no-repeat; mask: var(--ik-bar-mask) left center / 100% 100% no-repeat; }
 html.sg-ink .sg-eng-card-hist { background: rgba(30, 26, 25, .05); border-radius: 0; }
-html.sg-ink .sg-eng-tag, html.sg-ink .sg-eng-pseal { color: #fff8ea; border-radius: 1px; }
-html.sg-ink .sg-eng-glyph.is-lock { background: #8f887c; }
+/* 小签的底色压深一档（纸色小字要够 4.5 : 1） */
+html.sg-ink .sg-eng-tag, html.sg-ink .sg-eng-pseal { color: #fff8ea; border-radius: 1px; background: color-mix(in srgb, var(--tc, var(--ink-zhu)) 64%, var(--ink-ink)); }
+/* 字牌（纸色的字压在各自的颜色上）：底色调进三四成墨，够 4.5 : 1 */
+html.sg-ink .sg-eng-glyph { color: #fff8ea; border-radius: 2px; background: color-mix(in srgb, var(--gc, var(--ochre)) 60%, var(--ink-ink)); }
+html.sg-ink .sg-eng-glyph.is-done { background: color-mix(in srgb, var(--jade) 66%, var(--ink-ink)); }
+html.sg-ink .sg-eng-glyph.is-lock { background: #6b655f; }
+html.sg-ink .sg-eng-illo-cat { color: #fff8ea; border-color: var(--ink-ink); border-radius: 2px; background: color-mix(in srgb, var(--cc, var(--ink-zhu)) 64%, var(--ink-ink)); box-shadow: none; }
 html.sg-ink .sg-eng-cal > span { border-radius: 2px; background: rgba(30, 26, 25, .05); }
 html.sg-ink .sg-eng-cal > span.is-on { background: rgba(184, 57, 42, .12); color: var(--ink-ink); box-shadow: inset 0 0 0 1px var(--ink-zhu); }
 html.sg-ink .sg-eng-vic-t { font-family: var(--f-brush); }

@@ -112,15 +112,18 @@
   const STAGES = [];      // 当前的立绘台（最上层 = 最后一个）
   let stageScreen = null;
   let paperTex = null;
+  // 水墨皮肤（<html class="sg-ink">，css/ui-ink.css）：立绘台的底色与台子是画在画布里的，样式表改不到，这里跟着换成宣纸与墨色
+  const inkSkin = () => typeof document !== 'undefined' && document.documentElement.classList.contains('sg-ink');
   function paperBg() {
     if (paperTex) return paperTex;
+    const ink = inkSkin();
     const c = document.createElement('canvas'); c.width = 64; c.height = 160;
     const x = c.getContext('2d');
     const g = x.createLinearGradient(0, 0, 0, 160);
-    g.addColorStop(0, '#efdcb4'); g.addColorStop(0.55, '#f3e4c2'); g.addColorStop(1, '#d6bb8a');
+    g.addColorStop(0, ink ? '#e9dfc9' : '#efdcb4'); g.addColorStop(0.55, ink ? '#efe6d2' : '#f3e4c2'); g.addColorStop(1, ink ? '#d6cab0' : '#d6bb8a');
     x.fillStyle = g; x.fillRect(0, 0, 64, 160);
     const r = x.createRadialGradient(32, 62, 2, 32, 62, 74);
-    r.addColorStop(0, 'rgba(255,248,226,.85)'); r.addColorStop(1, 'rgba(255,248,226,0)');
+    r.addColorStop(0, ink ? 'rgba(255,252,244,.8)' : 'rgba(255,248,226,.85)'); r.addColorStop(1, ink ? 'rgba(255,252,244,0)' : 'rgba(255,248,226,0)');
     x.fillStyle = r; x.fillRect(0, 0, 64, 160);
     paperTex = new THREE.CanvasTexture(c);
     if ('colorSpace' in paperTex) paperTex.colorSpace = THREE.NoColorSpace !== undefined ? THREE.NoColorSpace : '';
@@ -247,8 +250,8 @@
           const scene = new THREE.Scene();
           scene.background = paperBg();
           // 台子：木面 + 漆边（24 段）
-          const wood = new THREE.MeshLambertMaterial({ color: 0x8a5a36 });
-          const rim = new THREE.MeshLambertMaterial({ color: 0x5c1d16 });
+          const wood = new THREE.MeshLambertMaterial({ color: inkSkin() ? 0x6b655f : 0x8a5a36 });
+          const rim = new THREE.MeshLambertMaterial({ color: inkSkin() ? 0x1e1a19 : 0x5c1d16 });
           const top = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.2, 0.12, 24), wood);
           top.position.y = -0.06; top.receiveShadow = true; top.userData.stageOwn = true;
           const band = new THREE.Mesh(new THREE.CylinderGeometry(1.24, 1.3, 0.1, 24), rim);
