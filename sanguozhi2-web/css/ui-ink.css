@@ -1045,12 +1045,6 @@ html.sg-ink .sg-clash-loss.crit { color: #fff8ea; text-shadow: 0 0 5px rgba(204,
 /* 中间的「战」：一方朱印 */
 html.sg-ink .sg-clash-seal { border-radius: 3px; background: var(--ik-tx-veil) 0 0 / 256px 256px, var(--ink-zhu); color: #fff8ea; box-shadow: inset 0 0 0 2px var(--ink-zhu), inset 0 0 0 3.5px rgba(255, 244, 228, .5), 0 calc(var(--u) * .3) calc(var(--u) * .8) rgba(0, 0, 0, .35); }
 html.sg-ink .sg-clash-terr { color: var(--ink-ink); text-shadow: var(--ik-halo); }
-/* 伤亡的大字：朱，墨色的描边；会心的再大一号 */
-html.sg-ink .sg-clash-pop span { color: var(--ink-zhu); -webkit-text-stroke: max(1px, calc(var(--u) * .07)) var(--ink-paper); text-shadow: 0 0 calc(var(--u) * .5) var(--ink-paper), 0 0 calc(var(--u) * 1) rgba(239, 230, 210, .8); }
-html.sg-ink .sg-clash-pop.big span, html.sg-ink .sg-clash-pop.crit span { color: var(--ink-zhu); -webkit-text-stroke: max(1.5px, calc(var(--u) * .1)) var(--ink-paper); text-shadow: 0 0 calc(var(--u) * .6) var(--ink-paper), 0 0 calc(var(--u) * 1.2) rgba(239, 230, 210, .85); }
-html.sg-ink .sg-clash-stamp small { color: var(--ink-ink); text-shadow: var(--ik-halo); }
-html.sg-ink .sg-clash-stamp b { color: #fff8ea; border-radius: 2px; background: var(--ik-tx-veil) 0 0 / 256px 256px, var(--ink-zhu); box-shadow: inset 0 0 0 .05em var(--ink-zhu), inset 0 0 0 .1em rgba(255, 244, 228, .5), 0 .1em .4em rgba(0, 0, 0, .4); text-shadow: none; }
-html.sg-ink .sg-clash-stamp.seal b { color: #fff8ea; background: var(--ik-tx-veil) 0 0 / 256px 256px, var(--ink-zhu); border-radius: .08em; box-shadow: 0 0 0 .05em var(--ink-zhu), 0 0 0 .1em rgba(255, 244, 228, .9) inset, 0 0 0 .15em var(--ink-zhu) inset, 0 .06em .3em rgba(0, 0, 0, .35); text-shadow: none; }
 html.sg-ink .sg-clash-skip, html.sg-ink .sg-clash-mode { color: var(--ink-paper); background: rgba(30, 26, 25, .86); border-color: var(--ik-line); border-radius: 2px; }
 html.sg-ink .sg-clash-skip i { color: var(--ink-paper); }
 html.sg-ink .sg-clash-mode { --c-strong: var(--ik-text-hi); }
@@ -1106,3 +1100,265 @@ html.sg-ink .sg-scout-row.k-enc > b { background: #6b655f; }
 html.sg-ink .sg-scout-row.k-hint > b { background: #4f6b5a; }
 html.sg-ink .sg-scout-row.k-force > b, html.sg-ink .sg-scout-row.k-food > b { background: #3f5868; }
 html.sg-ink .sg-reward-name { color: var(--ik-text-hi); }
+
+/* ---------------------------------------------------------------- 纸面上的小卡（人物菜单、武林大会、事件、营建……） -- */
+/* 原来是暖色的纸卡 + 棕线：一律改成亮一档的宣纸 + 墨线；选中的是朱框（不再是金框暖底） */
+html.sg-ink .sg-ov-card, html.sg-ink .sg-gear-slot, html.sg-ink .sg-gear-r, html.sg-ink .sg-cand, html.sg-ink .sg-spcard, html.sg-ink .sg-taccard, html.sg-ink .sg-form, html.sg-ink .sg-hist-strip,
+html.sg-ink .sg-tny-cr, html.sg-ink .sg-tny-p, html.sg-ink .sg-tny-mrow, html.sg-ink .sg-tny-w, html.sg-ink .sg-tny-hr, html.sg-ink .sg-eng-tile, html.sg-ink .sg-eng-row, html.sg-ink .sg-eng-who {
+  border-radius: 2px; background: rgba(255, 252, 244, .5); box-shadow: inset 0 0 0 1px var(--ik-pline);
+}
+html.sg-ink .sg-gear-r, html.sg-ink .sg-hist-strip { background: rgba(30, 26, 25, .04); box-shadow: inset 0 0 0 1px var(--ik-pline-soft); }
+@media (hover: hover) {
+  html.sg-ink .sg-gear-slot:hover, html.sg-ink .sg-cand:hover, html.sg-ink .sg-tny-cr:hover:not(.is-off), html.sg-ink .sg-form:hover, html.sg-ink .sg-eng-row:hover { background: rgba(255, 252, 244, .86); box-shadow: inset 0 0 0 1px rgba(30, 26, 25, .6); }
+}
+html.sg-ink .sg-gear-slot.is-sel, html.sg-ink .sg-form.is-on, html.sg-ink .sg-eng-row.is-sel, html.sg-ink .sg-eng-pick .sg-eng-who.is-on, html.sg-ink .sg-eng-who.is-on {
+  background: rgba(255, 252, 244, .92); box-shadow: inset 0 0 0 2px var(--ink-zhu), 0 2px 8px -2px rgba(30, 26, 25, .3);
+}
+html.sg-ink .sg-gear-abil, html.sg-ink .sg-gear-lock { border-radius: 2px; background: rgba(30, 26, 25, .05); box-shadow: inset 0 0 0 1px var(--ik-pline-soft); }
+html.sg-ink .sg-slip-row { border-radius: 2px; background: rgba(255, 252, 244, .5); }
+html.sg-ink .sg-slip-row.k-item { box-shadow: inset 3px 0 0 var(--ik-ink-2); }
+html.sg-ink .sg-chip-m { border-color: var(--ik-black); color: #fff8ea; }
+html.sg-ink .sg-chip-m.is-combo { color: var(--ink-ink); background: #f7f1e3; }
+html.sg-ink .sg-cseal { border-color: var(--ink-ink); border-radius: 3px; background: #f7f1e3; box-shadow: 0 2px 0 var(--ink-ink); }
+html.sg-ink .sg-cstep.t-L .sg-cseal { background: color-mix(in srgb, var(--combo-l) 20%, #f7f1e3); }
+html.sg-ink .sg-cstep.t-M .sg-cseal { background: color-mix(in srgb, var(--combo-m) 20%, #f7f1e3); }
+html.sg-ink .sg-cstep.t-H .sg-cseal { background: color-mix(in srgb, var(--combo-h) 20%, #f7f1e3); }
+html.sg-ink .sg-cstep.is-fin .sg-cseal { box-shadow: 0 2px 0 var(--ink-ink), 0 0 0 3px var(--ink-zhu); }
+html.sg-ink .sg-form-cur { color: #fff8ea; background: var(--ink-zhu); border-radius: 1px; }
+/* 人物菜单里的官爵卡：三系的底色收淡 */
+html.sg-ink .sg-office-card { border-radius: 2px; background: rgba(184, 57, 42, .07); box-shadow: inset 0 0 0 1px rgba(184, 57, 42, .5); border-color: transparent; }
+html.sg-ink .sg-office-card[data-fam="intel"] { background: rgba(63, 101, 144, .08); box-shadow: inset 0 0 0 1px rgba(63, 101, 144, .55); }
+html.sg-ink .sg-office-card[data-fam="pol"] { background: rgba(74, 132, 102, .08); box-shadow: inset 0 0 0 1px rgba(74, 132, 102, .55); }
+html.sg-ink .sg-office-card.is-none { background: rgba(255, 252, 244, .5); box-shadow: inset 0 0 0 1px var(--ik-pline); }
+
+/* ---------------------------------------------------------------- 市场（js/shop-screen.js） -- */
+/* 布篷：墨与纸相间（原是青白） */
+html.sg-ink .sg-dialog.sg-panel.sg-shop::after { background: repeating-linear-gradient(90deg, #3b3633 0 34px, var(--ink-paper) 34px 68px); filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .3)); }
+html.sg-ink .sg-shop-head { border-bottom-color: transparent; background: var(--ik-stroke-pale) left bottom / 100% 5px no-repeat; }
+html.sg-ink .sg-shop-title { font-family: var(--f-brush); color: var(--ink-paper); }
+html.sg-ink .sg-shop-keeper { border-radius: 2px; background: rgba(239, 230, 210, .05); }
+html.sg-ink .sg-shop-keeper .sg-shop-seal { border-radius: 4px; color: #fff8ea; background: var(--ik-tx-veil) 0 0 / 256px 256px, var(--ink-zhu); box-shadow: inset 0 0 0 3px var(--ink-zhu), inset 0 0 0 4.5px rgba(255, 244, 228, .5), 0 6px 16px rgba(0, 0, 0, .35); }
+html.sg-ink .sg-shop-keeper .sg-shop-banner { font-family: var(--f-brush); color: var(--ink-paper); }
+html.sg-ink .sg-dialog.sg-shop .sg-shop-main, html.sg-ink .sg-dialog.sg-shop .sg-shop-side {
+  --sg-text: var(--ink-ink); --sg-muted: var(--ik-ink-3); --sg-gold: var(--ik-zhu-lo); --sg-gold-hi: var(--ink-zhu);
+  color: var(--ink-ink); border-radius: 2px;
+  background: var(--ik-stroke-faint) left 6px top 2px / calc(100% - 12px) 4px no-repeat, var(--ik-tx-paper) 0 0 / 320px 320px repeat, var(--ink-paper);
+  box-shadow: inset 0 0 0 1px var(--ik-pline-soft), inset 0 0 26px rgba(30, 26, 25, .07);
+}
+html.sg-ink .sg-dialog.sg-shop .sg-shop-tile { border-radius: 2px; background: rgba(255, 252, 244, .6); border-color: var(--ik-pline); color: var(--ink-ink); }
+@media (hover: hover) { html.sg-ink .sg-dialog.sg-shop .sg-shop-tile:hover { background: rgba(255, 252, 244, .95); } }
+html.sg-ink .sg-dialog.sg-shop .sg-shop-tile.is-sel { background: rgba(255, 252, 244, .95); box-shadow: 0 0 0 2px var(--rc, var(--ink-zhu)); }
+html.sg-ink .sg-shop-tile .sg-shop-tag { color: var(--ink-ink); background: var(--ink-paper2); border-radius: 1px; }
+html.sg-ink .sg-shop-icon { border-radius: 3px; }
+html.sg-ink .sg-dialog.sg-shop .sg-shop-side .sg-shop-slot { border-radius: 2px; background: rgba(30, 26, 25, .04); border-color: var(--ik-pline); color: var(--ink-ink); }
+html.sg-ink .sg-shop-slot.is-sel { border-color: var(--ink-zhu); }
+html.sg-ink .sg-dialog.sg-shop .sg-shop-side .sg-shop-card { border-radius: 2px; background: rgba(255, 252, 244, .6); }
+html.sg-ink .sg-dialog.sg-shop .sg-shop-side .sg-shop-ability { color: var(--ik-ink-2); }
+html.sg-ink .sg-dialog.sg-shop .sg-shop-side .sg-shop-gens .sg-btn.is-on, html.sg-ink .sg-dialog.sg-shop .sg-shop-tabs .sg-btn.is-on { color: var(--ik-text-hi); }
+html.sg-ink .sg-dialog.sg-shop .sg-shop-side .sg-shop-gens .sg-btn.is-on { color: var(--ik-zhu-lo); }
+html.sg-ink .sg-shop-actions { background: var(--ink-paper); box-shadow: 0 -6px 10px -6px rgba(30, 26, 25, .3); border-radius: 0; }
+html.sg-ink .sg-shop-page h4 { font-family: var(--f-brush); }
+html.sg-ink .sg-shop-reveal { background: radial-gradient(ellipse at 50% 45%, rgba(43, 39, 37, .94), rgba(19, 17, 16, .98)); color: var(--ink-paper); }
+html.sg-ink .sg-shop-reveal .sg-shop-rname { font-family: var(--f-brush); text-shadow: 0 0 14px rgba(0, 0, 0, .6); }
+html.sg-ink .sg-shop-reveal .sg-shop-rstamp { border-color: var(--ink-zhu); color: var(--ik-zhu-hi); border-radius: 2px; }
+html.sg-ink .sg-shop-reveal .sg-shop-rline { color: #ddd4c1; }
+
+/* ---------------------------------------------------------------- 官制（js/title-ui.js） -- */
+html.sg-ink .sg-office-head { border-bottom-color: transparent; background: var(--ik-stroke-pale) left bottom / 100% 5px no-repeat; }
+html.sg-ink .sg-office-head .sg-portrait { box-shadow: 0 0 0 2px var(--ink-paper), 0 0 0 3px var(--ik-black); }
+html.sg-ink .sg-office-title { font-family: var(--f-brush); color: var(--ink-paper); }
+html.sg-ink .sg-office-rank { color: var(--ik-muted); --c-strong: var(--ik-text-hi); }
+html.sg-ink .sg-office-rank b { color: var(--ik-text-hi); }
+html.sg-ink .sg-office-rank .sg-office-bar { border-radius: 0; background: rgba(239, 230, 210, .16); }
+html.sg-ink .sg-office-rank .sg-office-bar i { border-radius: 0; background: var(--ink-paper); -webkit-mask: var(--ik-bar-mask) left center / 100% 100% no-repeat; mask: var(--ik-bar-mask) left center / 100% 100% no-repeat; }
+html.sg-ink .sg-office-scroll { border-radius: 2px; }
+/* 官位表：一张宣纸，墨线分格；三系的表头用收暗的本色，格子里只留极淡的一抹 */
+html.sg-ink .sg-office-board { border-radius: 2px; color: var(--ink-ink); background: var(--ik-tx-paper) 0 0 / 320px 320px repeat, var(--ink-paper); box-shadow: inset 0 0 0 1px var(--ink-ink), inset 0 0 26px rgba(30, 26, 25, .08); }
+html.sg-ink .sg-office-fam { font-family: var(--f-brush); color: #fff8ea; background: color-mix(in srgb, var(--fc) 58%, var(--ink-ink)); border-left: 1px solid var(--ink-ink); border-bottom: 1px solid var(--ink-ink); border-left-width: 2px; border-bottom-width: 2px; }
+html.sg-ink .sg-office-corner { background: var(--ink-ink); border-bottom-color: var(--ink-ink); }
+html.sg-ink .sg-office-grade { border-bottom-color: var(--ik-pline); background: rgba(30, 26, 25, .05); }
+html.sg-ink .sg-office-grade b { font-family: var(--f-brush); }
+html.sg-ink .sg-office-grade .sg-office-cap { color: var(--ik-ink-2); }
+html.sg-ink .sg-office-grade .sg-office-req { color: var(--ik-ink-3); }
+html.sg-ink .sg-office-grade.is-locked b { color: var(--ik-ink-3); }
+html.sg-ink .sg-office-cell { border-left-color: var(--ink-ink); border-bottom-color: var(--ik-pline); background: linear-gradient(90deg, color-mix(in srgb, var(--fc) 9%, transparent), color-mix(in srgb, var(--fc) 2%, transparent)); }
+html.sg-ink .sg-office-pn { color: var(--ik-ink-2); }
+html.sg-ink .sg-office-pn small { color: var(--ik-ink-3); }
+html.sg-ink .sg-office-seat { border-radius: 2px; background: rgba(255, 252, 244, .6); box-shadow: inset 0 0 0 1px var(--ik-pline), 0 1px 0 rgba(30, 26, 25, .3); color: var(--ink-ink); }
+html.sg-ink .sg-office-seat:focus-visible { outline: 2px solid var(--ink-zhu); }
+html.sg-ink .sg-office-seat .sg-portrait { border-radius: 1px; box-shadow: 0 0 0 1px var(--ink-ink); }
+html.sg-ink .sg-office-seat.is-free { color: var(--ink-zhu); border-color: var(--ink-ink); background: rgba(255, 252, 244, .7); box-shadow: none; }
+html.sg-ink .sg-office-seat.is-free:not(.has-cand) { color: var(--ik-ink-3); }
+html.sg-ink .sg-office-seat.is-free.has-cand { animation-name: ik-office-breathe; }
+@keyframes ik-office-breathe { 50% { box-shadow: inset 0 0 0 2px var(--ink-zhu), 0 0 10px rgba(184, 57, 42, .5); } }
+html.sg-ink .sg-office-seat.is-full { background: rgba(30, 26, 25, .07); box-shadow: inset 0 0 0 1px var(--ik-pline-soft); color: var(--ik-ink-3); }
+html.sg-ink .sg-office-seat.is-locked { background: repeating-linear-gradient(135deg, rgba(30, 26, 25, .08) 0 5px, transparent 5px 10px); box-shadow: inset 0 0 0 1px var(--ik-pline-soft); color: var(--ik-ink-3); }
+html.sg-ink .sg-office-seat.is-locked::before { color: var(--ik-ink-3); border-color: var(--ik-ink-3); border-radius: 1px; }
+html.sg-ink .sg-office-seat.is-suspended::after { color: var(--ik-ink-2); background: repeating-linear-gradient(135deg, rgba(239, 230, 210, .86) 0 4px, rgba(165, 154, 134, .6) 4px 8px); }
+html.sg-ink .sg-office-seat.is-captive::after { color: #fff8ea; background: var(--ik-zhu-lo); border-radius: 1px; }
+html.sg-ink .sg-office-noface { border-radius: 1px; background: var(--ik-ink-3); color: var(--ink-paper); }
+html.sg-ink .sg-office-fx span.is-dormant { color: var(--ik-ink-3); }
+html.sg-ink .sg-office-fx span.is-dormant em { border-color: var(--ik-ink-3); }
+html.sg-ink .sg-office-layer { background: rgba(19, 17, 16, .5); }
+html.sg-ink .sg-office-sheet { border-radius: 2px; color: var(--ink-ink); background: var(--ik-tx-paper) 0 0 / 320px 320px repeat, var(--ink-paper); box-shadow: 0 10px 30px rgba(0, 0, 0, .5), inset 0 0 0 1px var(--ink-ink); }
+html.sg-ink .sg-office-sheet h3 { font-family: var(--f-brush); }
+html.sg-ink .sg-office-sheet h3 small { color: var(--ik-ink-3); }
+html.sg-ink .sg-office-cand { border-radius: 2px; background: rgba(255, 252, 244, .5); box-shadow: inset 0 0 0 1px var(--ik-pline-soft); }
+html.sg-ink .sg-office-cand:hover { background: rgba(255, 252, 244, .92); }
+html.sg-ink .sg-office-cand .sg-office-cmain { color: var(--ik-ink-2); }
+html.sg-ink .sg-office-cand .sg-office-cmain b { color: var(--ink-ink); }
+html.sg-ink .sg-office-cand .sg-office-st { border-color: var(--ink-ink); border-radius: 1px; }
+html.sg-ink .sg-office-cand .sg-office-st.ok { color: #fff8ea; background: var(--pol-t); border-color: #1f4a33; }
+/* 诏书 */
+html.sg-ink .sg-office-edict { border-radius: 2px; color: var(--ink-ink); background: var(--ik-tx-paper) 0 0 / 320px 320px repeat, var(--ink-paper); box-shadow: 0 12px 36px rgba(0, 0, 0, .5), inset 0 0 0 1px var(--ink-ink), inset 0 0 0 4px var(--ink-paper), inset 0 0 0 5px var(--ik-pline); }
+html.sg-ink .sg-office-edict .sg-office-pname { font-family: var(--f-brush); }
+html.sg-ink .sg-office-edict .sg-office-orig { color: var(--ik-ink-3); }
+html.sg-ink .sg-office-names button { border-color: var(--ink-ink); border-radius: 2px; color: var(--ink-ink); }
+html.sg-ink .sg-office-names button.is-on { color: #fff8ea; }
+html.sg-ink .sg-office-fx { border-top-color: var(--ik-pline); }
+html.sg-ink .sg-office-fx .up { color: var(--good); } html.sg-ink .sg-office-fx .down { color: var(--bad); } html.sg-ink .sg-office-fx small { color: var(--ik-ink-3); }
+html.sg-ink .sg-office-warn { color: var(--bad); }
+html.sg-ink .sg-office-stamp { color: var(--ink-zhu); border-color: var(--ink-zhu); border-radius: 2px; }
+html.sg-ink:is(html, #ui) .sg-office-edict .sg-office-cost b { color: var(--ik-zhu-lo); }
+html.sg-ink:is(html, #ui) .sg-office-edict .sg-btn.ghost { color: var(--ik-ink-2); background: rgba(255, 252, 244, .45); border-color: var(--ik-pline); }
+/* 授官的仪式 */
+html.sg-ink .sg-office-cer { color: var(--ink-ink); background: rgba(30, 26, 25, .4); }
+html.sg-ink .sg-office-cer.is-medium { background: radial-gradient(ellipse at 50% 45%, rgba(59, 54, 51, .88), rgba(19, 17, 16, .96)); }
+html.sg-ink .sg-office-cer.is-grand { background: radial-gradient(ellipse at 50% 30%, rgba(239, 230, 210, .16), transparent 45%), linear-gradient(90deg, #131110 0 8%, #2b2725 8% 10%, #131110 10% 90%, #2b2725 90% 92%, #131110 92%); color: var(--ink-paper); }
+html.sg-ink .sg-office-cer .sg-office-strip { background: var(--ik-tx-paper) 0 0 / 320px 320px repeat, var(--ink-paper); box-shadow: 0 10px 30px rgba(0, 0, 0, .5), inset 0 0 0 1px var(--ink-ink); }
+html.sg-ink .sg-office-cer .sg-office-cname { font-family: var(--f-brush); }
+html.sg-ink .sg-office-cer.is-grand .sg-office-strip { background: var(--ik-tx-wash) 0 0 / 384px 384px, var(--ink-ink); box-shadow: 0 10px 30px rgba(0, 0, 0, .6), inset 0 0 0 1px var(--ik-line-hi), inset 0 0 0 4px var(--ink-ink), inset 0 0 0 5px var(--ik-line); }
+html.sg-ink .sg-office-cer.is-grand .sg-office-cname { color: var(--ink-paper); text-shadow: 0 2px 0 rgba(0, 0, 0, .6); }
+html.sg-ink .sg-office-cer .sg-office-cseal { color: #fff8ea; background: var(--ik-tx-veil) 0 0 / 256px 256px, var(--ink-zhu); border-radius: 3px; box-shadow: inset 0 0 0 2px var(--ink-zhu), inset 0 0 0 3.5px rgba(255, 244, 228, .5); }
+html.sg-ink .sg-office-cer.is-medium .sg-office-csub, html.sg-ink .sg-office-cer.is-grand .sg-office-csub { color: var(--ink-paper); }
+html.sg-ink .sg-office-cer .sg-office-fleck { background: var(--ink-zhu); border-radius: 50% 0 50% 0; }
+html.sg-ink .sg-office-cer.is-grand .sg-office-fleck { background: #e7a9a2; }
+html.sg-ink .sg-office-cer .sg-office-lanterns i { background: radial-gradient(circle at 50% 45%, #e58a78, var(--ink-zhu) 70%); box-shadow: 0 0 24px 6px rgba(204, 74, 57, .3); }
+html.sg-ink .sg-office-cer .sg-office-pair .sg-portrait { border-radius: 2px; box-shadow: 0 0 0 2px var(--ink-paper), 0 0 0 3px var(--ik-black), 0 8px 22px rgba(0, 0, 0, .5); }
+html.sg-ink .sg-office-cer .sg-office-skip, html.sg-ink .sg-office-cer.is-small .sg-office-skip { color: var(--ink-paper); }
+html.sg-ink .sg-office-tab { color: var(--sg-text); }
+html.sg-ink .sg-office-rung { border-radius: 2px; background: rgba(30, 26, 25, .05); }
+html.sg-ink .sg-office-rung.is-cur { box-shadow: inset 0 0 0 2px var(--fc, var(--ink-zhu)); }
+
+/* ---------------------------------------------------------------- 武林大会（css/style.css、js/tourney-screen.js） -- */
+html.sg-ink .sg-tny-card::before { background: var(--ink-zhu); border-bottom-color: var(--ink-ink); }
+html.sg-ink .sg-tny-vig { border-color: var(--ink-ink); border-radius: 2px; box-shadow: none; }
+/* 会场的小画与全屏场景是画布上的彩画：收饱和，成一幅设色很淡的画 */
+html.sg-ink .sg-tny-vig canvas, html.sg-ink .sg-tny-arena { filter: saturate(.3) sepia(.16) contrast(.96) brightness(1.03); }
+html.sg-ink .sg-tny-vig-cap { color: var(--ink-paper); text-shadow: 0 1px 0 var(--ink-ink), 0 0 8px rgba(0, 0, 0, .7); }
+html.sg-ink .sg-tny-cr.is-on, html.sg-ink .sg-tny-p.mine { background: rgba(74, 132, 102, .16); box-shadow: inset 0 0 0 2px var(--pol); }
+/* 正要打的一场：朱框 */
+html.sg-ink .sg-tny-m.is-now .sg-tny-p { box-shadow: inset 0 0 0 2px var(--ink-zhu); background: rgba(255, 252, 244, .95); }
+html.sg-ink .sg-tny-p.is-tbd { background: rgba(30, 26, 25, .05); box-shadow: inset 0 0 0 1px var(--ik-pline-soft); color: var(--ik-ink-3); }
+html.sg-ink .sg-tny-flag { box-shadow: inset 0 0 0 1px var(--ink-ink); color: #fff8ea; }
+html.sg-ink .sg-tny-flag.is-empty { background: repeating-linear-gradient(135deg, rgba(30, 26, 25, .08) 0 6px, transparent 6px 12px), rgba(255, 252, 244, .4); color: var(--ik-ink-3); }
+html.sg-ink .sg-tny-ped { border-radius: 2px; background: rgba(255, 252, 244, .55); }
+html.sg-ink .sg-tny-mini, html.sg-ink .sg-tny-step { border-radius: 2px; background: rgba(30, 26, 25, .05); }
+html.sg-ink .sg-tny-mini { box-shadow: inset 0 0 0 1px var(--ik-pline-soft); }
+html.sg-ink .sg-tny-vcard .sg-frame { box-shadow: 0 0 0 3px var(--ink-paper), 0 0 0 4px var(--ik-black), 0 14px 30px rgba(0, 0, 0, .35); }
+html.sg-ink .sg-tny-vn { font-family: var(--f-brush); color: var(--ink-ink); text-shadow: 0 0 .2em var(--ink-paper), 0 0 .45em var(--ink-paper), 0 0 .8em rgba(239, 230, 210, .9); filter: none; }
+html.sg-ink .sg-tny-vinfo, html.sg-ink .sg-tny-prize { color: var(--ink-ink); background: var(--ik-tx-paper) 0 0 / 320px 320px, var(--ink-paper); border-color: var(--ik-black); border-radius: 2px; box-shadow: 0 2px 5px rgba(0, 0, 0, .3); }
+html.sg-ink .sg-tny-rd { font-family: var(--f-brush); color: var(--ink-paper); text-shadow: none; background: var(--ink-ink); border-color: var(--ik-black); border-radius: 2px; }
+html.sg-ink .sg-tny-bigvs { font-family: var(--f-brush); color: var(--ink-zhu); text-shadow: 0 0 .2em var(--ink-paper), 0 0 .5em var(--ink-paper); filter: none; }
+html.sg-ink .sg-tny-tn { font-family: var(--f-brush); color: var(--ink-ink); text-shadow: 0 0 .25em var(--ink-paper), 0 0 .5em var(--ink-paper); }
+/* 领奖台：三块墨色深浅不同的石，第一名的一块带朱 */
+html.sg-ink .sg-tny-blk { border-color: var(--ik-black); border-radius: 2px 2px 0 0; color: var(--ink-paper); text-shadow: none; box-shadow: inset 0 0 0 1px var(--ik-line); font-family: var(--f-brush); }
+html.sg-ink .sg-tny-tier.t1 .sg-tny-blk { background: var(--ik-tx-veil) 0 0 / 256px 256px, var(--ink-zhu); }
+html.sg-ink .sg-tny-tier.t2 .sg-tny-blk { background: var(--ik-tx-wash) 0 0 / 384px 384px, var(--ink-ink); }
+html.sg-ink .sg-tny-tier.t3 .sg-tny-blk { background: var(--ik-tx-veil) 0 0 / 256px 256px, #55504b; }
+html.sg-ink .sg-tny-tianxia { font-family: var(--f-brush); color: #fff8ea; background: var(--ink-zhu); border-radius: 3px; box-shadow: inset 0 0 0 4px var(--ink-zhu), inset 0 0 0 6px rgba(255, 244, 228, .7), 0 6px 14px rgba(0, 0, 0, .3); }
+html.sg-ink .sg-tny-fmode { color: #fff8ea; }
+
+/* ---------------------------------------------------------------- 事件 · 节庆 · 营建 · 外交等（js/engage-screen.js） -- */
+/* 事件的小画：两色 + 墨线的版画，颜色收一点 */
+html.sg-ink .sg-eng-illo { filter: saturate(.62); border-radius: 2px; }
+html.sg-ink .sg-eng-scene .pp { fill: #f7f1e3; }
+html.sg-ink .sg-eng-opt { border-radius: 2px; }
+html.sg-ink .sg-eng-opt.is-rec { background: rgba(255, 252, 244, .95); }
+html.sg-ink .sg-eng-opt.is-off { background: rgba(30, 26, 25, .06); box-shadow: inset 0 0 0 1px var(--ik-pline); }
+html.sg-ink .sg-eng-opt-key { color: #fff8ea; border-color: var(--ink-ink); border-radius: 2px; }
+/* 「推荐」「加成」签：墨底纸字（原是金底棕字） */
+html.sg-ink .sg-eng-opt-rec, html.sg-ink .sg-eng-db-boost { color: var(--ink-paper); background: var(--ik-ink-2); border-color: var(--ink-ink); border-radius: 1px; }
+html.sg-ink .sg-eng-rank.r1 { background: var(--ink-zhu); box-shadow: inset 0 0 0 2px var(--ik-zhu-lo); color: #fff8ea; }
+html.sg-ink .sg-eng-chip { background: rgba(30, 26, 25, .08); color: var(--ik-ink-2); }
+html.sg-ink .sg-eng-chip.is-cost { background: rgba(184, 57, 42, .12); color: var(--ik-zhu-lo); }
+html.sg-ink .sg-eng-chip.is-gain { background: rgba(46, 110, 58, .14); color: var(--good); }
+html.sg-ink .sg-eng-chip.is-gold { background: rgba(30, 26, 25, .12); color: var(--ink-ink); }
+html.sg-ink .sg-eng-detail > .sg-eng-acts { background: linear-gradient(180deg, rgba(239, 230, 210, 0), rgba(239, 230, 210, .97) 7px); }
+html.sg-ink .sg-eng-strip { border-radius: 2px; background: rgba(30, 26, 25, .05); box-shadow: inset 0 0 0 1px var(--ik-pline-soft); }
+html.sg-ink .sg-eng-bar { border-radius: 0; background: rgba(30, 26, 25, .13); -webkit-mask: var(--ik-bar-mask) left center / 100% 100% no-repeat; mask: var(--ik-bar-mask) left center / 100% 100% no-repeat; }
+html.sg-ink .sg-eng-card-hist { background: rgba(30, 26, 25, .05); border-radius: 0; }
+html.sg-ink .sg-eng-tag, html.sg-ink .sg-eng-pseal { color: #fff8ea; border-radius: 1px; }
+html.sg-ink .sg-eng-glyph.is-lock { background: #8f887c; }
+html.sg-ink .sg-eng-cal > span { border-radius: 2px; background: rgba(30, 26, 25, .05); }
+html.sg-ink .sg-eng-cal > span.is-on { background: rgba(184, 57, 42, .12); color: var(--ink-ink); box-shadow: inset 0 0 0 1px var(--ink-zhu); }
+html.sg-ink .sg-eng-vic-t { font-family: var(--f-brush); }
+/* 全屏场景（对阵、颁奖）里的普通按钮压在画上：给一块墨底 */
+html.sg-ink .sg-tny-scene .sg-btn:not(.primary):not(.k-seal):not(.k-close):not(.k-icon) { background: var(--ik-tx-wash) 0 0 / 384px 384px, var(--ink-ink); border-color: var(--ik-black); box-shadow: inset 0 0 0 1px var(--ik-line), 0 4px 12px rgba(0, 0, 0, .3); }
+@media (hover: hover) { html.sg-ink .sg-tny-scene .sg-btn:not(.primary):not(.k-seal):not(.k-close):not(.k-icon):hover:not(:disabled) { background: var(--ik-tx-wash) 0 0 / 384px 384px, var(--ik-grey-2); box-shadow: inset 0 0 0 1px var(--ik-line-hi), 0 4px 12px rgba(0, 0, 0, .3); } }
+/* 大会进行中的小件（js/tourney-flow.js） */
+html.sg-ink .sg-tny-montage { color: var(--ink-ink); background: var(--ik-tx-paper) 0 0 / 320px 320px, var(--ink-paper); border-color: var(--ik-black); border-radius: 2px; }
+html.sg-ink .sg-tny-montage b { font-family: var(--f-brush); color: var(--ik-zhu-lo); }
+html.sg-ink:is(html, #ui) .sg-tny-montage b { color: var(--ik-zhu-lo); }
+html.sg-ink .sg-tny-montage i { border-radius: 0; background: rgba(30, 26, 25, .14); }
+html.sg-ink .sg-tny-montage i u { background: var(--ink-zhu); }
+html.sg-ink .sg-tny-duellabel { color: var(--ink-paper); background: rgba(30, 26, 25, .88); border-radius: 2px; text-shadow: none; --c-strong: var(--ik-text-hi); }
+html.sg-ink .sg-tny-duellabel b { color: var(--ik-text-hi); }
+html.sg-ink .sg-tny-sum h4 { font-family: var(--f-brush); font-weight: 400; color: var(--ik-text-hi); }
+html.sg-ink .sg-tny-sum .k { color: #ddd4c1; }
+html.sg-ink .sg-tny-sum .inj { color: var(--bad-hi); }
+
+
+/* ---------------------------------------------------------------- 内政演出的画卡（js/domestic-fx.js）：只管卡上的小件 -- */
+/* 卡面、题头、竖幅与画的设色，连同必杀的喊字、合战的跳字与印，都在 css/ink-fx.css（那边管「演出」），这里不重复 */
+html.sg-ink .dfx-card::before { opacity: .5; background: radial-gradient(60% 40% at 80% 85%, rgba(30, 26, 25, .12), transparent), radial-gradient(50% 50% at 15% 30%, rgba(30, 26, 25, .08), transparent); }
+/* 题头：一抹淡彩（各指令的本色调进纸里），字是墨色 */
+html.sg-ink .dfx-sub { color: var(--ik-ink-2); opacity: 1; }
+html.sg-ink .dfx-actor .sg-portrait { box-shadow: 0 0 0 2px var(--ink-ink), 0 4px 10px rgba(0, 0, 0, .3); border-radius: 2px; }
+html.sg-ink .dfx-actor .dfx-plate { background: var(--ink-ink); color: var(--ink-paper); box-shadow: none; border-radius: 1px; }
+html.sg-ink .dfx-ribbon { color: var(--ink-ink); background: var(--ik-tx-paper) 0 0 / 320px 320px, #f7f1e3; box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .5), 0 0 0 1px var(--ik-pline); --c-strong: var(--ink-ink); }
+html.sg-ink .dfx-chip b.is-gain, html.sg-ink .dfx-chip i { color: var(--good); }
+html.sg-ink .dfx-chip b.is-cost, html.sg-ink .dfx-chip i.is-cost { color: var(--bad); }
+html.sg-ink .dfx-chip i.is-amber { color: #8a5a12; }
+html.sg-ink .dfx-fore, html.sg-ink .dfx-miss, html.sg-ink .dfx-caption { color: var(--ik-ink-2); }
+html.sg-ink .dfx-slbl, html.sg-ink .dfx-hint { color: var(--ik-ink-3); }
+html.sg-ink .dfx-sbar { border-radius: 0; background: rgba(30, 26, 25, .14); }
+html.sg-ink .dfx-sbar > i { border-radius: 0; background: var(--ink-ink); }
+html.sg-ink .dfx-sbar.is-up > i { background: var(--ink-zhu); }
+html.sg-ink .dfx-good { color: var(--ink-paper); background: radial-gradient(circle at 35% 30%, #4a4541, #1e1a19); box-shadow: 0 0 0 2px var(--ink-paper), 0 0 0 4px var(--ink-ink), 0 4px 8px rgba(0, 0, 0, .4); }
+html.sg-ink .dfx-seal { background: var(--ink-zhu); color: #fff8ea; box-shadow: inset 0 0 0 3px #fff8ea, inset 0 0 0 5px var(--ink-zhu), 0 2px 0 rgba(94, 27, 19, .5); }
+html.sg-ink .dfx-light { background: linear-gradient(105deg, transparent 30%, rgba(255, 252, 244, .55) 50%, transparent 70%); }
+html.sg-ink .dfx-warm { background: radial-gradient(80% 70% at 50% 40%, rgba(239, 230, 210, .3), rgba(239, 230, 210, .08) 60%, transparent); }
+html.sg-ink .dfx-vig { box-shadow: inset 0 0 60px 18px rgba(30, 26, 25, .5); }
+html.sg-ink .dfx-skiphint { color: rgba(239, 230, 210, .82); }
+html.sg-ink .dfx-tag { background: var(--ink-zhu); color: #fff8ea; box-shadow: 0 0 0 1px var(--ik-zhu-lo); border-radius: 1px; }
+
+/* ---------------------------------------------------------------- 城景（js/city-view.js）· 台词字幕（js/voice.js）· 旧式指令格 -- */
+html.sg-ink .sg-cv-label { background: rgba(30, 26, 25, .88); color: var(--ink-paper); border-color: var(--ik-black); border-radius: 2px; box-shadow: inset 0 0 0 1px var(--ik-line-soft), 0 2px 6px rgba(0, 0, 0, .3); --c-strong: var(--ik-text-hi); }
+html.sg-ink .sg-cv-label::after { background: var(--ink-ink); }
+html.sg-ink .sg-cv-label.is-sel { background: var(--ink-zhu); border-color: var(--ik-zhu-lo); color: #fff8ea; }
+html.sg-ink .sg-cv-label.is-near { border-color: var(--ink-paper); }
+html.sg-ink .sg-cv-label.is-near b { color: var(--ik-text-hi); }
+html.sg-ink .sg-cv-label.is-up { animation-name: ik-cv-pop; }
+@keyframes ik-cv-pop { 0% { box-shadow: 0 0 0 0 rgba(184, 57, 42, .9); } 100% { box-shadow: 0 0 0 1.4rem rgba(184, 57, 42, 0); } }
+html.sg-ink .sg-cv-head { border-radius: 2px; }
+html.sg-ink .sg-cv-title { font-family: var(--f-brush); color: var(--ink-paper); }
+html.sg-ink .sg-cv-title small, html.sg-ink .sg-cv-clock { color: #ddd4c1; opacity: 1; }
+html.sg-ink .sg-cv-chip { border-radius: 2px; color: var(--ink-ink); box-shadow: inset 0 0 0 1px var(--ik-pline), 0 6px 18px rgba(0, 0, 0, .35); }
+html.sg-ink .sg-cv-chip h4 { font-family: var(--f-brush); color: var(--ink-ink); }
+html.sg-ink .sg-cv-chip h4 em { color: var(--ik-ink-3); }
+html.sg-ink .sg-cv-pips i { border-color: var(--ik-ink-2); }
+html.sg-ink .sg-cv-pips i.on { background: var(--ink-zhu); border-color: var(--ik-zhu-lo); }
+html.sg-ink .sg-cv-bar { border-radius: 0; background: rgba(30, 26, 25, .14); -webkit-mask: var(--ik-bar-mask) left center / 100% 100% no-repeat; mask: var(--ik-bar-mask) left center / 100% 100% no-repeat; }
+html.sg-ink .sg-cv-bar i { border-radius: 0; background: var(--ink-ink); }
+html.sg-ink .sg-cv-bar.is-near i { background: var(--ink-zhu); }
+html.sg-ink .sg-cv-txt { color: var(--ik-ink-2); }
+html.sg-ink .sg-cv-x { color: var(--ik-ink-2); }
+html.sg-ink .sg-cv-hint { color: var(--ink-paper); background: rgba(30, 26, 25, .78); border-radius: 2px; }
+html.sg-ink .sg-cv-veil { background: var(--ink-ink); color: var(--ink-paper); font-family: var(--f-brush); }
+html.sg-ink .sgv-sub { background: var(--ik-tx-paper) 0 0 / 320px 320px, var(--ink-paper); color: var(--ink-ink); border-color: var(--ink-ink); border-left-color: var(--ink-zhu); border-radius: 2px; box-shadow: 0 3px 10px rgba(0, 0, 0, .3); }
+html.sg-ink .sgv-sub[data-side="1"] { border-color: var(--ink-ink); border-left-color: var(--ik-zhu-lo); }
+html.sg-ink .sgv-sub .sgv-who, html.sg-ink .sgv-sub .sgv-zh { color: var(--ik-ink-3); }
+html.sg-ink .sg-cmdgrid .sg-btn[aria-disabled="true"]:hover { border-color: var(--ik-line-soft); }
+html.sg-ink .sg-cmdgrid .sg-btn.sg-cmd-hint { animation-name: ik-cmd-hint; }
+html.sg-ink .sg-cmdgrid .sg-btn.sg-cmd-hint.sg-cmd-deny { animation-name: sg-cmd-deny; }
