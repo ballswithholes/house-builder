@@ -429,7 +429,7 @@
   // （玩家：原来的头是一枚蛋——没有下巴、没有下颌角，脖子是一根直筒。）新头按成人头骨来塑：脑颅仍贴着单位球（发、冠、盔的壳
   // 照旧罩得住），眉弓以下换成一张真的脸——面部近于竖直（下巴前探到与眉弓齐，不再后缩），颧 → 下颌角 → 下巴有转折，
   // 下颌底是一个朝下的面（下颌线：自下巴底向后上升到耳下的下颌角），颈比下颌窄、收在下颌之后。
-  // 做法：每一环仍是水平的一圈（环数 / 列数与旧头相同，三角形数不变），但截面不再是以头心为圆心的圆——
+  // 做法：每一环仍是水平的一圈（列数与旧头相同；环落在侧面轮廓的各个转折上，特写比旧头多两环），但截面不再是以头心为圆心的圆——
   //   x = w(y)·|sin θ|^(2/n)，z = zc(y) + f(y)·|cos θ|^(2/n)（前半）或 zc(y) − b(y)·|cos θ|^(2/n)（后半）
   // w：半宽；zc：最宽处的前后位置；f / b：前 / 后半深；n：方度（2 = 椭圆，大 = 方，小 = 尖）。下颌的几环 zc 逐环前移、
   // 后半收成一道窄边：它们的后缘连起来就是下颌线。
@@ -441,14 +441,14 @@
     { id: 3, key: 'anime', name: '日系动画' },
     { id: 4, key: 'ink', name: '水墨白描' },
   ];
-  let HEAD_STYLE_DEFAULT = 0;
+  let HEAD_STYLE_DEFAULT = 2;        // 玩家选定：国风漫画（侧面的轮廓再加深）
   // tall：头身数的增减；jaw / chin：下颌角宽、下巴宽的倍数；eye：眼的大小；eyeY / noseY / mouthY：五官的高度（脸坐标）；
-  // neck：颈的粗细；sock：眼窝的深浅；feat：五官的画法
+  // neck：颈的粗细；sock：眼窝的深浅；prof：侧面轮廓的起伏（眉弓、鼻根、唇、下巴的进出）；nose：鼻的高挺；feat：五官的画法
   const HSTY = {
-    1: { tall: 0, jl: 1, jaw: 1.03, chin: 1.06, eye: 1.04, eyeY: -0.06, noseY: -0.46, mouthY: -0.69, neck: 1, sock: 1, feat: 'real' },
-    2: { tall: -0.2, jl: 0.93, jaw: 0.94, chin: 0.82, eye: 1.24, eyeY: -0.09, noseY: -0.48, mouthY: -0.71, neck: 0.95, sock: 0.55, feat: 'guofeng' },
-    3: { tall: -0.5, jl: 0.86, jaw: 0.9, chin: 0.66, eye: 1.48, eyeY: -0.14, noseY: -0.52, mouthY: -0.74, neck: 0.88, sock: 0.25, feat: 'anime' },
-    4: { tall: -0.1, jl: 0.95, jaw: 0.97, chin: 0.88, eye: 1.12, eyeY: -0.08, noseY: -0.48, mouthY: -0.71, neck: 0.95, sock: 0.45, feat: 'ink' },
+    1: { tall: 0, jl: 1, jaw: 1.03, chin: 1.06, eye: 1.04, eyeY: -0.06, noseY: -0.46, mouthY: -0.69, neck: 1, sock: 1, prof: 1, nose: 0.95, feat: 'real' },
+    2: { tall: -0.2, jl: 0.93, jaw: 0.94, chin: 0.82, eye: 1.24, eyeY: -0.09, noseY: -0.48, mouthY: -0.71, neck: 0.95, sock: 0.7, prof: 1, nose: 0.92, feat: 'guofeng' },
+    3: { tall: -0.5, jl: 0.86, jaw: 0.9, chin: 0.66, eye: 1.48, eyeY: -0.14, noseY: -0.52, mouthY: -0.74, neck: 0.88, sock: 0.3, prof: 0.6, nose: 0.6, feat: 'anime' },
+    4: { tall: -0.1, jl: 0.95, jaw: 0.97, chin: 0.88, eye: 1.12, eyeY: -0.08, noseY: -0.48, mouthY: -0.71, neck: 0.95, sock: 0.55, prof: 0.9, nose: 0.8, feat: 'ink' },
   };
   // 下颌的长短（jl）：下半张脸（y < −0.3）整体按 jl 收短——头高不变，所以脑颅相对变大、下颌变小（女将、漫画 / 动画造型）
   const jawY = (hp, y) => (y < -0.3 ? -0.3 + (y + 0.3) * hp.jl : y), jawYinv = (hp, y) => (y < -0.3 ? -0.3 + (y + 0.3) / hp.jl : y);
@@ -481,13 +481,18 @@
     let gonW = (fem ? 0.66 : 0.7 + 0.03 * martial - 0.03 * scholar) + (jawK - 1) * 0.45 + 0.08 * fat + (build - 1) * 0.12;
     let chinW = (fem ? 0.27 : 0.29 + 0.03 * martial - 0.03 * scholar) * chinK + (jawK - 1) * 0.25 + 0.07 * fat;
     gonW = clamp(gonW * st.jaw, 0.5, 0.86); chinW = clamp(chinW * st.chin, 0.12, 0.42);
+    // 五官的高度（单位头坐标，下颌收短之前）：眼、鼻底、口——侧面轮廓的各个转折与各环都按它们来放
+    const lm = { e: st.eyeY - 0.03, n: st.noseY - 0.03, m: st.mouthY - 0.03 }, pk = st.prof;
     const hp = {
-      gonW, chinW, gonY: fem ? -0.76 : -0.78, jl: st.jl * (fem ? 0.9 : 1) * (1 + 0.04 * (chinK - 1) / 0.3),
+      lm, prof: pk, gonW, chinW, gonY: lm.m - 0.04, jl: st.jl * (fem ? 0.9 : 1) * (1 + 0.04 * (chinK - 1) / 0.3),
       jawFull: clamp((fem ? 0.58 : 0.5) + 0.25 * fat + (jawK - 1) * 0.3 - (st.chin < 0.8 ? 0.04 : 0), 0.36, 0.75),
       cheekW: clamp((fem ? 0.9 : 0.93) + 0.03 * (F.cheek || 0) - 0.03 * (F.hollow || 0) + 0.04 * fat - (age >= 55 ? 0.015 : 0), 0.84, 0.985),
-      chinZ: (fem ? 0.895 : 0.94) + 0.07 * (chinK - 1),
+      chinZ: (fem ? 0.9 + 0.04 * pk : 0.935 + 0.03 * pk) + 0.07 * (chinK - 1) - 0.02 * fat,
       chinSq: (fem ? 2.1 : 2.2) - (st.chin < 0.8 ? 0.15 : 0), faceSq: fem ? 2.4 : 2.55,
-      browZ: fem ? 0.955 : 0.975 + 0.012 * (F.brow || 0),
+      // 侧面的轮廓（正中线的前后）：眉弓前探（男明显、女近于圆额）→ 鼻根凹 → 鼻底 → 上唇 → 下唇 → 唇下的凹凹 → 下巴前探
+      browZ: fem ? 0.972 + 0.008 * pk : 0.975 + 0.027 * pk + 0.012 * (F.brow || 0),
+      nasZ: fem ? 0.945 - 0.022 * pk : 0.95 - 0.036 * pk, midZ: 0.94, snZ: 0.946 + 0.006 * pk,
+      lipU: (fem ? 0.034 : 0.03) * pk, lipL: (fem ? 0.024 : 0.018) * pk, sulc: (fem ? 0.034 : 0.046) * pk,
       sock: st.sock * (fem ? 0.7 : 1), cheekB: 0.015 + 0.02 * (F.cheek || 0) + 0.02 * fat,
     };
     const len = clamp(F.len || 1, 0.94, 1.08);
@@ -497,13 +502,16 @@
   function headModel(hp) {
     const sph = y => Math.sqrt(Math.max(0, 1 - y * y));
     const gY = hp.gonY, gW = hp.gonW, cW = hp.chinW, ck = hp.cheekW, cZ = hp.chinZ;
-    const wL = crv([[-1.1, cW * 0.6], [-1.045, cW], [-0.93, lerp(cW, gW, hp.jawFull)], [gY, gW], [-0.66, lerp(gW, ck, 0.42)], [-0.46, lerp(gW, ck, 0.82)], [-0.24, ck],
+    const wL = crv([[-1.1, cW * 0.6], [-1.045, cW], [-0.93, lerp(cW, gW, hp.jawFull)], [gY, gW], [gY + 0.12, lerp(gW, ck, 0.42)], [-0.46, lerp(gW, ck, 0.82)], [-0.24, ck],
       [-0.05, lerp(ck, 0.985, 0.6)], [0.12, 0.985], [0.3, sph(0.3)]]);
-    const zFL = crv([[-1.1, cZ - 0.14], [-1.045, cZ - 0.05], [-0.93, cZ], [-0.8, cZ - 0.04], [-0.66, 0.955], [-0.46, 0.94], [-0.24, 0.93], [-0.05, 0.92], [0.15, hp.browZ], [0.3, 0.99 * sph(0.3) - 0.005]]);
-    const zBL = crv([[-1.1, cZ - 0.34], [-1.045, cZ - 0.46], [-0.93, cZ - 0.72], [gY, -0.16], [-0.66, -0.58], [-0.56, -0.68], [-0.4, -0.84], [-0.2, -0.96], [0, -1]]);
-    const zc = crv([[-1.1, cZ - 0.3], [-1.045, cZ - 0.39], [-0.93, cZ - 0.63], [gY, -0.05], [-0.66, -0.07], [-0.24, -0.07], [0.3, -0.04], [1, -0.02]]);
+    const L = hp.lm, yS = L.m - 0.105, yLl = L.m - 0.04, yLu = L.m + 0.035, ySn = L.n - 0.02, yMid = (L.e + L.n) / 2, yE = L.e + 0.02, yB = L.e + 0.17;
+    // 正中线的前缘（整环）：下巴 → 唇下的凹 → 口 → 鼻底 → 颧 → 眼（鼻根）→ 眉弓 → 额；唇的前探另加在正中的一列上（见 at）
+    const zFL = crv([[-1.1, cZ - 0.15], [-1.045, cZ - 0.06], [-0.955, cZ], [yS, Math.min(cZ, hp.snZ) - hp.sulc], [yLl, hp.snZ], [yLu, hp.snZ], [ySn, hp.snZ], [yMid, hp.midZ], [yE, hp.nasZ], [yB, hp.browZ],
+      [0.3, 0.99 * sph(0.3) - 0.005]]);
+    const zBL = crv([[-1.1, cZ - 0.34], [-1.045, cZ - 0.46], [-0.93, cZ - 0.72], [gY, -0.16], [gY + 0.12, -0.58], [gY + 0.22, -0.68], [-0.4, -0.84], [-0.2, -0.96], [0, -1]]);
+    const zc = crv([[-1.1, cZ - 0.3], [-1.045, cZ - 0.39], [-0.93, cZ - 0.63], [gY, -0.05], [gY + 0.12, -0.07], [-0.24, -0.07], [0.3, -0.04], [1, -0.02]]);
     const nF = crv([[-1.1, hp.chinSq], [-1.045, hp.chinSq], [-0.93, lerp(hp.chinSq, hp.faceSq, 0.5)], [gY, hp.faceSq], [-0.05, hp.faceSq], [0.15, 2.4], [0.5, 2.1], [1, 2]]);
-    const nB = crv([[-1.1, 3.2], [gY, 3], [-0.66, 2.2], [-0.3, 2], [1, 2]]);
+    const nB = crv([[-1.1, 3.2], [gY, 3], [gY + 0.12, 2.2], [-0.3, 2], [1, 2]]);
     const w = y => (y >= 0.3 ? sph(y) : wL(y));
     const zF = y => (y >= 0.3 ? 0.99 * sph(y) - 0.005 : zFL(y));
     const zB = y => (y >= 0 ? -(0.99 * sph(y) + 0.01) : zBL(y));
@@ -512,7 +520,8 @@
       let x = w(y) * Math.sign(cx) * Math.pow(Math.abs(cx), e);
       let z = c + (front ? zF(y) - c : c - zB(y)) * Math.sign(sz) * Math.pow(Math.abs(sz), e);
       const th = Math.atan2(Math.abs(cx), sz) / D2R;           // 0 = 正前
-      z -= hp.sock * 0.05 * gauss(th, 30, 16) * gauss(y, -0.05, 0.1);                 // 眼窝略凹
+      z -= hp.sock * 0.05 * gauss(th, 30, 16) * gauss(y, yE, 0.1);                    // 眼窝略凹
+      if (front && th < 40) z += gauss(th, 0, 13) * (hp.lipU * gauss(y, yLu, 0.05) + hp.lipL * gauss(y, yLl, 0.045));   // 唇：只在正中前探（侧面看得出上下唇）
       const ch = hp.cheekB * gauss(th, 52, 18) * gauss(y, -0.26, 0.14);               // 颧略鼓
       x *= 1 + ch; z += ch * 0.4;
       return [x, y, z];
@@ -520,14 +529,16 @@
     return { at, w, zF, zB, zc, bottom: [0, -1.1, cZ - 0.3], top: [0, 1, -0.01] };
   }
   // 各细节层的环高（下巴底 … 头顶）：下颌三环（下巴底、下巴、下颌角）、口、鼻底、颧、眼、眉、额、顶
-  const HEAD_YS2 = {
-    12: [-1.1, -1.045, -0.93, -0.78, -0.66, -0.46, -0.24, -0.05, 0.15, 0.48, 0.8, 1],
-    9: [-1.1, -1.02, -0.8, -0.52, -0.2, 0.13, 0.5, 0.84, 1],
-    8: [-1.1, -1, -0.76, -0.4, 0, 0.42, 0.8, 1],
-    7: [-1.1, -0.98, -0.72, -0.24, 0.2, 0.72, 1],
-  };
+  // （各环落在侧面轮廓的转折上：下巴、唇下的凹、下唇、上唇、鼻底、颧、眼、眉弓——侧面才有起伏；特写 14 环，其余 9 / 8 / 7 环）
+  function headRows(hp, nq) {
+    const L = hp.lm;
+    if (nq >= 10) return [-1.1, -1.045, -0.955, L.m - 0.105, L.m - 0.04, L.m + 0.035, L.n - 0.02, (L.e + L.n) / 2, L.e + 0.02, L.e + 0.17, 0.3, 0.62, 0.86, 1];
+    if (nq >= 9) return [-1.1, -1, L.m - 0.02, L.n - 0.02, L.e + 0.02, L.e + 0.18, 0.5, 0.84, 1];
+    if (nq >= 8) return [-1.1, -1, L.m - 0.02, L.n - 0.02, L.e + 0.05, 0.42, 0.8, 1];
+    return [-1.1, -0.98, L.m + 0.02, L.e - 0.12, 0.2, 0.72, 1];
+  }
   function headGrid2(hp, nq, S) {
-    const Y = HEAD_YS2[nq] || HEAD_YS2[nq >= 10 ? 12 : nq >= 9 ? 9 : nq >= 8 ? 8 : 7], m = headModel(hp), n = Y.length, P = [];
+    const Y = headRows(hp, nq), m = headModel(hp), n = Y.length, P = [];
     for (let i = 0; i < n; i++) {
       const row = [];
       for (let j = 0; j < S; j++) {
@@ -2963,12 +2974,21 @@
         d.dot(0, 0.01, w * 1.3, (up + lo) * 1.25, pc, det >= 2 ? 10 : 6);
         continue;
       }
-      if (det < 2) {
-        // 中 / 低细节：一枚深色的眼形（中细节再点一粒高光）
-        const B = det >= 1 ? [[-w, 0], [-w * 0.3, up], [w * 0.5, up * 0.9], [w * 1.08, up * 0.25], [w * 0.4, -lo], [-w * 0.4, -lo * 0.9]] : [[-w, 0], [0, up * 1.1], [w * 1.05, up * 0.2], [0, -lo * 1.1]];
+      if (det < 1) {
+        // 低细节（远景）：一枚深色的眼形
+        const B = [[-w, 0], [0, up * 1.1], [w * 1.05, up * 0.2], [0, -lo * 1.1]];
         const ring = B.map(p => { const q = rot(p); return d.v(q[0], q[1], INK); });
         d.fan(d.v(0, 0, P.shade(o.iris, -0.4)), ring);
-        if (det >= 1) { M.emission = 0.55; const h = kit.decal(s * spread, eyeY, 0.03, s); h.dot(-s * ir * 0.3, iy + ir * 0.35, ir * 0.36, ir * 0.36, [1, 1, 0.97], 3); M.emission = keepE; }
+        continue;
+      }
+      if (det < 2) {
+        // 中细节：眼白（杏形）+ 一枚深色的瞳 + 上睑的一笔睫线 + 一粒高光——远看是有神的眼，不是两块黑
+        const B = [[-w, 0], [-w * 0.3, up], [w * 0.5, up * 0.9], [w * 1.06, up * 0.22], [w * 0.4, -lo], [-w * 0.4, -lo * 0.9]];
+        d.fan(d.v(0, 0, white), B.map(p => { const q = rot(p); return d.v(q[0], q[1], white); }));
+        const e2 = kit.decal(s * spread, eyeY, 0.026, s), rr = Math.min(ir * 1.05, (up + lo) * 0.6), pc = P.shade(o.iris, -0.45);
+        e2.fan(e2.v(0, iy, pupil), [[-rr, iy], [0, Math.min(up, iy + rr)], [rr, iy], [0, iy - rr * 0.8]].map(p => { const q = rot(p); return e2.v(q[0], q[1], pc); }));
+        e2.stroke([[-w * 1.04, -lash * 0.3], [-w * 0.3, up + lash * 0.4], [w * 0.5, up * 0.9 + lash * 0.5], [w * 1.06 + wing * 0.6, up * 0.22 + lash * 0.5]].map(rot), t => lash * (0.55 + 0.5 * t), INK);
+        M.emission = 0.55; const h = kit.decal(s * spread, eyeY, 0.032, s); h.dot(-s * ir * 0.3, iy + ir * 0.4, ir * 0.34, ir * 0.34, [1, 1, 0.97], 3); M.emission = keepE;
         continue;
       }
       // 眼的轮廓：上睑 NU 段（内 → 外，两端加密）、下睑 NL 段（外 → 内）
@@ -3030,25 +3050,35 @@
     // ---------------- 鼻：立体的小鼻梁（侧面有鼻尖；梁的一侧自然成影）+ 一笔鼻影
     {
       const nm = o.nose, nsz = nm[0] * (fem ? 0.86 : 1);
-      const proj = nm[1] * nsz * (feat === 'real' ? 0.82 : feat === 'anime' ? 0.46 : feat === 'ink' ? 0.5 : 0.6) * (fem ? 0.82 : 1), nw = nm[2] * nsz * (feat === 'real' ? 0.8 : 0.58);
-      const root = kit.facePoint(0, eyeY + 0.03, 0.008), tip = kit.facePoint(0, noseY + 0.055, proj), mid = kit.facePoint(0, lerp(eyeY, noseY, 0.56), proj * 0.44), base = kit.facePoint(0, noseY - 0.04, 0.012);
-      const lit = shT(skin, 1.03), under = shT(skin, feat === 'real' ? 0.82 : 0.9);
+      // 鼻的高挺（侧面的轮廓主要靠它）：鼻梁自鼻根直下到鼻尖（男直、女略凹），鼻尖之下经鼻小柱收回鼻底
+      // （各种鼻形的高低收在一个不大的范围里：直鼻约 0.27 R，鹰钩略高，塌鼻略低——再高就成了喙）
+      const proj = (0.27 + 0.42 * (nm[1] - 0.32)) * nsz * st.nose * (fem ? 0.9 : 1), nw = nm[2] * nsz * (feat === 'real' ? 0.8 : 0.58), dors = (fem ? 0.5 : 0.57) + (nm[1] > 0.4 ? 0.09 : 0);
+      const root = kit.facePoint(0, eyeY + 0.03, 0.012), tip = kit.facePoint(0, noseY + 0.062, proj), mid = kit.facePoint(0, lerp(eyeY, noseY, 0.56), proj * dors), base = kit.facePoint(0, noseY - 0.03, 0.012);
+      const colm = kit.facePoint(0, noseY + 0.014, proj * 0.62);
+      const lit = skin, under = shT(skin, feat === 'real' ? 0.82 : 0.88), sideC = shT(skin, 0.95);
       M.ink = feat === 'real' ? 0.45 : 0.3;
       // 法线朝前偏侧（不是各面自己的法线）：鼻的侧面随脸受光，只在背光侧淡淡地暗一档——不再是脸中间一块深色的楔子
-      const sk = feat === 'real' ? 0.95 : feat === 'ink' ? 0.15 : 0.3;
+      // （法线：取鼻所在处脸的法线，鼻梁略偏侧、鼻侧再偏侧——正面看鼻侧只淡淡一档，侧面看鼻与颊同一档明暗，
+      //   不会被轮廓光 / 高光打成一片亮）
+      const sk = feat === 'real' ? 0.95 : feat === 'guofeng' ? 0.8 : 0.5;
+      const fh = kit.faceHit(0, kit.headCY + lerp(eyeY, noseY, 0.6) * kit.Ry), n0 = fh ? fh.n : [0, 0, 1];
       const tri = (a, b, c, hint) => { const A = M.P.slice(a * 3, a * 3 + 3), Bq = M.P.slice(b * 3, b * 3 + 3), Cc = M.P.slice(c * 3, c * 3 + 3); if (V.dot(V.cross(V.sub(Bq, A), V.sub(Cc, A)), hint) >= 0) M.addTri(a, b, c); else M.addTri(a, c, b); };
       for (const s of [1, -1]) {
-        const nc = [s * sk * 0.5, 0.12, 1], ns = [s * sk * 1.6, 0.05, 1], hint = [s, 0.1, 0.6];
-        const wg = kit.facePoint(s * nw, noseY + 0.012, 0.028 * nsz);
+        // 鼻梁偏侧约 33°、鼻侧约 43°（都略朝下）：正侧面时离轮廓光的门槛（法线与视线近于垂直）有二十多度的余量，
+        // 头略转开也不会整片被打亮；正面看背光一侧的鼻翼旁落一小块影
+        const nc = V.norm([n0[0] + s * (0.4 + 0.3 * sk), n0[1] - 0.14, n0[2]]), ns = V.norm([n0[0] + s * (0.5 + 0.55 * sk), n0[1] - 0.14, n0[2]]), hint = [s, 0.1, 0.6];
+        const wg = kit.facePoint(s * nw, noseY + 0.012, 0.03 * nsz);
         if (det >= 1) {
           const sm = kit.facePoint(s * nw * 0.5, lerp(eyeY, noseY, 0.56), 0.003), rs = kit.facePoint(s * nw * 0.2, eyeY + 0.03, 0.003);
-          const iR = M.addVertex(root, nc, skin), iM = M.addVertex(mid, nc, lit), iT = M.addVertex(tip, nc, lit), iRs = M.addVertex(rs, ns, skin), iSm = M.addVertex(sm, ns, skin), iW = M.addVertex(wg, ns, skin);
+          const iR = M.addVertex(root, nc, skin), iM = M.addVertex(mid, nc, lit), iT = M.addVertex(tip, nc, lit), iRs = M.addVertex(rs, ns, skin), iSm = M.addVertex(sm, ns, sideC), iW = M.addVertex(wg, ns, sideC);
           tri(iR, iRs, iSm, hint); tri(iR, iSm, iM, hint); tri(iM, iSm, iW, hint); tri(iM, iW, iT, hint);
         } else {
           const iR = M.addVertex(root, nc, skin), iT = M.addVertex(tip, nc, skin), iW = M.addVertex(wg, ns, skin);
           tri(iR, iW, iT, hint);
         }
-        M.color = under; M.triangleFacing(wg, base, tip, [s * 0.3, -1, 0.5]);
+        M.color = under;
+        if (det >= 2) { M.triangleFacing(wg, colm, tip, [s * 0.5, -0.8, 0.5]); M.triangleFacing(wg, base, colm, [s * 0.3, -1, 0.3]); }
+        else M.triangleFacing(wg, base, tip, [s * 0.3, -1, 0.5]);
       }
       M.ink = 0;
       if (det >= 2 && feat !== 'real') {
@@ -3163,7 +3193,8 @@
       M.color = C3(PALF.black);
       M.shell(kit.headAt(0, 0.02, -0.01), kit.hv(1.04, 1.04, 1.02), 20, 150, D.det >= 1 ? 6 : 3, th => lerp(60, 92, clamp01((th - 20) / 120)) - 4, th => lerp(60, 92, clamp01((th - 20) / 120)) + 4, 1);
     }
-    kit.mark('face');
+    // 新头：鼻梁是一道棱（两侧的法线各偏一侧，夹角约 30°–40°）——折痕角收到 24°，收尾的圆润着色不把它抹平
+    kit.mark('face', v2 ? { crease: 24 } : null);
   }
 
   // ----------------------------------------------------------- 冠帽 --
@@ -6382,7 +6413,7 @@
     atlas() { return null; },
     ready: ensureLP,
     POLE_LEAN,
-    // 头颈造型（0 = 原版；1 英武写实、2 国风漫画、3 日系动画、4 水墨白描）：headStyles 列表；setHeadStyle(id) 设缺省（之后新建的人物用它），
+    // 头颈造型（0 = 原版；1 英武写实、2 国风漫画【缺省，玩家选定】、3 日系动画、4 水墨白描）：headStyles 列表；setHeadStyle(id) 设缺省（之后新建的人物用它），
     // general / soldier 的 opts.headStyle 可单独指定
     headStyles: HEAD_STYLES.map(h => ({ id: h.id, key: h.key, name: h.name })),
     get headStyle() { return HEAD_STYLE_DEFAULT; },

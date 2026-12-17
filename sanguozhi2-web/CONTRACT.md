@@ -28,6 +28,7 @@ js/audio.js                Sfx                                            ← Co
 js/ui.js                   UI kit (DOM)                                   ← UI/UIKit.cs
 …                          (v4: settings, UI art, shell, portraits — see index.html)
 js/portrait.js             Portrait (face data used by figure.js)
+js/avatar3d.js             Avatar3D (avatars rendered from the figures; feeds Portrait)
 js/lowpoly.js              SG.LP: v4 low-poly toolkit (MeshBuilder, materials, outlines, instancing, Mood)   — v4 art
 js/lp-props.js             SG.LPProps: shared prop recipes + building parts (needs SG.LP)                   — v4 art
 js/figure.js               SG.Figure: generals, soldiers, horses, crowds (needs SG.LP / SG.LPProps)          — v4 art
@@ -368,18 +369,39 @@ swaps materials for derived LP shaders (same `lpBase`, so looks/flashes still wo
 `screen.camFovK` / `camHook` / `poseHook`. Duel-local settings `fstyle` / `bg` (not the 54-row settings table);
 V cycles the style and B the backdrop during a duel; chips on the move-list card do the same.
 
-### Head styles (sketch, not yet the default)
+### Head styles (default: 2, guofeng)
 
-`SG.Figure.headStyles` lists the head/neck/face constructions: `0` the original egg head (still the default),
-`1` real, `2` guofeng, `3` anime, `4` ink. `SG.Figure.setHeadStyle(id)` sets the default for figures built
-afterwards; `general(gen, { headStyle })` / `soldier({ headStyle })` override per figure (the style is part of
-the template cache key). Styles ≥ 1 use a new skull (`headGrid2`: same rows × columns as before, with a vertical
-face, jaw angle, chin and an under-jaw plane; the cranium stays inside the unit ellipsoid so hair, caps and
-helmets still fit), a narrower set-back neck, and features drawn as surface decals (`Kit.decal`, `face2`).
-`Kit.facePoint` / `sidePoint` ray-cast against that mesh. With a style ≥ 1, generals also take their height,
-build and fat from `PHYS` / `physOf` (named generals by description, the rest from stats plus a name-seeded
-jitter); style 0 keeps the old sizes. `tests/faces.html` renders comparison sheets (`names`, `styles`, `yaws`,
-`view=head|bust|body`, `look`, `lod`, `top`, `spanh`); `tests/duel.html?head=N` runs a duel with a style.
+`SG.Figure.headStyles` lists the head/neck/face constructions: `0` the original egg head, `1` real,
+`2` guofeng (**the default**, chosen by the player), `3` anime, `4` ink. `SG.Figure.setHeadStyle(id)` sets the
+default for figures built afterwards; `general(gen, { headStyle })` / `soldier({ headStyle })` override per
+figure (the style is part of the template cache key). Styles ≥ 1 use a new skull (`headGrid2`): a vertical face
+with a jaw angle, chin and an under-jaw plane, a narrower set-back neck, and features drawn as surface decals
+(`Kit.decal`, `face2`). The cranium stays inside the unit ellipsoid so hair, caps and helmets still fit.
+
+- Rows sit on the profile landmarks (`headRows`: chin, lip-chin fold, lower lip, upper lip, nose base, cheek,
+  eye, brow ridge; 14 rows at high detail, 9 / 8 / 7 below), so the side view has real contour. `HSTY[id].prof`
+  scales that contour, `HSTY[id].nose` the nose projection. The feature heights (`eyeY`, `noseY`, `mouthY`)
+  drive both the rows and the decals — change them only in `HSTY`.
+- The nose is separate geometry on top of the skull. Its normals are set by hand (ridge about 33° and sides about
+  43° off the face normal) so it shades like the cheek beside it; the `face` part is marked with `crease: 24` so
+  `Kit.finish` does not average the ridge away. Do not raise that crease.
+- With a style ≥ 1, generals take height, build and fat from `PHYS` / `physOf` (named generals by description,
+  the rest from stats plus a name-seeded jitter; heights 0.92–1.10); style 0 keeps the old sizes. Sizes are
+  looks only: duel reach and hit distances come from the rules (`FigWarrior.calibrate` scales the weapon).
+- `tests/faces.html` renders comparison sheets (`names`, `styles`, `yaws`, `view=face|head|bust|body`, `look`,
+  `lod`, `top`, `spanh`, `ox`); `tests/duel.html?head=N` runs a duel with a style.
+
+### Avatars (`js/avatar3d.js`, `SG.Avatar3D`)
+
+Avatars are renders of the same figures. `SG.Avatar3D.bust(gen, color, mood)` returns a transparent
+384 × 384 canvas of the general's bust (three-quarter view, facing screen-left, the `ink2d` duel look) from its
+own off-screen WebGL renderer, keeping the last 24. `SG.Portrait` calls it while rasterising: paper background
+with a faction-colour wash (`drawBackground2`), the bust, then the usual frame; every call site keeps using
+`SG.Portrait.el / html / url`. Until a bust is rendered, the image is a placeholder (background, frame, a faint
+figure) that is swapped automatically; requests from the screen jump the queue ahead of preloading. Without
+WebGL (Node tests) `bust()` returns `null` and `SG.Portrait` draws the old 2D portrait. The module saves and
+restores the two LP globals that are not reset per scene (`lpView`, wind). `tests/avatars.html` shows a sheet
+(`names`, `all=1&from=&n=`, `sizes`, `mood`, `flip`, `frame=0`, `off=1` for the 2D fallback).
 
 ## `audio.js`
 

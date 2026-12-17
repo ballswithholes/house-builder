@@ -30,7 +30,7 @@
 'use strict';
 /* 面部造型试样页：行 = 头颈造型（SG.Figure 的 headStyle），列 = 武将；每格一个近景（头 / 半身 / 全身）。
    参数：&names=关羽,张飞,…  &styles=0,1,2,3,4（0 = 现在的头）  &look=ink2d|arena3d|gongbi|classic（人物画风，缺省 ink2d）
-         &view=head|bust|body  &yaw=35（人物转向镜头的角度，0 = 正面，90 = 正侧）  &yaws=0,35,90（每格并排几个角度）  &rows=styles|yaw
+         &view=face|head|bust|body  &yaw=35（人物转向镜头的角度，0 = 正面，90 = 正侧）  &yaws=0,35,90（每格并排几个角度）  &rows=styles|yaw
          &pose=idle &t=0  &bg=#EFE6D2  &cols= 每行几格（缺省 = 武将数）
    测试钩子：window.__faces = { ready, errors } */
 (function () {
@@ -97,7 +97,7 @@
     const cw = (w - padL) / nc, ch = (h - padT) / nr;
     cells.forEach((c, i) => {
       const cx = padL + (i % nc) * cw, cy = padT + Math.floor(i / nc) * ch;
-      if (i < nc) { const d = document.createElement('div'); d.className = 'c'; d.textContent = c.name; d.style.left = (cx + cw / 2) + 'px'; d.style.top = '4px'; labels.appendChild(d); }
+      if (i < nc || styles.length === 1) { const d = document.createElement('div'); d.className = 'c'; d.textContent = c.name; d.style.left = (cx + cw / 2) + 'px'; d.style.top = (cy - padT + 4) + 'px'; labels.appendChild(d); }
       if (i % nc === 0 && styles.length > 1) { const d = document.createElement('div'); d.className = 'r'; d.textContent = STYLE_NAMES[c.style] || ('造型 ' + c.style); d.style.left = '8px'; d.style.top = (cy + 4) + 'px'; labels.appendChild(d); }
       if (!c.fig) return;
       const fig = c.fig, pr = fig.pr, HS = pr.head;
@@ -112,12 +112,14 @@
         let y0, y1;
         if (view === 'body') { y0 = -0.06; y1 = Q.has('top') ? +Q.get('top') : headTop + 0.42; v.set(0, 0, 0); }      // &top=2.5：各格同一比例（比身高用）
         else if (view === 'bust') { y0 = chin - 2.3 * HS.H; y1 = headTop + 0.42 * HS.H + 0.12; }
+        else if (view === 'face') { y0 = chin - 0.16 * HS.H; y1 = headTop + 0.16 * HS.H; }
         else { y0 = chin - 0.5 * HS.H; y1 = headTop + 0.3 * HS.H; }
-        const span = y1 - y0, aspect = sw / ch, spanH = +qv('spanh', view === 'body' ? 1.7 : view === 'bust' ? 0.86 : 0.37 * HS.W / 0.155);
+        const span = y1 - y0, aspect = sw / ch, spanH = +qv('spanh', view === 'body' ? 1.7 : view === 'bust' ? 0.86 : view === 'face' ? 0.3 * HS.W / 0.155 : 0.37 * HS.W / 0.155);
         const tanV = Math.tan(camera.fov * Math.PI / 360), dist = Math.max(span / (2 * tanV), spanH / (2 * tanV * aspect));
         const cyw = (y0 + y1) / 2;
         camera.aspect = aspect; camera.updateProjectionMatrix();
-        camera.position.set(v.x, cyw + dist * 0.035, dist); camera.lookAt(v.x, cyw, 0);
+        const tx = v.x - Math.sin(yw * Math.PI / 180) * +qv('ox', view === 'face' ? 0.035 : 0);      // 侧面：镜头略移向脸的一侧
+        camera.position.set(tx, cyw + dist * 0.035, dist); camera.lookAt(tx, cyw, 0);
         key.target.position.set(0, 0, 0); key.target.updateMatrixWorld(); rim.target.updateMatrixWorld();
         const vx = Math.round(cx + k * sw), vy = Math.round(h - cy - ch);
         renderer.setViewport(vx, vy, Math.round(sw), Math.round(ch));

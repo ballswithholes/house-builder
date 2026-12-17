@@ -70,6 +70,7 @@ const DEPS = {
   'js/specials.js': ['js/specials-data.js'],
   'js/duel-game.js': ['js/combo-data.js', 'js/combos.js'],
   'js/duel-ink.js': ['js/lowpoly.js', 'js/duel-game.js'],
+  'js/avatar3d.js': ['js/portrait.js', 'js/lowpoly.js', 'js/figure.js', 'js/duel-ink.js'],
   'js/stadium-kit.js': ['js/lowpoly.js'],
   'js/stadium.js': ['js/stadium-kit.js', 'js/duel-game.js'],
   'js/domestic-tiers.js': ['js/model.js', 'js/data.js'],

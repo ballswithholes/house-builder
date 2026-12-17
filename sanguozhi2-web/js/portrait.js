@@ -873,6 +873,30 @@
       S.bg += `<path d="${d}" fill="none" stroke="${cl}" stroke-width="2.2" opacity="0.1"/>`;
     }
   }
+  // ---- 头像第二版（SG.Avatar3D 可用时）：人物是三维胸像（新头），底换成宣纸 + 一轮势力色的淡墨晕 + 两抹远山 ----
+  const use3d = () => !!(SG.Avatar3D && SG.Avatar3D.ok());
+  function drawBackground2(S, o) {
+    const fc = o.color;
+    const c0 = mix('#f7efdc', fc, 0.05), c1 = mix('#e9dcc0', fc, 0.15), c2 = mix('#c2ac86', fc, 0.3);
+    S.defs.push(`<radialGradient id="${S.id('bg')}" cx="0.42" cy="0.36" r="0.85"><stop offset="0" stop-color="${c0}"/><stop offset="0.6" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient>`);
+    S.defs.push(`<radialGradient id="${S.id('sun')}" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${fc}" stop-opacity="0.46"/><stop offset="0.78" stop-color="${fc}" stop-opacity="0.4"/><stop offset="1" stop-color="${fc}" stop-opacity="0"/></radialGradient>`);
+    S.bg = `<rect x="0" y="0" width="256" height="256" fill="url(#${S.id('bg')})"/>`;
+    S.bg += circle(164, 96, 76) + ` fill="url(#${S.id('sun')})"/>`;
+    if (o.lod >= 1) {
+      S.bg += `<path d="M0,212C30,194 52,204 78,182C96,168 112,188 132,198C160,212 200,194 256,204V256H0Z" fill="${INK}" opacity="0.06"/>`;
+      S.bg += `<path d="M0,232C40,222 70,236 110,226C150,216 200,236 256,224V256H0Z" fill="${INK}" opacity="0.07"/>`;
+    }
+  }
+  // 胸像还没渲染出来时先放的一张：底 + 框 + 一个淡墨的人影（渲染好了自动换上）
+  function buildSvg3(o) {
+    const S = new Svg(o);
+    drawBackground2(S, o);
+    drawFrame(S, o);
+    const w = o.frame ? S.win : 0;
+    const ph = `<g fill="${INK}" opacity="0.13"><ellipse cx="136" cy="110" rx="44" ry="54"/><path d="M34,256C40,200 92,178 136,178C180,178 226,200 232,256Z"/></g>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${o.px}" height="${o.px}" viewBox="0 0 256 256"><defs>${winClipDef(S, w)}${S.defs.join('')}</defs>` +
+      `<g clip-path="url(#${S.id('win')})">${S.bg}${ph}</g>` + (o.frame ? S.frame : '') + '</svg>';
+  }
   // ======================================================== 绘制：边框 ==
   function drawFrame(S, o) {
     const fc = o.color;
@@ -3882,7 +3906,7 @@
   // 只含背景（裁剪到画框内）或只含边框的 SVG：按 (颜色, 像素, 细节档) 缓存成画布
   function chromeSvgs(o) {
     const S = new Svg(o);
-    drawBackground(S, null, o);
+    if (use3d()) drawBackground2(S, o); else drawBackground(S, null, o);
     drawFrame(S, o);
     const w = o.frame ? S.win : 0;
     const head = `<svg xmlns="http://www.w3.org/2000/svg" width="${o.px}" height="${o.px}" viewBox="0 0 256 256"><defs>${winClipDef(S, w)}${S.defs.join('')}</defs>`;
@@ -4043,7 +4067,7 @@
   // 背景 / 边框画布（浏览器解码 SVG，含渐变）：key → Promise<{bg, frame}>
   const chromeCache = new Map();
   function chrome(o) {
-    const k = o.color + '|' + o.px + '|' + o.lod + '|' + (o.frame ? 1 : 0);
+    const k = o.color + '|' + o.px + '|' + o.lod + '|' + (o.frame ? 1 : 0) + (use3d() ? '|3' : '');
     let p = chromeCache.get(k);
     if (p) return p;
     const sv = chromeSvgs(o);
@@ -4064,8 +4088,41 @@
     if (chromeCache.size > 64) chromeCache.delete(chromeCache.keys().next().value);
     return p;
   }
-  // 把一张头像画到 ctx（已就绪的 chrome）
-  function paintPortrait(ctx, sp, o, ch) {
+  // 把胸像（大图）缩到目标尺寸：逐级减半再缩最后一步（一次缩到几分之一会发虚、起锯齿）
+  const halfMap = new Map();
+  function drawScaled(ctx, src, x, y, w, h) {
+    let s = src, sw = src.width;
+    while (sw > w * 2.2 && sw >= 32) {
+      const hw = sw >> 1;
+      let e = halfMap.get(hw);
+      if (!e) { const c = document.createElement('canvas'); c.width = c.height = hw; e = { c, ctx: c.getContext('2d') }; e.ctx.imageSmoothingQuality = 'high'; halfMap.set(hw, e); }
+      e.ctx.clearRect(0, 0, hw, hw);
+      e.ctx.drawImage(s, 0, 0, sw, sw, 0, 0, hw, hw);
+      s = e.c; sw = hw;
+    }
+    ctx.drawImage(s, 0, 0, sw, sw, x, y, w, h);
+  }
+  // 把一张头像画到 ctx（已就绪的 chrome）。gen：武将对象——SG.Avatar3D 可用时人物用三维胸像，否则（或渲染失败）用二维画法
+  function paintPortrait(ctx, sp, o, ch, gen) {
+    if (gen && use3d()) {
+      const b = SG.Avatar3D.bust(gen, o.color, o.mood);
+      if (b) {
+        stats.built++;
+        const w = (ch.w || 0) * o.px / 256, n = o.px - 2 * w;
+        if (ch.bg) ctx.drawImage(ch.bg, 0, 0);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(w, w, n, n); ctx.clip();
+        if (o.flip) { ctx.translate(o.px, 0); ctx.scale(-1, 1); }
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+        // 小头像（列表里的）：再向脸收紧一点，五官才看得清
+        const z = o.size < 64 ? 1.16 : 1, bw2 = b.width / z, bx = (b.width - bw2) * 0.5, by = (b.width - bw2) * 0.3;
+        if (z > 1) { const t = document.createElement('canvas'); t.width = t.height = Math.round(bw2); t.getContext('2d').drawImage(b, bx, by, bw2, bw2, 0, 0, t.width, t.height); drawScaled(ctx, t, w, w, n, n); }
+        else drawScaled(ctx, b, w, w, n, n);
+        ctx.restore();
+        if (ch.frame) ctx.drawImage(ch.frame, 0, 0);
+        return;
+      }
+    }
     const { S, fig, w } = buildParts(sp, o);
     stats.built++;
     const k = o.px / 256;
@@ -4099,9 +4156,12 @@
   const pending = new Map(); // key → Promise<url>
   let pumping = false;
   const SLICE = 10;
-  function enqueue(gen, opts) {
-    return new Promise(res => { queue.push({ gen, opts, res }); pump(); });
+  // urgent：眼下就要显示的（插到队首）；预生成的排在后面
+  function enqueue(gen, opts, urgent) {
+    return new Promise(res => { const job = { gen, opts, res }; if (urgent) queue.unshift(job); else queue.push(job); pump(); });
   }
+  // 立即可用的一张（矢量）：二维画法是完整的头像；三维胸像则先给底 + 人影
+  const quickSvg = (sp, o) => (use3d() ? buildSvg3(o) : buildSvg(sp, o));
   let chan = null;
   const chanCbs = [];
   function nextTick(f) {
@@ -4173,7 +4233,7 @@
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.clearRect(0, 0, r.o.px, r.o.px);
         const tg = performance.now();
-        paintPortrait(ctx, r.sp, r.o, chP.value);
+        paintPortrait(ctx, r.sp, r.o, chP.value, typeof job.gen === 'string' ? findGen(job.gen) : job.gen);
         stats.genMs += performance.now() - tg;
         // 同步编码放到下一步（toBlob 依赖空闲时段，主线程忙时会被集中强制执行，造成长卡顿）
         painted = { c, key: r.key, ver, done, fallback };
@@ -4191,15 +4251,16 @@
     else pump();
   }
 
+  let htmlSeq = 0;
   const Portrait = {
     url(gen, opts) {
       const r = prep(gen, opts);
       const u = urlCache.get(r.key);
       if (u) return u;
-      const su = svgUrl(buildSvg(r.sp, r.o));
+      const su = svgUrl(quickSvg(r.sp, r.o));
       stats.built++;
       remember(r.key, su);
-      if (!(opts && opts.raster === false)) enqueue(gen, opts);
+      if (!(opts && opts.raster === false)) enqueue(gen, opts, true);
       return su;
     },
     // 已栅格化（或已有 URL）时返回 URL，否则 null（不触发生成）
@@ -4222,7 +4283,7 @@
       else {
         // 尚未生成：先放 SVG（矢量，立即可见），栅格化完成后换成 PNG
         img.src = Portrait.url(gen, opts);
-        enqueue(gen, opts).then(url => { if (url && isRaster(url) && img.src !== url) img.src = url; });
+        enqueue(gen, opts, true).then(url => { if (url && isRaster(url) && img.src !== url) img.src = url; });
       }
       d.appendChild(img);
       return d;
@@ -4255,6 +4316,7 @@
         urlCache.delete(k);
       }
       dataVersion++;
+      if (SG.Avatar3D && SG.Avatar3D.clear) SG.Avatar3D.clear();
     },
     // ---- 集成辅助 ----
     // 按姓名找武将（当前游戏优先，其次剧本数据）；找不到返回 null
@@ -4272,7 +4334,14 @@
       const r = prep(gen, o);
       const url = urlCache.get(r.key) || Portrait.url(gen, o);
       const alt = SG.esc ? SG.esc((typeof gen === 'string' ? gen : gen && gen.name) || '') : '';
-      return `<span class="sg-portrait sg-portrait-inline${opts.className ? ' ' + opts.className : ''}" style="width:${size}px;height:${size}px"><img src="${url}" alt="${alt}" width="${size}" height="${size}" draggable="false"></span>`;
+      // 还只是矢量的占位图时：做个记号，栅格化完成后把文档里这张图换掉（HTML 字符串没有元素可持有）
+      let mark = '';
+      if (!isRaster(url) && typeof document !== 'undefined' && canRaster()) {
+        const id = 'p' + (++htmlSeq);
+        mark = ` data-sgp="${id}"`;
+        enqueue(gen, o, true).then(u => { if (u && isRaster(u)) for (const im of document.querySelectorAll('img[data-sgp="' + id + '"]')) im.src = u; });
+      }
+      return `<span class="sg-portrait sg-portrait-inline${opts.className ? ' ' + opts.className : ''}" style="width:${size}px;height:${size}px"><img src="${url}" alt="${alt}" width="${size}" height="${size}" draggable="false"${mark}></span>`;
     },
     // 预生成当前游戏所有在世武将（势力色边框），sizes 为 CSS 像素列表
     preloadState(state, sizes) {
@@ -4280,7 +4349,8 @@
       if (!state || !state.generals) return Promise.resolve();
       const gens = state.generals.filter(g => !g.dead);
       const jobs = [];
-      for (const size of sizes || [44, 96]) for (const g of gens) jobs.push(enqueue(g, { size, color: factionColorOf(g) }));
+      // 人在外层：同一人的几种尺寸连着做（三维胸像只渲染一次，各尺寸共用）
+      for (const g of gens) for (const size of sizes || [44, 96]) jobs.push(enqueue(g, { size, color: factionColorOf(g) }));
       return Promise.all(jobs).then(() => undefined);
     },
     cultures: Object.keys(CULT),
