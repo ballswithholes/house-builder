@@ -1643,12 +1643,12 @@ void main() {
       });
       // 荒地的矮植物（针茅、红柳、蕨）：花木表里灌木 / 矮灌的替身，散在两军周围的草地上
       const SH = (look.flora.slots.scrub || look.flora.slots.bush || []).filter(q => q[0] !== 'bush');
-      if (SH.length && !walled) for (let i = 0; i < 16; i++) {
+      if (SH.length && !walled) for (let i = 0; i < 14; i++) {
         const x = (lhash(i, 3, 68) * 2 - 1) * 15, z = 2.5 - lhash(i, 5, 69) * 14;
-        if (Math.abs(x) < 6.5 && Math.abs(z - ZC) < 3.6) continue;
+        if (Math.abs(x) < 8.5 && z > -7.5 && z < 2.6) continue;           // 两军交锋处及其身后一带留空
         if (dry(x, z) < 2 || (kind === 'river' && Math.abs(x - RIVER.x) < RIVER.w + RIVER.bank)) continue;
         const it = FP(SH, lhash(i, 7, 70)), o = it[2] ? Object.assign({ seed: i & 3 }, it[2]) : { seed: i & 3 };
-        LPS.add(it[0], o, x, H(x, z) - 0.02, z, lhash(i, 9, 71) * 6.283, FIG_S * (1.0 + 0.4 * lhash(i, 11, 72)));
+        LPS.add(it[0], o, x, H(x, z) - 0.02, z, lhash(i, 9, 71) * 6.283, FIG_S * (it[0] === 'tamarisk' ? 0.6 + 0.25 * lhash(i, 11, 72) : 0.9 + 0.4 * lhash(i, 11, 72)));
       }
     }
     // 登陆：海滩上搁浅的小船（攻方身后）
