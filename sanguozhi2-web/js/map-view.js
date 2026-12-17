@@ -1744,14 +1744,18 @@ void main() {
     huai: { r: 'tree_huai', h: 1.24, v: 1 }, elm: { r: 'tree_elm', h: 1.32, v: 1 }, oak: { r: 'tree_oak', h: 1.16, v: 1 },
     pine: { r: 'tree_pine', h: 1.36, v: 1 }, spruce: { r: 'tree_spruce', h: 1.36, v: 1 }, cedar: { r: 'tree_cedar', h: 1.3, v: 1 },
     cypress: { r: 'tree_cypress', h: 1.4, v: 1 }, poplar: { r: 'tree_poplar', h: 1.5, v: 1 }, birch: { r: 'tree_birch', h: 1.3, v: 1 },
-    willow: { r: 'tree_willow', h: 1.18, v: 1 }, olive: { r: 'tree_olive', h: 0.95, v: 1 }, umbrella: { r: 'tree_pine', h: 1.36, v: 1, sx: 1.12, sy: 0.75 },
+    willow: { r: 'tree_willow', h: 1.18, v: 1 }, olive: { r: 'tree_olive', h: 0.95, v: 1 }, umbrella: { r: 'tree_stonepine', h: 1.3, v: 1 },
     acacia: { r: 'tree_acacia', h: 1.02, v: 1 }, bamboo: { r: 'tree_poplar', h: 1.0, v: 1, sx: 1.4 }, date: { r: 'palm_date', h: 1.15, v: 1 },
     coconut: { r: 'palm_coconut', h: 1.15, v: 1 }, maple: { r: 'tree_autumn', o: { variant: 'maple' }, h: 1.2, v: 1 },
     blossom: { r: 'tree_blossom', o: { variant: 'peach' }, h: 0.98, v: 1 }, snowpine: { r: 'pine_snow', h: 1.32, v: 1 },
     baobab: { r: 'tree_baobab', h: 1.15, v: 1 }, mangrove: { r: 'tree_mangrove', h: 0.98, v: 1 }, bush: { r: 'bush', h: 0.36, v: 2 },
+    // 各地的花木（与 SG.LPProps.flora 的选种一致）：中原的梅、日本列岛的樱、银杏，天竺 / 南海的气根大树，西域的胡杨，安息的悬铃木
+    plum: { r: 'tree_blossom', o: { variant: 'plum' }, h: 0.95, v: 1 }, cherry: { r: 'tree_blossom', o: { variant: 'cherry' }, h: 1.1, v: 1 },
+    ginkgo: { r: 'tree_autumn', o: { variant: 'ginkgo' }, h: 1.2, v: 1 }, banyan: { r: 'tree_banyan', h: 1.08, v: 1 },
+    huyang: { r: 'tree_huyang', h: 1.1, v: 1 }, plane: { r: 'tree_plane', h: 1.4, v: 1 },
   };
-  // 修订：地图比例下，黄山松（云片）远看像苏铁、竹丛像竿上的棒棒糖——地中海的伞松改用压扁的松（sx / sy：宽、高的额外缩放），
-  // 竹丛改用加宽的杨树团（一簇浓密的竹林）
+  // 修订：地图比例下，黄山松（云片）远看像苏铁、竹丛像竿上的棒棒糖——地中海的伞松用道具库的伞松（tree_stonepine：高干、扁圆的伞盖；
+  // 原先是压扁的松），竹丛改用加宽的杨树团（一簇浓密的竹林）。图集共 32 格（IMP_COLS × IMP_ROWS），树种不要超过这个数
   const VEG_KINDS = Object.keys(VEG);
   const VEG_NEAR = 28;            // 镜头到树的距离 < VEG_NEAR：3D 模型；否则公告板（第三轮：34 → 28，特写视角的帧时间）
   const VEG_WIND = 0.3;           // 风摆（世界单位的摆幅随缩放变小）
@@ -3514,7 +3518,33 @@ void main() {
       // 修订：按经纬度挑树种——天竺的季风稀树草原用槐 / 栎 / 少量金合欢（不是东非的平顶金合欢 + 猴面包树）；
       // 北纬 36° 以北的绿洲是胡杨（不是椰枣）；荒漠里零散的「树」是灌丛
       const UNP = typeof SG.unproject === 'function' ? SG.unproject : null;
+      // 各地的花木：东亚的阔叶林里成片地开着桃、梅（日本列岛是樱），间有银杏；天竺、南海的阔叶林里有气根大树；
+      // 塔里木的杨是胡杨，安息一带渠边的杨一半是悬铃木。「成片」按约 3 单位见方的格子取哈希（一片桃林，而不是满地撒点）
+      const grove = (px, pz, s) => LP_HASH(Math.floor(px / 3) * 1.31 + s, Math.floor(pz / 3) * 0.77 - s);
+      const floraOf = (kind, c, px, pz, hv) => {
+        if (kind === 'broad' || kind === 'broad2') {
+          if (c === MAPLE) return null;
+          const g = UNP ? UNP(px, pz) : null;
+          // 东亚：中原、江南、辽东、三韩、日本列岛（按经纬度；没有投影时按东亚的权重场）
+          const east = g ? g.lon > 99 && g.lon < 147 && g.lat > 21 && g.lat < (g.lon < 118 ? 42 : 46) : geo.sample(px, pz)[F_EAST] > 0.25;
+          if (east && c !== TROP) {
+            const jp = g ? g.lon > 128.5 && g.lat < 42 : px > japanX, g1 = grove(px, pz, 3.7), h2 = LP_HASH(pz * 1.7 + 5.3, px * 0.9 - 2.1);
+            if (h2 < (g1 < 0.36 ? 0.62 : 0.1)) return jp ? 'cherry' : grove(px, pz, 9.1) < 0.6 ? 'blossom' : 'plum';
+            if (h2 > 0.94) return jp ? 'maple' : 'ginkgo';
+          }
+          if (c === TROP && g && g.lat < 30 && g.lon > 68 && g.lon < 112 && LP_HASH(pz * 2.3 - 1.1, px * 1.3 + 4.7) < (g.lon < 92 ? 0.3 : 0.16)) return 'banyan';
+          return null;
+        }
+        if (kind === 'poplar' && UNP) {
+          const g = UNP(px, pz);
+          if (g && g.lat > 35 && g.lat < 45 && g.lon > 73 && g.lon < 97) return hv < 0.7 ? 'huyang' : null;
+          if (g && g.lat > 27 && g.lat < 41 && g.lon > 43 && g.lon < 68) return hv < 0.5 ? 'plane' : null;
+        }
+        return null;
+      };
       const lpKind = (kind, c, px, pz, h, hv) => {
+        const fk = MapView.FLORA === false ? null : floraOf(kind, c, px, pz, hv);
+        if (fk) return fk;
         switch (kind) {
           case 'broad': return c === MAPLE ? 'maple' : hv < 0.62 ? 'huai' : 'elm';
           case 'broad2': return 'oak';
@@ -3530,7 +3560,7 @@ void main() {
           case 'dshrub': return 'bush';
           case 'palm': {
             const g = UNP ? UNP(px, pz) : null;
-            if (g && g.lat > 36) return 'poplar';
+            if (g && g.lat > 36) return g.lon > 73 && g.lon < 97 && MapView.FLORA !== false ? 'huyang' : 'poplar';
             const f = geo.sample(px, pz);
             if (f[F_TROP] > 0.5 && h < 0.9 && hv < 0.3 && geo.coastDist(px, pz) < 1.4) return 'mangrove';
             return f[F_TROP] > 0.35 ? 'coconut' : 'date';
@@ -3542,7 +3572,7 @@ void main() {
         const k = 1 + jit;
         if (LPV) {
           const hv = LP_HASH(px, pz), vk = lpKind(kind, c, px, pz, py, hv), d = VEG[vk], ref = REF[kind];
-          const plain = !ref || vk === 'maple' || vk === 'cedar' || vk === 'snowpine' || vk === 'mangrove' || vk === 'baobab';
+          const plain = !ref || vk === 'maple' || vk === 'cedar' || vk === 'snowpine' || vk === 'mangrove' || vk === 'baobab' || vk === 'blossom' || vk === 'plum' || vk === 'cherry' || vk === 'ginkgo' || vk === 'huyang';
           // 荒漠、草原上的灌丛：偏灰的鼠尾草色（逐通道调色——这里要的正是去饱和）
           const t = plain ? [1, 1, 1] : kind === 'dshrub' ? [1.2, 1.04, 1.1] : lpTint(c, ref);
           // 第三轮：阔叶（槐 / 榆 / 栎）在策略镜头下只看得到暖色的树冠顶，午后光里偏橄榄——红稍减、蓝略减，回到试点的中绿
@@ -3658,7 +3688,9 @@ void main() {
           const dry = cb === 'persia' || cb === 'arab' || cb === 'tarim' || cb === 'kushan';
           let kind = cb === 'seasia' || cb === 'yi' || cb === 'nanman' || cu === 'africa' ? 'palm' : dry ? (k ? 'poplar' : 'palm') : cb === 'roman' || cu === 'moor' ? (k ? 'olive' : 'cypress') : 'broad';
           // 第四版：汉地 / 朝鲜 / 倭的村边是桃李（花树）
-          if (LPV && kind === 'broad' && (cb === 'han' || cb === 'korea' || cb === 'wa') && k === 0 && LP_HASH(o.x, o.z) < 0.45) kind = 'blossom';
+          // 修订：十之七八的村子有一两株花树（倭地是樱）
+          if (LPV && kind === 'broad' && (cb === 'han' || cb === 'korea' || cb === 'wa') && k < 2 && LP_HASH(o.x + k * 3.1, o.z) < 0.6 && MapView.FLORA !== false) kind = cb === 'wa' ? 'cherry' : 'blossom';
+          else if (LPV && kind === 'broad' && (cb === 'han' || cb === 'korea' || cb === 'wa') && k === 0 && LP_HASH(o.x, o.z) < 0.45) kind = 'blossom';
           const c = kind === 'palm' ? PALM : kind === 'poplar' ? POPLAR : kind === 'olive' ? OLIVE : kind === 'cypress' ? CYPRESS : [0.36, 0.6, 0.27];
           add(kind, px, h - 0.04, pz, 0.75, 0.75, a, c, (rnd.nextDouble() - 0.5) * 0.12);
         }
@@ -5326,6 +5358,8 @@ void main() {
   MapView._flagGeo = null;
   MapView.FlatDisc = MapView.flatDisc;
   // 测试 / 调试用
+  // 各地的花木（东亚的桃、梅、樱、银杏，天竺的气根大树，西域的胡杨，安息的悬铃木）：false = 关掉，只种原来的树
+  MapView.FLORA = true;
   MapView._internals = { EdgeIndex, FeatureGrid, Geo, classicSpec, worldSpec, geoCache: _geoCache, vegImpostors, VEG, VEG_KINDS };
 
   SG.MapView = MapView;
