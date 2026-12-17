@@ -75,7 +75,10 @@ float linZ( float d ) { return uOrtho > 0.5 ? mix( uNear, uFar, d ) : ( uNear * 
 // 颜色 → 罩在纸上的淡彩
 vec3 washOf( vec3 c ) {
   float l = dot( c, LUMA );
-  vec3 w = mix( vec3( l ), c, uSat );
+  // 点景的重彩（朱红、桃红的花、旗）保留得多些：水墨画里设色只落在少数几处
+  float chroma = max( max( c.r, c.g ), c.b ) - min( min( c.r, c.g ), c.b );
+  float warm = smoothstep( 0.05, 0.2, c.r - max( c.g, c.b ) ) * ( 1.0 - smoothstep( 0.04, 0.14, c.g - c.b ) );   // 只要朱红、桃红一路（不含土黄的路、沙）
+  vec3 w = mix( vec3( l ), c, mix( uSat, 0.92, smoothstep( 0.22, 0.45, chroma ) * warm ) );
   // 调子提亮：中间调多半留给纸（留白），只有暗处才着色、着墨
   float l2 = pow( smoothstep( 0.03, 0.78, l ), 0.72 );
   w *= mix( 1.0, l2 / max( l, 1e-3 ), uLift );
