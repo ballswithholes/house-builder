@@ -169,11 +169,12 @@
           height[x][y] = t === Terrain.Mountain ? 1.1 : t === Terrain.Hill ? 0.45 : n * 0.12;
         }
       }
-      // 河流
-      let rx = 4 + rnd.next(3);
+      // 河流（棋盘加宽后河随之东移：与城的距离同 18 列时一样——加出来的地方都在进军的一侧）
+      const rsh = Math.max(0, W - 18);
+      let rx = 4 + rsh + rnd.next(3);
       for (let y = 0; y < H; y++) {
         map[rx][y] = Terrain.River; height[rx][y] = -0.15;
-        if (rnd.nextDouble() < 0.3) rx = M.clamp(rx + (rnd.nextDouble() < 0.5 ? -1 : 1), 3, 7);
+        if (rnd.nextDouble() < 0.3) rx = M.clamp(rx + (rnd.nextDouble() < 0.5 ? -1 : 1), 3 + rsh, 7 + rsh);
         if (y < H - 1 && map[rx][y] !== Terrain.River) { map[rx][y] = Terrain.River; height[rx][y] = -0.15; }
       }
       // 城池

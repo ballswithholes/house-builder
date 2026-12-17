@@ -17,6 +17,7 @@
      SG.InkPost.begin(renderer, screen) → 是否接管了这一帧（接管后渲染进离屏图）
      SG.InkPost.end(renderer, camera, screen)  把离屏图水墨化画到屏幕
      SG.InkPost.render(renderer, scene, camera, screen?)  begin + render + end
+     SG.InkPost.wipe(sec = 0.7)    墨色转场：画面先被墨盖住，再化开露出场景（SG.Gfx.pushScreen / popScreen、进出战场时调用）
      SG.InkPost.params             各项参数（调试时可改；见 DEFAULTS）；screen.inkParams 可逐场景覆盖
      SG.InkPost.PAPER / INK / ZHU  宣纸色、墨色、朱色（'#hex'，界面与画面共用）
    注意：游戏是 Gamma 工作流——离屏图里存的就是编码后的颜色，这里直接在编码后的颜色上作画，输出也不再转换。
@@ -48,6 +49,7 @@
     soften: 0.6,        // 色块化开
   };
   const params = Object.assign({}, DEFAULTS);
+  let wipeT0 = 0, wipeMs = 700;
   let rt = null, mat = null, quadScene = null, quadCam = null, grainTex = null, W = 0, H = 0, dead = false, active = false, prevRT = null;
   const _sz = (typeof THREE !== 'undefined') ? new THREE.Vector2() : null;
 
@@ -61,6 +63,7 @@ uniform sampler2D tColor; uniform sampler2D tDepth; uniform sampler2D tGrain;
 uniform vec2 uRes; uniform vec3 uPaper; uniform vec3 uPaper2; uniform vec3 uInk; uniform vec3 uZhu;
 uniform float uNear; uniform float uFar; uniform float uOrtho;
 uniform mat4 uProjInv; uniform mat4 uCamWorld;
+uniform float uWipe;
 uniform float uAmount, uSat, uWash, uLift, uCun, uSlope, uInkDark, uLine, uLineW, uEdge0, uEdge1, uCline, uMist, uMist0, uMist1, uSky, uHills, uSun, uSunAz, uSunEl, uGrain, uBlotch, uVignette, uSoften;
 const vec3 LUMA = vec3( 0.3, 0.59, 0.11 );
 float hash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
@@ -149,12 +152,17 @@ void main() {
     float hl = max( length( dirW.xz ), 1e-4 );
     float t = dirW.y / hl;                         // 仰角的正切
     vec2 hd = dirW.xz / hl;
-    vec3 sky = paper;
-    // 朱日（在最远的山后）
+    // 夜：画面下半（地面）暗时，天也罩成一片淡墨，朱日换成一轮素月
+    float gl = ( dot( texture2D( tColor, vec2( 0.15, 0.14 ) ).rgb, LUMA ) + dot( texture2D( tColor, vec2( 0.5, 0.14 ) ).rgb, LUMA ) + dot( texture2D( tColor, vec2( 0.85, 0.14 ) ).rgb, LUMA )
+               + dot( texture2D( tColor, vec2( 0.3, 0.3 ) ).rgb, LUMA ) + dot( texture2D( tColor, vec2( 0.7, 0.3 ) ).rgb, LUMA ) ) / 5.0;
+    float nightK = 1.0 - smoothstep( 0.1, 0.3, gl );
+    vec3 sky = mix( paper, paper * vec3( 0.3, 0.32, 0.38 ), nightK );
+    // 朱日 / 素月（在最远的山后）
     vec3 sd = vec3( sin( uSunAz ) * cos( uSunEl ), sin( uSunEl ), cos( uSunAz ) * cos( uSunEl ) );
     float sa = acos( clamp( dot( dirW, sd ), - 1.0, 1.0 ) );
-    sky = mix( sky, mix( paper, uZhu, 0.78 ), ( 1.0 - smoothstep( 0.05, 0.058, sa ) ) * uSun );
-    sky = mix( sky, mix( paper, uZhu, 0.5 ), ( 1.0 - smoothstep( 0.05, 0.16, sa ) ) * 0.12 * uSun );
+    vec3 orb = mix( mix( paper, uZhu, 0.78 ), vec3( 0.95, 0.94, 0.88 ), nightK );
+    sky = mix( sky, orb, ( 1.0 - smoothstep( 0.05, 0.058, sa ) ) * uSun );
+    sky = mix( sky, mix( sky, orb, 0.6 ), ( 1.0 - smoothstep( 0.05, 0.16, sa ) ) * 0.14 * uSun );
     // 三层远山：远的淡而高，近的浓而低；每层自山脊向下化入烟云
     for ( int i = 0; i < 3; i ++ ) {
       float fi = float( i );
@@ -164,20 +172,29 @@ void main() {
       float tone = ( 0.16 + 0.17 * fi ) * mix( 0.25, 1.0, body );
       // 山体上几笔竖向的淡墨纹
       tone *= 0.85 + 0.3 * vnoise( vec2( atan( hd.x, hd.y ) * ( 60.0 + 30.0 * fi ), t * 40.0 ) );
-      sky = mix( sky, mix( paper, uInk, 0.82 ), under * tone * uHills );
+      sky = mix( sky, mix( paper, uInk, 0.82 ) * mix( 1.0, 0.45, nightK ), under * tone * uHills * mix( 1.0, 1.6, nightK ) );
     }
     // 地平线上的一带烟云
-    sky = mix( sky, paper, ( 1.0 - smoothstep( 0.0, 0.07, abs( t ) ) ) * 0.6 );
+    sky = mix( sky, mix( paper, paper * vec3( 0.42, 0.44, 0.5 ), nightK ), ( 1.0 - smoothstep( 0.0, 0.07, abs( t ) ) ) * 0.6 );
     col = mix( col, sky, uSky );
   } else {
     col = mix( col, paper, mistK );
   }
-  // ---- 纸：纤维 + 四边略沉
+  // ---- 纸：纤维 + 四边略沉（不水墨化的场景——单挑——也盖这一层）
+  col = mix( c0, col, uAmount );
   float g = texture2D( tGrain, vUv * uRes / ( 256.0 * max( sc, 0.75 ) ) ).r;
   col *= 1.0 - uGrain * ( g - 0.5 ) * 2.0;
   vec2 vg = vUv - 0.5;
-  col = mix( col, col * mix( vec3( 1.0 ), uPaper2 / uPaper, 1.0 ) * 0.9, smoothstep( 0.35, 0.95, dot( vg, vg ) * 2.2 ) * uVignette );
-  gl_FragColor = vec4( mix( c0, col, uAmount ), 1.0 );
+  col = mix( col, col * ( uPaper2 / uPaper ) * 0.9, smoothstep( 0.35, 0.95, dot( vg, vg ) * 2.2 ) * uVignette );
+  // ---- 墨色转场：一片墨盖住画面，再自一侧化开（uWipe：1 全盖住 → 0 化尽）；边缘是化开的淡墨
+  if ( uWipe > 0.001 ) {
+    float n = fbm( vUv * vec2( 3.2, 2.2 ) + 9.0 ) * 0.58 + fbm( vUv * vec2( 15.0, 7.0 ) + 2.0 ) * 0.14 + ( 1.0 - vUv.x ) * 0.28;
+    float th = 1.02 - uWipe * 1.3;
+    float a = smoothstep( th - 0.03, th + 0.2, n );
+    vec3 inkc = mix( mix( paper, uInk, 0.5 ), uInk * ( 0.9 + 0.5 * g ), smoothstep( 0.15, 0.85, a ) );
+    col = mix( col, inkc, a );
+  }
+  gl_FragColor = vec4( col, 1.0 );
 }`;
 
   function makeGrain() {
@@ -215,7 +232,7 @@ void main() {
         const U = {
           tColor: { value: null }, tDepth: { value: null }, tGrain: { value: grainTex }, uRes: { value: new THREE.Vector2(w, h) },
           uPaper: { value: v3(PAPER) }, uPaper2: { value: v3(PAPER2) }, uInk: { value: v3(INK) }, uZhu: { value: v3(ZHU) },
-          uNear: { value: 0.5 }, uFar: { value: 700 }, uOrtho: { value: 0 }, uProjInv: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() },
+          uWipe: { value: 0 }, uNear: { value: 0.5 }, uFar: { value: 700 }, uOrtho: { value: 0 }, uProjInv: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() },
         };
         for (const k in DEFAULTS) U['u' + k.charAt(0).toUpperCase() + k.slice(1)] = { value: DEFAULTS[k] };
         mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VS, fragmentShader: FS, depthTest: false, depthWrite: false, fog: false, toneMapped: false });
@@ -259,6 +276,12 @@ void main() {
       const U = mat.uniforms, P = screen && screen.inkParams ? Object.assign({}, params, screen.inkParams) : params;
       for (const k in DEFAULTS) U['u' + k.charAt(0).toUpperCase() + k.slice(1)].value = P[k];
       U.tColor.value = rt.texture; U.tDepth.value = rt.depthTexture;
+      // 墨色转场的进度：先全盖住一小会儿，再缓缓化开
+      if (wipeT0) {
+        const t = (performance.now() - wipeT0) / wipeMs;
+        if (t >= 1) { wipeT0 = 0; U.uWipe.value = 0; }
+        else { const k = Math.max(0, (t - 0.12) / 0.88); U.uWipe.value = 1 - k * k * (3 - 2 * k); }
+      } else U.uWipe.value = 0;
       if (camera) {
         U.uNear.value = camera.near; U.uFar.value = camera.far; U.uOrtho.value = camera.isOrthographicCamera ? 1 : 0;
         U.uProjInv.value.copy(camera.projectionMatrixInverse); U.uCamWorld.value.copy(camera.matrixWorld);
@@ -268,6 +291,13 @@ void main() {
       try { renderer.render(quadScene, quadCam); }
       finally { renderer.autoClear = keepAuto; renderer.shadowMap.autoUpdate = keepShadow; }
     },
+    /** 墨色转场：从现在起画面被墨盖住，sec 秒内化开（场景切换的那一刻调用）。减少动态时不做。 */
+    wipe(sec) {
+      try { if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) { /* 忽略 */ }
+      if (!this.enabled || dead) return;
+      wipeT0 = performance.now(); wipeMs = Math.max(120, (sec || 0.7) * 1000);
+    },
+    get wiping() { return !!wipeT0; },
     render(renderer, scene, camera, screen) {
       const on = this.begin(renderer, screen);
       try { renderer.render(scene, camera); }

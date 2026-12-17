@@ -192,7 +192,8 @@ function runBattle(seed, pr, stats) {
           if (tg && tg.side !== u.side) {
             ref = refAction(Mdl, u, tg, sp);
           }
-          const holder = Mdl.unitAt(Mdl.castle.x, Mdl.castle.y);   // 本城上的守军（必杀技不得把他挪走）
+          // 本城上的守军：别人的必杀技不得把他挪走（据守不退）。他自己用突击类的招式离开本城是他的选择（电脑按落脚处估值），不在此列
+          const h0 = Mdl.unitAt(Mdl.castle.x, Mdl.castle.y), holder = h0 === u ? null : h0;
           const res = Mdl.useSpecial(u, act.target);
           if (!res.sp || !u.specialUsed) throw new Error('planned special not used: ' + u.gen.name + ' ' + res.why);
           if (holder && holder.side === 1 && holder.alive && (holder.x !== Mdl.castle.x || holder.y !== Mdl.castle.y)) throw new Error(sp.name + ' moved ' + holder.gen.name + ' off the castle');

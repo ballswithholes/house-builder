@@ -722,8 +722,22 @@
         }
         const m = M.clamp(k - p.start, 0, p.chars.length);
         if (m === p.shown) continue;
+        const prev = p.shown;
         p.shown = m;
-        p.vis.data = p.chars.slice(0, m).join('');
+        // 毛笔落墨（SG.Brush）：新出的字各自墨色化开地淡入，片刻后并回文字节点；一下子跳出很多字（跳过打字）时直接写全
+        const B = SG.Brush;
+        if (B && B.tail && !B.reduced && m > prev && m - prev <= 3 && k < total) {
+          if (!p.tail) p.tail = [];
+          for (let i = prev; i < m; i++) {
+            const sp = B.tail(p.chars[i]);
+            p.hid.parentNode.insertBefore(sp, p.hid);
+            p.tail.push(sp);
+            setTimeout(() => { if (p.tail && p.tail[0] === sp && sp.parentNode) { p.vis.data += sp.textContent; sp.parentNode.removeChild(sp); p.tail.shift(); } }, 320);
+          }
+        } else {
+          if (p.tail) { for (const sp of p.tail) if (sp.parentNode) sp.parentNode.removeChild(sp); p.tail = null; }
+          p.vis.data = p.chars.slice(0, m).join('');
+        }
         p.hid.textContent = p.chars.slice(m).join('');
       }
     }

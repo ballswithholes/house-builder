@@ -247,8 +247,8 @@
           const scene = new THREE.Scene();
           scene.background = paperBg();
           // 台子：木面 + 漆边（24 段）
-          const wood = new THREE.MeshLambertMaterial({ color: 0x8a5a36 });
-          const rim = new THREE.MeshLambertMaterial({ color: 0x5c1d16 });
+          const wood = new THREE.MeshLambertMaterial({ color: 0x4a4440 });      // 台子：一方墨色的石台，朱色的边
+          const rim = new THREE.MeshLambertMaterial({ color: 0x8e2c20 });
           const top = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.2, 0.12, 24), wood);
           top.position.y = -0.06; top.receiveShadow = true; top.userData.stageOwn = true;
           const band = new THREE.Mesh(new THREE.CylinderGeometry(1.24, 1.3, 0.1, 24), rim);
@@ -265,6 +265,8 @@
           }
           scene.add(rootObj);
           st.fig = fig;
+          // 立像与单挑、头像同一种画法：描线 + 分档的明暗（js/duel-ink.js）
+          try { if (SG.DuelStyle && SG.DuelStyle.styleFigure) SG.DuelStyle.styleFigure({ root: rootObj }, 'ink2d'); } catch (e) { /* 画风不可用：照原样 */ }
           // 取景：按包围盒
           rootObj.updateMatrixWorld(true);
           const box = new THREE.Box3().setFromObject(rootObj);

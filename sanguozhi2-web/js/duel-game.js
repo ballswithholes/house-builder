@@ -7431,7 +7431,8 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       for (let i = 0; i < 70; i++) this.spawnMote(true);
       this.fxR = SG.SeededRandom(17);
       // 屏幕对象
-      this.screen = { scene, camera: cam, update: dt => this.update(dt), resize: (w, h) => this.resize(w, h) };
+      // 单挑的场地与人物本来就是水墨画法（js/duel-ink.js）：全屏水墨化只留纸纹与墨色转场，不再改色勾线
+      this.screen = { scene, camera: cam, update: dt => this.update(dt), resize: (w, h) => this.resize(w, h), inkParams: { amount: 0, grain: 0.05, vignette: 0.12 } };
       this.buildHud();
     }
 

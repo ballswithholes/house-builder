@@ -63,8 +63,8 @@
     PopGrowthPerTown: 0.0006,
 
     // ---- 战斗 ----
-    BattleDays: 30,
-    BattleW: 18, BattleH: 13,  // 第三版 §2：战场 +25%（原 14 × 10）
+    BattleDays: 33,         // 战场 22 × 16：进军的路长了约四格，期限由 30 日放宽到 33 日
+    BattleW: 22, BattleH: 16,  // 战场再 +25%（玩家：可走的地方再大四分之一；第三版 18 × 13，最初 14 × 10）
     MaxSortieGenerals: 5,
     DamageK: 0.11,
     CounterRatio: 0.5,

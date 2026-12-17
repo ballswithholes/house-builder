@@ -156,11 +156,12 @@
       const oldDist = rig.desiredDistance, oldMin = rig.minDist, oldMax = rig.maxDist;
       game.battleView = V;
       if (game.map && game.map.root) game.map.root.visible = false;
+      if (SG.InkPost && SG.InkPost.wipe) SG.InkPost.wipe(0.8);          // 进战场：墨色转场
       const O = SG.BattleView.Origin, T = SG.BattleView.T;
       // Unity Rect(Origin.x, Origin.z, W*T, H*T)，地图坐标（Unity x / z）
       rig.bounds = { xMin: O.x, yMin: O.z, xMax: O.x + Mdl.W * T, yMax: O.z + Mdl.H * T };
-      rig.minDist = 12; rig.maxDist = 72;        // 第三版战场 18×13：可拉得更远
-      rig.focusWorld(V.boardCenter.clone().sub(SG.U(0, 0, 2)), SG.isTouch ? 40 : 38, true);
+      rig.minDist = 12; rig.maxDist = Math.max(72, Math.round(4 * Mdl.W));        // 战场 22×16：可拉到看全整块棋盘
+      rig.focusWorld(V.boardCenter.clone().sub(SG.U(0, 0, 2)), (SG.isTouch ? 40 : 38) * Math.max(1, Mdl.W / 18) * 0.94, true);
       this.portraitOpening(rig, V, Mdl);
       rig.onTap.push(this._onTap);
       // 战斗音乐：守城用「孤城」（battle-defend），进攻用「出阵」；地域取敌方势力的文化
@@ -218,6 +219,7 @@
         if (game.battleView === V) game.battleView = null;
         try { V.dispose(); } catch (e) { console.error(e); }
         if (game.map && game.map.root) game.map.root.visible = true;
+        if (SG.InkPost && SG.InkPost.wipe) SG.InkPost.wipe(0.7);        // 回地图：墨色转场
         rig.bounds = oldBounds; rig.minDist = oldMin; rig.maxDist = oldMax;
         rig.focusWorld(oldTarget, oldDist, true);
         try { if (SG.Sfx && oldCulture) SG.Sfx.culture = oldCulture; } catch (e) { /* 无音频 */ }

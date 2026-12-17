@@ -1,0 +1,123 @@
+/* ==========================================================================
+   第七版 · 水墨动效（css/ink-fx.css）—— 毛笔书写的文字、喊字的书法样式、窗口的开合
+   与 js/brush-fx.js（SG.Brush）配套；规则以 html.sg-ink 开头（压过各模块自己注入的样式）。
+   只管「字怎么出现、大字长什么样、窗口怎么开合」；面板、按钮等的皮肤在 css/ui-ink.css。
+   （本文件里的几枚内嵌图形由脚本生成：一笔飞白、一团墨——见文末的说明。）
+   ========================================================================== */
+@property --bw { syntax: '<percentage>'; inherits: false; initial-value: 134%; }
+:root {
+  --ink-paper: #EFE6D2; --ink-paper2: #E2D5B8; --ink-ink: #1E1A19; --ink-zhu: #B8392A;
+  /* 一笔飞白（墨 / 朱 / 纸色）与一团墨（墨 / 朱） */
+  --ink-stroke: @@STROKE@@;
+  --ink-stroke-red: @@STROKE_RED@@;
+  --ink-stroke-paper: @@STROKE_PAPER@@;
+  --ink-stroke-solid: @@STROKE_SOLID@@;
+  --ink-blot: @@BLOT@@;
+  --ink-blot-red: @@BLOT_RED@@;
+}
+
+/* ---------------------------------------------------------------- 落墨：逐字写出 -- */
+html.sg-ink .bw-w { display: inline-block; white-space: nowrap; }
+html.sg-ink .bw-c {
+  display: inline-block; white-space: pre; padding: .16em .1em; margin: -.16em -.1em; transform-origin: 30% 30%;
+  -webkit-mask-image: linear-gradient(118deg, #000 calc(var(--bw) - 34%), rgba(0, 0, 0, .4) calc(var(--bw) - 12%), transparent var(--bw));
+          mask-image: linear-gradient(118deg, #000 calc(var(--bw) - 34%), rgba(0, 0, 0, .4) calc(var(--bw) - 12%), transparent var(--bw));
+  animation: bw-in var(--bw-dur, 360ms) cubic-bezier(.3, .6, .2, 1) both;
+  animation-delay: calc(var(--bw-i, 0) * var(--bw-step, 64ms) + var(--bw-d0, 0ms));
+}
+@keyframes bw-in {
+  0%   { --bw: 0%; opacity: 0; transform: translate(-.05em, -.08em) scale(1.2) rotate(-3deg); filter: blur(.04em); }
+  16%  { opacity: 1; }
+  64%  { --bw: 134%; filter: blur(0); transform: translate(0, .012em) scale(.985); }
+  100% { --bw: 134%; opacity: 1; transform: none; }
+}
+/* 打字机的新字：墨色化开地淡入（行内，不改排版） */
+html.sg-ink .bw-t { animation: bw-ink 300ms ease-out both; }
+@keyframes bw-ink {
+  0%   { opacity: 0; filter: blur(.09em); text-shadow: 0 0 .22em currentColor; }
+  45%  { opacity: 1; }
+  100% { opacity: 1; filter: blur(0); }
+}
+
+/* ---------------------------------------------------------------- 喊字 / 横幅：墨书，垫一笔纸色的飞白 -- */
+html.sg-ink .sg-banner-text, html.sg-ink .sgd-ann > div, html.sg-ink .sg-spcut-name, html.sg-ink .dfx-title {
+  font-family: var(--f-brush); font-weight: 400; -webkit-text-stroke: 0;
+  color: var(--ink-ink);
+  text-shadow: 0 0 .06em var(--ink-paper), 0 0 .14em var(--ink-paper), 0 0 .3em rgba(239, 230, 210, .95), 0 0 .6em rgba(239, 230, 210, .75);
+}
+html.sg-ink .sgd-ann > div.red, html.sg-ink .sg-banner-text.is-red { color: var(--ink-zhu); }
+html.sg-ink .sgd-ann > div { position: relative; letter-spacing: .12em; padding-left: .12em; }
+html.sg-ink .sgd-ann > div::before {
+  content: ""; position: absolute; left: -22%; right: -22%; top: 14%; bottom: 0; z-index: -1; pointer-events: none;
+  background: var(--ink-stroke-paper) center / 100% 100% no-repeat; opacity: .92;
+  animation: ink-sweep .42s cubic-bezier(.3, .7, .2, 1) both;
+}
+html.sg-ink .sg-banner { isolation: isolate; }
+html.sg-ink .sg-banner::before {
+  content: ""; position: absolute; left: 50%; width: min(48rem, 94vw); top: -10%; bottom: -6%; z-index: -1; pointer-events: none; transform: translateX(-50%);
+  background: var(--ink-stroke-paper) center / 100% 100% no-repeat; opacity: .94;
+  animation: ink-sweep .42s cubic-bezier(.3, .7, .2, 1) both;
+}
+html.sg-ink .sg-banner-sub { color: var(--ink-ink); text-shadow: 0 0 .2em var(--ink-paper), 0 0 .5em var(--ink-paper); }
+html.sg-ink .sg-banner-line { height: .55rem; border: 0; box-shadow: none; background: var(--ink-stroke-red) center / 100% 100% no-repeat; opacity: .92;
+  animation: ink-sweep .5s cubic-bezier(.3, .7, .2, 1) .12s both; }
+html.sg-ink .sgd-ann small { color: var(--ink-ink); text-shadow: 0 0 .25em var(--ink-paper), 0 0 .6em var(--ink-paper); }
+/* 一笔扫出（自左向右） */
+@keyframes ink-sweep { from { clip-path: inset(0 100% 0 0); opacity: .3; } to { clip-path: inset(0 0 0 0); } }
+
+/* ---------------------------------------------------------------- 窗口与对话：像展开一幅卷子 -- */
+html.sg-ink .sg-modal > .sg-dialog, html.sg-ink .sg-modal > .sg-window, html.sg-ink .sg-modal > .sg-panel { animation: ink-unroll .34s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes ink-unroll {
+  from { clip-path: inset(0 50% 0 50%); opacity: .2; }
+  60%  { opacity: 1; }
+  to   { clip-path: inset(-6% -6% -6% -6%); }
+}
+
+/* ---------------------------------------------------------------- 内政演出的牌面：一幅淡彩的小品 -- */
+/* 宣纸的卷面、墨线的边；题字不再压在一条色带上，改为墨书下面一笔飞白；画里的颜色降成淡彩 */
+html.sg-ink .dfx-dim { background: radial-gradient(120% 90% at 50% 45%, rgba(239, 230, 210, .55), rgba(214, 200, 170, .86)); }
+html.sg-ink .dfx-card {
+  border-radius: 2px; background: var(--ink-paper) linear-gradient(180deg, #F3EBD9, var(--ink-paper2));
+  box-shadow: 0 0 0 1.5px var(--ink-ink), 0 0 0 6px var(--ink-paper), 0 0 0 7px rgba(30, 26, 25, .5), 0 20px 44px -14px rgba(30, 26, 25, .6);
+}
+html.sg-ink .dfx-card.is-night { background: #2b3038 linear-gradient(180deg, #343a44, #22262c); }
+html.sg-ink .dfx-head { background: none; color: var(--ink-ink); clip-path: none; }
+html.sg-ink .dfx-head::after { inset: auto 5% 2px 29%; height: 11px; background: var(--ink-stroke) center / 100% 100% no-repeat; opacity: .78; }
+html.sg-ink .dfx-card.is-night .dfx-head::after { background-image: var(--ink-stroke-paper); }
+html.sg-ink .dfx-card.is-night .dfx-sub { color: var(--ink-paper); }
+html.sg-ink .dfx-scene, html.sg-ink .dfx-scene-bg, html.sg-ink .dfx-actors { filter: saturate(.52) contrast(1.04) sepia(.12); }
+html.sg-ink .dfx-banner { background: linear-gradient(90deg, #1a1716, #2a2523 45%, #1a1716); color: var(--ink-paper); box-shadow: 0 8px 18px rgba(30, 26, 25, .4); }
+html.sg-ink .dfx-banner span { font-family: var(--f-brush); text-shadow: none; }
+
+/* ---------------------------------------------------------------- 必杀的喊字：一笔浓墨横扫，白字写在墨上 -- */
+html.sg-ink .sg-spcut-dim { background: radial-gradient(ellipse at 50% 50%, rgba(239, 230, 210, .2), rgba(206, 192, 162, .62)); }
+html.sg-ink .sg-spcut-band { background: var(--ink-stroke-solid) center / 100% 124% no-repeat; border: 0; box-shadow: none; }
+html.sg-ink .sg-spcut-band::before { opacity: .14; }
+html.sg-ink .sg-spcut-band::after { display: none; }
+html.sg-ink .sg-spcut-name { font-weight: 400; color: var(--ink-paper); text-shadow: 0 0 .08em var(--ink-ink), 0 0 .32em var(--cg), 0 .05em .12em rgba(0, 0, 0, .55); }
+html.sg-ink .sg-spcut-who, html.sg-ink .sg-spcut-cry { color: var(--ink-paper); text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+html.sg-ink .sg-spcut-face { border: 2px solid var(--ink-paper); background: var(--ink-paper); box-shadow: 0 0 0 2px var(--ink-ink), 0 0 0 5px var(--ink-zhu), 0 6px 16px rgba(30, 26, 25, .45); }
+
+/* ---------------------------------------------------------------- 合战的跳字与印 -- */
+html.sg-ink .sg-clash-pop span {
+  font-family: var(--f-brush); font-weight: 400; -webkit-text-stroke: 0; color: var(--ink-zhu);
+  text-shadow: 0 0 .08em var(--ink-paper), 0 0 .2em var(--ink-paper), 0 0 .45em rgba(239, 230, 210, .9);
+}
+html.sg-ink .sg-clash-pop.big span { color: var(--ink-ink); }
+html.sg-ink .sg-clash-stamp b {
+  font-family: var(--f-brush); font-weight: 400; color: var(--ink-paper); text-shadow: none; border-radius: .06em; background: var(--ink-zhu);
+  box-shadow: inset 0 0 0 .05em var(--ink-zhu), inset 0 0 0 .1em rgba(239, 230, 210, .6), 0 .08em .3em rgba(30, 26, 25, .45);
+}
+html.sg-ink .sg-clash-stamp small { color: var(--ink-ink); text-shadow: 0 0 .25em var(--ink-paper), 0 0 .6em var(--ink-paper); }
+
+/* ---------------------------------------------------------------- 单挑里的大字：毛笔楷书 -- */
+html.sg-ink .sgd-cut .t b, html.sg-ink .sgd-win .g, html.sg-ink .sgd-win .n, html.sg-ink .sgd-vs .p .n, html.sg-ink .sgd-vs .x, html.sg-ink .sgd-fin strong, html.sg-ink .sgd-dmg.lbl {
+  font-family: var(--f-brush); font-weight: 400;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.sg-ink .bw-c, html.sg-ink .bw-t, html.sg-ink .sgd-ann > div::before, html.sg-ink .sg-banner::before, html.sg-ink .sg-banner-line,
+  html.sg-ink .sg-modal > .sg-dialog, html.sg-ink .sg-modal > .sg-window, html.sg-ink .sg-modal > .sg-panel { animation: none; -webkit-mask-image: none; mask-image: none; }
+}
+/* 内嵌图形的来历：横向的一笔 = 一条路径经 feTurbulence（横向拉长的噪声）错位并按噪声留白；一团墨 = 圆经噪声错位。
+   颜色：墨 #1E1A19、朱 #B8392A、纸 #EFE6D2。要改形状时改生成脚本里的路径与噪声参数，重新生成整段 url(...)。 */

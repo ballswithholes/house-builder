@@ -364,12 +364,15 @@ void main() {
       this._screens.push(screen);
       this._fitScreen(screen);
       this._syncScreenClass();
+      // 场景切换：墨色转场（人物页的立像只是叠在地图上的一块，不算换场景）
+      if (SG.InkPost && SG.InkPost.wipe && !(screen && screen.isCharStage)) SG.InkPost.wipe(0.7);
       return screen;
     },
     popScreen(screen) {
       const i = this._screens.indexOf(screen);
       if (i >= 0) this._screens.splice(i, 1);
       this._syncScreenClass();
+      if (i >= 0 && SG.InkPost && SG.InkPost.wipe && !(screen && screen.isCharStage)) SG.InkPost.wipe(0.6);
     },
     topScreen() { return this._screens.length ? this._screens[this._screens.length - 1] : null; },
     _fitScreen(s) {

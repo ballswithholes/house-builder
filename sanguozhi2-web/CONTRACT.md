@@ -27,8 +27,10 @@ js/battle-events.js        SG.BattleEvents: v6 defender strategies, bandits (sid
 js/audio.js                Sfx                                            ← Core/Sfx.cs
 js/ui.js                   UI kit (DOM)                                   ← UI/UIKit.cs
 …                          (v4: settings, UI art, shell, portraits — see index.html)
+js/brush-fx.js            SG.Brush: brush-written text, ink transitions (v7 ink look)
 js/portrait.js             Portrait (face data used by figure.js)
 js/avatar3d.js             Avatar3D (avatars rendered from the figures; feeds Portrait)
+js/ink-post.js             SG.InkPost: full-screen ink-wash pass for every 3D scene (v7 ink look)
 js/lowpoly.js              SG.LP: v4 low-poly toolkit (MeshBuilder, materials, outlines, instancing, Mood)   — v4 art
 js/lp-props.js             SG.LPProps: shared prop recipes + building parts (needs SG.LP)                   — v4 art
 js/figure.js               SG.Figure: generals, soldiers, horses, crowds (needs SG.LP / SG.LPProps)          — v4 art
@@ -402,6 +404,41 @@ figure) that is swapped automatically; requests from the screen jump the queue a
 WebGL (Node tests) `bust()` returns `null` and `SG.Portrait` draws the old 2D portrait. The module saves and
 restores the two LP globals that are not reset per scene (`lpView`, wind). `tests/avatars.html` shows a sheet
 (`names`, `all=1&from=&n=`, `sizes`, `mood`, `flip`, `frame=0`, `off=1` for the 2D fallback).
+
+### Ink-wash look (v7): `js/ink-post.js`, `js/brush-fx.js`, `css/ink-fx.css`
+
+The whole game is drawn as Chinese ink and wash. Shared colours: rice paper `#EFE6D2`, darker paper `#E2D5B8`,
+ink `#1E1A19`, seal red `#B8392A` (`SG.InkPost.PAPER / PAPER2 / INK / ZHU`, CSS `--ink-paper / --ink-paper2 /
+--ink-ink / --ink-zhu`).
+
+- **`SG.InkPost`** (`js/ink-post.js`, loaded before `art.js`): `SG.Gfx.render()` calls `begin()` / `end()` around
+  every frame; the frame goes to an off-screen target (4× MSAA + depth texture) and one full-screen shader repaints
+  it: pale pigment multiplied onto paper, darks sinking to ink, ink lines from the depth Laplacian, ink texture on
+  steep slopes (world-anchored, from depth-reconstructed normals), distance mist to paper, paper grain. Sky pixels
+  become blank paper with three layers of procedural ink hills and a red sun. Per-screen control: `screen.inkPost =
+  false` skips the pass (a screen that manages viewports itself — the character stage — calls
+  `SG.InkPost.render(renderer, scene, camera)` for the part it wants inked); `screen.inkParams = { … }` overrides
+  `SG.InkPost.params` (the duel sets `amount: 0`: its own ink art stays as is, only grain and transitions apply).
+  `SG.InkPost.wipe(sec)` covers the frame with ink that dissolves away; `pushScreen` / `popScreen` and entering /
+  leaving a battle call it. `?ink=0` turns the pass off for comparison. Everything is in gamma space (the game's
+  Gamma workflow) — do not add colour-space conversion.
+- **`SG.Brush`** (`js/brush-fx.js`, loaded before `ui.js`; adds the `sg-ink` class to `<html>`): `write(el)` reveals
+  text stroke by stroke (per-character mask sweep) and then restores the original text nodes. A MutationObserver
+  applies it to every element matching `SG.Brush.SELECTORS` when it enters the document or its text is replaced —
+  add a selector there for new headline text; wrap a subtree in `.sg-no-brush` to opt out. The dialogue typewriter
+  uses `SG.Brush.tail(char)`. `SG.Brush.reveal(sec)` = `SG.InkPost.wipe`.
+- **`css/ink-fx.css`** (generated: edit `tools/ink-fx.tpl.css`, run `python3 tools/ink-fx-build.py`): the brush
+  animation classes, calligraphy styling of announcement text (banners, duel announcer, special-move cut-ins,
+  clash pops, event-card titles), event cards as paper scrolls with muted pigment, the scroll-unroll animation of
+  modals, and the brush-stroke / ink-blot images as CSS variables (`--ink-stroke`, `--ink-stroke-red`,
+  `--ink-stroke-paper`, `--ink-stroke-solid`, `--ink-blot`, `--ink-blot-red`). All rules start with `html.sg-ink`
+  so they outrank styles injected by JS modules. Panel, button and HUD skins live in `css/ui-ink.css`.
+- `tests/ink-fx.html?t=ms` freezes the brush animations at a moment for screenshots.
+
+Battle board: `Balance.BattleW × BattleH` is 22 × 16 (was 18 × 13) and `BattleDays` 33 (was 30). Nothing may
+assume a board size — read `model.W / model.H`. The Node fallback terrain keeps the river at the same distance
+from the fort as before; the fixed terrains in `tests/battle-ai.js` are regenerated with
+`SG.BattleTerrain.generate` + `ascii` on `tests/battle-view.html?real=1&terrain=1`.
 
 ## `audio.js`
 
