@@ -28,7 +28,7 @@
              tree_pine_cloud 黄山松（云片） · tree_spruce 云杉 · tree_cypress 柏（地中海） · tree_cedar 雪松 · bamboo 竹丛 ·
              palm_date 海枣 · palm_coconut 椰子 · tree_olive 橄榄 · tree_acacia 金合欢 · tree_baobab 猴面包树 ·
              tree_mangrove 红树 · tree_autumn 秋树（variant: maple 枫 / ginkgo 银杏） · tree_blossom 花树（variant: plum 梅 / peach 桃） ·
-             pine_snow 雪松树 · tree_dead 枯树 · tree_banyan 榕 · banana 芭蕉 · tree_plane 悬铃木 · tree_pomegranate 石榴 ·
+             pine_snow 雪松树 · tree_dead 枯树 · tree_banyan 气根树（菩提树一类） · banana 芭蕉 · tree_plane 悬铃木 · tree_pomegranate 丹若 ·
              tree_stonepine 伞松 · tree_huyang 胡杨（tree_blossom 另有 cherry 樱 / red 红梅）
      plant   bush（variant: pilot 默认 / round / flowering） · flowers 花丛 · grass 草丛 · reeds 芦苇 · cattails 香蒲 · lotus 荷叶 · fern 蕨 ·
              tamarisk 红柳 · feather_grass 针茅
@@ -910,7 +910,7 @@
   });
   // 花树: blossom trees — plum (梅: a dark, angular, gnarled trunk; sparse pale-pink and white blossom clouds) and peach (桃:
   // a rounder crown of pink blossom); fallen petals on the ground (plain).
-  // 另两种：cherry（樱：高一头、横展的枝上一大片粉云）、red（红梅：梅的枝干，胭脂色的花——水墨滤镜下最醒目的一点红）
+  // 另两种：cherry（樱：高一头、横展的枝上一大片粉云）、red（红梅：梅的枝干，深红的花——水墨滤镜下最醒目的一点红）
   const BLOSSOM = {
     plum: { side: H6('#F2C8D2', '#F6D8DE', '#EEBCCA', '#FAE4E8'), top: H6('#FFF0F2', '#FFF6F6', '#FCE6EC', '#FFFFFF'), bottom: H6('#C890A6', '#D0A0B2', '#BC849C', '#D6AABC'), bark: H('#4E3A34') },
     peach: { side: H6('#E8A2B6', '#E496AC', '#ECAEBE', '#E08EA6'), top: H6('#F8CCD6', '#F6C2CE', '#FAD6DE', '#F4BAC8'), bottom: H6('#A86A80', '#9E5E76', '#B2788C', '#965870'), bark: H('#6A4C40') },
@@ -1033,9 +1033,9 @@
   });
 
   // ================================================ 各地的花木（按文化 / 地域选用，见文件末的花木表 Props.flora）==
-  // 榕：几股气根绞成的粗干、横展的大枝上垂下一根根落地的气根，一顶宽阔低垂的浓绿树冠——天竺、南海、南中的村口大树
+  // 气根树（菩提树一类的大无花果树）：几股气根绞成的粗干、横展的大枝上垂下一根根落地的气根，一顶宽阔低垂的浓绿树冠——天竺、南海、南中的村口大树
   recipe('tree_banyan', {
-    group: 'tree', label: '榕', lod: true,
+    group: 'tree', label: '气根树', lod: true,
     build(o) {
       const b = o.bucket, M = builder(o, '', 0.06, 0.25, 1.4), sd = 911 + b;
       const bark = H('#8A7868'), barkD = H('#6E5E52');
@@ -1130,9 +1130,9 @@
       return M;
     },
   });
-  // 石榴：丛生的细干、浓绿的小圆冠，缀满朱红的花与果——西域、安息、贵霜的果园（水墨里的一点朱）
+  // 丹若（安息传来的红花果树）：丛生的细干、浓绿的小圆冠，缀满朱红的花与果——西域、安息、贵霜的果园（水墨里的一点朱）
   recipe('tree_pomegranate', {
-    group: 'tree', label: '石榴', lod: true,
+    group: 'tree', label: '丹若', lod: true,
     build(o) {
       const b = o.bucket, M = builder(o, '', 0.06, 0.25, 0.8);
       M.windGradient = true; M.windY0 = 1.2; M.windY1 = 4.3; M.wind = 1.2;
@@ -1379,7 +1379,7 @@
     },
   });
 
-  // 红柳（柽柳）：沙地上丛生的细枝，灰绿的羽状叶，枝梢一片粉紫的花穗——西域、阿拉伯的干河床
+  // 红柳：沙地上丛生的细枝，灰绿的羽状叶，枝梢一片粉紫的花穗——西域、阿拉伯的干河床
   recipe('tamarisk', {
     group: 'plant', label: '红柳', lod: true,
     build(o) {
@@ -1552,7 +1552,7 @@
       return M;
     },
   });
-  // 风蚀岩：赭红与浅黄相间的层状砂岩，腰细顶宽（雅丹、蘑菇石）——大漠与干谷
+  // 风蚀岩：赭红与浅黄相间的层状砂岩，腰细顶宽（雅丹）——大漠与干谷
   recipe('rock_desert', {
     group: 'rock', label: '风蚀岩', lod: true,
     build(o) {
@@ -3090,7 +3090,7 @@
   });
 
   // ---------------------------------------------------------------- 各地的小景（路口、村边、坟前、园中）--
-  // 鸟居：两根略向内倾的朱柱、横穿两柱的贯、当中的额束，上压两端起翘的岛木与黑色笠木——倭地的神域入口
+  // 鸟居：两根略向内倾的朱柱、横穿两柱的贯、当中的额束，上压两端起翘的岛木与黑色的顶木——倭地的神域入口
   recipe('torii', {
     group: 'village', label: '鸟居',
     build(o) {
@@ -3103,7 +3103,7 @@
       }
       M.color = red; M.box([0, Ht - 0.75, 0], [W * 2 + 0.9, 0.22, 0.16], redD, 'tbfkrl');
       M.box([0, Ht - 0.35, 0], [0.2, 0.58, 0.14], null, 'fkrl');
-      // 岛木 + 笠木：中段平、两端上翘（分四段）
+      // 岛木 + 顶木：中段平、两端上翘（分四段）
       const xs = [-W - 0.85, -W * 0.55, 0, W * 0.55, W + 0.85], lift = [0.22, 0.04, 0, 0.04, 0.22];
       for (let i = 0; i < 4; i++) {
         const a = [xs[i], Ht + 0.12 + lift[i], 0], c = [xs[i + 1], Ht + 0.12 + lift[i + 1], 0];
@@ -3113,7 +3113,7 @@
       return M;
     },
   });
-  // 将军标（三韩村口的木刻人面桩）：一高一矮两根原木，顶上刻出瞪眼的人面，戴笠形的帽；奇数种子旁立一根鸟杆
+  // 将军标（三韩村口的木刻人面桩）：一高一矮两根原木，顶上刻出瞪眼的人面，戴斗形的帽；奇数种子旁立一根鸟杆
   recipe('jangseung', {
     group: 'village', label: '将军标',
     build(o) {
@@ -3291,7 +3291,7 @@
       return { ink: M, plain: F, lamps: [{ pos: [0, yt + 0.5, 0], color: '#ff9a4a', intensity: 1.1, range: 6, flicker: 0.25, nightOnly: false, haloSize: 1.5 }] };
     },
   });
-  // 园池（波斯「四分园」的一角）：石沿围着一方碧水，沿外一圈孔雀蓝的釉砖，池心一只石盆
+  // 园池（波斯「四分园」的一角）：石沿围着一方清水，沿外一圈孔雀蓝的釉砖，池心一只石盆
   recipe('garden_pool', {
     group: 'village', label: '园池',
     build(o) {

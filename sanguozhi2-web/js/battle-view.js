@@ -1840,7 +1840,7 @@ float sgCutCov( vec3 p, bool keepBehind ) {
       case 'broad': {
         const bi = e.bi | 0;
         if (ctx.wet && ctx.wet(e) && (bi === 0 || bi === 5) && h0 < 0.35) {
-          // 水边：东亚是垂柳，别处按花木表（杨、桦、椰枣、榕……）
+          // 水边：东亚是垂柳，别处按花木表（杨、桦、椰枣、气根树……）
           if (!F) return T(LP_TREE.willow, e.s);
           if (F.wet && F.wet.length) { const w = FP(F.wet, phash(e.x, e.z, 59)); return T([[w[0], floraTreeH(w[0], w[2]), w[2]]], e.s); }
         }
