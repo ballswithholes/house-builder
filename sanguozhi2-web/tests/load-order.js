@@ -69,6 +69,7 @@ const DEPS = {
   'js/city-view.js': ['js/city-layout.js', 'js/city-kit.js', 'js/city-life.js', 'js/camera.js'],
   'js/specials.js': ['js/specials-data.js'],
   'js/duel-game.js': ['js/combo-data.js', 'js/combos.js'],
+  'js/duel-ink.js': ['js/lowpoly.js', 'js/duel-game.js'],
   'js/stadium-kit.js': ['js/lowpoly.js'],
   'js/stadium.js': ['js/stadium-kit.js', 'js/duel-game.js'],
   'js/domestic-tiers.js': ['js/model.js', 'js/data.js'],

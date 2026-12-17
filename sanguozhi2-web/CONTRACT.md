@@ -355,6 +355,19 @@ next key, and `GRACE` s after the move still links it (a late, non-true link). T
 off) marks the current step, a timing ring closing on the next key, a ✓ on registered keys, and a
 banner (连段！ / 第 n 式 / 终结技 / 连段中断 with the reason).
 
+### v6 duel look (ink backdrop and fighter styles)
+
+`js/duel-ink.js` (loaded after `duel-game.js`). `SG.DuelInk.stage(scene, { kind, mood: 'day'|'dusk'|'moon', seed })`
+is the default duel backdrop: canvas-painted ink-wash layers on arcs (R 190 / 150 / 80 / 34 m, sized so the
+mountains sit 0–8° above the horizon), a paper ground that fades to paper past z = −7, ink blob shadows and an
+optional shadow catcher. Same interface as `Arena` (plus `ink: true`, `setShadowCatcher(on)`). `opts.stage`
+(the tournament stadium) still wins. `SG.DuelStyle.apply(screen, id)` sets the fighter look: `ink2d` (cel bands,
+thick ink line, fov 13, poses stepped at 14 fps), `arena3d` (specular + two-tone rims, low 3/4 orbit camera,
+real shadows), `gongbi` (soft wash, indigo shade, pigment mottling, thin brown line, fov 22), `classic`. It
+swaps materials for derived LP shaders (same `lpBase`, so looks/flashes still work) and sets
+`screen.camFovK` / `camHook` / `poseHook`. Duel-local settings `fstyle` / `bg` (not the 54-row settings table);
+V cycles the style and B the backdrop during a duel; chips on the move-list card do the same.
+
 ## `audio.js`
 
 `SG.Sfx`: `init()`, `unlock()` (create/resume the AudioContext; call from the

@@ -1,7 +1,7 @@
 'use strict';
 /* ==========================================================================
    js/i18n-en.js — 生成文件，请勿手改（node tools/i18n-build.js；源文件在 i18n/en/，说明见 i18n/GLOSSARY.md）
-   英文界面的词典：8960 条整句、1277 个模板、1036 个名字。由 js/i18n.js 使用。
+   英文界面的词典：8971 条整句、1277 个模板、1036 个名字。由 js/i18n.js 使用。
    ========================================================================== */
 (function () {
   const W = typeof window !== 'undefined' ? window : globalThis;
@@ -8940,6 +8940,17 @@
 "按早了会先记住，慢一点也接得上；圈缩到格子上的那一刻按，最准（下方谱条）":"Early presses are remembered and slower presses still link; press as the ring closes on the slot for perfect timing (strip at the bottom)",
 "连段！":"COMBO!",
 "连段中断":"Combo broken",
+"画风":"Look",
+"背景":"Backdrop",
+"描线 2D":"2D line art",
+"立体擂台":"3D arena",
+"工笔重彩":"Gongbi painting",
+"经典":"Classic",
+"水墨":"Ink",
+"战场":"Battlefield",
+"水墨山水":"Ink landscape",
+"战场实景":"Battlefield",
+"本场的场地固定":"This venue's stage is fixed",
 "语言 Language":"Language",
 "界面文字的语言 · Interface language":"Interface language",
 "中文":"中文 (Chinese)",

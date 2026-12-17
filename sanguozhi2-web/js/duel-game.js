@@ -6892,6 +6892,17 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
 :is(#ui,html) .ak-row .n small{display:block;margin-top:.12em;color:#a99d86;font-weight:500;font-size:max(var(--fs-min,12px),.76em);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 :is(#ui,html) .ak-row .in{display:flex;align-items:center;gap:.22em;flex:none;}
 :is(#ui,html) .ak-note{margin:calc(.4*var(--u)) calc(1.2*var(--u)) 0;text-align:center;font:600 max(var(--fs-min,12px),calc(.85*var(--u)))/1.3 ${SANS};color:#cfc5b2;}
+:is(#ui,html) .ak-view{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:calc(.28*var(--u));margin:calc(.55*var(--u)) calc(1*var(--u)) 0;font:600 max(var(--fs-min,12px),calc(.74*var(--u)))/1 ${SANS};color:#cfc5b2;}
+:is(#ui,html) .ak-view .ak-vl{color:var(--ak-hi);letter-spacing:.14em;margin:0 .15em 0 .7em;}
+:is(#ui,html) .ak-view .ak-vl:first-child{margin-left:0;}
+:is(#ui,html) .ak-view button{font:inherit;color:#e9dfcb;background:rgba(255,255,255,.05);border:1px solid rgba(214,178,106,.42);padding:.42em .72em;min-height:30px;cursor:pointer;border-radius:2px;pointer-events:auto;}
+:is(#ui,html) .ak-view button:hover{border-color:var(--ak-hi);color:#fff4dc;}
+:is(#ui,html) .ak-view button.on{color:#1a1008;background:var(--ak-gold);border-color:var(--ak-hi);}
+:is(#ui,html) .ak-view kbd,:is(#ui,html) .sgd-view kbd{font:700 .86em/1 ${SANS};color:#1a1008;background:#e9dfcb;border-radius:2px;padding:.22em .42em;margin:0 .25em 0 .1em;}
+:is(#ui,html) .sgd-view{position:absolute;left:50%;top:19%;z-index:40;display:flex;align-items:center;gap:.7em;padding:.5em 1.1em;font:600 max(var(--fs-min,12px),calc(.86*var(--u)))/1.2 ${SANS};color:#f4ead6;background:rgba(14,10,8,.74);border:1px solid rgba(214,178,106,.55);border-radius:3px;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,-6px);transition:opacity .2s ease,transform .2s ease;}
+:is(#ui,html) .sgd-view.on{opacity:1;transform:translate(-50%,0);}
+:is(#ui,html) .sgd-view b{color:var(--v6-gold-hi,#ecd39a);letter-spacing:.14em;font-weight:700;}
+:is(#ui,html) .sgd-view small{color:#c2b59d;font-size:.86em;margin-left:.4em;}
 :is(#ui,html) .ak-go{margin-top:calc(.55*var(--u));text-align:center;font:italic 900 calc(1.05*var(--u))/1 var(--ak-disp);letter-spacing:.24em;color:#fff4dc;animation:sgd-blink .7s ease-in-out infinite alternate;}
 :is(#ui,html) .ak-go i{font-style:normal;color:#ff7a4a;margin-right:.5em;}
 @media (max-height:540px){
@@ -6900,8 +6911,16 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
   :is(#ui,html) .ak-hd>b{font-size:calc(1.8*var(--u));}
   :is(#ui,html) .ak-combo{margin-bottom:calc(.35*var(--u));padding-top:calc(.3*var(--u));padding-bottom:calc(.3*var(--u));}
   :is(#ui,html) .ak-new{margin-bottom:calc(.25*var(--u));font-size:max(var(--fs-min,12px),calc(.82*var(--u)));}
-  :is(#ui,html) .ak-row{min-height:calc(1.95*var(--u));}
+  :is(#ui,html) .ak-row{min-height:calc(1.6*var(--u));}
   :is(#ui,html) .ak-go{margin-top:calc(.35*var(--u));}
+  :is(#ui,html) .ak-note.tm{display:none;}
+  :is(#ui,html) .sgd-card.ak{overflow-y:auto;max-height:100%;}
+  :is(#ui,html) .ak-hd,:is(#ui,html) .ak-combo{margin-bottom:calc(.2*var(--u));}
+  :is(#ui,html) .ak-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:calc(1*var(--u));margin-top:calc(.2*var(--u));}
+  :is(#ui,html) .ak-foot .ak-view{margin:0;gap:calc(.18*var(--u));}
+  :is(#ui,html) .ak-foot .ak-go{margin:0;}
+  :is(#ui,html) .ak-view kbd{display:none;}
+  :is(#ui,html) .ak-view button{min-height:26px;padding:.3em .5em;}
 }
 @media (prefers-reduced-motion:reduce){:is(#ui,html) .sgd-card.ak,:is(#ui,html) .ak-hd::before,:is(#ui,html) .ak-row,:is(#ui,html) .ak-st{animation:none;}}
 @keyframes ak-in{0%{opacity:0;transform:translate(-50%,-50%) translateX(-34vw) skewX(-14deg)}68%{opacity:1;transform:translate(-50%,-50%) translateX(1.4vw) skewX(2deg)}100%{opacity:1;transform:translate(-50%,-50%)}}
@@ -7057,7 +7076,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
   //   hints 招式提示（默认开）· ribbon 招式谱条 'auto'（前 5 场开，之后只在演武）| 'on' | 'off' · duels 已打场数 · bannerSeen 第四版操作提示已看过
   //   skillSeen 第五版「武技 / 拼刀」提示已看过（旧存档没有这一项 → 按默认 false，显示一次）
   const SETTINGS_KEY = 'sanguozhi2_duel_v4';
-  const SETTINGS_DEFAULT = Object.freeze({ keys: 'v4', guardBtn: false, hints: true, ribbon: 'auto', duels: 0, bannerSeen: false, skillSeen: false });
+  const SETTINGS_DEFAULT = Object.freeze({ keys: 'v4', guardBtn: false, hints: true, ribbon: 'auto', duels: 0, bannerSeen: false, skillSeen: false, fstyle: 'ink2d', bg: 'ink' });
   function loadSettings() {
     let s = null;
     try { s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null'); } catch (e) { s = null; }
@@ -7127,6 +7146,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const t = e.target;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+      if (e.code === 'KeyV' || e.code === 'KeyB') return;     // 画风 / 背景切换键（DuelScreen 自己听）：不算「任意键开始」，也不是招
       const k = this.map[e.code];
       if (this.anyKey && !e.repeat) { const f = this.anyKey; this.anyKey = null; f(); e.preventDefault(); e.stopPropagation(); return; }
       if (!k) return;
@@ -7346,7 +7366,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       // 第四版 TOURNAMENT：opts.stage(scene, info) → 自带的场地（武林大会的万国擂台；与 Arena 同一接口：pal / torches / cheered / update / cheer / dispose [/ initMood]）
       this.arena = null;
       if (typeof this.opts.stage === 'function') { try { this.arena = this.opts.stage(scene, { colA: this.colA, colB: this.colB, glyphA: String(this.genA.name || '甲').charAt(0), glyphB: String(this.genB.name || '乙').charAt(0), culA: this.lookA.culture, culB: this.lookB.culture }) || null; } catch (e) { console.error(e); this.arena = null; } }
-      if (!this.arena) this.arena = new (duelLP() ? ArenaLP : Arena)(scene, this.kind, this.colA, this.colB, String(this.genA.name || '甲').charAt(0), String(this.genB.name || '乙').charAt(0), hashStr(this.genA.name + this.genB.name), this.lookA.culture, this.lookB.culture);
+      if (!this.arena) this.arena = this.makeArena(this.bgOf());
       const pal = this.arena.pal;
       const hemi = new THREE.HemisphereLight(C(pal.hemiS), C(pal.hemiG), Math.PI * pal.hemiI);
       scene.add(hemi);
@@ -7367,7 +7387,18 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       this.war = [new Fw(sim.f[0], this.colA), new Fw(sim.f[1], this.colB)];
       this.war[0].opp = sim.f[1]; this.war[1].opp = sim.f[0];
       for (const w of this.war) scene.add(w.root);
-      if (this.arena.lp) this.arena.fighters = this.war;      // 第四版：武将脚下的圆影
+      if (this.arena.lp || this.arena.ink) this.arena.fighters = this.war;      // 第四版：武将脚下的圆影（水墨场地：墨影）
+      // 第六版：人物画风（js/duel-ink.js 的 SG.DuelStyle；描线 2D / 立体擂台 / 工笔重彩 / 经典），V 键随时切换，B 键切换背景
+      this.styleId = 'classic';
+      if (SG.DuelStyle) { try { this.styleId = SG.DuelStyle.apply(this, this.opts.style || this.settings.fstyle); } catch (e) { console.error(e); } }
+      this._viewKey = e => {
+        if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+        const t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+        if (e.code === 'KeyV') { e.preventDefault(); this.setStyle(SG.DuelStyle ? SG.DuelStyle.next(this.styleId) : 'classic', true); }
+        else if (e.code === 'KeyB') { e.preventDefault(); this.setBg(this.bgId === 'ink' ? 'field' : 'ink', true); }
+      };
+      window.addEventListener('keydown', this._viewKey, true);
       // 特效
       this.sparks = new Particles(420, THREE.AdditiveBlending, 1.0, 12);
       this.dust = new Particles(240, THREE.NormalBlending, 1.6, 11);
@@ -7402,6 +7433,80 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       // 屏幕对象
       this.screen = { scene, camera: cam, update: dt => this.update(dt), resize: (w, h) => this.resize(w, h) };
       this.buildHud();
+    }
+
+    // ------------------------------------------------------------ 第六版：背景与画风 --
+    // 背景：'ink' 水墨山水（js/duel-ink.js，默认）· 'field' 战场实景（第四版 ArenaLP / 第三版 Arena）。武林大会等自带场地（opts.stage）不换
+    bgOf() {
+      const q = this.opts.bg || (this.settings && this.settings.bg) || 'ink';
+      return q === 'field' || !SG.DuelInk ? 'field' : 'ink';
+    }
+    // 水墨的时辰：指定的 inkMood / mood（day · dusk · moon，或钟点）→ 战场当前的时刻 → 按两人姓名取（多为白昼）
+    inkMood() {
+      const MO = SG.DuelInk.MOODS, m = this.opts.inkMood != null ? this.opts.inkMood : this.opts.mood;
+      if (typeof m === 'string' && MO[m]) return m;
+      let hour = typeof m === 'number' ? m : null;
+      if (typeof m === 'string' && SG.LP && SG.LP.MOOD_HOURS && SG.LP.MOOD_HOURS[m] != null) hour = SG.LP.MOOD_HOURS[m];
+      if (hour == null && SG.Game && SG.Game.battleView && SG.Gfx && SG.Gfx.moodState) { try { const st = SG.Gfx.moodState(); if (st && typeof st.hour === 'number') hour = st.hour; } catch (e) { /* 忽略 */ } }
+      if (hour == null) { const h = hashStr(this.genB.name + this.genA.name) % 20; return h < 12 ? 'day' : h < 17 ? 'dusk' : 'moon'; }
+      return hour < 5.5 || hour >= 19.5 ? 'moon' : hour >= 16.5 || hour < 7 ? 'dusk' : 'day';
+    }
+    makeArena(bg) {
+      const ga = String(this.genA.name || '甲').charAt(0), gb = String(this.genB.name || '乙').charAt(0), seed = hashStr(this.genA.name + this.genB.name);
+      this.bgId = 'field';
+      if (bg === 'ink' && SG.DuelInk) {
+        try { const st = SG.DuelInk.stage(this.scene, { kind: this.kind, mood: this.inkMood(), seed, colA: this.colA, colB: this.colB, glyphA: ga, glyphB: gb }); this.bgId = 'ink'; return st; } catch (e) { console.error(e); }
+      }
+      return new (duelLP() ? ArenaLP : Arena)(this.scene, this.kind, this.colA, this.colB, ga, gb, seed, this.lookA.culture, this.lookB.culture);
+    }
+    // 比试中换背景（B 键 / 出招表上的按钮）：拆掉旧场地，按新场地的 pal 重设三盏灯
+    setBg(bg, toast) {
+      if (typeof this.opts.stage === 'function' || !SG.DuelInk || !this.arena) { if (toast) this.viewToast('背景', '本场的场地固定'); return; }
+      if (bg === this.bgId) return;
+      try { this.arena.dispose(); } catch (e) { console.error(e); }
+      this.scene.fog = null;
+      this.arena = this.makeArena(bg);
+      const pal = this.arena.pal, L = this.lights;
+      L.hemi.color.copy(C(pal.hemiS)); L.hemi.groundColor.copy(C(pal.hemiG)); L.hemi.intensity = Math.PI * pal.hemiI;
+      L.key.color.copy(C(pal.key)); L.key.intensity = Math.PI * pal.keyI;
+      L.rim.color.copy(C(pal.rim)); L.rim.intensity = Math.PI * pal.rimI;
+      if (this.arena.initMood) this.arena.initMood(this.lights, this.opts && this.opts.mood);
+      if (this.arena.lp || this.arena.ink) this.arena.fighters = this.war;
+      if (this.arena.setShadowCatcher && SG.DuelStyle) this.arena.setShadowCatcher(!!SG.DuelStyle.STYLES[this.styleId].catcher);
+      if (this.opts.bg === undefined) { try { this.settings = saveSettings({ bg: this.bgId }); } catch (e) { /* 忽略 */ } }
+      if (toast) this.viewToast('背景', this.bgId === 'ink' ? '水墨山水' : '战场实景');
+      this.syncViewChips();
+    }
+    setStyle(id, toast) {
+      if (!SG.DuelStyle) return;
+      try { this.styleId = SG.DuelStyle.apply(this, id); } catch (e) { console.error(e); return; }
+      if (this.opts.style === undefined) { try { this.settings = saveSettings({ fstyle: this.styleId }); } catch (e) { /* 忽略 */ } }
+      if (toast) this.viewToast('画风', SG.DuelStyle.label(this.styleId));
+      this.syncViewChips();
+    }
+    // 切换时顶部中间的小提示（1.6 秒）
+    viewToast(lab, val) {
+      if (!this.root) return;
+      let el = this._viewEl;
+      if (!el) { el = this._viewEl = document.createElement('div'); el.className = 'sgd-view'; this.root.appendChild(el); }
+      el.innerHTML = '<b>' + SG.esc(lab) + '</b><span>' + SG.esc(val) + '</span>' + (SG.isTouch ? '' : '<small><kbd>V</kbd>画风<kbd>B</kbd>背景</small>');
+      el.classList.add('on');
+      clearTimeout(this._viewT);
+      this._viewT = setTimeout(() => el.classList.remove('on'), 1600);
+    }
+    // 出招表上的一行：画风四选一、背景二选一（触摸屏只有按钮；键盘另有 V / B）
+    viewChips(touch) {
+      if (!SG.DuelStyle) return '';
+      const S = SG.DuelStyle.STYLES, kb = k => touch ? '' : '<kbd>' + k + '</kbd>';
+      let h = '<div class="ak-view"><span class="ak-vl">画风</span>' + SG.DuelStyle.ORDER.map(id => '<button type="button" data-st="' + id + '"' + (id === this.styleId ? ' class="on"' : '') + '>' + S[id].name + '</button>').join('') + kb('V');
+      if (typeof this.opts.stage !== 'function' && SG.DuelInk) h += '<span class="ak-vl">背景</span><button type="button" data-bg="ink"' + (this.bgId === 'ink' ? ' class="on"' : '') + '>水墨</button><button type="button" data-bg="field"' + (this.bgId === 'field' ? ' class="on"' : '') + '>战场</button>' + kb('B');
+      return h + '</div>';
+    }
+    syncViewChips() {
+      const box = this._viewBox;
+      if (!box) return;
+      for (const b of box.querySelectorAll('button[data-st]')) b.classList.toggle('on', b.dataset.st === this.styleId);
+      for (const b of box.querySelectorAll('button[data-bg]')) b.classList.toggle('on', b.dataset.bg === this.bgId);
     }
 
     // ------------------------------------------------------------ HUD --
@@ -8129,6 +8234,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
         const w = this.war[i];
         w.ctr = sim.countering(sim.f[i]) ? sim.f[i].counterUntil - sim.clock : 0;
         w.update(frozen || sim.freeze[i] > 0 ? 0 : adt, frozen, hold ? 0 : dt);
+        if (this.poseHook) this.poseHook(w, frozen || sim.freeze[i] > 0 ? 0 : adt);     // 描线 2D：逐张换画
         // 刀光：起手的后半段（兵器开始挥出）到判定结束——画在挥出去的那道弧上，不是收招的回程上
         // （原先由 swing 事件在判定开始时才打开：兵器已经到位，刀光只描到收回的一段）
         const f = sim.f[i];
@@ -8223,9 +8329,10 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       const sep = Math.abs(a.x - b.x);
       // 第三版修订：取景更紧（两人约占画面高度的一半），两人拉开时镜头随距离后退
       const frac = this.touch ? 0.56 : this.compact ? 0.66 : 0.76;
-      let dist = M.clamp((sep + 2.2) / frac / (2 * tanH), 5.8, 15);
+      const fk = this.camFovK || 1;           // 画风换了焦距（长焦 / 广角）：距离的上下限随之放大，机位高度按原焦距的距离算
+      let dist = M.clamp((sep + 2.2) / frac / (2 * tanH), 5.8 * fk, 15 * fk);
       dist = Math.max(dist, (this.touch ? 2.8 : 2.62) / (2 * tanV * (this.touch ? 0.64 : 0.74)));
-      let hc = 1.55 + dist * 0.045;
+      let hc = 1.55 + dist / fk * 0.045;
       let ground = this.touch ? 0.42 : 0.46;     // 地平线（脚下）在屏幕中的位置：NDC −ground
       // 特写：绝技发动 / KO
       const z = this.zoom;
@@ -8280,6 +8387,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       // 格开得手：约 3° 的镜头侧倾，0.35 秒内回正
       if (z && z.parry && this.realT < z.until) { const u = M.clamp01(1 - (z.until - this.realT) / 0.6); if (u < 0.6) cam.rotateZ(0.055 * Math.sin(u / 0.6 * Math.PI) * (sim.f[z.who].face || 1)); }
       if (z && z.fin && this.realT < z.until) { const u = M.clamp01(1 - (z.until - this.realT) / 0.55); cam.rotateZ(0.035 * Math.sin(u * Math.PI) * (sim.f[z.who].face || 1)); }   // 终结技侧倾 2°
+      if (this.camHook) this.camHook(cam, dt);      // 画风的镜头（立体擂台：斜 3/4 环绕）
       // 阴影与光照跟随镜头
       const L = this.lights;
       L.key.target.position.set(this.camPos.x, 0, 0);
@@ -8533,17 +8641,25 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
         '<span class="ak-vs"><i>对</i><span>' + esc(foe.name) + '</span></span></div>' +
         news.map(t => '<div class="ak-new"><i>新</i><span>' + t + '</span></div>').join('') +
         '<div class="ak-combo"><div class="ak-lab"><b>五式连段</b><small>依次按 · 下一格亮起就按</small></div><div class="ak-steps">' + steps + '</div>' + fin + '</div>' +
-        '<div class="ak-note">按早了会先记住，慢一点也接得上；圈缩到格子上的那一刻按，最准（下方谱条）</div>' +
+        '<div class="ak-note tm">按早了会先记住，慢一点也接得上；圈缩到格子上的那一刻按，最准（下方谱条）</div>' +
         '<div class="ak-list"><div>' + L.join('') + '</div><div>' + R.join('') + '</div></div>' +
         (this.hybrid ? '<div class="ak-note">触摸屏：左下摇杆移动 / 蹲 / 跳，右下按钮出招</div>' : '') +
-        '<div class="ak-go"><i>▶</i>' + (touchCard ? '轻触开始' : this.hybrid ? '按任意键或轻触开始' : '按任意键开始') + '</div>';
+        '<div class="ak-foot">' + this.viewChips(touchCard) +
+        '<div class="ak-go"><i>▶</i>' + (touchCard ? '轻触开始' : this.hybrid ? '按任意键或轻触开始' : '按任意键开始') + '</div></div>';
       this.root.appendChild(card);
+      this._viewBox = card.querySelector('.ak-view');
+      if (this._viewBox) this._viewBox.addEventListener('click', e => {
+        const b = e.target && e.target.closest && e.target.closest('button');
+        if (!b) return;
+        if (b.dataset.st) this.setStyle(b.dataset.st, false);
+        else if (b.dataset.bg) this.setBg(b.dataset.bg, false);
+      });
       await new Promise(res => {
         let done = false;
         const go = () => { if (done) return; done = true; res(); };
         if (this.input) this.input.anyKey = go;
         // 轻触画面任意处即开始（不只卡片本身）
-        this._cardTap = e => { if (e.target && e.target.closest && e.target.closest('.sgd-skip')) return; e.preventDefault(); go(); };
+        this._cardTap = e => { if (e.target && e.target.closest && e.target.closest('.sgd-skip, .ak-view')) return; e.preventDefault(); go(); };
         window.addEventListener('pointerdown', this._cardTap, true);
         this.cardGo = go;
         if (DuelGame.auto || this.scripted) setTimeout(go, 700 / Math.max(0.1, DuelGame.speed));
@@ -8590,6 +8706,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
     dispose() {
       if (this.disposed) return;
       this.disposed = true;
+      if (this._viewKey) { window.removeEventListener('keydown', this._viewKey, true); this._viewKey = null; }
       try { SG.Gfx.popScreen(this.screen); } catch (e) { /* 忽略 */ }
       if (this.input) this.input.dispose();
       for (const w of this.war || []) w.dispose();
@@ -8654,7 +8771,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
           this.sim.running = true;
         }
         if (this.player === null && !this.skipped) {
-          this._skipKey = e => { if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) this.doSkip(); };
+          this._skipKey = e => { if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && e.code !== 'KeyV' && e.code !== 'KeyB') this.doSkip(); };   // V / B 换画风、背景，不算跳过
           this._skipTap = e => { if (e.target && e.target.closest && e.target.closest('.sgd-skip')) return; this.doSkip(); };
           window.addEventListener('keydown', this._skipKey, true);
           this.root.addEventListener('pointerdown', this._skipTap);
