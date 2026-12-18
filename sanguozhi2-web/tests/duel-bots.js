@@ -605,11 +605,13 @@ section(7, 'guard-and-poke / cautious / turtle bots vs AI; war-gap ladder', () =
   const n = Math.max(20, N >> 1);
   const MID8 = [['刘备', '刘备'], ['曹操', '曹操'], ['郭汜', '潘凤'], ['王平', '王平'], ['李傕', '刘备'], ['张济', '曹操'], ['祖茂', '黄祖'], ['孟达', '潘凤']];
   const res = {};
+  // 第七版：看破（parry）机器人在快速档（n 20 × 8 对，σ ≈ 3.6）同一份代码跑出 54–71%，全量档 57%；上限 70%，这一项取 n ≥ 60（σ ≈ 2.1）
   for (const k of ['guard', 'parry', 'cautious', 'cautiousN', 'turtle', 'turtleP', 'backstepper']) {
-    const rs = MID8.map(([p, a]) => play(k, p, a, n));
+    const rs = MID8.map(([p, a]) => play(k, p, a, k === 'parry' ? Math.max(60, n) : n));
     const a = avg(rs.map(r => r.pct));
-    const full = rs.reduce((t, r) => t + r.heavies.AIFull, 0) / (rs.length * n), aiP = rs.reduce((t, r) => t + r.aiParries, 0) / rs.length;
-    const brk = rs.reduce((t, r) => t + r.heavies.AIBreak, 0) / (rs.length * n);
+    const nk = k === 'parry' ? Math.max(60, n) : n;
+    const full = rs.reduce((t, r) => t + r.heavies.AIFull, 0) / (rs.length * nk), aiP = rs.reduce((t, r) => t + r.aiParries, 0) / rs.length;
+    const brk = rs.reduce((t, r) => t + r.heavies.AIBreak, 0) / (rs.length * nk);
     res[k] = { avg: a, full, aiP, brk };
     console.log(`  ${k.padEnd(8)} vs equal mid AI: ${a.toFixed(0)}%  [${rs.map(r => r.pct.toFixed(0)).join(' ')}]  AI full-charge heavies ${full.toFixed(2)}/match (+ guard-breaking skills ${brk.toFixed(2)}), AI parries ${aiP.toFixed(2)}/match`);
   }
@@ -1005,7 +1007,8 @@ section(10, 'strings: rules (scripted, deterministic)', () => {
     };
     const ch = cancel(false, false), cb = cancel(true, false), cw = cancel(false, true);
     console.log(`  special cancel: on hit ${ch.cancelled} (${ch.tot} HP total), on block ${cb.cancelled}, on whiff ${cw.cancelled}`);
-    ok(ch.cancelled && cb.cancelled && !cw.cancelled, 'a string can be cancelled into the special on hit and on block, not on whiff');
+    // 第七版：连段不再能取消成绝技（玩家要求「不要动作取消」；绝技只能站定时出）
+    ok(!ch.cancelled && !cb.cancelled && !cw.cancelled, 'v7: a string can no longer be cancelled into the special (on hit, on block or on whiff)');
     let worst = 0, worstName = '', worstRaw = 0;
     D.critEnabled = false;
     for (const e of SG.Combos.all().filter((x, i) => i % 7 === 0)) {

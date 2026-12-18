@@ -164,7 +164,7 @@ html.sg-fm-on #ui,html.sg-fm-on .sg-title,html.sg-fm-on .sg-toasts{visibility:hi
     for (const [id, label] of N) {
       const m = ch.moves[id]; if (!m) continue;
       const h0 = m.hits[0] || {};
-      const note = [h0.guard === 'low' ? '下段（须蹲防）' : h0.guard === 'high' ? '中段（须站防）' : '', h0.launch ? '挑空' : '', m.armor ? '霸体' : '', h0.type === 'magic' ? '术法' : '', m.cancel ? '可取消' : ''].filter(Boolean).join(' · ');
+      const note = [h0.guard === 'low' ? '下段（须蹲防）' : h0.guard === 'high' ? '中段（须站防）' : '', h0.launch ? '挑空' : '', m.armor ? '霸体' : '', h0.type === 'magic' ? '术法' : ''].filter(Boolean).join(' · ');
       h += '<tr><td class="n">' + esc(m.name) + '</td><td class="c">' + keyOf(label) + '</td><td class="k"></td><td class="d">' + esc(note) + '</td></tr>';
     }
     h += '</table><h3>连段</h3><table>';
@@ -176,7 +176,7 @@ html.sg-fm-on #ui,html.sg-fm-on .sg-title,html.sg-fm-on .sg-toasts{visibility:hi
       + '<tr><td class="n">翻滚</td><td class="c">' + key('J') + '+' + key('K') + '（← 后滚）</td><td class="k"></td><td class="d">滚过刀枪与飞行物，但会被投</td></tr>'
       + '<tr><td class="n">投</td><td class="c">贴身 → / ← + ' + key('L') + '</td><td class="k"></td><td class="d">对方同时按 → / ← + ' + key('L') + ' 可拆</td></tr>'
       + '<tr><td class="n">防御中翻滚 / 反击</td><td class="c">防住时 ' + key('J') + '+' + key('K') + ' / ' + key('K') + '+' + key('L') + '</td><td class="k"></td><td class="d">各花一格气，逃出被压制的局面</td></tr>'
-      + '<tr><td class="n">取消</td><td class="c">普通技命中 / 被挡时输入必杀技</td><td class="k"></td><td class="d">轻攻击可连按，必杀技可再接超必杀</td></tr>'
+      + '<tr><td class="n">目押连段</td><td class="c">一招做完再按下一招</td><td class="k"></td><td class="d">招式不能中途取消；轻 / 中普通技打中后对手一时动不了，正好接下一招</td></tr>'
       + '<tr><td class="n">挑空追击</td><td class="c">挑起之后</td><td class="k"></td><td class="d">空中的人还能打几下，打得越多越难再接</td></tr>'
       + '</table><p class="fm-hint">伤害：刀枪看武力（攻与防），术法看智力，弓箭取两者之半；装备的伤害、体力、格挡也算。暂停：' + key('Esc') + '</p>';
     return h;
@@ -463,17 +463,24 @@ html.sg-fm-on #ui,html.sg-fm-on .sg-title,html.sg-fm-on .sg-toasts{visibility:hi
           this.spark(e.x, e.y, e.type === 'hit' ? (e.proj ? '#ffe0a0' : '#fff2d0') : '#ffffff', big ? 16 : 9, big ? 3.2 : 2.2);
           this.splat(e.x, e.y, big ? 10 : 5);
           SG.FightFx.impact(this, e.x, e.y, { big, red: e.counter || e.kind === 'super' });
+          {
+            // 受击姿势按挨的是哪儿、轻重选：重 → 整个人被掀开；打在头上 → 后仰；其余 → 弓身（蹲着挨打 → 膝一软，见 pose）
+            const vv = this.views[e.who], vf = sim.f[e.who];
+            vv.react = { clip: big || (e.dmg || 0) >= 80 ? 'hitHeavy' : e.y >= 1.45 + (vf.y || 0) ? 'hitHi' : 'hitMid', stun0: Math.max(1, vf.stun || 1) };
+            vv.recoil = Math.max(vv.recoil || 0, big ? 0.22 : (e.dmg || 0) >= 45 ? 0.13 : 0.08);
+            vv.shakeA = big ? 0.05 : 0.032;
+          }
           this.shake = Math.max(this.shake, big ? 0.16 : e.counter ? 0.1 : 0.045);
           {
             const d = e.dmg || 0, heavy = big || d >= 80;
             fsx(heavy ? 'fm-hit-h' : d >= 45 ? 'fm-hit-m' : 'fm-hit-l', heavy ? 1 : 0.85, e.x);
-            if (!e.proj && e.type === 'phys' && d >= 35) fsx('fm-slash', 0.55, e.x);
+            if (!e.proj && e.dtype === 'phys' && d >= 35) fsx('fm-slash', 0.55, e.x);
             if (e.counter) fsx('fm-counter', 0.6, e.x);
           }
           this.showCombo(e.by, sim.f[e.who]);
           break;
         }
-        case 'block': this.spark(e.x, e.y, '#cfe6ff', 6, 1.6); SG.FightFx.impact(this, e.x, e.y, { guard: true }); this.shake = Math.max(this.shake, 0.025); fsx('fm-block', e.proj ? 0.55 : 0.75, e.x); break;
+        case 'block': this.spark(e.x, e.y, '#cfe6ff', 6, 1.6); SG.FightFx.impact(this, e.x, e.y, { guard: true }); this.shake = Math.max(this.shake, 0.025); this.views[e.who].recoil = Math.max(this.views[e.who].recoil || 0, 0.05); if (e.by != null && !e.proj) this.views[e.by].recoil = Math.max(this.views[e.by].recoil || 0, 0.035); fsx('fm-block', e.proj ? 0.55 : 0.75, e.x); break;
         case 'armor': this.spark(e.x, e.y, '#ffb070', 8, 1.8); fsx('fm-block', 0.7, e.x); fsx('fm-hit-m', 0.5, e.x); break;
         case 'throw': case 'grab': this.splat(e.x, e.y, 12); this.shake = Math.max(this.shake, 0.12); fsx('fm-grab', 0.9, e.x); fsx('fm-hit-m', 0.6, e.x); break;
         case 'tech': this.spark(sim.f[e.who].x, 1.1, '#ffffff', 10, 2); fsx('fm-block', 0.7, sim.f[e.who].x); break;
@@ -615,7 +622,7 @@ html.sg-fm-on #ui,html.sg-fm-on .sg-title,html.sg-fm-on .sg-toasts{visibility:hi
       const al = sim.hitstop > 0 ? 0 : this.alpha;
       let clip = 'duelIdle', t = (this.t * 0.9) % 1.8, opts = null, bow = false, blendS = 0.06;
       const st = f.state, m = f.mv;
-      if (st === 'hit' && (v.lastSt !== 'hit' || f.stun > (v.lastStun || 0))) v.hitAge = 0; else v.hitAge = (v.hitAge || 0) + dt;
+      if (st === 'hit' && (v.lastSt !== 'hit' || f.stun > (v.lastStun || 0))) v.hitAge = v.lastSt === 'hit' ? 0.05 : 0; else v.hitAge = (v.hitAge || 0) + dt;
       v.lastSt = st; v.lastStun = f.stun;
       if (m && (st === 'move' || st === 'jump' || st === 'throw')) {
         const A = m.anim || ['light1', 0.2, 0.42], total = m.s + m.a + m.r, mf = (st === 'throw' ? f.sf : f.mf) + al;
@@ -643,8 +650,14 @@ html.sg-fm-on #ui,html.sg-fm-on .sg-title,html.sg-fm-on .sg-toasts{visibility:hi
         case 'land': clip = 'jump'; t = 0.75; blendS = 0.03; break;
         case 'roll': clip = 'dash'; t = 0.2 + 0.3 * clamp((f.sf + al) / 26, 0, 1); opts = LOW_POSE; break;
         case 'guard': clip = 'block'; t = 0.3; blendS = 0.03; if (f.guardLow) opts = LOW_POSE; break;
-        case 'hit': clip = f.hitLow ? 'hitLow' : 'hitMid'; blendS = 0.02;
-          t = f.stun > 6 ? 0.42 * Math.min(1, v.hitAge / 0.05) : 0.42 - 0.22 * (1 - f.stun / 6); if (f.hitLow) opts = LOW_POSE; break;
+        case 'hit': {
+          // 0.06 秒内甩到受击的顶点，定格期间停在那里（硬直不走），随后随硬直慢慢回正——每一击都看得出打在哪儿、多重
+          const R = v.react || {};
+          clip = f.hitLow ? 'hitLow' : R.clip || 'hitMid'; blendS = 0.015;
+          const u = clamp(1 - f.stun / Math.max(1, R.stun0 || f.stun || 1), 0, 1);
+          t = v.hitAge < 0.06 ? 0.065 * (v.hitAge / 0.06) : 0.065 + u * u * 0.355;
+          if (f.hitLow) opts = LOW_POSE; break;
+        }
         case 'launch': clip = 'knockdown'; blendS = 0.03; t = clamp(0.15 + (0.12 - f.vy) * 2.4, 0.1, 0.55); break;
         case 'down': clip = f.sf < 14 ? 'knockdown' : 'getup'; t = f.sf < 14 ? 0.6 + (f.sf + al) * 0.02 : clamp((f.sf + al - 14) / 12, 0, 1) * 0.8; if (f.ko) { clip = 'die'; t = 1.35; } break;
         case 'thrown': clip = 'hitHeavy'; t = 0.2; break;
@@ -665,7 +678,9 @@ html.sg-fm-on #ui,html.sg-fm-on .sg-title,html.sg-fm-on .sg-toasts{visibility:hi
       if (opts === LOW_POSE && CROUCH_Q && fig.bones && fig.bones.spine) fig.bones.spine.quaternion.multiply(CROUCH_Q);
       v.holder.position.set(f.rx, f.ry, 0);
       // 定格时挨打的一方轻轻颤动
-      if (sim.hitstop > 0 && (st === 'hit' || st === 'guard' || st === 'launch')) v.holder.position.x += Math.sin(this.t * 75) * (st === 'guard' ? 0.012 : 0.03);
+      // 定格中挨打（挡住）的一方左右急颤（约 30 赫兹），出手的一方纹丝不动；命中的一刻整个人被打得往后一错，定格结束后滑回
+      if (sim.hitstop > 0 && (st === 'hit' || st === 'guard' || st === 'launch')) v.holder.position.x += (Math.sin(this.t * 190) >= 0 ? 1 : -1) * (st === 'guard' ? 0.014 : v.shakeA || 0.03);
+      if (v.recoil > 0) { v.holder.position.x -= f.face * v.recoil; if (sim.hitstop <= 0) v.recoil = Math.max(0, v.recoil - dt * (0.5 + v.recoil * 8)); }
       v.holder.scale.x = f.face;
       this.slashes(v, f);
       if (fig.update) fig.update(dt);

@@ -50,6 +50,7 @@
     HP: 1000, GAUGE_MAX: 3000, STOCK: 1000,
     THROW_R: 0.95, THROW_TECH: 9, THROW_INV: 7, WAKE: 26, WAKE_INV: 26, KD_FALL_VY: 0.06,
     JUG_MAX: 6, SCALE: [1, 1, 0.92, 0.84, 0.76, 0.68, 0.6, 0.54, 0.5],
+    CANCEL: false,   // 第七版：招与招之间不再取消（每一招都做完整个动作）；连段靠目押（见 js/fight-chars.js 的 LINK）
     COUNTER_HS: 4, COUNTER_DMG: 1.15, GUARD_MAX: 100, GUARD_REGEN: 0.35, CRUSH: 40,
     PUSH_DECAY: 0.82, CHIP_SP: 0.125, CHIP_SU: 0.2, TIME: 60, ROUNDS: 2,
     MOTION_GAP: 10, MOTION_END: 8, BUF: 6,
@@ -282,7 +283,7 @@
     }
     tryCancel(f) {
       const m = f.mv;
-      if (!m || !m.cancel || f.mf < m.s) return;
+      if (!C.CANCEL || !m || !m.cancel || f.mf < m.s) return;
       const conf = f.moveHit || f.moveBlocked;
       if (!conf || f.mf > m.s + m.a + (m.cWin != null ? m.cWin : 8)) return;
       if (m.cancel === 'su') { this.trySpecial(f, true, true); return; }
@@ -629,7 +630,7 @@
         o.state = 'hit'; o.sf = 0; o.stun = (h.hs || 16) + (counter ? C.COUNTER_HS : 0);
         this.pushPair(f, o, h.push || 0.1, !!proj);
       }
-      this.emit({ type: 'hit', who: o.idx, by: f.idx, x: o.x - o.face * 0.22, y: clamp((h.box[1] + h.box[3]) / 2 + (o.y || 0), 0.4, 2.2), dmg, combo: o.combo, counter, launch: !!h.launch, kd: !!h.kd, proj: !!proj, type, kind: m.kind, heavy: (h.hs0 || 8) >= 11, moveId: m.id });
+      this.emit({ type: 'hit', who: o.idx, by: f.idx, x: o.x - o.face * 0.22, y: clamp((h.box[1] + h.box[3]) / 2 + (o.y || 0), 0.4, 2.2), dmg, combo: o.combo, counter, launch: !!h.launch, kd: !!h.kd, proj: !!proj, dtype: type, kind: m.kind, heavy: (h.hs0 || 8) >= 11, moveId: m.id });
       this.log.push({ f: this.frame, who: f.idx, dmg, move: m.id, combo: o.combo });
       if (o.hp <= 0) this.ko(o, f);
     }

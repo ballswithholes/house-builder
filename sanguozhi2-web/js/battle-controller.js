@@ -867,9 +867,9 @@
           return;
         }
       }
-      const res = Mdl.duel(a, b, accepted);
+      const res = Mdl.duel(a, b, accepted); b.duelForced = false;
       if (!res.accepted) {
-        await UI().say(b.gen.name + '：哼，匹夫之勇，不足与战！\n（' + b.gen.name + '拒绝单挑，其部士气下降）', b.gen.name, sideColor(b.side));
+        await UI().say(b.gen.name + '：哼，匹夫之勇，不足与战！\n（' + b.gen.name + '拒绝单挑，其部士气下降）\n士气还剩 ' + Math.round(b.morale) + '，降到 0 便不得不应战。', b.gen.name, sideColor(b.side));
         for (const x of Mdl.units) V.refresh(x);
         return;
       }

@@ -807,7 +807,8 @@
     // 单挑：是否应战（拒绝时双方士气变化）。随机数调用与第一版 duel() 完全相同
     // 第五版：answer（可缺省）= true / false —— 被挑战的是玩家亲自指挥的部队时由玩家决定（不取随机数）；电脑与委任照旧按规则。
     // 一次挑战只调用一次（有副作用：拒绝时改士气）；控制器把结果传给格斗画面、duel() 与配音。
-    duelMustAccept(a, b) { return !!(gearBattle() && SG.Items.duelLure && SG.Items.duelLure(a.gen)); }   // 第四版 ITEMS §7.2 小霸王兜鍪：持有者的挑战必定应战
+    // 第七版：屡次拒战，士气一次次下降；士气降到 0 时无颜再拒，必须应战
+    duelMustAccept(a, b) { return !!(b && b.morale <= 0) || !!(gearBattle() && SG.Items.duelLure && SG.Items.duelLure(a.gen)); }   // 第四版 ITEMS §7.2 小霸王兜鍪：持有者的挑战必定应战
     // 第五版：被挑战的是玩家的武将、而玩家没有亲自作答（委任、自动结算）时，按稳妥的规则代答，不掷骰：
     // 君主须武力高出对方 5 以上、主将须高出 2 以上才应战，其余武将不低于对方 3 以上即应战（此前照电脑的规则，弱者也有约四成机会应战，君主因此丧命）
     duelCautious(a, b) {
@@ -819,6 +820,7 @@
     duelAccepts(a, b, answer) {
       if (a.hidden) a.hidden = false;
       if (b.gen && b.gen.enc === 'hermit') return true;   // 第六版：隐世豪杰来者不拒（不取随机数）
+      if (b.morale <= 0) { b.duelForced = true; return true; }   // 第七版：士气已尽，不得不应战（不取随机数）
       if (gearBattle() && SG.Items.duelLure && SG.Items.duelLure(a.gen)) return true;   // 必定应战（不取随机数）
       if (answer !== true && answer !== false && this.isHumanUnit(b)) answer = this.duelCautious(a, b);
       const ok = answer === true || answer === false ? answer : BattleModel.duelRule(a, b);

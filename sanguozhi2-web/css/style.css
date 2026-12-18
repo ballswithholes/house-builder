@@ -4049,3 +4049,6 @@ html.sg-short .sg-lang-switch button { min-height: 28px; padding: .2rem .7rem; f
 /* 英文：月份大字是整个英文月名（逐字母写出） */
 html.sg-en .sg-mfx-m { font-size: 5.5rem; letter-spacing: .02em !important; }
 html.sg-en .sg-monthfx.is-write .sg-mfx-m span { animation-delay: calc(var(--i) * 90ms); }
+
+/* 第七版：设置「画面亮度」（js/settings.js 的 ui.bright）——只调 3D 画面，不调界面 */
+html.sg-bright #app canvas { filter: brightness(var(--sg-bright, 1)); }

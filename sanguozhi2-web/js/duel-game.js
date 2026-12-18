@@ -92,6 +92,16 @@
   const HEAVY_PARRY_CAP = 0.45;    // 电脑看准格开满蓄重击的概率上限（武力 100 时）
   function heavySU(charge, spd) { return 0.13 + HEAVY_HOLD * M.clamp(charge || 0, 0, 1) * (spd || 1); }
   const BACKSTEP_T = 0.26;         // 后撤步（向后双击）
+  // 第七版（玩家：「出招动作要更长、每一击要打得实、不要动作取消」）：
+  //   REC_K      终结技的收招 ×1.3：刀挥到底后的余势、回架更长更沉；被挡时守方的防御硬直同样加长，被挡后的优劣不变。
+  //              连段中间各步 ×1.2–1.3 时，看破型玩家对同级电脑胜 72%（上限 70%）、守中带刺的玩家胜 52%（上限 50%），所以只加在终结技上
+  //              单出招也试过 ×1.15–1.3：电脑「看见才反应」的检查（twin runs）从 0.36% 升到 0.71%（上限 0.6%），逃跑者对强敌胜 20–22%，所以单出招照旧
+  //   ANIM_SPD   出招时钟整体放慢（试过 0.8、0.9：轻点的重击变得看得及、插刀的空隙对不上、电脑被一味连按的人打穿），留作 1
+  //   CHAIN_REC  连段的下一式在本式判定走完、收招走完这一比例后才开始（< 0 = 原样：判定的六成处接下一式）。
+  //              实测：等收招（0.15 以上）电脑就挡不住一味连按的人（连按者对同级电脑胜 50–100%）；0 与原样只差约 0.03 秒，看不出分别。留作原样
+  //   HITSTOP_K  命中定格加长（刃口停在身上的那一顿更清楚）
+  //   STR_CANCEL 连段打中 / 被挡时能否直接取消成绝技（第七版关掉：绝技只能从站定时出）
+  const ANIM_SPD = 1, REC_K = 1.3, CHAIN_REC = -1, HITSTOP_K = 1.35, STR_CANCEL = false;
 
   // ---- 第四版（COMBAT-V4 §5–§9）----
   const KL_WAIT = 0.05;            // K / L 同按的等待（3 个逻辑步）：两键都到 → 跃劈；只到一个 → 按原时刻生效（§5.1）
@@ -176,12 +186,16 @@
   // 连段第 1 步 = 单出的 L / M（起手、判定、伤害、距离同单出），推力与前冲按连段表
   STEP.S1L = Object.assign({}, MOVES.L, { push: STEP.L.push, pushB: STEP.L.pushB, stepIn: STEP.L.stepIn, clip: 'light1', first: true });
   STEP.S1M = Object.assign({}, MOVES.M, { push: STEP.M.push, pushB: STEP.M.pushB, stepIn: STEP.M.stepIn, clip: 'light3', first: true });
+  // 第七版：终结技的收招 ×REC_K（其余各步与单出招照旧）；被挡时守方的防御硬直加上同样多（被挡后的优劣不变）
+  for (const k of ['FL', 'FM', 'FH']) { const add = (REC_K - 1) * STEP[k].recovery; STEP[k].recovery += add; STEP[k].recAdd = add; }
   for (const k in STEP) Object.freeze(STEP[k]);
   // 第 i 步（0 起）的招式数据：i = 0 起手、1–3 连段步、FIN_I = 4 终结技。
   // 起手那一步（ent，缺省 0）用单出招的数据：按 s1（实际起手键的类型，缺省 = 招式谱第 1 步）取 S1L / S1M（J 起手见 jEntry）
   function stepMove(seq, i, s1, ent) { return i === (ent || 0) ? ((s1 || seq[0]) === 'M' ? STEP.S1M : STEP.S1L) : i === FIN_I ? STEP['F' + seq[FIN_I]] : STEP[seq[i]]; }
   // 一串的类型 → 第 i 步打到下一步打到的间隔（基准秒）：0.6·act_i + su_{i+1}（§8.4）
-  function stepGap(seq, i, s1, ent) { return COMBO.CP_K * stepMove(seq, i, s1, ent).active + stepMove(seq, i + 1, s1, ent).startup; }
+  function stepGap(seq, i, s1, ent) { const a = stepMove(seq, i, s1, ent); return chainAt(a) - a.startup + stepMove(seq, i + 1, s1, ent).startup; }
+  // 接续点（招式时钟）：第七版 = 收招走完 CHAIN_REC（整个动作做完）；此前是判定的六成处（下一式切掉本式的后半）
+  function chainAt(mv) { return CHAIN_REC < 0 ? mv.startup + COMBO.CP_K * mv.active : mv.startup + mv.active + CHAIN_REC * mv.recovery; }
   // J 起手（第四版调校，偏离 §8.2「只有 s1 那一键起连段」）：J 是最快的一键，若只有第 1 步是轻击的武将能用它起连段，
   // 招式谱以中击开头的一半武将（256 / 499）抓破绽、抢回合、冲刺斩都只是一记 2.4 的轻击，同武力电脑对局只胜 36–43%（复核实测）。
   // 于是：J 也能开始第 1 步是中击的招式谱——J 代替第 1 步（用单出轻击的起手、距离与伤害）；若第 2、3 步都是轻击
@@ -229,7 +243,7 @@
   const WEAPONS = {
     guandao: { name: '青龙偃月刀', style: 'pole', reach: 2.0, pow: 1.08 },
     snake: { name: '丈八蛇矛', style: 'pole', reach: 2.05, pow: 1.08 },
-    ji: { name: '方天画戟', style: 'pole', reach: 2.0, pow: 1.06 },
+    ji: { name: '方天画戟', style: 'pole', reach: 2.0, pow: 1.09 },               // 第七版：连段不能再取消成绝技后对长剑只胜 33–39% → 1.06 → 1.09
     spear: { name: '长枪', style: 'pole', reach: 2.05, pow: 1.08 },
     poleblade: { name: '大刀', style: 'pole', reach: 1.95, pow: 1.10 },        // 第四版兵器平衡（§15.2 (15)）：1.07 → 1.05 → 1.10（复核）
     axe: { name: '大斧', style: 'pole', reach: 1.88, pow: 1.12 },
@@ -643,7 +657,7 @@
       this.wpn = (dkey && WEAPONS[dkey]) || (dw && dw.reach && dw.style ? { name: dw.name || '神兵', style: dw.style, reach: M.clamp(+dw.reach, 1.5, 2.15), pow: 1 } : null) || WEAPONS[look.weapon] || WEAPONS.sword;
       this.pow = (this.wpn.pow || 1) * (1 + dm.dmg / 100);
       this.reach = this.wpn.reach * (1 + dm.reachK);
-      this.spd = actSpeed(this.war) * (STYLE_SPD[this.wpn.style] || 1) * (1 + dm.spd / 100);
+      this.spd = actSpeed(this.war) * (STYLE_SPD[this.wpn.style] || 1) * (1 + dm.spd / 100) * ANIM_SPD;
       this.stunK = stunK(this.war);
       this.walk = walkSpeed(this.war) * (1 + dm.move / 100);
       this.hpMax = 100 + dm.hp;
@@ -1241,12 +1255,13 @@
       if (i === (f.entry || 0)) { f.stats.strings++; f.blockedRun = 0; f.strHits = 0; f.strAllBeat = true; f.deflectUsed = false; f.strBeat = []; }
       f.winOpen = mv.startup - COMBO.WIN_EARLY;
       // 宽容：整个收招都能接（收招完了还有 GRACE，见 rest / tryAttack）
-      f.winClose = f.assist ? mv.startup + mv.active + mv.recovery : mv.startup + mv.active + COMBO.WIN_LATE_K * mv.recovery;
+      // 第七版：接续点挪到判定结束（晚了 0.4 × 判定），迟按的窗口同样顺延，迟按多少秒仍与此前相同
+      f.winClose = f.assist ? mv.startup + mv.active + mv.recovery : mv.startup + mv.active + COMBO.WIN_LATE_K * mv.recovery + (chainAt(mv) - mv.startup - COMBO.CP_K * mv.active);
       // 宽容：排着的提前键里第一个若正是本式之后那一式的，转成本式的 strHold；起手一式清空
       if (!f.assist || i === (f.entry || 0)) { f.strHold = null; f.holdQ.length = 0; }
       else f.strHold = f.holdQ.length && f.holdQ[0].step === i + 1 ? f.holdQ.shift() : null;
       f.chainGrace = null; f.buffered = false;
-      f.cp = mv.startup + COMBO.CP_K * mv.active;
+      f.cp = chainAt(mv);
       f.stats.swings++;
       this.emit({ type: 'strStep', who: f.idx, step: i, kind: mv.type || f.seqStr[i], fin: i === FIN_I, beat: i === (f.entry || 0) ? null : f.lastBeat, entry: i === (f.entry || 0) });
     }
@@ -1314,7 +1329,7 @@
         }
       }
       // 绝技取消（§8.6）：第 1–4 步、接续点到窗口结束之间、这一步打中或被挡（不是挥空）、怒气满
-      if (f.strOn && f.strIdx < FIN_I && f.hitIdx > 0 && f.t >= f.cp && f.t <= f.winClose + 1e-9 && this.fresh(f, 'special') && f.rage >= 100) {
+      if (STR_CANCEL && f.strOn && f.strIdx < FIN_I && f.hitIdx > 0 && f.t >= f.cp && f.t <= f.winClose + 1e-9 && this.fresh(f, 'special') && f.rage >= 100) {
         this.use(f, 'special'); f.cancelled = true; this.emit({ type: 'strCancel', who: f.idx, step: f.strIdx + 1 }); this.startSpecial(f, o);
         return;
       }
@@ -1710,14 +1725,14 @@
     hitstunOf(f, o, h, riposte, crit) {
       const mv = h.mv;
       if (h.name === 'str' && f.strOn && f.strIdx < FIN_I) return stepGap(f.seqStr, f.strIdx, f.s1Type, f.entry) / f.spd + COMBO.TOL * o.stunK + DT;   // + 1 个逻辑步：命中判定按步取整
-      return (mv.stun || 0.3) * o.stunK * (h.name === 'heavy' ? 1 + h.charge * 0.3 : 1) * (riposte ? 1.25 : 1) * (crit ? CRIT.STUN_K : 1);
+      return (mv.stun || 0.3) / ANIM_SPD * o.stunK * (h.name === 'heavy' ? 1 + h.charge * 0.3 : 1) * (riposte ? 1.25 : 1) * (crit ? CRIT.STUN_K : 1);
     }
     // 防御硬直（连段步：下一步为 L / M → 间隔 + 0.02（真挡串）；为 H → 间隔 − 0.10（留出可插刀 / 格开的空隙）；终结技 0.30 × 硬直倍率；
     // 单出招：按 §7.1 的「被挡后的优劣」（攻方收招所剩的实际秒数 + adv）；其余（空中、绝技）v3 公式）
     blockstunOf(f, o, h) {
       const mv = h.mv;
       if (h.name === 'str' && f.strOn) {
-        if (f.strIdx === FIN_I) return COMBO.FIN_BLOCKSTUN * o.stunK;
+        if (f.strIdx === FIN_I) return COMBO.FIN_BLOCKSTUN * o.stunK + (mv.recAdd || 0) / f.spd;
         const nxt = f.seqStr[f.strIdx + 1];
         return Math.max(0.05, stepGap(f.seqStr, f.strIdx, f.s1Type, f.entry) / f.spd + (nxt === 'H' ? -COMBO.TRAP : COMBO.BLOCK_PAD));
       }
@@ -1886,7 +1901,7 @@
       }
       // 角落：对手退无可退时，反推攻击方
       if (!h.arrow && Math.abs(o.x) >= ARENA - 0.05 && Math.sign(o.x) === dir) f.vx = -dir * (isStr ? (guarded ? mv.pushB : mv.push) : mv.push) * 0.7;
-      this.hitstop = Math.max(this.hitstop, hs);
+      this.hitstop = Math.max(this.hitstop, hs * HITSTOP_K);
       if (this.skillsOn) this.momentum(f.idx, (guarded ? 0.25 : 1) * dmg * MOMENTUM.HIT + (breaks ? 0.12 : 0));
       const step = isStr ? si + 1 : 0, line = h.arrow ? 'mid' : lineOf(mv);
       const entry = { who: f.idx, dmg, hpA: this.f[0].hp, hpB: this.f[1].hp, move: name === 'str' ? (isStr ? 'str' : mv.type) : name, guarded, t: Math.round(this.time * 100) / 100, step, crit, line };
@@ -4978,7 +4993,7 @@
       // 定格中的受击抖动：挨打的一方按真实时间左右颤（约 30 赫兹，随定格衰减），出手的一方纹丝不动——一眼分得清谁打中了谁
       if (this.shakeA > 0) {
         this.shakeT += rdt;
-        const k = Math.max(0, 1 - this.shakeT / 0.22);
+        const k = Math.max(0, 1 - this.shakeT / 0.3);
         if (frozen && k > 0) jx += (Math.sin(this.shakeT * 190) >= 0 ? 1 : -1) * this.shakeA * k;
         else if (!frozen) this.shakeA = 0;
       }
@@ -5036,7 +5051,7 @@
 
     flashHit(col, k) { this.flash = k || 0.85; this.flashColor.set(col || '#ffffff'); }
     // 挨了一下：amp 定格中的抖动幅度（米），back 向后错开的距离（米），big / low 选受击姿势
-    hitReact(amp, back, big, low) { this.shakeA = amp; this.shakeT = 0; this.recoil = Math.max(this.recoil, back); this.hitBig = !!big; this.hitLow = !!low; }
+    hitReact(amp, back, big, low) { this.shakeA = amp * 1.4; this.shakeT = 0; this.recoil = Math.max(this.recoil, back * 1.5); this.hitBig = !!big; this.hitLow = !!low; }
 
     // 披风下垂：figure.js 的披风随躯干前倾一起扬起（弓身、跪地时会向后平伸成一片）。静止类姿势里限制披风偏离铅垂的角度，
     // 冲刺、突进、劈砍、腾空时放宽（披风可以飘起）
@@ -8849,12 +8864,13 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
     const accepted = extra && typeof extra.accepted === 'boolean' ? extra.accepted : Mdl.duelAccepts(a, b);
     if (extra && 'accepted' in extra) { extra = Object.assign({}, extra); delete extra.accepted; }
     if (!accepted) {
-      if (UI && UI.say) await UI.say(b.gen.name + '：哼，匹夫之勇，不足与战！\n（' + b.gen.name + '拒绝单挑，其部士气下降）', b.gen.name, sideColorOf(b.side));
+      if (UI && UI.say) await UI.say(b.gen.name + '：哼，匹夫之勇，不足与战！\n（' + b.gen.name + '拒绝单挑，其部士气下降）\n士气还剩 ' + Math.round(b.morale) + '，降到 0 便不得不应战。', b.gen.name, sideColorOf(b.side));
       refresh();
       if (typeof bc.updateHud === 'function') bc.updateHud();
       return { accepted: false, rounds: [], winner: 0 };
     }
     if (UI && UI.say) await UI.say(a.gen.name + '：' + b.gen.name + '，可敢与我一战？', a.gen.name, sideColorOf(a.side));
+    if (b.duelForced) { b.duelForced = false; if (UI && UI.say) await UI.say(b.gen.name + '：士气已尽，避无可避——接战！', b.gen.name, sideColorOf(b.side)); }
     let terrain = 0;
     try { terrain = Mdl.map[b.x][b.y]; } catch (e) { terrain = 0; }
     const spOf = g => { try { return SG.Specials && typeof SG.Specials.of === 'function' ? SG.Specials.of(g) : null; } catch (e) { return null; } };

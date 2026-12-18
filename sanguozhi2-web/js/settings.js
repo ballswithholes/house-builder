@@ -33,6 +33,7 @@
     'ui.muteHidden': true,     // 10 后台静音
     'ui.pixelRatio': 'auto',   // 12 渲染精度
     'ui.fps': '60',            // 13 帧率上限
+    'ui.bright': 100,          // 55 画面亮度（第七版）
     'ui.daynight': true,       // 14 昼夜光影
     'ui.motion': 'full',       // 15 界面动效
     'ui.particles': true,      // 16 季节粒子
@@ -83,7 +84,7 @@
     [10, 'audio', 'ui.muteHidden', '后台静音', 'ui'],
     [11, 'video', 'fx.quality', '画质', 'fx'], [12, 'video', 'ui.pixelRatio', '渲染精度', 'ui'], [13, 'video', 'ui.fps', '帧率上限', 'ui'],
     [14, 'video', 'ui.daynight', '昼夜光影', 'ui'], [15, 'video', 'ui.motion', '界面动效', 'ui'], [16, 'video', 'ui.particles', '季节粒子', 'ui'],
-    [17, 'video', 'ui.labels', '地图城名', 'ui'],
+    [17, 'video', 'ui.labels', '地图城名', 'ui'], [55, 'video', 'ui.bright', '画面亮度', 'ui'],
     [18, 'game', 'clash.mode', '攻击画面', 'clash'], [19, 'game', 'fx.domestic', '内政演出', 'domestic'], [20, 'game', 'ui.ceremony', '仪式动画', 'ui'],
     [21, 'game', 'ui.aiSpeed', '电脑回合速度', 'ui'], [22, 'game', 'ui.duelWatch', '单挑观战', 'ui'], [23, 'game', 'ui.textSpeed', '文字速度', 'ui'],
     [24, 'game', 'ui.autoAdvance', '对话自动推进', 'ui'], [25, 'game', 'ui.autoSave', '月初自动记录', 'ui'], [26, 'game', 'ui.endConfirm', '结束本月确认', 'ui'],
@@ -167,6 +168,7 @@
     'ui.touchSize': v => htmlClass('sg-touch-big', v === 'big'),
     'ui.hand': v => htmlClass('sg-lefty', v === 'left'),
     'ui.lang': v => { try { if (SG.I18n) (SG.I18n.applySetting || SG.I18n.setLang)(v); } catch (e) { /* 忽略 */ } },
+    'ui.bright': v => { const k = Math.max(0.4, Math.min(2, (+v || 100) / 100)); htmlVar('--sg-bright', String(k)); htmlClass('sg-bright', Math.abs(k - 1) > 0.001); },
     'ui.textScale': v => { htmlVar('--sg-text-k', String((+v || 100) / 100)); try { if (SG.UI && SG.UI.rescale) SG.UI.rescale(); } catch (e) { /* 忽略 */ } },
     'ui.labels': () => { try { const s = SG.Game && SG.Game.strategy; if (s && s.refreshAll && s.hud) s.refreshAll(); } catch (e) { /* 忽略 */ } },
   };
@@ -177,6 +179,7 @@
     { id: 'ui.sfx', tab: 'audio', row: 5, label: '界面音效', sub: '按钮、页签、计数器的音效', type: 'toggle' },
     { id: 'ui.muteHidden', tab: 'audio', row: 10, label: '后台静音', sub: '切到别的窗口时静音', type: 'toggle' },
     { id: 'ui.pixelRatio', tab: 'video', row: 12, label: '渲染精度', sub: '像素比上限：越低越省电', type: 'seg', options: seg([['auto', '自动'], ['100', '100%'], ['75', '75%'], ['50', '50%']]) },
+    { id: 'ui.bright', tab: 'video', row: 55, order: 10.5, label: '画面亮度', sub: '整个画面的明暗', type: 'slider', min: 60, max: 150, step: 5, format: v => Math.round(v) + '%' },
     { id: 'ui.fps', tab: 'video', row: 13, label: '帧率上限', type: 'seg', options: seg([['60', '60'], ['30', '30']]) },
     { id: 'ui.daynight', tab: 'video', row: 14, label: '昼夜光影', sub: '一月之中由晨至夜；夜里挂灯亮起', type: 'toggle' },
     { id: 'ui.motion', tab: 'video', row: 15, label: '界面动效', sub: '精简 = 无环境动画', type: 'seg', options: seg([['full', '完整'], ['lite', '精简'], ['off', '关']]) },

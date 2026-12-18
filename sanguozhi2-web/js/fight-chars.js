@@ -91,10 +91,10 @@
         { super: true, cost: 1000, key: 'S3', btns: ['L', 'H'], desc: '超必杀：突进四连斩（一格气）', tip: '连段的最后接上' }),
     ],
     combos: [
-      { name: '基本连段', keys: '2L 2L → 236L', note: '蹲轻两下确认命中，接拖刀计' },
-      { name: '中距离', keys: '5M → 236M', note: '平刺命中取消成拖刀计' },
-      { name: '挑空追击', keys: '2H → 623H', note: '挑刀把人挑起，升龙追击' },
-      { name: '超必杀', keys: '2L 5M → 236236L', note: '一格气：连段收尾接青龙偃月斩' },
+      { name: '目押三连', keys: '2L → 2L → 5M', note: '每一招做完再按下一招：轻招打中后对手一时动不了，正好接上' },
+      { name: '跳入', keys: 'j.H → 2L → 5M', note: '跳入劈月，落地接扫足、平刺' },
+      { name: '中接轻', keys: '5M → 5L', note: '平刺打中后再补一下刀柄撞' },
+      { name: '对空', keys: '623H', note: '他跳过来，用偃月升龙打下来' },
     ],
     ai: {
       range: 1.8, close: 1.2, mid: 2.6, punishR: 2.2, projAnswer: ['jump', 'roll', 'guard', 'shoot'], counterProj: 'daoqi',
@@ -151,10 +151,10 @@
         { super: true, cost: 1000, key: 'S3', btns: ['L', 'H'], proj: true, desc: '超必杀：一团旋风阵，连打五下，压过对手的飞行物（一格气）', tip: '远近都能用' }),
     ],
     combos: [
+      { name: '扇点扇拂', keys: '5L → 5M', note: '扇点打中，等收回扇子再按扇拂' },
+      { name: '跳入', keys: 'j.M → 5L → 5M', note: '空中扇拂落地，接扇点、扇拂' },
       { name: '牵制', keys: '236L → 跟着走 → 236H', note: '慢风刃掩护，近一步再放快的' },
-      { name: '近身脱困', keys: '2L 2L → 623L', note: '蹲轻确认命中，借东风吹开' },
       { name: '远处画阵', keys: '214H', note: '他远远站着、或在等你出手时' },
-      { name: '超必杀', keys: '5H → 236236L', note: '风扇命中取消成八阵图' },
     ],
     ai: {
       range: 3.8, close: 1.5, mid: 3.0, keepAway: true, punishR: 1.6, projAnswer: ['shoot', 'roll', 'jump', 'shoot'], counterProj: 'fengM',
@@ -212,10 +212,10 @@
         { super: true, cost: 1000, key: 'S3', btns: ['L', 'H'], proj: true, desc: '超必杀：一箭穿阵，射穿对手的飞行物（一格气）', tip: '对手放飞行物时' }),
     ],
     combos: [
-      { name: '基本连段', keys: '2L 2L → 236L', note: '近身确认命中，取消成一箭' },
+      { name: '目押三连', keys: '2L → 2L → 5M', note: '近身确认命中，再接斜劈' },
+      { name: '跳入', keys: 'j.H → 2L → 5M', note: '空中劈落地，接扫足、斜劈' },
+      { name: '低接轻', keys: '2M → 5L', note: '低斩打中后补一下刀背点' },
       { name: '上下二择', keys: '214M ↔ 236M', note: '抛射逼他站防，平射逼他蹲' },
-      { name: '空中', keys: '跳 → j.236H', note: '跳起后斜射，落地再追' },
-      { name: '超必杀', keys: '5H → 236236L', note: '大劈命中取消成定军一箭' },
     ],
     ai: {
       range: 3.0, close: 1.3, mid: 2.7, punishR: 2.0, projAnswer: ['jump', 'shoot', 'roll', 'shoot'], counterProj: 'arrowH',
@@ -270,10 +270,10 @@
         { super: true, cost: 1000, key: 'S3', btns: ['L', 'H'], desc: '超必杀：命令投，举起砸下（一格气）', tip: '贴身时' }),
     ],
     combos: [
-      { name: '贴身', keys: '2L → 63214H', note: '蹲轻一下，趁他停住按虎痴摔' },
-      { name: '重击确认', keys: '5H → 236M', note: '斩马劈命中接猛虎冲（两次霸体）' },
+      { name: '目押三连', keys: '2L → 5L → 5M', note: '蹬足、肘击、刀柄顶，一招做完再按下一招' },
+      { name: '跳入', keys: 'j.H → 5L → 5M', note: '空中大劈落地接肘击、刀柄顶' },
+      { name: '贴身', keys: '2L → 63214H', note: '蹬足被挡下后，趁他刚放下防按虎痴摔' },
       { name: '对空', keys: '623H', note: '他跳过来就抓' },
-      { name: '超必杀', keys: '跑近 → 236236H', note: '一格气：贴身直接大摔' },
     ],
     ai: {
       range: 1.0, close: 1.1, mid: 2.4, punishR: 1.6, projAnswer: ['rush', 'rush', 'jump', 'roll', 'guard'],
@@ -290,6 +290,31 @@
   };
 
   const LIST = [GUAN, ZHUGE, HUANG, XU];
+  // 第七版（玩家：「出招要更长、每一击要打得实、不要动作取消」）：所有招的起手 / 判定 / 收招 ×ANIM_K，受击 / 防御硬直同比加长，
+  // 命中定格 ×1.25；招式之间不再取消（js/fight-core.js 的 C.CANCEL = false），连段改成目押：
+  // 地面的轻 / 中普通技命中后，守方硬直比攻方收招多 LINK 帧，刚好接得上轻 / 中普通技。
+  const ANIM_K = 1.3, LINK = { L: 14, M: 10 };
+  function slow(m) {
+    if (!m || m._slow) return;
+    m._slow = true;
+    const S = x => Math.round(x * ANIM_K);
+    m.s = S(m.s); m.a = Math.max(1, S(m.a)); m.r = S(m.r);
+    if (m.inv) for (const k in m.inv) m.inv[k] = [S(m.inv[k][0]), S(m.inv[k][1])];
+    if (m.armor) m.armor = [S(m.armor[0]), S(m.armor[1]), m.armor[2]];
+    if (m.motion) m.motion = m.motion.map(g => [S(g[0]), S(g[1]), g[2] / ANIM_K, g[3]]);
+    if (m.landLag != null) m.landLag = S(m.landLag);
+    const str = /^[25]([LM])$/.exec(m.id || '');
+    for (const h of m.hits) {
+      h.f0 = S(h.f0); h.f1 = Math.max(h.f0, S(h.f1 + 1) - 1);
+      h.hs = S(h.hs != null ? h.hs : 16); if (h.bs != null) h.bs = S(h.bs);
+      h.hs0 = Math.round(h.hs0 * 1.25);
+      if (str && !h.launch && !h.kd) h.hs = Math.max(h.hs, m.s + m.a + m.r - h.f0 + LINK[str[1]]);
+    }
+  }
+  for (const c of LIST) {
+    for (const k in c.moves) slow(c.moves[k]);
+    for (const sp of c.specials || []) for (const b in sp.ver) slow(sp.ver[b]);
+  }
   // 指令的显示（朝右时）：数字 → 方向符号
   const ARROW = { 1: '↙', 2: '↓', 3: '↘', 4: '←', 5: '·', 6: '→', 7: '↖', 8: '↑', 9: '↗' };
   const cmdText = cmd => (cmd || '').split('').map(d => ARROW[d] || d).join('');

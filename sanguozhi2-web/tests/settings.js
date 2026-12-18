@@ -59,17 +59,17 @@ function boot(storage, opts) {
 }
 
 // ------------------------------------------------------------------------------------------------- 1 --
-section('1 the table: 54 rows, unique ids, rows 1–54, six tabs', () => {
+section('1 the table: 55 rows, unique ids, rows 1–55, six tabs', () => {
   const SG = boot(fakeStorage());
   const T = SG.UISettings.TABLE;
-  eq(T.length, 54, "UI-V4 §7 + INTEGRATION §10.1 + v5 language: 54 rows");
-  eq(new Set(T.map(r => r.id)).size, 54, 'ids unique');
-  eq(T.map(r => r.row).sort((a, b) => a - b).join(), Array.from({ length: 54 }, (_, i) => i + 1).join(), 'row numbers 1..54');
+  eq(T.length, 55, "UI-V4 §7 + INTEGRATION §10.1 + v5 language + v7 brightness: 55 rows");
+  eq(new Set(T.map(r => r.id)).size, 55, 'ids unique');
+  eq(T.map(r => r.row).sort((a, b) => a - b).join(), Array.from({ length: 55 }, (_, i) => i + 1).join(), 'row numbers 1..55');
   eq(SG.UISettings.TABS.join(), 'audio,video,game,camera,controls,access', 'six tabs');
   ok(T.every(r => SG.UISettings.TABS.indexOf(r.tab) >= 0), 'every row on a known tab');
   const counts = {};
   for (const r of T) counts[r.tab] = (counts[r.tab] || 0) + 1;
-  eq(JSON.stringify(counts), JSON.stringify({ audio: 10, video: 7, game: 14, camera: 7, controls: 8, access: 8 }), 'rows per tab');
+  eq(JSON.stringify(counts), JSON.stringify({ audio: 10, video: 8, game: 14, camera: 7, controls: 8, access: 8 }), 'rows per tab');
   ok(T.filter(r => r.owner === 'ui').length >= 30, 'UI owns most rows');
   ok(T.every(r => r.owner === 'ui' ? SG.Settings.has(r.id) : true), 'every UI row is defined at load');
   // every UI row has a default in the one config place
@@ -77,13 +77,13 @@ section('1 the table: 54 rows, unique ids, rows 1–54, six tabs', () => {
 });
 
 // ------------------------------------------------------------------------------------------------- 2 --
-section('2 with every owner stubbed all 54 rows are registered; ordered by tab and row', () => {
+section('2 with every owner stubbed all 55 rows are registered; ordered by tab and row', () => {
   const SG = boot(fakeStorage(), { owners: true });
   const R = SG.Settings;
   const missing = SG.UISettings.TABLE.filter(r => !R.has(r.id)).map(r => r.id);
   eq(missing.join(), '', 'no table row missing');
   const n = SG.UISettings.rowCount();
-  ok(n.defined >= 54, 'defined incl. items.slay (' + n.defined + ')');
+  ok(n.defined >= 55, 'defined incl. items.slay (' + n.defined + ')');
   const rows = R.rows('audio').map(d => d.row);
   eq(rows.join(), '1,2,3,4,5,6,7,8,9,10', 'audio tab in row order');
   const game = R.rows('game').map(d => d.id);
