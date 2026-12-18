@@ -1016,6 +1016,73 @@
   // ------------------------------------------------------- 列表 choose --
   // 第八版：长说明（招式、计策的效果等）不再挤在条目左栏里逐字折行，改成悬停（触屏长按）时的纸签；
   // 短说明、剧本说明、学招的说明、头像列仍留在条目里。UI.item 的 opts.descInline 可强制留在条目里
+  // 第十一版：数字一律加粗；带正负号、「增 / 减」、倍数、伤害的数值按对玩家的利弊着绿（有利）/ 红（不利）并发光。
+  // 只改标签之外的文字；同一句里离数字最近的主语是敌方（敌军、其军、对方、目标……或「击退 / 混乱」这类加在目标身上的效果）时利弊反转
+  // （「敌军士气 −18」对我有利），「受到 / 消耗 / 代价」等语境再反转一次（「受到伤害 −20%」也有利）。已处理过的字串不再处理。
+  const EMPH_SUBJ = /(敌军|敌方|敌人|敌将|敌|其军|对方|对手|目标|击退|混乱|中计|威力)|(我军|我方|己方|本部|本军|友军|自身|自军|我)/g;
+  const EMPH_COST = /受到|承受|消耗|花费|代价|损失|冷却|所需|耗费|失去/;
+  function emphSubj(before) {
+    let m, last = null;
+    EMPH_SUBJ.lastIndex = 0;
+    while ((m = EMPH_SUBJ.exec(before))) last = m;
+    if (!last) return 1;
+    if (!last[1]) return 1;
+    // 「敌军据守本城时改为伤害 +25%」：敌军只是条件的主语
+    if (/时|则|后|若|如/.test(before.slice(last.index + last[0].length))) return 1;
+    // 「对敌造成伤害」：敌是宾语，伤害仍是我方打出的
+    if (/[对向给于朝]$/.test(before.slice(0, last.index)) && /伤害|杀伤/.test(before.slice(last.index))) return 1;
+    return -1;
+  }
+  UI.emph = function (html) {
+    if (html === null || html === undefined) return html;
+    html = String(html);
+    if (!/\d/.test(html) || html.indexOf('sg-n') >= 0) return html;
+    const parts = html.split(/(<[^>]*>)/);
+    let sent = '', skip = 0;
+    for (let i = 0; i < parts.length; i++) {
+      const s = parts[i];
+      if (!s) continue;
+      if (s.charAt(0) === '<') {
+        // svg / style / 输入框里的文字不动（<b> 进了 svg 就不显示了）
+        if (/^<(svg|style|script|textarea|select|option)\b/i.test(s) && !/\/>$/.test(s)) skip++;
+        else if (/^<\/(svg|style|script|textarea|select|option)\b/i.test(s)) skip = Math.max(0, skip - 1);
+        continue;
+      }
+      if (skip) continue;
+      let out = '', last = 0;
+      const re = /([+＋\-−－×](?=\d))?(\d+(?:\.\d+)?)(\s?(?:%|％|倍))?/g;
+      let m;
+      while ((m = re.exec(s))) {
+        const pre = s.slice(0, m.index), prev = pre.slice(-1) || sent.slice(-1);
+        // 字母 / 数字 / 实体里的数字不算（#12、&#123;、v2）；「3–10」的后一个数按无号处理
+        if (/[A-Za-z#&_.]/.test(prev)) continue;
+        const ctx = (sent + pre).split(/[。！？；\n]/).pop();
+        const tail = ctx.slice(-8);
+        let sign = 0;
+        const sg = m[1] && !/\d/.test(prev) ? m[1] : '';
+        if (sg === '×') sign = 1;
+        else if (sg) sign = /[+＋]/.test(sg) ? 1 : -1;
+        else if (m[3] && /倍/.test(m[3])) sign = 1;
+        else if (/(增|加|升|提高|提升|多)\s*$/.test(tail)) sign = 1;
+        else if (/(减|降|少|降低|削)\s*$/.test(tail)) sign = -1;
+        else if (/(预计|造成|杀伤|伤害)[^，、]{0,6}$/.test(tail) && !/受/.test(tail)) sign = 1;
+        let cls = '';
+        if (sign) {
+          const clause = ctx.split(/[，,（）()：:]/).pop();
+          const v = sign * emphSubj(clause) * (EMPH_COST.test(clause.slice(-10)) ? -1 : 1);
+          cls = v > 0 ? ' is-good' : ' is-bad';
+        }
+        out += s.slice(last, m.index) + (sg ? '' : (m[1] || '')) + '<b class="sg-n' + cls + '">' + sg + m[2] + (m[3] || '') + '</b>';
+        last = m.index + m[0].length;
+      }
+      out += s.slice(last);
+      sent = (sent + s).slice(-60);
+      parts[i] = out;
+    }
+    return parts.join('');
+  };
+  function plainLen(h) { return String(h === null || h === undefined ? '' : h).replace(/<[^>]*>/g, '').replace(/&[a-z#0-9]+;/gi, 'x').trim().length; }
+
   const TIP_MIN = 22;
   function descAsTip(it) {
     if (!it || it.desc === null || it.desc === undefined || it.descInline) return false;
@@ -1024,8 +1091,9 @@
     return d.replace(/<[^>]*>/g, '').replace(/&[a-z#0-9]+;/gi, 'x').trim().length > TIP_MIN;
   }
   function tipHtml(it) {
-    const lab = (it.label === undefined || it.label === null ? '' : it.label) + (it.right !== null && it.right !== undefined ? '　' + it.right : '');
-    return '<div class="sg-tip-h">' + lab + '</div><div class="sg-tip-b">' + it.desc + '</div>';
+    const lab = it.label === undefined || it.label === null ? '' : it.label;
+    const right = it.right !== null && it.right !== undefined ? '<span class="sg-tip-r">' + it.right + '</span>' : '';
+    return '<div class="sg-tip-h"><span class="sg-tip-k' + (plainLen(lab) <= 6 ? ' is-brush' : '') + '">' + lab + '</span>' + right + '</div><div class="sg-tip-b">' + it.desc + '</div>';
   }
   // 条目的不可选状态：用 aria-disabled 而不是 disabled（disabled 的按钮收不到悬停，就看不到纸签）
   function setItemState(b, it) {
@@ -1034,11 +1102,14 @@
     if (on) { b.removeAttribute('aria-disabled'); b.tabIndex = 0; } else { b.setAttribute('aria-disabled', 'true'); b.tabIndex = -1; }
     if (descAsTip(it)) { b.classList.add('has-tip'); UI.tip(b, tipHtml(it)); }
   }
+  // 第十一版：短标签（「攻击」「策略」、人名、城名）用毛笔字；右列与条目内说明的数字加粗、利弊着色
   function itemHtml(it, check) {
+    const lab = it.label === undefined || it.label === null ? '' : it.label;
+    const brush = plainLen(lab) > 0 && plainLen(lab) <= 6 && !/sg-portrait|<img|sg-scen/.test(String(lab));
     return (check ? '<span class="sg-check" aria-hidden="true">◇</span>' : '') +
-      '<span class="sg-item-main"><span class="sg-item-label">' + (it.label === undefined || it.label === null ? '' : it.label) + '</span>' +
-      (it.desc !== null && it.desc !== undefined && !descAsTip(it) ? '<span class="sg-item-desc">' + it.desc + '</span>' : '') + '</span>' +
-      (it.right !== null && it.right !== undefined ? '<span class="sg-item-right">' + it.right + '</span>' : '');
+      '<span class="sg-item-main"><span class="sg-item-label' + (brush ? ' is-brush' : '') + '">' + lab + '</span>' +
+      (it.desc !== null && it.desc !== undefined && !descAsTip(it) ? '<span class="sg-item-desc">' + UI.emph(it.desc) + '</span>' : '') + '</span>' +
+      (it.right !== null && it.right !== undefined ? '<span class="sg-item-right">' + UI.emph(it.right) + '</span>' : '');
   }
   function isEnabled(it) { return !it || it.enabled !== false; }
 
@@ -1056,7 +1127,7 @@
       head.appendChild(el('div', 'sg-dlg-title', title));
       const close = UI.button(head, '×', () => finish(-1), { className: 'sg-close', ariaLabel: '关闭' });
       m.panel.appendChild(head);
-      if (info !== null) m.panel.appendChild(el('div', 'sg-dlg-info', info));
+      if (info !== null) m.panel.appendChild(el('div', 'sg-dlg-info', UI.emph(info)));
       const list = el('div', 'sg-list');
       list.setAttribute('role', 'listbox');
       let active = -1;
@@ -1113,7 +1184,7 @@
       const head = el('div', 'sg-dlg-head');
       head.appendChild(el('div', 'sg-dlg-title', title));
       m.panel.appendChild(head);
-      if (info !== null && info !== '') m.panel.appendChild(el('div', 'sg-dlg-info', info));
+      if (info !== null && info !== '') m.panel.appendChild(el('div', 'sg-dlg-info', UI.emph(info)));
       const list = el('div', 'sg-list');
       list.setAttribute('role', 'listbox');
       list.setAttribute('aria-multiselectable', 'true');
@@ -1315,7 +1386,7 @@
       head.appendChild(el('div', 'sg-dlg-title', text));
       const close = UI.button(head, '×', () => finish(false), { className: 'sg-close', ariaLabel: '关闭' });
       m.panel.appendChild(head);
-      if (opts.body) m.panel.appendChild(el('div', 'sg-dlg-info sg-confirm-body', opts.body));
+      if (opts.body) m.panel.appendChild(el('div', 'sg-dlg-info sg-confirm-body', UI.emph(opts.body)));
       const row = el('div', 'sg-confirm-btns');
       const bNo = UI.button(row, no, () => finish(false));
       const bYes = UI.button(row, yes, () => finish(true), { primary: true });
@@ -1351,7 +1422,7 @@
       head.appendChild(el('div', 'sg-dlg-title', title));
       UI.button(head, '×', finish, { className: 'sg-close', ariaLabel: '关闭' });
       m.panel.appendChild(head);
-      if (body) m.panel.appendChild(el('div', 'sg-dlg-info sg-confirm-body sg-notice-body', body));
+      if (body) m.panel.appendChild(el('div', 'sg-dlg-info sg-confirm-body sg-notice-body', UI.emph(body)));
       const row = el('div', 'sg-confirm-btns');
       const ok = UI.button(row, opts.ok || '确定', finish, { primary: true });
       m.panel.appendChild(row);
@@ -1642,10 +1713,11 @@
     hideTip();
     if (!target.isConnected) return;
     ensure();
-    const body = typeof html === 'function' ? html() : html;
+    let body = typeof html === 'function' ? html() : html;
     if (!body) return;
-    // 第十一版：富名片（武将、装备）带 is-rich：自己的版式与入场动画
+    // 第十一版：富名片（武将、装备）带 is-rich：自己的版式与入场动画；其余纸签里的数字加粗、利弊着色（UI.emph）
     if (!cls && /^<div class="sg-(gtip|itip)\b/.test(body)) cls = 'is-rich';
+    else body = UI.emph(body);
     const t = tipEl = el('div', 'sg-tip' + (cls ? ' ' + cls : ''), body);
     t.setAttribute('role', 'tooltip');
     L.toasts.appendChild(t);

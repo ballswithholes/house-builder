@@ -587,4 +587,116 @@ html.sg-ink .sg-rfx.is-lite .sg-rfx-drips path { transform: none; }
 
 '''
 
+# ---- 第十二版：缺角匾额（按钮、选项条、纸签的外形）——SVG 作 border-image：缺角、外墨线、内细线、四角钉；切片 12 ----
+import urllib.parse as _up
+def _notch(x0, y0, x1, y1, n):
+    return f"M{x0+n} {y0}H{x1-n}V{y0+n}H{x1}V{y1-n}H{x1-n}V{y1}H{x0+n}V{y1-n}H{x0}V{y0+n}H{x0+n}Z"
+def _uri(svg):
+    return 'url("data:image/svg+xml,' + _up.quote(svg, safe=" =:/,.-'") + '")'
+def _plaque(top, bot, line, lw, inner, iw, iop, stud, rough=0.7, fill=True, dry=False, lop=1):
+    W, H = 64, 40
+    o = _notch(1.5, 1.5, 62.5, 38.5, 5)
+    i = _notch(4.6, 4.6, 59.4, 35.4, 5)
+    svg = (f"<svg xmlns='http://www.w3.org/2000/svg' width='{W}' height='{H}' viewBox='0 0 {W} {H}'>"
+           f"<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='{top}'/><stop offset='1' stop-color='{bot}'/></linearGradient>"
+           f"<filter id='r' x='-8%' y='-12%' width='116%' height='124%'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' seed='5'/><feDisplacementMap in='SourceGraphic' scale='{rough}'/></filter></defs>")
+    if fill: svg += f"<path d='{o}' fill='url(#g)'/>"
+    svg += f"<g filter='url(#r)' fill='none' stroke-linejoin='miter' stroke-linecap='square'><path d='{o}' stroke='{line}' stroke-width='{lw}' stroke-opacity='{lop}'/>"
+    if dry: svg += f"<path d='{o}' stroke='{line}' stroke-width='{lw*0.5}' stroke-opacity='.6' stroke-dasharray='7 3 12 2 5 4' transform='translate(.6 .5)'/>"
+    if iw: svg += f"<path d='{i}' stroke='{inner}' stroke-width='{iw}' stroke-opacity='{iop}'/>"
+    svg += "</g>"
+    if stud:
+        for (x, y) in [(6.5, 6.5), (57.5, 6.5), (57.5, 33.5), (6.5, 33.5)]:
+            svg += f"<rect x='{x-1.35}' y='{y-1.35}' width='2.7' height='2.7' transform='rotate(45 {x} {y})' fill='{stud}'/>"
+    return _uri(svg + "</svg>")
+PLAQUES = {
+    'plq':       _plaque('#fbf6ea', '#ece1c8', '#2b2523', 1.5, '#2b2523', .7, .34, '#2b2523'),
+    'plq-hot':   _plaque('#fffbf2', '#f5e7c6', '#1e1a19', 2.6, '#a8331f', .9, .6, '#a8331f'),
+    'plq-on':    _plaque('#f7e8d0', '#ead3b0', '#a8331f', 2.2, '#a8331f', .8, .55, '#a8331f'),
+    'plq-off':   _plaque('#efe9dc', '#e2dac8', '#8a8178', 1.2, '#8a8178', .6, .3, '#8a8178'),
+    'plq-red':   _plaque('#cc4631', '#9a2b1d', '#3a0d08', 1.7, '#ffe9d6', .8, .62, '#f6d78a'),
+    'plq-red-hot': _plaque('#dc563b', '#aa321f', '#240804', 2.6, '#fff1dc', 1.0, .85, '#ffe39a'),
+    'plq-dark':  _plaque('#3d3633', '#272220', '#0e0c0b', 1.6, '#fff8ea', .7, .32, '#d9b46a'),
+    'plq-dark-hot': _plaque('#4a423e', '#302a27', '#0e0c0b', 2.4, '#f3c867', .9, .7, '#f3c867'),
+    'plq-soft':  _plaque('#fbf7ed', '#f0e8d5', '#2b2523', 1.2, '#2b2523', .6, .2, '#5a524b', lop=.62),
+    'plq-brush': _plaque('#000', '#000', '#1e1a19', 3.6, '#1e1a19', 0, 0, None, rough=2.4, fill=False, dry=True),
+}
+TAIL += "\n/* ---- 第十二版：缺角匾额的图（border-image 12 fill / 12px）---- */\nhtml.sg-ink { " + " ".join(f"--ik-{k}: {v};" for k, v in PLAQUES.items()) + " }\n"
+TAIL += r"""
+/* ---- 第十二版：缺角匾额 —— 选项条、匾额 / 纸按钮、纸签不再是平直方框：缺角外墨线 + 内细线 + 四角钉；悬停换粗墨线、朱钉并沿外形发暖光 ---- */
+html.sg-ink :is(.sg-item:not(.sg-item-group), .sg-btn.k-plaque, .sg-btn.k-paper, .sg-tip:not(.is-rich)) {
+  border-style: solid; border-width: 2px; border-color: transparent; border-radius: 0;
+  border-image: var(--ik-plq) 12 fill / 12px / 0 stretch; background: none; box-shadow: none;
+  transition: filter .2s ease, transform .2s cubic-bezier(.2, .8, .2, 1), color .15s ease; }
+html.sg-ink .sg-tip:not(.is-rich) { filter: drop-shadow(0 10px 14px rgba(30, 26, 25, .38)); }
+@media (hover: hover) {
+  html.sg-ink .sg-item:not(.sg-item-group):hover:not(:disabled):not(.is-disabled),
+  html.sg-ink :is(.sg-btn.k-plaque, .sg-btn.k-paper):hover:not(:disabled):not([aria-disabled="true"]):not(.is-locked) {
+    border-image-source: var(--ik-plq-hot); background: none; box-shadow: none;
+    filter: drop-shadow(0 0 7px rgba(224, 160, 50, .55)) drop-shadow(0 7px 7px rgba(30, 26, 25, .28)); }
+  html.sg-ink :is(.sg-btn.k-plaque, .sg-btn.k-paper):hover:not(:disabled):not([aria-disabled="true"]):not(.is-locked) { transform: translateY(-1px); }
+}
+html.sg-ink .sg-item:not(.sg-item-group):focus-visible, html.sg-ink :is(.sg-btn.k-plaque, .sg-btn.k-paper):focus-visible { border-image-source: var(--ik-plq-hot); outline: none; filter: drop-shadow(0 0 6px rgba(224, 160, 50, .6)); }
+html.sg-ink :is(.sg-item, .sg-btn.k-plaque, .sg-btn.k-paper).is-on { border-image-source: var(--ik-plq-on); background: none; }
+html.sg-ink :is(.sg-item.is-disabled, .sg-item:disabled, .sg-btn.k-plaque:disabled, .sg-btn.k-plaque[aria-disabled="true"], .sg-btn.k-plaque.is-locked, .sg-btn.k-paper:disabled) { border-image-source: var(--ik-plq-off); background: none; filter: none; }
+html.sg-ink :is(.sg-item, .sg-btn.k-plaque, .sg-btn.k-paper):active:not(:disabled):not(.is-disabled) { border-image-source: var(--ik-plq-on); filter: none; transform: translateY(1px); }
+/* 悬停的毛笔墨框改为沿缺角外形描粗 */
+html.sg-ink .sg-item::after { inset: 0; border: 12px solid transparent; border-image: var(--ik-plq-brush) 12 / 12px / 0 stretch; background: none; }
+/* 左边的金条改成朱色菱形小印，悬停时亮出 */
+html.sg-ink .sg-item:not(.sg-item-group) { padding-left: 1.75rem; }
+html.sg-ink .sg-item::before { left: 10px; top: calc(50% - 4px); bottom: auto; width: 8px; height: 8px; border-radius: 1px; background: #a8331f; transform: rotate(45deg) scale(.4); box-shadow: 0 0 0 1.5px #fbf6ea, 0 0 0 2.5px rgba(30, 26, 25, .55); z-index: 1; }
+@media (hover: hover) { html.sg-ink .sg-item:hover:not(:disabled):not(.is-disabled)::before { opacity: 1; transform: rotate(45deg) scale(1); box-shadow: 0 0 0 1.5px #fbf6ea, 0 0 0 2.5px rgba(30, 26, 25, .55), 0 0 8px 2px rgba(224, 96, 74, .55); } }
+html.sg-ink .sg-item:focus-visible::before { opacity: 1; transform: rotate(45deg) scale(1); }
+/* 朱印钮：缺角朱匾 */
+html.sg-ink .sg-btn:is(.primary, .k-seal):not(.k-tile) { border-style: solid; border-width: 2px; border-color: transparent; border-radius: 0; border-image: var(--ik-plq-red) 12 fill / 12px / 0 stretch; background: none; box-shadow: none; transition: filter .2s ease, transform .2s cubic-bezier(.2, .8, .2, 1); }
+@media (hover: hover) { html.sg-ink .sg-btn:is(.primary, .k-seal):not(.k-tile):hover:not(:disabled) { border-image-source: var(--ik-plq-red-hot); background: none; box-shadow: none; transform: translateY(-1px); filter: drop-shadow(0 0 9px rgba(232, 90, 60, .6)) drop-shadow(0 7px 7px rgba(60, 10, 0, .3)); } }
+html.sg-ink .sg-btn:is(.primary, .k-seal, .k-plaque, .k-paper):not(.k-tile):focus-visible { outline: none; filter: drop-shadow(0 0 2px rgba(30, 26, 25, .9)) drop-shadow(0 0 7px rgba(224, 160, 50, .65)); }
+html.sg-ink .sg-btn:is(.primary, .k-seal):not(.k-tile):active:not(:disabled) { border-image-source: var(--ik-plq-red); background: none; filter: brightness(.9); transform: translateY(1px); }
+/* 深色底上的按钮（战场行动条、武道会对阵）：墨色匾额、金钉 */
+html.sg-ink :is(.sg-battle-actions, .sg-tny-vsbig .sg-tny-row) .sg-btn.k-plaque:not(.primary) { border-image-source: var(--ik-plq-dark); background: none; }
+@media (hover: hover) { html.sg-ink :is(.sg-battle-actions, .sg-tny-vsbig .sg-tny-row) .sg-btn.k-plaque:not(.primary):hover:not(:disabled) { border-image-source: var(--ik-plq-dark-hot); background: none; filter: drop-shadow(0 0 8px rgba(243, 200, 103, .45)); } }
+html.sg-ink :is(.sg-battle-actions, .sg-tny-vsbig .sg-tny-row) .sg-btn.k-plaque:not(.primary):disabled { border-image-source: var(--ik-plq-dark); filter: none; }
+
+/* 卡片与列表行（城中武将行、武将卡、学招候选、必杀 / 计策卡、阵型、装备格、出阵行、武道会行）：浅一档的缺角匾额，不改尺寸（边宽 0，只画 border-image） */
+html.sg-ink :is(.sg-genrow, .sg-gcard, .sg-cand, .sg-spcard, .sg-taccard, .sg-form, .sg-gear-slot, .sg-eng-row, .sg-eng-tile, .sg-tny-cr) {
+  border: 0 solid transparent; border-radius: 0; border-image: var(--ik-plq-soft) 12 fill / 11px / 0 stretch; background: none; box-shadow: none; transition: filter .2s ease, transform .2s cubic-bezier(.2, .8, .2, 1); }
+@media (hover: hover) {
+  html.sg-ink :is(.sg-genrow, .sg-gcard, .sg-cand, .sg-spcard, .sg-taccard, .sg-form, .sg-gear-slot, .sg-eng-row, .sg-eng-tile, .sg-tny-cr):hover:not(.is-off):not(.is-locked) {
+    border-image-source: var(--ik-plq-hot); background: none; box-shadow: none; filter: drop-shadow(0 0 6px rgba(224, 160, 50, .5)) drop-shadow(0 5px 6px rgba(30, 26, 25, .22)); }
+}
+html.sg-ink :is(.sg-genrow, .sg-gcard, .sg-cand, .sg-spcard, .sg-taccard, .sg-form, .sg-gear-slot, .sg-eng-row, .sg-eng-tile, .sg-tny-cr):is(.is-sel, .is-on) { border-image-source: var(--ik-plq-on); background: none; box-shadow: none; }
+html.sg-ink :is(.sg-cand.is-off, .sg-form.is-locked) { border-image-source: var(--ik-plq-off); }
+
+/* 城中指令格（k-tile）：同样的缺角匾额；悬停换粗墨线，按各指令的颜色（--tc）沿外形发光；不可用灰匾，出征朱匾 */
+html.sg-ink .sg-btn.k-tile { border: 2px solid transparent; border-radius: 0; border-image: var(--ik-plq) 12 fill / 12px / 0 stretch; background: none; box-shadow: none;
+  transition: filter .18s ease, transform .18s ease; }
+@media (hover: hover) {
+  html.sg-ink .sg-btn.k-tile:hover:not(:disabled):not(.is-locked):not(.primary-tile) { border-color: transparent; border-image-source: var(--ik-plq-hot); background: none; box-shadow: none;
+    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--tc, #c08a2a) 65%, transparent)) drop-shadow(0 7px 7px rgba(30, 26, 25, .3)); }
+  html.sg-ink .sg-btn.k-tile.primary-tile:hover:not(:disabled) { border-image-source: var(--ik-plq-red-hot); background: none; box-shadow: none; filter: drop-shadow(0 0 10px rgba(232, 90, 60, .65)) drop-shadow(0 7px 7px rgba(60, 10, 0, .3)); }
+}
+html.sg-ink .sg-btn.k-tile.is-locked, html.sg-ink .sg-btn.k-tile:disabled { border-image-source: var(--ik-plq-off); background: none; box-shadow: none; filter: none; }
+html.sg-ink .sg-btn.k-tile.primary-tile { border-image-source: var(--ik-plq-red); background: none; box-shadow: none; }
+html.sg-ink .sg-btn.k-tile:active:not(:disabled):not(.is-locked) { filter: none; transform: translateY(1px); }
+
+/* ---- 第十二版：选项与纸签的字 —— 短标签毛笔字、说明用楷体、数字加粗、利弊绿红发光、彩字加粗发光 ---- */
+html.sg-ink .sg-n { font-family: var(--f-num); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+html.sg-ink .sg-n.is-good { color: #10703a; text-shadow: 0 0 7px rgba(60, 215, 115, .6), 0 0 1px rgba(40, 190, 100, .7); }
+html.sg-ink .sg-n.is-bad { color: #b3221a; text-shadow: 0 0 7px rgba(255, 86, 60, .55), 0 0 1px rgba(230, 60, 40, .6); }
+html.sg-ink :is(.sg-item.is-disabled, .sg-item:disabled) .sg-n { color: inherit; text-shadow: none; }
+html.sg-ink :is(.sg-item, .sg-tip) [style*="color"] { font-weight: 800; filter: saturate(1.4) brightness(.8); text-shadow: 0 0 8px color-mix(in srgb, currentColor 60%, transparent), 0 0 1px currentColor; }
+html.sg-ink :is(.sg-item.is-disabled, .sg-item:disabled) [style*="color"] { filter: saturate(.6) brightness(.8); text-shadow: none; }
+html.sg-ink .sg-item .sg-item-label.is-brush { font-family: var(--f-brush); font-weight: 400; font-size: 1.5rem; line-height: 1.15; letter-spacing: .08em; color: #0e0c0b; }
+html.sg-ink .sg-item .sg-item-right, html.sg-ink .sg-item .sg-item-desc { font-family: var(--f-display); }
+html.sg-ink .sg-item .sg-item-right { color: #2b2523; font-size: max(var(--fs-min), 1rem); }
+html.sg-ink .sg-tip:not(.is-rich) { padding: 13px 18px 14px; color: #2b2523; }
+html.sg-ink .sg-tip:not(.is-rich)::before { display: none; }
+html.sg-ink .sg-tip .sg-tip-h { position: relative; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; padding-bottom: 7px; margin-bottom: 8px; border-bottom: 0; }
+html.sg-ink .sg-tip .sg-tip-h::after { content: ""; position: absolute; left: -2px; right: 8%; bottom: 0; height: 3px; border-radius: 3px 1px 2px 3px; background: linear-gradient(90deg, #1e1a19, rgba(30, 26, 25, .6) 55%, rgba(30, 26, 25, 0)); }
+html.sg-ink .sg-tip .sg-tip-k { font-family: var(--f-display); font-weight: 700; font-size: 1.08rem; color: #0e0c0b; }
+html.sg-ink .sg-tip .sg-tip-k.is-brush { font-family: var(--f-brush); font-weight: 400; font-size: 1.5rem; line-height: 1.1; letter-spacing: .1em; }
+html.sg-ink .sg-tip .sg-tip-r { font-family: var(--f-display); font-size: 1.02rem; color: #2b2523; }
+html.sg-ink .sg-tip .sg-tip-b { font-family: var(--f-display); font-size: max(var(--fs-min), 1rem); line-height: 1.78; letter-spacing: .02em; color: #2b2523; }
+"""
+
 if __name__ == '__main__': main()
