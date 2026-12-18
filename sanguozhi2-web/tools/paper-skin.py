@@ -155,6 +155,9 @@ html.sg-ink .sg-keepc, html.sg-ink .sg-tny-vf { filter: brightness(.72) saturate
 html.sg-ink .sg-slotcard.is-empty .sg-slot-tag { opacity: 1; }
 /* 不可用的项仍是淡的，但字要看得清 */
 html.sg-ink .sg-form.is-locked, html.sg-ink .sg-btn.k-ghost:disabled, html.sg-ink .sg-cand.is-off { opacity: .74; }
-html.sg-ink .sg-eng-act.is-off b, html.sg-ink .sg-eng-act.is-off small { opacity: .78; }'''
+html.sg-ink .sg-eng-act.is-off b, html.sg-ink .sg-eng-act.is-off small { opacity: .78; }
+/* 列表里不可选的条目：不再整条压到 40% 透明，字用淡墨（仍看得清）；悬停照样有说明纸签 */
+html.sg-ink .sg-item:disabled, html.sg-ink .sg-item.is-disabled { opacity: 1; filter: none; background: rgba(30, 26, 25, .035); }
+html.sg-ink .sg-item.is-disabled :is(.sg-item-label, .sg-item-right, .sg-item-desc, .sg-muted) { color: #6f685f; }'''
 
 if __name__ == '__main__': main()

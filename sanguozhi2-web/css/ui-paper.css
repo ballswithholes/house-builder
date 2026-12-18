@@ -79,7 +79,7 @@ html.sg-ink .sg-number-big { color: var(--ink-ink); text-shadow: none; }
 html.sg-ink .sg-number-row .sg-btn { background: var(--ink-paper2); border-color: var(--ik-pline); }
 html.sg-ink .sg-noask { color: var(--ik-ink-3); }
 html.sg-ink .sg-item { border-color: var(--ik-pline-soft); color: var(--ink-ink); background: linear-gradient(180deg, rgba(239, 230, 210, .06), rgba(239, 230, 210, .025)); }
-@media (hover: hover) { html.sg-ink .sg-item:hover:not(:disabled) { border-color: var(--ik-pline); } }
+@media (hover: hover) { html.sg-ink .sg-item:hover:not(:disabled):not(.is-disabled) { border-color: var(--ik-pline); } }
 html.sg-ink .sg-item:focus-visible { outline: 2px solid var(--ink-ink); border-color: var(--ik-pline); }
 html.sg-ink .sg-item-desc, html.sg-ink .sg-item-right { color: var(--ik-ink-3); }
 html.sg-ink .sg-check { color: var(--ik-ink-3); }
@@ -222,3 +222,6 @@ html.sg-ink .sg-slotcard.is-empty .sg-slot-tag { opacity: 1; }
 /* 不可用的项仍是淡的，但字要看得清 */
 html.sg-ink .sg-form.is-locked, html.sg-ink .sg-btn.k-ghost:disabled, html.sg-ink .sg-cand.is-off { opacity: .74; }
 html.sg-ink .sg-eng-act.is-off b, html.sg-ink .sg-eng-act.is-off small { opacity: .78; }
+/* 列表里不可选的条目：不再整条压到 40% 透明，字用淡墨（仍看得清）；悬停照样有说明纸签 */
+html.sg-ink .sg-item:disabled, html.sg-ink .sg-item.is-disabled { opacity: 1; filter: none; background: rgba(30, 26, 25, .035); }
+html.sg-ink .sg-item.is-disabled :is(.sg-item-label, .sg-item-right, .sg-item-desc, .sg-muted) { color: #6f685f; }

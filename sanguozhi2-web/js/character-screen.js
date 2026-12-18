@@ -956,12 +956,14 @@
   };
 
   // ---- 小部件 ----
+  // 招式名小签的悬停说明（第八版）
+  const tipA = (name, desc) => desc && SG.UI && SG.UI.tipAttr ? SG.UI.tipAttr('<b>' + esc(name) + '</b><br>' + esc(desc)) : '';
   function movesChips(x, st) {
     const out = [];
     const S = SG.Specials, T = SG.Tactics, P = SG.Progress;
-    try { for (const sp of S ? (S.known ? S.known(x) : [S.of(x)].filter(Boolean)) : []) out.push('<span class="sg-chip-m is-sp">' + icon('special', 14) + esc(sp.name) + '</span>'); } catch (e) { /* 忽略 */ }
+    try { for (const sp of S ? (S.known ? S.known(x) : [S.of(x)].filter(Boolean)) : []) out.push('<span class="sg-chip-m is-sp"' + tipA('「' + sp.name + '」', sp.desc) + '>' + icon('special', 14) + esc(sp.name) + '</span>'); } catch (e) { /* 忽略 */ }
     try { if (isMine(x) && P && P.openings) { const op = P.openings(x); if (op.special + op.tactic > 0) out.push('<span class="sg-chip-m is-open">＋ 可习得 ' + (op.special + op.tactic) + ' 招</span>'); } } catch (e) { /* 忽略 */ }
-    try { for (const t of T && T.known ? T.known(x) : []) out.push('<span class="sg-chip-m is-tac">' + esc(t.name) + '</span>'); } catch (e) { /* 忽略 */ }
+    try { for (const t of T && T.known ? T.known(x) : []) out.push('<span class="sg-chip-m is-tac"' + tipA(t.name, (T.explain ? T.explain(t) : t.desc) || '') + '>' + esc(t.name) + '</span>'); } catch (e) { /* 忽略 */ }
     try {
       const Cb = SG.Combos;
       if (Cb && Cb.describe) {

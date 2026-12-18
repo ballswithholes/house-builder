@@ -395,7 +395,7 @@ html.sg-ink .sg-item {
   box-shadow: none;
 }
 html.sg-ink .sg-item::before { background: var(--ink-zhu); }
-@media (hover: hover) { html.sg-ink .sg-item:hover:not(:disabled) { border-color: var(--ik-line); background: linear-gradient(90deg, rgba(239, 230, 210, .16), rgba(239, 230, 210, .06)); box-shadow: none; } }
+@media (hover: hover) { html.sg-ink .sg-item:hover:not(:disabled):not(.is-disabled) { border-color: var(--ik-line); background: linear-gradient(90deg, rgba(239, 230, 210, .16), rgba(239, 230, 210, .06)); box-shadow: none; } }
 html.sg-ink .sg-item:focus-visible { outline: 2px solid var(--ink-paper); outline-offset: 1px; border-color: var(--ik-line); background: linear-gradient(90deg, rgba(239, 230, 210, .16), rgba(239, 230, 210, .06)); box-shadow: none; }
 html.sg-ink .sg-item.is-on { border-color: var(--ik-zhu-hi); background: linear-gradient(90deg, rgba(184, 57, 42, .3), rgba(184, 57, 42, .1)); box-shadow: none; }
 html.sg-ink .sg-item-desc, html.sg-ink .sg-item-right { color: var(--ik-muted); }

@@ -631,13 +631,15 @@
     const list = known(u.gen);
     if (!list.length) return '';
     const sig = list[0];
-    const head = '<div>必杀 <span style="color:' + uiColor(sig) + '">「' + esc(sig.name) + '」</span>' +
+    // 第八版：招式名悬停 / 长按显示说明
+    const tipA = sp => sp.desc && SG.UI && SG.UI.tipAttr ? SG.UI.tipAttr('<b>「' + esc(sp.name) + '」</b><br>' + esc(sp.desc)) : '';
+    const head = '<div>必杀 <span style="color:' + uiColor(sig) + '"' + tipA(sig) + '>「' + esc(sig.name) + '」</span>' +
       (usedIn(u, sig) ? '<span class="sg-muted">　已施展</span>' : '<span class="sg-good">　未施展</span>') + '</div>';
     if (list.length === 1) return head;
     // 习得的招式压成一行：可用的着色，已施展的灰显划线（情报卡在横屏手机上也不至过长）；宝具另起一行
     const line = arr => arr.map(sp => usedIn(u, sp)
-      ? '<s class="sg-muted">' + esc(sp.name) + '</s>'
-      : '<span style="color:' + uiColor(sp) + '">' + esc(sp.name) + '</span>').join('<span class="sg-muted"> · </span>');
+      ? '<s class="sg-muted"' + tipA(sp) + '>' + esc(sp.name) + '</s>'
+      : '<span style="color:' + uiColor(sp) + '"' + tipA(sp) + '>' + esc(sp.name) + '</span>').join('<span class="sg-muted"> · </span>');
     const learned = list.slice(1).filter(sp => !sp.itemActive), items = list.filter(sp => sp.itemActive);
     return head + (learned.length ? '<div>习得 ' + line(learned) + '</div>' : '') + (items.length ? '<div>宝具 ' + line(items) + '</div>' : '');
   }

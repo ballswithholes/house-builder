@@ -688,12 +688,12 @@ body {
 }
 
 @media (hover: hover) {
-  .sg-item:hover:not(:disabled) {
+  .sg-item:hover:not(:disabled):not(.is-disabled) {
     border-color: rgba(243, 201, 105, .55);
     background: linear-gradient(180deg, rgba(92, 78, 64, .72), rgba(56, 47, 44, .72));
     box-shadow: inset 0 1px 0 rgba(255, 240, 200, .1), 0 .2rem .8rem rgba(0, 0, 0, .3), 0 0 .9rem rgba(243, 201, 105, .1);
   }
-  .sg-item:hover:not(:disabled)::before { opacity: 1; transform: none; }
+  .sg-item:hover:not(:disabled):not(.is-disabled)::before { opacity: 1; transform: none; }
 }
 
 .sg-item:focus { outline: none; }
@@ -704,9 +704,9 @@ body {
 }
 .sg-item:focus-visible::before { opacity: 1; transform: none; }
 
-.sg-item:active:not(:disabled) { transform: scale(.985); background: rgba(110, 86, 52, .8); }
+.sg-item:active:not(:disabled):not(.is-disabled) { transform: scale(.985); background: rgba(110, 86, 52, .8); }
 
-.sg-item:disabled { cursor: default; opacity: .4; filter: grayscale(.4); }
+.sg-item:disabled, .sg-item.is-disabled { cursor: default; opacity: .4; filter: grayscale(.4); }
 
 /* 右列以自身单行宽度为基准、占用标签之外的全部剩余空间，只在真正放不下时才折行
    （不再设固定百分比上限）；主列基准为 0，吃掉余下空间，描述在主列内折到标签下方；
@@ -2010,7 +2010,7 @@ body {
 }
 .sg-item-face > .sg-portrait, .sg-item-face > .sg-medal { width: 100% !important; height: 100% !important; --size: 2.5rem; }
 .sg-item.is-on .sg-item-face { box-shadow: 0 0 0 2px rgba(243, 201, 105, .9), 0 0 .7rem rgba(243, 201, 105, .45); }
-@media (hover: hover) { .sg-item:hover:not(:disabled) .sg-item-face { box-shadow: 0 0 0 1px rgba(243, 201, 105, .7), 0 2px 6px rgba(0, 0, 0, .5); } }
+@media (hover: hover) { .sg-item:hover:not(:disabled):not(.is-disabled) .sg-item-face { box-shadow: 0 0 0 1px rgba(243, 201, 105, .7), 0 2px 6px rgba(0, 0, 0, .5); } }
 .sg-item-label .sg-tag { margin: 0 0 0 .4em; vertical-align: .1em; }
 .sg-choosemany .sg-item.has-face .sg-check { margin-right: -.3rem; }
 
@@ -2605,7 +2605,7 @@ body { font-family: var(--f-body); color: var(--paper); }
 }
 .sg-item::before { background: var(--gold); }
 @media (hover: hover) {
-  .sg-item:hover:not(:disabled) {
+  .sg-item:hover:not(:disabled):not(.is-disabled) {
     border-color: var(--ink);
     background: linear-gradient(180deg, rgba(96, 66, 46, .95), rgba(64, 44, 34, .95));
     box-shadow: inset 0 0 0 1px rgba(242, 196, 92, .7), 0 2px 0 rgba(20, 10, 8, .55), 0 0 18px rgba(255, 196, 110, .28);
@@ -4052,3 +4052,11 @@ html.sg-en .sg-monthfx.is-write .sg-mfx-m span { animation-delay: calc(var(--i) 
 
 /* 第七版：设置「画面亮度」（js/settings.js 的 ui.bright）——只调 3D 画面，不调界面 */
 html.sg-bright #app canvas { filter: brightness(var(--sg-bright, 1)); }
+
+/* 第八版：条目的长说明改成纸签（js/ui.js descAsTip）；标签后一个小圈提示「悬停可看说明」 */
+.sg-item.has-tip .sg-item-label::after { content: ''; display: inline-block; width: .38em; height: .38em; margin-left: .45em; border-radius: 50%; border: 1.5px solid currentColor; opacity: .45; vertical-align: .5em; }
+.sg-tip .sg-tip-h { font-weight: 700; margin-bottom: .3em; }
+.sg-tip .sg-tip-h:empty { display: none; }
+.sg-tip .sg-tip-b { line-height: 1.55; }
+
+[data-tip] { cursor: help; }

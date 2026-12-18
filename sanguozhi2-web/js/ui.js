@@ -323,6 +323,7 @@
     const it = { label, right: right === undefined ? null : right, enabled: enabled === undefined ? true : !!enabled, desc: desc === undefined ? null : desc, selected: false };
     if (opts && opts.avatar) it.avatar = opts.avatar;
     if (opts && opts.avatarOpts) it.avatarOpts = opts.avatarOpts;
+    if (opts && opts.descInline) it.descInline = true;
     return it;
   };
 
@@ -491,6 +492,7 @@
       close() {
         if (rec.closed) return;
         rec.closed = true;
+        hideTip();                       // 条目上的纸签随窗口一起收起
         const i = modalStack.indexOf(rec);
         if (i >= 0) modalStack.splice(i, 1);
         syncModalClass();
@@ -824,10 +826,30 @@
   };
 
   // ------------------------------------------------------- 列表 choose --
+  // 第八版：长说明（招式、计策的效果等）不再挤在条目左栏里逐字折行，改成悬停（触屏长按）时的纸签；
+  // 短说明、剧本说明、学招的说明、头像列仍留在条目里。UI.item 的 opts.descInline 可强制留在条目里
+  const TIP_MIN = 22;
+  function descAsTip(it) {
+    if (!it || it.desc === null || it.desc === undefined || it.descInline) return false;
+    const lab = String(it.label === undefined || it.label === null ? '' : it.label), d = String(it.desc);
+    if (/sg-scen-name|sg-learn-kind/.test(lab) || /sg-item-faces/.test(d)) return false;
+    return d.replace(/<[^>]*>/g, '').replace(/&[a-z#0-9]+;/gi, 'x').trim().length > TIP_MIN;
+  }
+  function tipHtml(it) {
+    const lab = (it.label === undefined || it.label === null ? '' : it.label) + (it.right !== null && it.right !== undefined ? '　' + it.right : '');
+    return '<div class="sg-tip-h">' + lab + '</div><div class="sg-tip-b">' + it.desc + '</div>';
+  }
+  // 条目的不可选状态：用 aria-disabled 而不是 disabled（disabled 的按钮收不到悬停，就看不到纸签）
+  function setItemState(b, it) {
+    const on = isEnabled(it);
+    b.classList.toggle('is-disabled', !on);
+    if (on) { b.removeAttribute('aria-disabled'); b.tabIndex = 0; } else { b.setAttribute('aria-disabled', 'true'); b.tabIndex = -1; }
+    if (descAsTip(it)) { b.classList.add('has-tip'); UI.tip(b, tipHtml(it)); }
+  }
   function itemHtml(it, check) {
     return (check ? '<span class="sg-check" aria-hidden="true">◇</span>' : '') +
       '<span class="sg-item-main"><span class="sg-item-label">' + (it.label === undefined || it.label === null ? '' : it.label) + '</span>' +
-      (it.desc !== null && it.desc !== undefined ? '<span class="sg-item-desc">' + it.desc + '</span>' : '') + '</span>' +
+      (it.desc !== null && it.desc !== undefined && !descAsTip(it) ? '<span class="sg-item-desc">' + it.desc + '</span>' : '') + '</span>' +
       (it.right !== null && it.right !== undefined ? '<span class="sg-item-right">' + it.right + '</span>' : '');
   }
   function isEnabled(it) { return !it || it.enabled !== false; }
@@ -855,7 +877,7 @@
         if (it && it.avatar) { b.insertBefore(avatarEl(it), b.firstChild); b.classList.add('has-face'); list.classList.add('has-faces'); }
         b.type = 'button';
         b.setAttribute('role', 'option');
-        b.disabled = !isEnabled(it);
+        setItemState(b, it);
         b.addEventListener('click', () => { if (!isEnabled(items[i]) || done) return; sfxClick(); finish(i); });
         b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && isEnabled(items[i])) active = i; });
         b.addEventListener('focus', () => { active = i; });
@@ -913,7 +935,7 @@
         if (it && it.avatar) { const ck = b.querySelector('.sg-check'); b.insertBefore(avatarEl(it), ck ? ck.nextSibling : b.firstChild); b.classList.add('has-face'); list.classList.add('has-faces'); }
         b.type = 'button';
         b.setAttribute('role', 'option');
-        b.disabled = !isEnabled(it);
+        setItemState(b, it);
         b.addEventListener('click', () => { if (!isEnabled(items[i]) || done) return; sfxClick(); toggle(i); });
         b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && isEnabled(items[i])) active = i; });
         b.addEventListener('focus', () => { active = i; });
@@ -1459,6 +1481,29 @@
     return target;
   };
   UI.hideTip = hideTip;
+  // 第八版：任何带 data-tip 的元素（多半拼在 HTML 字串里，如招式名小签、情报卡上的必杀名）都有同样的纸签：
+  // 鼠标悬停 350 ms，触屏长按 450 ms；UI.tipAttr(html) 生成转义好的属性字串
+  UI.tipAttr = function (html) { return html ? ' data-tip="' + String(html).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '"' : ''; };
+  (function hookDataTips() {
+    if (typeof document === 'undefined') return;
+    let cur = null, lp = 0;
+    const tipOf = e => { const t = e.target && e.target.closest ? e.target.closest('[data-tip]') : null; return t && !t._tipHooked ? t : null; };
+    document.addEventListener('pointerover', e => {
+      if (e.pointerType !== 'mouse') return;
+      const t = tipOf(e);
+      if (t === cur) return;
+      cur = t; clearTimeout(tipTimer);
+      if (!t) { hideTip(); return; }
+      tipTimer = setTimeout(() => { if (cur === t) showTip(t, t.getAttribute('data-tip')); }, 350);
+    }, true);
+    document.addEventListener('pointerdown', e => {
+      clearTimeout(lp);
+      if (e.pointerType === 'mouse') { hideTip(); cur = null; return; }
+      const t = tipOf(e);
+      if (t) lp = setTimeout(() => { showTip(t, t.getAttribute('data-tip')); setTimeout(hideTip, 2600); }, 450);
+    }, true);
+    ['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, () => clearTimeout(lp), true));
+  })();
 
   // ---- 页签 书签（UI-V4 §4.4）：items = [{ id, icon, label, badge }]；← → / Ctrl+Tab 由窗口转发 ----
   UI.tabs = function (parent, items, onChange, opts) {
