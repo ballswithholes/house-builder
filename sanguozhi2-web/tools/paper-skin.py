@@ -699,4 +699,125 @@ html.sg-ink .sg-tip .sg-tip-r { font-family: var(--f-display); font-size: 1.02re
 html.sg-ink .sg-tip .sg-tip-b { font-family: var(--f-display); font-size: max(var(--fs-min), 1rem); line-height: 1.78; letter-spacing: .02em; color: #2b2523; }
 """
 
+TAIL += r"""
+/* ---- 第三十版：标题画面——放大的「三国志」、逐字落笔的标题、会呼吸的金红光、墨圈与溅墨、印落一震；
+        薄雾横移、梅瓣飘落、火星上飘、暖色暗角；菜单是一列朱墨横幅（图标 + 光晕 + 金星） ---- */
+html.sg-ink .sg-title.v6 { --sgz: clamp(2.6rem, min(5.7vw, 10.2vh), 5.6rem); --ttm: clamp(3rem, min(7vw, 12.6vh), 6.8rem); }
+html.sg-ink:not(.sg-short) .sg-title.v6 .sg-title-hero { top: 4vh; }
+html.sg-ink .sg-title.v6.is-intro .sg-title-hero { animation: sg-tt-shake .5s 1.1s linear backwards; }
+@keyframes sg-tt-shake { 0%, 100% { translate: 0 0; } 14% { translate: -6px 4px; } 28% { translate: 5px -3px; } 42% { translate: -4px 2px; } 58% { translate: 3px -2px; } 74% { translate: -1px 1px; } }
+/* 三国志：和主标题一体的大字，墨色，一道金光定时扫过 */
+html.sg-ink .sg-title.v6 .sg-title-sub0 { justify-content: center; gap: .32em; margin: 0 0 .02em; font-size: var(--sgz); line-height: 1.08; }
+html.sg-ink .sg-title.v6 .sg-title-sub0 > i { width: 1.5em; height: .13em; opacity: .9; background: var(--ik-stroke-dry) center / 100% 100% no-repeat; transform-origin: right center; }
+html.sg-ink .sg-title.v6 .sg-title-sub0 > i:last-child { transform-origin: left center; transform: scaleX(-1); }
+html.sg-ink .sg-title.v6 .sg-title-sgz { display: inline-flex; gap: .2em; padding: 0; font-family: var(--f-brush); font-size: 1em; letter-spacing: 0; color: #1a1412;
+  background: none; -webkit-text-fill-color: currentColor; text-shadow: none; -webkit-text-stroke: .018em #1a1412;
+  filter: drop-shadow(0 0 .05em rgba(255, 246, 228, .95)) drop-shadow(0 .04em .16em rgba(186, 122, 36, .5)); }
+html.sg-ink .sg-title.v6 .sg-tt-c { display: inline-block; font-weight: 400; color: #1a1412;
+  background: linear-gradient(100deg, #1a1412 0 40%, #a8742e 46%, #f8dc8e 50%, #a8742e 54%, #1a1412 60% 100%) 100% 0 / 340% 100% no-repeat;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  animation: sg-tt-shine 7s calc(2.6s + var(--i) * .12s) ease-in-out infinite; }
+@keyframes sg-tt-shine { 0% { background-position: 100% 0; } 26%, 100% { background-position: 0 0; } }
+html.sg-ink .sg-title.v6.is-intro .sg-tt-c { animation: sg-tt-drop .8s calc(.15s + var(--i) * .14s) cubic-bezier(.2, .8, .2, 1) backwards, sg-tt-shine 7s calc(2.6s + var(--i) * .12s) ease-in-out infinite; }
+@keyframes sg-tt-drop { 0% { opacity: 0; scale: 1.7; filter: blur(10px); translate: 0 -.2em; } 60% { opacity: 1; filter: blur(0); } 100% { opacity: 1; scale: 1; filter: blur(0); translate: 0 0; } }
+html.sg-ink .sg-title.v6.is-intro .sg-title-sub0 > i { animation: sg-tt-line .7s .8s cubic-bezier(.3, .7, .2, 1) backwards; }
+@keyframes sg-tt-line { from { opacity: 0; scale: 0 1; } }
+/* 霸王的世界 */
+html.sg-ink .sg-title.v6 .sg-title-main { position: relative; z-index: 0; font-size: var(--ttm); color: #15110f; text-shadow: none; filter: none; }
+html.sg-ink .sg-title.v6 .sg-title-main::before { display: block; content: ""; position: absolute; left: -.45em; right: -.8em; top: 34%; height: 58%; z-index: -2; pointer-events: none;
+  background: linear-gradient(90deg, rgba(214, 156, 64, 0), rgba(220, 162, 70, .5) 9%, rgba(206, 146, 58, .36) 72%, rgba(206, 146, 58, 0));
+  -webkit-mask: var(--ik-bar-mask) left center / 100% 100% no-repeat; mask: var(--ik-bar-mask) left center / 100% 100% no-repeat; transform-origin: left center; }
+html.sg-ink .sg-title.v6.is-intro .sg-title-main::before { animation: sg-tt-sweep .8s .55s cubic-bezier(.3, .7, .2, 1) backwards; }
+@keyframes sg-tt-sweep { from { transform: scaleX(0); opacity: .2; } }
+html.sg-ink .sg-title.v6 .sg-title-wd { display: inline-flex; }
+html.sg-ink .sg-title.v6 .sg-tt-w { display: inline-block; font-weight: 400; color: #15110f; text-shadow: 0 0 .05em rgba(255, 246, 228, .95), 0 0 .28em rgba(239, 230, 210, .9); }
+html.sg-ink .sg-title.v6.is-intro .sg-tt-w { animation: sg-tt-ink .6s calc(1.05s + var(--i) * .13s) cubic-bezier(.3, .7, .2, 1) backwards; }
+@keyframes sg-tt-ink { 0% { opacity: 0; clip-path: inset(-30% 100% -30% -30%); filter: blur(6px); translate: -.1em 0; } 45% { opacity: 1; } 100% { opacity: 1; clip-path: inset(-30% -30% -30% -30%); filter: blur(0); translate: 0 0; } }
+/* 「霸」：朱红渐变字 + 身后会呼吸的金红光 + 墨笔圆 + 溅墨；入场时从天而降砸下 */
+html.sg-ink .sg-title.v6 .sg-title-ba { position: relative; z-index: 0; text-shadow: none; }
+html.sg-ink .sg-title.v6 .sg-title-ba-t { position: relative; display: inline-block;
+  background: linear-gradient(180deg, #e0482e 0%, #b8291c 52%, #7a140c 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: #b8291c;
+  filter: drop-shadow(0 0 .03em rgba(255, 244, 226, .95)) drop-shadow(0 .03em .03em rgba(70, 10, 4, .45)); }
+html.sg-ink .sg-title.v6.is-intro .sg-title-ba-t { animation: sg-tt-slam .55s .7s backwards; }
+@keyframes sg-tt-slam { 0% { opacity: 0; scale: 2.9; filter: blur(8px); animation-timing-function: cubic-bezier(.55, 0, .9, .4); } 62% { opacity: 1; scale: .9; filter: blur(0); animation-timing-function: ease-out; } 82% { scale: 1.05; } 100% { opacity: 1; scale: 1; } }
+html.sg-ink .sg-title.v6 .sg-title-halo { position: absolute; left: 50%; top: 52%; width: 2.3em; height: 2.3em; margin: -1.15em 0 0 -1.15em; z-index: -1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 206, 110, .8) 0%, rgba(246, 150, 64, .46) 28%, rgba(222, 92, 40, .16) 50%, rgba(222, 92, 40, 0) 68%);
+  animation: sg-tt-breathe 3.8s 1.9s ease-in-out infinite; }
+html.sg-ink .sg-title.v6.is-intro .sg-title-halo { animation: sg-tt-bloom .9s 1.05s ease-out backwards, sg-tt-breathe 3.8s 1.9s ease-in-out infinite; }
+@keyframes sg-tt-breathe { 0%, 100% { opacity: .72; scale: .93; } 50% { opacity: 1; scale: 1.07; } }
+@keyframes sg-tt-bloom { 0% { opacity: 0; scale: .2; } 40% { opacity: 1; scale: 1.25; } 100% { opacity: .72; scale: .93; } }
+html.sg-ink .sg-title.v6 .sg-title-ink { position: absolute; left: 50%; top: 53%; width: 1.5em; height: 1.5em; margin: -.75em 0 0 -.75em; z-index: -1; overflow: visible; pointer-events: none; }
+html.sg-ink .sg-title.v6 .sg-title-enso { fill: none; stroke: rgba(30, 26, 25, .5); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 0; }
+html.sg-ink .sg-title.v6.is-intro .sg-title-enso { animation: sg-tt-enso 1s 1.15s cubic-bezier(.45, 0, .2, 1) backwards; }
+@keyframes sg-tt-enso { from { stroke-dashoffset: 100; } }
+html.sg-ink .sg-title.v6 .sg-title-drops circle { fill: rgba(30, 26, 25, .74); transform-box: fill-box; transform-origin: center; }
+html.sg-ink .sg-title.v6 .sg-title-drops circle.is-zhu { fill: #b8291c; }
+html.sg-ink .sg-title.v6.is-intro .sg-title-drops circle { animation: sg-tt-pop .4s 1.12s cubic-bezier(.2, 1.7, .4, 1) backwards; }
+html.sg-ink .sg-title.v6.is-intro .sg-title-drops circle:nth-child(2n) { animation-delay: 1.2s; }
+@keyframes sg-tt-pop { from { opacity: 0; scale: 0; } }
+/* 印：落下一震 */
+html.sg-ink .sg-title.v6 .sg-title-seal { top: calc(var(--sgz) * 1.08 + .2rem); right: -5rem;
+  box-shadow: inset 0 0 0 2px var(--ink-zhu), inset 0 0 0 3.5px rgba(255, 244, 228, .6), 0 6px 16px rgba(0, 0, 0, .25), 0 0 22px rgba(214, 70, 40, .35); }
+html.sg-ink .sg-title.v6.is-intro .sg-title-seal { animation: sg-tt-stamp .5s 1.62s backwards; }
+@keyframes sg-tt-stamp { 0% { opacity: 0; scale: 2.7; rotate: -16deg; animation-timing-function: cubic-bezier(.6, 0, .9, .5); } 64% { opacity: 1; scale: .88; rotate: 0deg; animation-timing-function: ease-out; } 82% { scale: 1.06; } 100% { opacity: 1; scale: 1; rotate: 0deg; } }
+/* 副题与英文名：居中，字距收拢着淡入 */
+html.sg-ink .sg-title.v6 .sg-title-sub { justify-content: center; text-align: center; margin: .8rem 0 0; padding-left: .55em; font-family: var(--f-brush); font-size: clamp(1.05rem, min(1.8vw, 3.2vh), 1.6rem); letter-spacing: .55em; color: #3a2e28; text-shadow: 0 0 6px rgba(239, 230, 210, .95), 0 0 2px rgba(239, 230, 210, .95); }
+html.sg-ink .sg-title.v6.is-intro .sg-title-sub { animation: sg-tt-sub 1.1s 1.9s cubic-bezier(.2, .7, .2, 1) backwards; }
+@keyframes sg-tt-sub { from { opacity: 0; letter-spacing: 1.2em; filter: blur(4px); } }
+html.sg-ink.sg-en .sg-title.v6 .sg-title-en { text-align: center; margin: .45rem 0 0; }
+/* 墨气层 */
+html.sg-ink .sg-title-fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+html.sg-ink .sg-title-fx::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 74% 70% at 44% 46%, rgba(70, 40, 20, 0) 56%, rgba(70, 40, 20, .14) 84%, rgba(48, 24, 10, .32) 100%); }
+html.sg-ink .sg-tfx-mist { position: absolute; width: 70vw; height: 30vh; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(246, 238, 220, .66) 0%, rgba(246, 238, 220, .3) 42%, rgba(246, 238, 220, 0) 70%); }
+html.sg-ink .sg-tfx-mist.m1 { left: -22vw; bottom: 2vh; animation: sg-tfx-drift 46s ease-in-out infinite alternate; }
+html.sg-ink .sg-tfx-mist.m2 { left: 34vw; bottom: 14vh; width: 62vw; height: 22vh; opacity: .7; animation: sg-tfx-drift 62s -20s ease-in-out infinite alternate-reverse; }
+html.sg-ink .sg-tfx-mist.m3 { left: 18vw; top: 36vh; width: 52vw; height: 16vh; opacity: .45; animation: sg-tfx-drift 38s -9s ease-in-out infinite alternate; }
+@keyframes sg-tfx-drift { from { translate: -8vw 0; } to { translate: 14vw -2vh; } }
+html.sg-ink .sg-tfx-petal { position: absolute; top: -3vh; left: var(--x); width: 12px; height: 9px; border-radius: 80% 8% 80% 8%; opacity: 0; scale: var(--s);
+  background: linear-gradient(135deg, #f6b4ac, #d6493e 70%, #a82a22); box-shadow: 0 0 4px rgba(214, 73, 62, .35); animation: sg-tfx-fall var(--t) var(--d) linear infinite; }
+@keyframes sg-tfx-fall { 0% { opacity: 0; transform: translate(0, 0) rotate(0deg); } 8% { opacity: .95; } 50% { transform: translate(calc(var(--w) - 10vw), 52vh) rotate(280deg); } 88% { opacity: .85; } 100% { opacity: 0; transform: translate(calc(var(--w) * -1 - 26vw), 106vh) rotate(560deg); } }
+html.sg-ink .sg-tfx-ember { position: absolute; bottom: -2vh; left: var(--x); width: 6px; height: 6px; border-radius: 50%; opacity: 0; scale: var(--s);
+  background: radial-gradient(circle, #fff4c8 0 24%, #ffb54a 46%, rgba(232, 96, 32, 0) 74%); box-shadow: 0 0 9px 2px rgba(255, 140, 40, .55); animation: sg-tfx-rise var(--t) var(--d) ease-out infinite; }
+@keyframes sg-tfx-rise { 0% { opacity: 0; transform: translate(0, 0); } 10% { opacity: 1; } 55% { opacity: .9; transform: translate(calc(var(--w) * .5 + 1vw), -34vh); } 100% { opacity: 0; transform: translate(var(--w), -66vh); } }
+html.sg-no-particles .sg-tfx-petal, html.sg-no-particles .sg-tfx-ember { display: none; }
+/* 菜单：一列朱墨横幅 */
+html.sg-ink:not(.sg-short) .sg-title.v6 .sg-tm { top: 43vh; gap: 0; }
+html.sg-ink .sg-title.v6.is-intro .sg-tm { animation: none; }
+html.sg-ink .sg-tm::before { left: -16px; width: 2px; background: linear-gradient(180deg, transparent, rgba(30, 26, 25, .32) 12%, rgba(184, 57, 42, .55) 50%, rgba(30, 26, 25, .32) 88%, transparent); }
+html.sg-ink .sg-tm .sg-btn.sg-tm-i { padding: .24rem .2rem .24rem .7rem; gap: .55rem; color: #1e1a19; text-shadow: 0 0 6px rgba(239, 230, 210, .95), 0 0 2px rgba(239, 230, 210, .95);
+  transition: translate .26s cubic-bezier(.2, .8, .2, 1), color .2s, letter-spacing .26s cubic-bezier(.2, .8, .2, 1); }
+html.sg-ink .sg-title.v6.is-intro .sg-tm .sg-btn.sg-tm-i { animation: sg-tm-row .55s calc(1.3s + var(--n, 0) * .08s) cubic-bezier(.2, .8, .2, 1) backwards; }
+@keyframes sg-tm-row { from { opacity: 0; translate: -30px 0; clip-path: inset(-30% 100% -30% -60px); } to { opacity: 1; translate: 0 0; clip-path: inset(-30% -60% -30% -60px); } }
+html.sg-ink .sg-tm .sg-btn.sg-tm-i::before { background: linear-gradient(90deg, #8a1f14, #c23824 26%, #d6502e 66%, #b83322);
+  filter: drop-shadow(0 0 7px rgba(255, 128, 56, .5)) drop-shadow(0 2px 2px rgba(80, 16, 8, .3)); }
+html.sg-ink .sg-tm .sg-btn.sg-tm-i.is-cur { color: #fff8ea; translate: 8px 0; letter-spacing: .17em; text-shadow: 0 1px 0 rgba(80, 16, 8, .65), 0 0 12px rgba(255, 196, 130, .6); }
+html.sg-ink .sg-tm .sg-btn.sg-tm-i.is-cur::before { animation: sg-tm-glow 2.4s ease-in-out infinite; }
+@keyframes sg-tm-glow { 0%, 100% { filter: drop-shadow(0 0 6px rgba(255, 128, 56, .45)) drop-shadow(0 2px 2px rgba(80, 16, 8, .3)); } 50% { filter: drop-shadow(0 0 14px rgba(255, 150, 70, .85)) drop-shadow(0 2px 2px rgba(80, 16, 8, .3)); } }
+html.sg-ink .sg-tm .sg-btn.sg-tm-i.is-hit::before { animation: sg-tm-hit .5s ease-out; }
+@keyframes sg-tm-hit { 0% { filter: brightness(1.7) drop-shadow(0 0 22px rgba(255, 190, 90, 1)); } 100% { filter: drop-shadow(0 0 7px rgba(255, 128, 56, .5)); } }
+html.sg-ink .sg-tm .sg-btn.sg-tm-i.is-cur[aria-disabled="true"] { color: #1e1a19; text-shadow: 0 0 6px rgba(239, 230, 210, .95); }
+html.sg-ink .sg-tm .sg-btn.sg-tm-i.is-cur[aria-disabled="true"]::before { background: rgba(30, 26, 25, .16); filter: none; animation: none; }
+html.sg-ink .sg-tm-i .sg-tm-t { position: relative; }
+html.sg-ink .sg-tm-i .sg-tm-t::after { content: ""; position: absolute; right: -1.05em; top: 50%; width: .8em; height: .8em; margin-top: -.4em; opacity: 0; pointer-events: none;
+  background: radial-gradient(circle, #fffbe6 0 14%, #ffd77e 30%, rgba(255, 196, 90, 0) 66%);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+html.sg-ink .sg-tm-i.is-cur:not([aria-disabled="true"]) .sg-tm-t::after { animation: sg-tm-star 1.8s ease-in-out infinite; }
+@keyframes sg-tm-star { 0%, 100% { opacity: .55; scale: .6; rotate: 0deg; } 50% { opacity: 1; scale: 1.15; rotate: 45deg; } }
+html.sg-ink .sg-tm-ic { display: inline-grid; place-items: center; flex: none; width: 34px; height: 34px; margin-left: -.1rem; filter: drop-shadow(0 0 3px rgba(239, 230, 210, .9)); transition: transform .26s cubic-bezier(.2, 1.4, .4, 1), filter .2s; }
+html.sg-ink .sg-tm-ic svg { width: 30px; height: 30px; }
+html.sg-ink .sg-tm-i.is-cur .sg-tm-ic { transform: scale(1.16) rotate(-6deg); filter: drop-shadow(0 0 5px rgba(255, 226, 170, .95)) drop-shadow(0 1px 1px rgba(60, 10, 4, .5)); }
+html.sg-ink .sg-tm-i[aria-disabled="true"] .sg-tm-ic, html.sg-ink .sg-tm-i.is-locked .sg-tm-ic { filter: grayscale(1) opacity(.5); }
+html.sg-ink .sg-tm-k { opacity: 0; transition: opacity .2s; }
+html.sg-ink .sg-tm-i.is-cur .sg-tm-k { opacity: .75; border-radius: 50%; min-width: 1.35rem; text-align: center; }
+html.sg-ink .sg-tm-desc { position: relative; padding-left: 1.1rem; font-size: max(var(--fs-min), 1rem); color: #3a2e28; }
+html.sg-ink .sg-tm-desc::before { content: ""; position: absolute; left: 0; top: .62em; width: .7rem; height: 3px; border-radius: 2px 1px 2px 1px; background: var(--ink-zhu); }
+/* 页脚：一句开篇，右下角小字 */
+html.sg-ink .sg-title.v6 .sg-title-foot { left: auto; right: calc(var(--sg-sar, 0px) + 2.4vw); bottom: .9rem; text-align: right; font-family: var(--f-brush); font-size: max(var(--fs-min), 1.02rem); letter-spacing: .32em;
+  color: rgba(42, 34, 30, .78); text-shadow: 0 0 6px var(--ink-paper), 0 0 12px var(--ink-paper), 0 0 18px var(--ink-paper); }
+html.sg-ink .sg-title.v6.is-intro .sg-title-foot { animation: sg-fade-in 1.2s 2.2s ease-out backwards; }
+/* 减少动态：全部静止（薄雾留着，不动） */
+html.sg-motion-off .sg-title.v6 *, html.sg-motion-off .sg-title-fx *, html.sg-motion-off .sg-title.v6 *::before, html.sg-motion-off .sg-title.v6 *::after { animation: none !important; }
+html.sg-motion-off .sg-tfx-petal, html.sg-motion-off .sg-tfx-ember { display: none; }
+"""
+
 if __name__ == '__main__': main()

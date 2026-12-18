@@ -511,13 +511,28 @@
       const title = h('div', 'sg-title v4', null, layer('screens'));
       const wash = h('div', 'sg-title-wash', null, title);
       wash.setAttribute('aria-hidden', 'true');
+      // 第三十版：标题的「气」——三层薄雾缓缓横移、几瓣梅花飘落、战火的火星往上飘、四角压一圈暖色暗角
+      {
+        let fx = '<i class="sg-tfx-mist m1"></i><i class="sg-tfx-mist m2"></i><i class="sg-tfx-mist m3"></i>';
+        for (let i = 0; i < 12; i++) fx += '<i class="sg-tfx-petal" style="--x:' + (52 + ((i * 37) % 46)) + '%;--d:' + (i * 1.35).toFixed(2) + 's;--t:' + (11 + (i * 7) % 8) + 's;--s:' + (0.7 + ((i * 5) % 6) / 10).toFixed(2) + ';--w:' + (((i * 13) % 9) - 4) + 'vw"></i>';
+        for (let i = 0; i < 14; i++) fx += '<i class="sg-tfx-ember" style="--x:' + ((i * 23) % 60 + 2) + '%;--d:' + (i * 0.9).toFixed(2) + 's;--t:' + (7 + (i * 3) % 6) + 's;--s:' + (0.6 + ((i * 7) % 5) / 10).toFixed(2) + ';--w:' + (((i * 11) % 7) - 3) + 'vw"></i>';
+        h('div', 'sg-title-fx', fx, title).setAttribute('aria-hidden', 'true');
+      }
       const hero = h('div', 'sg-title-hero', null, title);
       hero.setAttribute('role', 'heading');
       hero.setAttribute('aria-level', '1');
       hero.setAttribute('aria-label', TITLE);
-      const top = h('div', 'sg-title-sub0', '<i></i><span class="sg-title-sgz">三 国 志</span><i></i>', hero);
+      const chars = (t, cls) => Array.from(t).map((c, i) => '<b class="' + cls + '" style="--i:' + i + '">' + c + '</b>').join('');
+      const top = h('div', 'sg-title-sub0', '<i></i><span class="sg-title-sgz">' + chars('三国志', 'sg-tt-c') + '</span><i></i>', hero);
       top.setAttribute('aria-hidden', 'true');
-      const main = h('div', 'sg-title-main', '<span class="sg-title-ba">霸</span><span>王的世界</span>', hero);
+      // 「霸」：一圈墨笔圆（落定后画出）、几点溅墨、身后一团会呼吸的金红光
+      const drops = '<svg class="sg-title-ink" viewBox="0 0 200 200" aria-hidden="true">' +
+        '<defs><filter id="sgtt-rough" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></defs>' +
+        '<path class="sg-title-enso" pathLength="100" d="M150 42 C 182 70 184 128 150 158 C 116 188 58 180 34 142 C 12 106 22 58 62 36 C 88 22 118 22 140 34" filter="url(#sgtt-rough)"/>' +
+        '<g class="sg-title-drops" filter="url(#sgtt-rough)">' +
+        '<circle cx="22" cy="40" r="5"/><circle cx="12" cy="56" r="2.6"/><circle cx="178" cy="30" r="4"/><circle cx="188" cy="44" r="2"/>' +
+        '<circle cx="182" cy="168" r="6"/><circle cx="168" cy="184" r="2.6"/><circle cx="30" cy="176" r="3.4"/><circle class="is-zhu" cx="44" cy="188" r="4.4"/></g></svg>';
+      const main = h('div', 'sg-title-main', '<span class="sg-title-ba" data-g="霸"><i class="sg-title-halo"></i>' + drops + '<span class="sg-title-ba-t">霸</span></span><span class="sg-title-wd">' + chars('王的世界', 'sg-tt-w') + '</span>', hero);
       main.setAttribute('aria-hidden', 'true');
       h('div', 'sg-title-seal', '霸', hero).setAttribute('aria-hidden', 'true');
       // 第五版：英文界面里墨书标题照旧是书法（不译），其下加一行英文名
@@ -541,15 +556,17 @@
       const desc = h('div', 'sg-tm-desc', '', null);
       const item = (label, pick, o) => {
         o = o || {};
-        const b = SG.UI.button(menu, '', () => { choice = pick; }, { kind: 'ghost', className: 'sg-tm-i' + (o.cls ? ' ' + o.cls : ''), why: o.why, sound: o.sound });
+        const b = SG.UI.button(menu, '', () => { choice = pick; b.classList.add('is-hit'); }, { kind: 'ghost', className: 'sg-tm-i' + (o.cls ? ' ' + o.cls : ''), why: o.why, sound: o.sound });
         b.setAttribute('role', 'menuitem');
-        b.innerHTML = (o.lead || '') + '<span class="sg-tm-lb"><span class="sg-tm-t">' + label + '</span>' + (o.sub ? '<span class="sg-tm-sub">' + o.sub + '</span>' : '') + '</span>' +
+        b.style.setProperty('--n', items.length);
+        const ico = !o.lead && o.icon && SG.UIIcons ? '<span class="sg-tm-ic" aria-hidden="true">' + SG.UIIcons.svg(o.icon, 30, { pict: true }) + '</span>' : '';
+        b.innerHTML = (o.lead || '') + ico + '<span class="sg-tm-lb"><span class="sg-tm-t">' + label + '</span>' + (o.sub ? '<span class="sg-tm-sub">' + o.sub + '</span>' : '') + '</span>' +
           '<span class="sg-tm-k" aria-hidden="true">' + (items.length + 1) + '</span>';
         b._desc = o.desc || '';
         items.push(b);
         return b;
       };
-      item('新的征程', 0, { desc: '选择剧本与君主，开始一局新的天下', cls: 'sg-tm-new' });
+      item('新的征程', 0, { desc: '选择剧本与君主，开始一局新的天下', cls: 'sg-tm-new', icon: 'attack' });
       {
         let sub = '', lead = '', why;
         if (newest || info) {
@@ -560,13 +577,13 @@
           sub = legacy ? '旧版存档（新版本无法读取）' : '尚无记录';
           why = legacy ? '旧版（第一版）存档无法读取。' : '还没有记录——先开始新的征程。';
         }
-        item('继续征程', 1, { desc: '从最近的一份记录接着打下去', sub, lead, why, cls: 'sg-tm-cont' });
+        item('继续征程', 1, { desc: '从最近的一份记录接着打下去', sub, lead, why, cls: 'sg-tm-cont', icon: 'play' });
       }
-      item('读取记录', 3, { desc: '从自动记录与三份手动记录里挑一份读取', why: hasAny || legacy ? null : '还没有记录。' });
-      item('功业 · 图鉴', 4, { desc: '看看已达成的功业、见过的名将与宝物', cls: 'sg-tb-dossier', why: SG.EngageScreen && SG.EngageScreen.hall ? undefined : '开局之后在「菜单 → 卷宗」查看功业与图鉴。' });
-      item('单挑模式', 7, { desc: '四名武将，按格斗规则一对一：选将、看出招表、与电脑过招', why: SG.FightMode ? undefined : '单挑模式未载入。' });
-      item('设置', 5, { desc: '画面、声音、操作习惯与界面语言' });
-      item('操作说明', 2, { desc: '镜头、指令、快捷键与一局的流程' });
+      item('读取记录', 3, { desc: '从自动记录与三份手动记录里挑一份读取', why: hasAny || legacy ? null : '还没有记录。', icon: 'load' });
+      item('功业 · 图鉴', 4, { desc: '看看已达成的功业、见过的名将与宝物', cls: 'sg-tb-dossier', icon: 'dossier', why: SG.EngageScreen && SG.EngageScreen.hall ? undefined : '开局之后在「菜单 → 卷宗」查看功业与图鉴。' });
+      item('单挑模式', 7, { desc: '四名武将，按格斗规则一对一：选将、看出招表、与电脑过招', icon: 'tourney', why: SG.FightMode ? undefined : '单挑模式未载入。' });
+      item('设置', 5, { desc: '画面、声音、操作习惯与界面语言', icon: 'settings' });
+      item('操作说明', 2, { desc: '镜头、指令、快捷键与一局的流程', icon: 'help' });
       menu.appendChild(desc);
       if (SG.I18n && SG.I18n.langSwitch) SG.I18n.langSwitch(menu).classList.add('sg-title-lang');   // 第五版：界面语言
       let cur = -1;
@@ -607,7 +624,11 @@
       };
       window.addEventListener('keydown', onKey);
       const unhookKeys = () => window.removeEventListener('keydown', onKey);
-      h('div', 'sg-title-foot', '第四版 · 程序生成的山河与人物　　' + (SG.isTouch ? '拖动平移 · 双指缩放 · 轻触选取' : '拖动平移 · 滚轮缩放 · WASD 移动 · Q / E 旋转'), title);
+      h('div', 'sg-title-foot', '<span>话说天下大势，分久必合，合久必分</span>', title).setAttribute('aria-hidden', 'true');
+      // 入场：印落下时响一声（浏览器未许可声音时静默）；入场动画放完后去掉 is-intro
+      title.classList.add('is-intro');
+      setTimeout(() => { try { SG.Sfx && SG.Sfx.play && SG.Sfx.play('fx-seal'); } catch (e) { /* 忽略 */ } }, 1750);
+      setTimeout(() => title.classList.remove('is-intro'), 3200);
       // 游戏中「读取」：菜单记下档位后重新载入页面，这里直接读入，跳过标题
       let bootSlot = null;
       try { bootSlot = sessionStorage.getItem('sanguozhi2_boot_load'); if (bootSlot) sessionStorage.removeItem('sanguozhi2_boot_load'); } catch (e) { bootSlot = null; }
