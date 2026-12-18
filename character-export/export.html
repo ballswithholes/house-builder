@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN" class="sg-ink">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#12121a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="霸王的世界">
+<meta name="application-name" content="三国志-霸王的世界">
+<meta name="format-detection" content="telephone=no">
+<meta name="description" content="三国志-霸王的世界 · 网页版：东起倭国、西至罗马，群雄逐鹿的战略游戏">
+<title>三国志-霸王的世界</title>
+<style>
+  /* 关键样式（css/style.css 在其后载入，可覆盖） */
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #12121a;
+    overscroll-behavior: none; touch-action: manipulation; -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: rgba(0,0,0,0); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  body { position: fixed; inset: 0; }
+  #app { position: fixed; inset: 0; z-index: 0; background: #dbd6c7; }
+  #ui { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
+
+  #loading { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+    background: radial-gradient(ellipse at 50% 42%, #2a2531 0%, #16151d 55%, #0c0c11 100%);
+    color: #f5eddb; transition: opacity .6s ease; pointer-events: auto;
+    font-family: "SG Brush","SG Kai","STKaiti","Kaiti SC","KaiTi","Songti SC","Noto Serif SC",serif,"WenQuanYi Zen Hei"; }
+  #loading .sg-loading-seal { width: 84px; height: 84px; border-radius: 16px; background: #c8382c; color: #fff2e0;
+    display: flex; align-items: center; justify-content: center; font-size: 56px; line-height: 1;
+    box-shadow: 0 8px 24px rgba(0,0,0,.5), inset 0 0 0 2px rgba(255,220,170,.25);
+    animation: sg-seal 2.4s ease-in-out infinite; }
+  #loading .sg-loading-title { font-size: 40px; color: #f3c969; letter-spacing: .12em; white-space: nowrap;
+    display: flex; align-items: baseline; gap: .1em; text-shadow: 0 2px 0 #4d1f05, 0 6px 14px rgba(0,0,0,.6); }
+  #loading .sg-loading-title .sg-lt-pre { font-size: .62em; color: #f5eddb; letter-spacing: .2em; }
+  #loading .sg-loading-title .sg-lt-dash { font-size: .62em; color: rgba(243,201,105,.7); margin: 0 .1em 0 -.05em; }
+  @media (max-width: 420px) { #loading .sg-loading-title { font-size: 30px; } }
+  #loading .sg-loading-text { font-size: 18px; color: #d8cfbb; letter-spacing: .3em; }
+  #loading .sg-loading-bar { width: 220px; height: 3px; border-radius: 2px; background: rgba(243,201,105,.15); overflow: hidden; }
+  #loading .sg-loading-bar i { display: block; width: 40%; height: 100%; border-radius: 2px;
+    background: linear-gradient(90deg, rgba(243,201,105,0), #f3c969, rgba(243,201,105,0)); animation: sg-sweep 1.4s ease-in-out infinite; }
+  #loading.sg-error .sg-loading-text { color: #ff8c73; letter-spacing: .05em; max-width: 80vw; text-align: center; }
+  #loading.sg-error .sg-loading-bar { display: none; }
+  @keyframes sg-seal { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  @keyframes sg-sweep { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+
+  /* 手机竖屏提示：本游戏为横屏设计 */
+  #rotate-hint { display: none; position: fixed; inset: 0; z-index: 2000; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    background: rgba(12,12,17,.94); color: #f5eddb; text-align: center; padding: 24px;
+    font-family: "SG Kai","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif,"WenQuanYi Zen Hei"; }
+  #rotate-hint .sg-rot-icon { width: 46px; height: 76px; border: 3px solid #f3c969; border-radius: 9px; animation: sg-rot 2.2s ease-in-out infinite; }
+  #rotate-hint .sg-rot-title { font-family: "SG Brush","SG Kai","STKaiti","Kaiti SC","KaiTi","Songti SC","Noto Serif SC",serif,"WenQuanYi Zen Hei"; font-size: 26px; color: #f3c969; }
+  #rotate-hint .sg-rot-sub { font-size: 14px; color: #a8a194; }
+  @keyframes sg-rot { 0%, 25% { transform: rotate(0deg); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0deg); } }
+  @media (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+    #rotate-hint:not(.sg-dismissed) { display: flex; }
+  }
+</style>
+<link rel="stylesheet" href="../sanguozhi2-web/css/fonts.css">
+<link rel="stylesheet" href="../sanguozhi2-web/css/style.css">
+<link rel="stylesheet" href="../sanguozhi2-web/css/ui-v6.css">
+<link rel="stylesheet" href="../sanguozhi2-web/css/ui-ink.css">
+<link rel="stylesheet" href="../sanguozhi2-web/css/ink-fx.css">
+<link rel="stylesheet" href="../sanguozhi2-web/css/ui-paper.css">
+</head>
+<body>
+<div id="app"></div>
+<div id="ui"></div>
+
+<div id="loading" role="status" aria-live="polite">
+  <div class="sg-loading-seal">霸</div>
+  <div class="sg-loading-title" aria-label="三国志-霸王的世界"><span class="sg-lt-pre">三国志</span><span class="sg-lt-dash">-</span>霸王的世界</div>
+  <div class="sg-loading-text">正在绘制山河……</div>
+  <div class="sg-loading-bar"><i></i></div>
+</div>
+
+<div id="rotate-hint">
+  <div class="sg-rot-icon"></div>
+  <div class="sg-rot-title">请横置设备</div>
+  <div class="sg-rot-sub">本游戏为横屏设计 · 轻触此处仍以竖屏继续</div>
+</div>
+
+<script src="../sanguozhi2-web/vendor/three.min.js"></script>
+<script src="../sanguozhi2-web/js/core.js"></script>
+<script src="../sanguozhi2-web/js/fonts.js"></script>
+<script src="../sanguozhi2-web/js/i18n-en.js"></script>
+<script src="../sanguozhi2-web/js/i18n.js"></script>
+<script src="../sanguozhi2-web/js/registry.js"></script>
+<script src="../sanguozhi2-web/js/world-geo.js"></script>
+<script src="../sanguozhi2-web/js/data.js"></script>
+<script src="../sanguozhi2-web/js/world-data.js"></script>
+<script src="../sanguozhi2-web/js/items-data.js"></script>
+<script src="../sanguozhi2-web/js/titles-data.js"></script>
+<script src="../sanguozhi2-web/js/engage-data.js"></script>
+<script src="../sanguozhi2-web/js/tourney-data.js"></script>
+<script src="../sanguozhi2-web/js/combo-data.js"></script>
+<script src="../sanguozhi2-web/js/econ.js"></script>
+<script src="../sanguozhi2-web/js/model.js"></script>
+<script src="../sanguozhi2-web/js/items.js"></script>
+<script src="../sanguozhi2-web/js/item-art.js"></script>
+<script src="../sanguozhi2-web/js/titles.js"></script>
+<script src="../sanguozhi2-web/js/engage.js"></script>
+<script src="../sanguozhi2-web/js/tourney.js"></script>
+<script src="../sanguozhi2-web/js/combos.js"></script>
+<script src="../sanguozhi2-web/js/migrate-v4.js"></script>
+<script src="../sanguozhi2-web/js/city-layout.js"></script>
+<script src="../sanguozhi2-web/js/strategy-ai.js"></script>
+<script src="../sanguozhi2-web/js/battle-math.js"></script>
+<script src="../sanguozhi2-web/js/battle-model.js"></script>
+<script src="../sanguozhi2-web/js/battle-events.js"></script>
+<script src="../sanguozhi2-web/js/audio.js"></script>
+<script src="../sanguozhi2-web/js/music.js"></script>
+<script src="../sanguozhi2-web/js/music-inst.js"></script>
+<script src="../sanguozhi2-web/js/music-han.js"></script>
+<script src="../sanguozhi2-web/js/music-world.js"></script>
+<script src="../sanguozhi2-web/js/music-suites.js"></script>
+<script src="../sanguozhi2-web/js/music-suites-gen.js"></script>
+<script src="../sanguozhi2-web/js/music-stings.js"></script>
+<script src="../sanguozhi2-web/js/voice-data.js"></script>
+<script src="../sanguozhi2-web/js/voice.js"></script>
+<script src="../sanguozhi2-web/js/voice-cry.js"></script>
+<script src="../sanguozhi2-web/js/settings.js"></script>
+<script src="../sanguozhi2-web/js/ui-icons.js"></script>
+<script src="../sanguozhi2-web/js/brush-fx.js"></script>
+<script src="../sanguozhi2-web/js/ui.js"></script>
+<script src="../sanguozhi2-web/js/ui-art.js"></script>
+<script src="../sanguozhi2-web/js/shell.js"></script>
+<script src="../sanguozhi2-web/js/portrait-data.js"></script>
+<script src="../sanguozhi2-web/js/portrait.js"></script>
+<script src="../sanguozhi2-web/js/lowpoly.js"></script>
+<script src="../sanguozhi2-web/js/lp-props.js"></script>
+<script src="../sanguozhi2-web/js/figure.js"></script>
+<script src="../sanguozhi2-web/js/ink-post.js"></script>
+<script src="../sanguozhi2-web/js/art.js"></script>
+<script src="../sanguozhi2-web/js/culture-art.js"></script>
+<script src="../sanguozhi2-web/js/camera.js"></script>
+<script src="../sanguozhi2-web/js/map-view.js"></script>
+<script src="../sanguozhi2-web/js/season-fx.js"></script>
+<script src="../sanguozhi2-web/js/battle-terrain.js"></script>
+<script src="../sanguozhi2-web/js/battle-view.js"></script>
+<script src="../sanguozhi2-web/js/clash.js"></script>
+<script src="../sanguozhi2-web/js/specials-data.js"></script>
+<script src="../sanguozhi2-web/js/specials.js"></script>
+<script src="../sanguozhi2-web/js/tactics-data.js"></script>
+<script src="../sanguozhi2-web/js/duel-game.js"></script>
+<script src="../sanguozhi2-web/js/duel-ink.js"></script>
+<script src="../sanguozhi2-web/js/avatar3d.js"></script>
+<script src="../sanguozhi2-web/js/fight-core.js"></script>
+<script src="../sanguozhi2-web/js/fight-chars.js"></script>
+<script src="../sanguozhi2-web/js/fight-fx.js"></script>
+<script src="../sanguozhi2-web/js/fight-sfx.js"></script>
+<script src="../sanguozhi2-web/js/fight-mode.js"></script>
+<script src="../sanguozhi2-web/js/stadium.js"></script>
+<script src="../sanguozhi2-web/js/domestic-tiers.js"></script>
+<script src="../sanguozhi2-web/js/cmd-icons.js"></script>
+<script src="../sanguozhi2-web/js/city-kit.js"></script>
+<script src="../sanguozhi2-web/js/city-life.js"></script>
+<script src="../sanguozhi2-web/js/city-view.js"></script>
+<script src="../sanguozhi2-web/js/domestic-fx.js"></script>
+<script src="../sanguozhi2-web/js/battle-controller.js"></script>
+<script src="../sanguozhi2-web/js/menu-screen.js"></script>
+<script src="../sanguozhi2-web/js/settings-screen.js"></script>
+<script src="../sanguozhi2-web/js/generals-screen.js"></script>
+<script src="../sanguozhi2-web/js/character-screen.js"></script>
+<script src="../sanguozhi2-web/js/shop-screen.js"></script>
+<script src="../sanguozhi2-web/js/engage-screen.js"></script>
+<script src="../sanguozhi2-web/js/title-ui.js"></script>
+<script src="../sanguozhi2-web/js/tourney-screen.js"></script>
+<script src="../sanguozhi2-web/js/tourney-flow.js"></script>
+<script src="../sanguozhi2-web/js/strategy-screen.js"></script>
+<script src="../sanguozhi2-web/js/game.js"></script>
+<script src="bios-classic.js"></script>
+<script src="export-lib.js"></script>
+<script type="module">
+  // Character export page: every game module is loaded, the game itself is NOT booted (no SG.Game.boot()).
+  import { GLTFExporter } from './vendor/GLTFExporter.js';
+  window.GLTFExporter = GLTFExporter;
+  window.__exportReady = true;
+</script>
+</body>
+</html>

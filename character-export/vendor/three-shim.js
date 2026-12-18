@@ -1,0 +1,27 @@
+// Re-exports the classic-script global THREE (the game's vendor/three.min.js r158) for the ES-module exporter
+const T = window.THREE;
+export const BufferAttribute = T.BufferAttribute;
+export const ClampToEdgeWrapping = T.ClampToEdgeWrapping;
+export const Color = T.Color;
+export const DoubleSide = T.DoubleSide;
+export const InterpolateDiscrete = T.InterpolateDiscrete;
+export const InterpolateLinear = T.InterpolateLinear;
+export const NoColorSpace = T.NoColorSpace;
+export const LinearFilter = T.LinearFilter;
+export const LinearMipmapLinearFilter = T.LinearMipmapLinearFilter;
+export const LinearMipmapNearestFilter = T.LinearMipmapNearestFilter;
+export const MathUtils = T.MathUtils;
+export const Matrix4 = T.Matrix4;
+export const MirroredRepeatWrapping = T.MirroredRepeatWrapping;
+export const NearestFilter = T.NearestFilter;
+export const NearestMipmapLinearFilter = T.NearestMipmapLinearFilter;
+export const NearestMipmapNearestFilter = T.NearestMipmapNearestFilter;
+export const PropertyBinding = T.PropertyBinding;
+export const RGBAFormat = T.RGBAFormat;
+export const RepeatWrapping = T.RepeatWrapping;
+export const Scene = T.Scene;
+export const Source = T.Source;
+export const SRGBColorSpace = T.SRGBColorSpace;
+export const CompressedTexture = T.CompressedTexture;
+export const Vector3 = T.Vector3;
+export const Quaternion = T.Quaternion;
