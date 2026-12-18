@@ -191,7 +191,7 @@
       gcStrike: mv('gcStrike', { name: '防反一击', s: 4, a: 3, r: 22, inv: { strike: [1, 6] }, hits: [{ box: [0.2, 0.5, 1.6, 1.8], dmg: 10, kd: true }], anim: ['light3', 0.26, 0.6] }),
     },
     specials: [
-      sp('chuanyang', '穿杨箭', '236', (b, i) => mv('', { s: 17, a: 2, r: pick(i, [30, 32, 35]), bowAnim: true,
+      sp('chuanyang', '穿杨箭', '236', (b, i) => mv('', { s: 15, a: 2, r: pick(i, [30, 32, 35]), bowAnim: true,
         proj: { kind: 'ball', fx: 'arrow', spd: pick(i, [0.105, 0.125, 0.15]), y: 1.38, h: 0.1, w: 0.32, life: 120, color: '#fff0c8', hit: { box: [0, 1.25, 0.3, 1.5], dmg: 62, type: 'ranged', hs: 16, bs: 12, push: 0.08, jug: 1, jugMax: 3 } },
         anim: ['bowShoot', 0.18, 0.5] }),
         { key: 'S1', proj: true, desc: '平射一箭（快）。蹲下的人躲得过', tip: '远处、对手起跳时' }),
@@ -254,8 +254,8 @@
       gcStrike: mv('gcStrike', { name: '防反一撞', s: 4, a: 3, r: 22, inv: { strike: [1, 6] }, hits: [{ box: [0.2, 0.5, 1.4, 1.8], dmg: 10, kd: true }], anim: ['m_bash', 0.22, 0.56] }),
     },
     specials: [
-      sp('huchi', '虎痴摔', '63214', (b, i) => mv('', { s: pick(i, [5, 6, 7]), a: 2, r: 34,
-        hits: [{ box: [0.1, 0, pick(i, [0.9, 1.0, 1.12]), 1.8], dmg: pick(i, [165, 180, 196]), grab: true, guard: 'unblock', launch: [-0.03, 0.14], hs0: 16 }], anim: ['f_launch', 0.26, 0.9] }),
+      sp('huchi', '虎痴摔', '63214', (b, i) => mv('', { s: pick(i, [5, 6, 7]), a: 2, r: 42,
+        hits: [{ box: [0.1, 0, pick(i, [0.82, 0.9, 1.0]), 1.8], dmg: pick(i, [150, 162, 176]), grab: true, guard: 'unblock', launch: [-0.03, 0.14], hs0: 16 }], anim: ['f_launch', 0.26, 0.9] }),
         { key: 'S1', desc: '命令投：贴身抓起摔下（不能防、不能拆）。轻：快，重：抓得远、摔得重。挥空破绽大', tip: '对手贴身防御时' }),
       sp('menghu', '猛虎冲', '236', (b, i) => mv('', { s: 16, a: 6, r: 24, armor: [1, 21, 1], motion: [[6, 21, pick(i, [0.1, 0.13, 0.16])]],
         hits: [{ box: [0.1, 0.5, 1.15, 1.8], dmg: pick(i, [88, 96, 106]), kd: true, push: 0.12, hs0: 12 }], anim: ['m_bash', 0.22, 0.56] }),
@@ -278,7 +278,7 @@
     ai: {
       range: 1.0, close: 1.1, mid: 2.4, punishR: 1.6, projAnswer: ['rush', 'rush', 'jump', 'roll', 'guard'],
       antiAir: DP('H'), punish: ['c1', 'grabH'],
-      near: ['grabH', 'grabL', 'throw', 'c1', '5H', 'su'],
+      near: ['grabH', 'throw', 'c1', '5H', 'su', 'wait', 'c1'],
       midPlan: ['run', 'rush', '5H', 'walk', 'walk', '6M'],
       far: ['run', 'run', 'rush', 'luoyi', 'hop'],
       macros: {

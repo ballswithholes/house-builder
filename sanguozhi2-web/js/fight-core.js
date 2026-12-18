@@ -43,7 +43,7 @@
 
   // ================================================================ 常数 --
   const C = {
-    FPS: 60, HALF: 6.2, WALL: 5.85, BODY: 0.32,
+    FPS: 60, HALF: 6.2, WALL: 5.85, BODY: 0.36,
     GRAV: 0.0078, JUMP_V: 0.152, HOP_V: 0.118, JUMP_X: 0.046, HOP_X: 0.052, JUMP_SQUAT: 4, LAND: 4, HOP_TAP: 5,
     WALK_F: 0.038, WALK_B: 0.031, RUN: 0.092, BACKDASH: { f: 20, d: 1.7, inv: [1, 9] },
     ROLL: { f: 26, d: 2.3, inv: [1, 20] }, GC_COST: 1000,
@@ -421,12 +421,18 @@
     land(f) {
       const wasMove = !!f.mv;
       f.y = 0; f.vy = 0; f.air = false; f.vx = 0;
-      f.state = 'land'; f.landLag = wasMove ? (f.mv.landLag != null ? f.mv.landLag : 6) : C.LAND; f.mv = null; f.sf = 0;
+      f.state = 'land'; f.landLag = wasMove ? (f.mv.landLag != null ? f.mv.landLag : /^j/.test(f.mv.id || '') ? 3 : 6) : C.LAND; f.mv = null; f.sf = 0;
+      // 落地当场转身面向对手（跳过对手头顶后从另一边落下）
+      this.faceTo(f, this.other(f));
       this.emit({ type: 'land', who: f.idx });
     }
 
     // ---------------------------------------------------------- 物理 --
     physics() {
+      // 推挤盒：记下这一帧移动前两人的左右关系与重叠量
+      const [a, b] = this.f;
+      const minD = C.BODY * (a.size + b.size);
+      const side0 = Math.sign(b.x - a.x) || (a.face > 0 ? 1 : -1), over0 = minD - Math.abs(b.x - a.x);
       for (const f of this.f) {
         if (f.state === 'thrown') continue;
         const airborne = f.air || f.y > 0;
@@ -439,25 +445,24 @@
               if (f.kd) { f.state = 'down'; f.sf = 0; f.air = false; f.vy = 0; f.vx = 0; f.jug = 0; this.emit({ type: 'down', who: f.idx }); }
               else { f.air = false; f.vy = 0; f.vx = 0; f.state = 'land'; f.landLag = 8; f.jug = 0; f.combo = 0; f.scaleN = 0; }
             } else if (f.state === 'jump' && !f.mv) this.land(f);
-            else if (f.state === 'move' && f.air) { f.air = false; f.vy = 0; }
+            else if (f.state === 'move' && f.air) this.land(f);   // 空中招落地即收（跳攻落地只有几帧硬直）
           }
         }
         f.x += f.vx + f.push;
         f.push *= C.PUSH_DECAY; if (Math.abs(f.push) < 0.002) f.push = 0;
       }
-      // 推挤：身体不重叠；墙
-      const [a, b] = this.f;
+      // 推挤（地面）：走 / 冲进对方时当场挡住（不能穿身而过）；落在对方身上、起身时已有的重叠每帧最多分开 12 厘米
       for (const f of this.f) f.x = clamp(f.x, -C.WALL, C.WALL);
       const both = a.state !== 'down' && b.state !== 'down' && a.state !== 'thrown' && b.state !== 'thrown';
-      const minD = C.BODY * (a.size + b.size);
-      if (both && Math.abs(a.y - b.y) < 1.3) {
-        const d = b.x - a.x, ad = Math.abs(d);
-        if (ad < minD) {
-          const s = d === 0 ? (a.face > 0 ? 1 : -1) : Math.sign(d), over = (minD - ad) / 2;
-          a.x -= s * over; b.x += s * over;
-          // 墙边：被挤的一方不动，另一方让开
-          if (Math.abs(a.x) > C.WALL) { const e = Math.abs(a.x) - C.WALL; a.x = Math.sign(a.x) * C.WALL; b.x += s * e; }
-          if (Math.abs(b.x) > C.WALL) { const e = Math.abs(b.x) - C.WALL; b.x = Math.sign(b.x) * C.WALL; a.x -= s * e; }
+      // 只在两人都贴近地面时互相挤：跳起来就能从对方头顶越过，落到另一边
+      if (both && a.y < 0.4 && b.y < 0.4) {
+        const over = minD - (b.x - a.x) * side0, allow = Math.max(0, Math.min(over0, minD) - 0.12);
+        if (over > allow) {
+          const fix = (over - allow) / 2;
+          a.x -= side0 * fix; b.x += side0 * fix;
+          // 墙边：贴墙的一方不动，另一方让开
+          if (Math.abs(a.x) > C.WALL) { const e = Math.abs(a.x) - C.WALL; a.x = Math.sign(a.x) * C.WALL; b.x += side0 * e; }
+          if (Math.abs(b.x) > C.WALL) { const e = Math.abs(b.x) - C.WALL; b.x = Math.sign(b.x) * C.WALL; a.x -= side0 * e; }
         }
       }
     }
@@ -657,7 +662,7 @@
       o.state = 'launch'; o.air = true; o.kd = true; o.jug = C.JUG_MAX; o.mv = null;
       const back = f.throwBack;
       if (back) { const t = f.x; f.x = o.x; o.x = t; f.face = -f.face; }
-      o.vx = (h.launch ? h.launch[0] : 0.05) * f.face; o.vy = h.launch ? h.launch[1] : 0.09; o.y = 0.3;
+      o.vx = (h.launch ? h.launch[0] : 0.05) * f.face; o.vy = (h.launch ? h.launch[1] : 0.09) + 0.03; o.y = Math.max(o.y, 0.06);
       f.stats.hits++; f.stats.dmg += dmg; f.gauge = Math.min(C.GAUGE_MAX, f.gauge + 50);
       this.hitstop = 10;
       this.emit({ type: 'throw', who: o.idx, by: f.idx, x: o.x, y: 1.0, dmg, back });
@@ -669,7 +674,7 @@
       const dmg = Math.round(damage(h.dmg, f.war, o.war) * f.physK * bk);
       o.hp = Math.max(0, o.hp - dmg);
       o.state = 'launch'; o.air = true; o.kd = true; o.jug = C.JUG_MAX; o.mv = null; o.scaleN++;
-      o.vx = (h.launch ? h.launch[0] : -0.02) * f.face; o.vy = h.launch ? h.launch[1] : 0.12; o.y = 0.4;
+      o.vx = (h.launch ? h.launch[0] : -0.02) * f.face; o.vy = (h.launch ? h.launch[1] : 0.12) + 0.035; o.y = Math.max(o.y, 0.08);
       f.moveHit = true; f.stats.hits++; f.stats.dmg += dmg; f.gauge = Math.min(C.GAUGE_MAX, f.gauge + (m.super ? 0 : 80));
       this.hitstop = h.hs0 || 14;
       this.emit({ type: 'grab', who: o.idx, by: f.idx, x: o.x, y: 1.1, dmg, moveId: m.id, super: !!m.super });
@@ -826,10 +831,15 @@
       return this.rel2abs(low ? 1 : 4, me.face);
     }
     wantDir(me, o, dist, A) {
-      const want = A.range || 2.0;
-      if (dist > want + 0.5) return this.rel2abs(6, me.face);
-      if (dist < want - 0.6 && A.keepAway) return this.rel2abs(4, me.face);
-      return 5;
+      const want = A.range || 2.0, F = this.sim.frame;
+      let d = 5;
+      if (dist > want + 0.5) d = this.rel2abs(6, me.face);
+      else if (dist < want - 0.6 && A.keepAway) d = this.rel2abs(4, me.face);
+      // 走 / 停的决定至少保持 10 帧，免得一帧走一帧停（看起来一抽一抽）
+      if (d !== this.lastWant && F < (this.wantHold || 0) && this.lastFace === me.face) return this.lastWant;
+      if (d !== this.lastWant) { this.lastWant = d; this.wantHold = F + 10; }
+      this.lastFace = me.face;
+      return d;
     }
   }
   function mulberry(seed) { let a = seed >>> 0 || 1; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }

@@ -856,6 +856,9 @@
 
     click() { Sfx.play('click', 0.5); },
 
+    // 合成小工具：外部配方（如 js/fight-sfx.js 的单挑音效，用 defineSfx 登记）也能用
+    synth: { sine: (...a) => sine(...a), bpNoise: (...a) => bpNoise(...a), fm: (...a) => fm(...a), partials: (...a) => partials(...a), env: (t, a, d) => env(t, a, d), Rate, GONG: null },
+
     // play(name, vol, { pitch（播放速率）, pan })
     play(name, vol, opts) {
       if (vol === undefined || vol === null) vol = 0.8;
