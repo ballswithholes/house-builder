@@ -552,7 +552,7 @@
         const nw = mine && this._canLearn(gen) ? '<span class="sg-newtag">新</span>' : '';
         let off = '';
         try { off = SG.TitleUI && SG.TitleUI.officeTag ? SG.TitleUI.officeTag(gen) : ''; } catch (e) { off = ''; }
-        if (!off) off = isR ? '君主 · 德 ' + g.playerFaction.virtue : gen.id === c.governor ? '太守' : '—';
+        if (!off) off = isR ? '君主 · 德 ' + g.playerFaction.virtue : gen.id === c.governor ? '太守' : '无官职';
         row.innerHTML = SG.UI.frame(gen, { size: short ? 34 : 40 }) +
           '<div class="sg-gr-nm"><b>' + tag + '<span class="sg-gr-name">' + esc(gen.name) + '</span>' + lv + nw + '</b><span class="sg-gr-off">' + off + '</span></div>' +
           '<div class="sg-gr-st"><span class="w"><i>武</i>' + gen.war + '</span><span class="i"><i>智</i>' + gen.intel + '</span><span class="p"><i>政</i>' + gen.pol + '</span></div>' +

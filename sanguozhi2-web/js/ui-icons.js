@@ -126,10 +126,77 @@
   // </ICON-DATA>
 
   const cache = new Map();
+  // ---- 第九版：水墨皮肤（html.sg-ink）----
+  // 指令、顶梁按钮、四季：一个毛笔字压在一圈飞白的「圆相」里（圈用该指令的主色，字用墨）。
+  // 其余图标（资源、属性、装备槽……）改成「墨分五色 + 一层淡彩」：只留主色一种淡淡的颜色，其余按明暗换成墨色。
+  const GLYPH = {
+    develop: '垦', 'develop.land': '田', 'develop.industry': '工', 'develop.town': '坊', build: '筑',
+    recruit: '兵', train: '练', search: '搜', hire: '聘', reward: '赏', appoint: '任', title: '官',
+    move: '移', transport: '运', trade: '易', 'trade.buy': '买', 'trade.sell': '卖', market: '市', caravan: '商', explore: '探',
+    diplomacy: '交', ally: '盟', discord: '间', persuade: '说', gift: '礼', marriage: '姻', tribute: '贡', hostage: '质',
+    truce: '和', tradepact: '互', submit: '附', mission: '策', attack: '征',
+    harvest: '收', stageUp: '升', month: '月', endMonth: '终',
+    generals: '将', factions: '势', chronicle: '史', settings: '设', menu: '卷',
+    spring: '春', summer: '夏', autumn: '秋', winter: '冬',
+  };
+  const INK = '#1e1a19';
+  const inkOn = () => typeof document !== 'undefined' && !!document.documentElement && document.documentElement.classList.contains('sg-ink');
+  const hex3 = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  const toHex = c => '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  const mixHex = (a, b, t) => { const x = hex3(a), y = hex3(b); return toHex(x.map((v, i) => v + (y[i] - v) * t)); };
+  const lum = h => { const c = hex3(h); return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; };
+  // 墨分五色：焦、浓、重、淡、清，再加纸
+  // 白描：浅色面留纸，中间调一层淡墨，只有原本就很深的面才是浓墨
+  const inkTone = h => { const l = lum(h); return l > 0.6 ? '#efe6d3' : l > 0.36 ? '#d2c6ad' : l > 0.16 ? '#7a7166' : INK; };
+  let inkCtx = null;
+  function inkColour(c) {
+    if (c === 'ink') return INK;
+    const h = PAL[c];
+    if (!h) return /^#[0-9a-f]{6}$/i.test(c) ? inkTone(c) : c;
+    const base = c.replace(/(Hi|Lo|Ink)$/, '');
+    if (base === 'zhu') return mixHex(h, '#efe6d3', c === 'zhu' || c === 'zhuHi' ? 0.15 : 0);
+    if (inkCtx && base === inkCtx.a) return mixHex(h, '#efe6d3', c.endsWith('Lo') ? 0.2 : 0.42);
+    return inkTone(h);
+  }
   function colour(c, fc) {
     if (c === null || c === undefined) return 'none';
     if (c === 'fc') return fc || 'var(--fc,#3f7f4a)';
+    if (inkCtx) return inkColour(c);
     return PAL[c] || c;
+  }
+  // 圆相：一笔起重收轻、留一个缺口；每个图标的起笔角度、缺口、粗细都由它的名字定（同一个图标永远一样）
+  function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rngOf(seed) { let x = seed || 7; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 100000) / 100000; }; }
+  function ensoPath(id) {
+    const R = rngOf(hashStr(id));
+    const a0 = -2.2 + (R() - 0.5) * 0.8, span = Math.PI * 2 * (0.78 + R() * 0.1), ph = R() * 6.28, W = 5.2 + R() * 1.6, N = 56;
+    const out = [], inn = [];
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, a = a0 + span * t;
+      const r = 25 + Math.sin(t * 9 + ph) * 0.7 + (t < 0.08 ? (0.08 - t) * 8 : 0);
+      const w = 0.7 + W * Math.min(1, t / 0.05) * Math.pow(1 - t, 0.55) * (0.9 + 0.2 * Math.sin(t * 23 + ph));
+      const c = Math.cos(a), s = Math.sin(a);
+      out.push((32 + c * (r + w / 2)).toFixed(1) + ' ' + (32 + s * (r + w / 2)).toFixed(1));
+      inn.push((32 + c * (r - w / 2)).toFixed(1) + ' ' + (32 + s * (r - w / 2)).toFixed(1));
+    }
+    // 飞白：尾段里三道细丝
+    let dry = '';
+    for (let k = 0; k < 3; k++) {
+      const off = -1.6 + k * 1.6, t0 = 0.45 + R() * 0.15, t1 = 0.92 + R() * 0.06;
+      const p = [];
+      for (let i = 0; i <= 14; i++) { const t = t0 + (t1 - t0) * i / 14, a = a0 + span * t, r = 25 + Math.sin(t * 9 + ph) * 0.7 + off; p.push((32 + Math.cos(a) * r).toFixed(1) + ' ' + (32 + Math.sin(a) * r).toFixed(1)); }
+      dry += 'M' + p.join(' L');
+    }
+    return { body: 'M' + out.join(' L') + ' L' + inn.reverse().join(' L') + 'Z', dry };
+  }
+  function glyphBody(id, d) {
+    let acc = PAL[d.a] || (/^#[0-9a-f]{6}$/i.test(d.a || '') ? d.a : '#8a8279');
+    acc = lum(acc) > 0.62 ? '#7a7166' : mixHex(acc, '#3b3531', 0.12);
+    const e = ensoPath(id);
+    return '<circle class="ig-w" cx="32" cy="32" r="22" fill="' + acc + '" opacity=".13"/>' +
+      '<path class="ig-r" d="' + e.body + '" fill="' + acc + '" opacity=".92"/>' +
+      '<path class="ig-d" d="' + e.dry + '" fill="none" stroke="' + acc + '" stroke-width=".8" opacity=".55" stroke-dasharray="5 2 9 3"/>' +
+      '<g class="ci-a"><text class="ig-g" x="32" y="46.5" font-size="40" text-anchor="middle" stroke="none" font-family="SG Brush,SG Kai,STKaiti,KaiTi,serif" fill="' + INK + '">' + GLYPH[id] + '</text></g>';
   }
   const r2 = v => (typeof v === 'number' ? String(Math.round(v * 100) / 100) : String(v));
   function styleOf(fill, stroke, width, o, fc) {
@@ -179,14 +246,20 @@
     svg(id, size, opts) {
       opts = opts || {};
       const rid = realId(id) || 'help';
-      const key = rid + '|' + (size || '') + '|' + (opts.cls || '') + '|' + (opts.fc || '') + '|' + (opts.title || '');
+      const ink = !opts.plain && inkOn();
+      const key = rid + '|' + (size || '') + '|' + (opts.cls || '') + '|' + (opts.fc || '') + '|' + (opts.title || '') + (ink ? '|ink' : '');
       const hit = cache.get(key);
       if (hit) return hit;
       const d = DEFS[rid];
       let body = '';
-      for (const p of d.p) body += prim(p, opts.fc);
+      const glyph = ink && GLYPH[rid];
+      if (glyph) body = glyphBody(rid, d);
+      else {
+        inkCtx = ink ? { a: d.a } : null;
+        try { for (const p of d.p) body += prim(p, opts.fc); } finally { inkCtx = null; }
+      }
       const sz = size ? ' width="' + size + '" height="' + size + '"' : '';
-      const s = '<svg class="ico ico-' + rid.replace(/\./g, '-') + (d.h ? ' ico-h-' + d.h : '') + (opts.cls ? ' ' + opts.cls : '') + '" viewBox="0 0 64 64"' + sz +
+      const s = '<svg class="ico ico-' + rid.replace(/\./g, '-') + (d.h ? ' ico-h-' + d.h : '') + (glyph ? ' ico-glyph' : ink ? ' ico-inkwash' : '') + (opts.cls ? ' ' + opts.cls : '') + '" viewBox="0 0 64 64"' + sz + (glyph ? ' data-no-i18n=""' : '') +
         ' xmlns="http://www.w3.org/2000/svg" overflow="visible" stroke-linejoin="round" stroke-linecap="round"' +
         (opts.title ? ' role="img" aria-label="' + escText(opts.title) + '"' : ' aria-hidden="true" focusable="false"') + '>' + body + '</svg>';
       if (cache.size > 2000) cache.clear();

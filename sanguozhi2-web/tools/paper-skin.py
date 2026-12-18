@@ -158,6 +158,92 @@ html.sg-ink .sg-form.is-locked, html.sg-ink .sg-btn.k-ghost:disabled, html.sg-in
 html.sg-ink .sg-eng-act.is-off b, html.sg-ink .sg-eng-act.is-off small { opacity: .78; }
 /* 列表里不可选的条目：不再整条压到 40% 透明，字用淡墨（仍看得清）；悬停照样有说明纸签 */
 html.sg-ink .sg-item:disabled, html.sg-ink .sg-item.is-disabled { opacity: 1; filter: none; background: rgba(30, 26, 25, .035); }
-html.sg-ink .sg-item.is-disabled :is(.sg-item-label, .sg-item-right, .sg-item-desc, .sg-muted) { color: #6f685f; }'''
+html.sg-ink .sg-item.is-disabled :is(.sg-item-label, .sg-item-right, .sg-item-desc, .sg-muted) { color: #6f685f; }
+/* ---- 第九版：战场与交锋 ---- */
+/* 交锋画面是深色底：名字、兵力、模式字都用纸色 */
+html.sg-ink .sg-clash-name, html.sg-ink .sg-clash-num, html.sg-ink .sg-clash-mode { --c-strong: #fff8ea; }
+html.sg-ink .sg-clash-name b, html.sg-ink .sg-clash-num b, html.sg-ink .sg-clash-mode b { color: #fff8ea !important; text-shadow: 0 2px 0 rgba(0, 0, 0, .6), 0 0 12px rgba(0, 0, 0, .55) !important; }
+html.sg-ink .sg-clash-num small, html.sg-ink .sg-clash-mode small { color: rgba(255, 248, 234, .82) !important; text-shadow: 0 1px 0 rgba(0, 0, 0, .6); }
+html.sg-ink .sg-clash-num.is-hit b { color: #ffb3a1 !important; }
+/* 战场右下的深色牌子：字用纸色；悬停只是略亮的墨色，不翻成纸 */
+html.sg-ink .sg-battle-actions .sg-btn:not(.primary), html.sg-ink .sg-battle-actions .sg-btn:not(.primary) b { color: #fff8ea !important; }
+html.sg-ink .sg-battle-actions .sg-btn:not(.primary) { --c-strong: #fff8ea; text-shadow: none; }
+@media (hover: hover) { html.sg-ink .sg-battle-actions .sg-btn:not(.primary):hover:not(:disabled) { background: var(--ik-tx-wash) 0 0 / 384px 384px, #3a3431; } }
+html.sg-ink .sg-battle-actions .sg-btn:not(.primary):disabled { color: rgba(255, 248, 234, .6) !important; }
+/* 行动力点、敌我颜色：纸上用深一档 */
+html.sg-ink .sg-tokens { color: var(--ink-ink); }
+html.sg-ink { --sg-side0: #1f5c9e; --sg-side1: #a8331f; }
+html.sg-ink .sg-side0 { color: #1f5c9e; }
+html.sg-ink .sg-side1 { color: #a8331f; }
+html.sg-ink .sg-side2 { color: #7a5208; }
+html.sg-ink .sg-battle-top .sg-sep { color: var(--ik-ink-3); }
+html.sg-ink .sg-scout-row > b { color: #fff8ea !important; }
+html.sg-ink .sg-uinfo .sg-tr, html.sg-ink .sg-unitinfo-troops { color: #f3ead6; font-weight: 600; }
+/* ---- 第九版：城面板指令牌（毛笔字图标）---- */
+html.sg-ink .sg-dock-grp { color: color-mix(in srgb, var(--gc, #3b3531) 40%, #1e1a19) !important; font-size: max(var(--fs-min), 1.05rem); }
+/* 按钮通用的悬停笔触在牌子上正好压在字上，像删除线：牌子不用 */
+html.sg-ink .sg-btn.k-tile::before { display: none; }
+html.sg-ink .sg-btn.k-tile { background: rgba(255, 251, 240, .32); border-color: rgba(30, 26, 25, .2); }
+html.sg-ink .sg-btn.k-tile > .ico { width: 38px; height: 38px; filter: none; }
+html.sg-short.sg-ink .sg-btn.k-tile > .ico { width: 32px; height: 32px; }
+html.sg-ink .sg-tile-lb { color: var(--ink-ink); font-weight: 600; }
+@media (hover: hover) {
+  html.sg-ink .sg-btn.k-tile:hover:not(:disabled):not(.is-locked):not(.primary-tile) { background: rgba(255, 251, 240, .8); border-color: rgba(30, 26, 25, .72); box-shadow: 0 5px 12px -7px rgba(0, 0, 0, .5); }
+  html.sg-ink .sg-btn.k-tile:hover:not(.is-locked) > .ico { transform: translateY(-1px) scale(1.05); }
+}
+html.sg-ink .sg-btn.k-tile.is-locked > .ico { filter: grayscale(1); opacity: 1; }
+html.sg-ink .sg-btn.k-tile.is-locked .ico-glyph .ig-g { fill: #6f685f; }
+html.sg-ink .sg-btn.k-tile.is-locked .ico-glyph .ig-r, html.sg-ink .sg-btn.k-tile.is-locked .ico-glyph .ig-d { opacity: .35; }
+html.sg-ink .sg-btn.k-tile.is-locked .sg-tile-lb { font-weight: 400; }
+/* 出征（朱牌）：一方朱色的牌，字压在一方纸印上 */
+html.sg-ink .sg-btn.k-tile.primary-tile { background: var(--ik-tx-veil) 0 0 / 256px 256px, linear-gradient(180deg, #b8392a, #8f2a1d); border-color: #6e1f15; }
+@media (hover: hover) { html.sg-ink .sg-btn.k-tile.primary-tile:hover:not(:disabled) { background: var(--ik-tx-veil) 0 0 / 256px 256px, linear-gradient(180deg, #c8432f, #9c2f20); border-color: #4a140d; } }
+html.sg-ink .sg-btn.k-tile.primary-tile .ico-glyph .ig-w { fill: #f3ead8; opacity: .95; }
+html.sg-ink .sg-btn.k-tile.primary-tile .ico-glyph .ig-r { fill: #f3ead8; }
+html.sg-ink .sg-btn.k-tile.primary-tile .ico-glyph .ig-d { stroke: #f3ead8; }
+html.sg-ink .sg-btn.k-tile.primary-tile .sg-tile-lb { color: #fff8ea; }
+/* 悬停键帽：纸底墨字 */
+html.sg-ink .sg-btn[data-key]:hover::after { color: var(--ink-ink); background: rgba(243, 236, 222, .96); border-color: rgba(30, 26, 25, .6); font-weight: 600; }
+html.sg-ink .sg-gr-off { color: var(--ik-ink-2); }
+/* 顶梁的圆钮是深色漆面、结束本月是朱色圆盘：上面的毛笔字用纸色 */
+html.sg-ink .sg-es-disc .ico-glyph .ig-g { fill: #f6eedc; }
+html.sg-ink .sg-es-disc .ico-glyph .ig-w { opacity: 0; }
+html.sg-ink .sg-es-disc .ico-glyph .ig-r { fill: #f6eedc; opacity: .75; }
+html.sg-ink .sg-es-disc .ico-glyph .ig-d { stroke: #f6eedc; }
+/* 顶梁圆钮：纸面圆片、墨边，字是墨色 */
+html.sg-ink .sg-btn.k-icon:not(.k-close) { background: radial-gradient(circle at 45% 35%, #f7f0e2, #dcd0b6 82%); border: 1px solid rgba(30, 26, 25, .72); box-shadow: inset 0 0 0 2px rgba(255, 252, 244, .55), inset 0 0 0 3px rgba(30, 26, 25, .2), 0 2px 6px rgba(0, 0, 0, .3); }
+@media (hover: hover) { html.sg-ink .sg-btn.k-icon:not(.k-close):hover:not(:disabled) { background: radial-gradient(circle at 45% 35%, #fffaf0, #e8dec8 82%); border-color: var(--ink-ink); box-shadow: inset 0 0 0 2px rgba(255, 252, 244, .7), inset 0 0 0 3px rgba(30, 26, 25, .3), 0 4px 10px rgba(0, 0, 0, .35); } }
+html.sg-ink .sg-btn.k-icon:not(.k-close)::after { opacity: 0; }
+html.sg-ink .sg-btn.k-icon.is-locked:not(.k-close)::after, html.sg-ink .sg-btn.k-icon[aria-disabled="true"]:not(.k-close)::after { opacity: .9; }
+/* ---- 第九版：说明纸签（悬停 / 长按）改成纸底墨字：装备的品级色（深一档）在纸上才看得清 ---- */
+html.sg-ink .sg-tip, html.sg-ink .sg-toast {
+  --ink: var(--ink-ink); --ink-2: var(--ik-ink-2); --ink-3: var(--ik-ink-3); --zhu-lo: var(--ik-zhu-lo); --zhu: var(--ink-zhu); --zhu-ink: var(--ik-zhu-lo);
+  --rt-legend: #8f5208; --rt-epic: #7a3bb0; --rt-rare: #2a62a3; --rt-uncommon: #2f6e3e; --rt-common: #555c64;
+  --war-t: #a8331f; --int-t: #2a62a3; --pol-t: #2f6e3e;
+  --gold: var(--ik-ink-2); --gold-hi: var(--ink-ink); --gold-lo: var(--ik-ink-3);
+  --c-text: var(--ink-ink); --c-muted: var(--ik-ink-3); --c-strong: var(--ink-ink); --c-gold: var(--ik-ink-2);
+  --sg-text: var(--ink-ink); --sg-muted: var(--ik-ink-3); --sg-muted2: var(--ik-ink-3); --sg-gold: var(--ik-ink-2);
+  --v6-gold: var(--ik-ink-3); --v6-gold-hi: var(--ink-ink); --v6-gold-lo: var(--ik-ink-2); --v6-muted: var(--ik-ink-3); --v6-text: var(--ink-ink);
+  --v6-line: var(--ik-pline); --v6-line-soft: var(--ik-pline-soft); --v6-line-hi: rgba(30, 26, 25, .7);
+  --lamp-glow: rgba(30, 26, 25, .14);
+  color: var(--ink-ink);
+  background: linear-gradient(rgba(243, 237, 223, .9), rgba(243, 237, 223, .9)), var(--ik-tx-paper) 0 0 / 320px 320px repeat, #F3EDDF;
+  border: 1px solid rgba(30, 26, 25, .55);
+  box-shadow: inset 0 0 0 1px rgba(255, 252, 244, .5), 0 10px 26px -10px rgba(0, 0, 0, .55);
+}
+html.sg-ink .sg-tip .sg-muted, html.sg-ink .sg-toast .sg-muted { color: var(--ik-ink-3); }
+html.sg-ink .sg-tip .sg-tip-h { color: var(--ink-ink); border-bottom: 1px solid rgba(30, 26, 25, .18); padding-bottom: .25em; }
+html.sg-ink .sg-tip .sg-tip-b { color: var(--ik-ink-2); }
+/* ---- 第九版：单挑的出招表 / 结算卡仍是深色烟墨底：在卡内把文字变量换回深底用的浅色 ---- */
+html.sg-ink .sgd-card {
+  --ik-text: var(--ink-paper); --ik-text-hi: #fbf6ea; --ik-muted: #c4bba9; --ik-faint: #9d958a;
+  --ik-line: rgba(239, 230, 210, .3); --ik-line-soft: rgba(239, 230, 210, .13); --ik-line-hi: rgba(239, 230, 210, .8);
+  --c-text: var(--ink-paper); --c-muted: #c4bba9; --c-strong: #fbf6ea; --c-gold: var(--ink-paper);
+  --sg-text: var(--ink-paper); --sg-muted: #c4bba9; --sg-muted2: #b3aa9a; --sg-gold: var(--ink-paper);
+  --gold: #cfc6b3; --gold-hi: var(--ink-paper); --gold-lo: #8c857a;
+  color: var(--ink-paper);
+}
+html.sg-ink .sgd-card .ak-row .n q { color: #fbf6ea; }
+html.sg-ink .sgd-card .ak-note { color: #d6cdbb; }'''
 
 if __name__ == '__main__': main()
