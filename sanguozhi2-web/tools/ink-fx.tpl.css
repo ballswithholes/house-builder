@@ -88,6 +88,12 @@ html.sg-ink .dfx-card.is-night .dfx-sub { color: var(--ink-paper); }
 html.sg-ink .dfx-scene, html.sg-ink .dfx-scene-bg, html.sg-ink .dfx-actors { filter: saturate(.52) contrast(1.04) sepia(.12); }
 html.sg-ink .dfx-banner { background: linear-gradient(90deg, #1a1716, #2a2523 45%, #1a1716); color: var(--ink-paper); box-shadow: 0 8px 18px rgba(30, 26, 25, .4); }
 html.sg-ink .dfx-banner span { font-family: var(--f-brush); text-shadow: none; }
+html.sg-ink .dfx-ribbon { background: var(--ink-paper) linear-gradient(180deg, #F6EFDF, var(--ink-paper2)); box-shadow: 0 6px 14px -6px rgba(30, 26, 25, .5), 0 0 0 1px rgba(30, 26, 25, .4); }
+html.sg-ink .dfx-sbar { height: 8px; border-radius: 0; background: rgba(30, 26, 25, .1); }
+html.sg-ink .dfx-sbar > i, html.sg-ink .dfx-sbar.is-up > i { border-radius: 0 40% 40% 0 / 0 50% 50% 0; background: linear-gradient(90deg, var(--ink-ink), #3a3331 88%, rgba(58, 51, 49, .4)); }
+html.sg-ink .dfx-sbar.is-up > i { background: linear-gradient(90deg, var(--ink-zhu), #c9503e 88%, rgba(201, 80, 62, .4)); }
+html.sg-ink .dfx-chip i.is-amber { color: #7a4a12; }
+html.sg-ink .dfx-skiphint { color: rgba(30, 26, 25, .72); }
 
 /* ---------------------------------------------------------------- 必杀的喊字：一笔浓墨横扫，白字写在墨上 -- */
 html.sg-ink .sg-spcut-dim { background: radial-gradient(ellipse at 50% 50%, rgba(239, 230, 210, .2), rgba(206, 192, 162, .62)); }
