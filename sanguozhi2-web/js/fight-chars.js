@@ -57,14 +57,14 @@
     id: 'guan', name: '关羽', war: 98, intel: 78, kind: 'melee', kindName: '猛将 · 近战', size: 1.04,
     blurb: '青龙偃月刀够得远，出手稳重。中距离以平刺、低扫压住对手，抓到破绽就拖刀计突进；对空有偃月升龙。智力不低，刀气也能远攻。',
     moves: {
-      '5L': mv('5L', { name: '刀镦撞', s: 5, a: 3, r: 9, chain: true, cancel: 'sp', hits: [{ box: [0.2, 1.0, 1.15, 1.5], dmg: 28, hs: 13, bs: 10, push: 0.06 }], anim: ['l_jab', 0.12, 0.4] }),
+      '5L': mv('5L', { name: '刀柄撞', s: 5, a: 3, r: 9, chain: true, cancel: 'sp', hits: [{ box: [0.2, 1.0, 1.15, 1.5], dmg: 28, hs: 13, bs: 10, push: 0.06 }], anim: ['l_jab', 0.12, 0.4] }),
       '5M': mv('5M', { name: '平刺', s: 8, a: 3, r: 15, cancel: 'sp', hits: [{ box: [0.3, 1.0, 1.95, 1.4], dmg: 52, hs: 16, bs: 12, push: 0.09 }], anim: ['h_lunge', 0.25, 0.74] }),
       '5H': mv('5H', { name: '偃月劈', s: 13, a: 4, r: 22, cancel: 'sp', hits: [{ box: [0.3, 0.4, 2.25, 1.95], dmg: 88, hs: 19, bs: 14, push: 0.12 }], anim: ['heavy', 0.5, 0.9] }),
       '2L': mv('2L', { name: '刀尾扫足', s: 5, a: 3, r: 10, crouch: true, chain: true, cancel: 'sp', hits: [{ box: [0.2, 0, 1.2, 0.45], dmg: 24, hs: 12, bs: 9, push: 0.06, guard: 'low' }], anim: ['light1', 0.17, 0.42] }),
       '2M': mv('2M', { name: '低扫', s: 9, a: 4, r: 18, crouch: true, cancel: 'sp', hits: [{ box: [0.3, 0, 1.85, 0.42], dmg: 48, hs: 15, bs: 11, push: 0.09, guard: 'low' }], anim: ['h_sweep', 0.26, 0.74] }),
       '2H': mv('2H', { name: '挑刀', s: 9, a: 5, r: 24, crouch: true, cancel: 'sp', hurtK: 0.3, hits: [{ box: [0.1, 0.8, 1.4, 2.6], dmg: 70, launch: [0.02, 0.15], jug: 1, jugMax: 3, hs0: 10 }], anim: ['h_rise', 0.25, 0.72] }),
       '6M': mv('6M', { name: '跃步劈（中段）', s: 20, a: 3, r: 16, motion: [[4, 18, 0.03]], hits: [{ box: [0.3, 0.3, 1.7, 1.9], dmg: 60, hs: 17, bs: 12, push: 0.09, guard: 'high' }], anim: ['f_cleave', 0.26, 0.95] }),
-      'jL': mv('jL', { name: '空中刀镦', s: 4, a: 7, r: 6, hits: [{ box: [0.1, -0.3, 1.0, 0.7], dmg: 30, hs: 13, bs: 10, push: 0.05, guard: 'high' }], anim: ['light2', 0.18, 0.42] }),
+      'jL': mv('jL', { name: '空中刀柄', s: 4, a: 7, r: 6, hits: [{ box: [0.1, -0.3, 1.0, 0.7], dmg: 30, hs: 13, bs: 10, push: 0.05, guard: 'high' }], anim: ['light2', 0.18, 0.42] }),
       'jM': mv('jM', { name: '空中斜劈', s: 6, a: 5, r: 8, hits: [{ box: [0.2, -0.5, 1.45, 0.7], dmg: 50, hs: 15, bs: 11, push: 0.07, guard: 'high' }], anim: ['m_diag', 0.22, 0.56] }),
       'jH': mv('jH', { name: '空中劈月', s: 8, a: 5, r: 10, hits: [{ box: [0.2, -0.75, 1.65, 0.6], dmg: 72, hs: 17, bs: 13, push: 0.09, guard: 'high' }], anim: ['f_cleave', 0.26, 0.6] }),
       throw: mv('throw', { name: '摔', kind: 'throw', s: 1, a: 1, r: 18, hits: [{ box: [0, 0, 1, 1.8], dmg: 100, launch: [0.08, 0.1] }], anim: ['m_bash', 0.22, 0.56] }),
@@ -238,12 +238,12 @@
   const XU = {
     id: 'xu', name: '许褚', war: 96, intel: 34, kind: 'grappler', kindName: '力士 · 投技', size: 1.1, walkK: 0.86, runK: 0.92, hpK: 1.05,
     blurb: '走得慢、挨得起、出手重。重斩起手带一次霸体（挨一下不退）；贴身就是虎痴摔（命令投：不能防、不能拆）。'
-      + '猛虎冲带霸体突进，擒天手抓跳过来的人，裸衣之后下一击更重。远处的飞行物是他的难处——智力 34，术法打在身上格外疼。',
+      + '猛虎冲带霸体突进，擒天手抓跳过来的人，裸衣之后下一击更重。远处的飞行物是他的难处——智力 34，术法打在身上格外重。',
     moves: {
       '5L': mv('5L', { name: '肘击', s: 5, a: 3, r: 10, chain: true, cancel: 'sp', hits: [{ box: [0.2, 1.0, 0.95, 1.55], dmg: 34, hs: 13, bs: 10, push: 0.06 }], anim: ['l_jab', 0.12, 0.4] }),
-      '5M': mv('5M', { name: '刀柄捣', s: 9, a: 3, r: 16, cancel: 'sp', hits: [{ box: [0.3, 0.9, 1.55, 1.55], dmg: 60, hs: 16, bs: 12, push: 0.09 }], anim: ['m_bash', 0.22, 0.56] }),
+      '5M': mv('5M', { name: '刀柄顶', s: 9, a: 3, r: 16, cancel: 'sp', hits: [{ box: [0.3, 0.9, 1.55, 1.55], dmg: 60, hs: 16, bs: 12, push: 0.09 }], anim: ['m_bash', 0.22, 0.56] }),
       '5H': mv('5H', { name: '斩马劈（霸体）', s: 15, a: 5, r: 22, cancel: 'sp', armor: [4, 14, 1], hits: [{ box: [0.3, 0.3, 1.95, 1.95], dmg: 100, hs: 19, bs: 14, push: 0.13, hs0: 12 }], anim: ['heavy', 0.5, 0.9] }),
-      '2L': mv('2L', { name: '踹足', s: 5, a: 3, r: 10, crouch: true, chain: true, cancel: 'sp', hits: [{ box: [0.2, 0, 1.0, 0.45], dmg: 30, hs: 12, bs: 9, push: 0.06, guard: 'low' }], anim: ['light1', 0.17, 0.42] }),
+      '2L': mv('2L', { name: '蹬足', s: 5, a: 3, r: 10, crouch: true, chain: true, cancel: 'sp', hits: [{ box: [0.2, 0, 1.0, 0.45], dmg: 30, hs: 12, bs: 9, push: 0.06, guard: 'low' }], anim: ['light1', 0.17, 0.42] }),
       '2M': mv('2M', { name: '扫腿', s: 9, a: 4, r: 18, crouch: true, cancel: 'sp', hits: [{ box: [0.3, 0, 1.6, 0.42], dmg: 55, hs: 15, bs: 11, push: 0.09, guard: 'low' }], anim: ['h_sweep', 0.26, 0.74] }),
       '2H': mv('2H', { name: '上撩', s: 10, a: 5, r: 24, crouch: true, cancel: 'sp', hurtK: 0.3, hits: [{ box: [0.1, 0.8, 1.3, 2.6], dmg: 76, launch: [0.02, 0.15], jug: 1, jugMax: 3 }], anim: ['h_rise', 0.25, 0.72] }),
       '6M': mv('6M', { name: '泰山压顶（中段）', s: 22, a: 4, r: 18, motion: [[4, 20, 0.04]], hits: [{ box: [0.2, 0.2, 1.4, 1.9], dmg: 70, hs: 18, bs: 12, push: 0.1, guard: 'high' }], anim: ['f_cleave', 0.26, 0.95] }),

@@ -144,6 +144,8 @@
       if (SG.I18n && SG.I18n.langSwitch) SG.I18n.langSwitch(nav).classList.add('sg-menu-lang');   // 第五版：界面语言（游戏中、标题画面都在）
       h('div', 'sg-menu-navsp', null, nav);
       if (!fromTitle) {
+        // 第七版：单挑模式（四名武将的格斗；与本局无关，打完回到这里）
+        if (SG.FightMode) UI().button(nav, '单挑模式', () => { win.close(); setTimeout(() => SG.FightMode.open(), 60); }, { kind: 'ghost', icon: 'duel', className: 'sg-menu-item', sound: 'paper' });
         UI().button(nav, '返回标题', () => MenuScreen.toTitle(), { kind: 'ghost', icon: 'gate', className: 'sg-menu-item is-exit', sound: 'paper' });
         h('div', 'sg-menu-dossier-note', '卷宗：图鉴 · 功业录 · 天下榜 · 大事记 · 国策 · 营建总览 · 商队探索 · 外交', nav);
       }

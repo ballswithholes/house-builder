@@ -51,6 +51,7 @@ const SUITES = [
   ['city-layout', 'tests/city-layout.js', [], [], 'CITY-VIEW'],
   ['settings', 'tests/settings.js', [], [], 'UI'],
   ['fonts', 'tests/fonts.js', [], [], 'UI-V6'],                            // 本地字体覆盖游戏用到的每个字
+  ['fight', 'tests/fight.js', [], ['--full'], '单挑模式'],                       // 格斗引擎：指令、招式数据、四人互打
   ['saves', 'tests/saves.js', [], [], 'UI'],
   // ---- design-data checkers (specs' own validators; cheap)
   ['spec-stings', 'design-v4/domestic/stings.js', [], [], 'DOMESTIC-FX (spec)'],

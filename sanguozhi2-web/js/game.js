@@ -563,6 +563,7 @@
       }
       item('读取记录', 3, { desc: '从自动记录与三份手动记录里挑一份读取', why: hasAny || legacy ? null : '还没有记录。' });
       item('功业 · 图鉴', 4, { desc: '看看已达成的功业、见过的名将与宝物', cls: 'sg-tb-dossier', why: SG.EngageScreen && SG.EngageScreen.hall ? undefined : '开局之后在「菜单 → 卷宗」查看功业与图鉴。' });
+      item('单挑模式', 7, { desc: '四名武将，按格斗规则一对一：选将、看出招表、与电脑过招', why: SG.FightMode ? undefined : '单挑模式未载入。' });
       item('设置', 5, { desc: '画面、声音、操作习惯与界面语言' });
       item('操作说明', 2, { desc: '镜头、指令、快捷键与一局的流程' });
       menu.appendChild(desc);
@@ -636,6 +637,12 @@
           choice = -1;
           if (SG.MenuScreen && SG.MenuScreen.help) await SG.MenuScreen.help();
           else await UI().say(helpText(), null, null, { className: 'sg-help' });   // 字略小：七节一屏放得下
+          last = performance.now();
+          continue;
+        }
+        if (choice === 7) {
+          choice = -1;
+          if (SG.FightMode) { try { await SG.FightMode.open({ fromTitle: true }); } catch (e) { console.error(e); } }
           last = performance.now();
           continue;
         }
