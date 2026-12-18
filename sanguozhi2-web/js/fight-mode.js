@@ -309,7 +309,17 @@ html.sg-fm-on #ui,html.sg-fm-on .sg-title,html.sg-fm-on .sg-toasts{visibility:hi
     KeyJ: 'L', KeyK: 'M', KeyL: 'H', KeyU: 'S1', KeyI: 'S2', KeyO: 'S3', Escape: 'esc' };
 
   // ================================================================ 对战画面 --
-  const LOW_POSE = { lower: 'jump', lowerT: 0.72 };
+  const WASH = { guan: 'rgba(46,125,91,0.6)', zhuge: 'rgba(80,110,140,0.55)', huang: 'rgba(184,57,42,0.5)', xu: 'rgba(96,74,52,0.6)' };
+  // 蹲：下半身用自定的蹲姿（屈膝、压低重心），上半身再前倾一点（见 pose()）
+  const LOW_POSE = { lower: 'fmCrouch', lowerT: 0 };
+  let crouchDefined = false, CROUCH_Q = null;
+  function defineCrouch() {
+    if (crouchDefined || !SG.Figure || !SG.Figure.defineClip) return;
+    crouchDefined = true;
+    const K = { hip: [0, -0.6, -0.06], pel: [0, 0, 0], tL: [-98, 0, 14], kL: 142, fL: [44, 0, 0], tR: [-60, 0, -12], kR: 135, fR: [72, 0, 0] };
+    SG.Figure.defineClip('fmCrouch', 1, true, '单挑模式：蹲（只取下半身）', { _: () => [[0, K], [1, K]] });
+    CROUCH_Q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), 0.5);
+  }
   function circleTex(soft) {
     const c = document.createElement('canvas'); c.width = c.height = 64;
     const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -335,6 +345,7 @@ html.sg-fm-on #ui,html.sg-fm-on .sg-title,html.sg-fm-on .sg-toasts{visibility:hi
       FightMode.active = this;
     }
     buildScene() {
+      defineCrouch();
       const scene = this.scene = new THREE.Scene();
       this.camera = new THREE.PerspectiveCamera(18, 16 / 9, 0.5, 400);
       const moods = ['day', 'dusk', 'moon'];
@@ -446,18 +457,19 @@ html.sg-fm-on #ui,html.sg-fm-on .sg-title,html.sg-fm-on .sg-toasts{visibility:hi
           const big = e.heavy || e.launch || e.kd;
           this.spark(e.x, e.y, e.type === 'hit' ? (e.proj ? '#ffe0a0' : '#fff2d0') : '#ffffff', big ? 16 : 9, big ? 3.2 : 2.2);
           this.splat(e.x, e.y, big ? 10 : 5);
-          if (big) this.shake = Math.max(this.shake, 0.09);
+          SG.FightFx.impact(this, e.x, e.y, { big, red: e.counter || e.kind === 'super' });
+          this.shake = Math.max(this.shake, big ? 0.16 : e.counter ? 0.1 : 0.045);
           sfx(e.counter ? 'crit' : 'hit', big ? 0.9 : 0.6);
           this.showCombo(e.by, sim.f[e.who]);
           break;
         }
-        case 'block': this.spark(e.x, e.y, '#cfe6ff', 6, 1.6); sfx('hit', 0.3); break;
+        case 'block': this.spark(e.x, e.y, '#cfe6ff', 6, 1.6); SG.FightFx.impact(this, e.x, e.y, { guard: true }); this.shake = Math.max(this.shake, 0.025); sfx('hit', 0.3); break;
         case 'armor': this.spark(e.x, e.y, '#ffb070', 8, 1.8); sfx('hit', 0.5); break;
         case 'throw': case 'grab': this.splat(e.x, e.y, 12); this.shake = Math.max(this.shake, 0.12); sfx('rock', 0.8); break;
         case 'tech': this.spark(sim.f[e.who].x, 1.1, '#ffffff', 10, 2); sfx('hit', 0.4); break;
         case 'crush': this.announce('破　防', null, true, 700); sfx('crit', 0.8); break;
         case 'super': {
-          const f = sim.f[e.who];
+          const f = sim.f[e.who]; this.superWho = e.who; this.shake = Math.max(this.shake, 0.08);
           this.flashEl.classList.add('on'); this.cut.textContent = e.name; this.cut.classList.add('on');
           try { if (SG.Brush) SG.Brush.write(this.cut); } catch (er) { /* 忽略 */ }
           setTimeout(() => { this.flashEl.classList.remove('on'); this.cut.classList.remove('on'); }, 560);
@@ -466,7 +478,7 @@ html.sg-fm-on #ui,html.sg-fm-on .sg-title,html.sg-fm-on .sg-toasts{visibility:hi
         }
         case 'special': sfx('magic', 0.25); break;
         case 'proj': sfx(e.kind === 'pillar' ? 'fire' : 'magic', 0.45); break;
-        case 'projClash': this.spark(e.x, e.y, '#ffffff', 14, 2.4); break;
+        case 'projClash': SG.FightFx.burst(this, e.x, e.y, 'clash'); sfx('rock', 0.5); break;
         case 'gc': this.announce('防反', null, true, 600); break;
         case 'buff': this.spark(sim.f[e.who].x, 1.2, '#ff9060', 16, 2.2); break;
         case 'ko': this.announce('胜　负', null, true, 1500); sfx('finisher', 1); this.shake = 0.15; break;
@@ -525,9 +537,11 @@ html.sg-fm-on #ui,html.sg-fm-on .sg-title,html.sg-fm-on .sg-toasts{visibility:hi
       const mid = (a.x + b.x) / 2, sep = Math.abs(a.x - b.x);
       const aspect = this.camera.aspect || 1.78, tanV = Math.tan(this.camera.fov * Math.PI / 360);
       const distH = (sep + 2.6) / (2 * tanV * aspect), distV = 3.4 / (2 * tanV);
-      const dist = Math.max(distV, distH);
-      this.camX = this.camX == null ? mid : this.camX + (mid - this.camX) * Math.min(1, dt * 6);
-      this.camD = this.camD == null ? dist : this.camD + (dist - this.camD) * Math.min(1, dt * 4);
+      let dist = Math.max(distV, distH), cx = mid, camK = 1;
+      // 超必杀定格：镜头推近出招的人
+      if (sim.flash > 0 && this.superWho != null) { cx = sim.f[this.superWho].x * 0.8 + mid * 0.2; dist *= 0.68; camK = 3; }
+      this.camX = this.camX == null ? cx : this.camX + (cx - this.camX) * Math.min(1, dt * 6 * camK);
+      this.camD = this.camD == null ? dist : this.camD + (dist - this.camD) * Math.min(1, dt * 4 * camK);
       this.shake = Math.max(0, this.shake - dt * 0.6);
       const s = this.shake, jy = Math.max(a.y, b.y) * 0.35;
       this.camera.position.set(this.camX + (Math.random() - 0.5) * s, 1.35 + jy + (Math.random() - 0.5) * s, this.camD);
@@ -547,15 +561,33 @@ html.sg-fm-on #ui,html.sg-fm-on .sg-title,html.sg-fm-on .sg-toasts{visibility:hi
       this.timerEl.textContent = Math.ceil(sim.timer / 60);
       if (sim.result && this.endAt && this.t >= this.endAt && !this.over) this.finish();
     }
+    // 刀光：每一下判定开始时盖一弯墨（抓、投、飞行物不画）
+    slashes(v, f) {
+      const m = f.mv;
+      if (!m || f.state !== 'move' || m.kind === 'throw') { v.slashMv = null; return; }
+      if (v.slashMv !== m || f.mf < (v.slashMf || 0)) { v.slashMv = m; v.slashDone = new Set(); }
+      v.slashMf = f.mf;
+      m.hits.forEach((h, i) => {
+        if (h.grab || h.proj || v.slashDone.has(i) || f.mf < h.f0 || f.mf > h.f1 + 2) return;
+        v.slashDone.add(i);
+        const b = f.world(h.box), y = f.y || 0;
+        const kind = h.launch ? 'rise' : (h.guard === 'high' || h.guard === 'low') ? 'down' : null;
+        SG.FightFx.slash(this, f, [b[0], b[1] + y, b[2], b[3] + y], { kind, wash: WASH[f.ch.id], life: h.dmg >= 80 ? 0.3 : 0.24 });
+      });
+    }
     // 一名武将这一帧的动作
     pose(v, dt) {
       const f = v.f, fig = v.fig, sim = this.sim;
-      let clip = 'duelIdle', t = (this.t * 0.9) % 1.8, opts = null, bow = false;
+      let clip = 'duelIdle', t = (Math.floor(this.t * 10) / 10 * 0.9) % 1.8, opts = null, bow = false, snap = false;
       const st = f.state, m = f.mv;
       if (m && (st === 'move' || st === 'jump' || st === 'throw')) {
         const A = m.anim || ['light1', 0.2, 0.42], total = m.s + m.a + m.r, mf = st === 'throw' ? f.sf : f.mf;
-        clip = A[0];
-        t = mf < m.s ? A[1] * (mf / Math.max(1, m.s)) : A[1] + (A[2] - A[1]) * clamp((mf - m.s) / Math.max(1, total - m.s), 0, 1);
+        clip = A[0]; snap = true;
+        // 街机式关键帧：起手一下摆到蓄势并定住，出招那一帧直接到位（不插值），收招分三格回位
+        if (m.a > 8) t = A[1] * (mf < m.s ? 0.6 : 1) + (A[2] - A[1]) * clamp(Math.floor(Math.max(0, mf - m.s) / 3) * 3 / Math.max(1, total - m.s), 0, 1);
+        else if (mf < m.s) t = A[1] * (mf < 2 ? 0.3 : mf < m.s - 2 ? 0.6 : 0.84);
+        else if (mf < m.s + m.a) t = A[1] + 0.012 * Math.min(mf - m.s, 3);
+        else { const u = (mf - m.s - m.a) / Math.max(1, m.r); t = A[1] + (A[2] - A[1]) * (u < 0.34 ? 0.22 : u < 0.67 ? 0.58 : 0.92); }
         if (m.crouch) opts = LOW_POSE;
         if (st === 'jump') opts = { lower: 'jump', lowerT: 0.45 };
         bow = !!m.bowAnim;
@@ -565,17 +597,17 @@ html.sg-fm-on #ui,html.sg-fm-on .sg-title,html.sg-fm-on .sg-toasts{visibility:hi
           const back = (f.vx * f.face) < 0;
           if (f.guardPose) { clip = 'block'; t = 0.3; break; }
           v.walkPh += Math.abs(f.vx) * 60 * dt / 1.25 * (back ? -1 : 1);
-          clip = 'walk'; t = ((v.walkPh % 1) + 1) % 1; break;
+          clip = 'walk'; t = Math.floor((((v.walkPh % 1) + 1) % 1) * 8) / 8; break;
         }
-        case 'run': v.walkPh += dt * 1.5; clip = 'run'; t = (v.walkPh % 0.66 + 0.66) % 0.66; break;
+        case 'run': v.walkPh += dt * 1.5; clip = 'run'; t = Math.floor(((v.walkPh % 0.66 + 0.66) % 0.66) * 9) / 9; break;
         case 'backdash': clip = 'dash'; t = 0.5 - 0.4 * clamp(f.sf / 20, 0, 1); break;
         case 'jumpsquat': clip = 'jump'; t = 0.1; break;
-        case 'jump': clip = 'jump'; t = clamp(0.25 + (0.15 - f.vy) * 2.2, 0.2, 0.7); break;
+        case 'jump': clip = 'jump'; t = Math.round(clamp(0.25 + (0.15 - f.vy) * 2.2, 0.2, 0.7) * 8) / 8; break;
         case 'land': clip = 'jump'; t = 0.75; break;
         case 'roll': clip = 'dash'; t = 0.2 + 0.3 * clamp(f.sf / 26, 0, 1); opts = LOW_POSE; break;
-        case 'guard': clip = 'block'; t = 0.3; if (f.guardLow) opts = LOW_POSE; break;
-        case 'hit': clip = f.hitLow ? 'hitLow' : 'hitMid'; t = 0.42 * clamp(1 - f.stun / 20, 0, 1); if (f.hitLow) opts = LOW_POSE; break;
-        case 'launch': clip = 'knockdown'; t = clamp(0.15 + (0.12 - f.vy) * 2.4, 0.1, 0.55); break;
+        case 'guard': clip = 'block'; t = 0.3; snap = true; if (f.guardLow) opts = LOW_POSE; break;
+        case 'hit': clip = f.hitLow ? 'hitLow' : 'hitMid'; t = f.stun > 4 ? 0.42 : 0.2; snap = true; if (f.hitLow) opts = LOW_POSE; break;
+        case 'launch': clip = 'knockdown'; t = Math.round(clamp(0.15 + (0.12 - f.vy) * 2.4, 0.1, 0.55) * 10) / 10; snap = true; break;
         case 'down': clip = f.sf < 14 ? 'knockdown' : 'getup'; t = f.sf < 14 ? 0.6 + f.sf * 0.02 : clamp((f.sf - 14) / 12, 0, 1) * 0.8; if (f.ko) { clip = 'die'; t = 1.35; } break;
         case 'thrown': clip = 'hitHeavy'; t = 0.2; break;
         default: break;
@@ -585,61 +617,30 @@ html.sg-fm-on #ui,html.sg-fm-on .sg-title,html.sg-fm-on .sg-toasts{visibility:hi
       // 黄忠的箭：换弓
       if (bow !== v.bow && f.ch.bow) { v.bow = bow; try { fig.setWeapon(bow ? 'huangbow' : v.weapon); } catch (e) { /* 原样 */ } }
       // 换动作时淡入（4 帧）
-      if (clip !== v.clip) { v.prev = { clip: v.clip, t: v.t }; v.blendT = 0; v.clip = clip; }
-      v.t = t;
-      v.blendT = Math.min(1, v.blendT + dt / 0.07);
+      if (clip !== v.clip) { v.prev = { clip: v.clip, t: v.t }; v.blendT = snap || v.snap ? 1 : 0; v.clip = clip; }
+      v.t = t; v.snap = snap;
+      v.blendT = Math.min(1, v.blendT + dt / 0.035);
       const o = Object.assign({}, opts || {});
       if (v.prev && v.blendT < 1) o.blend = { clip: v.prev.clip, t: v.prev.t, w: v.blendT };
       try { fig.setPose(clip, t, o); } catch (e) { fig.setPose('idle', 0); }
+      if (opts === LOW_POSE && CROUCH_Q && fig.bones && fig.bones.spine) fig.bones.spine.quaternion.multiply(CROUCH_Q);
       v.holder.position.set(f.x, f.y, 0);
+      // 定格时挨打的一方抖动（街机的命中停顿）
+      if (sim.hitstop > 0 && (st === 'hit' || st === 'guard' || st === 'launch')) v.holder.position.x += (Math.floor(this.t * 60) % 2 ? 1 : -1) * (st === 'guard' ? 0.02 : 0.045);
       v.holder.scale.x = f.face;
+      this.slashes(v, f);
       if (fig.update) fig.update(dt);
     }
     drawProjs(dt) {
-      const live = new Set();
+      const live = new Set(), FX = SG.FightFx;
       for (const p of this.sim.projs) {
         live.add(p.id);
         let pv = this.projViews.get(p.id);
-        if (!pv) pv = this.makeProj(p);
-        if (p.kind === 'pillar') {
-          const on = p.t >= p.delay, k = on ? clamp((p.t - p.delay) / 4, 0, 1) : 0;
-          pv.mark.visible = true; pv.mark.position.set(p.x, 0.04, 0.1);
-          pv.mark.material.opacity = on ? 0.4 : 0.35 + 0.3 * Math.sin(this.t * 20);
-          pv.col.visible = on; pv.col.scale.set(p.w * 2, p.hgt * k, 1); pv.col.position.set(p.x, p.hgt * k / 2, 0.2);
-          if (on && Math.random() < 0.6) this.spark(p.x + (Math.random() - 0.5) * p.w, Math.random() * p.hgt, p.color || '#ff8a40', 1, 1.6);
-        } else {
-          pv.obj.position.set(p.x, p.y, 0.25);
-          pv.obj.rotation.z = p.fx === 'arrow' || p.fx === 'bigArrow' ? Math.atan2(p.vy - (p.grav || 0) * 0, p.vx) : 0;
-          if (p.fx !== 'arrow' && p.fx !== 'bigArrow') { pv.obj.material.rotation += dt * 6; if (Math.random() < 0.7) this.spark(p.x - Math.sign(p.vx) * p.w, p.y + (Math.random() - 0.5) * p.hgt, p.color || '#c8ecff', 1, 0.8); }
-        }
+        if (!pv) { pv = FX.make(this, p); this.projViews.set(p.id, pv); }
+        pv.update(p, this.t, dt);
       }
-      for (const [id, pv] of this.projViews) if (!live.has(id)) { for (const o of pv.objs) { this.scene.remove(o); if (o.material) o.material.dispose(); if (o.geometry && o.geometry !== this.arrowGeo) o.geometry.dispose(); } this.projViews.delete(id); }
-    }
-    makeProj(p) {
-      const col = new THREE.Color(p.color || '#ffffff');
-      let pv;
-      if (p.kind === 'pillar') {
-        const mark = new THREE.Mesh(new THREE.RingGeometry(p.w * 0.6, p.w, 28), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide }));
-        mark.rotation.x = -Math.PI / 2;
-        const c = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.texSoft, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-        c.visible = false;
-        this.scene.add(mark, c);
-        pv = { mark, col: c, objs: [mark, c] };
-      } else if (p.fx === 'arrow' || p.fx === 'bigArrow') {
-        if (!this.arrowGeo) this.arrowGeo = new THREE.BoxGeometry(1, 0.035, 0.035);
-        const big = p.fx === 'bigArrow';
-        const o = new THREE.Mesh(this.arrowGeo, new THREE.MeshBasicMaterial({ color: big ? 0xffd860 : 0x2a2420 }));
-        o.scale.set(big ? 1.6 : 0.9, big ? 2.4 : 1, big ? 2.4 : 1);
-        this.scene.add(o);
-        pv = { obj: o, objs: [o] };
-      } else {
-        const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.texSoft, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-        o.scale.set(p.w * 3, p.hgt * 3.4, 1);
-        this.scene.add(o);
-        pv = { obj: o, objs: [o] };
-      }
-      this.projViews.set(p.id, pv);
-      return pv;
+      for (const [id, pv] of this.projViews) if (!live.has(id)) { FX.dispose(this, pv); this.projViews.delete(id); }
+      FX.tick(this, dt);
     }
     // ---------------------------------------------------------- 暂停 / 结束 --
     pause() {
@@ -669,11 +670,11 @@ html.sg-fm-on #ui,html.sg-fm-on .sg-title,html.sg-fm-on .sg-toasts{visibility:hi
       try { SG.Gfx.popScreen(this.screen); } catch (e) { /* 忽略 */ }
       this.keys.dispose();
       for (const v of this.views) { try { v.fig.dispose(); } catch (e) { /* 忽略 */ } }
-      for (const pv of this.projViews.values()) for (const o of pv.objs) { if (o.material) o.material.dispose(); }
+      for (const pv of this.projViews.values()) SG.FightFx.dispose(this, pv);
+      this.projViews.clear(); SG.FightFx.clear(this);
       try { if (this.stage && this.stage.dispose) this.stage.dispose(); } catch (e) { /* 忽略 */ }
       for (const L of [this.sparks, this.inks]) for (const p of L) p.s.material.dispose();
       if (this.texSoft) this.texSoft.dispose();
-      if (this.arrowGeo) this.arrowGeo.dispose();
       this.hud.remove();
       if (FightMode.active === this) FightMode.active = null;
     }

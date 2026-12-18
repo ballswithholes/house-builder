@@ -46,7 +46,7 @@
     FPS: 60, HALF: 6.2, WALL: 5.85, BODY: 0.32,
     GRAV: 0.0078, JUMP_V: 0.152, HOP_V: 0.118, JUMP_X: 0.046, HOP_X: 0.052, JUMP_SQUAT: 4, LAND: 4, HOP_TAP: 5,
     WALK_F: 0.038, WALK_B: 0.031, RUN: 0.092, BACKDASH: { f: 20, d: 1.7, inv: [1, 9] },
-    ROLL: { f: 26, d: 2.3, inv: [1, 16] }, GC_COST: 1000,
+    ROLL: { f: 26, d: 2.3, inv: [1, 20] }, GC_COST: 1000,
     HP: 1000, GAUGE_MAX: 3000, STOCK: 1000,
     THROW_R: 0.95, THROW_TECH: 9, THROW_INV: 7, WAKE: 26, WAKE_INV: 26, KD_FALL_VY: 0.06,
     JUG_MAX: 6, SCALE: [1, 1, 0.92, 0.84, 0.76, 0.68, 0.6, 0.54, 0.5],
@@ -499,8 +499,10 @@
       // 飞行物互相抵消（按耐久）
       for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
         const p = P[i], q = P[j];
-        if (p.dead || q.dead || p.owner === q.owner) continue;
-        if (overlap(p.box(), q.box())) {
+        if (p.dead || q.dead || p.owner === q.owner || p.t < p.delay || q.t < q.delay) continue;
+        // 高低不同的两发也会对消（只要横向碰上、竖向相距不到 0.6 米）：贴地刀气照样能抵掉风刃、平射箭
+        const a = p.box(), b = q.box();
+        if (a[0] < b[2] && b[0] < a[2] && a[1] - 0.6 < b[3] && b[1] - 0.6 < a[3]) {
           const d = Math.min(p.dur, q.dur); p.dur -= d; q.dur -= d;
           if (p.dur <= 0) p.dead = true; if (q.dur <= 0) q.dead = true;
           this.emit({ type: 'projClash', x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
@@ -808,6 +810,9 @@
           const needSuper = macro.super;
           if (needSuper && me.gauge < C.STOCK) { out.dir = this.rel2abs(6, me.face); return out; }
           if (macro.proj && me.projOut > 0) return out;
+          // 飞行物有冷却：放完一发要等一会儿（难度越低等得越久），给对手走近、跳进的机会
+          if (macro.proj && F < (this.projReady || 0)) { out.dir = this.wantDir(me, o, dist, A); return out; }
+          if (macro.proj) this.projReady = F + Math.round(26 + (1 - L) * 60 + r() * 20);
           this.push(macro.seq || macro); return this.input();
         }
       }
