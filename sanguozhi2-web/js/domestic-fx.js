@@ -2196,6 +2196,7 @@ html.sg-short .dfx-skiphint, .dfx-root.is-phone .dfx-skiphint { display: none; }
     if (!Fx.auto || !hasDoc || !res || res.delegated) return;
     const g = G();
     if (!g || res.f !== g.player || g.player < 0 || AUTO_SKIP[cmd]) return;
+    if (Fx.mute && Fx.mute[cmd]) return;          // 调用方自己演（如登用结果的大场面 UI.recruitFx）
     if (inMonthEnd) { (monthMoments = monthMoments || []).push(res); return; }
     pend.push(res);
     if (!pendTimer) pendTimer = setTimeout(flushPending, 0);

@@ -624,7 +624,7 @@
           const it = Gr ? Gr.item(x, sl) : null;
           const b = h('button', 'sg-ov-slot', UI().slot(it, { size: 48, slot: sl }), strip);
           b.type = 'button';
-          UI().tip(b, () => it ? '<b style="color:' + rarityColor(it.rarity) + '">' + esc(itemName(it)) + '</b><br>' + esc(SG.ShopScreen ? SG.ShopScreen.statsText(it) : '') : UI().SLOT_ZH[sl] + '：空');
+          UI().tip(b, () => it ? (SG.ShopScreen && SG.ShopScreen.tipCard ? SG.ShopScreen.tipCard(it, { gen: x }) : '<b style="color:' + rarityColor(it.rarity) + '">' + esc(itemName(it)) + '</b>') : UI().SLOT_ZH[sl] + '：空');
           b.addEventListener('click', () => { st.sel.slot = sl; st.tabs.set('gear'); });
         }
       }

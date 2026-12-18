@@ -433,6 +433,64 @@
       return P.html(gen, o);
     } catch (e) { return ''; }
   };
+  // ---- 第十一版：武将名片（悬停头像 350 ms / 长按）----
+  // 头像元素 → 武将：Portrait 给 data-gen（武将编号）；没有时按 <img alt> 的姓名找
+  function genFromEl(p) {
+    const g = SG.G;
+    const id = p.getAttribute('data-gen');
+    let x = id != null && g && g.generals ? g.generals[+id] : null;
+    if (!x) { const im = p.querySelector('img'); const nm = im && im.getAttribute('alt'); x = nm && SG.Portrait && SG.Portrait.find ? SG.Portrait.find(nm) : null; }
+    return x && typeof x.war === 'number' ? x : null;
+  }
+  UI.genFromEl = genFromEl;
+  const GRADE = v => v >= 95 ? '神' : v >= 85 ? '甲' : v >= 72 ? '乙' : v >= 58 ? '丙' : '丁';
+  UI.genTip = function (gen) {
+    if (!gen) return '';
+    const g = SG.G, E = SG.esc;
+    const f = g && g.factions && gen.faction >= 0 ? g.factions[gen.faction] : null;
+    const c = g && g.cities && gen.city >= 0 ? g.cities[gen.city] : null;
+    const fc = f && f.color ? f.color : '#7a7166';
+    const isR = !!(g && g.isRuler && g.isRuler(gen));
+    let off = '';
+    try { off = SG.TitleUI && SG.TitleUI.officeTag ? SG.TitleUI.officeTag(gen) : ''; } catch (e) { off = ''; }
+    if (!off) off = isR ? '君主' : c && c.governor === gen.id ? '太守' : f ? '无官职' : '在野';
+    off = String(off).replace(/<[^>]*>/g, '');
+    let lv = '';
+    try { if (SG.Progress && SG.Progress.expInfo) lv = 'Lv ' + SG.Progress.expInfo(gen).level; } catch (e) { lv = ''; }
+    let pic = '';
+    try { pic = SG.Portrait ? SG.Portrait.html(gen, { size: 78 }) : ''; } catch (e) { pic = ''; }
+    const W = (SG.WorldInfo || {})[gen.name];
+    const role = W && W.role ? String(W.role) : '';
+    const stat = (k, lab, v, col) => '<div class="sg-gtip-st" style="--c:' + col + '"><i>' + lab + '</i><b class="sg-num">' + v + '</b><span class="sg-gtip-bar"><i style="--v:' + Math.max(0.04, Math.min(1, v / 100)).toFixed(3) + '"></i></span><em>' + GRADE(v) + '</em></div>';
+    let h = '<div class="sg-gtip" style="--fc:' + fc + '">';
+    h += '<div class="sg-gtip-head"><div class="sg-gtip-pic">' + pic + '</div><div class="sg-gtip-id">' +
+      '<div class="sg-gtip-name">' + E(gen.name) + (lv ? '<small>' + lv + '</small>' : '') + '</div>' +
+      '<div class="sg-gtip-role"><span class="sg-gtip-off">' + E(off) + '</span>' + (f ? '<span class="sg-gtip-fac"><i></i>' + E(f.name) + '</span>' : '') + (c ? '<span class="sg-gtip-city">' + E(c.name) + '</span>' : '') + '</div>' +
+      (role ? '<div class="sg-gtip-bio">' + E(role.length > 30 ? role.slice(0, 29) + '…' : role) + '</div>' : '') +
+      '</div></div>';
+    h += '<div class="sg-gtip-stats">' + stat('war', '武力', gen.war | 0, 'var(--war-t, #a8331f)') + stat('intel', '智力', gen.intel | 0, 'var(--int-t, #2a62a3)') + stat('pol', '政治', gen.pol | 0, 'var(--pol-t, #2f6e3e)') + '</div>';
+    const meta = [];
+    meta.push('<span>忠诚 <b class="sg-num">' + (isR ? '—' : (gen.loyalty | 0)) + '</b></span>');
+    meta.push('<span>兵 <b class="sg-num">' + ((gen.troops | 0).toLocaleString('en-US')) + '</b></span>');
+    meta.push('<span>训练 <b class="sg-num">' + (gen.training | 0) + '</b></span>');
+    const rec = gen.record || {};
+    if (rec.battles) meta.push('<span>战绩 <b class="sg-num">' + (rec.wins | 0) + '/' + (rec.battles | 0) + '</b></span>');
+    if (rec.duels) meta.push('<span>单挑 <b class="sg-num">' + (rec.duels | 0) + '</b></span>');
+    h += '<div class="sg-gtip-meta">' + meta.join('') + '</div>';
+    // 必杀、计策、装备
+    const extra = [];
+    try { const sp = SG.Specials && SG.Specials.of ? SG.Specials.of(gen) : null; if (sp && sp.name) extra.push('<div class="sg-gtip-row"><i>必杀</i><span class="sg-gtip-sp">' + E(sp.name) + '</span></div>'); } catch (e) { /* 无必杀 */ }
+    try {
+      const T = SG.Tactics, ts = (gen.tactics || []).map(id => T && T.byId ? T.byId(id) : null).filter(Boolean).slice(0, 5);
+      if (ts.length) extra.push('<div class="sg-gtip-row"><i>计策</i><span>' + ts.map(t => '<em>' + E(t.name) + '</em>').join('') + '</span></div>');
+    } catch (e) { /* 无计策 */ }
+    try {
+      const sl = SG.Items && SG.Items.slots ? SG.Items.slots(gen) : null, SS = SG.ShopScreen;
+      if (sl && SS && SS.icon) { const ic = Object.keys(sl).filter(k => sl[k]).map(k => SS.icon(sl[k].id, 28)); if (ic.length) extra.push('<div class="sg-gtip-row"><i>装备</i><span class="sg-gtip-gear">' + ic.join('') + '</span></div>'); }
+    } catch (e) { /* 无装备 */ }
+    if (extra.length) h += '<div class="sg-gtip-x">' + extra.join('') + '</div>';
+    return h + '</div>';
+  };
   // 头像名片（HTML 字符串）：头像 + 姓名 + 一行副标题 + 一行数据。俘虏处置、登用确认等对话框的说明区使用。
   // opts：{ sub: 副标题 HTML, stats: 数据 HTML（缺省 武 智 政）, mood }
   UI.genCard = function (who, opts) {
@@ -442,11 +500,86 @@
     const P = SG.Portrait;
     let face = '';
     if (P) { try { face = P.html(gen, { size: UI.facePx(FACE_REM.card), className: 'sg-gencard-face', mood: opts.mood }); } catch (e) { face = ''; } }
+    // 第十一版：三项能力各成一枚小牌（字、数、细条、品第），不再是一行灰字
+    const chip = (lab, v, c) => '<span class="sg-gencard-st" style="--c:' + c + ';--v:' + Math.max(0, Math.min(1, (+v || 0) / 100)).toFixed(2) + '"><i>' + lab + '</i><b>' + v + '</b><span class="sg-gencard-bar"><span></span></span><em>' + GRADE(+v || 0) + '</em></span>';
     const stats = opts.stats !== undefined ? opts.stats
-      : (gen.war !== undefined ? `武 <b>${gen.war}</b>　智 <b>${gen.intel}</b>　政 <b>${gen.pol}</b>` : '');
-    return '<span class="sg-gencard">' + face + '<span class="sg-gencard-text"><span class="sg-gencard-name">' + SG.esc(gen.name || '') + '</span>' +
+      : (gen.war !== undefined ? chip('武', gen.war, '#a8331f') + chip('智', gen.intel, '#2a62a3') + chip('政', gen.pol, '#2f6e3e') : '');
+    const g = SG.G, f = g && g.factions && gen.faction >= 0 ? g.factions[gen.faction] : null;
+    const fc = f && f.color ? f.color : '#8a7a5e';
+    return '<span class="sg-gencard" style="--fc:' + fc + '">' + face + '<span class="sg-gencard-text"><span class="sg-gencard-name">' + SG.esc(gen.name || '') + '</span>' +
       (opts.sub ? '<span class="sg-gencard-sub">' + opts.sub + '</span>' : '') +
       (stats ? '<span class="sg-gencard-stats">' + stats + '</span>' : '') + '</span></span>';
+  };
+
+  // 第十一版：登用结果的大场面（点击可跳过）→ Promise
+  //   成功：纸卷横展，头像跃出，金墨四射、花瓣飞散，「登用成功」逐字落笔，朱印「归心」重重盖下（画面一震），配「求贤」大成短乐
+  //   失败：画面褪灰，头像转身淡去，墨滴自卷上垂下，「登用未成」字迹下沉，灰印「婉拒」斜落，枯叶飘坠，配「求贤」失手短乐
+  UI.recruitFx = function (who, ok, opts) {
+    const gen = genOf(who);
+    opts = opts || {};
+    if (!gen || !L.toasts) return Promise.resolve();
+    const lite = motionOff();
+    let r = null;
+    try { if (SG.Sfx && typeof SG.Sfx.cmdSting === 'function') r = SG.Sfx.cmdSting('hire', ok ? 'great' : 'miss'); } catch (e) { r = null; }
+    try { if (SG.Sfx) { if (!r) SG.Sfx.play(ok ? 'fx-great' : 'fx-miss', 0.8); if (ok) setTimeout(() => { try { SG.Sfx.play('fx-seal', 0.9); } catch (e) { /* 无音频 */ } }, lite ? 200 : 1150); } } catch (e) { /* 无音频 */ }
+    const g = SG.G, f = g && g.factions && gen.faction >= 0 ? g.factions[gen.faction] : null;
+    const pf = g && g.factions && g.player >= 0 ? g.factions[g.player] : null;
+    const fc = ok ? ((pf && pf.color) || '#a8331f') : '#6f6862';
+    let pic = '';
+    try { if (SG.Portrait) pic = SG.Portrait.html(gen, { size: 150, className: 'sg-rfx-face', mood: ok ? 'win' : 'angry' }); } catch (e) { pic = ''; }
+    const big = (ok ? opts.title || '登用成功' : opts.title || '登用未成').split('').map((ch, i) => '<span style="--i:' + i + '">' + ch + '</span>').join('');
+    const line = ok ? SG.esc(gen.name) + '<small>加入' + SG.esc(pf ? pf.name : '我') + '军</small>' : SG.esc(gen.name) + '<small>另有志向</small>';
+    const st = gen.war !== undefined ? '<span class="sg-rfx-st"><i>武</i>' + gen.war + '</span><span class="sg-rfx-st"><i>智</i>' + gen.intel + '</span><span class="sg-rfx-st"><i>政</i>' + gen.pol + '</span>' : '';
+    // 金墨放射（成功）/ 墨滴（失败）
+    let svg = '';
+    if (ok) {
+      let p = '';
+      for (let i = 0; i < 18; i++) {
+        const a = (i / 18) * Math.PI * 2 + (i % 2 ? 0.08 : -0.05), r0 = 70 + (i % 3) * 8, r1 = 190 + ((i * 37) % 90);
+        p += '<path d="M' + (Math.cos(a) * r0).toFixed(1) + ' ' + (Math.sin(a) * r0).toFixed(1) + ' L' + (Math.cos(a) * r1).toFixed(1) + ' ' + (Math.sin(a) * r1).toFixed(1) + '" stroke-width="' + (i % 3 === 0 ? 11 : i % 3 === 1 ? 6 : 3.5) + '" style="--i:' + (i % 6) + '"/>';
+      }
+      svg = '<svg class="sg-rfx-burst" viewBox="-300 -300 600 600" aria-hidden="true"><filter id="sg-rfx-rough"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>' +
+        '<circle class="sg-rfx-ring" r="120" fill="none" stroke-width="16" filter="url(#sg-rfx-rough)"/><g class="sg-rfx-rays" fill="none" stroke-linecap="round" filter="url(#sg-rfx-rough)">' + p + '</g></svg>';
+    } else {
+      let p = '';
+      for (let i = 0; i < 11; i++) {
+        const x = 6 + i * 8.8 + ((i * 13) % 5), h = 18 + ((i * 29) % 34);
+        p += '<path d="M' + x + ' 0 C' + (x - 0.6) + ' ' + (h * 0.4) + ' ' + (x + 0.7) + ' ' + (h * 0.7) + ' ' + x + ' ' + h + '" stroke-width="' + (2.2 + (i % 3) * 1.3) + '" vector-effect="non-scaling-stroke" style="--i:' + (i % 5) + '"/>';
+      }
+      svg = '<svg class="sg-rfx-drips" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><g fill="#2b2523" stroke="#2b2523" stroke-linecap="round">' + p + '</g></svg>';
+    }
+    let parts = '';
+    const n = lite ? 0 : ok ? 30 : 12;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + ((i * 7) % 5) * 0.13, d = ok ? 160 + ((i * 53) % 220) : 0;
+      const dx = ok ? Math.cos(a) * d : ((i * 47) % 100 - 50) * 9, dy = ok ? Math.sin(a) * d * 0.7 : 220 + ((i * 31) % 160);
+      parts += '<span class="' + (ok ? (i % 3 ? 'is-gold' : 'is-petal') : 'is-leaf') + '" style="--dx:' + dx.toFixed(0) + 'px;--dy:' + dy.toFixed(0) + 'px;--r:' + ((i * 67) % 360) + 'deg;--d:' + (ok ? 0.55 + (i % 6) * 0.05 : 0.5 + (i % 6) * 0.22).toFixed(2) + 's;--x0:' + (ok ? 0 : ((i * 61) % 100 - 50) * 9) + 'px"></span>';
+    }
+    const d = document.createElement('div');
+    d.className = 'sg-rfx ' + (ok ? 'is-ok' : 'is-fail') + (lite ? ' is-lite' : '');
+    d.style.setProperty('--fc', fc);
+    d.setAttribute('role', 'status');
+    d.innerHTML = '<div class="sg-rfx-wash"></div>' + (ok ? svg : '') + '<div class="sg-rfx-parts">' + parts + '</div>' +
+      '<div class="sg-rfx-band">' + (ok ? '' : svg) + '<div class="sg-rfx-pic">' + pic + '</div><div class="sg-rfx-txt"><div class="sg-rfx-big">' + big + '</div>' +
+      '<div class="sg-rfx-name">' + line + '</div>' + (st ? '<div class="sg-rfx-stats">' + st + '</div>' : '') + '</div>' +
+      '<div class="sg-rfx-seal">' + (ok ? '归心' : '婉拒') + '</div></div>';
+    L.toasts.appendChild(d);
+    const hold = opts.hold > 0 ? opts.hold : lite ? 1400 : ok ? 3000 : 2900;
+    return new Promise(res => {
+      let done = false, t1 = 0;
+      const end = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(t1);
+        document.removeEventListener('keydown', key, true);
+        d.classList.add('is-out');
+        setTimeout(() => { d.remove(); res(); }, lite ? 60 : 380);
+      };
+      t1 = setTimeout(end, hold);
+      d.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); end(); });
+      const key = e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(); } };
+      document.addEventListener('keydown', key, true);
+    });
   };
 
   // 文字中提到的武将（以及势力名 → 其君主）前加行内小头像；每个名字只加第一次出现。
@@ -1505,11 +1638,15 @@
   // ---- 纸签提示（UI-V4 §4.7）：鼠标悬停 350 ms 或长按；不遮住目标，留在视口内 ----
   let tipEl = null, tipTimer = 0;
   function hideTip() { clearTimeout(tipTimer); if (tipEl) { tipEl.remove(); tipEl = null; } }
-  function showTip(target, html) {
+  function showTip(target, html, cls) {
     hideTip();
     if (!target.isConnected) return;
     ensure();
-    const t = tipEl = el('div', 'sg-tip', typeof html === 'function' ? html() : html);
+    const body = typeof html === 'function' ? html() : html;
+    if (!body) return;
+    // 第十一版：富名片（武将、装备）带 is-rich：自己的版式与入场动画
+    if (!cls && /^<div class="sg-(gtip|itip)\b/.test(body)) cls = 'is-rich';
+    const t = tipEl = el('div', 'sg-tip' + (cls ? ' ' + cls : ''), body);
     t.setAttribute('role', 'tooltip');
     L.toasts.appendChild(t);
     const r = target.getBoundingClientRect(), tw = t.offsetWidth, th = t.offsetHeight;
@@ -1542,20 +1679,34 @@
   (function hookDataTips() {
     if (typeof document === 'undefined') return;
     let cur = null, lp = 0;
-    const tipOf = e => { const t = e.target && e.target.closest ? e.target.closest('[data-tip]') : null; return t && !t._tipHooked ? t : null; };
+    // 祖先已有自己的纸签（UI.tip / data-tip）时让给它
+    const hooked = x => { for (let a = x; a && a !== document.body; a = a.parentElement) if (a._tipHooked || (a.hasAttribute && a.hasAttribute('data-tip'))) return true; return false; };
+    // 第十一版：除 data-tip 外，物品图标（data-item）悬停出装备名片，武将头像悬停出武将名片
+    const pick = e => {
+      const tg = e.target && e.target.closest ? e.target : null;
+      if (!tg) return null;
+      const d = tg.closest('[data-tip]');
+      if (d) return d._tipHooked ? null : { el: d, html: () => d.getAttribute('data-tip') };
+      if (tg.closest('.sg-tip, [data-no-card], .dfx-root, .sg-shop-card')) return null;
+      const it = tg.closest('.sg-ia[data-item], .sg-shop-icon[data-item]');
+      if (it) return hooked(it) || !(SG.ShopScreen && SG.ShopScreen.tipCard) ? null : { el: it, html: () => SG.ShopScreen.tipCard(it.getAttribute('data-item')) };
+      const p = tg.closest('.sg-portrait');
+      if (p && !hooked(p) && p.getBoundingClientRect().width <= 132) { const gen = genFromEl(p); if (gen) return { el: p, html: () => UI.genTip(gen) }; }
+      return null;
+    };
     document.addEventListener('pointerover', e => {
       if (e.pointerType !== 'mouse') return;
-      const t = tipOf(e);
+      const pk = pick(e), t = pk ? pk.el : null;
       if (t === cur) return;
       cur = t; clearTimeout(tipTimer);
       if (!t) { hideTip(); return; }
-      tipTimer = setTimeout(() => { if (cur === t) showTip(t, t.getAttribute('data-tip')); }, 350);
+      tipTimer = setTimeout(() => { if (cur === t) showTip(t, pk.html); }, pk.html.length === 0 && t.hasAttribute('data-tip') ? 350 : 380);
     }, true);
     document.addEventListener('pointerdown', e => {
       clearTimeout(lp);
       if (e.pointerType === 'mouse') { hideTip(); cur = null; return; }
-      const t = tipOf(e);
-      if (t) lp = setTimeout(() => { showTip(t, t.getAttribute('data-tip')); setTimeout(hideTip, 2600); }, 450);
+      const pk = pick(e);
+      if (pk) lp = setTimeout(() => { showTip(pk.el, pk.html); setTimeout(hideTip, 3200); }, 450);
     }, true);
     ['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, () => clearTimeout(lp), true));
   })();

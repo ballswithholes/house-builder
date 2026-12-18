@@ -4275,6 +4275,8 @@
       const d = document.createElement('div');
       d.className = 'sg-portrait' + (opts.className ? ' ' + opts.className : '');
       d.style.width = d.style.height = size + 'px';
+      // 悬停名片（ui.js）按 data-gen 找武将
+      if (gen && typeof gen === 'object' && typeof gen.id === 'number') d.dataset.gen = gen.id;
       const img = document.createElement('img');
       img.alt = (typeof gen === 'string' ? gen : gen && gen.name) || '';
       img.draggable = false;
@@ -4344,7 +4346,8 @@
         mark = ` data-sgp="${id}"`;
         enqueue(gen, o, true).then(u => { if (u && isRaster(u)) for (const im of document.querySelectorAll('img[data-sgp="' + id + '"]')) im.src = u; });
       }
-      return `<span class="sg-portrait sg-portrait-inline${opts.className ? ' ' + opts.className : ''}" style="width:${size}px;height:${size}px"><img src="${url}" alt="${alt}" width="${size}" height="${size}" draggable="false"${mark}></span>`;
+      const dg = gen && typeof gen === 'object' && typeof gen.id === 'number' ? ` data-gen="${gen.id}"` : '';
+      return `<span class="sg-portrait sg-portrait-inline${opts.className ? ' ' + opts.className : ''}"${dg} style="width:${size}px;height:${size}px"><img src="${url}" alt="${alt}" width="${size}" height="${size}" draggable="false"${mark}></span>`;
     },
     // 预生成当前游戏所有在世武将（势力色边框），sizes 为 CSS 像素列表
     preloadState(state, sizes) {

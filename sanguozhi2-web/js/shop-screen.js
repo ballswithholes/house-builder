@@ -227,6 +227,42 @@
     h += '</div>';
     return h;
   }
+  // ---- 第十一版：悬停装备名片（UI 的纸签，is-rich）：品级色带、大图标、名字按品级加重、属性逐行、特技、典故 ----
+  // x = 物品编号或装备条目（带强化后的 stats）；opts：{ gen（比较 / 需求）, note }
+  const RT_GLOW = { common: '#9aa3ad', uncommon: '#5fae6e', rare: '#4a8fdc', epic: '#a464d8', legendary: '#f0a52a' };
+  function tipCard(x, opts) {
+    opts = opts || {};
+    const id = typeof x === 'string' ? x : x && x.id;
+    const def = id && I() && I().get(id);
+    if (!def) return '';
+    const it = x && typeof x === 'object' && x.stats ? x : def;
+    const rar = def.rarity in RT_GLOW ? def.rarity : 'common';
+    const R = D().rarities[rar] || {}, T = D().types[def.type] || {};
+    const sub = [(D().slots[def.slot] || {}).name, T.name, (D().cultures[def.culture] || {}).name].filter(Boolean).join(' · ');
+    const K = D().statKeys, rows = [];
+    for (const [k, v] of Object.entries(it.stats || {})) {
+      const sk = K[k];
+      if (Array.isArray(v)) { rows.push('<span><i>' + esc(sk ? sk.name : k) + '</i><b>' + esc(v.join('/')) + '</b></span>'); continue; }
+      if (typeof v !== 'number') continue;
+      if (k === 'gift' && v === 1) { rows.push('<span><i>宜作礼物</i><b></b></span>'); continue; }
+      const u = !sk ? '' : sk.unit === '%' ? '%' : sk.unit === 's' ? ' 秒' : sk.unit === 'm' ? ' 米' : '';
+      const val = sk && sk.unit === 'x' ? '×' + v : (v > 0 ? '+' : '') + v;
+      const bad = k === 'fireWeak' ? v > 0 : v < 0;
+      rows.push('<span><i>' + esc(sk ? sk.name : k) + '</i><b class="' + (bad ? 'is-bad' : 'is-good') + '">' + esc(val + u) + '</b></span>');
+    }
+    let h = '<div class="sg-itip r-' + rar + '" style="--rc:' + (RT_INK[rar] || '#555c64') + ';--rg:' + RT_GLOW[rar] + '">';
+    h += '<div class="sg-itip-band"><b>' + esc(R.name || '') + '</b><em>' + esc(R.alias || '') + '</em></div>';
+    h += '<div class="sg-itip-main"><div class="sg-itip-ic">' + icon(id, 68) + '</div><div class="sg-itip-body">' +
+      '<div class="sg-itip-name">' + esc(I().displayName ? I().displayName(it) : def.name) + '</div>' +
+      (def.orig ? '<div class="sg-itip-orig">' + esc(def.orig) + '</div>' : '') +
+      '<div class="sg-itip-sub">' + esc(sub) + '</div></div></div>';
+    if (rows.length) h += '<div class="sg-itip-stats">' + rows.join('') + '</div>';
+    if (def.ability) h += '<div class="sg-itip-ab"><b>「' + esc(def.ability.name) + '」</b>' + esc(def.ability.desc) + '</div>';
+    const rq = reqText(opts.gen, def); if (rq) h += '<div class="sg-itip-req">' + rq + '</div>';
+    if (opts.note) h += '<div class="sg-itip-note">' + opts.note + '</div>';
+    if (def.source && def.source.note) { const n = String(def.source.note); h += '<div class="sg-itip-lore">' + (SRC[def.source.kind] ? '【' + SRC[def.source.kind] + '】' : '') + esc(n.length > 64 ? n.slice(0, 63) + '…' : n) + '</div>'; }
+    return h + '</div>';
+  }
   // 与该武将同一部位现有装备的比较（属性差：绿 / 红）
   function compareHtml(gen, it) {
     const cur = Gr().item(gen, it.slot);
@@ -594,6 +630,7 @@
   ShopScreen.icon = icon;
   ShopScreen.card = card;
   ShopScreen.statsText = statsText;
+  ShopScreen.tipCard = tipCard;
   ShopScreen.giftMsg = giftMsg;      // 测试与人物菜单用：赐宝物结果的文字（换装代价与赏赐所得分开）
   ShopScreen.shieldOff = shieldOff;  // 换上双手兵器会卸下的盾（没有则 null）
   ShopScreen.TYPE_GLYPH = TYPE_GLYPH;

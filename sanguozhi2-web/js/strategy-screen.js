@@ -915,9 +915,17 @@
 
     async hireResult(target, recruiter, c, promise) {
       // 第四版：许以官职（TITLES §6.7）——成功时立即授官（礼金照付、小仪式），失败时什么也不付
-      const hired = promise && SG.Titles ? SG.Titles.hireWithPromise(target, recruiter, G().player, c.id) : null;
-      if (hired ? hired.hired : SG.Commands.hire(target, recruiter, G().player, c.id)) {
-        sfx('win', 0.5);
+      // 第十一版：结果由 UI.recruitFx 的大场面（含「求贤」短乐）揭示，这一次不再自动演小卷轴
+      const DF = SG.DomesticFx;
+      if (DF) DF.mute = Object.assign(DF.mute || {}, { hire: 1 });
+      let hired = null, ok = false;
+      try {
+        hired = promise && SG.Titles ? SG.Titles.hireWithPromise(target, recruiter, G().player, c.id) : null;
+        ok = !!(hired ? hired.hired : SG.Commands.hire(target, recruiter, G().player, c.id));
+      } finally { if (DF && DF.mute) DF.mute.hire = 0; }
+      if (UI().recruitFx) await UI().recruitFx(target, ok);
+      else sfx(ok ? 'win' : 'fx-miss', 0.5);
+      if (ok) {
         await UI().say(target.name + '：久闻明公大名，愿效犬马之劳！\n（' + target.name + '加入了我军）', target, CINNABAR, { mood: 'win', sub: genSub(target) });
         if (hired && hired.office && SG.TitleUI) await SG.TitleUI.ceremony(hired.office);
       } else {
@@ -1288,8 +1296,8 @@
           '<div class="sg-lvup-head"><b class="sg-lvup-name">' + SG.esc(gen.name) + '</b> 升至 <b class="sg-lvup-lv">' + e.level + '</b> 级' +
           (x.to - x.from > 1 ? '<span class="sg-muted">（连升 ' + (x.to - x.from) + ' 级）</span>' : '') + '</div>' +
           '<div class="sg-lvup-exp">' + expBar(e.pct) + '<span>+' + x.exp + '<span class="sg-muted">　' + (e.max ? '已满级' : e.exp + ' / ' + e.next) + '</span></span></div>' +
-          (learn.length ? '<div class="sg-lvup-new">' + learn.map(t => '<span class="sg-lvup-slot">' + t + '</span>').join(' ') + '</div>' : '') +
-          (learned ? '<div class="sg-lvup-new">习得' + learned + '</div>' : '') +
+          (learn.length ? '<div class="sg-lvup-new"><i class="sg-lvup-badge">新</i>' + learn.map(t => '<span class="sg-lvup-slot">' + t + '</span>').join(' ') + '</div>' : '') +
+          (learned ? '<div class="sg-lvup-new"><i class="sg-lvup-badge">得</i>习得' + learned + '</div>' : '') +
           '</div></div>';
       });
       const tail = rest.length ? '<div class="sg-lvup-rest"><span class="sg-muted">其余出阵</span> ' +
