@@ -51,6 +51,7 @@ html.sg-ink {
   /* 三系与增减：往矿物颜料的色调收一点（朱砂、石青、石绿） */
   --war: #b5412e; --int: #3f6590; --pol: #4a8466; --war-t: #9c2f1f; --int-t: #335a86; --pol-t: #2a6143;
   --good: #245f30; --good-hi: #9fd09c; --bad-hi: #f09480; --bad: #96291a;
+  --rt-epic: #6f35a3;
   --sh-1: 0 1px 2px rgba(0, 0, 0, .3);
   --sh-2: 0 8px 22px -8px rgba(0, 0, 0, .55), 0 1px 3px rgba(0, 0, 0, .28);
   --sh-3: var(--ik-shadow);
