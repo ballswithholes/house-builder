@@ -896,7 +896,7 @@ html.sg-ink .sgd-rib i.fin.ink span { color: #fff8ea; }
 html.sg-ink .sgd-rib .sep { color: rgba(239, 230, 210, .7); }
 html.sg-ink .sgd-rib .sep.fin { color: var(--ik-zhu-pale); }
 html.sg-ink .sgd-hint span { background: var(--ink-paper); }
-/* 连击数、连段横幅、终结技名：朱 / 墨的毛笔字，纸色的晕（原是金色渐变字） */
+/* 连击数、连段横幅：朱 / 墨的毛笔字，纸色的晕（原是金色渐变字）。终结技名、开场的对阵、过场与胜负的大字归 css/ink-fx.css */
 html.sg-ink .sgd-combo, html.sg-ink .sgd-chain { --c-strong: var(--ink-zhu); }
 html.sg-ink:is(html, #ui) .sgd-combo b, html.sg-ink:is(html, #ui) .sgd-chain b { background: none; color: var(--ink-zhu); -webkit-text-fill-color: currentColor; -webkit-text-stroke: 0; filter: none; text-shadow: var(--ik-halo); }
 html.sg-ink:is(html, #ui) .sgd-chain.k-brk b { color: var(--ik-ink-2); }
@@ -904,8 +904,6 @@ html.sg-ink .sgd-combo span, html.sg-ink .sgd-combo em, html.sg-ink .sgd-chain s
 html.sg-ink .sgd-chain.k-brk span { color: var(--ik-ink-2); }
 html.sg-ink .sgd-seal8 { color: #fff8ea; background: var(--ink-zhu); border-color: var(--ik-zhu-lo); border-radius: 1px; box-shadow: inset 0 0 0 1px rgba(255, 244, 228, .35), 0 .15em .4em rgba(0, 0, 0, .3); }
 html.sg-ink .sgd-fin em { color: var(--ik-ink-2); text-shadow: var(--ik-halo); }
-html.sg-ink .sgd-fin strong { font-family: var(--f-brush); font-weight: 400; color: var(--ink-ink); -webkit-text-stroke: 0; text-shadow: var(--ik-halo); }
-html.sg-ink .sgd-fin.skb strong { color: var(--ink-zhu); }
 /* 飘字：墨色的数，重击与会心转朱 */
 html.sg-ink .sgd-dmg { color: var(--ink-ink); text-shadow: var(--ik-halo); -webkit-text-stroke: 0; }
 html.sg-ink .sgd-dmg.g { color: var(--int-t); }
@@ -936,17 +934,6 @@ html.sg-ink .sgd-tb.pa:not(.ready) { color: rgba(232, 238, 242, .5); border-colo
 html.sg-ink .sgd-tb.pa.ready .cd { background: #d5e1e8; box-shadow: none; }
 html.sg-ink .sgd-tb.sk { background: radial-gradient(circle at 50% 35%, rgba(59, 54, 51, .76), rgba(19, 17, 16, .72)); color: var(--ink-paper); }
 html.sg-ink .sgd-tb.sk:not(.ready) { color: rgba(239, 230, 210, .5); border-color: rgba(239, 230, 210, .25); }
-/* 开场的对阵、过场、胜负 */
-html.sg-ink .sgd-vs::before { background: linear-gradient(0deg, rgba(30, 26, 25, .82) 0%, rgba(30, 26, 25, .52) 45%, rgba(30, 26, 25, 0) 100%); }
-html.sg-ink .sgd-vs .p .n { font-family: var(--f-brush); font-weight: 400; color: var(--ink-paper); }
-html.sg-ink .sgd-vs .p .w { color: #ddd4c1; }
-html.sg-ink .sgd-vs .x { color: #fff8ea; text-shadow: 0 0 .2em var(--ink-zhu), 0 .08em 0 var(--ik-zhu-lo); }
-html.sg-ink .sgd-cut .sgd-port { border-color: var(--ink-paper); }
-html.sg-ink .sgd-win .g { color: var(--ink-zhu); }
-html.sg-ink .sgd-win.lose .g { color: var(--ik-ink-2); }
-html.sg-ink .sgd-win .n { font-family: var(--f-brush); font-weight: 400; color: var(--ink-ink); text-shadow: var(--ik-halo); }
-html.sg-ink .sgd-win .s { color: var(--ik-ink-2); text-shadow: var(--ik-halo); }
-html.sg-ink .sgd-win .h { color: var(--ik-ink-3); text-shadow: var(--ik-halo); }
 /* 说明卡（旧式）与出招表：墨底、毛边框；题名一笔朱；去掉金属斜面与扫描线 */
 html.sg-ink .sgd-card { color: var(--ink-paper); background: var(--ik-wash); border-color: var(--ik-black); border-radius: 2px; border-image: var(--ik-frame); box-shadow: var(--ik-shadow); --c-strong: var(--ik-text-hi); }
 html.sg-ink .sgd-card h2 { font-family: var(--f-brush); font-weight: 400; color: var(--ink-paper); text-shadow: 0 2px 0 rgba(0, 0, 0, .5); }
@@ -1331,29 +1318,8 @@ html.sg-ink .sg-tny-sum .k { color: #ddd4c1; }
 html.sg-ink .sg-tny-sum .inj { color: var(--bad-hi); }
 
 
-/* ---------------------------------------------------------------- 内政演出的画卡（js/domestic-fx.js）：只管卡上的小件 -- */
-/* 卡面、题头、竖幅与画的设色，连同必杀的喊字、合战的跳字与印，都在 css/ink-fx.css（那边管「演出」），这里不重复 */
-html.sg-ink .dfx-card::before { opacity: .5; background: radial-gradient(60% 40% at 80% 85%, rgba(30, 26, 25, .12), transparent), radial-gradient(50% 50% at 15% 30%, rgba(30, 26, 25, .08), transparent); }
-/* 题头：一抹淡彩（各指令的本色调进纸里），字是墨色 */
-html.sg-ink .dfx-sub { color: var(--ik-ink-2); opacity: 1; }
-html.sg-ink .dfx-actor .sg-portrait { box-shadow: 0 0 0 2px var(--ink-ink), 0 4px 10px rgba(0, 0, 0, .3); border-radius: 2px; }
-html.sg-ink .dfx-actor .dfx-plate { background: var(--ink-ink); color: var(--ink-paper); box-shadow: none; border-radius: 1px; }
-html.sg-ink .dfx-ribbon { color: var(--ink-ink); background: var(--ik-tx-paper) 0 0 / 320px 320px, #f7f1e3; box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .5), 0 0 0 1px var(--ik-pline); --c-strong: var(--ink-ink); }
-html.sg-ink .dfx-chip b.is-gain, html.sg-ink .dfx-chip i { color: var(--good); }
-html.sg-ink .dfx-chip b.is-cost, html.sg-ink .dfx-chip i.is-cost { color: var(--bad); }
-html.sg-ink .dfx-chip i.is-amber { color: #8a5a12; }
-html.sg-ink .dfx-fore, html.sg-ink .dfx-miss, html.sg-ink .dfx-caption { color: var(--ik-ink-2); }
-html.sg-ink .dfx-slbl, html.sg-ink .dfx-hint { color: var(--ik-ink-3); }
-html.sg-ink .dfx-sbar { border-radius: 0; background: rgba(30, 26, 25, .14); }
-html.sg-ink .dfx-sbar > i { border-radius: 0; background: var(--ink-ink); }
-html.sg-ink .dfx-sbar.is-up > i { background: var(--ink-zhu); }
-html.sg-ink .dfx-good { color: var(--ink-paper); background: radial-gradient(circle at 35% 30%, #4a4541, #1e1a19); box-shadow: 0 0 0 2px var(--ink-paper), 0 0 0 4px var(--ink-ink), 0 4px 8px rgba(0, 0, 0, .4); }
-html.sg-ink .dfx-seal { background: var(--ink-zhu); color: #fff8ea; box-shadow: inset 0 0 0 3px #fff8ea, inset 0 0 0 5px var(--ink-zhu), 0 2px 0 rgba(94, 27, 19, .5); }
-html.sg-ink .dfx-light { background: linear-gradient(105deg, transparent 30%, rgba(255, 252, 244, .55) 50%, transparent 70%); }
-html.sg-ink .dfx-warm { background: radial-gradient(80% 70% at 50% 40%, rgba(239, 230, 210, .3), rgba(239, 230, 210, .08) 60%, transparent); }
-html.sg-ink .dfx-vig { box-shadow: inset 0 0 60px 18px rgba(30, 26, 25, .5); }
-html.sg-ink .dfx-skiphint { color: rgba(239, 230, 210, .82); }
-html.sg-ink .dfx-tag { background: var(--ink-zhu); color: #fff8ea; box-shadow: 0 0 0 1px var(--ik-zhu-lo); border-radius: 1px; }
+/* 内政演出的画卡（.dfx-*）、必杀的喊字（.sg-spcut-*）、合战的跳字与印（.sg-clash-pop / .sg-clash-stamp）、
+   单挑的对阵 / 过场 / 胜负 / 终结技名（.sgd-vs / .sgd-cut / .sgd-win / .sgd-fin strong）都归 css/ink-fx.css（那边管「演出」），本文件不碰。 */
 
 /* ---------------------------------------------------------------- 城景（js/city-view.js）· 台词字幕（js/voice.js）· 旧式指令格 -- */
 html.sg-ink .sg-cv-label { background: rgba(30, 26, 25, .88); color: var(--ink-paper); border-color: var(--ik-black); border-radius: 2px; box-shadow: inset 0 0 0 1px var(--ik-line-soft), 0 2px 6px rgba(0, 0, 0, .3); --c-strong: var(--ik-text-hi); }
