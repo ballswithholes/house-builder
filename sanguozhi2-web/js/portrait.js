@@ -902,7 +902,10 @@
     const fc = o.color;
     const lo = o.lod;
     S.defs.push(`<linearGradient id="${S.id('fg')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${mix(fc, '#ffffff', 0.3)}"/><stop offset="0.45" stop-color="${fc}"/><stop offset="1" stop-color="${mix(fc, '#000000', 0.5)}"/></linearGradient>`);
-    S.defs.push(`<linearGradient id="${S.id('gg')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c0"/><stop offset="0.5" stop-color="${GOLD}"/><stop offset="1" stop-color="#8a5a1e"/></linearGradient>`);
+    // 水墨画风（<html class="sg-ink">）：框上的金线换成墨线（势力色的色带照旧）
+    const inkF = typeof document !== 'undefined' && document.documentElement.classList.contains('sg-ink');
+    S.defs.push(inkF ? `<linearGradient id="${S.id('gg')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5e5650"/><stop offset="0.5" stop-color="#2a2523"/><stop offset="1" stop-color="#1E1A19"/></linearGradient>`
+      : `<linearGradient id="${S.id('gg')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c0"/><stop offset="0.5" stop-color="${GOLD}"/><stop offset="1" stop-color="#8a5a1e"/></linearGradient>`);
     let s = '';
     const bw = lo === 0 ? 13 : 11;
     // 外框：势力色带（挖空中间）
