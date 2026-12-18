@@ -568,7 +568,9 @@
     return h('div', 'sg-sec', '<span class="sg-sec-t">' + title + '</span>' + (right ? '<span class="sg-sec-r">' + right + '</span>' : ''), parent);
   }
   const itemName = it => (SG.Items && SG.Items.displayName ? SG.Items.displayName(it) : it.name);
-  const rarityColor = r => { try { return SG.Items.data.rarities[r].color; } catch (e) { return ''; } };
+  // 第八版：纸面主题（sg-ink）上用深一档的品级字色（style.css 的 --rt-*）；原来的浅色是给深底配的
+  const RT_INK = { common: '#555c64', uncommon: '#2f6e3e', rare: '#2a62a3', epic: '#7a3bb0', legendary: '#8f5208' };
+  const rarityColor = r => { if (document.documentElement.classList.contains('sg-ink') && RT_INK[r]) return RT_INK[r]; try { return SG.Items.data.rarities[r].color; } catch (e) { return ''; } };
 
   // ---------------------------------------------------------------- 各页 --
   const BUILD = {

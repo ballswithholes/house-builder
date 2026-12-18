@@ -162,7 +162,9 @@
   }
 
   // ------------------------------------------------------------------ 图标与文字 --
-  const rarityColor = r => { const R = D() && D().rarities[r]; return R ? R.color : '#9aa3ad'; };
+  // 第八版：纸面主题（sg-ink）上用深一档的品级色（字与图标框都在纸上）
+  const RT_INK = { common: '#555c64', uncommon: '#2f6e3e', rare: '#2a62a3', epic: '#7a3bb0', legendary: '#8f5208' };
+  const rarityColor = r => { if (document.documentElement.classList.contains('sg-ink') && RT_INK[r]) return RT_INK[r]; const R = D() && D().rarities[r]; return R ? R.color : '#9aa3ad'; };
   function icon(id, size, opts) {
     opts = opts || {};
     const it = I() && I().get(id);

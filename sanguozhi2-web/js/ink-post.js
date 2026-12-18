@@ -30,23 +30,25 @@
     sat: 0.88,          // 设色：保留多少彩度（第七版由 0.5 提到 0.88：画面不再灰淡）
     wash: 0.92,         // 颜料罩在纸上的浓度（1 = 颜色 × 纸色）
     lift: 0.4,          // 调子提亮的程度（中间调留给纸；第七版减半，颜色更实）
-    cun: 0.5,           // 陡坡上的山石的墨纹（山石的竖向墨纹）
-    slope: 0.18,        // 陡坡整体罩一层淡墨（山是墨色的，平地是淡彩）
-    inkDark: 0.3,       // 暗处沉成墨色的门槛（亮度）
-    line: 0.9,          // 墨线的浓度
-    lineW: 1.15,        // 墨线的粗细（1080p 下的像素）
-    edge0: 0.012, edge1: 0.045,   // 深度突变的门槛（相对深度）
-    cline: 0.35,        // 色块边缘的积色（水色画的边）
+    cun: 0.75,          // 陡坡上的山石的墨纹（山石的竖向墨纹；第八版 0.5 → 0.75）
+    slope: 0.26,        // 陡坡整体罩一层淡墨（山是墨色的，平地是淡彩）
+    inkDark: 0.33,      // 暗处沉成墨色的门槛（亮度）
+    line: 1,            // 墨线的浓度
+    lineW: 1.6,         // 墨线的粗细（1080p 下的像素；第八版 1.15 → 1.6，笔线更像毛笔勾的）
+    edge0: 0.009, edge1: 0.04,    // 深度突变的门槛（相对深度）
+    cline: 0.55,        // 色块边缘的积色（水色画的边）
+    wobble: 1.3,        // 墨线手绘的抖动（像素）
+    stroke: 0.08,       // 色块里顺着一个方向的笔触（刷痕）
     mist: 0.6,          // 远处化入纸色的程度
     mist0: 0.42, mist1: 0.97,     // 烟云起止（相对远裁面的线性深度）
     sky: 1,             // 天：留白 + 远山（0 = 保留原来的天）
     hills: 1,           // 远山剪影的浓度
     sun: 0.75,          // 朱日
     sunAz: -0.9, sunEl: 0.2,
-    grain: 0.075,       // 纸纹
-    blotch: 0.05,       // 水痕的浓淡
+    grain: 0.1,         // 纸纹
+    blotch: 0.08,       // 水痕的浓淡
     vignette: 0.12,     // 四边略沉（旧纸）
-    soften: 0.6,        // 色块化开
+    soften: 0.75,       // 色块化开
   };
   const params = Object.assign({}, DEFAULTS);
   let wipeT0 = 0, wipeMs = 700;
@@ -64,7 +66,7 @@ uniform vec2 uRes; uniform vec3 uPaper; uniform vec3 uPaper2; uniform vec3 uInk;
 uniform float uNear; uniform float uFar; uniform float uOrtho;
 uniform mat4 uProjInv; uniform mat4 uCamWorld;
 uniform float uWipe;
-uniform float uAmount, uSat, uWash, uLift, uCun, uSlope, uInkDark, uLine, uLineW, uEdge0, uEdge1, uCline, uMist, uMist0, uMist1, uSky, uHills, uSun, uSunAz, uSunEl, uGrain, uBlotch, uVignette, uSoften;
+uniform float uAmount, uSat, uWash, uLift, uCun, uSlope, uInkDark, uLine, uLineW, uEdge0, uEdge1, uCline, uMist, uMist0, uMist1, uSky, uHills, uSun, uSunAz, uSunEl, uGrain, uBlotch, uVignette, uSoften, uWobble, uStroke;
 const vec3 LUMA = vec3( 0.3, 0.59, 0.11 );
 float hash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
 float vnoise( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
@@ -113,15 +115,28 @@ void main() {
   // 水痕的浓淡（低频）
   float bl = isSky ? fbm( vUv * uRes / ( 190.0 * sc ) ) : fbm( wp.xz * 0.11 + wp.y * 0.05 );
   col *= 1.0 + uBlotch * ( bl - 0.5 ) * 2.0;
+  // 笔触：色块里大致顺着一个斜向的刷痕（方向只微微摆动，转得多了会成一圈圈的等高线；画在世界里，镜头移动时不滑）
+  if ( ! isSky ) {
+    float ang = 0.62 + ( vnoise( wp.xz * 0.03 + 3.7 ) - 0.5 ) * 0.5;
+    vec2 sd2 = vec2( cos( ang ), sin( ang ) );
+    float across = dot( wp.xz, vec2( - sd2.y, sd2.x ) );
+    float sk = vnoise( vec2( dot( wp.xz, sd2 ) * 0.5, across * 4.0 + wp.y * 2.0 ) ) * 0.65 + vnoise( vec2( dot( wp.xz, sd2 ) * 1.3, across * 11.0 ) + 5.1 ) * 0.35;
+    col *= 1.0 + uStroke * ( sk - 0.5 ) * 2.0;
+  }
   // ---- 墨线：深度的二阶差（平面上为零，轮廓与转折处非零）× 线性深度 = 相对的深度突变
   vec2 e = px * uLineW * sc;
-  float dl = texture2D( tDepth, vUv - vec2( e.x, 0.0 ) ).x, dr = texture2D( tDepth, vUv + vec2( e.x, 0.0 ) ).x;
-  float du = texture2D( tDepth, vUv + vec2( 0.0, e.y ) ).x, dd = texture2D( tDepth, vUv - vec2( 0.0, e.y ) ).x;
+  // 手绘的抖动：勾线时取样的位置随一张低频噪声偏一点（线随之弯曲、粗细不匀）
+  vec2 jq = ( vec2( vnoise( vUv * uRes / ( 9.0 * sc ) ), vnoise( vUv * uRes / ( 9.0 * sc ) + 11.3 ) ) - 0.5 ) * px * uWobble * 2.0 * sc;
+  vec2 q = vUv + jq;
+  float dq = texture2D( tDepth, q ).x;
+  float dl = texture2D( tDepth, q - vec2( e.x, 0.0 ) ).x, dr = texture2D( tDepth, q + vec2( e.x, 0.0 ) ).x;
+  float du = texture2D( tDepth, q + vec2( 0.0, e.y ) ).x, dd = texture2D( tDepth, q - vec2( 0.0, e.y ) ).x;
   float dmin = min( min( dl, dr ), min( du, dd ) );
   // 陡坡：罩淡墨 + 山石的墨纹（沿坡向下的断续墨纹）
   if ( ! isSky ) {
-    vec3 Px = viewPos( vUv + vec2( e.x, 0.0 ), dr ) - P0, Py = viewPos( vUv + vec2( 0.0, e.y ), du ) - P0;
-    vec3 Qx = P0 - viewPos( vUv - vec2( e.x, 0.0 ), dl ), Qy = P0 - viewPos( vUv - vec2( 0.0, e.y ), dd );
+    vec3 Pq = viewPos( q, dq );                    // 法线用与墨线同一组（抖动后的）取样
+    vec3 Px = viewPos( q + vec2( e.x, 0.0 ), dr ) - Pq, Py = viewPos( q + vec2( 0.0, e.y ), du ) - Pq;
+    vec3 Qx = Pq - viewPos( q - vec2( e.x, 0.0 ), dl ), Qy = Pq - viewPos( q - vec2( 0.0, e.y ), dd );
     if ( abs( Qx.z ) < abs( Px.z ) ) Px = Qx;
     if ( abs( Qy.z ) < abs( Py.z ) ) Py = Qy;
     vec3 nW = normalize( mat3( uCamWorld ) * cross( Px, Py ) );
@@ -132,7 +147,7 @@ void main() {
     col = mix( col, uInk, clamp( cun, 0.0, 1.0 ) * steep * uCun );
   }
   float zn = linZ( min( d, dmin ) );
-  float lap = abs( dl + dr + du + dd - 4.0 * d );
+  float lap = abs( dl + dr + du + dd - 4.0 * dq );
   float rel = uOrtho > 0.5 ? lap * ( uFar - uNear ) / max( zn, 1e-3 ) : lap * zn * ( uFar - uNear ) / ( uFar * uNear );
   float edge = smoothstep( uEdge0, uEdge1, rel );
   // 色块的边：亮度的差（淡淡的积色，不是硬线）

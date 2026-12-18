@@ -59,7 +59,7 @@ html.sg-fm-on #ui,html.sg-fm-on .sg-title,html.sg-fm-on .sg-toasts{visibility:hi
 .fm-btn:hover,.fm-btn:focus-visible{background:rgba(30,26,25,.16);outline:none}
 .fm-btn.is-main{background:#B8392A;color:#F6EFDF;box-shadow:none;font-family:var(--f-brush);font-size:1.35rem;letter-spacing:.2em;padding:.45rem 1.8rem}
 .fm-btn.is-on{background:#1E1A19;color:#EFE6D2}
-.fm-btn[disabled]{opacity:.45;cursor:default}
+.fm-btn[disabled]{opacity:.6;filter:saturate(.35);cursor:default}
 .fm-hint{font-size:.88rem;color:#5b4c46}
 /* 出招表 */
 .fm-ml{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(30,26,25,.45)}
