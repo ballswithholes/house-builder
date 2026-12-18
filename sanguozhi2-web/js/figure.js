@@ -6399,6 +6399,8 @@
   for (const k in CL) clipsOut[k] = { dur: CL[k].dur, loop: CL[k].loop, desc: CL[k].desc };
 
   SG.Figure = {
+    // 第七版（单挑模式）：外部模块登记自己的动作片段（同 defClip / varClip 的参数；登记后各兵器架势按需编译）
+    defineClip: defClip, defineMoveClip: varClip,
     general, soldier, horse, weapon, shield, preload, stats, toAnimationClip, clearCache, crowd,
     crowdClips: CROWD_CLIPS.slice(), crowdMountClips: Object.keys(MOUNT_CLIPS),
     clips: clipsOut, horseClips: HCLIPS,
