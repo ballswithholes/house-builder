@@ -1,7 +1,7 @@
 // Character reference export driver.
 //   node run-export.mjs [--from 1] [--to N] [--out out/characters] [--no-glb] [--url http://127.0.0.1:8765/character-export/export.html]
 // Serve the repository root first (ES modules need http):  python3 -m http.server 8765 --bind 127.0.0.1   (from the repo root)
-import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+const { chromium } = await import('playwright').catch(() => import('/opt/node22/lib/node_modules/playwright/index.mjs'));   // npm i playwright
 import fs from 'fs';
 import path from 'path';
 
