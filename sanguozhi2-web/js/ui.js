@@ -458,7 +458,8 @@
     let lv = '';
     try { if (SG.Progress && SG.Progress.expInfo) lv = 'Lv ' + SG.Progress.expInfo(gen).level; } catch (e) { lv = ''; }
     let pic = '';
-    try { pic = SG.Portrait ? SG.Portrait.html(gen, { size: 78 }) : ''; } catch (e) { pic = ''; }
+    // 与「对话说话人」同一尺寸：进局时已预生成（并存盘），悬停名片立即有图
+    try { pic = SG.Portrait ? SG.Portrait.html(gen, { size: UI.facePx(FACE_REM.say) }) : ''; } catch (e) { pic = ''; }
     const W = (SG.WorldInfo || {})[gen.name];
     const role = W && W.role ? String(W.role) : '';
     const stat = (k, lab, v, col) => '<div class="sg-gtip-st" style="--c:' + col + '"><i>' + lab + '</i><b class="sg-num">' + v + '</b><span class="sg-gtip-bar"><i style="--v:' + Math.max(0.04, Math.min(1, v / 100)).toFixed(3) + '"></i></span><em>' + GRADE(v) + '</em></div>';

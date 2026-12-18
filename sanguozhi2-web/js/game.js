@@ -629,6 +629,27 @@
       title.classList.add('is-intro');
       setTimeout(() => { try { SG.Sfx && SG.Sfx.play && SG.Sfx.play('fx-seal'); } catch (e) { /* 忽略 */ } }, 1750);
       setTimeout(() => title.classList.remove('is-intro'), 3200);
+      // 第三十一版：入场动画放完、玩家看菜单的这几秒里，先把本剧本诸君主（与简介里提到的武将）的头像画好——存盘里有的直接取用——
+      // 再把他们的语音包下载下来：进「选择君主」时头像立即可见，悬停试听不必等包
+      setTimeout(() => {
+        if (!title.isConnected || title.style.display === 'none' || !SG.G || !SG.G.factions) return;
+        const g = SG.G, rulers = g.factions.filter(f => f.alive).map(f => g.ruler(f.id)).filter(Boolean);
+        try {
+          if (SG.Portrait && SG.UI.facePx && SG.UI.FACE_REM) {
+            const F = SG.UI.FACE_REM, item = SG.UI.facePx(F.item), say = SG.UI.facePx(F.say), card = SG.UI.facePx(F.card);
+            // 人在外层：同一人的几种尺寸连着画（三维胸像只渲染一次）
+            for (const ru of rulers) {
+              SG.Portrait.preload([ru], { size: item });
+              SG.Portrait.preload([ru], { size: card, mood: 'win' });
+              SG.Portrait.preload([ru], { size: 112 });
+            }
+            const intro = String((SG.ScenarioData && SG.ScenarioData.Intro) || '');
+            const named = g.generals.filter(x => !x.dead && x.name && x.name.length > 1 && intro.includes(x.name)).slice(0, 10);
+            for (const x of named) SG.Portrait.preload([x], { size: say });
+          }
+        } catch (e) { /* 只是预热 */ }
+        try { if (SG.Voice && SG.Voice.warm) SG.Voice.warm(rulers); } catch (e) { /* 只是预热 */ }
+      }, 3400);
       // 游戏中「读取」：菜单记下档位后重新载入页面，这里直接读入，跳过标题
       let bootSlot = null;
       try { bootSlot = sessionStorage.getItem('sanguozhi2_boot_load'); if (bootSlot) sessionStorage.removeItem('sanguozhi2_boot_load'); } catch (e) { bootSlot = null; }
@@ -797,6 +818,8 @@
       const g = SG.G;
       const factions = g.factions.filter(f => f.alive).map((f, i) => ({ f, n: g.cityCount(f.id), i }))
         .sort((a, b) => (b.n - a.n) || (a.i - b.i)).map(o => o.f);
+      // 诸君主的名句先解码（包在标题画面已下载；此时已有声音许可），悬停试听立即开口
+      try { if (SG.Voice && SG.Voice.warm) SG.Voice.warm(factions.map(f => g.ruler(f.id))); } catch (e) { /* 只是预热 */ }
       for (;;) {
         const items = factions.map(f => item(
           swatch(f.color) + ' ' + SG.esc(g.ruler(f.id).name),
@@ -870,6 +893,7 @@
     async pickRulerIn(row) {
       const g = SG.G, FI = SG.FactionInfo || {};
       const fs = row.fs;
+      try { if (SG.Voice && SG.Voice.warm) SG.Voice.warm(fs.map(f => g.ruler(f.id))); } catch (e) { /* 只是预热 */ }
       for (;;) {
         const items = fs.map(f => {
           const ru = g.ruler(f.id);

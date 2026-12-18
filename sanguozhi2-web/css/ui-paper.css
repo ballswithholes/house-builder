@@ -421,6 +421,7 @@ html.sg-ink .sg-tip .sg-gtip { width: 21rem; font-size: max(var(--fs-min), .88re
 html.sg-ink .sg-tip .sg-gtip-head { position: relative; display: flex; gap: 13px; align-items: center; padding: 13px 14px 11px; background: linear-gradient(100deg, color-mix(in srgb, var(--fc) 24%, transparent) 0%, transparent 64%); border-bottom: 1px solid rgba(30, 26, 25, .16); }
 html.sg-ink .sg-tip .sg-gtip-pic { flex: none; width: 78px; height: 78px; border: 2px solid #1e1a19; border-radius: 3px; overflow: hidden; background: #e8dec8; box-shadow: 0 0 0 3px #F3EDDF, 0 0 0 5px var(--fc), 0 5px 10px -4px rgba(0, 0, 0, .5); animation: sg-gtip-pic .45s .04s cubic-bezier(.2, .9, .25, 1.2) both; }
 html.sg-ink .sg-tip .sg-gtip-pic .sg-portrait { display: block; width: 78px !important; height: 78px !important; }
+html.sg-ink .sg-tip .sg-gtip-pic .sg-portrait img { width: 100%; height: 100%; }
 @keyframes sg-gtip-pic { from { transform: scale(.7) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
 html.sg-ink .sg-tip .sg-gtip-id { min-width: 0; flex: 1; }
 html.sg-ink .sg-tip .sg-gtip-name { position: relative; display: inline-flex; align-items: center; gap: 8px; font-family: var(--f-brush); font-size: 1.8rem; line-height: 1.15; color: #0e0c0b; letter-spacing: .06em; padding-bottom: 4px; }

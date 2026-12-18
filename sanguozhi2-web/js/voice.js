@@ -878,6 +878,26 @@
         .then(b => !!b, () => false);
     } catch (e) { return Promise.resolve(false); }
   }
+  // warm(speakers, { sig = true }): fetch the packs these speakers use before anyone hovers them (the title screen calls it for the
+  // scenario's rulers while the player reads the menu), then, once the browser allows audio, decode their signature lines one
+  // by one so the ruler-select preview speaks the moment its fanfare ends. Never throws; resolves when done.
+  function warm(list, opts) {
+    try {
+      init();
+      if (settings.language === 'off' || settings.volume <= 0) return Promise.resolve(false);
+      const gens = (list || []).filter(Boolean);
+      if (!gens.length) return Promise.resolve(false);
+      const sig = !(opts && opts.sig === false);
+      return Promise.resolve(SG.VoiceManifest ? true : manifestP).then(() => preload(gens)).then(() => {
+        if (!sig || !ctxOf()) return true;
+        let i = 0;
+        return new Promise(done => {
+          const step = () => { if (i >= gens.length) { done(true); return; } prime(gens[i++], 'sig').then(() => setTimeout(step, 20), () => setTimeout(step, 20)); };
+          step();
+        });
+      }, () => false);
+    } catch (e) { return Promise.resolve(false); }
+  }
   // a clip the QA gate dropped (tools/voice-build/qa.py): another variant of the cue, else the cue's fallback chain in the same pack
   function fixClip(line) {
     if (!line.clipId || clipEntry(line.pack, line.clipId)) return;
@@ -940,14 +960,14 @@
   }
 
   // ---------------------------------------------------------------- init: manifest, codec probe, cue registry, hooks --
-  let inited = false, probed = false;
+  let inited = false, probed = false, manifestP = null;
   function init() {
     if (inited) return;
     inited = true;
     try {
       const VD = D();
       if (VD && SG.Reg && SG.Reg.voiceCues) for (const [id, c] of Object.entries(VD.CUES)) if (!SG.Reg.voiceCues.has(id)) SG.Reg.voiceCues.def(id, c);
-      if (!SG.VoiceManifest && typeof document !== 'undefined') loadScript(base + 'voice/manifest.js').then(() => probe());
+      if (!SG.VoiceManifest && typeof document !== 'undefined') manifestP = loadScript(base + 'voice/manifest.js').then(ok => { probe(); return ok; });
       else probe();
       setTimeout(() => { try { Hooks.install(); } catch (e) { if (typeof console !== 'undefined') console.warn('SG.Voice hooks', e); } }, 0);
     } catch (e) { /* 忽略 */ }
@@ -1569,7 +1589,7 @@
 
   // ---------------------------------------------------------------- export --
   const Voice = {
-    init, say, cry, crowd, readAloud, profile, linguaOf, linguaRaw, usableLingua, pickLine, preload, prime, settings, log, hooks: Hooks, distinctRate,
+    init, say, cry, crowd, readAloud, profile, linguaOf, linguaRaw, usableLingua, pickLine, preload, prime, warm, settings, log, hooks: Hooks, distinctRate,
     loadPack, decodeClip, onClashContact, codec: null, clashCtx: null, warmBattle, warmDuel, warmCrowd, warmCries,
     get busy() { const t = now(); return active.some(a => a.end > t); },
     get active() { const t = now(); return active.filter(a => a.end > t).map(a => ({ cue: a.cue, pri: a.pri, side: a.side, scene: a.scene, left: +(a.end - t).toFixed(2) })); },

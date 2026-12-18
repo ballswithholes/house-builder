@@ -19,7 +19,7 @@
          music(kind[, culture | { suite, culture }]) setMusic(on) musicOn musicKind
          setCulture(culture) culture  setMusicVolume(v)  stinger(kind[, { speed, force, suite, crit }])
          第四版：setSuite(ruler | null) suite fanfare(ruler, { duck }) → 秒 | 0   cmdSting(id, tier, { family, answerFamily, fast, headMotif })
-                 previewRuler(ruler)（选君主画面：号令 → 停留 1.2 秒后试听地图曲与名句）  stopPreview([restore])
+                 previewRuler(ruler)（选君主画面：号令 → 停留 0.9 秒后试听地图曲与名句）  stopPreview([restore])
                  voiceBus() → { ctx, input, hall }  duckForVoice(sec)  setVoiceVolume(v)  setMasterVolume(v)  setSfxVolume(v)
                  settings（AUDIO-V4 §B10.4 各行的当前值）  defineSfx(name, recipe)  sfxNames()
    曲目 kind：title map battle battle-defend duel victory defeat ending council clash fanfare
@@ -746,7 +746,7 @@
     if (previewTimer) { clearTimeout(previewTimer); previewTimer = 0; }
     if (!name) return;
     const alive = () => tok === previewTok;
-    // 停留 0.3 秒才奏号令（列表上快速划过不连响），再过 1.2 秒换成他的地图乐章并说出他的名句
+    // 停留 0.3 秒才奏号令（列表上快速划过不连响），再过 0.9 秒换成他的地图乐章并说出他的名句（包已在标题画面预先载入）
     previewTimer = setTimeout(() => {
       fanfareImpl(name, { duck: 0.35 });
       // 名句的语音包趁号令这 1.2 秒先载入、解码。第一次悬停时包还没到：以前只等 120 毫秒，等不到就用程序化喊叫顶替，
@@ -765,7 +765,7 @@
         };
         if (!ready || typeof ready.then !== 'function') speak();
         else { ready.then(speak, speak); setTimeout(speak, 4000); }
-      }, 1200);
+      }, 900);
     }, 300);
   }
   // 人声闪避（§B10.2）：音乐总线压到 0.5（起 60 ms），片段结束后 400 ms 恢复；短乐 / 号令正在压低主曲时不再叠加

@@ -25,6 +25,7 @@
    SG.Portrait.html(gen, opts)    → 内嵌 HTML 片段 <span class="sg-portrait sg-portrait-inline"><img></span>
                                      （UI.choose 的 label 等 HTML 字符串用；opts.size 缺省 32）
    SG.Portrait.preloadState(state = SG.G, sizes = [44, 96]) → Promise，预生成全部在世武将
+   SG.Portrait.store              → 头像存盘（IndexedDB；第三十一版）：画过的头像下次打开直接取用。{ state, size, ready, clear() }
    SG.Portrait.cultures           → 已实现的文化代号列表（DESIGN-V2 §6 全部 15 种 + 第三版 india / africa / moor）
    SG.Portrait.stats              → { built, rastered, maxSliceMs, totalMs, genMs, encMs } 性能统计
 
@@ -4153,6 +4154,101 @@
     }
     return e;
   }
+  // ---- 头像存盘（第三十一版）-------------------------------------------------------------------------------
+  // 画好的头像（PNG dataURL）存进浏览器的 IndexedDB；下次打开游戏直接取用，不必再逐张渲染三维胸像（每张约 40 ms 主线程，
+  // 第一张另有约 0.3 s 的着色器编译）。键 = 内存缓存的键 + 胸像所看的武将字段（姓名、文化、武、智）。
+  // 美术代码改了旧图就作废：指纹 = STORE_VER + 头像入口函数的源码散列；指纹不同整库清空。改头像画法的细节时把 STORE_VER 加一。
+  // 隐私模式、没有 IndexedDB、打不开或出错：安静地退回「每次重画」。
+  const STORE_VER = 'p31';
+  const Store = (function () {
+    const DBN = 'sanguozhi2_portraits', OS = 'png', MAX = 4000, FP = '__fp';
+    let state = 'idle', db = null, keys = null, ready = Promise.resolve(false), flushT = 0;
+    const queued = new Map();
+    // 指纹：STORE_VER + 头像画法几个入口函数的源码散列（改了胸像 / 人物 / 画风的入口就自动作废；改更深的细节时手动加 STORE_VER）
+    function fingerprint() {
+      let s = STORE_VER;
+      try {
+        const A = SG.Avatar3D, F = SG.Figure, DS = SG.DuelStyle;
+        for (const f of [paintPortrait, buildSvg3, A && A.bust, F && F.general, DS && DS.styleFigure]) {
+          if (typeof f === 'function') { const t = Function.prototype.toString.call(f); s += '|' + hashStr(t).toString(36) + '.' + t.length; }
+        }
+      } catch (e) { /* 忽略 */ }
+      return s;
+    }
+    function open() {
+      if (state !== 'idle') return ready;
+      state = 'opening';
+      ready = new Promise(res => {
+        let done = false;
+        const fin = ok => { if (done) return; done = true; state = ok ? 'ready' : 'off'; if (!ok) keys = null; res(ok); };
+        setTimeout(() => fin(false), 2500);           // 有的隐私模式会一直挂着：不等
+        try {
+          if (typeof indexedDB === 'undefined' || !indexedDB || !canRaster()) { fin(false); return; }
+          const rq = indexedDB.open(DBN, 1);
+          rq.onupgradeneeded = () => { try { rq.result.createObjectStore(OS); } catch (e) { /* 已有 */ } };
+          rq.onerror = rq.onblocked = () => fin(false);
+          rq.onsuccess = () => {
+            db = rq.result;
+            try {
+              const fp = fingerprint();
+              const tx = db.transaction(OS, 'readwrite'), os = tx.objectStore(OS);
+              const reset = () => { os.clear(); os.put(fp, FP); keys = new Set(); };
+              const g = os.get(FP);
+              g.onsuccess = () => {
+                if (g.result !== fp) { reset(); return; }
+                const k = os.getAllKeys();
+                k.onsuccess = () => { keys = new Set(k.result); keys.delete(FP); if (keys.size > MAX) reset(); };
+              };
+              tx.oncomplete = () => fin(!!keys);
+              tx.onerror = tx.onabort = () => fin(false);
+            } catch (e) { fin(false); }
+          };
+        } catch (e) { fin(false); }
+      });
+      return ready;
+    }
+    function get(k) {
+      return new Promise(res => {
+        try {
+          const rq = db.transaction(OS, 'readonly').objectStore(OS).get(k);
+          rq.onsuccess = () => res(typeof rq.result === 'string' ? rq.result : null);
+          rq.onerror = () => res(null);
+        } catch (e) { res(null); }
+      });
+    }
+    function flush() {
+      flushT = 0;
+      if (!db || !queued.size || state !== 'ready') return;
+      const items = [...queued];
+      queued.clear();
+      try {
+        const tx = db.transaction(OS, 'readwrite'), os = tx.objectStore(OS);
+        for (const [k, v] of items) os.put(v, k);
+        tx.oncomplete = () => { if (keys) for (const [k] of items) keys.add(k); };
+      } catch (e) { /* 存满 / 出错：这一批不存 */ }
+    }
+    function put(k, v) {
+      if (state !== 'ready' || !keys || keys.has(k) || keys.size + queued.size >= MAX) return;
+      queued.set(k, v);
+      if (!flushT) flushT = setTimeout(flush, 600);
+    }
+    return {
+      open, get, put,
+      has: k => state === 'ready' && !!keys && keys.has(k),
+      forget: k => { if (keys) keys.delete(k); },
+      get state() { return state; },
+      get ready() { return ready; },
+      get size() { return keys ? keys.size : 0; },
+      // 测试 / 调试：清空存盘
+      clear() { return open().then(ok => { if (!ok || !db) return false; queued.clear(); return new Promise(r => { try { const tx = db.transaction(OS, 'readwrite'), os = tx.objectStore(OS); os.clear(); os.put(fingerprint(), FP); tx.oncomplete = () => { keys = new Set(); r(true); }; tx.onerror = () => r(false); } catch (e) { r(false); } }); }); },
+    };
+  })();
+  function storeKey(r, gen) {
+    if (!use3d()) return r.key + '|2';
+    const g = typeof gen === 'string' ? findGen(gen) : gen;
+    return r.key + '|3|' + (g ? [g.name, g.culture || '', g.war, g.intel].join(',') : '');
+  }
+
   // 任务队列：时间片内 生成 → 画到 CPU 画布 → 编码 PNG（dataURL）。
   // 单片预算 SLICE 毫秒（超出预算前最多再完成一张），片与片之间让出主线程。
   const queue = [];
@@ -4205,11 +4301,13 @@
     let url;
     try { url = pj.c.toDataURL('image/png'); stats.rastered++; } catch (e) { console.warn('portrait', e); url = pj.fallback(); }
     stats.encMs += performance.now() - te;
+    if (pj.pk && pj.ver === dataVersion && isRaster(url)) Store.put(pj.pk, url);
     pj.done(finish(pj.key, url, pj.ver));
   }
   function slice() {
     const t0 = performance.now();
-    let waitChrome = null, nJobs = 0, lastPx = 0;
+    let waitChrome = null, waitStore = false, nJobs = 0, lastPx = 0;
+    if (Store.state === 'idle') Store.open();
     while ((painted || queue.length) && performance.now() - t0 < SLICE) {
       if (painted) { encodePainted(); continue; }
       const job = queue[0];
@@ -4220,6 +4318,24 @@
       const pp = pending.get(r.key);
       if (pp) { queue.shift(); pp.then(job.res); continue; }
       if (!canRaster()) { queue.shift(); const su = svgUrl(buildSvg(r.sp, r.o)); remember(r.key, su); job.res(su); continue; }
+      // 存盘刚在打开（通常几十毫秒）：等它，免得把存着的头像白画一遍
+      if (Store.state === 'opening') { waitStore = true; break; }
+      const pk = storeKey(r, job.gen);
+      if (Store.has(pk)) {
+        queue.shift();
+        const ver = dataVersion;
+        let sdone;
+        const sP = new Promise(ok => { sdone = ok; });
+        pending.set(r.key, sP);
+        sP.then(job.res);
+        stats.stored = (stats.stored || 0) + 1;
+        Store.get(pk).then(u => {
+          if (u && isRaster(u)) { sdone(finish(r.key, u, ver)); return; }
+          Store.forget(pk); pending.delete(r.key);
+          enqueue(job.gen, job.opts, true).then(sdone);
+        });
+        continue;
+      }
       // 背景 / 边框尚未就绪：等它解码完再继续（不占主线程）
       const chP = chrome(r.o);
       if (!chP.ready) { waitChrome = chP; break; }
@@ -4239,7 +4355,7 @@
         paintPortrait(ctx, r.sp, r.o, chP.value, typeof job.gen === 'string' ? findGen(job.gen) : job.gen);
         stats.genMs += performance.now() - tg;
         // 同步编码放到下一步（toBlob 依赖空闲时段，主线程忙时会被集中强制执行，造成长卡顿）
-        painted = { c, key: r.key, ver, done, fallback };
+        painted = { c, key: r.key, ver, done, fallback, pk };
       } catch (e) {
         console.warn('portrait', e);
         done(finish(r.key, fallback(), ver));
@@ -4250,7 +4366,8 @@
     stats.totalMs += dt;
     if (dt > 40) { stats.slow = stats.slow || []; if (stats.slow.length < 10) stats.slow.push([Math.round(dt), nJobs, lastPx]); }
     pumping = false;
-    if (waitChrome && !painted) waitChrome.then(v => { waitChrome.ready = true; waitChrome.value = v; pump(); }, () => { waitChrome.ready = true; waitChrome.value = { bg: null, frame: null, w: 0 }; pump(); });
+    if (waitStore && !painted) Store.ready.then(() => pump());
+    else if (waitChrome && !painted) waitChrome.then(v => { waitChrome.ready = true; waitChrome.value = v; pump(); }, () => { waitChrome.ready = true; waitChrome.value = { bg: null, frame: null, w: 0 }; pump(); });
     else pump();
   }
 
@@ -4361,6 +4478,7 @@
     },
     cultures: Object.keys(CULT),
     stats,
+    store: Store,
     _internal: { hashStr, Rng, resolveSpec, buildSvg, buildParts, normOpts, paintMarkup, clipMap, chrome, paintPortrait, CULT },
   };
   let cssDone = false;
