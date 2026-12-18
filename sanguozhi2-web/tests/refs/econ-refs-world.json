@@ -32,14 +32,14 @@
   {
    "seed": 1,
    "city": "beiping",
-   "gen": "李儒",
+   "gen": "公孙瓒",
    "kind": "land",
    "roll": 3,
    "r": {
     "kind": "land",
-    "g0": 22,
+    "g0": 18,
     "pct": 0,
-    "gain": 22,
+    "gain": 18,
     "roll": 3,
     "mods": {
      "gear": 0,
@@ -51,14 +51,14 @@
   {
    "seed": 1,
    "city": "beiping",
-   "gen": "李儒",
+   "gen": "公孙瓒",
    "kind": "industry",
    "roll": 3,
    "r": {
     "kind": "industry",
-    "g0": 22,
+    "g0": 18,
     "pct": 0,
-    "gain": 22,
+    "gain": 18,
     "roll": 3,
     "mods": {
      "gear": 0,
@@ -70,178 +70,7 @@
   {
    "seed": 1,
    "city": "beiping",
-   "gen": "李儒",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 22,
-    "pct": 0,
-    "gain": 22,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
-   "city": "nanpi",
-   "gen": "袁绍",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 21,
-    "pct": 0,
-    "gain": 21,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
-   "city": "nanpi",
-   "gen": "袁绍",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 21,
-    "pct": 0,
-    "gain": 21,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
-   "city": "nanpi",
-   "gen": "袁绍",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 21,
-    "pct": 0,
-    "gain": 21,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
-   "city": "jinyang",
-   "gen": "张杨",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 17,
-    "pct": 0,
-    "gain": 17,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
-   "city": "jinyang",
-   "gen": "张杨",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 17,
-    "pct": 0,
-    "gain": 17,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
-   "city": "jinyang",
-   "gen": "张杨",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 17,
-    "pct": 0,
-    "gain": 17,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
-   "city": "ye",
-   "gen": "张郃",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 18,
-    "pct": 0,
-    "gain": 18,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
-   "city": "ye",
-   "gen": "张郃",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 18,
-    "pct": 0,
-    "gain": 18,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
-   "city": "ye",
-   "gen": "张郃",
+   "gen": "公孙瓒",
    "kind": "town",
    "roll": 3,
    "r": {
@@ -259,8 +88,179 @@
   },
   {
    "seed": 1,
+   "city": "nanpi",
+   "gen": "赵云",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 20,
+    "pct": 0,
+    "gain": 20,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "nanpi",
+   "gen": "赵云",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 20,
+    "pct": 0,
+    "gain": 20,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "nanpi",
+   "gen": "赵云",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 20,
+    "pct": 0,
+    "gain": 20,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "jinyang",
+   "gen": "法正",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "jinyang",
+   "gen": "法正",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "jinyang",
+   "gen": "法正",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "ye",
+   "gen": "邓艾",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "ye",
+   "gen": "邓艾",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "ye",
+   "gen": "邓艾",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
    "city": "pingyuan",
-   "gen": "刘备",
+   "gen": "程昱",
    "kind": "land",
    "roll": 3,
    "r": {
@@ -279,7 +279,7 @@
   {
    "seed": 1,
    "city": "pingyuan",
-   "gen": "刘备",
+   "gen": "程昱",
    "kind": "industry",
    "roll": 3,
    "r": {
@@ -298,7 +298,7 @@
   {
    "seed": 1,
    "city": "pingyuan",
-   "gen": "刘备",
+   "gen": "程昱",
    "kind": "town",
    "roll": 3,
    "r": {
@@ -317,18 +317,18 @@
   {
    "seed": 1,
    "city": "beihai",
-   "gen": "简雍",
+   "gen": "孔融",
    "kind": "land",
    "roll": 3,
    "r": {
     "kind": "land",
-    "g0": 21,
-    "pct": 0.13,
-    "gain": 24,
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
     "roll": 3,
     "mods": {
-     "gear": 0.05,
-     "title": 0.08,
+     "gear": 0,
+     "title": 0,
      "project": 0
     }
    }
@@ -336,55 +336,74 @@
   {
    "seed": 1,
    "city": "beihai",
-   "gen": "简雍",
+   "gen": "孔融",
    "kind": "industry",
    "roll": 3,
    "r": {
     "kind": "industry",
-    "g0": 21,
-    "pct": 0.08,
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "beihai",
+   "gen": "孔融",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "puyang",
+   "gen": "陈登",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 23,
+    "pct": 0,
     "gain": 23,
     "roll": 3,
     "mods": {
      "gear": 0,
-     "title": 0.08,
+     "title": 0,
      "project": 0
     }
    }
   },
   {
    "seed": 1,
-   "city": "beihai",
-   "gen": "简雍",
-   "kind": "town",
+   "city": "puyang",
+   "gen": "陈登",
+   "kind": "industry",
    "roll": 3,
    "r": {
-    "kind": "town",
-    "g0": 21,
-    "pct": 0.08,
+    "kind": "industry",
+    "g0": 23,
+    "pct": 0,
     "gain": 23,
     "roll": 3,
     "mods": {
      "gear": 0,
-     "title": 0.08,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
-   "city": "puyang",
-   "gen": "夏侯渊",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 17,
-    "pct": 0,
-    "gain": 17,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
      "title": 0,
      "project": 0
     }
@@ -393,33 +412,14 @@
   {
    "seed": 1,
    "city": "puyang",
-   "gen": "夏侯渊",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 17,
-    "pct": 0,
-    "gain": 17,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
-   "city": "puyang",
-   "gen": "夏侯渊",
+   "gen": "陈登",
    "kind": "town",
    "roll": 3,
    "r": {
     "kind": "town",
-    "g0": 17,
+    "g0": 23,
     "pct": 0,
-    "gain": 17,
+    "gain": 23,
     "roll": 3,
     "mods": {
      "gear": 0,
@@ -431,14 +431,14 @@
   {
    "seed": 1,
    "city": "chenliu",
-   "gen": "曹操",
+   "gen": "董卓",
    "kind": "land",
    "roll": 3,
    "r": {
     "kind": "land",
-    "g0": 24,
+    "g0": 14,
     "pct": 0,
-    "gain": 24,
+    "gain": 14,
     "roll": 3,
     "mods": {
      "gear": 0,
@@ -450,14 +450,14 @@
   {
    "seed": 1,
    "city": "chenliu",
-   "gen": "曹操",
+   "gen": "董卓",
    "kind": "industry",
    "roll": 3,
    "r": {
     "kind": "industry",
-    "g0": 24,
+    "g0": 14,
     "pct": 0,
-    "gain": 24,
+    "gain": 14,
     "roll": 3,
     "mods": {
      "gear": 0,
@@ -469,14 +469,14 @@
   {
    "seed": 1,
    "city": "chenliu",
-   "gen": "曹操",
+   "gen": "董卓",
    "kind": "town",
    "roll": 3,
    "r": {
     "kind": "town",
-    "g0": 24,
+    "g0": 14,
     "pct": 0,
-    "gain": 24,
+    "gain": 14,
     "roll": 3,
     "mods": {
      "gear": 0,
@@ -488,6 +488,63 @@
   {
    "seed": 1,
    "city": "xiaopei",
+   "gen": "华佗",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "xiaopei",
+   "gen": "华佗",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "xiaopei",
+   "gen": "华佗",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "xiapi",
    "gen": "陶谦",
    "kind": "land",
    "roll": 3,
@@ -506,18 +563,18 @@
   },
   {
    "seed": 1,
-   "city": "xiaopei",
+   "city": "xiapi",
    "gen": "陶谦",
    "kind": "industry",
    "roll": 3,
    "r": {
     "kind": "industry",
     "g0": 21,
-    "pct": 0.05,
-    "gain": 22,
+    "pct": 0,
+    "gain": 21,
     "roll": 3,
     "mods": {
-     "gear": 0.05,
+     "gear": 0,
      "title": 0,
      "project": 0
     }
@@ -525,7 +582,7 @@
   },
   {
    "seed": 1,
-   "city": "xiaopei",
+   "city": "xiapi",
    "gen": "陶谦",
    "kind": "town",
    "roll": 3,
@@ -544,72 +601,15 @@
   },
   {
    "seed": 1,
-   "city": "xiapi",
-   "gen": "孙乾",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 22,
-    "pct": 0.08,
-    "gain": 24,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0.08,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
-   "city": "xiapi",
-   "gen": "孙乾",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 22,
-    "pct": 0.08,
-    "gain": 24,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0.08,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
-   "city": "xiapi",
-   "gen": "孙乾",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 22,
-    "pct": 0.08,
-    "gain": 24,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0.08,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
    "city": "xuchang",
-   "gen": "夏侯惇",
+   "gen": "张辽",
    "kind": "land",
    "roll": 3,
    "r": {
     "kind": "land",
-    "g0": 19,
+    "g0": 18,
     "pct": 0,
-    "gain": 19,
+    "gain": 18,
     "roll": 3,
     "mods": {
      "gear": 0,
@@ -621,14 +621,14 @@
   {
    "seed": 1,
    "city": "xuchang",
-   "gen": "夏侯惇",
+   "gen": "张辽",
    "kind": "industry",
    "roll": 3,
    "r": {
     "kind": "industry",
-    "g0": 19,
+    "g0": 18,
     "pct": 0,
-    "gain": 19,
+    "gain": 18,
     "roll": 3,
     "mods": {
      "gear": 0,
@@ -640,14 +640,14 @@
   {
    "seed": 1,
    "city": "xuchang",
-   "gen": "夏侯惇",
+   "gen": "张辽",
    "kind": "town",
    "roll": 3,
    "r": {
     "kind": "town",
-    "g0": 19,
+    "g0": 18,
     "pct": 0,
-    "gain": 19,
+    "gain": 18,
     "roll": 3,
     "mods": {
      "gear": 0,
@@ -659,14 +659,14 @@
   {
    "seed": 1,
    "city": "luoyang",
-   "gen": "司马懿",
+   "gen": "袁术",
    "kind": "land",
    "roll": 3,
    "r": {
     "kind": "land",
-    "g0": 24,
+    "g0": 18,
     "pct": 0,
-    "gain": 24,
+    "gain": 18,
     "roll": 3,
     "mods": {
      "gear": 0,
@@ -678,14 +678,14 @@
   {
    "seed": 1,
    "city": "luoyang",
-   "gen": "司马懿",
+   "gen": "袁术",
    "kind": "industry",
    "roll": 3,
    "r": {
     "kind": "industry",
-    "g0": 24,
+    "g0": 18,
     "pct": 0,
-    "gain": 24,
+    "gain": 18,
     "roll": 3,
     "mods": {
      "gear": 0,
@@ -697,14 +697,14 @@
   {
    "seed": 1,
    "city": "luoyang",
-   "gen": "司马懿",
+   "gen": "袁术",
    "kind": "town",
    "roll": 3,
    "r": {
     "kind": "town",
-    "g0": 24,
+    "g0": 18,
     "pct": 0,
-    "gain": 24,
+    "gain": 18,
     "roll": 3,
     "mods": {
      "gear": 0,
@@ -715,7 +715,7 @@
   },
   {
    "seed": 1,
-   "city": "guangling",
+   "city": "lujiang",
    "gen": "周瑜",
    "kind": "land",
    "roll": 0,
@@ -735,7 +735,7 @@
   },
   {
    "seed": 1,
-   "city": "guangling",
+   "city": "lujiang",
    "gen": "周瑜",
    "kind": "land",
    "roll": 4,
@@ -755,7 +755,7 @@
   },
   {
    "seed": 1,
-   "city": "guangling",
+   "city": "lujiang",
    "gen": "周瑜",
    "kind": "industry",
    "roll": 0,
@@ -775,7 +775,7 @@
   },
   {
    "seed": 1,
-   "city": "guangling",
+   "city": "lujiang",
    "gen": "周瑜",
    "kind": "industry",
    "roll": 4,
@@ -795,7 +795,7 @@
   },
   {
    "seed": 1,
-   "city": "guangling",
+   "city": "lujiang",
    "gen": "周瑜",
    "kind": "town",
    "roll": 0,
@@ -815,7 +815,7 @@
   },
   {
    "seed": 1,
-   "city": "guangling",
+   "city": "lujiang",
    "gen": "周瑜",
    "kind": "town",
    "roll": 4,
@@ -835,7 +835,7 @@
   },
   {
    "seed": 1,
-   "city": "mogontiacum",
+   "city": "antioch",
    "gen": "塞维鲁",
    "kind": "land",
    "roll": 0,
@@ -855,7 +855,7 @@
   },
   {
    "seed": 1,
-   "city": "mogontiacum",
+   "city": "antioch",
    "gen": "塞维鲁",
    "kind": "land",
    "roll": 4,
@@ -875,7 +875,7 @@
   },
   {
    "seed": 1,
-   "city": "mogontiacum",
+   "city": "antioch",
    "gen": "塞维鲁",
    "kind": "industry",
    "roll": 0,
@@ -895,7 +895,7 @@
   },
   {
    "seed": 1,
-   "city": "mogontiacum",
+   "city": "antioch",
    "gen": "塞维鲁",
    "kind": "industry",
    "roll": 4,
@@ -915,7 +915,7 @@
   },
   {
    "seed": 1,
-   "city": "mogontiacum",
+   "city": "antioch",
    "gen": "塞维鲁",
    "kind": "town",
    "roll": 0,
@@ -935,7 +935,7 @@
   },
   {
    "seed": 1,
-   "city": "mogontiacum",
+   "city": "antioch",
    "gen": "塞维鲁",
    "kind": "town",
    "roll": 4,
@@ -955,16 +955,16 @@
   },
   {
    "seed": 1,
-   "city": "luoyang",
-   "gen": "司马懿",
+   "city": "ye",
+   "gen": "邓艾",
    "kind": "land",
    "roll": 0,
    "stacked": true,
    "r": {
     "kind": "land",
-    "g0": 22,
+    "g0": 19,
     "pct": 0,
-    "gain": 22,
+    "gain": 19,
     "roll": 0,
     "mods": {
      "gear": 0,
@@ -975,16 +975,16 @@
   },
   {
    "seed": 1,
-   "city": "luoyang",
-   "gen": "司马懿",
+   "city": "ye",
+   "gen": "邓艾",
    "kind": "land",
    "roll": 4,
    "stacked": true,
    "r": {
     "kind": "land",
-    "g0": 26,
+    "g0": 23,
     "pct": 0,
-    "gain": 26,
+    "gain": 23,
     "roll": 4,
     "mods": {
      "gear": 0,
@@ -995,16 +995,16 @@
   },
   {
    "seed": 1,
-   "city": "luoyang",
-   "gen": "司马懿",
+   "city": "ye",
+   "gen": "邓艾",
    "kind": "industry",
    "roll": 0,
    "stacked": true,
    "r": {
     "kind": "industry",
-    "g0": 22,
+    "g0": 19,
     "pct": 0,
-    "gain": 22,
+    "gain": 19,
     "roll": 0,
     "mods": {
      "gear": 0,
@@ -1015,16 +1015,16 @@
   },
   {
    "seed": 1,
-   "city": "luoyang",
-   "gen": "司马懿",
+   "city": "ye",
+   "gen": "邓艾",
    "kind": "industry",
    "roll": 4,
    "stacked": true,
    "r": {
     "kind": "industry",
-    "g0": 26,
+    "g0": 23,
     "pct": 0,
-    "gain": 26,
+    "gain": 23,
     "roll": 4,
     "mods": {
      "gear": 0,
@@ -1035,16 +1035,16 @@
   },
   {
    "seed": 1,
-   "city": "luoyang",
-   "gen": "司马懿",
+   "city": "ye",
+   "gen": "邓艾",
    "kind": "town",
    "roll": 0,
    "stacked": true,
    "r": {
     "kind": "town",
-    "g0": 22,
+    "g0": 19,
     "pct": 0,
-    "gain": 22,
+    "gain": 19,
     "roll": 0,
     "mods": {
      "gear": 0,
@@ -1055,16 +1055,16 @@
   },
   {
    "seed": 1,
-   "city": "luoyang",
-   "gen": "司马懿",
+   "city": "ye",
+   "gen": "邓艾",
    "kind": "town",
    "roll": 4,
    "stacked": true,
    "r": {
     "kind": "town",
-    "g0": 26,
+    "g0": 23,
     "pct": 0,
-    "gain": 26,
+    "gain": 23,
     "roll": 4,
     "mods": {
      "gear": 0,
@@ -1075,7 +1075,7 @@
   },
   {
    "seed": 1,
-   "city": "xiangping",
+   "city": "pingyang",
    "gen": "姜维",
    "kind": "land",
    "roll": 0,
@@ -1095,7 +1095,7 @@
   },
   {
    "seed": 1,
-   "city": "xiangping",
+   "city": "pingyang",
    "gen": "姜维",
    "kind": "land",
    "roll": 4,
@@ -1115,7 +1115,7 @@
   },
   {
    "seed": 1,
-   "city": "xiangping",
+   "city": "pingyang",
    "gen": "姜维",
    "kind": "industry",
    "roll": 0,
@@ -1135,7 +1135,7 @@
   },
   {
    "seed": 1,
-   "city": "xiangping",
+   "city": "pingyang",
    "gen": "姜维",
    "kind": "industry",
    "roll": 4,
@@ -1155,7 +1155,7 @@
   },
   {
    "seed": 1,
-   "city": "xiangping",
+   "city": "pingyang",
    "gen": "姜维",
    "kind": "town",
    "roll": 0,
@@ -1175,7 +1175,7 @@
   },
   {
    "seed": 1,
-   "city": "xiangping",
+   "city": "pingyang",
    "gen": "姜维",
    "kind": "town",
    "roll": 4,
@@ -1195,8 +1195,3296 @@
   },
   {
    "seed": 1,
-   "city": "tara",
-   "gen": "科马克",
+   "city": "shouchun",
+   "gen": "吕蒙",
+   "kind": "land",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 19,
+    "pct": 0.22,
+    "gain": 23,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0.22,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "shouchun",
+   "gen": "吕蒙",
+   "kind": "land",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 23,
+    "pct": 0.22,
+    "gain": 28,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0.22,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "shouchun",
+   "gen": "吕蒙",
+   "kind": "industry",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 19,
+    "pct": 0.33999999999999997,
+    "gain": 25,
+    "roll": 0,
+    "mods": {
+     "gear": 0.12,
+     "title": 0.22,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "shouchun",
+   "gen": "吕蒙",
+   "kind": "industry",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 23,
+    "pct": 0.33999999999999997,
+    "gain": 31,
+    "roll": 4,
+    "mods": {
+     "gear": 0.12,
+     "title": 0.22,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "shouchun",
+   "gen": "吕蒙",
+   "kind": "town",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 19,
+    "pct": 0.22,
+    "gain": 23,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0.22,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "shouchun",
+   "gen": "吕蒙",
+   "kind": "town",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 23,
+    "pct": 0.22,
+    "gain": 28,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0.22,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "aquileia",
+   "gen": "佩蒂纳克斯",
+   "kind": "land",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 20,
+    "pct": 0,
+    "gain": 20,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "aquileia",
+   "gen": "佩蒂纳克斯",
+   "kind": "land",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 24,
+    "pct": 0,
+    "gain": 24,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "aquileia",
+   "gen": "佩蒂纳克斯",
+   "kind": "industry",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 20,
+    "pct": 0,
+    "gain": 20,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "aquileia",
+   "gen": "佩蒂纳克斯",
+   "kind": "industry",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 24,
+    "pct": 0,
+    "gain": 24,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "aquileia",
+   "gen": "佩蒂纳克斯",
+   "kind": "town",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 20,
+    "pct": 0,
+    "gain": 20,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "aquileia",
+   "gen": "佩蒂纳克斯",
+   "kind": "town",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 24,
+    "pct": 0,
+    "gain": 24,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "nanpi",
+   "gen": "赵云",
+   "kind": "land",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 18,
+    "pct": 0,
+    "gain": 18,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "nanpi",
+   "gen": "赵云",
+   "kind": "land",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "nanpi",
+   "gen": "赵云",
+   "kind": "industry",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 18,
+    "pct": 0,
+    "gain": 18,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "nanpi",
+   "gen": "赵云",
+   "kind": "industry",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "nanpi",
+   "gen": "赵云",
+   "kind": "town",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 18,
+    "pct": 0,
+    "gain": 18,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "nanpi",
+   "gen": "赵云",
+   "kind": "town",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "istakhr",
+   "gen": "阿巴尔萨姆",
+   "kind": "land",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 21,
+    "pct": 0.12,
+    "gain": 24,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0.12,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "istakhr",
+   "gen": "阿巴尔萨姆",
+   "kind": "land",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 25,
+    "pct": 0.12,
+    "gain": 28,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0.12,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "istakhr",
+   "gen": "阿巴尔萨姆",
+   "kind": "industry",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 21,
+    "pct": 0.24,
+    "gain": 26,
+    "roll": 0,
+    "mods": {
+     "gear": 0.12,
+     "title": 0.12,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "istakhr",
+   "gen": "阿巴尔萨姆",
+   "kind": "industry",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 25,
+    "pct": 0.24,
+    "gain": 31,
+    "roll": 4,
+    "mods": {
+     "gear": 0.12,
+     "title": 0.12,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "istakhr",
+   "gen": "阿巴尔萨姆",
+   "kind": "town",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 21,
+    "pct": 0.12,
+    "gain": 24,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0.12,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "istakhr",
+   "gen": "阿巴尔萨姆",
+   "kind": "town",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 25,
+    "pct": 0.12,
+    "gain": 28,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0.12,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "beiping",
+   "gen": "阳仪",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "beiping",
+   "gen": "阳仪",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "beiping",
+   "gen": "阳仪",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "nanpi",
+   "gen": "田丰",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 23,
+    "pct": 0,
+    "gain": 23,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "nanpi",
+   "gen": "田丰",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 23,
+    "pct": 0,
+    "gain": 23,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "nanpi",
+   "gen": "田丰",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 23,
+    "pct": 0,
+    "gain": 23,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "jinyang",
+   "gen": "张杨",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 17,
+    "pct": 0,
+    "gain": 17,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "jinyang",
+   "gen": "张杨",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 17,
+    "pct": 0,
+    "gain": 17,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "jinyang",
+   "gen": "张杨",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 17,
+    "pct": 0,
+    "gain": 17,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "ye",
+   "gen": "李傕",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 12,
+    "pct": 0,
+    "gain": 12,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "ye",
+   "gen": "李傕",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 12,
+    "pct": 0,
+    "gain": 12,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "ye",
+   "gen": "李傕",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 12,
+    "pct": 0,
+    "gain": 12,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "pingyuan",
+   "gen": "刘备",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "pingyuan",
+   "gen": "刘备",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "pingyuan",
+   "gen": "刘备",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "beihai",
+   "gen": "孙乾",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "beihai",
+   "gen": "孙乾",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "beihai",
+   "gen": "孙乾",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "puyang",
+   "gen": "满宠",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "puyang",
+   "gen": "满宠",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "puyang",
+   "gen": "满宠",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "chenliu",
+   "gen": "曹操",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 24,
+    "pct": 0,
+    "gain": 24,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "chenliu",
+   "gen": "曹操",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 24,
+    "pct": 0,
+    "gain": 24,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "chenliu",
+   "gen": "曹操",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 24,
+    "pct": 0,
+    "gain": 24,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "xiaopei",
+   "gen": "陶谦",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 21,
+    "pct": 0,
+    "gain": 21,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "xiaopei",
+   "gen": "陶谦",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 21,
+    "pct": 0,
+    "gain": 21,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "xiaopei",
+   "gen": "陶谦",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 21,
+    "pct": 0,
+    "gain": 21,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "xiapi",
+   "gen": "简雍",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 21,
+    "pct": 0.05,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0.05,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "xiapi",
+   "gen": "简雍",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 21,
+    "pct": 0.05,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0.05,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "xiapi",
+   "gen": "简雍",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 21,
+    "pct": 0.05,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0.05,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "xuchang",
+   "gen": "郭嘉",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "xuchang",
+   "gen": "郭嘉",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "xuchang",
+   "gen": "郭嘉",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "luoyang",
+   "gen": "董卓",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 14,
+    "pct": 0,
+    "gain": 14,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "luoyang",
+   "gen": "董卓",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 14,
+    "pct": 0,
+    "gain": 14,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "luoyang",
+   "gen": "董卓",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 14,
+    "pct": 0,
+    "gain": 14,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "ito",
+   "gen": "神功皇后",
+   "kind": "land",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "ito",
+   "gen": "神功皇后",
+   "kind": "land",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 23,
+    "pct": 0,
+    "gain": 23,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "ito",
+   "gen": "神功皇后",
+   "kind": "industry",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "ito",
+   "gen": "神功皇后",
+   "kind": "industry",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 23,
+    "pct": 0,
+    "gain": 23,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "ito",
+   "gen": "神功皇后",
+   "kind": "town",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "ito",
+   "gen": "神功皇后",
+   "kind": "town",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 23,
+    "pct": 0,
+    "gain": 23,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "lujiang",
+   "gen": "周瑜",
+   "kind": "land",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 20,
+    "pct": 0.08,
+    "gain": 22,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0.08,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "lujiang",
+   "gen": "周瑜",
+   "kind": "land",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 24,
+    "pct": 0.08,
+    "gain": 26,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0.08,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "lujiang",
+   "gen": "周瑜",
+   "kind": "industry",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 20,
+    "pct": 0.2,
+    "gain": 24,
+    "roll": 0,
+    "mods": {
+     "gear": 0.12,
+     "title": 0.08,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "lujiang",
+   "gen": "周瑜",
+   "kind": "industry",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 24,
+    "pct": 0.2,
+    "gain": 29,
+    "roll": 4,
+    "mods": {
+     "gear": 0.12,
+     "title": 0.08,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "lujiang",
+   "gen": "周瑜",
+   "kind": "town",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 20,
+    "pct": 0.08,
+    "gain": 22,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0.08,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "lujiang",
+   "gen": "周瑜",
+   "kind": "town",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 24,
+    "pct": 0.08,
+    "gain": 26,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0.08,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "aquincum",
+   "gen": "塞维鲁",
+   "kind": "land",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 20,
+    "pct": 0,
+    "gain": 20,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "aquincum",
+   "gen": "塞维鲁",
+   "kind": "land",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 24,
+    "pct": 0,
+    "gain": 24,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "aquincum",
+   "gen": "塞维鲁",
+   "kind": "industry",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 20,
+    "pct": 0,
+    "gain": 20,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "aquincum",
+   "gen": "塞维鲁",
+   "kind": "industry",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 24,
+    "pct": 0,
+    "gain": 24,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "aquincum",
+   "gen": "塞维鲁",
+   "kind": "town",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 20,
+    "pct": 0,
+    "gain": 20,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "aquincum",
+   "gen": "塞维鲁",
+   "kind": "town",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 24,
+    "pct": 0,
+    "gain": 24,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "wan",
+   "gen": "邓艾",
+   "kind": "land",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "wan",
+   "gen": "邓艾",
+   "kind": "land",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 23,
+    "pct": 0,
+    "gain": 23,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "wan",
+   "gen": "邓艾",
+   "kind": "industry",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "wan",
+   "gen": "邓艾",
+   "kind": "industry",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 23,
+    "pct": 0,
+    "gain": 23,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "wan",
+   "gen": "邓艾",
+   "kind": "town",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "wan",
+   "gen": "邓艾",
+   "kind": "town",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 23,
+    "pct": 0,
+    "gain": 23,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "dunhuang",
+   "gen": "姜维",
+   "kind": "land",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 18,
+    "pct": 0.22,
+    "gain": 22,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0.22,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "dunhuang",
+   "gen": "姜维",
+   "kind": "land",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 22,
+    "pct": 0.22,
+    "gain": 27,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0.22,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "dunhuang",
+   "gen": "姜维",
+   "kind": "industry",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 18,
+    "pct": 0.33999999999999997,
+    "gain": 24,
+    "roll": 0,
+    "mods": {
+     "gear": 0.12,
+     "title": 0.22,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "dunhuang",
+   "gen": "姜维",
+   "kind": "industry",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 22,
+    "pct": 0.33999999999999997,
+    "gain": 29,
+    "roll": 4,
+    "mods": {
+     "gear": 0.12,
+     "title": 0.22,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "dunhuang",
+   "gen": "姜维",
+   "kind": "town",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 18,
+    "pct": 0.22,
+    "gain": 22,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0.22,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "dunhuang",
+   "gen": "姜维",
+   "kind": "town",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 22,
+    "pct": 0.22,
+    "gain": 27,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0.22,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "shouchun",
+   "gen": "吕蒙",
+   "kind": "land",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 18,
+    "pct": 0,
+    "gain": 18,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "shouchun",
+   "gen": "吕蒙",
+   "kind": "land",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "shouchun",
+   "gen": "吕蒙",
+   "kind": "industry",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 18,
+    "pct": 0,
+    "gain": 18,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "shouchun",
+   "gen": "吕蒙",
+   "kind": "industry",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "shouchun",
+   "gen": "吕蒙",
+   "kind": "town",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 18,
+    "pct": 0,
+    "gain": 18,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "shouchun",
+   "gen": "吕蒙",
+   "kind": "town",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "roma",
+   "gen": "佩蒂纳克斯",
+   "kind": "land",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 21,
+    "pct": 0,
+    "gain": 21,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "roma",
+   "gen": "佩蒂纳克斯",
+   "kind": "land",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 25,
+    "pct": 0,
+    "gain": 25,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "roma",
+   "gen": "佩蒂纳克斯",
+   "kind": "industry",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 21,
+    "pct": 0,
+    "gain": 21,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "roma",
+   "gen": "佩蒂纳克斯",
+   "kind": "industry",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 25,
+    "pct": 0,
+    "gain": 25,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "roma",
+   "gen": "佩蒂纳克斯",
+   "kind": "town",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 21,
+    "pct": 0,
+    "gain": 21,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "roma",
+   "gen": "佩蒂纳克斯",
+   "kind": "town",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 25,
+    "pct": 0,
+    "gain": 25,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "nanpi",
+   "gen": "赵云",
+   "kind": "land",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 18,
+    "pct": 0.12,
+    "gain": 20,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0.12,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "nanpi",
+   "gen": "赵云",
+   "kind": "land",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 22,
+    "pct": 0.12,
+    "gain": 25,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0.12,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "nanpi",
+   "gen": "赵云",
+   "kind": "industry",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 18,
+    "pct": 0.24,
+    "gain": 22,
+    "roll": 0,
+    "mods": {
+     "gear": 0.12,
+     "title": 0.12,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "nanpi",
+   "gen": "赵云",
+   "kind": "industry",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 22,
+    "pct": 0.24,
+    "gain": 27,
+    "roll": 4,
+    "mods": {
+     "gear": 0.12,
+     "title": 0.12,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "nanpi",
+   "gen": "赵云",
+   "kind": "town",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 18,
+    "pct": 0.12,
+    "gain": 20,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0.12,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "nanpi",
+   "gen": "赵云",
+   "kind": "town",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 22,
+    "pct": 0.12,
+    "gain": 25,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0.12,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "beiping",
+   "gen": "公孙瓒",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 18,
+    "pct": 0,
+    "gain": 18,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "beiping",
+   "gen": "公孙瓒",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 18,
+    "pct": 0,
+    "gain": 18,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "beiping",
+   "gen": "公孙瓒",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 18,
+    "pct": 0,
+    "gain": 18,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "nanpi",
+   "gen": "简雍",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 21,
+    "pct": 0.05,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0.05,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "nanpi",
+   "gen": "简雍",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 21,
+    "pct": 0.05,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0.05,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "nanpi",
+   "gen": "简雍",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 21,
+    "pct": 0.05,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0.05,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "jinyang",
+   "gen": "耿武",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 17,
+    "pct": 0,
+    "gain": 17,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "jinyang",
+   "gen": "耿武",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 17,
+    "pct": 0,
+    "gain": 17,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "jinyang",
+   "gen": "耿武",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 17,
+    "pct": 0,
+    "gain": 17,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "ye",
+   "gen": "袁绍",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 23,
+    "pct": 0,
+    "gain": 23,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "ye",
+   "gen": "袁绍",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 23,
+    "pct": 0,
+    "gain": 23,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "ye",
+   "gen": "袁绍",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 23,
+    "pct": 0,
+    "gain": 23,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "pingyuan",
+   "gen": "刘备",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "pingyuan",
+   "gen": "刘备",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "pingyuan",
+   "gen": "刘备",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "beihai",
+   "gen": "关羽",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "beihai",
+   "gen": "关羽",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "beihai",
+   "gen": "关羽",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "puyang",
+   "gen": "曹操",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 24,
+    "pct": 0,
+    "gain": 24,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "puyang",
+   "gen": "曹操",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 24,
+    "pct": 0,
+    "gain": 24,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "puyang",
+   "gen": "曹操",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 24,
+    "pct": 0,
+    "gain": 24,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "chenliu",
+   "gen": "程昱",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "chenliu",
+   "gen": "程昱",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "chenliu",
+   "gen": "程昱",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 22,
+    "pct": 0,
+    "gain": 22,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "xiaopei",
+   "gen": "华佗",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "xiaopei",
+   "gen": "华佗",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "xiaopei",
+   "gen": "华佗",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "xiapi",
+   "gen": "于禁",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "xiapi",
+   "gen": "于禁",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "xiapi",
+   "gen": "于禁",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "xuchang",
+   "gen": "董卓",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 14,
+    "pct": 0,
+    "gain": 14,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "xuchang",
+   "gen": "董卓",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 14,
+    "pct": 0,
+    "gain": 14,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "xuchang",
+   "gen": "董卓",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 14,
+    "pct": 0,
+    "gain": 14,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "luoyang",
+   "gen": "审配",
+   "kind": "land",
+   "roll": 3,
+   "r": {
+    "kind": "land",
+    "g0": 21,
+    "pct": 0,
+    "gain": 21,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "luoyang",
+   "gen": "审配",
+   "kind": "industry",
+   "roll": 3,
+   "r": {
+    "kind": "industry",
+    "g0": 21,
+    "pct": 0,
+    "gain": 21,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "luoyang",
+   "gen": "审配",
+   "kind": "town",
+   "roll": 3,
+   "r": {
+    "kind": "town",
+    "g0": 21,
+    "pct": 0,
+    "gain": 21,
+    "roll": 3,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "ito",
+   "gen": "神功皇后",
+   "kind": "land",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "ito",
+   "gen": "神功皇后",
+   "kind": "land",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 23,
+    "pct": 0,
+    "gain": 23,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "ito",
+   "gen": "神功皇后",
+   "kind": "industry",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "ito",
+   "gen": "神功皇后",
+   "kind": "industry",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 23,
+    "pct": 0,
+    "gain": 23,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "ito",
+   "gen": "神功皇后",
+   "kind": "town",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "ito",
+   "gen": "神功皇后",
+   "kind": "town",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 23,
+    "pct": 0,
+    "gain": 23,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "jiangxia",
+   "gen": "周瑜",
+   "kind": "land",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 20,
+    "pct": 0.08,
+    "gain": 22,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0.08,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "jiangxia",
+   "gen": "周瑜",
+   "kind": "land",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 24,
+    "pct": 0.08,
+    "gain": 26,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0.08,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "jiangxia",
+   "gen": "周瑜",
+   "kind": "industry",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 20,
+    "pct": 0.2,
+    "gain": 24,
+    "roll": 0,
+    "mods": {
+     "gear": 0.12,
+     "title": 0.08,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "jiangxia",
+   "gen": "周瑜",
+   "kind": "industry",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 24,
+    "pct": 0.2,
+    "gain": 29,
+    "roll": 4,
+    "mods": {
+     "gear": 0.12,
+     "title": 0.08,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "jiangxia",
+   "gen": "周瑜",
+   "kind": "town",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 20,
+    "pct": 0.08,
+    "gain": 22,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0.08,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "jiangxia",
+   "gen": "周瑜",
+   "kind": "town",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 24,
+    "pct": 0.08,
+    "gain": 26,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0.08,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "aquincum",
+   "gen": "塞维鲁",
+   "kind": "land",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 20,
+    "pct": 0,
+    "gain": 20,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "aquincum",
+   "gen": "塞维鲁",
+   "kind": "land",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 24,
+    "pct": 0,
+    "gain": 24,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "aquincum",
+   "gen": "塞维鲁",
+   "kind": "industry",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 20,
+    "pct": 0,
+    "gain": 20,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "aquincum",
+   "gen": "塞维鲁",
+   "kind": "industry",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 24,
+    "pct": 0,
+    "gain": 24,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "aquincum",
+   "gen": "塞维鲁",
+   "kind": "town",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 20,
+    "pct": 0,
+    "gain": 20,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "aquincum",
+   "gen": "塞维鲁",
+   "kind": "town",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 24,
+    "pct": 0,
+    "gain": 24,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "wan",
+   "gen": "邓艾",
+   "kind": "land",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "wan",
+   "gen": "邓艾",
+   "kind": "land",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "land",
+    "g0": 23,
+    "pct": 0,
+    "gain": 23,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "wan",
+   "gen": "邓艾",
+   "kind": "industry",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "wan",
+   "gen": "邓艾",
+   "kind": "industry",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 23,
+    "pct": 0,
+    "gain": 23,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "wan",
+   "gen": "邓艾",
+   "kind": "town",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 19,
+    "pct": 0,
+    "gain": 19,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "wan",
+   "gen": "邓艾",
+   "kind": "town",
+   "roll": 4,
+   "stacked": true,
+   "r": {
+    "kind": "town",
+    "g0": 23,
+    "pct": 0,
+    "gain": 23,
+    "roll": 4,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "ito",
+   "gen": "武内宿祢",
    "kind": "land",
    "roll": 0,
    "stacked": true,
@@ -1214,9 +4502,9 @@
    }
   },
   {
-   "seed": 1,
-   "city": "tara",
-   "gen": "科马克",
+   "seed": 3,
+   "city": "ito",
+   "gen": "武内宿祢",
    "kind": "land",
    "roll": 4,
    "stacked": true,
@@ -1234,9 +4522,9 @@
    }
   },
   {
-   "seed": 1,
-   "city": "tara",
-   "gen": "科马克",
+   "seed": 3,
+   "city": "ito",
+   "gen": "武内宿祢",
    "kind": "industry",
    "roll": 0,
    "stacked": true,
@@ -1254,9 +4542,9 @@
    }
   },
   {
-   "seed": 1,
-   "city": "tara",
-   "gen": "科马克",
+   "seed": 3,
+   "city": "ito",
+   "gen": "武内宿祢",
    "kind": "industry",
    "roll": 4,
    "stacked": true,
@@ -1274,9 +4562,9 @@
    }
   },
   {
-   "seed": 1,
-   "city": "tara",
-   "gen": "科马克",
+   "seed": 3,
+   "city": "ito",
+   "gen": "武内宿祢",
    "kind": "town",
    "roll": 0,
    "stacked": true,
@@ -1294,9 +4582,9 @@
    }
   },
   {
-   "seed": 1,
-   "city": "tara",
-   "gen": "科马克",
+   "seed": 3,
+   "city": "ito",
+   "gen": "武内宿祢",
    "kind": "town",
    "roll": 4,
    "stacked": true,
@@ -1314,129 +4602,9 @@
    }
   },
   {
-   "seed": 1,
-   "city": "aquileia",
-   "gen": "佩蒂纳克斯",
-   "kind": "land",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 20,
-    "pct": 0,
-    "gain": 20,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
-   "city": "aquileia",
-   "gen": "佩蒂纳克斯",
-   "kind": "land",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 24,
-    "pct": 0,
-    "gain": 24,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
-   "city": "aquileia",
-   "gen": "佩蒂纳克斯",
-   "kind": "industry",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 20,
-    "pct": 0,
-    "gain": 20,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
-   "city": "aquileia",
-   "gen": "佩蒂纳克斯",
-   "kind": "industry",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 24,
-    "pct": 0,
-    "gain": 24,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
-   "city": "aquileia",
-   "gen": "佩蒂纳克斯",
-   "kind": "town",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 20,
-    "pct": 0,
-    "gain": 20,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
-   "city": "aquileia",
-   "gen": "佩蒂纳克斯",
-   "kind": "town",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 24,
-    "pct": 0,
-    "gain": 24,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
-   "city": "xiangping",
-   "gen": "赵云",
+   "seed": 3,
+   "city": "dunhuang",
+   "gen": "姜维",
    "kind": "land",
    "roll": 0,
    "stacked": true,
@@ -1454,9 +4622,9 @@
    }
   },
   {
-   "seed": 1,
-   "city": "xiangping",
-   "gen": "赵云",
+   "seed": 3,
+   "city": "dunhuang",
+   "gen": "姜维",
    "kind": "land",
    "roll": 4,
    "stacked": true,
@@ -1474,9 +4642,9 @@
    }
   },
   {
-   "seed": 1,
-   "city": "xiangping",
-   "gen": "赵云",
+   "seed": 3,
+   "city": "dunhuang",
+   "gen": "姜维",
    "kind": "industry",
    "roll": 0,
    "stacked": true,
@@ -1494,9 +4662,9 @@
    }
   },
   {
-   "seed": 1,
-   "city": "xiangping",
-   "gen": "赵云",
+   "seed": 3,
+   "city": "dunhuang",
+   "gen": "姜维",
    "kind": "industry",
    "roll": 4,
    "stacked": true,
@@ -1514,9 +4682,9 @@
    }
   },
   {
-   "seed": 1,
-   "city": "xiangping",
-   "gen": "赵云",
+   "seed": 3,
+   "city": "dunhuang",
+   "gen": "姜维",
    "kind": "town",
    "roll": 0,
    "stacked": true,
@@ -1534,9 +4702,9 @@
    }
   },
   {
-   "seed": 1,
-   "city": "xiangping",
-   "gen": "赵云",
+   "seed": 3,
+   "city": "dunhuang",
+   "gen": "姜维",
    "kind": "town",
    "roll": 4,
    "stacked": true,
@@ -1554,1652 +4722,128 @@
    }
   },
   {
-   "seed": 1,
-   "city": "edessa",
-   "gen": "提梅西修",
+   "seed": 3,
+   "city": "aquileia",
+   "gen": "佩蒂纳克斯",
    "kind": "land",
    "roll": 0,
    "stacked": true,
    "r": {
     "kind": "land",
-    "g0": 20,
-    "pct": 0.12,
-    "gain": 22,
+    "g0": 21,
+    "pct": 0,
+    "gain": 21,
     "roll": 0,
     "mods": {
      "gear": 0,
-     "title": 0.12,
+     "title": 0,
      "project": 0
     }
    }
   },
   {
-   "seed": 1,
-   "city": "edessa",
-   "gen": "提梅西修",
+   "seed": 3,
+   "city": "aquileia",
+   "gen": "佩蒂纳克斯",
    "kind": "land",
    "roll": 4,
    "stacked": true,
    "r": {
     "kind": "land",
-    "g0": 24,
-    "pct": 0.12,
-    "gain": 27,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0.12,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
-   "city": "edessa",
-   "gen": "提梅西修",
-   "kind": "industry",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 20,
-    "pct": 0.24,
+    "g0": 25,
+    "pct": 0,
     "gain": 25,
-    "roll": 0,
+    "roll": 4,
     "mods": {
-     "gear": 0.12,
-     "title": 0.12,
+     "gear": 0,
+     "title": 0,
      "project": 0
     }
    }
   },
   {
-   "seed": 1,
-   "city": "edessa",
-   "gen": "提梅西修",
+   "seed": 3,
+   "city": "aquileia",
+   "gen": "佩蒂纳克斯",
+   "kind": "industry",
+   "roll": 0,
+   "stacked": true,
+   "r": {
+    "kind": "industry",
+    "g0": 21,
+    "pct": 0,
+    "gain": 21,
+    "roll": 0,
+    "mods": {
+     "gear": 0,
+     "title": 0,
+     "project": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "aquileia",
+   "gen": "佩蒂纳克斯",
    "kind": "industry",
    "roll": 4,
    "stacked": true,
    "r": {
     "kind": "industry",
-    "g0": 24,
-    "pct": 0.24,
-    "gain": 30,
+    "g0": 25,
+    "pct": 0,
+    "gain": 25,
     "roll": 4,
     "mods": {
-     "gear": 0.12,
-     "title": 0.12,
+     "gear": 0,
+     "title": 0,
      "project": 0
     }
    }
   },
   {
-   "seed": 1,
-   "city": "edessa",
-   "gen": "提梅西修",
+   "seed": 3,
+   "city": "aquileia",
+   "gen": "佩蒂纳克斯",
    "kind": "town",
    "roll": 0,
    "stacked": true,
    "r": {
     "kind": "town",
-    "g0": 20,
-    "pct": 0.12,
-    "gain": 22,
+    "g0": 21,
+    "pct": 0,
+    "gain": 21,
     "roll": 0,
     "mods": {
      "gear": 0,
-     "title": 0.12,
+     "title": 0,
      "project": 0
     }
    }
   },
   {
-   "seed": 1,
-   "city": "edessa",
-   "gen": "提梅西修",
+   "seed": 3,
+   "city": "aquileia",
+   "gen": "佩蒂纳克斯",
    "kind": "town",
    "roll": 4,
    "stacked": true,
    "r": {
     "kind": "town",
-    "g0": 24,
-    "pct": 0.12,
-    "gain": 27,
+    "g0": 25,
+    "pct": 0,
+    "gain": 25,
     "roll": 4,
     "mods": {
      "gear": 0,
-     "title": 0.12,
+     "title": 0,
      "project": 0
     }
    }
   },
   {
-   "seed": 2,
+   "seed": 3,
    "city": "beiping",
-   "gen": "公孙瓒",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 18,
-    "pct": 0,
-    "gain": 18,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "beiping",
-   "gen": "公孙瓒",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 18,
-    "pct": 0,
-    "gain": 18,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "beiping",
-   "gen": "公孙瓒",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 18,
-    "pct": 0,
-    "gain": 18,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "nanpi",
-   "gen": "袁绍",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 21,
-    "pct": 0,
-    "gain": 21,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "nanpi",
-   "gen": "袁绍",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 21,
-    "pct": 0,
-    "gain": 21,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "nanpi",
-   "gen": "袁绍",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 21,
-    "pct": 0,
-    "gain": 21,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "jinyang",
-   "gen": "田丰",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 23,
-    "pct": 0,
-    "gain": 23,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "jinyang",
-   "gen": "田丰",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 23,
-    "pct": 0,
-    "gain": 23,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "jinyang",
-   "gen": "田丰",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 23,
-    "pct": 0,
-    "gain": 23,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "ye",
-   "gen": "曹仁",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 18,
-    "pct": 0,
-    "gain": 18,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "ye",
-   "gen": "曹仁",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 18,
-    "pct": 0,
-    "gain": 18,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "ye",
-   "gen": "曹仁",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 18,
-    "pct": 0,
-    "gain": 18,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "pingyuan",
-   "gen": "刘备",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 22,
-    "pct": 0,
-    "gain": 22,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "pingyuan",
-   "gen": "刘备",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 22,
-    "pct": 0,
-    "gain": 22,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "pingyuan",
-   "gen": "刘备",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 22,
-    "pct": 0,
-    "gain": 22,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "beihai",
-   "gen": "孔融",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 22,
-    "pct": 0,
-    "gain": 22,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "beihai",
-   "gen": "孔融",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 22,
-    "pct": 0,
-    "gain": 22,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "beihai",
-   "gen": "孔融",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 22,
-    "pct": 0,
-    "gain": 22,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "puyang",
-   "gen": "曹操",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 24,
-    "pct": 0,
-    "gain": 24,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "puyang",
-   "gen": "曹操",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 24,
-    "pct": 0,
-    "gain": 24,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "puyang",
-   "gen": "曹操",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 24,
-    "pct": 0,
-    "gain": 24,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "chenliu",
-   "gen": "程昱",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 22,
-    "pct": 0,
-    "gain": 22,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "chenliu",
-   "gen": "程昱",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 22,
-    "pct": 0,
-    "gain": 22,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "chenliu",
-   "gen": "程昱",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 22,
-    "pct": 0,
-    "gain": 22,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "xiaopei",
-   "gen": "陶谦",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 21,
-    "pct": 0,
-    "gain": 21,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "xiaopei",
-   "gen": "陶谦",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 21,
-    "pct": 0,
-    "gain": 21,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "xiaopei",
-   "gen": "陶谦",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 21,
-    "pct": 0,
-    "gain": 21,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "xiapi",
-   "gen": "陈登",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 23,
-    "pct": 0,
-    "gain": 23,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "xiapi",
-   "gen": "陈登",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 23,
-    "pct": 0,
-    "gain": 23,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "xiapi",
-   "gen": "陈登",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 23,
-    "pct": 0,
-    "gain": 23,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "xuchang",
-   "gen": "邓艾",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 22,
-    "pct": 0,
-    "gain": 22,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "xuchang",
-   "gen": "邓艾",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 22,
-    "pct": 0,
-    "gain": 22,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "xuchang",
-   "gen": "邓艾",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 22,
-    "pct": 0,
-    "gain": 22,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "luoyang",
-   "gen": "董卓",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 14,
-    "pct": 0,
-    "gain": 14,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "luoyang",
-   "gen": "董卓",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 14,
-    "pct": 0,
-    "gain": 14,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "luoyang",
-   "gen": "董卓",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 14,
-    "pct": 0,
-    "gain": 14,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "darabgerd",
-   "gen": "阿尔达希尔",
-   "kind": "land",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 21,
-    "pct": 0,
-    "gain": 21,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "darabgerd",
-   "gen": "阿尔达希尔",
-   "kind": "land",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 25,
-    "pct": 0,
-    "gain": 25,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "darabgerd",
-   "gen": "阿尔达希尔",
-   "kind": "industry",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 21,
-    "pct": 0,
-    "gain": 21,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "darabgerd",
-   "gen": "阿尔达希尔",
-   "kind": "industry",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 25,
-    "pct": 0,
-    "gain": 25,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "darabgerd",
-   "gen": "阿尔达希尔",
-   "kind": "town",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 21,
-    "pct": 0,
-    "gain": 21,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "darabgerd",
-   "gen": "阿尔达希尔",
-   "kind": "town",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 25,
-    "pct": 0,
-    "gain": 25,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "lujiang",
-   "gen": "周瑜",
-   "kind": "land",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 20,
-    "pct": 0.08,
-    "gain": 22,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0.08,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "lujiang",
-   "gen": "周瑜",
-   "kind": "land",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 24,
-    "pct": 0.08,
-    "gain": 26,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0.08,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "lujiang",
-   "gen": "周瑜",
-   "kind": "industry",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 20,
-    "pct": 0.2,
-    "gain": 24,
-    "roll": 0,
-    "mods": {
-     "gear": 0.12,
-     "title": 0.08,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "lujiang",
-   "gen": "周瑜",
-   "kind": "industry",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 24,
-    "pct": 0.2,
-    "gain": 29,
-    "roll": 4,
-    "mods": {
-     "gear": 0.12,
-     "title": 0.08,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "lujiang",
-   "gen": "周瑜",
-   "kind": "town",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 20,
-    "pct": 0.08,
-    "gain": 22,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0.08,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "lujiang",
-   "gen": "周瑜",
-   "kind": "town",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 24,
-    "pct": 0.08,
-    "gain": 26,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0.08,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "mogontiacum",
-   "gen": "塞维鲁",
-   "kind": "land",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 20,
-    "pct": 0,
-    "gain": 20,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "mogontiacum",
-   "gen": "塞维鲁",
-   "kind": "land",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 24,
-    "pct": 0,
-    "gain": 24,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "mogontiacum",
-   "gen": "塞维鲁",
-   "kind": "industry",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 20,
-    "pct": 0,
-    "gain": 20,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "mogontiacum",
-   "gen": "塞维鲁",
-   "kind": "industry",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 24,
-    "pct": 0,
-    "gain": 24,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "mogontiacum",
-   "gen": "塞维鲁",
-   "kind": "town",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 20,
-    "pct": 0,
-    "gain": 20,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "mogontiacum",
-   "gen": "塞维鲁",
-   "kind": "town",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 24,
-    "pct": 0,
-    "gain": 24,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "xuchang",
-   "gen": "邓艾",
-   "kind": "land",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 19,
-    "pct": 0,
-    "gain": 19,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "xuchang",
-   "gen": "邓艾",
-   "kind": "land",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 23,
-    "pct": 0,
-    "gain": 23,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "xuchang",
-   "gen": "邓艾",
-   "kind": "industry",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 19,
-    "pct": 0,
-    "gain": 19,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "xuchang",
-   "gen": "邓艾",
-   "kind": "industry",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 23,
-    "pct": 0,
-    "gain": 23,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "xuchang",
-   "gen": "邓艾",
-   "kind": "town",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 19,
-    "pct": 0,
-    "gain": 19,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "xuchang",
-   "gen": "邓艾",
-   "kind": "town",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 23,
-    "pct": 0,
-    "gain": 23,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "wuwei",
-   "gen": "司马懿",
-   "kind": "land",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 22,
-    "pct": 0.22,
-    "gain": 27,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0.22,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "wuwei",
-   "gen": "司马懿",
-   "kind": "land",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 26,
-    "pct": 0.22,
-    "gain": 32,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0.22,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "wuwei",
-   "gen": "司马懿",
-   "kind": "industry",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 22,
-    "pct": 0.33999999999999997,
-    "gain": 29,
-    "roll": 0,
-    "mods": {
-     "gear": 0.12,
-     "title": 0.22,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "wuwei",
-   "gen": "司马懿",
-   "kind": "industry",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 26,
-    "pct": 0.33999999999999997,
-    "gain": 35,
-    "roll": 4,
-    "mods": {
-     "gear": 0.12,
-     "title": 0.22,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "wuwei",
-   "gen": "司马懿",
-   "kind": "town",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 22,
-    "pct": 0.22,
-    "gain": 27,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0.22,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "wuwei",
-   "gen": "司马懿",
-   "kind": "town",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 26,
-    "pct": 0.22,
-    "gain": 32,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0.22,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "wuwei",
-   "gen": "姜维",
-   "kind": "land",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 18,
-    "pct": 0,
-    "gain": 18,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "wuwei",
-   "gen": "姜维",
-   "kind": "land",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 22,
-    "pct": 0,
-    "gain": 22,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "wuwei",
-   "gen": "姜维",
-   "kind": "industry",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 18,
-    "pct": 0,
-    "gain": 18,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "wuwei",
-   "gen": "姜维",
-   "kind": "industry",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 22,
-    "pct": 0,
-    "gain": 22,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "wuwei",
-   "gen": "姜维",
-   "kind": "town",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 18,
-    "pct": 0,
-    "gain": 18,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "wuwei",
-   "gen": "姜维",
-   "kind": "town",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 22,
-    "pct": 0,
-    "gain": 22,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "aquileia",
-   "gen": "佩蒂纳克斯",
-   "kind": "land",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 21,
-    "pct": 0,
-    "gain": 21,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "aquileia",
-   "gen": "佩蒂纳克斯",
-   "kind": "land",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 25,
-    "pct": 0,
-    "gain": 25,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "aquileia",
-   "gen": "佩蒂纳克斯",
-   "kind": "industry",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 21,
-    "pct": 0,
-    "gain": 21,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "aquileia",
-   "gen": "佩蒂纳克斯",
-   "kind": "industry",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 25,
-    "pct": 0,
-    "gain": 25,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "aquileia",
-   "gen": "佩蒂纳克斯",
-   "kind": "town",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 21,
-    "pct": 0,
-    "gain": 21,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "aquileia",
-   "gen": "佩蒂纳克斯",
-   "kind": "town",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 25,
-    "pct": 0,
-    "gain": 25,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "xiangping",
    "gen": "赵云",
    "kind": "land",
    "roll": 0,
@@ -3218,8 +4862,8 @@
    }
   },
   {
-   "seed": 2,
-   "city": "xiangping",
+   "seed": 3,
+   "city": "beiping",
    "gen": "赵云",
    "kind": "land",
    "roll": 4,
@@ -3238,8 +4882,8 @@
    }
   },
   {
-   "seed": 2,
-   "city": "xiangping",
+   "seed": 3,
+   "city": "beiping",
    "gen": "赵云",
    "kind": "industry",
    "roll": 0,
@@ -3258,8 +4902,8 @@
    }
   },
   {
-   "seed": 2,
-   "city": "xiangping",
+   "seed": 3,
+   "city": "beiping",
    "gen": "赵云",
    "kind": "industry",
    "roll": 4,
@@ -3278,8 +4922,8 @@
    }
   },
   {
-   "seed": 2,
-   "city": "xiangping",
+   "seed": 3,
+   "city": "beiping",
    "gen": "赵云",
    "kind": "town",
    "roll": 0,
@@ -3290,26 +4934,6 @@
     "pct": 0.12,
     "gain": 20,
     "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0.12,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "xiangping",
-   "gen": "赵云",
-   "kind": "town",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 22,
-    "pct": 0.12,
-    "gain": 25,
-    "roll": 4,
     "mods": {
      "gear": 0,
      "title": 0.12,
@@ -3320,1639 +4944,15 @@
   {
    "seed": 3,
    "city": "beiping",
-   "gen": "田丰",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 23,
-    "pct": 0,
-    "gain": 23,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "beiping",
-   "gen": "田丰",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 23,
-    "pct": 0,
-    "gain": 23,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "beiping",
-   "gen": "田丰",
+   "gen": "赵云",
    "kind": "town",
-   "roll": 3,
+   "roll": 4,
+   "stacked": true,
    "r": {
     "kind": "town",
-    "g0": 23,
-    "pct": 0,
-    "gain": 23,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "nanpi",
-   "gen": "韩馥",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 19,
-    "pct": 0.08,
-    "gain": 21,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0.08,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "nanpi",
-   "gen": "韩馥",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 19,
-    "pct": 0.08,
-    "gain": 21,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0.08,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "nanpi",
-   "gen": "韩馥",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 19,
-    "pct": 0.08,
-    "gain": 21,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0.08,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "jinyang",
-   "gen": "张杨",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 17,
-    "pct": 0,
-    "gain": 17,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "jinyang",
-   "gen": "张杨",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 17,
-    "pct": 0,
-    "gain": 17,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "jinyang",
-   "gen": "张杨",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 17,
-    "pct": 0,
-    "gain": 17,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "ye",
-   "gen": "李典",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 20,
-    "pct": 0,
-    "gain": 20,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "ye",
-   "gen": "李典",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 20,
-    "pct": 0,
-    "gain": 20,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "ye",
-   "gen": "李典",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 20,
-    "pct": 0,
-    "gain": 20,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "pingyuan",
-   "gen": "刘备",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
     "g0": 22,
     "pct": 0.12,
     "gain": 25,
-    "roll": 3,
-    "mods": {
-     "gear": 0.12,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "pingyuan",
-   "gen": "刘备",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 22,
-    "pct": 0,
-    "gain": 22,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "pingyuan",
-   "gen": "刘备",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 22,
-    "pct": 0.08,
-    "gain": 24,
-    "roll": 3,
-    "mods": {
-     "gear": 0.08,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "beihai",
-   "gen": "孙乾",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 22,
-    "pct": 0.05,
-    "gain": 23,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0.05,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "beihai",
-   "gen": "孙乾",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 22,
-    "pct": 0.05,
-    "gain": 23,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0.05,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "beihai",
-   "gen": "孙乾",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 22,
-    "pct": 0.05,
-    "gain": 23,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0.05,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "puyang",
-   "gen": "程昱",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 22,
-    "pct": 0,
-    "gain": 22,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "puyang",
-   "gen": "程昱",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 22,
-    "pct": 0,
-    "gain": 22,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "puyang",
-   "gen": "程昱",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 22,
-    "pct": 0,
-    "gain": 22,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "chenliu",
-   "gen": "曹操",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 24,
-    "pct": 0,
-    "gain": 24,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "chenliu",
-   "gen": "曹操",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 24,
-    "pct": 0,
-    "gain": 24,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "chenliu",
-   "gen": "曹操",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 24,
-    "pct": 0,
-    "gain": 24,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "xiaopei",
-   "gen": "糜竺",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 23,
-    "pct": 0.08,
-    "gain": 25,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0.08,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "xiaopei",
-   "gen": "糜竺",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 23,
-    "pct": 0.08,
-    "gain": 25,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0.08,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "xiaopei",
-   "gen": "糜竺",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 23,
-    "pct": 0.08,
-    "gain": 25,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0.08,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "xiapi",
-   "gen": "陶谦",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 21,
-    "pct": 0,
-    "gain": 21,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "xiapi",
-   "gen": "陶谦",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 21,
-    "pct": 0,
-    "gain": 21,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "xiapi",
-   "gen": "陶谦",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 21,
-    "pct": 0,
-    "gain": 21,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "xuchang",
-   "gen": "荀攸",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 23,
-    "pct": 0,
-    "gain": 23,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "xuchang",
-   "gen": "荀攸",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 23,
-    "pct": 0,
-    "gain": 23,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "xuchang",
-   "gen": "荀攸",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 23,
-    "pct": 0,
-    "gain": 23,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "luoyang",
-   "gen": "董卓",
-   "kind": "land",
-   "roll": 3,
-   "r": {
-    "kind": "land",
-    "g0": 15,
-    "pct": 0,
-    "gain": 15,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "luoyang",
-   "gen": "董卓",
-   "kind": "industry",
-   "roll": 3,
-   "r": {
-    "kind": "industry",
-    "g0": 15,
-    "pct": 0,
-    "gain": 15,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "luoyang",
-   "gen": "董卓",
-   "kind": "town",
-   "roll": 3,
-   "r": {
-    "kind": "town",
-    "g0": 15,
-    "pct": 0,
-    "gain": 15,
-    "roll": 3,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "guangling",
-   "gen": "周瑜",
-   "kind": "land",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 20,
-    "pct": 0,
-    "gain": 20,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "guangling",
-   "gen": "周瑜",
-   "kind": "land",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 24,
-    "pct": 0,
-    "gain": 24,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "guangling",
-   "gen": "周瑜",
-   "kind": "industry",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 20,
-    "pct": 0,
-    "gain": 20,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "guangling",
-   "gen": "周瑜",
-   "kind": "industry",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 24,
-    "pct": 0,
-    "gain": 24,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "guangling",
-   "gen": "周瑜",
-   "kind": "town",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 20,
-    "pct": 0,
-    "gain": 20,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "guangling",
-   "gen": "周瑜",
-   "kind": "town",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 24,
-    "pct": 0,
-    "gain": 24,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "marcomannia",
-   "gen": "塞维鲁",
-   "kind": "land",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 20,
-    "pct": 0.08,
-    "gain": 22,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0.08,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "marcomannia",
-   "gen": "塞维鲁",
-   "kind": "land",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 24,
-    "pct": 0.08,
-    "gain": 26,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0.08,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "marcomannia",
-   "gen": "塞维鲁",
-   "kind": "industry",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 20,
-    "pct": 0.2,
-    "gain": 24,
-    "roll": 0,
-    "mods": {
-     "gear": 0.12,
-     "title": 0.08,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "marcomannia",
-   "gen": "塞维鲁",
-   "kind": "industry",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 24,
-    "pct": 0.2,
-    "gain": 29,
-    "roll": 4,
-    "mods": {
-     "gear": 0.12,
-     "title": 0.08,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "marcomannia",
-   "gen": "塞维鲁",
-   "kind": "town",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 20,
-    "pct": 0.08,
-    "gain": 22,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0.08,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "marcomannia",
-   "gen": "塞维鲁",
-   "kind": "town",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 24,
-    "pct": 0.08,
-    "gain": 26,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0.08,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "tianshui",
-   "gen": "姜维",
-   "kind": "land",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 18,
-    "pct": 0,
-    "gain": 18,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "tianshui",
-   "gen": "姜维",
-   "kind": "land",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 22,
-    "pct": 0,
-    "gain": 22,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "tianshui",
-   "gen": "姜维",
-   "kind": "industry",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 18,
-    "pct": 0,
-    "gain": 18,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "tianshui",
-   "gen": "姜维",
-   "kind": "industry",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 22,
-    "pct": 0,
-    "gain": 22,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "tianshui",
-   "gen": "姜维",
-   "kind": "town",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 18,
-    "pct": 0,
-    "gain": 18,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "tianshui",
-   "gen": "姜维",
-   "kind": "town",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 22,
-    "pct": 0,
-    "gain": 22,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "tara",
-   "gen": "科马克",
-   "kind": "land",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 21,
-    "pct": 0,
-    "gain": 21,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "tara",
-   "gen": "科马克",
-   "kind": "land",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 25,
-    "pct": 0,
-    "gain": 25,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "tara",
-   "gen": "科马克",
-   "kind": "industry",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 21,
-    "pct": 0,
-    "gain": 21,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "tara",
-   "gen": "科马克",
-   "kind": "industry",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 25,
-    "pct": 0,
-    "gain": 25,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "tara",
-   "gen": "科马克",
-   "kind": "town",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 21,
-    "pct": 0,
-    "gain": 21,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "tara",
-   "gen": "科马克",
-   "kind": "town",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 25,
-    "pct": 0,
-    "gain": 25,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "ito",
-   "gen": "武内宿祢",
-   "kind": "land",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 20,
-    "pct": 0.22,
-    "gain": 24,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0.22,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "ito",
-   "gen": "武内宿祢",
-   "kind": "land",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 24,
-    "pct": 0.22,
-    "gain": 29,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0.22,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "ito",
-   "gen": "武内宿祢",
-   "kind": "industry",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 20,
-    "pct": 0.33999999999999997,
-    "gain": 27,
-    "roll": 0,
-    "mods": {
-     "gear": 0.12,
-     "title": 0.22,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "ito",
-   "gen": "武内宿祢",
-   "kind": "industry",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 24,
-    "pct": 0.33999999999999997,
-    "gain": 32,
-    "roll": 4,
-    "mods": {
-     "gear": 0.12,
-     "title": 0.22,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "ito",
-   "gen": "武内宿祢",
-   "kind": "town",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 20,
-    "pct": 0.22,
-    "gain": 24,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0.22,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "ito",
-   "gen": "武内宿祢",
-   "kind": "town",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 24,
-    "pct": 0.22,
-    "gain": 29,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0.22,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "aquileia",
-   "gen": "佩蒂纳克斯",
-   "kind": "land",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 20,
-    "pct": 0,
-    "gain": 20,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "aquileia",
-   "gen": "佩蒂纳克斯",
-   "kind": "land",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 24,
-    "pct": 0,
-    "gain": 24,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "aquileia",
-   "gen": "佩蒂纳克斯",
-   "kind": "industry",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 20,
-    "pct": 0,
-    "gain": 20,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "aquileia",
-   "gen": "佩蒂纳克斯",
-   "kind": "industry",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 24,
-    "pct": 0,
-    "gain": 24,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "aquileia",
-   "gen": "佩蒂纳克斯",
-   "kind": "town",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 20,
-    "pct": 0,
-    "gain": 20,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "aquileia",
-   "gen": "佩蒂纳克斯",
-   "kind": "town",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 24,
-    "pct": 0,
-    "gain": 24,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "liucheng",
-   "gen": "赵云",
-   "kind": "land",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 18,
-    "pct": 0,
-    "gain": 18,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "liucheng",
-   "gen": "赵云",
-   "kind": "land",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 22,
-    "pct": 0,
-    "gain": 22,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "liucheng",
-   "gen": "赵云",
-   "kind": "industry",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 18,
-    "pct": 0,
-    "gain": 18,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "liucheng",
-   "gen": "赵云",
-   "kind": "industry",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 22,
-    "pct": 0,
-    "gain": 22,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "liucheng",
-   "gen": "赵云",
-   "kind": "town",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 18,
-    "pct": 0,
-    "gain": 18,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "liucheng",
-   "gen": "赵云",
-   "kind": "town",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 22,
-    "pct": 0,
-    "gain": 22,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "lujiang",
-   "gen": "鲁肃",
-   "kind": "land",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 21,
-    "pct": 0.12,
-    "gain": 24,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0.12,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "lujiang",
-   "gen": "鲁肃",
-   "kind": "land",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "land",
-    "g0": 25,
-    "pct": 0.12,
-    "gain": 28,
-    "roll": 4,
-    "mods": {
-     "gear": 0,
-     "title": 0.12,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "lujiang",
-   "gen": "鲁肃",
-   "kind": "industry",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 21,
-    "pct": 0.24,
-    "gain": 26,
-    "roll": 0,
-    "mods": {
-     "gear": 0.12,
-     "title": 0.12,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "lujiang",
-   "gen": "鲁肃",
-   "kind": "industry",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "industry",
-    "g0": 25,
-    "pct": 0.24,
-    "gain": 31,
-    "roll": 4,
-    "mods": {
-     "gear": 0.12,
-     "title": 0.12,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "lujiang",
-   "gen": "鲁肃",
-   "kind": "town",
-   "roll": 0,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 21,
-    "pct": 0.12,
-    "gain": 24,
-    "roll": 0,
-    "mods": {
-     "gear": 0,
-     "title": 0.12,
-     "project": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "lujiang",
-   "gen": "鲁肃",
-   "kind": "town",
-   "roll": 4,
-   "stacked": true,
-   "r": {
-    "kind": "town",
-    "g0": 25,
-    "pct": 0.12,
-    "gain": 28,
     "roll": 4,
     "mods": {
      "gear": 0,
@@ -4967,16 +4967,16 @@
    "seed": 1,
    "city": "beiping",
    "r": {
-    "b": 68.33,
-    "pct": -0.044,
+    "b": 101.32,
+    "pct": 0.006200000000000003,
     "ev": 0,
-    "gold": 65,
+    "gold": 102,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "pact": 0,
-     "order": -0.044,
+     "order": 0.006200000000000003,
      "events": 0
     }
    }
@@ -4985,16 +4985,16 @@
    "seed": 1,
    "city": "nanpi",
    "r": {
-    "b": 100.46,
-    "pct": 0.007399999999999999,
+    "b": 88.52000000000001,
+    "pct": -0.0006000000000000015,
     "ev": 0,
-    "gold": 101,
+    "gold": 88,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "pact": 0,
-     "order": 0.007399999999999999,
+     "order": -0.0006000000000000015,
      "events": 0
     }
    }
@@ -5003,16 +5003,16 @@
    "seed": 1,
    "city": "jinyang",
    "r": {
-    "b": 65.77,
-    "pct": -0.022,
+    "b": 71.89,
+    "pct": -0.005,
     "ev": 0,
-    "gold": 64,
+    "gold": 72,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "pact": 0,
-     "order": -0.022,
+     "order": -0.005,
      "events": 0
     }
    }
@@ -5021,16 +5021,16 @@
    "seed": 1,
    "city": "ye",
    "r": {
-    "b": 114.29,
-    "pct": 0.006399999999999999,
+    "b": 109.34,
+    "pct": -0.03,
     "ev": 0,
-    "gold": 115,
+    "gold": 106,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "pact": 0,
-     "order": 0.006399999999999999,
+     "order": -0.03,
      "events": 0
     }
    }
@@ -5039,10 +5039,298 @@
    "seed": 1,
    "city": "pingyuan",
    "r": {
-    "b": 81.3,
+    "b": 58.14,
+    "pct": 0.01,
+    "ev": 0,
+    "gold": 59,
+    "mods": {
+     "title": 0,
+     "gear": 0,
+     "project": 0,
+     "pact": 0,
+     "order": 0.01,
+     "events": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "beihai",
+   "r": {
+    "b": 84.2,
+    "pct": 0.045,
+    "ev": 0,
+    "gold": 88,
+    "mods": {
+     "title": 0.03,
+     "gear": 0,
+     "project": 0,
+     "pact": 0,
+     "order": 0.015,
+     "events": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "puyang",
+   "r": {
+    "b": 61.6,
+    "pct": -0.002,
+    "ev": 0,
+    "gold": 61,
+    "mods": {
+     "title": 0,
+     "gear": 0,
+     "project": 0,
+     "pact": 0,
+     "order": -0.002,
+     "events": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "chenliu",
+   "r": {
+    "b": 99.9,
+    "pct": -0.0007999999999999971,
+    "ev": 0,
+    "gold": 100,
+    "mods": {
+     "title": 0,
+     "gear": 0,
+     "project": 0,
+     "pact": 0,
+     "order": -0.0007999999999999971,
+     "events": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "xiaopei",
+   "r": {
+    "b": 47.64,
+    "pct": -0.0007999999999999971,
+    "ev": 0,
+    "gold": 48,
+    "mods": {
+     "title": 0,
+     "gear": 0,
+     "project": 0,
+     "pact": 0,
+     "order": -0.0007999999999999971,
+     "events": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "xiapi",
+   "r": {
+    "b": 83.75999999999999,
+    "pct": 0.011399999999999999,
+    "ev": 0,
+    "gold": 85,
+    "mods": {
+     "title": 0,
+     "gear": 0,
+     "project": 0,
+     "pact": 0,
+     "order": 0.011399999999999999,
+     "events": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "xuchang",
+   "r": {
+    "b": 86.28999999999999,
+    "pct": -0.0017999999999999971,
+    "ev": 0,
+    "gold": 86,
+    "mods": {
+     "title": 0,
+     "gear": 0,
+     "project": 0,
+     "pact": 0,
+     "order": -0.0017999999999999971,
+     "events": 0
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "city": "luoyang",
+   "r": {
+    "b": 120.8,
+    "pct": 0.1392,
+    "ev": -0.08,
+    "gold": 127,
+    "mods": {
+     "title": 0,
+     "gear": 0.15,
+     "project": 0,
+     "pact": 0,
+     "order": -0.010799999999999997,
+     "events": -0.08
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "beiping",
+   "r": {
+    "b": 64.00999999999999,
+    "pct": -0.02,
+    "ev": 0,
+    "gold": 63,
+    "mods": {
+     "title": 0,
+     "gear": 0,
+     "project": 0,
+     "pact": 0,
+     "order": -0.02,
+     "events": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "nanpi",
+   "r": {
+    "b": 83.00999999999999,
+    "pct": 0.012200000000000003,
+    "ev": 0,
+    "gold": 84,
+    "mods": {
+     "title": 0,
+     "gear": 0,
+     "project": 0,
+     "pact": 0,
+     "order": 0.012200000000000003,
+     "events": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "jinyang",
+   "r": {
+    "b": 63.56,
+    "pct": -0.012,
+    "ev": 0,
+    "gold": 63,
+    "mods": {
+     "title": 0,
+     "gear": 0,
+     "project": 0,
+     "pact": 0,
+     "order": -0.012,
+     "events": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "ye",
+   "r": {
+    "b": 109.46000000000001,
+    "pct": -0.004,
+    "ev": 0,
+    "gold": 109,
+    "mods": {
+     "title": 0,
+     "gear": 0,
+     "project": 0,
+     "pact": 0,
+     "order": -0.004,
+     "events": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "pingyuan",
+   "r": {
+    "b": 48.76,
+    "pct": 0.017200000000000003,
+    "ev": 0,
+    "gold": 50,
+    "mods": {
+     "title": 0,
+     "gear": 0,
+     "project": 0,
+     "pact": 0,
+     "order": 0.017200000000000003,
+     "events": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "beihai",
+   "r": {
+    "b": 69.83,
+    "pct": 0.020200000000000003,
+    "ev": 0,
+    "gold": 71,
+    "mods": {
+     "title": 0,
+     "gear": 0,
+     "project": 0,
+     "pact": 0,
+     "order": 0.020200000000000003,
+     "events": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "puyang",
+   "r": {
+    "b": 61.6,
+    "pct": 0.0016000000000000014,
+    "ev": 0,
+    "gold": 62,
+    "mods": {
+     "title": 0,
+     "gear": 0,
+     "project": 0,
+     "pact": 0,
+     "order": 0.0016000000000000014,
+     "events": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "chenliu",
+   "r": {
+    "b": 92.97999999999999,
+    "pct": 0.012,
+    "ev": 0,
+    "gold": 94,
+    "mods": {
+     "title": 0,
+     "gear": 0,
+     "project": 0,
+     "pact": 0,
+     "order": 0.012,
+     "events": 0
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "xiaopei",
+   "r": {
+    "b": 62.559999999999995,
     "pct": 0.014,
     "ev": 0,
-    "gold": 82,
+    "gold": 63,
     "mods": {
      "title": 0,
      "gear": 0,
@@ -5054,325 +5342,37 @@
    }
   },
   {
-   "seed": 1,
-   "city": "beihai",
-   "r": {
-    "b": 85.19,
-    "pct": 0.052000000000000005,
-    "ev": 0,
-    "gold": 90,
-    "mods": {
-     "title": 0.04,
-     "gear": 0,
-     "project": 0,
-     "pact": 0,
-     "order": 0.012,
-     "events": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
-   "city": "puyang",
-   "r": {
-    "b": 67.03999999999999,
-    "pct": 0.0032000000000000028,
-    "ev": 0,
-    "gold": 67,
-    "mods": {
-     "title": 0,
-     "gear": 0,
-     "project": 0,
-     "pact": 0,
-     "order": 0.0032000000000000028,
-     "events": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
-   "city": "chenliu",
-   "r": {
-    "b": 97.3,
-    "pct": 0.010200000000000002,
-    "ev": 0,
-    "gold": 98,
-    "mods": {
-     "title": 0,
-     "gear": 0,
-     "project": 0,
-     "pact": 0,
-     "order": 0.010200000000000002,
-     "events": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
-   "city": "xiaopei",
-   "r": {
-    "b": 71.97,
-    "pct": 0.0502,
-    "ev": 0,
-    "gold": 76,
-    "mods": {
-     "title": 0.04,
-     "gear": 0,
-     "project": 0,
-     "pact": 0,
-     "order": 0.010200000000000002,
-     "events": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
+   "seed": 2,
    "city": "xiapi",
    "r": {
-    "b": 95.87,
-    "pct": 0.027000000000000003,
+    "b": 85.27,
+    "pct": 0.04,
     "ev": 0,
-    "gold": 98,
-    "mods": {
-     "title": 0.04,
-     "gear": 0,
-     "project": 0,
-     "pact": 0,
-     "order": -0.013,
-     "events": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
-   "city": "xuchang",
-   "r": {
-    "b": 87.11999999999999,
-    "pct": 0.004200000000000003,
-    "ev": 0,
-    "gold": 87,
-    "mods": {
-     "title": 0,
-     "gear": 0,
-     "project": 0,
-     "pact": 0,
-     "order": 0.004200000000000003,
-     "events": 0
-    }
-   }
-  },
-  {
-   "seed": 1,
-   "city": "luoyang",
-   "r": {
-    "b": 121.16,
-    "pct": 0.009200000000000003,
-    "ev": 0,
-    "gold": 122,
-    "mods": {
-     "title": 0,
-     "gear": 0,
-     "project": 0,
-     "pact": 0,
-     "order": 0.009200000000000003,
-     "events": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "beiping",
-   "r": {
-    "b": 81.94999999999999,
-    "pct": 0.009399999999999999,
-    "ev": 0,
-    "gold": 83,
-    "mods": {
-     "title": 0,
-     "gear": 0,
-     "project": 0,
-     "pact": 0,
-     "order": 0.009399999999999999,
-     "events": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "nanpi",
-   "r": {
-    "b": 85.52,
-    "pct": 0.010399999999999998,
-    "ev": 0,
-    "gold": 86,
-    "mods": {
-     "title": 0,
-     "gear": 0,
-     "project": 0,
-     "pact": 0,
-     "order": 0.010399999999999998,
-     "events": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "jinyang",
-   "r": {
-    "b": 61.35,
-    "pct": 0.013399999999999999,
-    "ev": 0,
-    "gold": 62,
-    "mods": {
-     "title": 0,
-     "gear": 0,
-     "project": 0,
-     "pact": 0,
-     "order": 0.013399999999999999,
-     "events": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "ye",
-   "r": {
-    "b": 111.71000000000001,
-    "pct": -0.009,
-    "ev": 0,
-    "gold": 111,
-    "mods": {
-     "title": 0,
-     "gear": 0,
-     "project": 0,
-     "pact": 0,
-     "order": -0.009,
-     "events": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "pingyuan",
-   "r": {
-    "b": 45.72,
-    "pct": 0.0502,
-    "ev": 0,
-    "gold": 48,
+    "gold": 89,
     "mods": {
      "title": 0.03,
      "gear": 0,
      "project": 0,
      "pact": 0,
-     "order": 0.020200000000000003,
+     "order": 0.01,
      "events": 0
     }
    }
   },
   {
    "seed": 2,
-   "city": "beihai",
+   "city": "xuchang",
    "r": {
-    "b": 91.83,
-    "pct": 0.0588,
+    "b": 84.33,
+    "pct": 0.004600000000000002,
     "ev": 0,
-    "gold": 97,
-    "mods": {
-     "title": 0.04,
-     "gear": 0,
-     "project": 0,
-     "pact": 0,
-     "order": 0.018799999999999997,
-     "events": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "puyang",
-   "r": {
-    "b": 73.89,
-    "pct": 0.014200000000000003,
-    "ev": 0,
-    "gold": 75,
-    "mods": {
-     "title": 0,
-     "gear": 0,
-     "project": 0,
-     "pact": 0,
-     "order": 0.014200000000000003,
-     "events": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "chenliu",
-   "r": {
-    "b": 91.36999999999999,
-    "pct": 0.014400000000000007,
-    "ev": -0.08,
     "gold": 85,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "pact": 0,
-     "order": 0.014400000000000007,
-     "events": -0.08
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "xiaopei",
-   "r": {
-    "b": 61.83,
-    "pct": 0.013,
-    "ev": 0,
-    "gold": 63,
-    "mods": {
-     "title": 0,
-     "gear": 0,
-     "project": 0,
-     "pact": 0,
-     "order": 0.013,
-     "events": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "xiapi",
-   "r": {
-    "b": 95.83,
-    "pct": 0.009,
-    "ev": 0,
-    "gold": 97,
-    "mods": {
-     "title": 0,
-     "gear": 0,
-     "project": 0,
-     "pact": 0,
-     "order": 0.009,
-     "events": 0
-    }
-   }
-  },
-  {
-   "seed": 2,
-   "city": "xuchang",
-   "r": {
-    "b": 81,
-    "pct": -0.029799999999999997,
-    "ev": 0,
-    "gold": 79,
-    "mods": {
-     "title": 0,
-     "gear": 0,
-     "project": 0,
-     "pact": 0,
-     "order": -0.029799999999999997,
+     "order": 0.004600000000000002,
      "events": 0
     }
    }
@@ -5381,16 +5381,16 @@
    "seed": 2,
    "city": "luoyang",
    "r": {
-    "b": 118.85,
-    "pct": 0.015,
+    "b": 118.64,
+    "pct": 0.0016000000000000014,
     "ev": 0,
-    "gold": 121,
+    "gold": 119,
     "mods": {
-     "title": 0.04,
+     "title": 0,
      "gear": 0,
      "project": 0,
      "pact": 0,
-     "order": -0.025,
+     "order": 0.0016000000000000014,
      "events": 0
     }
    }
@@ -5399,16 +5399,16 @@
    "seed": 3,
    "city": "beiping",
    "r": {
-    "b": 65.19999999999999,
-    "pct": -0.027,
+    "b": 73.52,
+    "pct": 0.005200000000000003,
     "ev": 0,
-    "gold": 63,
+    "gold": 74,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "pact": 0,
-     "order": -0.027,
+     "order": 0.005200000000000003,
      "events": 0
     }
    }
@@ -5417,16 +5417,16 @@
    "seed": 3,
    "city": "nanpi",
    "r": {
-    "b": 79.37,
-    "pct": 0.05,
+    "b": 105.73,
+    "pct": 0.045200000000000004,
     "ev": 0,
-    "gold": 83,
+    "gold": 111,
     "mods": {
-     "title": 0.04,
+     "title": 0.03,
      "gear": 0,
      "project": 0,
      "pact": 0,
-     "order": 0.01,
+     "order": 0.015200000000000003,
      "events": 0
     }
    }
@@ -5435,16 +5435,16 @@
    "seed": 3,
    "city": "jinyang",
    "r": {
-    "b": 67.1,
-    "pct": 0.01,
+    "b": 62.11,
+    "pct": -0.019,
     "ev": 0,
-    "gold": 68,
+    "gold": 61,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "pact": 0,
-     "order": 0.01,
+     "order": -0.019,
      "events": 0
     }
    }
@@ -5453,152 +5453,8 @@
    "seed": 3,
    "city": "ye",
    "r": {
-    "b": 115.08,
-    "pct": 0.007600000000000002,
-    "ev": 0,
-    "gold": 116,
-    "mods": {
-     "title": 0,
-     "gear": 0,
-     "project": 0,
-     "pact": 0,
-     "order": 0.007600000000000002,
-     "events": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "pingyuan",
-   "r": {
-    "b": 55.099999999999994,
-    "pct": 0.015,
-    "ev": 0,
-    "gold": 56,
-    "mods": {
-     "title": 0,
-     "gear": 0,
-     "project": 0,
-     "pact": 0,
-     "order": 0.015,
-     "events": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "beihai",
-   "r": {
-    "b": 74.56,
-    "pct": 0.045599999999999995,
-    "ev": 0,
-    "gold": 78,
-    "mods": {
-     "title": 0.03,
-     "gear": 0,
-     "project": 0,
-     "pact": 0,
-     "order": 0.015599999999999994,
-     "events": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "puyang",
-   "r": {
-    "b": 66.96,
-    "pct": 0.010600000000000002,
-    "ev": 0,
-    "gold": 68,
-    "mods": {
-     "title": 0,
-     "gear": 0,
-     "project": 0,
-     "pact": 0,
-     "order": 0.010600000000000002,
-     "events": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "chenliu",
-   "r": {
-    "b": 90.69,
-    "pct": 0.010600000000000002,
-    "ev": 0,
-    "gold": 92,
-    "mods": {
-     "title": 0,
-     "gear": 0,
-     "project": 0,
-     "pact": 0,
-     "order": 0.010600000000000002,
-     "events": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "xiaopei",
-   "r": {
-    "b": 73.85,
-    "pct": 0.054400000000000004,
-    "ev": 0,
-    "gold": 78,
-    "mods": {
-     "title": 0.04,
-     "gear": 0,
-     "project": 0,
-     "pact": 0,
-     "order": 0.014400000000000007,
-     "events": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "xiapi",
-   "r": {
-    "b": 83.42,
-    "pct": -0.012600000000000002,
-    "ev": 0,
-    "gold": 82,
-    "mods": {
-     "title": 0,
-     "gear": 0,
-     "project": 0,
-     "pact": 0,
-     "order": -0.012600000000000002,
-     "events": 0
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "xuchang",
-   "r": {
-    "b": 87.24,
-    "pct": 0.0022000000000000027,
-    "ev": -0.08,
-    "gold": 80,
-    "mods": {
-     "title": 0,
-     "gear": 0,
-     "project": 0,
-     "pact": 0,
-     "order": 0.0022000000000000027,
-     "events": -0.08
-    }
-   }
-  },
-  {
-   "seed": 3,
-   "city": "luoyang",
-   "r": {
-    "b": 124.01,
-    "pct": -0.0007999999999999971,
+    "b": 122.58,
+    "pct": 0.008200000000000002,
     "ev": 0,
     "gold": 124,
     "mods": {
@@ -5606,7 +5462,151 @@
      "gear": 0,
      "project": 0,
      "pact": 0,
-     "order": -0.0007999999999999971,
+     "order": 0.008200000000000002,
+     "events": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "pingyuan",
+   "r": {
+    "b": 55.05,
+    "pct": 0.015200000000000003,
+    "ev": 0,
+    "gold": 56,
+    "mods": {
+     "title": 0,
+     "gear": 0,
+     "project": 0,
+     "pact": 0,
+     "order": 0.015200000000000003,
+     "events": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "beihai",
+   "r": {
+    "b": 82,
+    "pct": 0.0006000000000000015,
+    "ev": 0,
+    "gold": 82,
+    "mods": {
+     "title": 0,
+     "gear": 0,
+     "project": 0,
+     "pact": 0,
+     "order": 0.0006000000000000015,
+     "events": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "puyang",
+   "r": {
+    "b": 68.67999999999999,
+    "pct": 0.011399999999999999,
+    "ev": 0,
+    "gold": 69,
+    "mods": {
+     "title": 0,
+     "gear": 0,
+     "project": 0,
+     "pact": 0,
+     "order": 0.011399999999999999,
+     "events": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "chenliu",
+   "r": {
+    "b": 82.92,
+    "pct": -0.004799999999999997,
+    "ev": 0,
+    "gold": 83,
+    "mods": {
+     "title": 0,
+     "gear": 0,
+     "project": 0,
+     "pact": 0,
+     "order": -0.004799999999999997,
+     "events": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "xiaopei",
+   "r": {
+    "b": 56.42,
+    "pct": 0.008399999999999998,
+    "ev": 0,
+    "gold": 57,
+    "mods": {
+     "title": 0,
+     "gear": 0,
+     "project": 0,
+     "pact": 0,
+     "order": 0.008399999999999998,
+     "events": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "xiapi",
+   "r": {
+    "b": 89.32000000000001,
+    "pct": 0.0035999999999999943,
+    "ev": 0,
+    "gold": 90,
+    "mods": {
+     "title": 0,
+     "gear": 0,
+     "project": 0,
+     "pact": 0,
+     "order": 0.0035999999999999943,
+     "events": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "xuchang",
+   "r": {
+    "b": 88.58,
+    "pct": 0.0033999999999999985,
+    "ev": 0,
+    "gold": 89,
+    "mods": {
+     "title": 0,
+     "gear": 0,
+     "project": 0,
+     "pact": 0,
+     "order": 0.0033999999999999985,
+     "events": 0
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "city": "luoyang",
+   "r": {
+    "b": 120.8,
+    "pct": 0.006399999999999999,
+    "ev": 0,
+    "gold": 122,
+    "mods": {
+     "title": 0,
+     "gear": 0,
+     "project": 0,
+     "pact": 0,
+     "order": 0.006399999999999999,
      "events": 0
     }
    }
@@ -5618,16 +5618,16 @@
    "city": "beiping",
    "roll": 1.07,
    "r": {
-    "h0": 4044.6000000000004,
+    "h0": 5344.650000000001,
     "rollRaw": 1.07,
-    "pct": -0.044,
-    "h": 3867,
+    "pct": 0.006200000000000003,
+    "h": 5378,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": -0.044
+     "order": 0.006200000000000003
     }
    }
   },
@@ -5638,14 +5638,14 @@
    "r": {
     "h0": 5152.05,
     "rollRaw": 1.07,
-    "pct": 0.007399999999999999,
-    "h": 5190,
+    "pct": -0.0006000000000000015,
+    "h": 5149,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": 0.007399999999999999
+     "order": -0.0006000000000000015
     }
    }
   },
@@ -5654,16 +5654,16 @@
    "city": "jinyang",
    "roll": 1.07,
    "r": {
-    "h0": 3755.7000000000003,
+    "h0": 3659.4,
     "rollRaw": 1.07,
-    "pct": -0.022,
-    "h": 3673,
+    "pct": -0.005,
+    "h": 3641,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": -0.022
+     "order": -0.005
     }
    }
   },
@@ -5674,14 +5674,14 @@
    "r": {
     "h0": 6066.900000000001,
     "rollRaw": 1.07,
-    "pct": 0.006399999999999999,
-    "h": 6106,
+    "pct": -0.03,
+    "h": 5885,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": 0.006399999999999999
+     "order": -0.03
     }
    }
   },
@@ -5690,16 +5690,16 @@
    "city": "pingyuan",
    "roll": 1.07,
    "r": {
-    "h0": 4487.58,
+    "h0": 4882.41,
     "rollRaw": 1.07,
-    "pct": 0.014,
-    "h": 4550,
+    "pct": 0.01,
+    "h": 4931,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": 0.014
+     "order": 0.01
     }
    }
   },
@@ -5708,16 +5708,16 @@
    "city": "beihai",
    "roll": 1.07,
    "r": {
-    "h0": 4449.06,
+    "h0": 4034.9700000000003,
     "rollRaw": 1.07,
-    "pct": 0.062,
-    "h": 4725,
+    "pct": 0.045,
+    "h": 4217,
     "mods": {
-     "title": 0.05,
+     "title": 0.03,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": 0.012
+     "order": 0.015
     }
    }
   },
@@ -5728,14 +5728,14 @@
    "r": {
     "h0": 4237.2,
     "rollRaw": 1.07,
-    "pct": 0.0032000000000000028,
-    "h": 4251,
+    "pct": -0.002,
+    "h": 4229,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": 0.0032000000000000028
+     "order": -0.002
     }
    }
   },
@@ -5744,16 +5744,16 @@
    "city": "chenliu",
    "roll": 1.07,
    "r": {
-    "h0": 4882.41,
+    "h0": 5113.530000000001,
     "rollRaw": 1.07,
-    "pct": 0.010200000000000002,
-    "h": 4932,
+    "pct": -0.0007999999999999971,
+    "h": 5109,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": 0.010200000000000002
+     "order": -0.0007999999999999971
     }
    }
   },
@@ -5762,16 +5762,16 @@
    "city": "xiaopei",
    "roll": 1.07,
    "r": {
-    "h0": 3649.7700000000004,
+    "h0": 3274.2000000000003,
     "rollRaw": 1.07,
-    "pct": 0.060200000000000004,
-    "h": 3869,
+    "pct": -0.0007999999999999971,
+    "h": 3272,
     "mods": {
-     "title": 0.05,
+     "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": 0.010200000000000002
+     "order": -0.0007999999999999971
     }
    }
   },
@@ -5780,16 +5780,16 @@
    "city": "xiapi",
    "roll": 1.07,
    "r": {
-    "h0": 4815,
+    "h0": 4574.25,
     "rollRaw": 1.07,
-    "pct": 0.037000000000000005,
-    "h": 4993,
+    "pct": 0.011399999999999999,
+    "h": 4626,
     "mods": {
-     "title": 0.05,
+     "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": -0.013
+     "order": 0.011399999999999999
     }
    }
   },
@@ -5800,14 +5800,14 @@
    "r": {
     "h0": 5392.8,
     "rollRaw": 1.07,
-    "pct": 0.004200000000000003,
-    "h": 5415,
+    "pct": -0.0017999999999999971,
+    "h": 5383,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": 0.004200000000000003
+     "order": -0.0017999999999999971
     }
    }
   },
@@ -5816,16 +5816,16 @@
    "city": "luoyang",
    "roll": 1.07,
    "r": {
-    "h0": 6201.72,
+    "h0": 5970.6,
     "rollRaw": 1.07,
-    "pct": 0.009200000000000003,
-    "h": 6259,
+    "pct": -0.010799999999999997,
+    "h": 5906,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": 0.009200000000000003
+     "order": -0.010799999999999997
     }
    }
   },
@@ -5834,16 +5834,16 @@
    "city": "beiping",
    "roll": 1.07,
    "r": {
-    "h0": 4314.240000000001,
+    "h0": 4044.6000000000004,
     "rollRaw": 1.07,
-    "pct": 0.009399999999999999,
-    "h": 4355,
+    "pct": -0.02,
+    "h": 3964,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": 0.009399999999999999
+     "order": -0.02
     }
    }
   },
@@ -5854,14 +5854,14 @@
    "r": {
     "h0": 5103.900000000001,
     "rollRaw": 1.07,
-    "pct": 0.010399999999999998,
-    "h": 5157,
+    "pct": 0.012200000000000003,
+    "h": 5166,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": 0.010399999999999998
+     "order": 0.012200000000000003
     }
    }
   },
@@ -5872,14 +5872,14 @@
    "r": {
     "h0": 3659.4,
     "rollRaw": 1.07,
-    "pct": 0.013399999999999999,
-    "h": 3708,
+    "pct": -0.012,
+    "h": 3615,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": 0.013399999999999999
+     "order": -0.012
     }
    }
   },
@@ -5888,16 +5888,16 @@
    "city": "ye",
    "roll": 1.07,
    "r": {
-    "h0": 5672.070000000001,
+    "h0": 5970.6,
     "rollRaw": 1.07,
-    "pct": -0.009,
-    "h": 5621,
+    "pct": -0.004,
+    "h": 5947,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": -0.009
+     "order": -0.004
     }
    }
   },
@@ -5906,12 +5906,30 @@
    "city": "pingyuan",
    "roll": 1.07,
    "r": {
-    "h0": 3495.69,
+    "h0": 3909.78,
     "rollRaw": 1.07,
-    "pct": 0.0502,
-    "h": 3671,
+    "pct": 0.017200000000000003,
+    "h": 3977,
     "mods": {
-     "title": 0.03,
+     "title": 0,
+     "gear": 0,
+     "project": 0,
+     "events": 0,
+     "order": 0.017200000000000003
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "city": "beihai",
+   "roll": 1.07,
+   "r": {
+    "h0": 3948.3,
+    "rollRaw": 1.07,
+    "pct": 0.020200000000000003,
+    "h": 4028,
+    "mods": {
+     "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
@@ -5921,37 +5939,19 @@
   },
   {
    "seed": 2,
-   "city": "beihai",
-   "roll": 1.07,
-   "r": {
-    "h0": 4786.110000000001,
-    "rollRaw": 1.07,
-    "pct": 0.0688,
-    "h": 5115,
-    "mods": {
-     "title": 0.05,
-     "gear": 0,
-     "project": 0,
-     "events": 0,
-     "order": 0.018799999999999997
-    }
-   }
-  },
-  {
-   "seed": 2,
    "city": "puyang",
    "roll": 1.07,
    "r": {
-    "h0": 4333.5,
+    "h0": 4237.2,
     "rollRaw": 1.07,
-    "pct": 0.014200000000000003,
-    "h": 4395,
+    "pct": 0.0016000000000000014,
+    "h": 4244,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": 0.014200000000000003
+     "order": 0.0016000000000000014
     }
    }
   },
@@ -5960,16 +5960,16 @@
    "city": "chenliu",
    "roll": 1.07,
    "r": {
-    "h0": 4622.400000000001,
+    "h0": 4651.29,
     "rollRaw": 1.07,
-    "pct": 0.014400000000000007,
-    "h": 4689,
+    "pct": 0.012,
+    "h": 4707,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": 0.014400000000000007
+     "order": 0.012
     }
    }
   },
@@ -5980,14 +5980,14 @@
    "r": {
     "h0": 3274.2000000000003,
     "rollRaw": 1.07,
-    "pct": 0.013,
-    "h": 3317,
+    "pct": 0.014,
+    "h": 3320,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": 0.013
+     "order": 0.014
     }
    }
   },
@@ -5996,16 +5996,16 @@
    "city": "xiapi",
    "roll": 1.07,
    "r": {
-    "h0": 5036.490000000001,
+    "h0": 4815,
     "rollRaw": 1.07,
-    "pct": 0.009,
-    "h": 5082,
+    "pct": 0.09,
+    "h": 5248,
     "mods": {
-     "title": 0,
+     "title": 0.03,
      "gear": 0,
      "project": 0,
-     "events": 0,
-     "order": 0.009
+     "events": 0.05,
+     "order": 0.01
     }
    }
   },
@@ -6016,14 +6016,14 @@
    "r": {
     "h0": 5392.8,
     "rollRaw": 1.07,
-    "pct": -0.029799999999999997,
-    "h": 5232,
+    "pct": 0.004600000000000002,
+    "h": 5418,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": -0.029799999999999997
+     "order": 0.004600000000000002
     }
    }
   },
@@ -6032,16 +6032,16 @@
    "city": "luoyang",
    "roll": 1.07,
    "r": {
-    "h0": 5970.6,
+    "h0": 5778,
     "rollRaw": 1.07,
-    "pct": 0.025,
-    "h": 6120,
+    "pct": 0.0016000000000000014,
+    "h": 5787,
     "mods": {
-     "title": 0.05,
+     "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": -0.025
+     "order": 0.0016000000000000014
     }
    }
   },
@@ -6050,16 +6050,16 @@
    "city": "beiping",
    "roll": 1.07,
    "r": {
-    "h0": 4044.6000000000004,
+    "h0": 3842.3700000000003,
     "rollRaw": 1.07,
-    "pct": -0.027,
-    "h": 3935,
+    "pct": 0.005200000000000003,
+    "h": 3862,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": -0.027
+     "order": 0.005200000000000003
     }
    }
   },
@@ -6068,16 +6068,16 @@
    "city": "nanpi",
    "roll": 1.07,
    "r": {
-    "h0": 5007.6,
+    "h0": 5585.400000000001,
     "rollRaw": 1.07,
-    "pct": 0.060000000000000005,
-    "h": 5308,
+    "pct": 0.045200000000000004,
+    "h": 5838,
     "mods": {
-     "title": 0.05,
+     "title": 0.03,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": 0.01
+     "order": 0.015200000000000003
     }
    }
   },
@@ -6088,14 +6088,14 @@
    "r": {
     "h0": 3659.4,
     "rollRaw": 1.07,
-    "pct": 0.01,
-    "h": 3696,
+    "pct": -0.019,
+    "h": 3590,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": 0.01
+     "order": -0.019
     }
    }
   },
@@ -6104,16 +6104,16 @@
    "city": "ye",
    "roll": 1.07,
    "r": {
-    "h0": 5970.6,
+    "h0": 6375.06,
     "rollRaw": 1.07,
-    "pct": 0.007600000000000002,
-    "h": 6016,
+    "pct": 0.008200000000000002,
+    "h": 6427,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": 0.007600000000000002
+     "order": 0.008200000000000002
     }
    }
   },
@@ -6122,16 +6122,16 @@
    "city": "pingyuan",
    "roll": 1.07,
    "r": {
-    "h0": 3688.2900000000004,
+    "h0": 4294.9800000000005,
     "rollRaw": 1.07,
-    "pct": 0.015,
-    "h": 3744,
+    "pct": 0.015200000000000003,
+    "h": 4360,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": 0.015
+     "order": 0.015200000000000003
     }
    }
   },
@@ -6140,16 +6140,16 @@
    "city": "beihai",
    "roll": 1.07,
    "r": {
-    "h0": 3852,
+    "h0": 4266.09,
     "rollRaw": 1.07,
-    "pct": 0.045599999999999995,
-    "h": 4028,
+    "pct": 0.0006000000000000015,
+    "h": 4269,
     "mods": {
-     "title": 0.03,
+     "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": 0.015599999999999994
+     "order": 0.0006000000000000015
     }
    }
   },
@@ -6160,14 +6160,14 @@
    "r": {
     "h0": 4237.2,
     "rollRaw": 1.07,
-    "pct": 0.010600000000000002,
-    "h": 4282,
+    "pct": 0.011399999999999999,
+    "h": 4286,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": 0.010600000000000002
+     "order": 0.011399999999999999
     }
    }
   },
@@ -6176,16 +6176,16 @@
    "city": "chenliu",
    "roll": 1.07,
    "r": {
-    "h0": 4728.33,
+    "h0": 4526.1,
     "rollRaw": 1.07,
-    "pct": 0.010600000000000002,
-    "h": 4778,
+    "pct": -0.004799999999999997,
+    "h": 4504,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": 0.010600000000000002
+     "order": -0.004799999999999997
     }
    }
   },
@@ -6194,16 +6194,16 @@
    "city": "xiaopei",
    "roll": 1.07,
    "r": {
-    "h0": 3746.07,
+    "h0": 3274.2000000000003,
     "rollRaw": 1.07,
-    "pct": 0.06440000000000001,
-    "h": 3987,
+    "pct": 0.008399999999999998,
+    "h": 3302,
     "mods": {
-     "title": 0.05,
+     "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": 0.014400000000000007
+     "order": 0.008399999999999998
     }
    }
   },
@@ -6212,16 +6212,16 @@
    "city": "xiapi",
    "roll": 1.07,
    "r": {
-    "h0": 4670.55,
+    "h0": 4911.3,
     "rollRaw": 1.07,
-    "pct": 0.0374,
-    "h": 4845,
+    "pct": 0.0035999999999999943,
+    "h": 4929,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
-     "events": 0.05,
-     "order": -0.012600000000000002
+     "events": 0,
+     "order": 0.0035999999999999943
     }
    }
   },
@@ -6232,14 +6232,14 @@
    "r": {
     "h0": 5489.1,
     "rollRaw": 1.07,
-    "pct": 0.0022000000000000027,
-    "h": 5501,
+    "pct": 0.0033999999999999985,
+    "h": 5508,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": 0.0022000000000000027
+     "order": 0.0033999999999999985
     }
    }
   },
@@ -6248,16 +6248,16 @@
    "city": "luoyang",
    "roll": 1.07,
    "r": {
-    "h0": 6384.6900000000005,
+    "h0": 6172.83,
     "rollRaw": 1.07,
-    "pct": -0.0007999999999999971,
-    "h": 6380,
+    "pct": 0.006399999999999999,
+    "h": 6212,
     "mods": {
      "title": 0,
      "gear": 0,
      "project": 0,
      "events": 0,
-     "order": -0.0007999999999999971
+     "order": 0.006399999999999999
     }
    }
   }
@@ -6266,78 +6266,78 @@
   {
    "seed": 1,
    "city": "beiping",
-   "gen": "李儒",
+   "gen": "公孙瓒",
    "tpg": 20
   },
   {
    "seed": 1,
    "city": "nanpi",
-   "gen": "袁绍",
+   "gen": "赵云",
    "tpg": 20
   },
   {
    "seed": 1,
    "city": "jinyang",
-   "gen": "张杨",
+   "gen": "法正",
    "tpg": 20
   },
   {
    "seed": 1,
    "city": "ye",
-   "gen": "张郃",
+   "gen": "邓艾",
    "tpg": 20
   },
   {
    "seed": 1,
    "city": "pingyuan",
-   "gen": "刘备",
+   "gen": "程昱",
    "tpg": 20
   },
   {
    "seed": 1,
    "city": "beihai",
-   "gen": "简雍",
-   "tpg": 20.4
+   "gen": "孔融",
+   "tpg": 20
   },
   {
    "seed": 1,
    "city": "puyang",
-   "gen": "夏侯渊",
+   "gen": "陈登",
    "tpg": 20
   },
   {
    "seed": 1,
    "city": "chenliu",
-   "gen": "曹操",
+   "gen": "董卓",
    "tpg": 20
   },
   {
    "seed": 1,
    "city": "xiaopei",
-   "gen": "陶谦",
-   "tpg": 20.4
+   "gen": "华佗",
+   "tpg": 20
   },
   {
    "seed": 1,
    "city": "xiapi",
-   "gen": "孙乾",
-   "tpg": 20.4
+   "gen": "陶谦",
+   "tpg": 20
   },
   {
    "seed": 1,
    "city": "xuchang",
-   "gen": "夏侯惇",
+   "gen": "张辽",
    "tpg": 20
   },
   {
    "seed": 1,
    "city": "luoyang",
-   "gen": "司马懿",
+   "gen": "袁术",
    "tpg": 20
   },
   {
    "seed": 1,
-   "city": "guangling",
+   "city": "lujiang",
    "gen": "周瑜",
    "stacked": true,
    "tpg": 20,
@@ -6345,7 +6345,7 @@
   },
   {
    "seed": 1,
-   "city": "mogontiacum",
+   "city": "antioch",
    "gen": "塞维鲁",
    "stacked": true,
    "tpg": 20.4,
@@ -6353,15 +6353,15 @@
   },
   {
    "seed": 1,
-   "city": "luoyang",
-   "gen": "司马懿",
+   "city": "ye",
+   "gen": "邓艾",
    "stacked": true,
    "tpg": 20,
-   "train": 16
+   "train": 18
   },
   {
    "seed": 1,
-   "city": "xiangping",
+   "city": "pingyang",
    "gen": "姜维",
    "stacked": true,
    "tpg": 20,
@@ -6369,11 +6369,11 @@
   },
   {
    "seed": 1,
-   "city": "tara",
-   "gen": "科马克",
+   "city": "shouchun",
+   "gen": "吕蒙",
    "stacked": true,
    "tpg": 21.6,
-   "train": 17
+   "train": 18
   },
   {
    "seed": 1,
@@ -6385,7 +6385,7 @@
   },
   {
    "seed": 1,
-   "city": "xiangping",
+   "city": "nanpi",
    "gen": "赵云",
    "stacked": true,
    "tpg": 20,
@@ -6393,8 +6393,8 @@
   },
   {
    "seed": 1,
-   "city": "edessa",
-   "gen": "提梅西修",
+   "city": "istakhr",
+   "gen": "阿巴尔萨姆",
    "stacked": true,
    "tpg": 20.8,
    "train": 17
@@ -6402,25 +6402,25 @@
   {
    "seed": 2,
    "city": "beiping",
-   "gen": "公孙瓒",
+   "gen": "阳仪",
    "tpg": 20
   },
   {
    "seed": 2,
    "city": "nanpi",
-   "gen": "袁绍",
-   "tpg": 20
-  },
-  {
-   "seed": 2,
-   "city": "jinyang",
    "gen": "田丰",
    "tpg": 20
   },
   {
    "seed": 2,
+   "city": "jinyang",
+   "gen": "张杨",
+   "tpg": 20
+  },
+  {
+   "seed": 2,
    "city": "ye",
-   "gen": "曹仁",
+   "gen": "李傕",
    "tpg": 20
   },
   {
@@ -6432,19 +6432,19 @@
   {
    "seed": 2,
    "city": "beihai",
-   "gen": "孔融",
-   "tpg": 20.4
+   "gen": "孙乾",
+   "tpg": 20
   },
   {
    "seed": 2,
    "city": "puyang",
-   "gen": "曹操",
+   "gen": "满宠",
    "tpg": 20
   },
   {
    "seed": 2,
    "city": "chenliu",
-   "gen": "程昱",
+   "gen": "曹操",
    "tpg": 20
   },
   {
@@ -6456,28 +6456,28 @@
   {
    "seed": 2,
    "city": "xiapi",
-   "gen": "陈登",
+   "gen": "简雍",
    "tpg": 20
   },
   {
    "seed": 2,
    "city": "xuchang",
-   "gen": "邓艾",
+   "gen": "郭嘉",
    "tpg": 20
   },
   {
    "seed": 2,
    "city": "luoyang",
    "gen": "董卓",
-   "tpg": 20.4
+   "tpg": 20
   },
   {
    "seed": 2,
-   "city": "darabgerd",
-   "gen": "阿尔达希尔",
+   "city": "ito",
+   "gen": "神功皇后",
    "stacked": true,
    "tpg": 20,
-   "train": 19
+   "train": 20
   },
   {
    "seed": 2,
@@ -6489,7 +6489,7 @@
   },
   {
    "seed": 2,
-   "city": "mogontiacum",
+   "city": "aquincum",
    "gen": "塞维鲁",
    "stacked": true,
    "tpg": 20,
@@ -6497,7 +6497,7 @@
   },
   {
    "seed": 2,
-   "city": "xuchang",
+   "city": "wan",
    "gen": "邓艾",
    "stacked": true,
    "tpg": 20,
@@ -6505,23 +6505,23 @@
   },
   {
    "seed": 2,
-   "city": "wuwei",
-   "gen": "司马懿",
-   "stacked": true,
-   "tpg": 21.6,
-   "train": 16
-  },
-  {
-   "seed": 2,
-   "city": "wuwei",
+   "city": "dunhuang",
    "gen": "姜维",
    "stacked": true,
-   "tpg": 21.6,
+   "tpg": 20,
    "train": 18
   },
   {
    "seed": 2,
-   "city": "aquileia",
+   "city": "shouchun",
+   "gen": "吕蒙",
+   "stacked": true,
+   "tpg": 20,
+   "train": 18
+  },
+  {
+   "seed": 2,
+   "city": "roma",
    "gen": "佩蒂纳克斯",
    "stacked": true,
    "tpg": 20,
@@ -6529,34 +6529,34 @@
   },
   {
    "seed": 2,
-   "city": "xiangping",
+   "city": "nanpi",
    "gen": "赵云",
    "stacked": true,
-   "tpg": 20.8,
+   "tpg": 20,
    "train": 19
   },
   {
    "seed": 3,
    "city": "beiping",
-   "gen": "田丰",
+   "gen": "公孙瓒",
    "tpg": 20
   },
   {
    "seed": 3,
    "city": "nanpi",
-   "gen": "韩馥",
-   "tpg": 23.4
+   "gen": "简雍",
+   "tpg": 20
   },
   {
    "seed": 3,
    "city": "jinyang",
-   "gen": "张杨",
+   "gen": "耿武",
    "tpg": 20
   },
   {
    "seed": 3,
    "city": "ye",
-   "gen": "李典",
+   "gen": "袁绍",
    "tpg": 20
   },
   {
@@ -6568,76 +6568,76 @@
   {
    "seed": 3,
    "city": "beihai",
-   "gen": "孙乾",
+   "gen": "关羽",
    "tpg": 20
   },
   {
    "seed": 3,
    "city": "puyang",
-   "gen": "程昱",
-   "tpg": 20
-  },
-  {
-   "seed": 3,
-   "city": "chenliu",
    "gen": "曹操",
    "tpg": 20
   },
   {
    "seed": 3,
+   "city": "chenliu",
+   "gen": "程昱",
+   "tpg": 20
+  },
+  {
+   "seed": 3,
    "city": "xiaopei",
-   "gen": "糜竺",
-   "tpg": 20.4
+   "gen": "华佗",
+   "tpg": 20
   },
   {
    "seed": 3,
    "city": "xiapi",
-   "gen": "陶谦",
+   "gen": "于禁",
    "tpg": 20
   },
   {
    "seed": 3,
    "city": "xuchang",
-   "gen": "荀攸",
-   "tpg": 20
-  },
-  {
-   "seed": 3,
-   "city": "luoyang",
    "gen": "董卓",
    "tpg": 20
   },
   {
    "seed": 3,
-   "city": "guangling",
+   "city": "luoyang",
+   "gen": "审配",
+   "tpg": 20
+  },
+  {
+   "seed": 3,
+   "city": "ito",
+   "gen": "神功皇后",
+   "stacked": true,
+   "tpg": 20,
+   "train": 20
+  },
+  {
+   "seed": 3,
+   "city": "jiangxia",
    "gen": "周瑜",
    "stacked": true,
-   "tpg": 20,
-   "train": 18
+   "tpg": 20.4,
+   "train": 17
   },
   {
    "seed": 3,
-   "city": "marcomannia",
+   "city": "aquincum",
    "gen": "塞维鲁",
    "stacked": true,
-   "tpg": 20.4,
+   "tpg": 20,
    "train": 18
   },
   {
    "seed": 3,
-   "city": "tianshui",
-   "gen": "姜维",
+   "city": "wan",
+   "gen": "邓艾",
    "stacked": true,
    "tpg": 20,
-   "train": 19
-  },
-  {
-   "seed": 3,
-   "city": "tara",
-   "gen": "科马克",
-   "stacked": true,
-   "tpg": 20,
-   "train": 21
+   "train": 23
   },
   {
    "seed": 3,
@@ -6649,121 +6649,121 @@
   },
   {
    "seed": 3,
+   "city": "dunhuang",
+   "gen": "姜维",
+   "stacked": true,
+   "tpg": 20,
+   "train": 19
+  },
+  {
+   "seed": 3,
    "city": "aquileia",
    "gen": "佩蒂纳克斯",
    "stacked": true,
    "tpg": 20,
-   "train": 17
+   "train": 19
   },
   {
    "seed": 3,
-   "city": "liucheng",
+   "city": "beiping",
    "gen": "赵云",
    "stacked": true,
-   "tpg": 20,
-   "train": 22
-  },
-  {
-   "seed": 3,
-   "city": "lujiang",
-   "gen": "鲁肃",
-   "stacked": true,
    "tpg": 20.8,
-   "train": 15
+   "train": 19
   }
  ],
  "search": [
   {
    "seed": 1,
    "city": "beiping",
-   "gen": "李儒",
-   "p": 0.7882051282051282
+   "gen": "公孙瓒",
+   "p": 0.5798901098901099
   },
   {
    "seed": 1,
    "city": "nanpi",
-   "gen": "袁绍",
-   "p": 0.6634065934065934
+   "gen": "赵云",
+   "p": 0.6414285714285715
   },
   {
    "seed": 1,
    "city": "jinyang",
-   "gen": "张杨",
-   "p": 0.578974358974359
+   "gen": "法正",
+   "p": 0.795970695970696
   },
   {
    "seed": 1,
    "city": "ye",
-   "gen": "张郃",
-   "p": 0.6326373626373626
+   "gen": "邓艾",
+   "p": 0.6381318681318682
   },
   {
    "seed": 1,
    "city": "pingyuan",
-   "gen": "刘备",
-   "p": 0.7384981684981685
+   "gen": "程昱",
+   "p": 0.7282417582417582
   },
   {
    "seed": 1,
    "city": "beihai",
-   "gen": "简雍",
-   "p": 0.7384981684981685
+   "gen": "孔融",
+   "p": 0.706996336996337
   },
   {
    "seed": 1,
    "city": "puyang",
-   "gen": "夏侯渊",
-   "p": 0.5883150183150183
+   "gen": "陈登",
+   "p": 0.7994871794871795
   },
   {
    "seed": 1,
    "city": "chenliu",
-   "gen": "曹操",
-   "p": 0.7421611721611722
+   "gen": "董卓",
+   "p": 0.5042490842490842
   },
   {
    "seed": 1,
    "city": "xiaopei",
-   "gen": "陶谦",
-   "p": 0.624029304029304
+   "gen": "华佗",
+   "p": 0.7641025641025642
   },
   {
    "seed": 1,
    "city": "xiapi",
-   "gen": "孙乾",
-   "p": 0.6712820512820512
+   "gen": "陶谦",
+   "p": 0.6264102564102564
   },
   {
    "seed": 1,
    "city": "xuchang",
-   "gen": "夏侯惇",
-   "p": 0.5960073260073261
+   "gen": "张辽",
+   "p": 0.5580952380952381
   },
   {
    "seed": 1,
    "city": "luoyang",
-   "gen": "司马懿",
-   "p": 0.818974358974359
+   "gen": "袁术",
+   "p": 0.5227472527472528
   },
   {
    "seed": 1,
-   "city": "guangling",
+   "city": "lujiang",
    "gen": "周瑜",
    "stacked": true,
-   "p": 0.7635897435897435
+   "p": 0.7683516483516484
   },
   {
    "seed": 1,
    "gen": "周瑜",
-   "foe": "董卓",
+   "foe": "吕布",
    "stacked": true,
-   "hire": 0.12470959595959585,
-   "discord": 0.74,
-   "persuade": 0.10595764462809916
+   "hire": 0.14810606060606046,
+   "discord": 0.9,
+   "persuade": 0.05551629935720844
   },
   {
    "seed": 1,
-   "city": "mogontiacum",
+   "city": "antioch",
    "gen": "塞维鲁",
    "stacked": true,
    "p": 0.6185347985347985
@@ -6771,59 +6771,59 @@
   {
    "seed": 1,
    "gen": "塞维鲁",
-   "foe": "董卓",
+   "foe": "吕布",
    "stacked": true,
    "hire": 0.05,
-   "discord": 0.66,
-   "persuade": 0.0757840909090909
-  },
-  {
-   "seed": 1,
-   "city": "luoyang",
-   "gen": "司马懿",
-   "stacked": true,
-   "p": 0.8474358974358974
-  },
-  {
-   "seed": 1,
-   "gen": "司马懿",
-   "foe": "华雄",
-   "stacked": true,
-   "hire": 0.19526515151515153,
    "discord": 0.9,
-   "persuade": 0.11996694214876034
+   "persuade": 0.03929545454545454
   },
   {
    "seed": 1,
-   "city": "xiangping",
+   "city": "ye",
+   "gen": "邓艾",
+   "stacked": true,
+   "p": 0.7181318681318682
+  },
+  {
+   "seed": 1,
+   "gen": "邓艾",
+   "foe": "吕布",
+   "stacked": true,
+   "hire": 0.05,
+   "discord": 0.9,
+   "persuade": 0.041145087235996324
+  },
+  {
+   "seed": 1,
+   "city": "pingyang",
    "gen": "姜维",
    "stacked": true,
-   "p": 0.7328205128205127
+   "p": 0.7352014652014651
   },
   {
    "seed": 1,
    "gen": "姜维",
-   "foe": "华雄",
+   "foe": "吕布",
    "stacked": true,
-   "hire": 0.1452651515151515,
-   "discord": 0.8200000000000001,
-   "persuade": 0.11396859504132231
+   "hire": 0.12578282828282839,
+   "discord": 0.9,
+   "persuade": 0.0527603305785124
   },
   {
    "seed": 1,
-   "city": "tara",
-   "gen": "科马克",
+   "city": "shouchun",
+   "gen": "吕蒙",
    "stacked": true,
-   "p": 0.7137728937728938
+   "p": 0.7417948717948718
   },
   {
    "seed": 1,
-   "gen": "科马克",
-   "foe": "董卓",
+   "gen": "吕蒙",
+   "foe": "李儒",
    "stacked": true,
-   "hire": 0.07056818181818181,
-   "discord": 0.66,
-   "persuade": 0.09698243801652891
+   "hire": 0.05,
+   "discord": 0.34,
+   "persuade": 0
   },
   {
    "seed": 1,
@@ -6835,91 +6835,91 @@
   {
    "seed": 1,
    "gen": "佩蒂纳克斯",
-   "foe": "董卓",
+   "foe": "吕布",
    "stacked": true,
    "hire": 0.05,
-   "discord": 0.5900000000000001,
-   "persuade": 0.0726818181818182
+   "discord": 0.9,
+   "persuade": 0.03768686868686869
   },
   {
    "seed": 1,
-   "city": "xiangping",
+   "city": "nanpi",
    "gen": "赵云",
    "stacked": true,
-   "p": 0.6866666666666666
+   "p": 0.6414285714285715
   },
   {
    "seed": 1,
    "gen": "赵云",
-   "foe": "华雄",
+   "foe": "吕布",
    "stacked": true,
-   "hire": 0.1185984848484849,
-   "discord": 0.7,
-   "persuade": 0.10597079889807162
+   "hire": 0.05,
+   "discord": 0.9,
+   "persuade": 0.04394765840220386
   },
   {
    "seed": 1,
-   "city": "edessa",
-   "gen": "提梅西修",
+   "city": "istakhr",
+   "gen": "阿巴尔萨姆",
    "stacked": true,
-   "p": 0.726959706959707
+   "p": 0.633003663003663
   },
   {
    "seed": 1,
-   "gen": "提梅西修",
-   "foe": "董卓",
+   "gen": "阿巴尔萨姆",
+   "foe": "吕布",
    "stacked": true,
-   "hire": 0.11622474747474754,
-   "discord": 0.62,
-   "persuade": 0.1009245867768595
+   "hire": 0.05,
+   "discord": 0.9,
+   "persuade": 0.042433884297520666
   },
   {
    "seed": 2,
    "city": "beiping",
-   "gen": "公孙瓒",
-   "p": 0.5822710622710623
+   "gen": "阳仪",
+   "p": 0.6068864468864469
   },
   {
    "seed": 2,
    "city": "nanpi",
-   "gen": "袁绍",
-   "p": 0.648021978021978
+   "gen": "田丰",
+   "p": 0.7445421245421245
   },
   {
    "seed": 2,
    "city": "jinyang",
-   "gen": "田丰",
-   "p": 0.7826373626373626
+   "gen": "张杨",
+   "p": 0.4551648351648352
   },
   {
    "seed": 2,
    "city": "ye",
-   "gen": "曹仁",
-   "p": 0.6291575091575092
+   "gen": "李傕",
+   "p": 0.4243956043956044
   },
   {
    "seed": 2,
    "city": "pingyuan",
    "gen": "刘备",
-   "p": 0.7432600732600734
+   "p": 0.7408791208791209
   },
   {
    "seed": 2,
    "city": "beihai",
-   "gen": "孔融",
-   "p": 0.7046153846153846
+   "gen": "孙乾",
+   "p": 0.7331868131868131
   },
   {
    "seed": 2,
    "city": "puyang",
-   "gen": "曹操",
-   "p": 0.7445421245421245
+   "gen": "满宠",
+   "p": 0.6236263736263736
   },
   {
    "seed": 2,
    "city": "chenliu",
-   "gen": "程昱",
-   "p": 0.7630036630036631
+   "gen": "曹操",
+   "p": 0.7445421245421245
   },
   {
    "seed": 2,
@@ -6930,14 +6930,14 @@
   {
    "seed": 2,
    "city": "xiapi",
-   "gen": "陈登",
-   "p": 0.8161538461538462
+   "gen": "简雍",
+   "p": 0.7408791208791209
   },
   {
    "seed": 2,
    "city": "xuchang",
-   "gen": "邓艾",
-   "p": 0.6333699633699634
+   "gen": "郭嘉",
+   "p": 0.699010989010989
   },
   {
    "seed": 2,
@@ -6947,19 +6947,19 @@
   },
   {
    "seed": 2,
-   "city": "darabgerd",
-   "gen": "阿尔达希尔",
+   "city": "ito",
+   "gen": "神功皇后",
    "stacked": true,
-   "p": 0.6853846153846154
+   "p": 0.7467399267399268
   },
   {
    "seed": 2,
-   "gen": "阿尔达希尔",
+   "gen": "神功皇后",
    "foe": "吕布",
    "stacked": true,
-   "hire": 0.08632575757575761,
+   "hire": 0.17619949494949494,
    "discord": 0.9,
-   "persuade": 0.15147474747474748
+   "persuade": 0.09126611570247935
   },
   {
    "seed": 2,
@@ -6973,13 +6973,13 @@
    "gen": "周瑜",
    "foe": "吕布",
    "stacked": true,
-   "hire": 0.22713383838383833,
+   "hire": 0.1896338383838383,
    "discord": 0.9,
-   "persuade": 0.18139164370982552
+   "persuade": 0.09385045913682279
   },
   {
    "seed": 2,
-   "city": "mogontiacum",
+   "city": "aquincum",
    "gen": "塞维鲁",
    "stacked": true,
    "p": 0.6985347985347986
@@ -6991,11 +6991,11 @@
    "stacked": true,
    "hire": 0.05,
    "discord": 0.9,
-   "persuade": 0.12911363636363635
+   "persuade": 0.06680227272727272
   },
   {
    "seed": 2,
-   "city": "xuchang",
+   "city": "wan",
    "gen": "邓艾",
    "stacked": true,
    "p": 0.6333699633699634
@@ -7007,43 +7007,43 @@
    "stacked": true,
    "hire": 0.05,
    "discord": 0.9,
-   "persuade": 0.13336409550045913
+   "persuade": 0.06900142332415059
   },
   {
    "seed": 2,
-   "city": "wuwei",
-   "gen": "司马懿",
-   "stacked": true,
-   "p": 0.7674358974358974
-  },
-  {
-   "seed": 2,
-   "gen": "司马懿",
-   "foe": "吕布",
-   "stacked": true,
-   "hire": 0.22248737373737376,
-   "discord": 0.9,
-   "persuade": 0.1815289256198347
-  },
-  {
-   "seed": 2,
-   "city": "wuwei",
+   "city": "dunhuang",
    "gen": "姜维",
    "stacked": true,
-   "p": 0.7666666666666666
+   "p": 0.7352014652014651
   },
   {
    "seed": 2,
    "gen": "姜维",
-   "foe": "吕布",
+   "foe": "李儒",
    "stacked": true,
-   "hire": 0.22470959595959586,
-   "discord": 0.9,
-   "persuade": 0.17346097337006425
+   "hire": 0.05,
+   "discord": 0.35000000000000003,
+   "persuade": 0
   },
   {
    "seed": 2,
-   "city": "aquileia",
+   "city": "shouchun",
+   "gen": "吕蒙",
+   "stacked": true,
+   "p": 0.7637362637362637
+  },
+  {
+   "seed": 2,
+   "gen": "吕蒙",
+   "foe": "吕布",
+   "stacked": true,
+   "hire": 0.1918560606060606,
+   "discord": 0.9,
+   "persuade": 0.08963246097337005
+  },
+  {
+   "seed": 2,
+   "city": "roma",
    "gen": "佩蒂纳克斯",
    "stacked": true,
    "p": 0.5877655677655678
@@ -7055,47 +7055,47 @@
    "stacked": true,
    "hire": 0.05,
    "discord": 0.9,
-   "persuade": 0.12307323232323232
+   "persuade": 0.0636770202020202
   },
   {
    "seed": 2,
-   "city": "xiangping",
+   "city": "nanpi",
    "gen": "赵云",
    "stacked": true,
-   "p": 0.6438095238095238
+   "p": 0.6676190476190477
   },
   {
    "seed": 2,
    "gen": "赵云",
    "foe": "吕布",
    "stacked": true,
-   "hire": 0.09400252525252534,
+   "hire": 0.10195707070707072,
    "discord": 0.9,
-   "persuade": 0.1452389807162534
+   "persuade": 0.07948904958677684
   },
   {
    "seed": 3,
    "city": "beiping",
-   "gen": "田丰",
-   "p": 0.796923076923077
+   "gen": "公孙瓒",
+   "p": 0.5798901098901099
   },
   {
    "seed": 3,
    "city": "nanpi",
-   "gen": "韩馥",
-   "p": 0.5700000000000001
+   "gen": "简雍",
+   "p": 0.7408791208791209
   },
   {
    "seed": 3,
    "city": "jinyang",
-   "gen": "张杨",
-   "p": 0.5313553113553113
+   "gen": "耿武",
+   "p": 0.5694505494505495
   },
   {
    "seed": 3,
    "city": "ye",
-   "gen": "李典",
-   "p": 0.67
+   "gen": "袁绍",
+   "p": 0.6694505494505495
   },
   {
    "seed": 3,
@@ -7106,67 +7106,83 @@
   {
    "seed": 3,
    "city": "beihai",
-   "gen": "孙乾",
-   "p": 0.7331868131868131
+   "gen": "关羽",
+   "p": 0.7485714285714286
   },
   {
    "seed": 3,
    "city": "puyang",
-   "gen": "程昱",
-   "p": 0.7615384615384616
+   "gen": "曹操",
+   "p": 0.7445421245421245
   },
   {
    "seed": 3,
    "city": "chenliu",
-   "gen": "曹操",
-   "p": 0.7469230769230769
+   "gen": "程昱",
+   "p": 0.7591575091575092
   },
   {
    "seed": 3,
    "city": "xiaopei",
-   "gen": "糜竺",
-   "p": 0.7033333333333334
+   "gen": "华佗",
+   "p": 0.6983882783882784
   },
   {
    "seed": 3,
    "city": "xiapi",
-   "gen": "陶谦",
-   "p": 0.6264102564102564
+   "gen": "于禁",
+   "p": 0.6368498168498169
   },
   {
    "seed": 3,
    "city": "xuchang",
-   "gen": "荀攸",
-   "p": 0.686923076923077
+   "gen": "董卓",
+   "p": 0.5066300366300366
   },
   {
    "seed": 3,
    "city": "luoyang",
-   "gen": "董卓",
-   "p": 0.5161538461538462
+   "gen": "审配",
+   "p": 0.7286813186813187
   },
   {
    "seed": 3,
-   "city": "guangling",
+   "city": "ito",
+   "gen": "神功皇后",
+   "stacked": true,
+   "p": 0.7491208791208792
+  },
+  {
+   "seed": 3,
+   "gen": "神功皇后",
+   "foe": "吕布",
+   "stacked": true,
+   "hire": 0.07449494949494939,
+   "discord": 0.9,
+   "persuade": 0
+  },
+  {
+   "seed": 3,
+   "city": "jiangxia",
    "gen": "周瑜",
    "stacked": true,
-   "p": 0.7683516483516484
+   "p": 0.7287912087912087
   },
   {
    "seed": 3,
    "gen": "周瑜",
    "foe": "吕布",
    "stacked": true,
-   "hire": 0.1981060606060605,
+   "hire": 0.05,
    "discord": 0.9,
-   "persuade": 0.08565371900826445
+   "persuade": 0
   },
   {
    "seed": 3,
-   "city": "marcomannia",
+   "city": "aquincum",
    "gen": "塞维鲁",
    "stacked": true,
-   "p": 0.6185347985347985
+   "p": 0.6985347985347986
   },
   {
    "seed": 3,
@@ -7175,62 +7191,62 @@
    "stacked": true,
    "hire": 0.05,
    "discord": 0.9,
-   "persuade": 0.060627272727272724
+   "persuade": 0
   },
   {
    "seed": 3,
-   "city": "tianshui",
-   "gen": "姜维",
+   "city": "wan",
+   "gen": "邓艾",
    "stacked": true,
-   "p": 0.6961538461538462
+   "p": 0.6143223443223443
   },
   {
    "seed": 3,
-   "gen": "姜维",
-   "foe": "樊稠",
-   "stacked": true,
-   "hire": 0.05948232323232325,
-   "discord": 0.9,
-   "persuade": 0.16165702479338842
-  },
-  {
-   "seed": 3,
-   "city": "tara",
-   "gen": "科马克",
-   "stacked": true,
-   "p": 0.7137728937728938
-  },
-  {
-   "seed": 3,
-   "gen": "科马克",
+   "gen": "邓艾",
    "foe": "吕布",
    "stacked": true,
-   "hire": 0.13487373737373742,
+   "hire": 0.05,
    "discord": 0.9,
-   "persuade": 0.07758595041322314
+   "persuade": 0
   },
   {
    "seed": 3,
    "city": "ito",
    "gen": "武内宿祢",
    "stacked": true,
-   "p": 0.7298901098901098
+   "p": 0.7337362637362637
   },
   {
    "seed": 3,
    "gen": "武内宿祢",
    "foe": "吕布",
    "stacked": true,
-   "hire": 0.17588383838383836,
+   "hire": 0.06560606060606067,
    "discord": 0.9,
-   "persuade": 0.08086859504132231
+   "persuade": 0
+  },
+  {
+   "seed": 3,
+   "city": "dunhuang",
+   "gen": "姜维",
+   "stacked": true,
+   "p": 0.769047619047619
+  },
+  {
+   "seed": 3,
+   "gen": "姜维",
+   "foe": "吕布",
+   "stacked": true,
+   "hire": 0.08550505050505051,
+   "discord": 0.9,
+   "persuade": 0
   },
   {
    "seed": 3,
    "city": "aquileia",
    "gen": "佩蒂纳克斯",
    "stacked": true,
-   "p": 0.6216117216117216
+   "p": 0.5877655677655678
   },
   {
    "seed": 3,
@@ -7239,14 +7255,14 @@
    "stacked": true,
    "hire": 0.05,
    "discord": 0.9,
-   "persuade": 0.05814545454545455
+   "persuade": 0
   },
   {
    "seed": 3,
-   "city": "liucheng",
+   "city": "beiping",
    "gen": "赵云",
    "stacked": true,
-   "p": 0.6128571428571429
+   "p": 0.6414285714285715
   },
   {
    "seed": 3,
@@ -7255,45 +7271,29 @@
    "stacked": true,
    "hire": 0.05,
    "discord": 0.9,
-   "persuade": 0.06307438016528924
-  },
-  {
-   "seed": 3,
-   "city": "lujiang",
-   "gen": "鲁肃",
-   "stacked": true,
-   "p": 0.7452747252747254
-  },
-  {
-   "seed": 3,
-   "gen": "鲁肃",
-   "foe": "吕布",
-   "stacked": true,
-   "hire": 0.1847727272727273,
-   "discord": 0.9,
-   "persuade": 0.08278264462809917
+   "persuade": 0
   }
  ],
  "ally": [
   {
    "seed": 1,
-   "f": "yuanshao",
+   "f": "dong",
    "t": "cao",
    "gift": 0,
    "envoy": "周瑜",
-   "p": 0.21666666666666667
+   "p": 0.3516666666666667
   },
   {
    "seed": 1,
-   "f": "yuanshao",
+   "f": "dong",
    "t": "cao",
    "gift": 500,
    "envoy": "周瑜",
-   "p": 0.6333333333333333
+   "p": 0.7683333333333333
   },
   {
    "seed": 1,
-   "f": "yuanshao",
+   "f": "dong",
    "t": "cao",
    "gift": 1000,
    "envoy": "周瑜",
@@ -7302,261 +7302,69 @@
   {
    "seed": 1,
    "f": "cao",
-   "t": "liubei",
+   "t": "sunjian",
    "gift": 0,
    "envoy": "塞维鲁",
-   "p": 0.6525
+   "p": 0.4766666666666667
   },
   {
    "seed": 1,
    "f": "cao",
-   "t": "liubei",
+   "t": "sunjian",
    "gift": 500,
    "envoy": "塞维鲁",
-   "p": 0.9
+   "p": 0.8933333333333333
   },
   {
    "seed": 1,
    "f": "cao",
-   "t": "liubei",
+   "t": "sunjian",
    "gift": 1000,
    "envoy": "塞维鲁",
-   "p": 0.9
-  },
-  {
-   "seed": 1,
-   "f": "liubei",
-   "t": "sunjian",
-   "gift": 0,
-   "envoy": "司马懿",
-   "p": 0.6066666666666667
-  },
-  {
-   "seed": 1,
-   "f": "liubei",
-   "t": "sunjian",
-   "gift": 500,
-   "envoy": "司马懿",
-   "p": 0.9
-  },
-  {
-   "seed": 1,
-   "f": "liubei",
-   "t": "sunjian",
-   "gift": 1000,
-   "envoy": "司马懿",
    "p": 0.9
   },
   {
    "seed": 1,
    "f": "sunjian",
    "t": "yuanshu",
-   "gift": 0,
-   "envoy": "姜维",
-   "p": 0.7291666666666667
-  },
-  {
-   "seed": 1,
-   "f": "sunjian",
-   "t": "yuanshu",
-   "gift": 500,
-   "envoy": "姜维",
-   "p": 0.9
-  },
-  {
-   "seed": 1,
-   "f": "sunjian",
-   "t": "yuanshu",
-   "gift": 1000,
-   "envoy": "姜维",
-   "p": 0.9
-  },
-  {
-   "seed": 1,
-   "f": "yuanshu",
-   "t": "liubiao",
-   "gift": 0,
-   "envoy": "科马克",
-   "p": 0.4383333333333333
-  },
-  {
-   "seed": 1,
-   "f": "yuanshu",
-   "t": "liubiao",
-   "gift": 500,
-   "envoy": "科马克",
-   "p": 0.8550000000000001
-  },
-  {
-   "seed": 1,
-   "f": "yuanshu",
-   "t": "liubiao",
-   "gift": 1000,
-   "envoy": "科马克",
-   "p": 0.9
-  },
-  {
-   "seed": 1,
-   "f": "liubiao",
-   "t": "liuyan",
-   "gift": 0,
-   "envoy": "佩蒂纳克斯",
-   "p": 0.28
-  },
-  {
-   "seed": 1,
-   "f": "liubiao",
-   "t": "liuyan",
-   "gift": 500,
-   "envoy": "佩蒂纳克斯",
-   "p": 0.6966666666666667
-  },
-  {
-   "seed": 1,
-   "f": "liubiao",
-   "t": "liuyan",
-   "gift": 1000,
-   "envoy": "佩蒂纳克斯",
-   "p": 0.9
-  },
-  {
-   "seed": 2,
-   "f": "dong",
-   "t": "yuanshao",
-   "gift": 0,
-   "envoy": "阿尔达希尔",
-   "p": 0.32333333333333336
-  },
-  {
-   "seed": 2,
-   "f": "dong",
-   "t": "yuanshao",
-   "gift": 500,
-   "envoy": "阿尔达希尔",
-   "p": 0.74
-  },
-  {
-   "seed": 2,
-   "f": "dong",
-   "t": "yuanshao",
-   "gift": 1000,
-   "envoy": "阿尔达希尔",
-   "p": 0.9
-  },
-  {
-   "seed": 2,
-   "f": "yuanshao",
-   "t": "cao",
-   "gift": 0,
-   "envoy": "周瑜",
-   "p": 0.5583333333333333
-  },
-  {
-   "seed": 2,
-   "f": "yuanshao",
-   "t": "cao",
-   "gift": 500,
-   "envoy": "周瑜",
-   "p": 0.9
-  },
-  {
-   "seed": 2,
-   "f": "yuanshao",
-   "t": "cao",
-   "gift": 1000,
-   "envoy": "周瑜",
-   "p": 0.9
-  },
-  {
-   "seed": 2,
-   "f": "cao",
-   "t": "liubei",
-   "gift": 0,
-   "envoy": "塞维鲁",
-   "p": 0.44333333333333336
-  },
-  {
-   "seed": 2,
-   "f": "cao",
-   "t": "liubei",
-   "gift": 500,
-   "envoy": "塞维鲁",
-   "p": 0.8599999999999999
-  },
-  {
-   "seed": 2,
-   "f": "cao",
-   "t": "liubei",
-   "gift": 1000,
-   "envoy": "塞维鲁",
-   "p": 0.9
-  },
-  {
-   "seed": 2,
-   "f": "liubei",
-   "t": "sunjian",
    "gift": 0,
    "envoy": "邓艾",
-   "p": 0.5366666666666666
+   "p": 0.7250000000000001
   },
   {
-   "seed": 2,
-   "f": "liubei",
-   "t": "sunjian",
+   "seed": 1,
+   "f": "sunjian",
+   "t": "yuanshu",
    "gift": 500,
    "envoy": "邓艾",
    "p": 0.9
   },
   {
-   "seed": 2,
-   "f": "liubei",
-   "t": "sunjian",
+   "seed": 1,
+   "f": "sunjian",
+   "t": "yuanshu",
    "gift": 1000,
    "envoy": "邓艾",
    "p": 0.9
   },
   {
-   "seed": 2,
-   "f": "sunjian",
-   "t": "yuanshu",
-   "gift": 0,
-   "envoy": "司马懿",
-   "p": 0.5425
-  },
-  {
-   "seed": 2,
-   "f": "sunjian",
-   "t": "yuanshu",
-   "gift": 500,
-   "envoy": "司马懿",
-   "p": 0.9
-  },
-  {
-   "seed": 2,
-   "f": "sunjian",
-   "t": "yuanshu",
-   "gift": 1000,
-   "envoy": "司马懿",
-   "p": 0.9
-  },
-  {
-   "seed": 2,
+   "seed": 1,
    "f": "yuanshu",
    "t": "gongsun",
    "gift": 0,
    "envoy": "姜维",
-   "p": 0.36333333333333334
+   "p": 0.425
   },
   {
-   "seed": 2,
+   "seed": 1,
    "f": "yuanshu",
    "t": "gongsun",
    "gift": 500,
    "envoy": "姜维",
-   "p": 0.78
+   "p": 0.8416666666666666
   },
   {
-   "seed": 2,
+   "seed": 1,
    "f": "yuanshu",
    "t": "gongsun",
    "gift": 1000,
@@ -7564,16 +7372,232 @@
    "p": 0.9
   },
   {
-   "seed": 3,
+   "seed": 1,
+   "f": "gongsun",
+   "t": "liubiao",
+   "gift": 0,
+   "envoy": "吕蒙",
+   "p": 0.40666666666666673
+  },
+  {
+   "seed": 1,
+   "f": "gongsun",
+   "t": "liubiao",
+   "gift": 500,
+   "envoy": "吕蒙",
+   "p": 0.8233333333333334
+  },
+  {
+   "seed": 1,
+   "f": "gongsun",
+   "t": "liubiao",
+   "gift": 1000,
+   "envoy": "吕蒙",
+   "p": 0.9
+  },
+  {
+   "seed": 1,
+   "f": "liubiao",
+   "t": "liuyan",
+   "gift": 0,
+   "envoy": "佩蒂纳克斯",
+   "p": 0.605
+  },
+  {
+   "seed": 1,
+   "f": "liubiao",
+   "t": "liuyan",
+   "gift": 500,
+   "envoy": "佩蒂纳克斯",
+   "p": 0.9
+  },
+  {
+   "seed": 1,
+   "f": "liubiao",
+   "t": "liuyan",
+   "gift": 1000,
+   "envoy": "佩蒂纳克斯",
+   "p": 0.9
+  },
+  {
+   "seed": 2,
    "f": "dong",
    "t": "cao",
    "gift": 0,
+   "envoy": "神功皇后",
+   "p": 0.49833333333333335
+  },
+  {
+   "seed": 2,
+   "f": "dong",
+   "t": "cao",
+   "gift": 500,
+   "envoy": "神功皇后",
+   "p": 0.9
+  },
+  {
+   "seed": 2,
+   "f": "dong",
+   "t": "cao",
+   "gift": 1000,
+   "envoy": "神功皇后",
+   "p": 0.9
+  },
+  {
+   "seed": 2,
+   "f": "cao",
+   "t": "liubei",
+   "gift": 0,
    "envoy": "周瑜",
-   "p": 0.6074999999999999
+   "p": 0.6191666666666666
+  },
+  {
+   "seed": 2,
+   "f": "cao",
+   "t": "liubei",
+   "gift": 500,
+   "envoy": "周瑜",
+   "p": 0.9
+  },
+  {
+   "seed": 2,
+   "f": "cao",
+   "t": "liubei",
+   "gift": 1000,
+   "envoy": "周瑜",
+   "p": 0.9
+  },
+  {
+   "seed": 2,
+   "f": "liubei",
+   "t": "sunjian",
+   "gift": 0,
+   "envoy": "塞维鲁",
+   "p": 0.5533333333333335
+  },
+  {
+   "seed": 2,
+   "f": "liubei",
+   "t": "sunjian",
+   "gift": 500,
+   "envoy": "塞维鲁",
+   "p": 0.9
+  },
+  {
+   "seed": 2,
+   "f": "liubei",
+   "t": "sunjian",
+   "gift": 1000,
+   "envoy": "塞维鲁",
+   "p": 0.9
+  },
+  {
+   "seed": 2,
+   "f": "sunjian",
+   "t": "yuanshu",
+   "gift": 0,
+   "envoy": "邓艾",
+   "p": 0.7050000000000001
+  },
+  {
+   "seed": 2,
+   "f": "sunjian",
+   "t": "yuanshu",
+   "gift": 500,
+   "envoy": "邓艾",
+   "p": 0.9
+  },
+  {
+   "seed": 2,
+   "f": "sunjian",
+   "t": "yuanshu",
+   "gift": 1000,
+   "envoy": "邓艾",
+   "p": 0.9
+  },
+  {
+   "seed": 2,
+   "f": "yuanshu",
+   "t": "liubiao",
+   "gift": 0,
+   "envoy": "姜维",
+   "p": 0.4583333333333333
+  },
+  {
+   "seed": 2,
+   "f": "yuanshu",
+   "t": "liubiao",
+   "gift": 500,
+   "envoy": "姜维",
+   "p": 0.875
+  },
+  {
+   "seed": 2,
+   "f": "yuanshu",
+   "t": "liubiao",
+   "gift": 1000,
+   "envoy": "姜维",
+   "p": 0.9
+  },
+  {
+   "seed": 2,
+   "f": "liubiao",
+   "t": "liuyan",
+   "gift": 0,
+   "envoy": "吕蒙",
+   "p": 0.605
+  },
+  {
+   "seed": 2,
+   "f": "liubiao",
+   "t": "liuyan",
+   "gift": 500,
+   "envoy": "吕蒙",
+   "p": 0.9
+  },
+  {
+   "seed": 2,
+   "f": "liubiao",
+   "t": "liuyan",
+   "gift": 1000,
+   "envoy": "吕蒙",
+   "p": 0.9
   },
   {
    "seed": 3,
    "f": "dong",
+   "t": "yuanshao",
+   "gift": 0,
+   "envoy": "神功皇后",
+   "p": 0.31166666666666665
+  },
+  {
+   "seed": 3,
+   "f": "dong",
+   "t": "yuanshao",
+   "gift": 500,
+   "envoy": "神功皇后",
+   "p": 0.7283333333333333
+  },
+  {
+   "seed": 3,
+   "f": "dong",
+   "t": "yuanshao",
+   "gift": 1000,
+   "envoy": "神功皇后",
+   "p": 0.9
+  },
+  {
+   "seed": 3,
+   "f": "yuanshao",
+   "t": "cao",
+   "gift": 0,
+   "envoy": "周瑜",
+   "p": 0.7925
+  },
+  {
+   "seed": 3,
+   "f": "yuanshao",
    "t": "cao",
    "gift": 500,
    "envoy": "周瑜",
@@ -7581,7 +7605,7 @@
   },
   {
    "seed": 3,
-   "f": "dong",
+   "f": "yuanshao",
    "t": "cao",
    "gift": 1000,
    "envoy": "周瑜",
@@ -7593,7 +7617,7 @@
    "t": "liubei",
    "gift": 0,
    "envoy": "塞维鲁",
-   "p": 0.6091666666666666
+   "p": 0.6358333333333334
   },
   {
    "seed": 3,
@@ -7616,15 +7640,15 @@
    "f": "liubei",
    "t": "sunjian",
    "gift": 0,
-   "envoy": "姜维",
-   "p": 0.56
+   "envoy": "邓艾",
+   "p": 0.53
   },
   {
    "seed": 3,
    "f": "liubei",
    "t": "sunjian",
    "gift": 500,
-   "envoy": "姜维",
+   "envoy": "邓艾",
    "p": 0.9
   },
   {
@@ -7632,116 +7656,92 @@
    "f": "liubei",
    "t": "sunjian",
    "gift": 1000,
+   "envoy": "邓艾",
+   "p": 0.9
+  },
+  {
+   "seed": 3,
+   "f": "sunjian",
+   "t": "gongsun",
+   "gift": 0,
+   "envoy": "武内宿祢",
+   "p": 0.67
+  },
+  {
+   "seed": 3,
+   "f": "sunjian",
+   "t": "gongsun",
+   "gift": 500,
+   "envoy": "武内宿祢",
+   "p": 0.9
+  },
+  {
+   "seed": 3,
+   "f": "sunjian",
+   "t": "gongsun",
+   "gift": 1000,
+   "envoy": "武内宿祢",
+   "p": 0.9
+  },
+  {
+   "seed": 3,
+   "f": "gongsun",
+   "t": "liubiao",
+   "gift": 0,
    "envoy": "姜维",
-   "p": 0.9
+   "p": 0.43000000000000005
   },
   {
    "seed": 3,
-   "f": "sunjian",
-   "t": "yuanshu",
-   "gift": 0,
-   "envoy": "科马克",
-   "p": 0.7083333333333334
-  },
-  {
-   "seed": 3,
-   "f": "sunjian",
-   "t": "yuanshu",
-   "gift": 500,
-   "envoy": "科马克",
-   "p": 0.9
-  },
-  {
-   "seed": 3,
-   "f": "sunjian",
-   "t": "yuanshu",
-   "gift": 1000,
-   "envoy": "科马克",
-   "p": 0.9
-  },
-  {
-   "seed": 3,
-   "f": "yuanshu",
-   "t": "liubiao",
-   "gift": 0,
-   "envoy": "武内宿祢",
-   "p": 0.08333333333333331
-  },
-  {
-   "seed": 3,
-   "f": "yuanshu",
+   "f": "gongsun",
    "t": "liubiao",
    "gift": 500,
-   "envoy": "武内宿祢",
-   "p": 0.5
+   "envoy": "姜维",
+   "p": 0.8466666666666667
   },
   {
    "seed": 3,
-   "f": "yuanshu",
+   "f": "gongsun",
    "t": "liubiao",
    "gift": 1000,
-   "envoy": "武内宿祢",
-   "p": 0.9
-  },
-  {
-   "seed": 3,
-   "f": "liubiao",
-   "t": "liuyan",
-   "gift": 0,
-   "envoy": "佩蒂纳克斯",
-   "p": 0.2875
-  },
-  {
-   "seed": 3,
-   "f": "liubiao",
-   "t": "liuyan",
-   "gift": 500,
-   "envoy": "佩蒂纳克斯",
-   "p": 0.7041666666666667
-  },
-  {
-   "seed": 3,
-   "f": "liubiao",
-   "t": "liuyan",
-   "gift": 1000,
-   "envoy": "佩蒂纳克斯",
+   "envoy": "姜维",
    "p": 0.9
   }
  ],
  "fame": [
   {
    "seed": 1,
-   "f": "yuanshao",
-   "fame": 88,
-   "virtue": 57,
-   "ap": 6
+   "f": "dong",
+   "fame": 72,
+   "virtue": 16,
+   "ap": 5
   },
   {
    "seed": 1,
    "f": "cao",
    "fame": 80,
-   "virtue": 61,
+   "virtue": 60,
    "ap": 6
-  },
-  {
-   "seed": 1,
-   "f": "liubei",
-   "fame": 63,
-   "virtue": 95,
-   "ap": 5
   },
   {
    "seed": 1,
    "f": "sunjian",
    "fame": 72,
-   "virtue": 70,
+   "virtue": 71,
    "ap": 5
   },
   {
    "seed": 1,
    "f": "yuanshu",
    "fame": 65,
-   "virtue": 26,
+   "virtue": 27,
+   "ap": 5
+  },
+  {
+   "seed": 1,
+   "f": "gongsun",
+   "fame": 62,
+   "virtue": 51,
    "ap": 5
   },
   {
@@ -7760,15 +7760,8 @@
   },
   {
    "seed": 2,
-   "f": "yuanshao",
-   "fame": 88,
-   "virtue": 57,
-   "ap": 6
-  },
-  {
-   "seed": 2,
    "f": "cao",
-   "fame": 81,
+   "fame": 82,
    "virtue": 62,
    "ap": 6
   },
@@ -7776,7 +7769,7 @@
    "seed": 2,
    "f": "liubei",
    "fame": 61,
-   "virtue": 97,
+   "virtue": 96,
    "ap": 5
   },
   {
@@ -7794,23 +7787,37 @@
    "ap": 5
   },
   {
+   "seed": 2,
+   "f": "liubiao",
+   "fame": 65,
+   "virtue": 72,
+   "ap": 5
+  },
+  {
    "seed": 3,
    "f": "dong",
-   "fame": 80,
-   "virtue": 21,
+   "fame": 74,
+   "virtue": 17,
+   "ap": 5
+  },
+  {
+   "seed": 3,
+   "f": "yuanshao",
+   "fame": 95,
+   "virtue": 66,
    "ap": 6
   },
   {
    "seed": 3,
    "f": "cao",
    "fame": 80,
-   "virtue": 63,
+   "virtue": 62,
    "ap": 6
   },
   {
    "seed": 3,
    "f": "liubei",
-   "fame": 63,
+   "fame": 60,
    "virtue": 96,
    "ap": 5
   },
@@ -7818,21 +7825,14 @@
    "seed": 3,
    "f": "sunjian",
    "fame": 72,
-   "virtue": 72,
+   "virtue": 71,
    "ap": 5
   },
   {
    "seed": 3,
-   "f": "yuanshu",
-   "fame": 65,
-   "virtue": 25,
-   "ap": 5
-  },
-  {
-   "seed": 3,
-   "f": "liubiao",
-   "fame": 65,
-   "virtue": 72,
+   "f": "gongsun",
+   "fame": 62,
+   "virtue": 51,
    "ap": 5
   }
  ],
@@ -7881,7 +7881,7 @@
   },
   {
    "seed": 1,
-   "gen": "司马懿",
+   "gen": "邓艾",
    "kit": {
     "weapon": "af_mao",
     "offhand": "af_biao",
@@ -7895,10 +7895,10 @@
    "morale": 78,
    "atkMul": 1.03,
    "defMul": 1.02,
-   "crit": 0.07400000000000001,
+   "crit": 0.11,
    "critK": 1.5,
    "startMorale": 60,
-   "duelWar": 62
+   "duelWar": 86
   },
   {
    "seed": 1,
@@ -7923,7 +7923,7 @@
   },
   {
    "seed": 1,
-   "gen": "科马克",
+   "gen": "吕蒙",
    "kit": {
     "weapon": "af_mao",
     "offhand": "aethiopsbow",
@@ -7937,10 +7937,10 @@
    "morale": 86,
    "atkMul": 1.1021,
    "defMul": 1.02,
-   "crit": 0.11,
+   "crit": 0.14100000000000001,
    "critK": 1.5,
    "startMorale": 60,
-   "duelWar": 70
+   "duelWar": 84
   },
   {
    "seed": 1,
@@ -7986,7 +7986,7 @@
   },
   {
    "seed": 1,
-   "gen": "提梅西修",
+   "gen": "阿巴尔萨姆",
    "kit": {
     "weapon": "af_mao",
     "offhand": "af_biao",
@@ -8000,14 +8000,14 @@
    "morale": 98,
    "atkMul": 1.03,
    "defMul": 1.02,
-   "crit": 0.091,
+   "crit": 0.088,
    "critK": 1.5,
    "startMorale": 60,
-   "duelWar": 72
+   "duelWar": 70
   },
   {
    "seed": 2,
-   "gen": "阿尔达希尔",
+   "gen": "神功皇后",
    "kit": {
     "weapon": "han_yue",
     "offhand": "af_biao",
@@ -8021,10 +8021,10 @@
    "morale": 70,
    "atkMul": 1.1330000000000002,
    "defMul": 1.0712000000000002,
-   "crit": 0.07499999999999998,
+   "crit": 0.08249999999999999,
    "critK": 1.5,
    "startMorale": 60,
-   "duelWar": 88
+   "duelWar": 93
   },
   {
    "seed": 2,
@@ -8091,7 +8091,7 @@
   },
   {
    "seed": 2,
-   "gen": "司马懿",
+   "gen": "姜维",
    "kit": {
     "weapon": "af_mao",
     "offhand": "aethiopsbow",
@@ -8105,14 +8105,14 @@
    "morale": 86,
    "atkMul": 1.1021,
    "defMul": 1.02,
-   "crit": 0.098,
+   "crit": 0.15,
    "critK": 1.5,
    "startMorale": 60,
-   "duelWar": 62
+   "duelWar": 85
   },
   {
    "seed": 2,
-   "gen": "姜维",
+   "gen": "吕蒙",
    "kit": {
     "weapon": "af_mao",
     "offhand": "af_biao",
@@ -8126,10 +8126,10 @@
    "morale": 90,
    "atkMul": 1.03,
    "defMul": 1.02,
-   "crit": 0.15400000000000003,
+   "crit": 0.14500000000000002,
    "critK": 1.5,
    "startMorale": 60,
-   "duelWar": 85
+   "duelWar": 84
   },
   {
    "seed": 2,
@@ -8175,7 +8175,7 @@
   },
   {
    "seed": 3,
-   "gen": "周瑜",
+   "gen": "神功皇后",
    "kit": {
     "weapon": "han_yue",
     "offhand": "af_biao",
@@ -8189,14 +8189,14 @@
    "morale": 70,
    "atkMul": 1.1330000000000002,
    "defMul": 1.0712000000000002,
-   "crit": 0.060000000000000005,
+   "crit": 0.08249999999999999,
    "critK": 1.5,
    "startMorale": 60,
-   "duelWar": 78
+   "duelWar": 93
   },
   {
    "seed": 3,
-   "gen": "塞维鲁",
+   "gen": "周瑜",
    "kit": {
     "weapon": "af_mao",
     "offhand": "af_biao",
@@ -8210,14 +8210,14 @@
    "morale": 74,
    "atkMul": 1.03,
    "defMul": 1.02,
-   "crit": 0.083,
+   "crit": 0.074,
    "critK": 1.5,
    "startMorale": 60,
-   "duelWar": 84
+   "duelWar": 78
   },
   {
    "seed": 3,
-   "gen": "姜维",
+   "gen": "塞维鲁",
    "kit": {
     "weapon": "af_mao",
     "offhand": "af_biao",
@@ -8231,14 +8231,14 @@
    "morale": 78,
    "atkMul": 1.03,
    "defMul": 1.02,
-   "crit": 0.116,
+   "crit": 0.10700000000000001,
    "critK": 1.5,
    "startMorale": 60,
-   "duelWar": 90
+   "duelWar": 84
   },
   {
    "seed": 3,
-   "gen": "科马克",
+   "gen": "邓艾",
    "kit": {
     "weapon": "fangtian",
     "offhand": "aethiopsbow",
@@ -8252,10 +8252,10 @@
    "morale": 82,
    "atkMul": 1.5523200000000004,
    "defMul": 1.1880000000000002,
-   "crit": 0.126,
+   "crit": 0.15,
    "critK": 1.5,
    "startMorale": 65,
-   "duelWar": 74
+   "duelWar": 90
   },
   {
    "seed": 3,
@@ -8273,14 +8273,14 @@
    "morale": 86,
    "atkMul": 1.1021,
    "defMul": 1.02,
-   "crit": 0.119,
+   "crit": 0.1205,
    "critK": 1.5,
    "startMorale": 60,
-   "duelWar": 76
+   "duelWar": 77
   },
   {
    "seed": 3,
-   "gen": "佩蒂纳克斯",
+   "gen": "姜维",
    "kit": {
     "weapon": "af_mao",
     "offhand": "af_biao",
@@ -8294,14 +8294,14 @@
    "morale": 90,
    "atkMul": 1.03,
    "defMul": 1.02,
-   "crit": 0.133,
+   "crit": 0.15400000000000003,
    "critK": 1.5,
    "startMorale": 60,
-   "duelWar": 76
+   "duelWar": 90
   },
   {
    "seed": 3,
-   "gen": "赵云",
+   "gen": "佩蒂纳克斯",
    "kit": {
     "weapon": "han_yue_u",
     "offhand": "af_biao",
@@ -8315,14 +8315,14 @@
    "morale": 94,
    "atkMul": 1.2064,
    "defMul": 1.1024,
-   "crit": 0.14450000000000002,
+   "crit": 0.11299999999999998,
    "critK": 1.5,
    "startMorale": 63,
-   "duelWar": 98
+   "duelWar": 77
   },
   {
    "seed": 3,
-   "gen": "鲁肃",
+   "gen": "赵云",
    "kit": {
     "weapon": "af_mao",
     "offhand": "af_biao",
@@ -8336,10 +8336,10 @@
    "morale": 98,
    "atkMul": 1.03,
    "defMul": 1.02,
-   "crit": 0.06999999999999999,
+   "crit": 0.1285,
    "critK": 1.5,
    "startMorale": 60,
-   "duelWar": 58
+   "duelWar": 97
   }
  ]
 }
