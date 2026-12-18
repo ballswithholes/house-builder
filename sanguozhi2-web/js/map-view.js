@@ -1257,7 +1257,35 @@ void main() {
   // ---------------------------------------------------------- 植被与小物件（实例化）--
   // 叶片 / 屋顶等顶点（属性 sgLeaf = 1）乘以实例颜色，树干、墙体保持原色：一种几何体可画出各种颜色
   let _treeMat = null, _grassMat = null;
-  const FOLIAGE_VS = '#include <color_vertex>\n#if defined( USE_INSTANCING_COLOR ) && defined( USE_COLOR )\n\tvColor.xyz = color.xyz * mix( vec3( 1.0 ), instanceColor.xyz, sgLeaf );\n#endif';
+  // 四季的叶色（SG.SeasonFx → SG.Gfx.season）：约七成的阔叶树（按实例位置散列）春天嫩绿 / 少数开花，秋天赤红、金黄、赭褐，
+  // 冬天落叶后的灰褐；朝上的叶面按纬度积雪（北方先白）。针叶（偏青、偏暗）只随冬雪。sh = 散列，up = 朝上程度，lat = 0 南 – 1 北
+  const SEASON_GLSL = `
+uniform vec4 sgSeason;
+uniform vec4 sgSeasonBox;
+float sgSeasonLat( float wz ) { return clamp( ( - wz - sgSeasonBox.y ) / max( sgSeasonBox.w - sgSeasonBox.y, 1.0 ), 0.0, 1.0 ); }
+vec3 sgSeasonLeaf( vec3 c, float sh, float up, float lat ) {
+	// 桃、樱、梅等花树：只在春天开花，其余季节换成叶色，再随秋冬变化
+	float pink = smoothstep( 0.05, 0.14, c.r - c.g ) * smoothstep( -0.04, 0.04, c.b - c.g * 0.92 ) * ( 1.0 - sgSeason.z );
+	c = mix( c, vec3( 0.40, 0.56, 0.28 ) * ( 0.55 + dot( c, vec3( 0.3, 0.55, 0.15 ) ) * 0.8 ), pink );
+	float L = dot( c, vec3( 0.3, 0.55, 0.15 ) );
+	float grn = clamp( ( c.g - max( c.r, c.b ) ) * 6.0 + 0.25, 0.0, 1.0 );
+	float dec = max( grn * step( 0.3, sh ) * smoothstep( 0.0, 0.06, c.g - c.b ), pink );
+	c = mix( c, c * vec3( 1.05, 1.13, 0.85 ), sgSeason.z * grn * 0.8 );
+	c = mix( c, vec3( 0.97, 0.76, 0.83 ) * ( 0.72 + L ), sgSeason.z * dec * step( 0.76, sh ) * 0.75 );
+	c = mix( c, c * vec3( 0.82, 0.95, 0.8 ), sgSeason.w * grn * 0.7 );
+	vec3 a = sh < 0.55 ? vec3( 0.80, 0.30, 0.13 ) : sh < 0.8 ? vec3( 0.9, 0.6, 0.15 ) : vec3( 0.72, 0.5, 0.22 );
+	c = mix( c, a * ( 0.55 + L * 1.2 ), sgSeason.x * dec * 0.85 );
+	c = mix( c, vec3( 0.6, 0.56, 0.52 ) * ( 0.7 + L * 0.8 ), sgSeason.y * dec * 0.75 );
+	c = mix( c, vec3( 0.93, 0.95, 0.98 ), sgSeason.y * up * smoothstep( 0.15, 0.75, lat + sgSeason.y * 0.25 ) * 0.85 );
+	return c;
+}
+`;
+  const FOLIAGE_VS = '#include <color_vertex>\n#if defined( USE_INSTANCING_COLOR ) && defined( USE_COLOR )\n\tvColor.xyz = color.xyz * mix( vec3( 1.0 ), instanceColor.xyz, sgLeaf );\n#endif\n' +
+    '#if defined( USE_COLOR ) && defined( USE_INSTANCING )\n\tif ( sgLeaf > 0.5 && sgSeason.x + sgSeason.y + sgSeason.z + sgSeason.w > 0.001 ) {\n' +
+    '\t\tvec4 sgIw = modelMatrix * instanceMatrix[3];\n' +
+    '\t\tfloat sgSh = fract( sin( dot( instanceMatrix[3].xz, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );\n' +
+    '\t\tvColor.xyz = sgSeasonLeaf( vColor.xyz, sgSh, smoothstep( 0.3, 0.85, normal.y ), sgSeasonLat( sgIw.z ) );\n\t}\n#endif';
+  function seasonUniforms(shader) { const S = SG.Gfx && SG.Gfx.season; if (S) { shader.uniforms.sgSeason = S.u; shader.uniforms.sgSeasonBox = S.box; } else { shader.uniforms.sgSeason = { value: new THREE.Vector4() }; shader.uniforms.sgSeasonBox = { value: new THREE.Vector4(0, 0, 1, 1) }; } }
   // 第三版修订：kind = 'leaf'（树冠：程序化叶簇明暗 + 法线起伏，近看不再是塑料球）、'rock'（石块：颗粒、层理与棱边提亮）或缺省（村舍等）。
   // 细节按模型局部坐标（再加实例位置错开），只作用于 sgLeaf = 1 的部分（树干、屋顶不受影响）
   const LEAF_VS_PARS = 'attribute float sgLeaf;\nvarying float vSgLeaf;\nvarying vec3 vSgLeafP;\n';
@@ -1287,8 +1315,9 @@ float sgLN( vec3 p ) { return sin( p.x + sin( p.y * 1.3 ) * 1.2 ) * sin( p.y * 1
     if (kind !== 'plain') mat.defines = kind === 'leaf' ? { SG_LEAF: '', SG_LEAF_F: '16.0', SG_LEAF_N: '0.42' } : { SG_ROCK: '', SG_LEAF_F: '11.0', SG_LEAF_N: '0.3' };
     mat.onBeforeCompile = function treeCompile(shader, renderer) {
       base.call(this, shader, renderer);
-      if (kind === 'plain') { shader.vertexShader = 'attribute float sgLeaf;\n' + shader.vertexShader.replace('#include <color_vertex>', FOLIAGE_VS); return; }
-      shader.vertexShader = LEAF_VS_PARS + shader.vertexShader.replace('#include <color_vertex>', FOLIAGE_VS).replace('#include <begin_vertex>', LEAF_VS_BEGIN);
+      seasonUniforms(shader);
+      if (kind === 'plain') { shader.vertexShader = 'attribute float sgLeaf;\n' + SEASON_GLSL + shader.vertexShader.replace('#include <color_vertex>', FOLIAGE_VS); return; }
+      shader.vertexShader = LEAF_VS_PARS + SEASON_GLSL + shader.vertexShader.replace('#include <color_vertex>', FOLIAGE_VS).replace('#include <begin_vertex>', LEAF_VS_BEGIN);
       shader.fragmentShader = LEAF_FS_PARS + shader.fragmentShader.replace('#include <color_fragment>', LEAF_FS_COLOR).replace('#include <normal_fragment_maps>', LEAF_FS_NORMAL);
     };
     mat.name = kind === 'leaf' ? 'TreeSmooth' : kind === 'rock' ? 'RockSmooth' : 'VegSmooth';
@@ -1303,7 +1332,8 @@ float sgLN( vec3 p ) { return sin( p.x + sin( p.y * 1.3 ) * 1.2 ) * sin( p.y * 1
     mat.onBeforeCompile = function grassCompile(shader, renderer) {
       base.call(this, shader, renderer);
       shader.uniforms.sgWindT = time;
-      shader.vertexShader = 'attribute float sgLeaf;\nuniform float sgWindT;\n' + shader.vertexShader
+      seasonUniforms(shader);
+      shader.vertexShader = 'attribute float sgLeaf;\nuniform float sgWindT;\n' + SEASON_GLSL + shader.vertexShader
         .replace('#include <color_vertex>', FOLIAGE_VS)
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\n\tfloat sgPh = instanceMatrix[3].x * 0.7 + instanceMatrix[3].z * 0.5;\n\ttransformed.x += sin( sgWindT * 1.9 + sgPh ) * transformed.y * 0.22;\n\ttransformed.z += cos( sgWindT * 1.4 + sgPh * 1.3 ) * transformed.y * 0.12;\n#endif');
     };
@@ -1966,9 +1996,12 @@ uniform float uOx[32];
 varying vec2 vUv;
 varying vec3 vTint;
 varying float vDist;
+varying vec3 vSgS;
+uniform vec4 sgSeasonBox;
 #include <fog_pars_vertex>
 void main() {
   vec3 c = vec3( instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2] );
+  vSgS = vec3( fract( sin( dot( c.xz, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ), uv.y, clamp( ( - c.z - sgSeasonBox.y ) / max( sgSeasonBox.w - sgSeasonBox.y, 1.0 ), 0.0, 1.0 ) );
   float sx = length( vec3( instanceMatrix[0][0], instanceMatrix[0][1], instanceMatrix[0][2] ) );
   float sy = length( vec3( instanceMatrix[1][0], instanceMatrix[1][1], instanceMatrix[1][2] ) );
   vec3 R = vec3( viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0] );
@@ -2001,8 +2034,10 @@ uniform vec3 uRefSky;
 varying vec2 vUv;
 varying vec3 vTint;
 varying float vDist;
+varying vec3 vSgS;
 #include <common>
 #include <fog_pars_fragment>
+${SEASON_GLSL}
 vec3 iLin( vec3 c ) { return mix( c / 12.92, pow( ( c + 0.055 ) / 1.055, vec3( 2.4 ) ), step( 0.04045, c ) ); }
 vec3 iEnc( vec3 c ) { c = max( c, vec3( 0.0 ) ); return lpOut > 0.5 ? mix( c * 12.92, 1.055 * pow( c, vec3( 1.0 / 2.4 ) ) - 0.055, step( 0.0031308, c ) ) : c; }
 void main() {
@@ -2010,6 +2045,7 @@ void main() {
   if ( t.a < 0.5 ) discard;
   // ×0.86（线性）：代替 3D 树受到的环境遮蔽与自身投影（图集是在无影的正午光下烘的，远处的树原本比近处的亮一截）
   vec3 col = iLin( t.rgb / t.a ) * iLin( vTint ) * 0.86;
+  if ( sgSeason.x + sgSeason.y + sgSeason.z + sgSeason.w > 0.001 ) col = iLin( sgSeasonLeaf( t.rgb / t.a * vTint, vSgS.x, smoothstep( 0.5, 0.92, vSgS.y ) * 0.7, vSgS.z ) ) * 0.86;
   // 图集按正午光烘焙：按当前氛围的太阳 + 天光与正午之比调整（夜色调、黄金时刻同 LP）
   if ( lpSunC.w > 0.5 ) {
     vec3 now = lpSunC.rgb * 0.7 + lpSkyC.rgb, ref = uRefSun * 0.7 + uRefSky;
@@ -2037,6 +2073,7 @@ void main() {
       vertexShader: IMP_VS, fragmentShader: IMP_FS, fog: true, alphaToCoverage: true,
     });
     _impMat.uniforms.uMap = { value: imp.tex };
+    seasonUniforms(_impMat);
     for (const k of ['lpSunC', 'lpSkyC', 'lpGrade', 'lpWarmth', 'lpFog', 'lpOut']) _impMat.uniforms[k] = G[k];
     _impMat.name = 'TreeImpostors';
     return _impMat;

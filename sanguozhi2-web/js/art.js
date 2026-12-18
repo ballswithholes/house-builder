@@ -349,6 +349,8 @@ void main() {
   const _origin = new THREE.Vector3(0, 0, 0), _up = new THREE.Vector3(0, 1, 0);
 
   const Gfx = {
+    // 四季（SG.SeasonFx 每帧写入）：x 秋 y 冬 z 春 w 夏，0–1；box = 地图内框（sgP 坐标：x, -z），树冠按纬度积雪
+    season: { u: { value: new THREE.Vector4(0, 0, 0, 0) }, box: { value: new THREE.Vector4(-100, -100, 100, 100) } },
     renderer: null, scene: null, camera: null, sun: null, hemi: null, sky: null,
     container: null, time: 0, sunDir: SUN_DIR.clone(),
     width: 1, height: 1, rect: { left: 0, top: 0, width: 1, height: 1 },
@@ -1673,6 +1675,7 @@ uniform vec4 sgInner;
 uniform vec4 sgFacetXf;    // 面纹理原点 x, z（地图坐标）, 三角格边长, 0
 uniform vec4 sgFacetSz;    // 1 / 宽, 1 / 高, 面化强度, 逐面抖动
 uniform vec4 sgPaintK;     // x 草叶笔画近景距离, y 远, z 野花密度, w 斑块强度
+uniform vec4 sgSeason;     // 四季：x 秋 y 冬 z 春 w 夏
 varying vec3 vSgW;
 #define SG_SNOW_FACET 0.65
 // 分支里的取样（隐式导数在非一致的控制流里无定义）：显式 LOD
@@ -1865,6 +1868,22 @@ vec3 sgCropLV( float id ) {
 		sgSpk *= ( 0.3 + 0.7 * smoothstep( 0.06, 0.28, sgSlopeS ) ) * step( 0.45, sgPL.r );
 		sgSnow = mix( sgSnow, vec3( 0.50, 0.53, 0.60 ), 0.5 * sgSpk );
 	}
+	// 四季：草地与田随月份变色（春嫩绿、夏浓绿、秋赭黄赤褐与金黄稻田、冬枯黄）；冬天北方与高处积雪（斑块状）
+	if ( sgSeason.x + sgSeason.y + sgSeason.z + sgSeason.w > 0.001 ) {
+		float sgVeg = ( 1.0 - sgSandW ) * ( 1.0 - sgRockW ) * ( 1.0 - sgDirtW * 0.6 ) * smoothstep( -0.02, 0.12, sgH );
+		float sgGrn = clamp( ( sgCol.g - max( sgCol.r, sgCol.b ) ) * 7.0 + 0.15, 0.0, 1.0 ) * sgVeg;
+		float sgFv = max( sgGrn, sgFw * sgVeg );
+		float sgLu = dot( sgCol, vec3( 0.3, 0.55, 0.15 ) );
+		sgCol = mix( sgCol, sgCol * vec3( 1.05, 1.1, 0.86 ) + vec3( 0.02, 0.03, 0.0 ), sgSeason.z * sgGrn * 0.8 );
+		sgCol = mix( sgCol, sgCol * vec3( 0.8, 0.94, 0.78 ), sgSeason.w * sgGrn * 0.7 );
+		vec3 sgAut = mix( vec3( 0.78, 0.63, 0.33 ), vec3( 0.72, 0.42, 0.23 ), smoothstep( 0.35, 0.75, sgPL.b ) ) * ( 0.72 + sgLu * 1.25 );
+		sgAut = mix( sgAut, vec3( 0.88, 0.74, 0.38 ), sgFw * 0.7 );
+		sgCol = mix( sgCol, sgAut, sgSeason.x * sgFv * 0.62 );
+		sgCol = mix( sgCol, vec3( sgLu ) * vec3( 1.1, 1.0, 0.84 ) * 1.04, sgSeason.y * sgFv * 0.75 );
+		float sgLat = clamp( ( sgP.y - sgInner.y ) / max( sgInner.w - sgInner.y, 1.0 ), 0.0, 1.0 );
+		float sgWs = sgSeason.y * ( 0.3 + sgLat * 0.88 + sgH * 0.07 ) + ( sgPL.g - 0.5 ) * 0.45 + ( sgPM.r - 0.5 ) * 0.25 - sgSlopeS * 0.6;
+		sgSnowW = max( sgSnowW, smoothstep( 0.68, 0.9, sgWs ) * smoothstep( 0.02, 0.15, sgH ) * ( 1.0 - sgBeach ) * step( 0.001, sgSeason.y ) );
+	}
 	sgCol = mix( sgCol, sgSnow, sgSnowW );
 	// 水下的沙底
 	sgCol = mix( sgCol, vec3( 0.8, 0.76, 0.58 ) * ( 0.88 + 0.16 * sgPM.r ), smoothstep( -0.05, -0.7, sgH ) * 0.8 );
@@ -1933,7 +1952,9 @@ vec3 sgCropLV( float id ) {
       sgXfN: { value: m.xfN }, sgXfC: { value: m.xfC }, sgXfO: { value: m.xfO }, sgInner: { value: m.inner },
       sgFacetXf: { value: m.facetXf }, sgFacetSz: { value: m.facetSz },
       sgPaintK: { value: o.paint || new THREE.Vector4(20, 52, 1, 1) },
+      sgSeason: Gfx.season.u,
     };
+    if (m.inner && m.inner.isVector4) Gfx.season.box.value.copy(m.inner);
     Object.assign(u, tu);
     let fs = src.fs;
     // 调试：opts.debug = GLSL 语句（在法线换算之前执行，如 'sgCol = vec3( sgDirtW, sgRockW, sgX.g );'）

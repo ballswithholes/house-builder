@@ -179,29 +179,92 @@ html.sg-ink .sg-side2 { color: #7a5208; }
 html.sg-ink .sg-battle-top .sg-sep { color: var(--ik-ink-3); }
 html.sg-ink .sg-scout-row > b { color: #fff8ea !important; }
 html.sg-ink .sg-uinfo .sg-tr, html.sg-ink .sg-unitinfo-troops { color: #f3ead6; font-weight: 600; }
-/* ---- 第九版：城面板指令牌（毛笔字图标）---- */
+/* ---- 第十版：城面板指令格 —— 毛笔字 + 小画、加高、墨边、悬停发光扫光、按下溅墨盖印 ---- */
 html.sg-ink .sg-dock-grp { color: color-mix(in srgb, var(--gc, #3b3531) 40%, #1e1a19) !important; font-size: max(var(--fs-min), 1.05rem); }
-/* 按钮通用的悬停笔触在牌子上正好压在字上，像删除线：牌子不用 */
+/* 按钮通用的悬停笔触在格子上正好压在字上，像删除线：格子不用 */
 html.sg-ink .sg-btn.k-tile::before { display: none; }
-html.sg-ink .sg-btn.k-tile { background: rgba(255, 251, 240, .32); border-color: rgba(30, 26, 25, .2); }
-html.sg-ink .sg-btn.k-tile > .ico { width: 38px; height: 38px; filter: none; }
-html.sg-short.sg-ink .sg-btn.k-tile > .ico { width: 32px; height: 32px; }
-html.sg-ink .sg-tile-lb { color: var(--ink-ink); font-weight: 600; }
-@media (hover: hover) {
-  html.sg-ink .sg-btn.k-tile:hover:not(:disabled):not(.is-locked):not(.primary-tile) { background: rgba(255, 251, 240, .8); border-color: rgba(30, 26, 25, .72); box-shadow: 0 5px 12px -7px rgba(0, 0, 0, .5); }
-  html.sg-ink .sg-btn.k-tile:hover:not(.is-locked) > .ico { transform: translateY(-1px) scale(1.05); }
+html.sg-ink .sg-btn.k-tile {
+  display: grid; grid-template-columns: 1fr auto auto 1fr; grid-template-rows: 1fr auto; align-items: center; column-gap: 3px; row-gap: 4px;
+  height: auto; min-height: 78px; padding: 8px 3px 9px; border-radius: 4px;
+  border: 1.5px solid rgba(30, 26, 25, .58);
+  background: linear-gradient(180deg, rgba(255, 252, 244, .74), rgba(238, 229, 210, .6));
+  box-shadow: inset 0 0 0 2px rgba(255, 252, 244, .6), inset 0 0 0 3px rgba(30, 26, 25, .1), 0 2px 0 rgba(30, 26, 25, .28);
+  transition: box-shadow .18s ease, border-color .18s ease, transform .18s ease, background .18s ease;
 }
+html.sg-ink .sg-btn.k-tile > .ico { position: relative; z-index: 1; filter: none; }
+html.sg-ink .sg-btn.k-tile > .ico:not(.sg-pict) { grid-column: 2; grid-row: 1; width: 40px; height: 40px; }
+html.sg-ink .sg-btn.k-tile > .sg-pict { grid-column: 3; grid-row: 1; width: 26px; height: 26px; align-self: end; margin-bottom: 1px; transition: transform .2s ease; }
+html.sg-ink .sg-btn.k-tile > .sg-tile-lb { position: relative; z-index: 1; grid-column: 1 / -1; grid-row: 2; justify-self: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+  color: var(--ink-ink); font-weight: 600; letter-spacing: .04em; line-height: 1.15; padding: 0 2px; }
+html.sg-short.sg-ink .sg-btn.k-tile { min-height: 64px; padding: 5px 2px 6px; row-gap: 2px; }
+html.sg-short.sg-ink .sg-btn.k-tile > .ico:not(.sg-pict) { width: 32px; height: 32px; }
+html.sg-short.sg-ink .sg-btn.k-tile > .sg-pict { width: 20px; height: 20px; }
+/* 武将列表保底：至少两行半可见。面板变矮时先缩指令格（两档），再不够就整栏滚动，不把武将挤没 */
+html.sg-ink:not(.sg-short) .sg-cp-body { container-type: size; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: rgba(30, 26, 25, .35) transparent; }
+html.sg-ink:not(.sg-short) .sg-cp-ledger { min-height: auto; }
+html.sg-ink:not(.sg-short) .sg-gl { flex: 1 1 0px; min-height: 128px; }
+@container (max-height: 760px) {
+  html.sg-ink:not(.sg-short) .sg-btn.k-tile { min-height: 64px; padding: 5px 2px 6px; row-gap: 2px; }
+  html.sg-ink:not(.sg-short) .sg-btn.k-tile > .ico:not(.sg-pict) { width: 32px; height: 32px; }
+  html.sg-ink:not(.sg-short) .sg-btn.k-tile > .sg-pict { width: 20px; height: 20px; }
+  html.sg-ink:not(.sg-short) .sg-dock { gap: 5px; padding-top: 8px; }
+}
+@container (max-height: 580px) {
+  html.sg-ink:not(.sg-short) .sg-btn.k-tile { min-height: 54px; padding: 4px 2px 5px; row-gap: 1px; }
+  html.sg-ink:not(.sg-short) .sg-btn.k-tile > .ico:not(.sg-pict) { width: 27px; height: 27px; }
+  html.sg-ink:not(.sg-short) .sg-btn.k-tile > .sg-pict { width: 17px; height: 17px; }
+  html.sg-ink:not(.sg-short) .sg-btn.k-tile > .sg-tile-lb { font-size: max(var(--fs-min), .8rem); line-height: 1.15; }
+  html.sg-ink:not(.sg-short) .sg-dock { gap: 4px; padding-top: 6px; }
+}
+html.sg-ink .sg-tile-fx { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; z-index: 0; }
+html.sg-ink .sg-tile-sheen { position: absolute; top: -20%; bottom: -20%; left: -60%; width: 45%; opacity: 0; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .75) 50%, transparent); transform: skewX(-18deg); }
+html.sg-ink .sg-tile-splash { position: absolute; pointer-events: none; color: color-mix(in srgb, var(--tc, #3b3531) 55%, #1e1a19); }
+html.sg-ink .sg-tile-splash svg { display: block; width: 100%; height: 100%; overflow: visible; }
+html.sg-ink .sg-tile-splash .b, html.sg-ink .sg-tile-splash .d { fill: currentColor; }
+@keyframes sg-tile-sheen { 0% { transform: translateX(0) skewX(-18deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(430%) skewX(-18deg); opacity: 0; } }
+@keyframes sg-glyph-hover { 0% { transform: none; } 45% { transform: translateY(-3px) scale(1.1); } 100% { transform: translateY(-1px) scale(1.06); } }
+@keyframes sg-glyph-stamp { 0% { transform: scale(1.4) rotate(-10deg); opacity: .6; } 40% { transform: scale(.86) rotate(2deg); opacity: 1; } 70% { transform: scale(1.07); } 100% { transform: none; } }
+@keyframes sg-ring-spin { from { transform: rotate(-140deg); } to { transform: rotate(0deg); } }
+@media (hover: hover) {
+  html.sg-ink .sg-btn.k-tile:hover:not(:disabled):not(.is-locked):not(.primary-tile) {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--tc, #3b3531) 65%, #1e1a19);
+    background: linear-gradient(180deg, rgba(255, 253, 247, .97), rgba(247, 240, 226, .9));
+    box-shadow: inset 0 0 0 2px rgba(255, 252, 244, .85), inset 0 0 0 3px color-mix(in srgb, var(--tc, #3b3531) 40%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--tc, #3b3531) 55%, transparent), 0 0 20px 3px color-mix(in srgb, var(--tc, #3b3531) 50%, transparent), 0 7px 12px -6px rgba(0, 0, 0, .45);
+  }
+  html.sg-ink .sg-btn.k-tile:hover:not(.is-locked) > .ico:not(.sg-pict) { animation: sg-glyph-hover .45s ease-out forwards; }
+  html.sg-ink .sg-btn.k-tile:hover:not(.is-locked) > .ico:not(.sg-pict) .ig-r { filter: drop-shadow(0 0 3px var(--tc, #3b3531)); }
+  html.sg-ink .sg-btn.k-tile:hover:not(.is-locked) > .sg-pict { transform: translateY(-2px) rotate(-8deg) scale(1.08); }
+  html.sg-ink .sg-btn.k-tile:hover:not(.is-locked) .sg-tile-sheen { animation: sg-tile-sheen .85s ease-out; }
+}
+html.sg-ink .sg-btn.k-tile.is-stamp > .ico:not(.sg-pict) { animation: sg-glyph-stamp .5s cubic-bezier(.2, .8, .2, 1) !important; }
+html.sg-ink .sg-btn.k-tile.is-stamp > .ico:not(.sg-pict) .ig-r, html.sg-ink .sg-btn.k-tile.is-stamp > .ico:not(.sg-pict) .ig-d { transform-origin: 32px 32px; animation: sg-ring-spin .5s cubic-bezier(.2, .8, .2, 1); }
+html.sg-ink .sg-btn.k-tile.is-locked { border-color: rgba(30, 26, 25, .28); background: rgba(255, 252, 244, .25); box-shadow: none; }
 html.sg-ink .sg-btn.k-tile.is-locked > .ico { filter: grayscale(1); opacity: 1; }
+html.sg-ink .sg-btn.k-tile.is-locked > .sg-pict { opacity: .5; }
 html.sg-ink .sg-btn.k-tile.is-locked .ico-glyph .ig-g { fill: #6f685f; }
 html.sg-ink .sg-btn.k-tile.is-locked .ico-glyph .ig-r, html.sg-ink .sg-btn.k-tile.is-locked .ico-glyph .ig-d { opacity: .35; }
-html.sg-ink .sg-btn.k-tile.is-locked .sg-tile-lb { font-weight: 400; }
+html.sg-ink .sg-btn.k-tile.is-locked .sg-tile-lb { font-weight: 400; color: #6f685f; }
 /* 出征（朱牌）：一方朱色的牌，字压在一方纸印上 */
-html.sg-ink .sg-btn.k-tile.primary-tile { background: var(--ik-tx-veil) 0 0 / 256px 256px, linear-gradient(180deg, #b8392a, #8f2a1d); border-color: #6e1f15; }
-@media (hover: hover) { html.sg-ink .sg-btn.k-tile.primary-tile:hover:not(:disabled) { background: var(--ik-tx-veil) 0 0 / 256px 256px, linear-gradient(180deg, #c8432f, #9c2f20); border-color: #4a140d; } }
+html.sg-ink .sg-btn.k-tile.primary-tile { --tc: #e0604a; background: var(--ik-tx-veil) 0 0 / 256px 256px, linear-gradient(180deg, #b8392a, #8f2a1d); border-color: #5a170f; box-shadow: inset 0 0 0 2px rgba(255, 220, 200, .25), 0 2px 0 rgba(30, 26, 25, .35); }
+@media (hover: hover) { html.sg-ink .sg-btn.k-tile.primary-tile:hover:not(:disabled) { transform: translateY(-2px); background: var(--ik-tx-veil) 0 0 / 256px 256px, linear-gradient(180deg, #cc4530, #9c2f20); border-color: #3a0d08; box-shadow: inset 0 0 0 2px rgba(255, 230, 210, .4), 0 0 22px 4px rgba(224, 96, 74, .6), 0 7px 12px -6px rgba(0, 0, 0, .5); } }
 html.sg-ink .sg-btn.k-tile.primary-tile .ico-glyph .ig-w { fill: #f3ead8; opacity: .95; }
 html.sg-ink .sg-btn.k-tile.primary-tile .ico-glyph .ig-r { fill: #f3ead8; }
 html.sg-ink .sg-btn.k-tile.primary-tile .ico-glyph .ig-d { stroke: #f3ead8; }
+html.sg-ink .sg-btn.k-tile.primary-tile > .sg-pict { filter: brightness(1.6) grayscale(.3); }
 html.sg-ink .sg-btn.k-tile.primary-tile .sg-tile-lb { color: #fff8ea; }
+html.sg-ink .sg-btn.k-tile.primary-tile .sg-tile-splash { color: #3a0d08; }
+/* 顶梁圆钮：右下角配一个小画；悬停的名字是纸签墨字，压在城面板之上 */
+html.sg-ink .sg-btn.k-icon .sg-ib-pict { position: absolute; right: -6px; bottom: -6px; z-index: 2; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; pointer-events: none;
+  background: #f7f0e2; border: 1px solid rgba(30, 26, 25, .6); box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+html.sg-ink .sg-btn.k-icon .sg-ib-pict .ico { width: 17px; height: 17px; }
+html.sg-ink .sg-btn.k-icon .sg-ib-lbl { top: calc(100% + 9px); z-index: 40; color: var(--ink-ink); font-weight: 600; text-shadow: none; padding: 3px 9px 4px; border-radius: 2px;
+  background: #f3eddf; border: 1px solid rgba(30, 26, 25, .6); box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .55); }
+html.sg-ink .sg-beam:hover, html.sg-ink .sg-beam:focus-within { z-index: 6; }
+@media (hover: hover) { html.sg-ink .sg-btn.k-icon:not(.k-close):hover:not(:disabled) .sg-ib-face .ig-r { filter: drop-shadow(0 0 3px rgba(184, 57, 42, .6)); } }
+/* 一般按钮里的毛笔字图标旁的小画 */
+html.sg-ink .sg-btn > .sg-pict.is-inline { width: 1.15em; height: 1.15em; margin: 0 .1em 0 -.2em; flex: none; }
 /* 悬停键帽：纸底墨字 */
 html.sg-ink .sg-btn[data-key]:hover::after { color: var(--ink-ink); background: rgba(243, 236, 222, .96); border-color: rgba(30, 26, 25, .6); font-weight: 600; }
 html.sg-ink .sg-gr-off { color: var(--ik-ink-2); }

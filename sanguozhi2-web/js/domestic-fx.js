@@ -326,6 +326,26 @@
 
   // ================================================================ 样式 ==
   const CSS = `
+/* ---- 第十版：水墨画卷 ---- */
+html.sg-ink .dfx-card.is-scroll { border-radius: 2px; box-shadow: 0 0 0 1px rgba(30,26,25,.55), 0 0 0 7px #6b4a2e, 0 0 0 8px #2a1d14, 0 24px 50px -14px rgba(0,0,0,.6) !important; }
+html.sg-ink .dfx-card.is-scroll .dfx-scene, html.sg-ink .dfx-card.is-scroll .dfx-actors {
+  filter: url(#dfx-inkify) sepia(.18) !important;
+  -webkit-mask-image: linear-gradient(90deg, #000 0 42%, rgba(0,0,0,.6) 47%, transparent 55% 100%); mask-image: linear-gradient(90deg, #000 0 42%, rgba(0,0,0,.6) 47%, transparent 55% 100%);
+  -webkit-mask-size: 300% 100%; mask-size: 300% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0% 0; mask-position: 0% 0; }
+html.sg-ink .dfx-card.is-scroll .dfx-iconbox { left: 18px; top: 68px; width: 168px; height: 168px; }
+html.sg-ink .dfx-callig { width: 168px; height: 168px; display: grid; place-items: center; }
+html.sg-ink .dfx-callig svg { width: 150px; height: 150px; overflow: visible; }
+html.sg-ink .dfx-rod { position: absolute; left: 50%; top: 50%; z-index: 3; border-radius: 6px; opacity: 0; pointer-events: none; transform: translate(-50%,-50%);
+  background: linear-gradient(90deg, #3a2418, #8a5a34 35%, #c9965e 50%, #8a5a34 65%, #3a2418); box-shadow: 0 6px 14px rgba(0,0,0,.45); }
+html.sg-ink .dfx-rod::before, html.sg-ink .dfx-rod::after { content: ""; position: absolute; left: -15%; right: -15%; height: 7%; border-radius: 40%; background: radial-gradient(circle at 40% 35%, #e8d6b0, #8c6a48 70%); }
+html.sg-ink .dfx-rod::before { top: -3%; } html.sg-ink .dfx-rod::after { bottom: -3%; }
+html.sg-ink .dfx-brushtip { position: absolute; left: 0; top: 0; z-index: 4; width: 26px; height: 78px; margin: -70px 0 0 -13px; opacity: 0; pointer-events: none; transform-origin: 50% 100%; filter: drop-shadow(0 4px 4px rgba(0,0,0,.3)); }
+html.sg-ink .dfx-gseal { position: absolute; left: ${CFG.scene.x + CFG.scene.w - 46}px; top: ${CFG.scene.y + CFG.scene.h - 60}px; z-index: 3; width: 40px; height: 40px; opacity: 0;
+  display: grid; place-items: center; background: #b8392a; border-radius: 3px; box-shadow: inset 0 0 0 2px rgba(255,240,225,.75), inset 0 0 0 3.5px #b8392a, inset 0 0 0 4.5px rgba(255,240,225,.5); filter: url(#dfx-rough); }
+html.sg-ink .dfx-gseal span { writing-mode: vertical-rl; color: #fff4e6; font: 17px/1 var(--f-brush, "SG Brush", serif); letter-spacing: 0; }
+html.sg-ink .dfx-gseal.is-small span { font-size: 12.5px; display: grid; grid-template-rows: 1fr 1fr; }
+html.sg-ink .dfx-card.is-scroll .dfx-title { font-family: var(--f-brush, "SG Brush", serif); animation: dfx-write .6s cubic-bezier(.4,0,.2,1) .2s both; }
+@keyframes dfx-write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 .dfx-root { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
 .dfx-dim { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 45%, rgba(24,16,12,.35), rgba(12,8,6,.62)); opacity: 0; transition: opacity .25s ease; }
 .dfx-root.is-on .dfx-dim { opacity: 1; }
@@ -402,7 +422,12 @@ html.sg-short .dfx-skiphint, .dfx-root.is-phone .dfx-skiphint { display: none; }
     const f = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     f.setAttribute('width', '0'); f.setAttribute('height', '0'); f.setAttribute('aria-hidden', 'true');
     f.style.position = 'absolute';
-    f.innerHTML = '<filter id="dfx-rough"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter>';
+    f.innerHTML = '<filter id="dfx-rough"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter>' +
+      // 第十版：把牌面的小画变成水墨（线条带毛边、颜色退成淡彩）与远山的晕染
+      '<filter id="dfx-inkify" x="-4%" y="-8%" width="108%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="11" result="n"/>' +
+      '<feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="d" type="saturate" values="0.3" result="s"/>' +
+      '<feGaussianBlur in="s" stdDeviation="0.6" result="b"/><feBlend in="s" in2="b" mode="multiply"/></filter>' +
+      '<filter id="dfx-bleed" x="-10%" y="-30%" width="120%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.03 0.09" numOctaves="3" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6" result="d"/><feGaussianBlur in="d" stdDeviation="2.2"/></filter>';
     (document.body || document.documentElement).appendChild(f);
   }
 
@@ -838,6 +863,137 @@ html.sg-short .dfx-skiphint, .dfx-root.is-phone .dfx-skiphint { display: none; }
 
   // ================================================================ 牌面舞台 ==
   const SVGNS = 'http://www.w3.org/2000/svg';
+  // ================================================================ 水墨画卷（第十版）==
+  // html.sg-ink 下的牌面：一卷手卷从中间向两边展开（两根轴）；左边一笔一笔写出指令的大字（先画圆相、再按笔顺扫出字），
+  // 右边先晕开远山的淡墨，再由一支毛笔从左到右把这一幕「画」出来（场景去色、线条带毛边）；揭示时在画角盖上武将的名章。
+  const inkSkin = () => hasDoc && !!document.documentElement && document.documentElement.classList.contains('sg-ink');
+  let inkSeq = 0;
+  function glyphFor(id, title) {
+    try { const ch = SG.UIIcons && SG.UIIcons.glyphOf ? SG.UIIcons.glyphOf(id) : null; if (ch) return { ch, icon: id }; } catch (e) { /* 忽略 */ }
+    const base = String(id).split('.')[0];
+    try { const ch = SG.UIIcons && SG.UIIcons.glyphOf ? SG.UIIcons.glyphOf(base) : null; if (ch) return { ch, icon: base }; } catch (e) { /* 忽略 */ }
+    return { ch: Array.from(String(title || id))[0] || '令', icon: null };
+  }
+  // 远山：几座带尖的山，山脊浓、山脚淡（渐变），远的一层更淡；末了一道留白的云带
+  function washHills(rng, y0, n) {
+    const layer = (base, hMax, cnt, op, id) => {
+      let d = 'M-20 ' + (base + 30) + ' L-20 ' + base;
+      let x = -20;
+      const ws = []; for (let i = 0; i < cnt; i++) ws.push(0.55 + rng() * 0.9);
+      const wsum = ws.reduce((a, b) => a + b, 0);
+      for (let i = 0; i < cnt; i++) {
+        const step = 460 * ws[i] / wsum;
+        const px = x + step * (0.3 + rng() * 0.4), h = hMax * (0.28 + rng() * 0.72), nx = x + step;
+        d += ' Q' + (px - step * 0.22).toFixed(1) + ' ' + (base - h * 0.55).toFixed(1) + ' ' + px.toFixed(1) + ' ' + (base - h).toFixed(1);
+        d += ' Q' + (px + step * 0.2).toFixed(1) + ' ' + (base - h * 0.5).toFixed(1) + ' ' + nx.toFixed(1) + ' ' + (base - h * (0.08 + rng() * 0.15)).toFixed(1);
+        x = nx;
+      }
+      d += ' L440 ' + (base + 30) + ' Z';
+      return '<linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e1a19" stop-opacity="' + op + '"/><stop offset="1" stop-color="#1e1a19" stop-opacity="0"/></linearGradient>' +
+        '<path d="' + d + '" fill="url(#' + id + ')"/>';
+    };
+    return '<g class="dfx-wash" filter="url(#dfx-bleed)">' + layer(y0 - 20, 66, 3, 0.2, 'dfx-h1-' + n) + layer(y0, 42, 5, 0.34, 'dfx-h2-' + n) + '</g>';
+  }
+  // 毛笔擦过纸的声音：带通的沙沙声，前后各一个渐强渐弱（登记一次）
+  let inkSfxDone = false;
+  function defineInkSfx() {
+    const S = SG.Sfx;
+    if (inkSfxDone || !S || typeof S.defineSfx !== 'function' || !S._recipes) return;
+    inkSfxDone = true;
+    if (S._recipes['ink-brush']) return;
+    try {
+      S.defineSfx('ink-brush', { dur: 0.42, level: -19, build: (d, R, Rate) => {
+        let lp = 0, lp2 = 0;
+        for (let i = 0; i < d.length; i++) {
+          const t = i / Rate, u = t / 0.42, env = Math.pow(Math.sin(Math.PI * Math.min(1, u)), 1.4);
+          lp += ((R.nextDouble() * 2 - 1) - lp) * 0.32; lp2 += (lp - lp2) * 0.06;
+          const grain = 0.65 + 0.35 * Math.sin(2 * Math.PI * (31 + 9 * u) * t);
+          d[i] += (lp - lp2) * 3.4 * env * grain;
+        }
+      } });
+    } catch (e) { /* 已有 */ }
+  }
+  function inkScroll(ctx, card, svg, actors, iconBox, k, title) {
+    const { tl, root, res, id } = ctx;
+    defineInkSfx();
+    const C = CFG.card, S = CFG.scene;
+    const n = ++inkSeq;
+    card.classList.add('is-scroll');
+    // ---- 大字：圆相 + 字，各用一张遮罩一笔一笔显出来 ----
+    const gf = glyphFor(id, title);
+    const gsvg = gf.icon && SG.UIIcons ? SG.UIIcons.svg(gf.icon, 150) : '';
+    const box = document.createElement('div'); box.className = 'dfx-callig';
+    box.innerHTML = gsvg || ('<svg class="ico ico-glyph" viewBox="0 0 64 64" width="150" height="150"><g class="ci-a"><text class="ig-g" x="32" y="46.5" font-size="40" text-anchor="middle" font-family="SG Brush,SG Kai,serif" fill="#1e1a19">' + esc(gf.ch) + '</text></g></svg>');
+    iconBox.appendChild(box);
+    const gs = box.querySelector('svg');
+    const strokes = [];
+    if (gs) {
+      const defs = document.createElementNS(SVGNS, 'defs');
+      // 字：自上而下六道横扫（左→右），像一笔一笔落下
+      let m = '<mask id="dfx-mg' + n + '" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">';
+      for (let i = 0; i < 6; i++) { const y = 14 + i * 7.4; m += '<path class="ms" d="M' + (i % 2 ? 54 : 10) + ' ' + y.toFixed(1) + ' L' + (i % 2 ? 10 : 54) + ' ' + (y + 1.5).toFixed(1) + '" stroke="#fff" stroke-width="9.5" stroke-linecap="round" fill="none" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="100"/>'; }
+      m += '</mask><mask id="dfx-mr' + n + '" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><circle class="mr" cx="32" cy="32" r="25" stroke="#fff" stroke-width="14" fill="none" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="100" transform="rotate(-128 32 32)"/></mask>';
+      defs.innerHTML = m;
+      gs.insertBefore(defs, gs.firstChild);
+      const gText = gs.querySelector('.ig-g'), ring = gs.querySelector('.ig-r'), dry = gs.querySelector('.ig-d'), wash = gs.querySelector('.ig-w');
+      if (gText) gText.setAttribute('mask', 'url(#dfx-mg' + n + ')');
+      if (ring) ring.setAttribute('mask', 'url(#dfx-mr' + n + ')');
+      if (dry) dry.setAttribute('mask', 'url(#dfx-mr' + n + ')');
+      strokes.push({ wash, ring: defs.querySelector('.mr'), lines: [...defs.querySelectorAll('.ms')] });
+    }
+    // ---- 画卷的两根轴（挂在 root 上，跟着纸边走）----
+    const rods = ['l', 'r'].map(side => { const r = document.createElement('div'); r.className = 'dfx-rod is-' + side; r.style.height = Math.round((C.h + 26) * k) + 'px'; r.style.width = Math.max(10, Math.round(16 * k)) + 'px'; root.appendChild(r); return r; });
+    // ---- 画笔 ----
+    const brush = document.createElement('div'); brush.className = 'dfx-brushtip';
+    brush.innerHTML = '<svg viewBox="0 0 40 120" width="26" height="78"><path d="M17 0 H23 L22.5 78 H17.5Z" fill="#7a5233"/><path d="M15.5 74 H24.5 L24 84 H16Z" fill="#2a2523"/><path d="M16 84 Q14 100 20 118 Q26 100 24 84Z" fill="#1e1a19"/><path d="M18 8 h4 M18 30 h4" stroke="#c9a66a" stroke-width="1.2"/></svg>';
+    card.appendChild(brush);
+    const seal = document.createElement('div'); seal.className = 'dfx-gseal';
+    const gn = ctx.gen && ctx.gen.name ? Array.from(ctx.gen.name).slice(0, 4).join('') : '';
+    seal.innerHTML = '<span>' + esc(gn) + '</span>';
+    if (gn) { if (Array.from(gn).length >= 3) seal.classList.add('is-small'); card.appendChild(seal); }
+    const red = reduced();
+    const api = {
+      unroll() {
+        const half = C.w * k / 2, ease = 'cubic-bezier(.25,.8,.25,1)', D = red ? 0.01 : 0.5;
+        tl.anim(card, [{ clipPath: 'inset(-2% 50% -2% 50%)', transform: card.style.transform }, { clipPath: 'inset(-2% 0% -2% 0%)', transform: card.style.transform }], 0, D, { ease, fill: 'backwards' });
+        tl.anim(rods[0], [{ transform: 'translate(-50%,-50%) translateX(0px)', opacity: 1 }, { transform: 'translate(-50%,-50%) translateX(' + (-half - 6 * k).toFixed(1) + 'px)', opacity: 1 }], 0, D, { ease, fill: 'forwards' });
+        tl.anim(rods[1], [{ transform: 'translate(-50%,-50%) translateX(0px)', opacity: 1 }, { transform: 'translate(-50%,-50%) translateX(' + (half + 6 * k).toFixed(1) + 'px)', opacity: 1 }], 0, D, { ease, fill: 'forwards' });
+        tl.at(0.01, () => sfx('ui-scroll', 0.8));
+      },
+      paint() {
+        // 远山先晕开
+        const rng = ctx.rng || Math.random;
+        const wash = document.createElementNS(SVGNS, 'g');
+        wash.innerHTML = washHills(rng, 112, n);
+        svg.insertBefore(wash, svg.firstChild);
+        tl.anim(wash, [{ opacity: 0 }, { opacity: 1 }], 0.25, red ? 0.01 : 0.6, { fill: 'backwards' });
+        // 字：圆相一笔、字六笔
+        const a = 0.32;
+        if (strokes[0]) {
+          const st = strokes[0];
+          if (st.wash) tl.anim(st.wash, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 0.13, transform: 'scale(1)' }], a - 0.1, 0.5, { fill: 'backwards' });
+          if (st.ring) tl.anim(st.ring, [{ strokeDashoffset: 100 }, { strokeDashoffset: 0 }], a, red ? 0.01 : 0.42, { ease: 'cubic-bezier(.5,0,.3,1)', fill: 'both' });
+          const per = red ? 0.01 : 0.1;
+          st.lines.forEach((ln, i) => tl.anim(ln, [{ strokeDashoffset: 100 }, { strokeDashoffset: 0 }], a + 0.36 + i * per * 0.9, per, { ease: 'ease-in-out', fill: 'both' }));
+          tl.at(a + 0.34, () => sfx('ink-brush', 0.75));
+        }
+        // 毛笔从左到右把画「画」出来
+        const p0 = Math.max(0.2, (ctx.a0 || 0.15) - 0.05), dur = red ? 0.01 : clamp(((ctx.a1 || 1.2) - p0) * 0.75, 0.55, 1.1);
+        for (const el of [svg, actors]) tl.anim(el, [{ webkitMaskPosition: '100% 0', maskPosition: '100% 0' }, { webkitMaskPosition: '0% 0', maskPosition: '0% 0' }], p0, dur, { ease: 'cubic-bezier(.45,.05,.55,.95)', fill: 'both' });
+        const bx0 = S.x - 10, bx1 = S.x + S.w - 10, kf = [];
+        for (let i = 0; i <= 8; i++) { const u = i / 8; kf.push({ transform: 'translate(' + (bx0 + (bx1 - bx0) * u).toFixed(1) + 'px,' + (S.y + 30 + Math.sin(u * Math.PI * 3) * 34).toFixed(1) + 'px) rotate(' + (18 - u * 10 + Math.sin(u * 9) * 6).toFixed(1) + 'deg)', opacity: u > 0.92 ? 0 : 1 }); }
+        if (!red) { tl.anim(brush, kf, p0, dur, { ease: 'linear', fill: 'both' }); tl.at(p0, () => sfx('ink-brush', 0.6)); tl.at(p0 + dur * 0.55, () => sfx('ink-brush', 0.45)); }
+      },
+      beat(name) {
+        if (name === 'reveal' && gn) {
+          tl.anim(seal, [{ transform: 'scale(1.9) rotate(-14deg)', opacity: 0 }, { transform: 'scale(.94) rotate(-3deg)', opacity: 1, offset: 0.7 }, { transform: 'scale(1) rotate(-3deg)', opacity: 1 }], tl.time() + 0.12, red ? 0.01 : 0.26, { ease: 'cubic-bezier(.3,1.4,.5,1)', fill: 'both' });
+          tl.at(tl.time() + 0.3, () => sfx('ui-stamp', 0.7));
+        }
+      },
+      close() { for (const r of rods) tl.anim(r, [{ opacity: 1 }, { opacity: 0 }], tl.time(), CFG.close, { fill: 'forwards' }); },
+    };
+    return api;
+  }
   function cardStage(ctx) {
     const { root, res, id, tier, tl, script } = ctx;
     const C = CFG.card, S = CFG.scene;
@@ -870,19 +1026,24 @@ html.sg-short .dfx-skiphint, .dfx-root.is-phone .dfx-skiphint { display: none; }
     card.style.transform = tf();
     if (id === 'discord') card.classList.add('is-night');
     const iconBox = card.querySelector('.dfx-iconbox');
-    const icon = SG.CmdIcons ? SG.CmdIcons.card(id, { size: 160, fc: ctx.fc }) : null;
+    const ink = inkSkin();
+    const icon = !ink && SG.CmdIcons ? SG.CmdIcons.card(id, { size: 160, fc: ctx.fc }) : null;
     if (icon) iconBox.appendChild(icon);
+    const scroll = ink ? inkScroll(ctx, card, svg, actors, iconBox, k, title) : null;
     ctx.P = new Particles(cv, dpr, ctx.rng);
     const st = {
       el: card, card, hud: card, light: card.querySelector('.dfx-light'), warm: card.querySelector('.dfx-warm'), vig: card.querySelector('.dfx-vig'),
       cardTransform: tf,
       open() {
-        tl.anim(card, [{ transform: tf() + ' translateY(18px)', opacity: 0 }, { transform: tf(), opacity: 1 }], 0, 0.25, { ease: 'cubic-bezier(.2,.8,.2,1)' });
+        if (scroll) scroll.unroll();
+        else tl.anim(card, [{ transform: tf() + ' translateY(18px)', opacity: 0 }, { transform: tf(), opacity: 1 }], 0, 0.25, { ease: 'cubic-bezier(.2,.8,.2,1)' });
         const sc = makeScene(ctx, svg, actors, card, k);
         ctx.sc = sc;
         if (script.card) { try { script.card(sc); } catch (e) { warnOnce(e); } }
+        if (scroll) scroll.paint();
       },
       beat(name, info) {
+        if (scroll) scroll.beat(name, info);
         if (!icon || !SG.CmdIcons) return;
         if (name === 'cue') SG.CmdIcons.beat(icon, 'cue');
         else if (name === 'action') SG.CmdIcons.beat(icon, 'action', { a: Math.max(0.3, (info.a1 || 1) - (info.a0 || 0)) });
@@ -890,7 +1051,10 @@ html.sg-short .dfx-skiphint, .dfx-root.is-phone .dfx-skiphint { display: none; }
         else if (name === 'great') icon.classList.add('is-great');
       },
       skip() { if (icon) { icon.classList.remove('is-cue', 'is-action'); } },
-      close() { tl.anim(card, [{ transform: tf(), opacity: 1 }, { transform: tf() + ' translateY(10px)', opacity: 0 }], tl.time(), CFG.close, { fill: 'forwards' }); },
+      close() {
+        if (scroll) scroll.close();
+        tl.anim(card, [{ transform: tf(), opacity: 1 }, { transform: tf() + ' translateY(10px)', opacity: 0 }], tl.time(), CFG.close, { fill: 'forwards' });
+      },
     };
     return st;
   }

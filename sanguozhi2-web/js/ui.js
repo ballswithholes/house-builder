@@ -155,6 +155,11 @@
   function uiSfx(name, vol) { try { if (SG.Sfx && name) SG.Sfx.play(name, vol === undefined ? 0.9 : vol); } catch (e) { /* 无音频 */ } }
   UI.sfx = uiSfx;
   function iconHtml(id, size, opts) { try { return SG.UIIcons ? SG.UIIcons.svg(id, size, opts) : ''; } catch (e) { return ''; } }
+  // 第十版：毛笔字图标旁边配一个小画（不认汉字的玩家也看得懂）；非水墨皮肤或没有字的图标返回 ''
+  function pictHtml(id, cls) {
+    try { return SG.UIIcons && SG.UIIcons.glyphOf && SG.UIIcons.glyphOf(id) ? SG.UIIcons.svg(id, null, { pict: true, cls: 'sg-pict' + (cls ? ' ' + cls : '') }) : ''; } catch (e) { return ''; }
+  }
+  function accentOf(id) { try { return SG.UIIcons && SG.UIIcons.accent ? SG.UIIcons.accent(id) : null; } catch (e) { return null; } }
   UI.icon = iconHtml;
   UI.button = function (parent, html, onClick, opts) {
     opts = opts || {};
@@ -168,14 +173,18 @@
     if (kind === 'icon') {
       const ic = opts.icon || (isClose ? 'x' : null);
       const label = opts.label || (isClose ? '收' : '');
-      b.innerHTML = ic ? '<span class="sg-ib-face">' + iconHtml(ic) + '</span>' + (label ? '<span class="sg-ib-lbl">' + SG.esc(label) + '</span>' : '')
+      const pi = ic && !isClose ? pictHtml(ic) : '';
+      b.innerHTML = ic ? '<span class="sg-ib-face">' + iconHtml(ic) + '</span>' + (pi ? '<span class="sg-ib-pict" aria-hidden="true">' + pi + '</span>' : '') + (label ? '<span class="sg-ib-lbl">' + SG.esc(label) + '</span>' : '')
         : (html === undefined || html === null ? '' : String(html));
       if (!opts.ariaLabel && label) b.setAttribute('aria-label', label);
     } else if (kind === 'tile') {
-      b.innerHTML = (opts.token ? '<i class="sg-tile-pip"></i>' : '') + iconHtml(opts.icon || 'help') + '<span class="sg-tile-lb">' + (html === undefined || html === null ? '' : String(html)) + '</span>';
+      b.innerHTML = (opts.token ? '<i class="sg-tile-pip"></i>' : '') + iconHtml(opts.icon || 'help') + pictHtml(opts.icon || 'help') + '<span class="sg-tile-lb">' + (html === undefined || html === null ? '' : String(html)) + '</span>' +
+        '<i class="sg-tile-fx" aria-hidden="true"><i class="sg-tile-sheen"></i></i>';
+      const tc = accentOf(opts.icon || 'help');
+      if (tc) b.style.setProperty('--tc', tc);
       b._lbl = b.querySelector('.sg-tile-lb');
     } else if (opts.icon) {
-      b.innerHTML = iconHtml(opts.icon) + '<span class="sg-btn-l">' + (html === undefined || html === null ? '' : String(html)) + '</span>';
+      b.innerHTML = iconHtml(opts.icon) + pictHtml(opts.icon, 'is-inline') + '<span class="sg-btn-l">' + (html === undefined || html === null ? '' : String(html)) + '</span>';
       b._lbl = b.querySelector('.sg-btn-l');
     } else if (html !== undefined && html !== null) b.innerHTML = String(html);
     if (opts.hotkey && !SG.isTouch) b.dataset.key = opts.hotkey;
@@ -190,6 +199,7 @@
       b.style.setProperty('--px', (e.offsetX || 0) + 'px'); b.style.setProperty('--py', (e.offsetY || 0) + 'px');
       if (!b._why && pressSnd) uiSfx(pressSnd);
       if (WASH_KINDS[kind] && !b._why) washAt(b, e);
+      else if (kind === 'tile' && !b._why) inkSplash(b, e);
     });
     const unpress = () => b.classList.remove('is-press');
     b.addEventListener('pointerup', unpress); b.addEventListener('pointerleave', unpress); b.addEventListener('pointercancel', unpress);
@@ -207,7 +217,7 @@
         if (e.detail > 0 && !(L.modals && L.modals.contains(b))) b.blur();
         if (e.detail === 0 && pressSnd) uiSfx(pressSnd);       // 键盘触发
         if (kind === 'seal' && opts.sound !== 'none') { uiSfx('ui-stamp'); inkBurst(b, e); }
-        else if (kind === 'tile') ringBurst(b);
+        else if (kind === 'tile') { ringBurst(b); stampTile(b); }
         onClick(e);
       });
     }
@@ -284,6 +294,51 @@
     w.setAttribute('aria-hidden', 'true');
     w.appendChild(d); btn.appendChild(w);
     setTimeout(() => w.remove(), 700);
+  }
+  // 第十版：指令格按下处溅开一团墨（主色调的墨 + 几滴飞墨），松手时字像印一样盖下去
+  function inkSplash(btn, e) {
+    if (motionOff() || !btn.animate || !document.documentElement.classList.contains('sg-ink')) return;
+    const box = btn.querySelector(':scope > .sg-tile-fx');
+    if (!box) return;
+    const r = btn.getBoundingClientRect();
+    if (!r.width) return;
+    const x = e && e.clientX ? e.clientX - r.left : r.width / 2, y = e && e.clientY ? e.clientY - r.top : r.height / 2;
+    const R = Math.max(r.width, r.height) * 0.55;
+    let blob = '';
+    const n = 11;
+    for (let i = 0; i <= n; i++) {
+      const a = (i / n) * Math.PI * 2, rr = 34 + Math.random() * 12;
+      blob += (i ? ' L' : 'M') + (50 + Math.cos(a) * rr).toFixed(1) + ' ' + (50 + Math.sin(a) * rr).toFixed(1);
+    }
+    let drops = '';
+    for (let i = 0; i < 9; i++) {
+      const a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 10, rr = 1.6 + Math.random() * 3.4;
+      drops += '<circle cx="' + (50 + Math.cos(a) * d).toFixed(1) + '" cy="' + (50 + Math.sin(a) * d).toFixed(1) + '" r="' + rr.toFixed(1) + '"/>';
+    }
+    const sp = el('i', 'sg-tile-splash');
+    sp.style.left = (x - R) + 'px'; sp.style.top = (y - R) + 'px'; sp.style.width = sp.style.height = (R * 2) + 'px';
+    sp.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><path class="b" d="' + blob + ' Z" filter="url(#sg-ink-rough)"/><g class="d">' + drops + '</g></svg>';
+    box.appendChild(sp);
+    ensureInkFilter();
+    sp.animate([{ transform: 'scale(.3) rotate(' + (Math.random() * 60 - 30).toFixed(0) + 'deg)', opacity: 0.6 }, { transform: 'scale(1) rotate(0deg)', opacity: 0.4, offset: 0.3 }, { transform: 'scale(1.15)', opacity: 0 }],
+      { duration: 800, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }).onfinish = () => sp.remove();
+  }
+  let inkFilterDone = false;
+  function ensureInkFilter() {
+    if (inkFilterDone || !document.body) return;
+    inkFilterDone = true;
+    const f = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    f.setAttribute('width', '0'); f.setAttribute('height', '0'); f.setAttribute('aria-hidden', 'true'); f.style.position = 'absolute';
+    f.innerHTML = '<filter id="sg-ink-rough" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" seed="3"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter>';
+    document.body.appendChild(f);
+  }
+  function stampTile(btn) {
+    if (motionOff()) return;
+    btn.classList.remove('is-stamp');
+    void btn.offsetWidth;
+    btn.classList.add('is-stamp');
+    clearTimeout(btn._stampT);
+    btn._stampT = setTimeout(() => btn.classList.remove('is-stamp'), 520);
   }
   function ringBurst(btn) {
     if (motionOff()) return;

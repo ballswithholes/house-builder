@@ -237,6 +237,9 @@
       return d;
     },
     has(id) { return !!realId(id); },
+    // 水墨皮肤下用毛笔字的图标（旁边可配一个小画：svg(id, size, { pict: true })）
+    glyphOf(id) { const r = realId(id); return r && inkOn() ? GLYPH[r] || null : null; },
+    accent(id) { const r = realId(id); const a = r ? DEFS[r].a : null; return (a && (PAL[a] || (/^#[0-9a-f]{6}$/i.test(a) ? a : null))) || '#8a8279'; },
     alias(id) { return realId(id); },
     get(id) { const r = realId(id); return r ? DEFS[r] : null; },
     list(group) { return Object.keys(DEFS).filter(k => !group || DEFS[k].g === group); },
@@ -247,12 +250,12 @@
       opts = opts || {};
       const rid = realId(id) || 'help';
       const ink = !opts.plain && inkOn();
-      const key = rid + '|' + (size || '') + '|' + (opts.cls || '') + '|' + (opts.fc || '') + '|' + (opts.title || '') + (ink ? '|ink' : '');
+      const key = rid + '|' + (size || '') + '|' + (opts.cls || '') + '|' + (opts.fc || '') + '|' + (opts.title || '') + (ink ? '|ink' : '') + (opts.pict ? '|p' : '');
       const hit = cache.get(key);
       if (hit) return hit;
       const d = DEFS[rid];
       let body = '';
-      const glyph = ink && GLYPH[rid];
+      const glyph = ink && !opts.pict && GLYPH[rid];
       if (glyph) body = glyphBody(rid, d);
       else {
         inkCtx = ink ? { a: d.a } : null;
