@@ -20,11 +20,13 @@ text on the page and on canvases using the dictionary in `js/i18n-en.js`.
   the steppe (鲜卑, 拓跋, 乌桓, 南匈奴), the Tarim city-states, 交州, 林邑 and 扶南,
   the Kushan Empire, the Deccan and Tamil kingdoms and Sri Lanka, Parthia and
   its vassal kings, Arabia, Aksum and Kush, and Rome under 康茂德 with the
-  peoples beyond its frontier — 70 factions, about 200 cities and 800 generals
+  peoples beyond its frontier — 70 factions, about 200 cities and 850 generals
+  (62 of them women)
   linked by land and sea routes. The research behind it, with sources and the
   liberties taken for gameplay, is in `research/` (start with `WORLD.md`;
   the v3 additions are in `research/v3/`, the v6 generals for the cultures
-  outside China in `research/v6/`).
+  outside China in `research/v6/`, the v7 additions — 58 generals, 28 of them
+  women — in section 九 of `WORLD.md`).
 
 ## Features
 
