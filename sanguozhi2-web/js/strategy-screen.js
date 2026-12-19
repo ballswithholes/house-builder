@@ -863,13 +863,17 @@
 
     async cmdTrain(c) {
       // 第五版：全城操练（一枚令牌操练城中所有部队；两支以上可练时列在最前）
+      // 第七版：选将之后可改编兵种（SG.Arms：训练 −20、改成骑兵类另付马匹），所以兵种开着时人人可选
       const offs = G().officersIn(c);
+      const A = SG.Arms, armsOn = !!(A && A.enabled !== false);
+      const pickable = g => armsOn || (g.troops > 0 && g.training < 100);
+      const armTag = g => (armsOn ? '　' + A.chip(g, { small: true }) : '');
       const can = offs.filter(g => g.troops > 0 && g.training < 100);
       let who = null;
       if (can.length >= 2 && SG.Commands.trainCity) {
         const gs = G();
         const items = [item('全城操练', `${can.length} 支部队`, true, '一枚令牌操练城中所有部队')]
-          .concat(offs.map(g => item(SG.esc(g.name) + (gs.isRuler(g) ? '<span class="sg-tag sg-tag-ruler">君</span>' : ''), `兵 ${g.troops}　训练 ${g.training}`, g.troops > 0 && g.training < 100, null, { avatar: g })));
+          .concat(offs.map(g => item(SG.esc(g.name) + (gs.isRuler(g) ? '<span class="sg-tag sg-tag-ruler">君</span>' : ''), `兵 ${g.troops}　训练 ${g.training}${armTag(g)}`, pickable(g), null, { avatar: g })));
         const r = await UI().choose('训练哪支部队？', items, null, 700);
         if (r < 0) return;
         if (r === 0) {
@@ -879,8 +883,25 @@
           return;
         }
         who = offs[r - 1];
-      } else who = await this.pickGeneral('训练哪支部队？', offs, g => `兵 ${g.troops}　训练 ${g.training}`, g => g.troops > 0 && g.training < 100);
+      } else who = await this.pickGeneral('训练哪支部队？', offs, g => `兵 ${g.troops}　训练 ${g.training}${armTag(g)}`, pickable);
       if (!who) return;
+      if (armsOn) {
+        const cur = A.def(who), ids = A.available(who, c).filter(id => id !== cur.id);
+        const canT = who.troops > 0 && who.training < 100;
+        const items = [item('操练', `训练 ${who.training}`, canT, canT ? '一枚令牌操练这支部队' : who.troops <= 0 ? '麾下无兵' : '训练已满')]
+          .concat(ids.map(id => {
+            const D = A.DEFS[id], ck = A.canChange(who, id, c);
+            return item(`改编为 <span class="sg-arm sg-arm-${D.base}"><b data-no-i18n>${D.icon}</b>${D.name}</span>`, A.costText(who, id), ck.ok, D.desc + (ck.ok ? '' : '（' + ck.why + '）'));
+          }));
+        const r = await UI().choose(`${SG.esc(who.name)}所部：${cur.name}`, items, null, 700);
+        if (r < 0) return;
+        if (r > 0) {
+          this.useToken();
+          sfx('march', 0.5);
+          await this.report(who, A.change(who, ids[r - 1], c), '改编');
+          return;
+        }
+      }
       this.useToken();
       await this.report(who, SG.Commands.train(who), '训练');
     }
@@ -1146,15 +1167,24 @@
       const pi = presetTarget ? targets.indexOf(presetTarget) : -1;
       // 第七版：严冬攻打寒地，出征部队先冻伤（SG.Tension.winterHit）
       const TN = SG.Tension, snow = t => (TN && TN.winterHit ? TN.winterHit(t) : 0);
+      // 第七版：守军的兵种构成（按兵力最多的在前），好挑克制它的部队出征
+      const AR = SG.Arms, armsOn = !!(AR && AR.enabled !== false);
+      const armMix = t => {
+        if (!armsOn) return '';
+        const n = {};
+        for (const x of g.officersIn(t)) { const d = AR.def(x); if (d) n[d.name] = (n[d.name] || 0) + (x.troops | 0); }
+        const ks = Object.keys(n).filter(k => n[k] > 0).sort((a, b) => n[b] - n[a]);
+        return ks.length ? '　' + ks.map(k => k + ' ' + n[k]).join(' · ') : '';
+      };
       const r = pi >= 0 ? pi : await UI().choose('攻打何处？', targets.map(t => item(SG.esc(t.name),
         (t.owner >= 0 ? g.factions[t.owner].name : '空城') + '　武将 ' + g.officersIn(t).length + '　兵 ' + g.troopsIn(t) + '　防 ' + SG.cityDefense(t)
-        + (snow(t) ? `　<span class="sg-bad">严冬 冻伤 ${Math.round(snow(t) * 100)}%</span>` : ''), true, guards(t))));
+        + (snow(t) ? `　<span class="sg-bad">严冬 冻伤 ${Math.round(snow(t) * 100)}%</span>` : '') + armMix(t), true, guards(t))));
       if (r < 0) return;
       const target = targets[r];
       const gens = this.available(c).filter(x => x.troops > 0);
       if (gens.length === 0) { await UI().say('没有可以出征的部队（需有兵力且本月未行动）。'); return; }
       const sel = await UI().chooseMany('出征武将（至多 ' + B.MaxSortieGenerals + ' 名）',
-        gens.map(x => item(SG.esc(x.name) + (g.isRuler(x) ? '<span class="sg-tag sg-tag-ruler">君</span>' : ''), `兵${x.troops} 武${x.war} 智${x.intel} 训${x.training}`, true, null, { avatar: x })), B.MaxSortieGenerals,
+        gens.map(x => item(SG.esc(x.name) + (g.isRuler(x) ? '<span class="sg-tag sg-tag-ruler">君</span>' : ''), `兵${x.troops} 武${x.war} 智${x.intel} 训${x.training}` + (armsOn ? ' ' + AR.chip(x, { small: true }) : ''), true, null, { avatar: x })), B.MaxSortieGenerals,
         '君主出征时由君主任主将，否则为列表中最靠前的武将；主将败走则全军撤退。');
       if (!sel || sel.length === 0) return;
       const squad = sel.map(i => gens[i]);

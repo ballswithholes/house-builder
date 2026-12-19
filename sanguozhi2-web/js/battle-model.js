@@ -57,6 +57,8 @@
   const Seq = SG.Seq;
 
   function G() { return SG.G; }
+  // 第七版兵种：火伤倍数（藤甲 1.5、象兵 1.3；没有兵种时为 1）
+  function armFire(u) { return u && u.gen && SG.Arms ? SG.Arms.fireK(u.gen) : 1; }
   function P(x, y) { return { x, y }; }
   // 必杀技所用的能力值与武勇系数
   function statOf(gen, s) { return s === 'intel' ? gen.intel : s === 'pol' ? gen.pol : gen.war; }
@@ -93,6 +95,7 @@
       const GB = gearBattle();   // 第四版 ITEMS §3.2：装备的机动 clamp(Σ mob, −1, 2)
       if (GB && this.gen) mv += GB.mobility(this.gen);
       if (this.gen) mv += v4z('trait', this.gen, 'move');   // 第七版特技：神速
+      if (this.gen && SG.Arms) mv += SG.Arms.move(this.gen);   // 第七版兵种：骑兵 +1、弩兵 −1
       return Math.max(1, 3 + this.form.move + mv);   // 疑兵等削弱机动力时至少 1
     }
   }
@@ -356,7 +359,7 @@
         }
       }
       for (const u of this.units.filter(x => x.alive)) {
-        if (this.burning[u.x][u.y] > 0) { const d = Math.max(30, M.idiv(u.troops, 12)); u.troops -= d; this.dayLog.push(u.gen.name + '被火焰灼伤，损兵 ' + d); this.checkRout(u); }
+        if (this.burning[u.x][u.y] > 0) { const d = Math.max(30, M.roundToInt(M.idiv(u.troops, 12) * armFire(u))); u.troops -= d; this.dayLog.push(u.gen.name + '被火焰灼伤，损兵 ' + d); this.checkRout(u); }
         if (u.confused > 0) u.confused--;
       }
       // 必杀技的限时效果（中毒损兵、加成到期）
@@ -397,6 +400,9 @@
       // 第七版：阵型相克与展开的阵型在险地难展（BattleModel.formMods；formEnabled = false 时为 1）
       const fm = this.formMods(a, t);
       if (fm.k !== 1 || fm.ck !== 1) { k *= fm.k; ck *= fm.ck; for (const g of fm.tags) tags.push(g); }
+      // 第七版：兵种相克、骑兵难驰 / 攻城、据城（SG.Arms.mods；兵种关掉时为 1）
+      const am = SG.Arms ? SG.Arms.mods(this, a, t) : null;
+      if (am && (am.k !== 1 || am.ck !== 1)) { k *= am.k; ck *= am.ck; for (const g of am.tags) tags.push(g); }
       if (!BattleModel.posEnabled) return { k, ck, tags, ambush: false };
       if (ambush) { k *= PO.ambush; ck *= PO.ambushCounter; tags.push({ name: '伏击', k: PO.ambush }); }
       const ox = 2 * t.x - a.x, oy = 2 * t.y - a.y;
@@ -608,7 +614,7 @@
     tac1Raw(u, t, target) {
       const fire = t.kind === TacticKind.Fire;
       const casterK = M.clamp(u.troops / (Balance.Tactic1CasterDiv || 4000), Balance.Tactic1CasterMin || 0.25, 1);
-      return ((fire ? 260 : 340) + u.gen.intel * (fire ? 11 : 13)) * (Balance.Tactic1K || 1) * casterK * M.clamp(target.troops / 2500, 0.4, 1.4) * (1 + v4z('trait', u.gen, 'fire'));   // 第七版特技：火攻
+      return ((fire ? 260 : 340) + u.gen.intel * (fire ? 11 : 13)) * (Balance.Tactic1K || 1) * casterK * M.clamp(target.troops / 2500, 0.4, 1.4) * (fire ? (1 + v4z('trait', u.gen, 'fire')) * armFire(target) : 1);   // 第七版特技：火攻（只加火计）；兵种：藤甲、象兵怕火
     }
 
     // ======================================================== 新计策（第三版） --
@@ -1946,7 +1952,7 @@
     const lean = M.clamp((g.intel - g.war) / A.leanDiv, -1, 1), lw = lean < 0 ? -lean : 0, ls = lean > 0 ? lean : 0;
     return {
       dA: A.docAtk + (A.docAtkW - A.docAtk) * lw + (A.docAtkS - A.docAtk) * ls, dT: A.docTac + (A.docTacW - A.docTac) * lw + (A.docTacS - A.docTac) * ls, dq: 0, ts: 0, rF: 1, rC: 1, rR: 1, tp: A.tacCost * (lw > 0 ? 0.5 + 0.5 * lw : 0.5 - (0.5 - A.tacCostS) * ls) * (u.side === 1 ? A.tacCostDef : 1),
-      u, i, x: u.x, y: u.y, k: 0, mob: u.mobility, apK: m.atkPower(u) * Balance.DamageK, df, dfB: df / S.tdef[i], ck: m.modK(u, 'counter'), cm: 1,
+      u, i, x: u.x, y: u.y, k: 0, mob: u.mobility, apK: m.atkPower(u) * Balance.DamageK, df, dfB: df / S.tdef[i], ck: m.modK(u, 'counter'), cm: 1, ar: SG.Arms ? SG.Arms.of(g) : null,
       troops: u.troops, morale: u.morale, war: g.war, intel: g.intel, cmd: !!u.commander, hu: m.isHumanUnit(u), w: 1, rv: 0, bold: false,
       fire: !!T_FIRE && g.intel >= T_FIRE.reqInt, acts: true, post: false, F: null, G: null, sd: null, sf: null, D0: 0, F0: 0, pr0: 999, mauled: false,
     };
@@ -2115,7 +2121,7 @@
       for (let q = 0; q < 4; q++) {
         const n = nb[t4 + q];
         if (n < 0 || F[n] > mob) continue;
-        const k = d0 > 1 ? A.postStay : 1, raw = e.apK / (x.dfB * tdef[t]) * (ter[t] === Terrain.River ? fordK : 1);
+        const k = d0 > 1 ? A.postStay : 1, raw = e.apK / (x.dfB * tdef[t]) * (ter[t] === Terrain.River ? fordK : 1) * (e.ar && x.ar ? SG.Arms.kAt(e.ar, x.ar, ter[n], ter[t]) : 1);
         sM = k * Math.min(x.troops, raw);
         sD = sM;
         sR = k * Math.max(raw / T49, raw * 40 / Math.max(200, x.troops) / mo);
@@ -2420,6 +2426,10 @@
       const hwU = formOn && BattleModel.hillWise(u.u);
       const fmA = (j, e) => !formOn ? 1 : BattleModel.formMul(u.u.formation, e.u.formation) * (!hwU && BattleModel.formOpen(u.u.formation) && BattleModel.roughTile(ter[j]) ? FORMC.rough : 1);
       const fmC = e => !formOn ? 1 : BattleModel.formMul(e.u.formation, u.u.formation) * (BattleModel.formOpen(e.u.formation) && BattleModel.roughTile(ter[e.i]) && !BattleModel.hillWise(e.u) ? FORMC.rough : 1);
+      // 第七版：兵种相克（与 SG.Arms.mods 同式；兵种关掉时 ar 为 null）
+      const ARM = SG.Arms;
+      const amA = (j, e) => (u.ar && e.ar ? ARM.kAt(u.ar, e.ar, ter[j], ter[e.i]) : 1);
+      const amC = (j, e) => (u.ar && e.ar ? ARM.ckAt(u.ar, e.ar, ter[j], ter[e.i]) : 1);
       const adjFoe = j => { const jx = (j / H) | 0, jy = j - jx * H; for (const e of foes) if (Math.abs(jx - e.x) + Math.abs(jy - e.y) === 1) return true; return false; };
       // u 站在 j 时最好的常规行动（普通攻击 / 单挑 / 火计 / 落石 / 混乱 / 激励）；thr[] 须已就绪
       let aV = 0, aKind = 'none', aT = null, aTac = null;
@@ -2437,10 +2447,10 @@
           const T = e.troops, kill = lam * thr[e.k];
           if (d0 === 1) {
             // 普通攻击（含会心期望）与反击
-            const pk = posKAt(j, e) * fmA(j, e);
+            const pk = posKAt(j, e) * fmA(j, e) * amA(j, e);
             const dRaw = u.apK * u.cm * pk / e.df, d = Math.min(T, dRaw), dm = d * 40 / Math.max(200, T) + (u.hid ? POS.ambushMorale : 0);
             const pR = Math.max(routChance(T, dRaw), pGE(dRaw, (e.morale - 0.5) * Math.max(200, T) / 40));
-            const cRaw = e.apK * CR * e.ck / (u.dfB * tj) * (u.hid && posOn ? POS.ambushCounter : 1) * (posOn && BattleModel.dug(e.u) ? POS.dugCounter : 1) * fmC(e), c = Math.min(u.troops, cRaw);
+            const cRaw = e.apK * CR * e.ck / (u.dfB * tj) * (u.hid && posOn ? POS.ambushCounter : 1) * (posOn && BattleModel.dug(e.u) ? POS.dugCounter : 1) * fmC(e) * amC(j, e), c = Math.min(u.troops, cRaw);
             const lose = wL * u.w * c + routChance(u.troops, cRaw) * u.rv + moraleVal(u, c * 30 / Math.max(200, u.troops));
             const v = (wG * e.w * d + routGain(e, d, dm, pR) + pR * kill + (1 - pR) * (wG * moraleVal(e, dm) - lose) + (d > c ? moraleVal(u, Math.min(3, 100 - u.morale)) : 0)) * u.dA;
             if (v > aV) { aV = v; aKind = 'attack'; aT = e; aTac = null; }

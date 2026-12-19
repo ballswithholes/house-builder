@@ -113,6 +113,8 @@
       E.bFactions = ib('factions', '势力', 'P', () => this.ss.do(() => this.ss.factionInfo()));
       E.bChron = ib('chronicle', '大事', 'H', () => this.ss.do(() => this.ss.chronicle()));
       h('i', 'sg-beam-sep', null, acts);
+      // 第七版：中 / EN 一键切换（Alt+L 在任何画面都可用）
+      if (SG.I18n && SG.I18n.flipButton) E.bLang = SG.I18n.flipButton(acts, 'sg-beam-lang');
       E.bSettings = ib('settings', '设置', 'O', () => this.openSettings());
       E.bMenu = ib('menu', '菜单', 'Esc', () => this.openMenu());
       // ---- 挂灯 ----

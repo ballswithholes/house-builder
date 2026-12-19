@@ -59,6 +59,8 @@ const FORM_ON = args.form !== '0';
 BM.formEnabled = FORM_ON;
 // 第七版特技默认开着；--traits=0 关掉（对照）
 if (SG.Traits) SG.Traits.enabled = args.traits !== '0';
+// 第七版兵种默认开着；--arms=0 关掉（对照）
+if (SG.Arms) SG.Arms.enabled = args.arms !== '0';
 // --formk=beat,beaten,deployK,rough 调参用（缺省用 BattleModel.FORM）
 if (args.formk) { const v = String(args.formk).split(',').map(Number); ['beat', 'beaten', 'deployK', 'rough'].forEach((k, i) => { if (v[i] > 0 || (k === 'deployK' && v[i] === 0)) BM.FORM[k] = v[i]; }); }
 const t0 = Date.now();
@@ -329,6 +331,13 @@ function fight(sp, legacy, evOpt) {
     if (at.some(a => BM.formMatch(a.formation, d.formation) > 0)) deploySt.countered++;
   }
   const T0 = [sum(s.atk, x => x.troops), sum(s.def, x => x.troops)];
+  // 第七版：兵种相克折成攻方战力的倍数（按兵力加权的双方互攻倍数之比开方；只用来分档，兵种关掉时为 1）
+  const AR = SG.Arms, armK = (() => {
+    if (!AR || AR.enabled === false) return 1;
+    let ad = 0, da = 0;
+    for (const a of s.atk) for (const d of s.def) { const w = a.troops * d.troops, ia = AR.of(a), id = AR.of(d); ad += w * AR.kAt(ia, id, 0, 0); da += w * AR.kAt(id, ia, 0, 0); }
+    return da > 0 ? Math.sqrt(ad / da) : 1;
+  })();
   // 计时与检查：包住这一场的 aiNext / aiExec（新）与 planFor / planAction（旧）
   const next = Mdl.aiNext, exec = Mdl.aiExec, pf = Mdl.planFor, pa = Mdl.planAction;
   Mdl.aiNext = function () {
@@ -399,7 +408,7 @@ function fight(sp, legacy, evOpt) {
   for (let sd = 0; sd < 2; sd++) if (!legacy[sd]) { duelSt[sd].battles++; duelSt[sd].perBattle.push(dn[sd]); }
   checkState(Mdl, 'end');
   return {
-    win: Mdl.result === 1, days: Mdl.day, timeout: Mdl.resultReason.indexOf('期限') >= 0, reason: Mdl.resultReason, last,
+    win: Mdl.result === 1, days: Mdl.day, timeout: Mdl.resultReason.indexOf('期限') >= 0, reason: Mdl.resultReason, last, armK,
     lossA: 1 - sum(s.atk, x => x.troops) / Math.max(1, T0[0]), lossD: 1 - sum(s.def, x => x.troops) / Math.max(1, T0[1]),
     left: [0, 1].map(sd => Mdl.units.filter(u => u.side === sd && u.alive).length),
     troops: [0, 1].map(sd => sum(Mdl.units.filter(u => u.side === sd && u.alive), u => u.troops)),
@@ -529,15 +538,16 @@ if (args.verbose) PAIRS.forEach((p, k) => {
   }
 });
 // 新对新：按攻方战力比分三档
-const nn = res[3].filter(r => !r.error).slice().sort((a, b) => a.sp.ratio - b.sp.ratio);
+const effR = r => r.sp.ratio;   // 战力比（兵种相克折进去反而更不准：r.armK 只作参考）
+const nn = res[3].filter(r => !r.error).slice().sort((a, b) => effR(a) - effR(b));
 const third = Math.floor(nn.length / 3);
 const tiers = [nn.slice(0, third), nn.slice(third, nn.length - third), nn.slice(nn.length - third)];
 const tierWin = tiers.map(t => t.filter(r => r.win).length / Math.max(1, t.length));
 console.log('-- new vs new by attacker strength (power ratio terciles) --');
-tiers.forEach((t, i) => console.log(`  ratio ${t.length ? t[0].sp.ratio.toFixed(2) : '-'}–${t.length ? t[t.length - 1].sp.ratio.toFixed(2) : '-'}: atk win ${pct(t.filter(r => r.win).length, t.length)} (${t.length} battles), days ${avg(t, r => r.days).toFixed(1)}`));
+tiers.forEach((t, i) => console.log(`  ratio ${t.length ? effR(t[0]).toFixed(2) : '-'}–${t.length ? effR(t[t.length - 1]).toFixed(2) : '-'}: atk win ${pct(t.filter(r => r.win).length, t.length)} (${t.length} battles), days ${avg(t, r => r.days).toFixed(1)}`));
 { const c = {}; for (const r of tiers[2]) { const k = r.reason + (r.win ? '' : ' [' + r.last.split(':')[0] + ']'); c[k] = (c[k] || 0) + 1; } console.log('  top tercile endings: ' + Object.keys(c).sort((a, b) => c[b] - c[a]).map(x => x + ' ×' + c[x]).join('  ')); }
 // 参考：各配对按同样的三档看胜率（规则本身让战力比在多大程度上决定胜负）
-const tierOf = k => { const l = res[k].filter(r => !r.error).slice().sort((a, b) => a.sp.ratio - b.sp.ratio), t = Math.floor(l.length / 3); return [l.slice(0, t), l.slice(t, l.length - t), l.slice(l.length - t)].map(x => pct(x.filter(r => r.win).length, x.length)).join(' / '); };
+const tierOf = k => { const l = res[k].filter(r => !r.error).slice().sort((a, b) => effR(a) - effR(b)), t = Math.floor(l.length / 3); return [l.slice(0, t), l.slice(t, l.length - t), l.slice(l.length - t)].map(x => pct(x.filter(r => r.win).length, x.length)).join(' / '); };
 console.log('  same terciles, all pairings: ' + PAIRS.map((p, k) => p.name.trim().replace(/\s+/g, ' ') + ' ' + tierOf(k)).join(' | '));
 const q = (a, p) => { if (!a.length) return 0; const b = a.slice().sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(b.length * p))]; };
 const tm = a => `mean ${avg(a, x => x).toFixed(3)} ms, 99% ${q(a, 0.99).toFixed(3)}, 99.9% ${q(a, 0.999).toFixed(3)}, worst ${a.reduce((x, y) => Math.max(x, y), 0).toFixed(3)} ms over ${a.length}`;

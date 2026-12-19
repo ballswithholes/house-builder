@@ -210,6 +210,7 @@
     if (r !== v) { wroteText.set(n, r); n.nodeValue = r; }
   }
   function doAttrs(el) {
+    if (skipEl(el)) return;   // data-no-i18n 的元素（如语言按钮）属性也不译
     for (const a of ATTRS) {
       const v = el.getAttribute && el.getAttribute(a);
       if (!v || !HAN.test(v)) continue;
@@ -303,8 +304,7 @@
       b.type = 'button'; b.textContent = label; b.dataset.lang = l;
       b.addEventListener('click', e => {
         e.stopPropagation();
-        try { if (SG.Settings && SG.Settings.has && SG.Settings.has('ui.lang')) SG.Settings.set('ui.lang', l); else setLang(l); } catch (err) { setLang(l); }
-        if (lang !== l) setLang(l);
+        choose(l);
         sync();
         try { if (SG.Sfx && SG.Sfx.play) SG.Sfx.play('paper'); } catch (err) { /* 忽略 */ }
       });
@@ -319,9 +319,50 @@
     return box;
   }
   const switches = new Set();
+  // 选定语言：存进设置（与设置画面同一项）并立即生效
+  function choose(l) {
+    l = l === 'en' ? 'en' : 'zh';
+    try { if (SG.Settings && SG.Settings.has && SG.Settings.has('ui.lang')) SG.Settings.set('ui.lang', l); else setLang(l); } catch (err) { setLang(l); }
+    if (lang !== l) setLang(l);
+  }
+  // 第七版：随时切换（顶梁、战场按钮与 Alt+L 全局快捷键）——同一台机器轮流玩的人都能一键换成自己的语言
+  function toggle(quiet) {
+    choose(lang === 'en' ? 'zh' : 'en');
+    try { if (SG.Sfx && SG.Sfx.play) SG.Sfx.play('paper'); } catch (err) { /* 忽略 */ }
+    if (!quiet) { try { if (SG.UI && SG.UI.toast) SG.UI.toast(lang === 'en' ? 'Language: English  (Alt+L)' : '语言：中文（Alt+L）', 1.4); } catch (err) { /* 忽略 */ } }
+    return lang;
+  }
+  // 一键切换的小按钮：显示要切换到的语言（中文时显示 EN，英文时显示 中）
+  function flipButton(parent, cls) {
+    if (typeof document === 'undefined') return null;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sg-lang-flip' + (cls ? ' ' + cls : '');
+    b.setAttribute('data-no-i18n', '');
+    const sync = () => {
+      b.textContent = lang === 'en' ? '中' : 'EN';
+      const tip = lang === 'en' ? '切换为中文（Alt+L）' : 'Switch to English (Alt+L)';
+      b.title = tip; b.setAttribute('aria-label', tip);
+    };
+    b.addEventListener('click', e => { e.stopPropagation(); toggle(true); });
+    sync();
+    switches.add(sync);
+    if (parent) parent.appendChild(b);
+    return b;
+  }
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('keydown', e => {
+      if (!e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+      if (e.code !== 'KeyL' && e.key !== 'l' && e.key !== 'L') return;
+      const t = e.target, tag = t && t.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || (t && t.isContentEditable)) return;
+      e.preventDefault();
+      toggle();
+    }, true);
+  }
 
   SG.I18n = {
-    langSwitch,
+    langSwitch, flipButton, toggle, choose,
     get lang() { return lang; },
     isEn: () => lang === 'en',
     setLang,

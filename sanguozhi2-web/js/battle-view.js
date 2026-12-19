@@ -2324,7 +2324,9 @@ float sgCutCov( vec3 p, bool keepBehind ) {
     }
     // 士兵的兵种与队形（部队局部坐标，前方为 −Z）
     _soldierSlots(n) {
-      const mounted = !!MOUNTED_CULTS[this.culture];
+      // 第七版：按兵种（SG.Arms）——骑兵类全骑、弓兵类多弓手、步兵类多枪刀；兵种关掉时照旧按文化
+      const A = SG.Arms, ad = A && this.u && this.u.gen && this.u.side < 2 ? A.def(this.u.gen) : null;
+      const mounted = ad ? ad.base === 'cav' : !!MOUNTED_CULTS[this.culture];
       const S = [];
       if (mounted) {
         const P = [[-0.5, 0.45], [0.5, 0.45], [-0.5, 1.05], [0.5, 1.05]];
@@ -2332,7 +2334,7 @@ float sgCutCov( vec3 p, bool keepBehind ) {
         return S;
       }
       const P = [[-0.52, 0.22], [0.52, 0.22], [0, 0.4], [-0.6, 0.72], [0.6, 0.72], [0, 0.86]];
-      const T6 = ['spear', 'spear', 'sword', 'archer', 'archer', 'sword'];
+      const T6 = ad && ad.base === 'arc' ? ['archer', 'archer', 'spear', 'archer', 'archer', 'sword'] : ad ? ['spear', 'spear', 'sword', 'spear', 'sword', 'archer'] : ['spear', 'spear', 'sword', 'archer', 'archer', 'sword'];
       for (let i = 0; i < n && i < 6; i++) S.push({ x: P[i][0] + ((i * 37) % 7 - 3) * 0.012, z: P[i][1], type: T6[i], mounted: false });
       return S;
     }

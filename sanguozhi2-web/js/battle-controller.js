@@ -274,6 +274,7 @@
       // 攻击画面 开 / 快 / 关（SG.Clash.mode；快捷键 V）
       if (SG.Clash && typeof SG.Clash.cycleMode === 'function') {
         this.animBtn = SG.UI.button(actions, '', () => this.cycleAnim(), { className: 'sg-battle-anim', ariaLabel: '攻击动画：开 / 快 / 关（V）' });
+        if (SG.I18n && SG.I18n.flipButton) SG.I18n.flipButton(actions, 'sg-battle-lang');   // 第七版：中 / EN 一键切换
         this.animBtn.title = '攻击动画：开 / 快 / 关（快捷键 V）';
         this.syncAnimBtn();
       }
@@ -364,6 +365,7 @@
         `<div>阵型 <span class="sg-goldc">${f.name}</span>（攻×${f.atk.toFixed(2)} 防×${f.def.toFixed(2)}）${this.critText(u)}${this.formText(u)}</div>` +
         `<div>地形 ${SG.Defs.terrainName(this.M.map[u.x][u.y])}${u.confused > 0 ? '　<span style="color:#c79bff">混乱中</span>' : ''}${this.roleText(u)}</div>` +
         this.traitLine(u) +
+        this.armLine(u) +
         this.specialLine(u) +
         this.titleLine(u);
       if (SG.Portrait) this.card.prepend(SG.Portrait.el(u.gen, { size: 70, className: u.alive ? '' : 'is-dead' }));
@@ -574,6 +576,15 @@
     }
     // 第七版：部队卡上的阵型相克（克 / 畏）
     // 第七版：特技（此刻生效的条件加成另标出来：地利、统率、威名、不屈）
+    // 第七版：兵种（克 / 畏的基本兵种；悬停看全部效果）
+    armLine(u) {
+      const A = SG.Arms;
+      if (!A || A.enabled === false || !u.gen || u.side === 2) return '';
+      const id = A.of(u.gen);
+      if (!id) return '';
+      const vs = r => A.BASES.filter(b => A.match(id, b) === r).map(b => A.BASE_NAME[b]).join('、') || '—';
+      return `<div>兵种 ${A.chip(u.gen, { small: true })}<span class="sg-card-sub">克 ${vs(1)} · 畏 ${vs(-1)}</span></div>`;
+    }
     traitLine(u) {
       const T = SG.Traits;
       if (!T || T.enabled === false || !u.gen || u.side === 2) return '';

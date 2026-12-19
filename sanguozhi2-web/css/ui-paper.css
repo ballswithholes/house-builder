@@ -864,3 +864,23 @@ html.sg-motion-off .sg-tfx-petal, html.sg-motion-off .sg-tfx-ember { display: no
 .sg-ov-traits { display: grid; gap: 6px; margin: 4px 0 10px; }
 .sg-ov-trait { display: flex; align-items: center; gap: 10px; }
 .sg-ov-trait .sg-ov-src { font-size: .82rem; }
+
+/* 第七版：兵种小牌——步的赭、骑的靛、弓的紫（与特技的朱、青分开） */
+.sg-arm { display: inline-flex; align-items: center; gap: 3px; padding: 0 7px 0 2px; border-radius: 3px; font-size: .8rem; line-height: 1.55; vertical-align: middle;
+  font-family: var(--f-display, serif); color: #1e1a19; background: rgba(255, 250, 238, .92); border: 1px solid rgba(30, 26, 25, .28); cursor: help; white-space: nowrap; }
+.sg-arm > b { display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; border-radius: 50%; font-weight: 700; font-size: .78rem; color: #fff8ea; font-family: var(--f-brush, serif); }
+.sg-arm-inf > b { background: #7a5520; }
+.sg-arm-cav > b { background: #2c4f86; }
+.sg-arm-arc > b { background: #6a3d7a; }
+.sg-arm-inf { border-color: rgba(122, 85, 32, .5); }
+.sg-arm-cav { border-color: rgba(44, 79, 134, .5); }
+.sg-arm-arc { border-color: rgba(106, 61, 122, .5); }
+.sg-arm-s { font-size: .72rem; padding-right: 5px; }
+
+/* 第七版：中 / EN 一键切换（顶梁、战场按钮行；Alt+L 全局） */
+.sg-lang-flip { flex: none; min-width: 44px; height: 44px; padding: 0 10px; border-radius: 6px; cursor: pointer;
+  font: 700 1rem/1 var(--f-display, serif); letter-spacing: .04em; color: #1e1a19; background: rgba(255, 250, 238, .94);
+  border: 1.5px solid rgba(30, 26, 25, .45); box-shadow: 0 1px 0 rgba(0, 0, 0, .25); transition: transform .12s, box-shadow .12s, border-color .12s; }
+.sg-lang-flip:hover, .sg-lang-flip:focus-visible { border-color: #a8331f; box-shadow: 0 0 0 3px rgba(168, 51, 31, .22); outline: none; }
+.sg-lang-flip:active { transform: translateY(1px); }
+html.sg-short .sg-lang-flip { min-width: 40px; height: 40px; }

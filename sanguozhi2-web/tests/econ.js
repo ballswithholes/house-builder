@@ -40,7 +40,7 @@ const { GameState, StrategyAI, Mods, Econ, AIBudget, Balance: B, M } = SG;
 // Sections 1–12 test the integration core itself, so the v4 modules that have landed (items.js, titles.js, combos.js …) are
 // switched off with their own INTEGRATION §1.2 switches: an off system creates no state, draws no random numbers and its
 // providers return 0 — section 13 checks exactly that, and then switches them on again to check the core with them live.
-const MODULE_SWITCHES = ['Items', 'Titles', 'Engage', 'Tourney', 'Combos', 'Traits', 'Tension'];
+const MODULE_SWITCHES = ['Items', 'Titles', 'Engage', 'Tourney', 'Combos', 'Traits', 'Tension', 'Arms'];
 function switchModules(on) {
   const out = [];
   for (const n of MODULE_SWITCHES) {

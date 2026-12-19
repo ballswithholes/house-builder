@@ -352,7 +352,7 @@
             return '<span>' + zh + '</span><b class="sg-num">' + e + (d ? '<sup>+' + d + '</sup>' : '') + '</b>' + UI().brushBar(Math.min(1, b / 110), col, { gear: d > 0 ? Math.min(1, d / 110) : 0 });
           }).join('') + '</div>' +
           '<div class="sg-gens-sum">兵 ' + n0(x.troops) + ' · 训 ' + (x.training | 0) + (x.faction >= 0 ? ' · 忠 ' + (gg.isRuler(x) ? 100 : x.loyalty) : '') + (x.moved ? ' · <span class="sg-gens-moved">本月已行动</span>' : '') + '</div>' +
-          (SG.Traits && SG.Traits.enabled !== false ? '<div class="sg-gens-sum">' + SG.Traits.chips(x) + '</div>' : '');
+          (SG.Traits && SG.Traits.enabled !== false ? '<div class="sg-gens-sum">' + SG.Traits.chips(x) + (SG.Arms ? ' ' + SG.Arms.chip(x) : '') + '</div>' : '');
         const A = st.sideActs;
         A.innerHTML = '';
         UI().button(A, '详情', () => openChar(x), { kind: 'seal', icon: 'dossier' });

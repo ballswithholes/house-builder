@@ -54,7 +54,7 @@ const { GameState, StrategyAI, Mods, Econ, AIBudget, M } = SG;
 const T = SG.Titles;
 const B = SG.Balance;
 if (!T) { console.log('js/titles.js not loaded'); process.exit(1); }
-const OTHER = ['Items', 'Engage', 'Tourney', 'Combos', 'Traits', 'Tension'];
+const OTHER = ['Items', 'Engage', 'Tourney', 'Combos', 'Traits', 'Tension', 'Arms'];
 // 只开官爵（其余第四版模块关掉：官爵自己的平衡与规则）；all = true 时全部打开
 function modules(titles, all) {
   for (const n of OTHER) if (SG[n] && typeof SG[n] === 'object' && 'enabled' in SG[n] && typeof SG[n].enabled !== 'function') SG[n].enabled = !!all;

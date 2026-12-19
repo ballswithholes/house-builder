@@ -3,6 +3,7 @@
 const { load } = require('./v4-load.js');
 const SG = load({ v4: true });
 const { GameState, Conquest, BattleModel } = SG;
+if (SG.Arms) SG.Arms.enabled = false;   // 兵种另测（tests/arms.js）：这里只看特技（改名时缺省兵种也会变）
 const T = SG.Traits, Mo = SG.Mods;
 let bad = 0, n = 0;
 const ok = (c, msg) => { n++; if (!c) { bad++; console.log('  FAIL ' + msg); } };

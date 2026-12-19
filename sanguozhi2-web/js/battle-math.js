@@ -57,6 +57,7 @@
         pushTo(pos, neg, z(P.bondAtk, u, model));                                      // ENGAGEMENT bonds (−0.08 … +0.08) + 义愤
         pushTo(pos, neg, z(P.auraAtk, u, model));                                      // ITEMS auras / battle abilities
         pushTo(pos, neg, z(P.traitAtk, u, model));                                     // 第七版特技（勇猛、地利、统率、威名）
+        pushTo(pos, neg, z(P.armAtk, u, model));                                       // 第七版兵种（象兵、猛士、骑射……）
         return { pos, neg };
       },
       defFactors(u, model) {
@@ -66,6 +67,7 @@
         pushTo(pos, neg, z(P.bondDef, u, model));
         pushTo(pos, neg, z(P.auraDef, u, model));
         pushTo(pos, neg, z(P.traitDef, u, model));                                     // 第七版特技（铁壁、地利、统率、不屈）
+        pushTo(pos, neg, z(P.armDef, u, model));                                       // 第七版兵种（军团、重骑、猛士……）
         return { pos, neg };
       },
       productCap,
@@ -141,8 +143,8 @@
           morale: Mods.startMorale(u, 0),
           formation: form ? { index: formation, name: form.name, atk: form.atk, def: form.def, crit: form.crit || 0 } : null,
           parts: {
-            atk: { gear: z(P.gearAtk, gen), title: z(P.titleAtk, gen) + z(P.cmdAtk, model, 0), bond: z(P.bondAtk, u, model), aura: z(P.auraAtk, u, model), trait: z(P.traitAtk, u, model) },
-            def: { gear: z(P.gearDef, gen), title: z(P.titleDef, gen) + z(P.cmdDef, model, 0), bond: z(P.bondDef, u, model), aura: z(P.auraDef, u, model), trait: z(P.traitDef, u, model) },
+            atk: { gear: z(P.gearAtk, gen), title: z(P.titleAtk, gen) + z(P.cmdAtk, model, 0), bond: z(P.bondAtk, u, model), aura: z(P.auraAtk, u, model), trait: z(P.traitAtk, u, model), arm: z(P.armAtk, u, model) },
+            def: { gear: z(P.gearDef, gen), title: z(P.titleDef, gen) + z(P.cmdDef, model, 0), bond: z(P.bondDef, u, model), aura: z(P.auraDef, u, model), trait: z(P.traitDef, u, model), arm: z(P.armDef, u, model) },
             crit: { gear: z(P.gearCrit, gen), title: z(P.titleCrit, gen), trait: z(P.trait, gen, 'crit'), mul: z(P.gearCritMul, gen) },
           },
           capped: { atk: a.pos.reduce((s, x) => s * x, 1) > CAPS.atk, def: d.pos.reduce((s, x) => s * x, 1) > CAPS.def },

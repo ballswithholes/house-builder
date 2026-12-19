@@ -45,6 +45,7 @@ const SUITES = [
   ['combos', 'tests/combos.js', [], [], 'COMBAT'],
   ['traits', 'tests/traits.js', [], [], 'V7 特技'],                          // 特技分配、开关、各项效果接进公式
   ['tension', 'tests/tension.js', [], [], 'V7 盛极而衰'],                    // 疆域负担、远方太守叛投、严冬；电脑全局对照
+  ['arms', 'tests/arms.js', [], [], 'V7 兵种'],                              // 相克、缺省兵种、改编、战场公式、电脑改编
   ['domestic-tiers', 'tests/domestic-tiers.js', [], [], 'DOMESTIC-FX'],
   ['music-stings', 'tests/music-stings.js', [], [], 'DOMESTIC-FX'],
   ['suites', 'tests/suites.js', [], [], 'AUDIO'],

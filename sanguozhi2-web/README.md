@@ -130,6 +130,32 @@ text on the page and on canvases using the dictionary in `js/i18n-en.js`.
   with guzheng, erhu, dizi, taiko and strings, with regional variants.
 - **移动 / 输送** reach any own city connected through own territory; tapping a
   grey command explains why it is unavailable.
+- **Formation counters** (v7, 阵型相克): the eight formations sit on a ring and each
+  beats the next two (×1.10 damage, ×0.92 counter). Open formations (鱼鳞, 鹤翼, 雁行)
+  fight worse in forest, hills and mountains. The formation menu and the unit card
+  show what a formation beats and fears; the battle AI deploys, attacks and switches
+  formations with counters in mind.
+- **Officer traits** (v7, 特技, `js/traits.js`): every general has one or two of 22
+  traits for life. Famous generals have hand-picked ones; everyone else gets them
+  by fit, with per-trait quotas. Domestic traits (屯田, 商才, 筑城, 仁政, 征募, 练兵,
+  寻访, 辩才, 诡计) feed the city formulas. Military traits (勇猛, 铁壁, 神速, 鬼谋,
+  火攻, 鼓舞, 统率, 斗将, 水战, 山战, 突击, 威名, 不屈) feed battles and duels. They
+  appear on hover cards, the generals list, the character sheet and unit cards.
+- **Late-game tension** (v7, 盛极而衰, `js/tension.js`): once a realm holds more
+  than about a fifth of the map, distant cities pay a strain tax and their
+  governors' loyalty slowly drifts. An ambitious, disloyal governor far from the
+  capital may revolt and take the city to the smallest neighbour. Campaigns into
+  cold regions in winter (Dec–Feb) lose 6% of the troops, and the AI avoids them.
+  January news warns which governors are at risk.
+- **Troop types** (v7, 兵种, `js/arms.js`): every unit is 步兵, 骑兵 or 弓兵 — infantry
+  beats cavalry, cavalry beats archers, archers beat infantry (×1.12 / ×0.9).
+  Cavalry moves one tile further but fights 10% worse in forest, mountains and
+  rivers; archers take 40% less counter-damage. Each region adds its own unit with
+  its own strengths and weaknesses: 弩兵 (Han), 象兵 (India, Southeast Asia), 藤甲兵
+  (南中), 军团 (Rome), 骑射 (steppe), 重骑 (Persia, Kushan), 驼骑 (Arabia, Africa),
+  猛士 (Germania, Gaul) and 貊弓手 (Korea, Wa). Change a unit's type in 训练 (改编:
+  −20 training, and horses cost 1 gold per 10 troops). Neighbouring AI rulers
+  re-arm their front line each January to counter the player's main troop type.
 
 ## Tests
 
@@ -138,6 +164,8 @@ text on the page and on canvases using the dictionary in `js/i18n-en.js`.
 - `node tests/world.js` — world scenario data and all-AI balance runs.
 - `node tests/duel-bots.js` — duel AI, parry and button-mashing bots.
 - `node tests/battle-ai.js` — battlefield AI against the previous AI.
+- `node tests/traits.js`, `tests/tension.js`, `tests/arms.js` — the v7 traits, late-game
+  tension and troop types (`battle-ai.js --form=0 --traits=0 --arms=0` switches them off).
 - `node tests/engage.js`, `tests/tourney.js`, `tests/city-layout.js`, `tests/titles.js`,
   `tests/items.js`, `tests/econ.js`, `tests/save-v4.js` — the v4/v5 systems;
   `node tests/v4-all.js` runs their cross-system gates.

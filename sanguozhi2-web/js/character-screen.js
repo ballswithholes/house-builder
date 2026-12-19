@@ -602,8 +602,15 @@
         const tw = h('div', 'sg-ov-traits', null, L);
         for (const id of SG.Traits.of(x)) {
           const d = SG.Traits.DEFS[id];
-          h('div', 'sg-ov-trait', '<span class="sg-trait sg-trait-' + d.cat + '"><b>' + esc(d.icon) + '</b>' + esc(d.id) + '</span><span class="sg-ov-src">' + esc(d.desc) + '</span>', tw);
+          h('div', 'sg-ov-trait', '<span class="sg-trait sg-trait-' + d.cat + '"><b data-no-i18n>' + esc(d.icon) + '</b>' + esc(d.id) + '</span><span class="sg-ov-src">' + esc(d.desc) + '</span>', tw);
         }
+      }
+      // 第七版：兵种（训练指令里可改编）
+      const ad = SG.Arms && SG.Arms.def ? SG.Arms.def(x) : null;
+      if (ad) {
+        sec(L, '兵　种', '训练时可改编 · 步克骑、骑克弓、弓克步');
+        const aw = h('div', 'sg-ov-traits', null, L);
+        h('div', 'sg-ov-trait', SG.Arms.chip(x) + '<span class="sg-ov-src">' + esc(ad.desc) + '</span>', aw);
       }
       // 战场与单挑
       const D = CharSheet.derive(x);
@@ -912,7 +919,10 @@
       const cul = x.culture || 'han';
       const CN = (SG.Figure && SG.Figure.cultures && SG.Figure.cultures[cul] && SG.Figure.cultures[cul].name) || '';
       const mnt = SG.Gear && SG.Items && SG.Items.enabled !== false && g.items ? SG.Gear.item(x, 'mount') : null;
-      h('div', 'sg-army-unit', '<span class="sg-army-ic">' + icon('troops', 34) + '</span><div><b>' + esc(CN || '本地') + '兵</b><small class="sg-muted">步骑混编 · 外观随文化</small></div>' +
+      // 第七版：兵种（SG.Arms）开着时写明兵种与长短；关掉时照旧
+      const ad = SG.Arms && SG.Arms.def ? SG.Arms.def(x) : null;
+      const unitName = ad ? esc(ad.name) : esc(CN || '本地') + '兵', unitSub = ad ? esc(ad.desc) : '步骑混编 · 外观随文化';
+      h('div', 'sg-army-unit', '<span class="sg-army-ic">' + icon('troops', 34) + '</span><div><b>' + unitName + '</b><small class="sg-muted">' + unitSub + '</small></div>' +
         UI().slot(mnt, { size: 40, slot: 'mount' }) + '<span class="sg-muted">' + (mnt ? esc(itemName(mnt)) : '未乘马') + '</span>', R);
     },
 

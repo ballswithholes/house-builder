@@ -35,7 +35,7 @@
     铁壁: T('铁壁', 'mil', '防御 +12%', { def: 0.12, auto: 0.06 }),
     神速: T('神速', 'mil', '机动 +1', { move: 1, auto: 0.03 }),
     鬼谋: T('鬼谋', 'mil', '计策伤害 +15%、成功率 +6%', { tac: 0.15, tacHit: 0.06, auto: 0.05 }),
-    火攻: T('火攻', 'mil', '火计、落石伤害 +30%', { fire: 0.30, auto: 0.04 }),
+    火攻: T('火攻', 'mil', '火计伤害 +30%', { fire: 0.30, auto: 0.04 }),
     鼓舞: T('鼓舞', 'mil', '出阵士气 +12', { morale: 12, auto: 0.04 }),
     统率: T('统率', 'mil', '两格内友军攻防 +5%（不含自己，不叠加）', { aura: 0.05, auto: 0.06 }),
     斗将: T('斗将', 'mil', '单挑时武力 +6、伤害 +3%', { duel: 6, duelDmg: 3, auto: 0.02 }),
@@ -307,7 +307,7 @@
     return '<span class="sg-traits">' + ids.map(id => {
       const d = DEFS[id];
       return '<span class="sg-trait sg-trait-' + d.cat + (small ? ' sg-trait-s' : '') + '" title="' + esc(d.id + '：' + d.desc) + '">'
-        + '<b>' + esc(d.icon) + '</b>' + esc(d.id) + '</span>';
+        + '<b data-no-i18n>' + esc(d.icon) + '</b>' + esc(d.id) + '</span>';
     }).join('') + '</span>';
   }
   function line(gen) { return on() ? of(gen).map(id => id + '（' + DEFS[id].desc + '）').join('；') : ''; }
