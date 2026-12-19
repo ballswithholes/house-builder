@@ -279,7 +279,8 @@
 
   function power(gen) { return gen.troops * (0.55 + gen.war / 220) * (0.7 + gen.training / 330); }
   // 第四版：自动结算的战力可由提供者 autoPower 改写（ITEMS 的装备；缺省 = 上面 v3 的 power）
-  function powerOf(gen) { const Mo = SG.Mods; if (Mo) { const v = Mo.autoPower(gen); if (v !== undefined) return v; } return power(gen); }
+  // 第七版：特技的自动结算加成（勇猛、铁壁、统率……各约 +3–8%，见 js/traits.js 的 auto）
+  function powerOf(gen) { const Mo = SG.Mods; const tk = Mo ? 1 + Mo.z('trait', gen, 'auto') : 1; if (Mo) { const v = Mo.autoPower(gen); if (v !== undefined) return v * tk; } return power(gen) * tk; }
   function emit(name, a, b, c) { const E = SG.Events; if (E) E.emit(name, a, b, c); }
   // 第四版的电脑钩子（无提供者时：false / 0 / 0.15，与 v3 相同）
   function noAttack(o, f) { return o >= 0 && !!SG.Mods && SG.Mods.noAttack(o, f); }
@@ -1197,9 +1198,9 @@
       if (!list.length) continue;
       const gov = c.governor >= 0 && list.some(o => o.id === c.governor) ? g.generals[c.governor] : list[0];
       const free = Seq.first(g.freeFoundIn(c.id));
-      if (free != null) { const best = list.slice().sort((a, b) => b.intel - a.intel)[0]; if (Commands.hire(free, best, f, c.id)) { St.hires++; reindex(); } spend(false); continue; }
+      if (free != null) { const tk = x => x.intel + (SG.Traits && SG.Traits.has(x, '辩才') ? 15 : 0); const best = list.slice().sort((a, b) => tk(b) - tk(a))[0]; if (Commands.hire(free, best, f, c.id)) { St.hires++; reindex(); } spend(false); continue; }
       const low = list.filter(o => !g.isRuler(o) && o.loyalty < AI.rewardBelow).sort((a, b) => a.loyalty - b.loyalty)[0];
-      if (low && canPay(c, Balance.RewardGold) && (low.loyalty < 45 || low.war + low.intel + low.pol >= 170)) { Commands.reward(c, low); spare -= Balance.RewardGold; St.rewards++; spend(false); continue; }
+      if (low && canPay(c, Balance.RewardGold) && (low.loyalty < 45 + (SG.Tension && SG.Tension.rewardBoost ? SG.Tension.rewardBoost(c) : 0) || low.war + low.intel + low.pol >= 170)) { Commands.reward(c, low); spare -= Balance.RewardGold; St.rewards++; spend(false); continue; }
       if (SG.Random.value() < aiSearchP(c, f) && g.generals.some(x => x.city === c.id && x.hidden && SG.isFree(x))) {
         Commands.search(c, gov);
         if (Commands.searchFound != null) { if (Commands.hire(Commands.searchFound, gov, f, c.id)) { St.hires++; reindex(); } }
@@ -1293,7 +1294,9 @@
           let k;
           if (fm < 14 && c.land < cap) k = DevKind.Land;
           else {
-            const a = c.land >= cap ? 9e9 : c.land * 1.05, b = c.industry >= cap ? 9e9 : c.industry * 0.9, t = c.town >= cap ? 9e9 : c.town * 1.1;
+            // 第七版特技：屯田的人偏开农业、商才的人偏开商业与城市（效果 +20–25%，值得多倾斜一点）
+            const TR = SG.Traits, fa = TR && TR.has(x.who, '屯田') ? 0.8 : 1, fb = TR && TR.has(x.who, '商才') ? 0.85 : 1;
+            const a = c.land >= cap ? 9e9 : c.land * 1.05 * fa, b = c.industry >= cap ? 9e9 : c.industry * 0.9 * fb, t = c.town >= cap ? 9e9 : c.town * 1.1 * fb;
             if (Math.min(a, b, t) >= 9e9) continue;
             k = b <= a && b <= t ? DevKind.Industry : a <= t ? DevKind.Land : DevKind.Town;
           }

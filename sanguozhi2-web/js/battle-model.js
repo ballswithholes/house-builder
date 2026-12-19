@@ -92,6 +92,7 @@
       if (this.mods && this.mods.length) for (const m of this.mods) if (typeof m.move === 'number') mv += m.move;
       const GB = gearBattle();   // 第四版 ITEMS §3.2：装备的机动 clamp(Σ mob, −1, 2)
       if (GB && this.gen) mv += GB.mobility(this.gen);
+      if (this.gen) mv += v4z('trait', this.gen, 'move');   // 第七版特技：神速
       return Math.max(1, 3 + this.form.move + mv);   // 疑兵等削弱机动力时至少 1
     }
   }
@@ -393,6 +394,9 @@
       const PO = BattleModel.POS, tags = [];
       let k = 1, ck = 1;
       ambush = !!(ambush || (a.hidden && !a.stealth) || a.strike);   // 潜行的劫粮之军撞上敌军不算伏击；a.strike：伏兵这一轮自己走出来现身
+      // 第七版：阵型相克与展开的阵型在险地难展（BattleModel.formMods；formEnabled = false 时为 1）
+      const fm = this.formMods(a, t);
+      if (fm.k !== 1 || fm.ck !== 1) { k *= fm.k; ck *= fm.ck; for (const g of fm.tags) tags.push(g); }
       if (!BattleModel.posEnabled) return { k, ck, tags, ambush: false };
       if (ambush) { k *= PO.ambush; ck *= PO.ambushCounter; tags.push({ name: '伏击', k: PO.ambush }); }
       const ox = 2 * t.x - a.x, oy = 2 * t.y - a.y;
@@ -410,6 +414,18 @@
       if (tt === Terrain.River && ta !== Terrain.River) { k *= PO.ford; tags.push({ name: '半渡而击', k: PO.ford }); }
       if (dug) { k *= PO.dug; ck *= PO.dugCounter; tags.push({ name: '据险', k: PO.dug }); }
       return { k, ck, tags, ambush };
+    }
+    // 第七版：阵型相克（a 攻击 t）。返回 { k（a 的伤害倍数）, ck（t 反击的倍数）, tags }。不取随机数
+    formMods(a, t) {
+      const F = BattleModel.FORM, tags = [];
+      let k = 1, ck = 1;
+      if (!BattleModel.formEnabled || !a || !t) return { k, ck, tags };
+      const r = BattleModel.formMatch(a.formation, t.formation);
+      if (r > 0) { k *= F.beat; ck *= F.beaten; tags.push({ name: '阵型相克', k: F.beat }); }
+      else if (r < 0) { k *= F.beaten; ck *= F.beat; tags.push({ name: '阵型被克', k: F.beaten }); }
+      if (BattleModel.formOpen(a.formation) && BattleModel.roughTile(this.map[a.x][a.y]) && !BattleModel.hillWise(a)) { k *= F.rough; tags.push({ name: '阵形难展', k: F.rough }); }
+      if (BattleModel.formOpen(t.formation) && BattleModel.roughTile(this.map[t.x][t.y]) && !BattleModel.hillWise(t)) ck *= F.rough;
+      return { k, ck, tags };
     }
     // 第六版：各格走到 (x, y) 的移动力（只看地形，不计部队；电脑的据守 / 路标用，按地图缓存）
     tileDist(x, y) {
@@ -435,9 +451,9 @@
     // 第三版：老练加成（SG.Progress.vetK：每高 1 级攻、防、计策威力 +4%；1 级与成长关闭时为 1，与第一版相同）
     vetK(u) { const P = SG.Progress; return P && P.vetK && u.gen ? P.vetK(u.gen) : 1; }
     // 计策 / 智力系必杀的威力：施计者老练 ÷ 目标老练；第四版 × (1 + 官职计策威力)（TITLES §7.1 tac；没有官爵时为 1）
-    tacK(u, e) { return this.vetK(u) / this.vetK(e) * (1 + v4z('titleTac', u.gen)); }
+    tacK(u, e) { return this.vetK(u) / this.vetK(e) * (1 + v4z('titleTac', u.gen) + v4z('trait', u.gen, 'tac')); }
     // 第四版：计策成功率的加项 = 施计者官职的计策成功 − 目标一方的识破（TITLES §7.1 tacHit / tacRes；没有官爵时为 0）
-    tacHitAdj(u, t) { return t && t.side !== u.side ? v4z('titleTacHit', u.gen) - v4z('tacRes', this, t.side) : 0; }
+    tacHitAdj(u, t) { return t && t.side !== u.side ? v4z('titleTacHit', u.gen) + v4z('trait', u.gen, 'tacHit') - v4z('tacRes', this, t.side) : 0; }
 
     // opt（可缺省，第六版）：{ ambush: true } 伏兵出击（中伏时的一轮）。藏着的部队出手即现身
     attack(a, t, opt) {
@@ -592,7 +608,7 @@
     tac1Raw(u, t, target) {
       const fire = t.kind === TacticKind.Fire;
       const casterK = M.clamp(u.troops / (Balance.Tactic1CasterDiv || 4000), Balance.Tactic1CasterMin || 0.25, 1);
-      return ((fire ? 260 : 340) + u.gen.intel * (fire ? 11 : 13)) * (Balance.Tactic1K || 1) * casterK * M.clamp(target.troops / 2500, 0.4, 1.4);
+      return ((fire ? 260 : 340) + u.gen.intel * (fire ? 11 : 13)) * (Balance.Tactic1K || 1) * casterK * M.clamp(target.troops / 2500, 0.4, 1.4) * (1 + v4z('trait', u.gen, 'fire'));   // 第七版特技：火攻
     }
 
     // ======================================================== 新计策（第三版） --
@@ -851,9 +867,10 @@
       if (!r.accepted) return r;
       let hpA = 100, hpB = 100;
       for (let i = 0; i < 30 && hpA > 0 && hpB > 0; i++) {
-        const who = SG.Random.value() < a.gen.war / (a.gen.war + b.gen.war) ? 0 : 1;
+        const wa = a.gen.war + v4z('trait', a.gen, 'duel'), wb = b.gen.war + v4z('trait', b.gen, 'duel');   // 第七版特技：斗将
+        const who = SG.Random.value() < wa / (wa + wb) ? 0 : 1;
         const striker = who === 0 ? a : b;
-        const dmg = M.roundToInt(SG.Random.rangeInt(6, 16) * (0.6 + striker.gen.war / 120));
+        const dmg = M.roundToInt(SG.Random.rangeInt(6, 16) * (0.6 + (who === 0 ? wa : wb) / 120));
         if (who === 0) hpB = Math.max(0, hpB - dmg); else hpA = Math.max(0, hpA - dmg);
         r.rounds.push({ who, dmg, hpA, hpB });
       }
@@ -1503,6 +1520,12 @@
         let s = u.side === 0 ? f.atk * 1.2 + f.def * 0.8 + f.move * 0.05 : f.atk * 0.7 + f.def * 1.3;
         // 第四版：攻方略看重阵型会心（+ FORM_CRIT × 0.5 × 攻，COMBAT-V4 §2.4；会心关闭时与第三版相同）
         if (u.side === 0 && f.crit && SG.Mods && SG.Mods.critEnabled && SG.Mods.critEnabled()) s += f.crit * 0.5 * f.atk;
+        // 第七版：守方看得见来军的阵型（攻方先布阵），按来军兵力加权照顾相克
+        if (u.side === 1 && BattleModel.formEnabled) {
+          let w = 0, acc = 0;
+          for (const o of this.units) if (o.side === 0 && o.alive && o.gen) { const tr = Math.max(1, o.troops); w += tr; acc += tr * BattleModel.formMatch(i, o.formation); }
+          if (w > 0) s += BattleModel.FORM.deployK * acc / w;
+        }
         if (s > score) { score = s; best = i; }
       }
       return best;
@@ -1692,6 +1715,36 @@
   BattleModel.CASCADE = 4;   // 兵败如山倒：溃散时两格内友军士气 −4
   const DUG = { pass: 1, ford: 1, hill: 1, flank: 1 };
   BattleModel.dug = u => !!(u && u.post && DUG[u.role] && u.x === u.post.x && u.y === u.post.y);
+  // 第七版：阵型相克。八阵排成一环：锋矢 → 方圆 → 鹤翼 → 鱼鳞 → 偃月 → 雁行 → 衡轭 → 长蛇 → 锋矢，每个阵型克环上其后两个、被其前两个所克
+  // （锋矢破方圆、鹤翼；方圆挡鹤翼、鱼鳞；衡轭、长蛇缠住锋矢……守方开局多用方圆，攻方的锋矢克它、鹤翼鱼鳞被它克，两边大致相当）。攻方克目标：这一击 × beat、目标反击 × beaten；
+  // 被目标克：× beaten、反击 × beat。展开的阵型（鱼鳞、鹤翼、雁行）站在林地 / 山丘 / 山地里出手 × rough。
+  // 布阵：守方看得见来军的阵型，电脑守方布阵时按兵力加权照顾相克（deployK）。formEnabled = false：一律为 1、布阵同第六版
+  BattleModel.formEnabled = true;
+  BattleModel.FORM = { beat: 1.10, beaten: 0.92, rough: 0.9, deployK: 0.3 };
+  BattleModel.FORM_RING = Object.freeze(['锋矢', '方圆', '鹤翼', '鱼鳞', '偃月', '雁行', '衡轭', '长蛇']);
+  BattleModel.FORM_OPEN = Object.freeze(['鱼鳞', '鹤翼', '雁行']);
+  let formPosCache = null;
+  const formPos = f => {
+    if (!formPosCache) formPosCache = Defs.formations.map(d => BattleModel.FORM_RING.indexOf(d.name));
+    const p = formPosCache[f | 0];
+    return p === undefined ? -1 : p;
+  };
+  // 1 = 阵型 fa 克 fb，−1 = 被 fb 克，0 = 无相克
+  BattleModel.formMatch = (fa, fb) => {
+    const pa = formPos(fa), pb = formPos(fb), n = BattleModel.FORM_RING.length;
+    if (pa < 0 || pb < 0 || pa === pb) return 0;
+    const d = (pb - pa + n) % n;
+    return d === 1 || d === 2 ? 1 : d === n - 1 || d === n - 2 ? -1 : 0;
+  };
+  // 阵型 fa 攻击阵型 fb 的相克倍数（不含地形）
+  BattleModel.formMul = (fa, fb) => { if (!BattleModel.formEnabled) return 1; const r = BattleModel.formMatch(fa, fb); return r > 0 ? BattleModel.FORM.beat : r < 0 ? BattleModel.FORM.beaten : 1; };
+  BattleModel.formOpen = f => { const d = Defs.formations[f | 0]; return !!d && BattleModel.FORM_OPEN.indexOf(d.name) >= 0; };
+  BattleModel.roughTile = tt => tt === Terrain.Forest || tt === Terrain.Hill || tt === Terrain.Mountain;
+  // 第七版特技：山战的武将摆开阵形不受林地、山地所限
+  BattleModel.hillWise = u => !!(u && u.gen && v4z('trait', u.gen, 'hill') > 0);
+  // 界面：阵型 f 克哪些、被哪些克（编号）
+  BattleModel.formBeats = f => Defs.formations.map((d, i) => i).filter(i => BattleModel.formMatch(f, i) > 0);
+  BattleModel.formBeatenBy = f => Defs.formations.map((d, i) => i).filter(i => BattleModel.formMatch(f, i) < 0);
   // 人物菜单的会心率（独自一军、本人为主将；与战斗同一个 SG.Mods.critChance）
   BattleModel.critChanceOf = function (gen, formationIdx) {
     const Mo = SG.Mods;
@@ -2362,6 +2415,11 @@
         if (ter[e.i] === Terrain.River && ter[j] !== Terrain.River) k *= POS.ford;
         return k;
       };
+      // 第七版：u 从 j 攻击 e 的阵型倍数（相克 × 展开的阵型在险地）与 e 反击 u 的阵型倍数（与 formMods 同式）
+      const formOn = BattleModel.formEnabled, FORMC = BattleModel.FORM;
+      const hwU = formOn && BattleModel.hillWise(u.u);
+      const fmA = (j, e) => !formOn ? 1 : BattleModel.formMul(u.u.formation, e.u.formation) * (!hwU && BattleModel.formOpen(u.u.formation) && BattleModel.roughTile(ter[j]) ? FORMC.rough : 1);
+      const fmC = e => !formOn ? 1 : BattleModel.formMul(e.u.formation, u.u.formation) * (BattleModel.formOpen(e.u.formation) && BattleModel.roughTile(ter[e.i]) && !BattleModel.hillWise(e.u) ? FORMC.rough : 1);
       const adjFoe = j => { const jx = (j / H) | 0, jy = j - jx * H; for (const e of foes) if (Math.abs(jx - e.x) + Math.abs(jy - e.y) === 1) return true; return false; };
       // u 站在 j 时最好的常规行动（普通攻击 / 单挑 / 火计 / 落石 / 混乱 / 激励）；thr[] 须已就绪
       let aV = 0, aKind = 'none', aT = null, aTac = null;
@@ -2379,10 +2437,10 @@
           const T = e.troops, kill = lam * thr[e.k];
           if (d0 === 1) {
             // 普通攻击（含会心期望）与反击
-            const pk = posKAt(j, e);
+            const pk = posKAt(j, e) * fmA(j, e);
             const dRaw = u.apK * u.cm * pk / e.df, d = Math.min(T, dRaw), dm = d * 40 / Math.max(200, T) + (u.hid ? POS.ambushMorale : 0);
             const pR = Math.max(routChance(T, dRaw), pGE(dRaw, (e.morale - 0.5) * Math.max(200, T) / 40));
-            const cRaw = e.apK * CR * e.ck / (u.dfB * tj) * (u.hid && posOn ? POS.ambushCounter : 1) * (posOn && BattleModel.dug(e.u) ? POS.dugCounter : 1), c = Math.min(u.troops, cRaw);
+            const cRaw = e.apK * CR * e.ck / (u.dfB * tj) * (u.hid && posOn ? POS.ambushCounter : 1) * (posOn && BattleModel.dug(e.u) ? POS.dugCounter : 1) * fmC(e), c = Math.min(u.troops, cRaw);
             const lose = wL * u.w * c + routChance(u.troops, cRaw) * u.rv + moraleVal(u, c * 30 / Math.max(200, u.troops));
             const v = (wG * e.w * d + routGain(e, d, dm, pR) + pR * kill + (1 - pR) * (wG * moraleVal(e, dm) - lose) + (d > c ? moraleVal(u, Math.min(3, 100 - u.morale)) : 0)) * u.dA;
             if (v > aV) { aV = v; aKind = 'attack'; aT = e; aTac = null; }
@@ -2535,15 +2593,25 @@
       if (!noForm) {
         const j = pv[j1] > 0 ? j1 : i0, cur = U.form, jx = (j / H) | 0, jy = j - jx * H;
         const inn = j === i0 ? melStay : melBest;
-        let out = 0;
+        let out = 0, eOut = null, eIn = null, inA = 0;
         for (const e of foes) {
           const d0 = Math.abs(jx - e.x) + Math.abs(jy - e.y);
-          if (d0 === 1 || (e.sd && e.sd[j] <= u.mob)) out = Math.max(out, Math.min(e.troops, u.apK / e.df) * (u.fire && u.dT * cmP[myFire(u, e)] * cmD[myFire(u, e)] > u.dA * u.apK / e.df ? 0.3 : 1));
+          if (d0 === 1 || (e.sd && e.sd[j] <= u.mob)) {
+            const o = Math.min(e.troops, u.apK / e.df) * (u.fire && u.dT * cmP[myFire(u, e)] * cmD[myFire(u, e)] > u.dA * u.apK / e.df ? 0.3 : 1);
+            if (o > out) { out = o; eOut = e; }
+          }
+          // 第七版：最可能打过来的敌军（够得着、攻击力最大），变阵时照顾与它的相克
+          if (d0 <= e.mob + 1 && e.apK > inA) { inA = e.apK; eIn = e; }
         }
+        // 第七版：阵型 f 对 eOut 出手 / 受 eIn 攻击的相克与险地（formEnabled = false 时为 1，与第六版相同）
+        const rough = BattleModel.roughTile(ter[j]);
+        const fOut = f => !formOn || !eOut ? 1 : BattleModel.formMul(f, eOut.u.formation) * (rough && BattleModel.formOpen(f) ? FORMC.rough : 1);
+        const fIn = f => !formOn || !eIn ? 1 : BattleModel.formMul(eIn.u.formation, f);
+        const cO = fOut(U.formation), cI = fIn(U.formation);
         if (inn > 0 || out > 0) for (let f = 0; f < Defs.formations.length; f++) {
           if (f === U.formation || !m.formationAllowed(U, f)) continue;
           const F = Defs.formations[f];
-          const g = A.formH * (wG * out * (F.atk / cur.atk - 1) + wL * u.w * inn * (1 - cur.def / F.def));
+          const g = A.formH * (wG * out * (F.atk * fOut(f) / (cur.atk * cO) - 1) + wL * u.w * inn * (1 - cur.def * fIn(f) / (F.def * cI)));
           if (g >= A.formMin) take(pv[j] + g, u, j, 'formation', null, null, null, f);
         }
       }

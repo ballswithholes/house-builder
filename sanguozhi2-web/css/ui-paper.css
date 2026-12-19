@@ -850,3 +850,17 @@ html.sg-ink .sg-title.v6.is-intro .sg-title-foot { animation: sg-fade-in 1.2s 2.
 html.sg-motion-off .sg-title.v6 *, html.sg-motion-off .sg-title-fx *, html.sg-motion-off .sg-title.v6 *::before, html.sg-motion-off .sg-title.v6 *::after { animation: none !important; }
 html.sg-motion-off .sg-tfx-petal, html.sg-motion-off .sg-tfx-ember { display: none; }
 
+
+/* 第七版：特技小牌（名片、人物页、战场部队卡）——武的朱红、内政的青绿；悬停看效果（title） */
+.sg-traits { display: inline-flex; flex-wrap: wrap; gap: 5px; vertical-align: middle; }
+.sg-trait { display: inline-flex; align-items: center; gap: 3px; padding: 0 7px 0 2px; border-radius: 3px; font-size: .8rem; line-height: 1.55;
+  font-family: var(--f-display, serif); color: #1e1a19; background: rgba(255, 250, 238, .92); border: 1px solid rgba(30, 26, 25, .28); cursor: help; white-space: nowrap; }
+.sg-trait > b { display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; border-radius: 2px; font-weight: 700; font-size: .78rem; color: #fff8ea; font-family: var(--f-brush, serif); }
+.sg-trait-mil > b { background: #a8331f; }
+.sg-trait-dom > b { background: #2f6e3e; }
+.sg-trait-mil { border-color: rgba(168, 51, 31, .45); }
+.sg-trait-dom { border-color: rgba(47, 110, 62, .45); }
+.sg-trait-s { font-size: .72rem; padding-right: 5px; }
+.sg-ov-traits { display: grid; gap: 6px; margin: 4px 0 10px; }
+.sg-ov-trait { display: flex; align-items: center; gap: 10px; }
+.sg-ov-trait .sg-ov-src { font-size: .82rem; }

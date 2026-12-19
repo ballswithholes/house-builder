@@ -1144,8 +1144,11 @@
         return os.length ? '<span class="sg-item-faces">' + os.slice(0, n).map(face).join('') + (os.length > n ? `<span class="sg-muted">+${os.length - n}</span>` : '') + '</span>' : null;
       };
       const pi = presetTarget ? targets.indexOf(presetTarget) : -1;
+      // 第七版：严冬攻打寒地，出征部队先冻伤（SG.Tension.winterHit）
+      const TN = SG.Tension, snow = t => (TN && TN.winterHit ? TN.winterHit(t) : 0);
       const r = pi >= 0 ? pi : await UI().choose('攻打何处？', targets.map(t => item(SG.esc(t.name),
-        (t.owner >= 0 ? g.factions[t.owner].name : '空城') + '　武将 ' + g.officersIn(t).length + '　兵 ' + g.troopsIn(t) + '　防 ' + SG.cityDefense(t), true, guards(t))));
+        (t.owner >= 0 ? g.factions[t.owner].name : '空城') + '　武将 ' + g.officersIn(t).length + '　兵 ' + g.troopsIn(t) + '　防 ' + SG.cityDefense(t)
+        + (snow(t) ? `　<span class="sg-bad">严冬 冻伤 ${Math.round(snow(t) * 100)}%</span>` : ''), true, guards(t))));
       if (r < 0) return;
       const target = targets[r];
       const gens = this.available(c).filter(x => x.troops > 0);
@@ -1162,6 +1165,7 @@
       if (food < 0) return;
       this.useToken();
       const setup = SG.Conquest.prepare(g.player, c, target, squad, food, 0);
+      if (setup.winterLoss > 0) UI().toast(`冒雪行军，冻伤 <b class="sg-bad">${setup.winterLoss}</b> 人`);
       sfx('horn');
       await SG.Game.map.march(c, target, g.playerFaction.color, 1.4);
       await this.fight(setup, 0);

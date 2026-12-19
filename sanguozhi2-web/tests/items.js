@@ -48,7 +48,7 @@ const { GameState, StrategyAI, Items, Gear, Mods } = SG;
 const D = SG.ItemsData;
 if (!Items || !D) { console.log('FAIL: js/items.js or js/items-data.js not loaded'); process.exit(1); }
 // 只测装备：别的第四版模块（若在场）关掉，免得它们的数字混进来（INTEGRATION §1.2 的开关）
-for (const n of ['Titles', 'Engage', 'Tourney']) if (SG[n] && typeof SG[n] === 'object' && 'enabled' in SG[n]) SG[n].enabled = false;
+for (const n of ['Titles', 'Engage', 'Tourney', 'Traits', 'Tension']) if (SG[n] && typeof SG[n] === 'object' && 'enabled' in SG[n]) SG[n].enabled = false;
 function newGame(key, seed, scen) {
   SG.ScenarioData = SG.Scenarios[scen || 'classic'];
   SG.Random.seed(seed);
@@ -376,7 +376,7 @@ section('§2g save / load round trip, v3 migration, items off = v3 (INTEGRATION 
   const v3SG = load({ v4: false });
   const run = (S, on) => {
     if (S.Items) S.Items.enabled = on;
-    for (const n of ['Combos', 'Titles', 'Engage', 'Tourney']) if (S[n] && 'enabled' in S[n] && typeof S[n].enabled !== 'function') S[n].enabled = false;
+    for (const n of ['Combos', 'Titles', 'Engage', 'Tourney', 'Traits', 'Tension']) if (S[n] && 'enabled' in S[n] && typeof S[n].enabled !== 'function') S[n].enabled = false;
     if (S.Crit) S.Crit.enabled = false;
     S.ScenarioData = S.Scenarios.classic; S.Random.seed(29);
     const gg = S.G = S.GameState.newGame('liubei', 'classic'); gg.player = -1;

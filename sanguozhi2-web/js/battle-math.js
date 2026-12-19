@@ -56,6 +56,7 @@
         pushTo(pos, neg, z(P.titleAtk, u.gen) + z(P.cmdAtk, model, u.side));           // TITLES personal + commander aura
         pushTo(pos, neg, z(P.bondAtk, u, model));                                      // ENGAGEMENT bonds (−0.08 … +0.08) + 义愤
         pushTo(pos, neg, z(P.auraAtk, u, model));                                      // ITEMS auras / battle abilities
+        pushTo(pos, neg, z(P.traitAtk, u, model));                                     // 第七版特技（勇猛、地利、统率、威名）
         return { pos, neg };
       },
       defFactors(u, model) {
@@ -64,6 +65,7 @@
         pushTo(pos, neg, z(P.titleDef, u.gen) + z(P.cmdDef, model, u.side));
         pushTo(pos, neg, z(P.bondDef, u, model));
         pushTo(pos, neg, z(P.auraDef, u, model));
+        pushTo(pos, neg, z(P.traitDef, u, model));                                     // 第七版特技（铁壁、地利、统率、不屈）
         return { pos, neg };
       },
       productCap,
@@ -84,7 +86,7 @@
         const e = Mods.atkFactors(u, model);
         return d * pairScale(Mods.capped(e.pos, e.neg, CAPS.atk), d);
       },
-      startMorale(u, base) { return Math.min(100, base + Math.min(CAPS.morale, z(P.gearMorale, u.gen) + z(P.titleMorale, u.gen))); },
+      startMorale(u, base) { return Math.min(100, base + Math.min(CAPS.morale, z(P.gearMorale, u.gen) + z(P.titleMorale, u.gen) + z(P.trait, u.gen, 'morale'))); },
       vetLevel(gen) {
         const v = P.vetLevel ? P.vetLevel(gen) : undefined;
         if (v !== undefined) return v;
@@ -103,7 +105,7 @@
         const g = u.gen, Bb = B();
         const lvl = SGx.Progress && SGx.Progress.enabled ? Mods.vetLevel(g) : 1;
         let p = clamp(Bb.CritBase + Bb.CritPerWar * Math.max(0, g.war - Bb.CritWarFrom) + Bb.CritPerLevel * (lvl - 1) + (FORM_CRIT[u.formation] || 0)
-          + Math.min(CAPS.critAdd, z(P.gearCrit, g) + (ctx ? z(P.gearCritCond, g, ctx) : 0) + z(P.titleCrit, g)) + (u.morale >= 90 ? 0.01 : 0) - (u.confused > 0 ? 1 : 0), 0, Bb.CritCap);
+          + Math.min(CAPS.critAdd, z(P.gearCrit, g) + (ctx ? z(P.gearCritCond, g, ctx) : 0) + z(P.titleCrit, g) + z(P.trait, g, 'crit')) + (u.morale >= 90 ? 0.01 : 0) - (u.confused > 0 ? 1 : 0), 0, Bb.CritCap);
         if (t && t.gen && p > 0) p = Math.max(0, p - z(P.gearCritRes, t.gen)) * (1 - Math.min(1, z(P.gearCritWard, t.gen)));
         return p;
       },
@@ -139,9 +141,9 @@
           morale: Mods.startMorale(u, 0),
           formation: form ? { index: formation, name: form.name, atk: form.atk, def: form.def, crit: form.crit || 0 } : null,
           parts: {
-            atk: { gear: z(P.gearAtk, gen), title: z(P.titleAtk, gen) + z(P.cmdAtk, model, 0), bond: z(P.bondAtk, u, model), aura: z(P.auraAtk, u, model) },
-            def: { gear: z(P.gearDef, gen), title: z(P.titleDef, gen) + z(P.cmdDef, model, 0), bond: z(P.bondDef, u, model), aura: z(P.auraDef, u, model) },
-            crit: { gear: z(P.gearCrit, gen), title: z(P.titleCrit, gen), mul: z(P.gearCritMul, gen) },
+            atk: { gear: z(P.gearAtk, gen), title: z(P.titleAtk, gen) + z(P.cmdAtk, model, 0), bond: z(P.bondAtk, u, model), aura: z(P.auraAtk, u, model), trait: z(P.traitAtk, u, model) },
+            def: { gear: z(P.gearDef, gen), title: z(P.titleDef, gen) + z(P.cmdDef, model, 0), bond: z(P.bondDef, u, model), aura: z(P.auraDef, u, model), trait: z(P.traitDef, u, model) },
+            crit: { gear: z(P.gearCrit, gen), title: z(P.titleCrit, gen), trait: z(P.trait, gen, 'crit'), mul: z(P.gearCritMul, gen) },
           },
           capped: { atk: a.pos.reduce((s, x) => s * x, 1) > CAPS.atk, def: d.pos.reduce((s, x) => s * x, 1) > CAPS.def },
         };

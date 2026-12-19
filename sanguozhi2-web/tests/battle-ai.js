@@ -54,6 +54,13 @@ const BM = BattleModel;
 // 第六版战场事件（守方方略、山贼、奇遇）默认开着，与游戏里相同；--events=0 关掉（与第五版对照）
 const EVENTS = args.events !== '0' && !!SG.BattleEvents;
 BM.events = EVENTS;
+// 第七版阵型相克默认开着；--form=0 关掉（与第六版对照）
+const FORM_ON = args.form !== '0';
+BM.formEnabled = FORM_ON;
+// 第七版特技默认开着；--traits=0 关掉（对照）
+if (SG.Traits) SG.Traits.enabled = args.traits !== '0';
+// --formk=beat,beaten,deployK,rough 调参用（缺省用 BattleModel.FORM）
+if (args.formk) { const v = String(args.formk).split(',').map(Number); ['beat', 'beaten', 'deployK', 'rough'].forEach((k, i) => { if (v[i] > 0 || (k === 'deployK' && v[i] === 0)) BM.FORM[k] = v[i]; }); }
 const t0 = Date.now();
 
 // ------------------------------------------------------------ 真实地形 --
@@ -276,6 +283,9 @@ let planErrors = 0, rngInPlan = 0;
 const kinds = [{}, {}, {}];   // 新电脑各类行动的次数（攻 / 守 / 贼寇）
 // 行动构成（第二轮）：mix[0 新 | 1 旧][攻 | 守][类别]；byGen：新电脑各武将的行动；duel：新电脑发起的单挑；rep：同一天对同一目标重复同一计策
 const mix = [[{}, {}], [{}, {}]];
+// 第七版：普通攻击出手时的阵型相克（[新/旧][攻/守]）与布阵时守方克制来军的部队
+const formSt = [[{ n: 0, beat: 0, beaten: 0 }, { n: 0, beat: 0, beaten: 0 }], [{ n: 0, beat: 0, beaten: 0 }, { n: 0, beat: 0, beaten: 0 }]];
+const deploySt = { def: 0, counters: 0, countered: 0, hist: [{}, {}] };
 const byGen = {};
 const duelSt = [0, 1].map(() => ({ battles: 0, asked: 0, accepted: 0, won: 0, reask: 0, vsCmd: 0, perBattle: [] }));
 const repSt = { tactics: 0, repeats: 0 };
@@ -311,6 +321,13 @@ function fight(sp, legacy, evOpt) {
   if (EVENTS && legacy[1] && !(evOpt && evOpt.posture)) s.events = Object.assign({}, evOpt || {}, { posture: 'hold' });
   SG.Random.seed(sp.seed);
   const Mdl = new BM(s);
+  for (const u of Mdl.units) if (u.side <= 1) { const n = SG.Defs.formations[u.formation].name; deploySt.hist[u.side][n] = (deploySt.hist[u.side][n] || 0) + 1; }
+  if (BM.formMatch) for (const d of Mdl.units) if (d.side === 1) {
+    const at = Mdl.units.filter(a => a.side === 0);
+    deploySt.def++;
+    if (at.some(a => BM.formMatch(d.formation, a.formation) > 0)) deploySt.counters++;
+    if (at.some(a => BM.formMatch(a.formation, d.formation) > 0)) deploySt.countered++;
+  }
   const T0 = [sum(s.atk, x => x.troops), sum(s.def, x => x.troops)];
   // 计时与检查：包住这一场的 aiNext / aiExec（新）与 planFor / planAction（旧）
   const next = Mdl.aiNext, exec = Mdl.aiExec, pf = Mdl.planFor, pa = Mdl.planAction;
@@ -342,6 +359,10 @@ function fight(sp, legacy, evOpt) {
     if (sd > 1) { evSt.bandActs++; if (p.target && p.target.side < 2 && r) { evSt.bandHits[p.target.side]++; evSt.bandDmg[p.target.side] += r.dmg || 0; } return; }
     if (p.target && p.target.side > 1) evSt.vsBand[sd]++;
     mix[old][sd][p.kind] = (mix[old][sd][p.kind] || 0) + 1;
+    if (r && p.kind === 'attack' && p.target && p.target.side < 2) {
+      const fs = formSt[old][sd], tags = r.pos ? r.pos.tags.map(g => g.name) : [];
+      fs.n++; if (tags.indexOf('阵型相克') >= 0) fs.beat++; if (tags.indexOf('阵型被克') >= 0) fs.beaten++;
+    }
     // 每一手的伤害（新旧电脑都记）：普通攻击（及其反击）、火计（含失败）
     if (r && p.kind === 'attack' && r.dmg !== undefined) { dmgSt.atk.n++; dmgSt.atk.d += r.dmg; dmgSt.atk.c += r.counter || 0; }
     if (r && p.kind === 'tactic' && p.tactic && p.tactic.kind === SG.TacticKind.Fire) { dmgSt.fire.n++; dmgSt.fire.d += r.dmg || 0; if (r.success !== false) dmgSt.fire.hit++; }
@@ -535,6 +556,14 @@ console.log('-- action mix (offensive actions: attack + tactic + special + duel)
 console.log('  new attacker: ' + mixLine(mix[0][0]) + '\n  new defender: ' + mixLine(mix[0][1]) + '\n  new, both   : ' + mixLine(mixNew) + '\n  legacy, both: ' + mixLine(mixOld));
 const tn = k => Object.keys(tacNames[k]).sort((a, b) => tacNames[k][b] - tacNames[k][a]).slice(0, 10).map(x => x + ' ' + tacNames[k][x]).join(', ');
 console.log('  tactics used (new): attacker ' + tn(0) + ' | defender ' + tn(1));
+{
+  const fl = c => `${c.n} attacks, counter ${pct(c.beat, c.n)}, countered ${pct(c.beaten, c.n)}`;
+  console.log(`-- formation counters (${FORM_ON ? 'on' : 'off'}) --`);
+  console.log('  new attacker: ' + fl(formSt[0][0]) + ' | new defender: ' + fl(formSt[0][1]));
+  console.log('  legacy attacker: ' + fl(formSt[1][0]) + ' | legacy defender: ' + fl(formSt[1][1]));
+  if (deploySt.def) console.log(`  deployment: ${deploySt.def} defending units, ${pct(deploySt.counters, deploySt.def)} counter at least one attacker formation, ${pct(deploySt.countered, deploySt.def)} countered by one`);
+  for (const sd of [0, 1]) { const h = deploySt.hist[sd], n = Object.values(h).reduce((a, b) => a + b, 0) || 1; console.log(`  deployed (${sd ? 'defender' : 'attacker'}): ` + Object.entries(h).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + (100 * v / n).toFixed(1) + '%').join('  ')); }
+}
 {
   const A = dmgSt.atk, F = dmgSt.fire;
   if (A.n && F.n) console.log(`  damage per action (all pairings): normal attack ${(A.d / A.n).toFixed(0)} (counter ${(A.c / A.n).toFixed(0)}) over ${A.n}; 火计 ${(F.d / F.n).toFixed(0)} per cast, ${F.hit ? (F.d / F.hit).toFixed(0) : 0} per hit (hit ${(100 * F.hit / F.n).toFixed(0)}%) over ${F.n}; per cast / attack ${(F.d / F.n / (A.d / A.n)).toFixed(2)}, per hit / attack ${(F.d / Math.max(1, F.hit) / (A.d / A.n)).toFixed(2)}`);

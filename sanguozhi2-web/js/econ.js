@@ -23,6 +23,8 @@
        cityProtected(c, f)（这座城本月不受 f 攻击：武林大会东道主停战，TOURNAMENT Q12）。
      名称表：gearAtk gearDef titleAtk titleDef cmdAtk cmdDef bondAtk bondDef auraAtk auraDef gearMorale titleMorale
        gearCrit titleCrit gearCritMul vetLevel gearDev titleDev project titleCity titleNat itemCity order pactIncome
+       第七版特技（js/traits.js）：trait(gen, 键) traitCity(c, 键) traitAtk(u, model) traitDef(u, model)
+       第七版盛极而衰（js/tension.js）：strain(c)（远方城税收 ≤ 0）
        eventIncome eventHarvest gearRecruit gearTrain titleTrain gearSearch titleSearch gearHire titleHire gearDip
        titleDip rel gearDiscord titleDiscord discordRes gearPersuade titlePersuade persuadeRes prestigeFame eventFame
        gearFame eventVirtue gearVirtue expBoost titleShield bondShield titleLoyAura itemLoyAura eff admin baseFame
@@ -109,7 +111,7 @@
       exp(gen, amt) { return Math.round(amt * Mods.expK(gen)); },
       // defection check: the larger shield counts, never the sum
       effLoy(gen) { return gen.loyalty + Math.max(z(P.titleShield, gen), z(P.bondShield, gen)); },
-      loyAura(c) { return Math.max(z(P.titleLoyAura, c), z(P.itemLoyAura, c)); },
+      loyAura(c) { return Math.max(z(P.titleLoyAura, c), z(P.itemLoyAura, c), z(P.traitCity, c, 'loyAura')); },
       // unified general state (INTEGRATION §6.4)
       eff,
       injuryWar,
@@ -121,8 +123,8 @@
       // INTEGRATION §8.3：duelWar = min(110, war + min(3, ⌊gear 武力 / 3⌋)) − injury
       duelWar(gen) { return Math.min(110, gen.war + Math.min(3, Math.floor(z(P.gearWar, gen) / 3))) - injuryWar(gen); },
       // strategy-level hooks (all 0 / false without providers: v3 unchanged)
-      cityDefBonus(c) { return z(P.cityDef, c); },
-      popK(c) { return 1 + z(P.popGrowth, c); },
+      cityDefBonus(c) { return z(P.cityDef, c) + z(P.traitCity, c, 'cityDef'); },
+      popK(c) { return 1 + z(P.popGrowth, c) + z(P.traitCity, c, 'pop'); },
       needK(f, t) { return z(P.needK, f, t); },
       aiTargetK(f, t) { return z(P.aiTargetK, f, t); },
       noAttack(a, b) { return !!(P.noAttack && P.noAttack(a, b)); },
@@ -147,10 +149,10 @@
         const Bb = B();
         const key = kindKey(kind);
         const g0 = Bb.DevelopBase + M.idiv(eff(g, 'pol'), Bb.DevelopPolDiv) + roll;
-        const gear = z(P.gearDev, g, key), title = z(P.titleDev, g), project = z(P.project, c, 'dev:' + key);
-        const pct = Math.min(CAPS.develop, gear + title + project);
+        const gear = z(P.gearDev, g, key), title = z(P.titleDev, g), project = z(P.project, c, 'dev:' + key), trait = z(P.trait, g, 'dev:' + key);
+        const pct = Math.min(CAPS.develop, gear + title + project + trait);
         const gain = Math.round(g0 * (1 + pct));
-        return { kind: key, g0, pct, gain, roll, mods: { gear, title, project } };
+        return { kind: key, g0, pct, gain, roll, mods: { gear, title, project, trait } };
       },
       // city gold income (§4.2): b × (1 + clamp(Σ, −10 %, +35 %)) × (1 + temporary event buffs, floor −50 %)
       cityGold(c) {
@@ -161,13 +163,13 @@
         const nat = c.owner >= 0 ? z(P.titleNat, c.owner, 'natIncome') : 0;
         const item = z(P.itemCity, c, 'income');
         const project = z(P.project, c, 'income');
-        const pact = z(P.pactIncome, c);
+        const pact = z(P.pactIncome, c), trait = z(P.traitCity, c, 'income'), strain = z(P.strain, c);
         const ov = rep(P.order, c);
         const order = ov !== undefined ? orderTerm(ov) : 0;
-        const pct = clamp(titleCity + nat + item + project + pact + order, CAPS.incomeLo, CAPS.incomeHi);
+        const pct = clamp(titleCity + nat + item + project + pact + order + trait + strain, CAPS.incomeLo, CAPS.incomeHi);
         const ev = Math.max(CAPS.eventIncomeFloor, z(P.eventIncome, c));
         const gold = M.roundToInt(b * (1 + pct) * (1 + ev));
-        return { b, pct, ev, gold, mods: { title: titleCity + nat, gear: item, project, pact, order, events: ev } };
+        return { b, pct, ev, gold, mods: { title: titleCity + nat, gear: item, project, pact, order, events: ev, trait, strain } };
       },
       // harvest (§4.3): roll = the v3 rangeFloat(0.85, 1.15), kept as rollRaw for DOMESTIC-FX tiers
       harvest(c, roll) {
@@ -175,69 +177,71 @@
         const h0 = c.land * Bb.FoodPerLand * roll;
         const a = admin(c);
         const title = (a ? z(P.titleCity, a, 'harvest') : 0) + (c.owner >= 0 ? z(P.titleNat, c.owner, 'natHarvest') : 0);
-        const item = z(P.itemCity, c, 'harvest'), project = z(P.project, c, 'harvest'), events = z(P.eventHarvest, c);
+        const item = z(P.itemCity, c, 'harvest'), project = z(P.project, c, 'harvest'), events = z(P.eventHarvest, c), trait = z(P.traitCity, c, 'harvest');
         const ov = rep(P.order, c);
         const order = ov !== undefined ? orderTerm(ov) : 0;
-        const pct = clamp(title + item + project + events + order, CAPS.harvestLo, CAPS.harvestHi);
-        return { h0, rollRaw: roll, pct, h: M.roundToInt(h0 * (1 + pct)), mods: { title, gear: item, project, events, order } };
+        const pct = clamp(title + item + project + events + order + trait, CAPS.harvestLo, CAPS.harvestHi);
+        return { h0, rollRaw: roll, pct, h: M.roundToInt(h0 * (1 + pct)), mods: { title, gear: item, project, events, order, trait } };
       },
       // 征兵 troops per gold (§4.4): gear of the recruiter or of the administrator (the larger), title of the administrator, projects
       troopsPerGold(c, g) {
         const a = admin(c);
         const gear = Math.max(z(P.gearRecruit, g), a ? z(P.gearRecruit, a) : 0);
         const title = a ? z(P.titleCity, a, 'recruit') : 0, project = z(P.project, c, 'recruit');
-        return B().TroopsPerGold * (1 + Math.min(CAPS.recruit, gear + title + project));
+        const trait = Math.max(z(P.trait, g, 'recruit'), a ? z(P.trait, a, 'recruit') : 0);
+        return B().TroopsPerGold * (1 + Math.min(CAPS.recruit, gear + title + project + trait));
       },
       recruitMods(c, g) {
         const a = admin(c);
         const gear = Math.max(z(P.gearRecruit, g), a ? z(P.gearRecruit, a) : 0);
         const title = a ? z(P.titleCity, a, 'recruit') : 0, project = z(P.project, c, 'recruit');
-        return { gear, title, project, pct: Math.min(CAPS.recruit, gear + title + project) };
+        const trait = Math.max(z(P.trait, g, 'recruit'), a ? z(P.trait, a, 'recruit') : 0);
+        return { gear, title, project, trait, pct: Math.min(CAPS.recruit, gear + title + project + trait) };
       },
       trainGain(g, roll, c) {
-        const bonus = Math.min(CAPS.train, z(P.gearTrain, g) + z(P.titleTrain, g) + (c ? z(P.project, c, 'train') : 0));
+        const bonus = Math.min(CAPS.train, z(P.gearTrain, g) + z(P.titleTrain, g) + (c ? z(P.project, c, 'train') : 0) + z(P.trait, g, 'train'));
         return B().TrainBase + M.idiv(eff(g, 'war'), 10) + roll + bonus;
       },
       trainMods(g, c) {
-        const gear = z(P.gearTrain, g), title = z(P.titleTrain, g), project = c ? z(P.project, c, 'train') : 0;
-        return { gear, title, project, bonus: Math.min(CAPS.train, gear + title + project) };
+        const gear = z(P.gearTrain, g), title = z(P.titleTrain, g), project = c ? z(P.project, c, 'train') : 0, trait = z(P.trait, g, 'train');
+        return { gear, title, project, trait, bonus: Math.min(CAPS.train, gear + title + project + trait) };
       },
       // probabilities: v3 formula on effective attributes, every bonus added, ONE clamp at the end (§4.5)
       searchP(c, g) {
         const f = c.owner;
-        return Math.min(CAPS.search, 0.22 + eff(g, 'intel') / 260 + Mods.virtue(f) / 420 + z(P.gearSearch, g) + z(P.titleSearch, g) + z(P.project, c, 'search'));
+        return Math.min(CAPS.search, 0.22 + eff(g, 'intel') / 260 + Mods.virtue(f) / 420 + z(P.gearSearch, g) + z(P.titleSearch, g) + z(P.project, c, 'search') + z(P.trait, g, 'search'));
       },
-      searchMods(c, g) { return { gear: z(P.gearSearch, g), title: z(P.titleSearch, g), project: z(P.project, c, 'search') }; },
+      searchMods(c, g) { return { gear: z(P.gearSearch, g), title: z(P.titleSearch, g), project: z(P.project, c, 'search'), trait: z(P.trait, g, 'search') }; },
       hireP(target, recruiter, f, promise) {
         let p = 0.32 + Mods.virtue(f) / 220 + eff(recruiter, 'intel') / 450 - (target.war + target.intel + target.pol) / 900;
         if (target.faction >= 0) p -= target.loyalty / 160;
-        return M.clamp(p + z(P.gearHire, recruiter) + z(P.titleHire, recruiter) + (promise || 0), 0.05, CAPS.hire);
+        return M.clamp(p + z(P.gearHire, recruiter) + z(P.titleHire, recruiter) + z(P.trait, recruiter, 'hire') + (promise || 0), 0.05, CAPS.hire);
       },
       allyP(f, t, gift, envoy) {
         const g = G();
         let p = 0.25 + Mods.virtue(f) / 300 + gift / 1200 + (Mods.fame(f) - Mods.fame(t)) / 300;
         if (g.cityCount(f) > g.cityCount(t) * 2) p += 0.15;
         const ruler = g.ruler(f);
-        p += Math.max(ruler ? z(P.gearDip, ruler) : 0, envoy ? z(P.gearDip, envoy) : 0) + (envoy ? z(P.titleDip, envoy) : 0) + z(P.rel, f, t) / 400;
+        p += Math.max(ruler ? z(P.gearDip, ruler) : 0, envoy ? z(P.gearDip, envoy) : 0) + (envoy ? z(P.titleDip, envoy) + z(P.trait, envoy, 'dip') : 0) + z(P.rel, f, t) / 400;
         return M.clamp(p, 0.05, CAPS.ally);
       },
       discordP(agent, target) {
-        return M.clamp(0.4 + (eff(agent, 'intel') - eff(target, 'intel')) / 100 + z(P.gearDiscord, agent) + z(P.titleDiscord, agent), 0.1, CAPS.discord) * (1 - z(P.discordRes, target));
+        return M.clamp(0.4 + (eff(agent, 'intel') - eff(target, 'intel')) / 100 + z(P.gearDiscord, agent) + z(P.titleDiscord, agent) + z(P.trait, agent, 'discord'), 0.1, CAPS.discord) * (1 - z(P.discordRes, target));
       },
       persuadeP(agent, target, f) {
         if (G().isRuler(target)) return 0;
-        const p = (100 - target.loyalty) / 110 * (0.45 + eff(agent, 'intel') / 180) * (0.55 + Mods.virtue(f) / 220) + z(P.gearPersuade, agent) + z(P.titlePersuade, agent);
+        const p = (100 - target.loyalty) / 110 * (0.45 + eff(agent, 'intel') / 180) * (0.55 + Mods.virtue(f) / 220) + z(P.gearPersuade, agent) + z(P.titlePersuade, agent) + z(P.trait, agent, 'persuade');
         // INTEGRATION §4.5 / TITLES §7.1：先一次截断（≤ 0.90），再乘 (1 − 对方官职的拉拢抗性)；与 discordP 同一次序
         return M.clamp(p, 0, CAPS.persuade) * (1 - z(P.persuadeRes, target));
       },
       // the bonus terms of each chance (probability points; for the result record's chips, DOMESTIC-FX §3.2)
-      hireMods(target, recruiter, promise) { return { gear: z(P.gearHire, recruiter), title: z(P.titleHire, recruiter), promise: promise || 0 }; },
+      hireMods(target, recruiter, promise) { return { gear: z(P.gearHire, recruiter), title: z(P.titleHire, recruiter), trait: z(P.trait, recruiter, 'hire'), promise: promise || 0 }; },
       allyMods(f, t, envoy) {
         const ruler = G().ruler(f);
-        return { gear: Math.max(ruler ? z(P.gearDip, ruler) : 0, envoy ? z(P.gearDip, envoy) : 0), title: envoy ? z(P.titleDip, envoy) : 0, rel: z(P.rel, f, t) / 400 };
+        return { gear: Math.max(ruler ? z(P.gearDip, ruler) : 0, envoy ? z(P.gearDip, envoy) : 0), title: envoy ? z(P.titleDip, envoy) : 0, trait: envoy ? z(P.trait, envoy, 'dip') : 0, rel: z(P.rel, f, t) / 400 };
       },
-      discordMods(agent, target) { return { gear: z(P.gearDiscord, agent), title: z(P.titleDiscord, agent), res: z(P.discordRes, target) }; },
-      persuadeMods(agent, target) { return { gear: z(P.gearPersuade, agent), title: z(P.titlePersuade, agent), res: z(P.persuadeRes, target) }; },
+      discordMods(agent, target) { return { gear: z(P.gearDiscord, agent), title: z(P.titleDiscord, agent), trait: z(P.trait, agent, 'discord'), res: z(P.discordRes, target) }; },
+      persuadeMods(agent, target) { return { gear: z(P.gearPersuade, agent), title: z(P.titlePersuade, agent), trait: z(P.trait, agent, 'persuade'), res: z(P.persuadeRes, target) }; },
       // 赏赐：v3 RewardLoyalty + R(0,4)，加上君主装备的 reward（ITEMS §3.4）
       rewardLoy(g, roll, ruler) { return B().RewardLoyalty + roll + (ruler ? z(P.gearReward, ruler) : 0); },
       // 交易：买价 × (1 − t)，卖价 × (1 + t)，t = min(0.25, 城中最好的商才 / 100)（ITEMS §3.4）

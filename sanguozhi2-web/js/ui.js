@@ -480,6 +480,7 @@
     h += '<div class="sg-gtip-meta">' + meta.join('') + '</div>';
     // 必杀、计策、装备
     const extra = [];
+    try { const tr = SG.Traits && SG.Traits.chips ? SG.Traits.chips(gen) : ''; if (tr) extra.push('<div class="sg-gtip-row"><i>特技</i>' + tr + '</div>'); } catch (e) { /* 无特技 */ }
     try { const sp = SG.Specials && SG.Specials.of ? SG.Specials.of(gen) : null; if (sp && sp.name) extra.push('<div class="sg-gtip-row"><i>必杀</i><span class="sg-gtip-sp">' + E(sp.name) + '</span></div>'); } catch (e) { /* 无必杀 */ }
     try {
       const T = SG.Tactics, ts = (gen.tactics || []).map(id => T && T.byId ? T.byId(id) : null).filter(Boolean).slice(0, 5);

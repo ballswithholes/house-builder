@@ -54,7 +54,7 @@ const { GameState, StrategyAI, Mods, Econ, AIBudget, M } = SG;
 const E = SG.Engage;
 const B = SG.Balance;
 if (!E) { console.log('js/engage.js not loaded'); process.exit(1); }
-const V4 = ['Items', 'Titles', 'Engage', 'Tourney', 'Combos'];
+const V4 = ['Items', 'Titles', 'Engage', 'Tourney', 'Combos', 'Traits', 'Tension'];
 if (ARGS[0] === '--perf-child') {
   const scen = ARGS[1] || 'classic', yrs = +(ARGS[2] || 3);
   SG.ScenarioData = SG.Scenarios[scen]; SG.Random.seed(31);
@@ -153,7 +153,7 @@ section(2, '规则（表格测试）', () => {
   const gi = Econ.cityGold(c0);
   near(gi.mods.order, 0.03, 'city gold: order term (80 − 50)/1000 = +3 %', 1e-12);
   near(Econ.harvest(c0, 1.0).mods.order, 0.03, 'harvest: the same order term', 1e-12);
-  near(Mods.popK(c0), 1.3, 'population growth × (0.5 + order/100)', 1e-12);
+  near(Mods.popK(c0) - Mods.z('traitCity', c0, 'pop'), 1.3, 'population growth × (0.5 + order/100)（不计特技 仁政）', 1e-12);
   c0.order = 20; near(Econ.cityGold(c0).mods.order, -0.03, 'order 20 → −3 %', 1e-12);
   // 征兵：每 3 000 人民心 −1（向上取整）
   const rg = g.officersIn(c0).find(x => !g.isRuler(x)) || g.officersIn(c0)[0];

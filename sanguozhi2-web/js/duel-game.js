@@ -622,6 +622,8 @@
       const tc = z('titleCritDuel', gen);
       out.crit = tc > 0.2 ? tc / 100 : tc;
     }
+    // 第七版特技：斗将的伤害（百分数，与官职、宿敌同一个上限；超出预算时与其他伤害项一样被裁）
+    if (Mo && typeof Mo.z === 'function' && gen) out.dmg = Math.min(DUEL_BUDGET.DMG_ALL_CAP, out.dmg + Mo.z('trait', gen, 'duelDmg'));
     out.crit = Math.min(CRIT.ITEM_CAP, out.crit);
     // 预算：dmg + 0.4 × (hp + abilHp + 0.5 × guard) ≤ 6，先减体力、再减格挡、再减伤害（与 js/items.js 同序）
     const over = () => out.dmg + 0.4 * (out.hp + out.abilHp + 0.5 * out.guard) - bc.total;

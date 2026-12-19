@@ -23,8 +23,8 @@ const RULES = [
   'core.js', 'registry.js', 'world-geo.js', 'data.js', 'world-data.js',
   'items-data.js', 'titles-data.js', 'engage-data.js', 'tourney-data.js', 'combo-data.js',
   'econ.js',
-  'model.js', 'items.js', 'titles.js', 'engage.js', 'tourney.js', 'combos.js', 'migrate-v4.js',
-  'strategy-ai.js', 'battle-math.js', 'battle-model.js',
+  'model.js', 'items.js', 'titles.js', 'engage.js', 'tourney.js', 'combos.js', 'traits.js', 'migrate-v4.js',
+  'strategy-ai.js', 'tension.js', 'battle-math.js', 'battle-model.js',
   'specials-data.js', 'specials.js', 'tactics-data.js',
   'settings.js', 'domestic-tiers.js', 'city-layout.js',
 ];

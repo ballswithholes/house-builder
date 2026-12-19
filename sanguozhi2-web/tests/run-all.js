@@ -43,6 +43,8 @@ const SUITES = [
   ['engage', 'tests/engage.js', ['--quick'], [], 'ENGAGEMENT'],
   ['tourney', 'tests/tourney.js', ['--quick'], [], 'TOURNAMENT'],
   ['combos', 'tests/combos.js', [], [], 'COMBAT'],
+  ['traits', 'tests/traits.js', [], [], 'V7 特技'],                          // 特技分配、开关、各项效果接进公式
+  ['tension', 'tests/tension.js', [], [], 'V7 盛极而衰'],                    // 疆域负担、远方太守叛投、严冬；电脑全局对照
   ['domestic-tiers', 'tests/domestic-tiers.js', [], [], 'DOMESTIC-FX'],
   ['music-stings', 'tests/music-stings.js', [], [], 'DOMESTIC-FX'],
   ['suites', 'tests/suites.js', [], [], 'AUDIO'],

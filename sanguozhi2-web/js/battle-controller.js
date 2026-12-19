@@ -361,8 +361,9 @@
         `<div class="sg-bar" style="--c:${sideColor(u.side)};--v:${M.clamp01(u.troops / max).toFixed(3)}"><i class="sg-bar-fill"></i></div>` +
         `<div>兵力 <b>${u.troops}</b>　士气 ${u.morale}　训练 ${u.gen.training}</div>` +
         `<div>武力 ${u.gen.war}　智力 ${u.gen.intel}${this.vetText(u.gen)}</div>` +
-        `<div>阵型 <span class="sg-goldc">${f.name}</span>（攻×${f.atk.toFixed(2)} 防×${f.def.toFixed(2)}）${this.critText(u)}</div>` +
+        `<div>阵型 <span class="sg-goldc">${f.name}</span>（攻×${f.atk.toFixed(2)} 防×${f.def.toFixed(2)}）${this.critText(u)}${this.formText(u)}</div>` +
         `<div>地形 ${SG.Defs.terrainName(this.M.map[u.x][u.y])}${u.confused > 0 ? '　<span style="color:#c79bff">混乱中</span>' : ''}${this.roleText(u)}</div>` +
+        this.traitLine(u) +
         this.specialLine(u) +
         this.titleLine(u);
       if (SG.Portrait) this.card.prepend(SG.Portrait.el(u.gen, { size: 70, className: u.alive ? '' : 'is-dead' }));
@@ -571,6 +572,24 @@
       const r = await UI().choose(title, list.map(e => item(e.gen.name, '兵 ' + e.troops + '　武 ' + e.gen.war + '　智 ' + e.gen.intel + (attacker ? this.attackPreview(attacker, e) : ''))), null, 560);
       return r >= 0 ? list[r] : null;
     }
+    // 第七版：部队卡上的阵型相克（克 / 畏）
+    // 第七版：特技（此刻生效的条件加成另标出来：地利、统率、威名、不屈）
+    traitLine(u) {
+      const T = SG.Traits;
+      if (!T || T.enabled === false || !u.gen || u.side === 2) return '';
+      const ch = T.chips(u.gen, { small: true });
+      if (!ch) return '';
+      const a = T.atk(u, this.M), d = T.def(u, this.M);
+      const pc = v => (v > 0 ? '+' : '') + Math.round(v * 100) + '%';
+      const now = a || d ? `　<span class="${a + d >= 0 ? 'sg-good' : 'sg-bad'}">此刻 攻${pc(a)} 防${pc(d)}</span>` : '';
+      return `<div>特技 ${ch}${now}</div>`;
+    }
+    formText(u) {
+      const BM = SG.BattleModel;
+      if (!BM || !BM.formEnabled || !BM.formBeats) return '';
+      const names = l => l.map(j => SG.Defs.formations[j].name).join('、');
+      return `<div class="sg-card-sub">克 ${names(BM.formBeats(u.formation))} · 畏 ${names(BM.formBeatenBy(u.formation))}</div>`;
+    }
     // 普通攻击的伤害预览：atkExpect × 0.85–1.15（不含会心），另注会心倍率与会心率
     attackPreview(a, t) {
       try {
@@ -687,10 +706,19 @@
       // 第四版（COMBAT-V4 §2.1）：阵型的会心增减「会心±n%」（军队会心关闭时不显示）
       const Mo = SG.Mods, critOn = Mo && typeof Mo.critChance === 'function' && !(typeof Mo.critEnabled === 'function' && !Mo.critEnabled()) && SG.BattleModel.critEnabled !== false;
       const critOf = f => (critOn && f.crit ? ` 会心${f.crit > 0 ? '+' : '−'}${Math.round(Math.abs(f.crit) * 100)}%` : '');
+      // 第七版：阵型相克（克 / 畏）与对附近敌军（4 格内）的相克
+      const BM = SG.BattleModel, formOn = !!(BM && BM.formEnabled && BM.formMatch);
+      const names = l => l.map(j => SG.Defs.formations[j].name).join('、');
+      const nearFoes = formOn ? Mdl.units.filter(e => e.alive && e.side !== u.side && !e.hidden && BM.dist(e, u) <= 4) : [];
+      const vsNear = i => {
+        if (!nearFoes.length) return '';
+        const w = nearFoes.filter(e => BM.formMatch(i, e.formation) > 0).length, l = nearFoes.filter(e => BM.formMatch(i, e.formation) < 0).length;
+        return (w ? ` <span style="color:#7fd07a">克近敌 ${w}</span>` : '') + (l ? ` <span style="color:#e07a6a">被近敌克 ${l}</span>` : '');
+      };
       const items = SG.Defs.formations.map((f, i) => item(
         f.name + (i === u.formation ? '（当前）' : ''),
-        Mdl.formationAllowed(u, i) ? `攻×${f.atk.toFixed(2)} 防×${f.def.toFixed(2)} 机动${sign(f.move)}${critOf(f)}` : (f.reqInt > 0 ? '需智力 ' + f.reqInt : '需武力 ' + f.reqWar),
-        Mdl.formationAllowed(u, i), f.desc));
+        (Mdl.formationAllowed(u, i) ? `攻×${f.atk.toFixed(2)} 防×${f.def.toFixed(2)} 机动${sign(f.move)}${critOf(f)}` : (f.reqInt > 0 ? '需智力 ' + f.reqInt : '需武力 ' + f.reqWar)) + vsNear(i),
+        Mdl.formationAllowed(u, i), f.desc + (formOn ? `　克 ${names(BM.formBeats(i))} · 畏 ${names(BM.formBeatenBy(i))}` + (BM.formOpen(i) ? ' · 林地、山丘、山地中难展（攻 ×0.9）' : '') : '')));
       const r = await UI().choose('变换阵型（消耗本回合行动）', items, null, 760);
       if (r < 0 || r === u.formation) return false;
       Mdl.changeFormation(u, r);

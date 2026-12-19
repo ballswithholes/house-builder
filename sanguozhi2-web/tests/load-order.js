@@ -37,6 +37,8 @@ const DEPS = {
   'js/engage.js': ['js/econ.js', 'js/model.js', 'js/engage-data.js', 'js/items.js', 'js/titles.js'],
   'js/tourney.js': ['js/econ.js', 'js/model.js', 'js/tourney-data.js', 'js/items.js', 'js/engage.js'],
   'js/combos.js': ['js/model.js', 'js/combo-data.js'],
+  'js/traits.js': ['js/econ.js', 'js/data.js', 'js/world-data.js'],
+  'js/tension.js': ['js/econ.js', 'js/model.js', 'js/strategy-ai.js'],
   'js/migrate-v4.js': ['js/model.js', 'js/items.js', 'js/titles.js', 'js/engage.js', 'js/tourney.js', 'js/combos.js'],
   'js/strategy-ai.js': ['js/model.js', 'js/econ.js', 'js/migrate-v4.js'],
   'js/battle-math.js': ['js/econ.js', 'js/strategy-ai.js'],
@@ -95,7 +97,7 @@ const DEPS = {
 };
 // 第四版的规则层文件：不得引用 THREE / document（Node 可载入）
 const V4_RULE_FILES = ['registry.js', 'econ.js', 'migrate-v4.js', 'battle-math.js', 'items-data.js', 'titles-data.js', 'engage-data.js', 'tourney-data.js', 'combo-data.js',
-  'items.js', 'titles.js', 'engage.js', 'tourney.js', 'combos.js', 'settings.js', 'domestic-tiers.js', 'city-layout.js', 'data.js', 'model.js', 'strategy-ai.js'];
+  'items.js', 'titles.js', 'engage.js', 'tourney.js', 'combos.js', 'traits.js', 'tension.js', 'settings.js', 'domestic-tiers.js', 'city-layout.js', 'data.js', 'model.js', 'strategy-ai.js'];
 
 const scripts = indexScripts();
 console.log('== index.html: ' + scripts.length + ' scripts');

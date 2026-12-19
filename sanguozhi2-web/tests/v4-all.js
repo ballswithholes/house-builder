@@ -42,6 +42,7 @@ const median = a => { const b = a.slice().sort((x, y) => x - y); return b.length
 // =========================================================================================== A native =====
 const MODULES = [   // switch objects of the v4 systems (INTEGRATION §1.2)
   ['Items', 'items.js'], ['Titles', 'titles.js'], ['Engage', 'engage.js'], ['Tourney', 'tourney.js'], ['Combos', 'combos.js'], ['Crit', 'battle-math.js'],
+  ['Traits', 'traits.js'], ['Tension', 'tension.js'],   // 第七版
 ];
 function setSwitches(SG, on) {
   const set = [];

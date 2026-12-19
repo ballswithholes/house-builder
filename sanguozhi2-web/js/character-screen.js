@@ -596,6 +596,15 @@
         h('div', 'sg-ov-stat', '<span class="sg-ov-sl" style="color:' + col + '">' + zh + '</span><b class="sg-num">' + eff + (d ? '<sup>' + (d > 0 ? '+' : '') + d + '</sup>' : '') + '</b>' +
           UI().brushBar(Math.min(1, base / 110), col, { gear: d > 0 ? Math.min(1, d / 110) : 0 }) + '<span class="sg-ov-src">' + src + '</span>', stats);
       }
+      // 第七版：特技（终身不变；每项的效果写在小牌下面）
+      if (SG.Traits && SG.Traits.enabled !== false && SG.Traits.of(x).length) {
+        sec(L, '特　技', '终身不变 · 武为朱、政为青');
+        const tw = h('div', 'sg-ov-traits', null, L);
+        for (const id of SG.Traits.of(x)) {
+          const d = SG.Traits.DEFS[id];
+          h('div', 'sg-ov-trait', '<span class="sg-trait sg-trait-' + d.cat + '"><b>' + esc(d.icon) + '</b>' + esc(d.id) + '</span><span class="sg-ov-src">' + esc(d.desc) + '</span>', tw);
+        }
+      }
       // 战场与单挑
       const D = CharSheet.derive(x);
       // 阵型：出征与守城各按其打分自动布阵（battle-model aiFormation）；下面的攻防会心按出征时的阵型
