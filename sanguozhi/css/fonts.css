@@ -1,0 +1,28 @@
+/* ==========================================================================
+   字体（本地托管，均为 SIL OFL 1.1，许可见 fonts/licenses/；由 tools/fonts-build.py 裁成游戏用到的字）
+     SG Brush   马善政毛笔楷书      标题、匾额、印文、大字（--f-brush）
+     SG Kai     霞鹜文楷 常规 / 中粗  正文、人名、表格（--f-display / --f-body）
+     SG Latin   EB Garamond         拉丁字母与数字（排在各字体栈最前，只认拉丁区段，中文标点仍走楷体）
+   ========================================================================== */
+@font-face {
+  font-family: "SG Brush"; src: url("../fonts/sg-brush.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "SG Kai"; src: url("../fonts/sg-kai.woff2") format("woff2");
+  font-weight: 100 499; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "SG Kai"; src: url("../fonts/sg-kai-md.woff2") format("woff2");
+  font-weight: 500 900; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "SG Latin"; src: url("../fonts/sg-garamond.woff2") format("woff2");
+  font-weight: 400 800; font-style: normal; font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00B6, U+00B8-00FF, U+0100-017F, U+2013, U+2018-2019, U+20AC, U+2122, U+2190-2193, U+2212;
+}
+@font-face {
+  font-family: "SG Latin"; src: url("../fonts/sg-garamond-it.woff2") format("woff2");
+  font-weight: 400 800; font-style: italic; font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00B6, U+00B8-00FF, U+0100-017F, U+2013, U+2018-2019, U+20AC, U+2122, U+2190-2193, U+2212;
+}
