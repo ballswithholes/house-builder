@@ -1084,6 +1084,9 @@
             const q = c.getBoundingClientRect();
             if (q.left < insL - 1 || q.right > W - insR + 1 || q.top < -1 || q.bottom > H + 1) problems.push('scene content outside the safe viewport: ' + (c.textContent || c.className).trim().slice(0, 10) + ' ' + JSON.stringify([Math.round(q.left), Math.round(q.top), Math.round(q.width), Math.round(q.height)]));
           }
+        } else if (Math.abs(r.left) < 1 && Math.abs(r.top) < 1 && Math.abs(r.right - W) < 1 && Math.abs(r.bottom - H) < 1) { // 铺满全屏的画面：底图可以到边，钮不行
+          const out = [...modal.querySelectorAll('button')].filter(b => { const q = b.getBoundingClientRect(); return q.width && q.height && (q.left < insL - 1 || q.right > W - insR + 1) && q.right > 0 && q.left < W; });
+          if (out.length) problems.push(out.length + ' buttons under the safe area: ' + out.slice(0, 4).map(b => (b.getAttribute('aria-label') || b.textContent || '').trim().slice(0, 12)).join(', '));
         } else if (r.left < insL - 1 || r.right > W - insR + 1 || r.top < -1 || r.bottom > H + 1) problems.push('window outside the safe viewport ' + JSON.stringify(boxes.window));
       }
       const scrollW = (document.scrollingElement || de).scrollWidth;

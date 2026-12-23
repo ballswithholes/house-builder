@@ -1135,3 +1135,8 @@ html.sg-short .sg-char:not([data-tab="overview"]) .sg-char-acts { gap: 1px; }
 html.sg-short .sg-char:not([data-tab="overview"]) .sg-char-acts .sg-btn.k-icon { width: 43px; height: 43px; }
 html.sg-short .sg-char:not([data-tab="overview"]) .sg-char-acts .sg-ib-lbl { display: none; }
 html.sg-short .sg-char:not([data-tab="overview"]) .sg-char-plate { bottom: 58px; }
+/* 平板与放大字号：武将录的筛选条放不下就换行 */
+html:not(.sg-short) .sg-gens-bar { flex-wrap: wrap; row-gap: 6px; } html:not(.sg-short) .sg-gens-filters { flex: 0 1 auto; flex-wrap: wrap; row-gap: 6px; }
+.sg-shop-vs { font-size: max(13px, .92em); } .sg-badge-n { font-size: max(12.5px, .8em); }
+html:not(.sg-short) .sg-gens-bar .sg-select { flex: 0 1 7.4rem; min-width: 0; } html:not(.sg-short) .sg-gens-bar .sg-spacer { flex: 1 1 0; }
+@media (max-width: 1100px) { html:not(.sg-short) .sg-gens-gear { zoom: .84; } }
