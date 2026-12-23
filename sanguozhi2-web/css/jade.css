@@ -1105,3 +1105,33 @@ html.sg-short #ui .sg-cv-head { left: .6rem; bottom: .6rem; padding: .3rem .7rem
 html.sg-short .sg-battle-card { width: 17rem; padding: .5rem .8rem .6rem; gap: .25rem; } html.sg-short .sg-battle-card :is(.sg-bc-vs, .sg-gtip-st small) { display: none; } html.sg-short .sg-bc-head .sg-portrait { width: 2.6rem !important; height: 2.6rem !important; }
 .sg-bt-day { display: inline-flex; align-items: center; gap: 1rem; } .sg-bc-form { justify-content: space-between; gap: .6rem; } .sg-bc-form > *, .sg-bc-vs > * { white-space: nowrap; } #ui .sg-bc-form > b { font: 400 1.12rem/1.2 var(--f-display); color: #ffe9a8; } .sg-bc-sp { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .1rem .8rem; }
 .sgd-pchip .ico { width: 130%; height: 130%; }
+
+/* ==========================================================================
+   手机横屏：字不小于 13 px、点得着、各页不挤
+   ========================================================================== */
+html.sg-short .sg-char .sg-tab .ico, html.sg-short .sg-char-acts .sg-btn .ico { display: block; }
+html.sg-short .sg-char .sg-win-foot { bottom: 46px; }
+html.sg-short .sg-char-acts { gap: 7px; }
+html.sg-short .sg-char-acts .sg-ib-lbl { width: 52px; white-space: normal; text-align: center; line-height: 1.05; top: calc(100% + 2px); }
+html.sg-short .sg-hp-pent { top: calc(var(--u) * 142); }
+html.sg-short .sg-hp-chips { top: calc(var(--u) * 414); gap: 4px; }
+html.sg-short .sg-hp-gear { top: calc(var(--u) * 106); gap: 4px calc(var(--u) * 10); }
+html.sg-short .sg-hp-gear .sg-gcell { gap: 2px; } html.sg-short .sg-hp-gear .sg-gcell > .sg-ia { --sz: 52px !important; }
+html.sg-short .sg-hp-gear .sg-gcell-n { padding: 0 5px 1px; line-height: 1.08; }
+html.sg-short .sg-hp-tx sup, html.sg-short .sg-gl-st sup { font-size: 13px; }
+html.sg-short .sg-office-rank { padding: 0 16px; } html.sg-short .sg-office-rank .sg-office-next { display: none; }
+html.sg-short .sg-office-head { justify-content: space-between; } html.sg-short .sg-office-merit { flex: none; }
+html.sg-short .sg-office-merit .sg-badge-n { font-size: 13px; }
+html.sg-short .sg-ring .sg-tile-lb { font-size: 13px; } html.sg-short .sg-es-rib { font-size: 1rem; }
+html.sg-short .sg-shop-vs, html.sg-short .sg-eng-opt-sub, html.sg-short .sg-eng-sub { font-size: 13px; } html.sg-short .sg-eng-opt-sub span { font-size: inherit; }
+html.sg-short.sg-en .sg-eng-act b { font-size: 13px; line-height: 1.05; }
+html.sg-short .sg-shop-gens .sg-frame { --s: 44px !important; width: 44px; height: 44px; }
+html.sg-short .sg-eng-detail > .sg-eng-acts { background: linear-gradient(180deg, rgba(8, 36, 37, 0), rgba(8, 36, 37, .97) 9px); }
+html.sg-short :is(.sg-char .sg-ov, .sg-char .sg-army, .sg-char .sg-sk) { grid-template-columns: minmax(0, 1fr); }
+.sg-fin-name { color: #ffb27a; letter-spacing: 0; text-shadow: 0 2px 4px rgba(0, 0, 0, .7); }
+/* 内页：操作钮贴底、只留图，名牌抬到它们上面 */
+html.sg-short .sg-char:not([data-tab="overview"]) .sg-win-foot { bottom: 8px; left: calc(var(--sg-sal, 0px) + var(--u) * 14); }
+html.sg-short .sg-char:not([data-tab="overview"]) .sg-char-acts { gap: 1px; }
+html.sg-short .sg-char:not([data-tab="overview"]) .sg-char-acts .sg-btn.k-icon { width: 43px; height: 43px; }
+html.sg-short .sg-char:not([data-tab="overview"]) .sg-char-acts .sg-ib-lbl { display: none; }
+html.sg-short .sg-char:not([data-tab="overview"]) .sg-char-plate { bottom: 58px; }

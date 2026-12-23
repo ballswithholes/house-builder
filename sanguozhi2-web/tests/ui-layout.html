@@ -27,8 +27,8 @@
 <body>
 <h1>版式检查（UI-V4 §19.1）</h1>
 <div id="sum">运行中……</div>
+<div id="stage"></div><!-- 在表格上面：框被表格挤出屏幕时，浏览器会停掉框里的动画，量出来的位置就不准 -->
 <table id="t"><tr><th>视口</th><th>画面</th><th>结果</th></tr></table>
-<div id="stage"></div>
 <script>
 'use strict';
 const VIEWPORTS = [

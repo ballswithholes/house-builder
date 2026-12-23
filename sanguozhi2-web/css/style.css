@@ -4005,7 +4005,7 @@ html.sg-short .sg-tny-hr > span:last-child { display: none; }
    英文比中文长：按钮、页签、徽记的字号略收，允许换行
    ========================================================================== */
 html.sg-en body *:not([data-no-i18n]):not([data-no-i18n] *) { letter-spacing: normal !important; }
-html.sg-en .sg-btn { font-size: .94em; }
+html.sg-en .sg-btn { font-size: max(var(--fs-min), .94em); }
 html.sg-en .sg-menu-nav .sg-btn.sg-menu-item { font-size: 1rem; }
 html.sg-en .sg-title.v4 .sg-title-sub { font-size: clamp(.9rem, 1.3vw, 1.15rem); }
 .sg-title-en { display: none; }
