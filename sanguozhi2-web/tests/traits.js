@@ -18,7 +18,7 @@ for (const nm of names) { const r = T.of(nm); if (!(r.length >= 1 && r.length <=
 for (const nm of Object.keys(T.HAND)) ok(names.has(nm), 'hand-picked general is in a roster: ' + nm);
 for (const id of T.IDS) {
   const c = st.count[id] || 0;
-  ok(c >= 5 && c <= T.QUOTA[id] * 1.6 + 10, `trait ${id} held by ${c} (quota ${T.QUOTA[id]})`);
+  ok(c >= 5 && c <= T.quota(id) * 1.6 + 10, `trait ${id} held by ${c} (quota ${T.quota(id)})`);
 }
 console.log('  ' + T.IDS.map(id => id + ' ' + (st.count[id] || 0)).join('  ') + ` · one ${st.one}, two ${st.two}`);
 ok(T.of('吕布').join() === '勇猛,斗将' && T.of('诸葛亮').join() === '鬼谋,火攻' && T.of('刘备').join() === '仁政,鼓舞', 'hand-picked traits');

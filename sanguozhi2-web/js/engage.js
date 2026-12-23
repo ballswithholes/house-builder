@@ -194,6 +194,8 @@
   const dirtyIdx = () => { IDX = null; if (MEMO) { MEMO.nb = new Map(); MEMO.nbAll = null; MEMO.co = null; MEMO.pw = null; MEMO.f = new Map(); MEMO.hid = null; } };
 
   // ================================================================ 状态 ==
+  // 中国的剧本（190 年与 js/periods-data.js 的各时期；世界剧本是 'world'）
+  const china = g => g.scenario !== 'world';
   function newCityEng() { return { buffs: [], flags: {}, cd: {}, lastDis: -999, proj: null, done: [] }; }
   function newFacEng() { return { fameEv: 0, virtueEv: 0, cd: {}, recent: {}, refused: {}, lastDemand: -999, festivalAuto: null, lastSubmit: -999, lastGift: {}, marriages: 0, lastAttack: -999 }; }
   function orderStart(c, g) {
@@ -211,26 +213,37 @@
     for (const x of g.generals) if (!(x.dexp >= 0)) x.dexp = 0;
     // 初始邦交（engagement.json relations；'*地域' = 该地域的每个势力）
     const fk = new Map(g.factions.map(f => [f.key, f.id]));
-    for (const [a, b, v] of d.relations) {
+    // 各时期剧本自带邦交（js/periods-data.js 的 Relations），不用 190 年的那一份
+    const scn = SG.Scenarios && SG.Scenarios[g.scenario];
+    for (const [a, b, v] of (scn && scn.Relations) || d.relations) {
       const ia = fk.get(a); if (ia === undefined) continue;
       if (b[0] === '*') { const reg = b.slice(1); for (const f of g.factions) if (f.id !== ia && f.region === reg) setRel(ia, f.id, v); }
       else { const ib = fk.get(b); if (ib !== undefined) setRel(ia, ib, v); }
     }
     // 初始羁绊（engagement.json bonds；师徒 a 为师）
-    const byName = new Map();
-    for (const x of g.generals) if (!x.dead && !byName.has(x.name)) byName.set(x.name, x);
-    for (const [a, b, kind, aff] of d.bonds) {
-      const x = byName.get(a), y = byName.get(b);
-      if (!x || !y || x === y) continue;
-      const o = { k: kind, a: aff, s: g.monthIndex };
-      if (kind === 'mentor') o.m = x.id;
-      st2(g).bonds[pkey(x.id, y.id)] = o;
-    }
+    seedBonds(g, null);
     // 城级的起点（首次达到的声望只奖励以后的升级）
     for (const c of g.cities) c.eng.maxLv = cityLevel(c);
     bondVer++;
   }
   const st2 = g => g.engage;
+  // 初始羁绊：通用的（engagement.json）与后来人物的（js/people-data.js）；only = 只补与这位武将有关、尚未建立的（新人出仕时）
+  function seedBonds(g, only) {
+    if (!g.engage) return 0;   // 关着的时候没有这份状态
+    const byName = new Map();
+    for (const x of g.generals) if (!x.dead && !byName.has(x.name)) byName.set(x.name, x);
+    let n = 0;
+    for (const [a, b, kind, aff] of D().bonds.concat((SG.People && SG.People.bonds) || [])) {
+      if (only && a !== only.name && b !== only.name) continue;
+      const x = byName.get(a), y = byName.get(b);
+      if (!x || !y || x === y || (only && st2(g).bonds[pkey(x.id, y.id)])) continue;
+      const o = { k: kind, a: aff, s: g.monthIndex };
+      if (kind === 'mentor') o.m = x.id;
+      st2(g).bonds[pkey(x.id, y.id)] = o; n++;
+    }
+    if (n) bondVer++;
+    return n;
+  }
   function ensure(g) {
     // 读档 / 旧存档补齐字段（向前兼容；不改变已有的值）
     const s = g.engage;
@@ -707,7 +720,7 @@
   function factionOK(ev, f, ym, ff) {
     const w = ev.when; if (!w) return true;
     const g = G();
-    if (w.scenario && w.scenario !== g.scenario) return false;
+    if (w.scenario && w.scenario !== (china(g) ? 'classic' : g.scenario)) return false;
     if (w.minVirtue && (ff ? ff.virtue : virtueOf(f)) < w.minVirtue) return false;
     if (w.minFame && (ff ? ff.fame : fameOf(f)) < w.minFame) return false;
     if (w.minCities && (ff ? ff.n : countM(f)) < w.minCities) return false;
@@ -757,7 +770,7 @@
   function eventsFor(mo) {
     if (MEMO && MEMO.ev && MEMO.evMo === mo) return MEMO.ev;
     const g = G();
-    const list = D().events.filter(ev => !ev.globalP && !(ev.when && ((ev.when.months && ev.when.months.indexOf(mo) < 0) || (ev.when.scenario && ev.when.scenario !== g.scenario))));
+    const list = D().events.filter(ev => !ev.globalP && !(ev.when && ((ev.when.months && ev.when.months.indexOf(mo) < 0) || (ev.when.scenario && ev.when.scenario !== (china(g) ? 'classic' : g.scenario)))));
     if (MEMO) { MEMO.ev = list; MEMO.evMo = mo; }
     return list;
   }
@@ -2421,7 +2434,7 @@
     const ru = g.ruler(f);
     const seal = itemsOwned(f).indexOf('chuanguoxi') >= 0 && !!(ru && ru.gear && SG.Items && Object.values(ru.gear).some(u => u != null && SG.Items.inst && (SG.Items.inst(u) || {}).id === 'chuanguoxi'));
     const capOk = ['luoyang', 'changan'].some(k => { const c = g.cityByKey(k); return c && c.owner === f; });
-    return { seal, capital: capOk, prestige: prestigeOf(f) >= V.tianmingPrestige, fame: fameOf(f) >= V.tianmingFame, scenario: g.scenario === 'classic' };
+    return { seal, capital: capOk, prestige: prestigeOf(f) >= V.tianmingPrestige, fame: fameOf(f) >= V.tianmingFame, scenario: china(g) };
   }
   function wanguoConds(f) {
     const g = G(), V = CFG.victory;
@@ -2445,7 +2458,7 @@
     const wc = wangdaoConds(f);
     for (const k of Object.keys(wc)) if (wc[k] && v['first:' + k] === undefined) v['first:' + k] = g.monthIndex - s.start;
     run('wangdao', wc);
-    if (g.scenario === 'classic') run('tianming', tianmingConds(f));
+    if (china(g)) run('tianming', tianmingConds(f));
     if (g.scenario === 'world') run('wanguo', wanguoConds(f));
   }
   function victory(f) {
@@ -2453,7 +2466,7 @@
     const g = G(); f = f === undefined ? g.player : f;
     const s = st();
     return { wangdao: { conds: wangdaoConds(f), run: s.vlog.wangdao || 0, done: s.victory.wangdao !== undefined ? s.victory.wangdao : null },
-      tianming: g.scenario === 'classic' ? { conds: tianmingConds(f), run: s.vlog.tianming || 0, done: s.victory.tianming !== undefined ? s.victory.tianming : null } : null,
+      tianming: china(g) ? { conds: tianmingConds(f), run: s.vlog.tianming || 0, done: s.victory.tianming !== undefined ? s.victory.tianming : null } : null,
       wanguo: g.scenario === 'world' ? { conds: wanguoConds(f), run: s.vlog.wanguo || 0, done: s.victory.wanguo !== undefined ? s.victory.wanguo : null } : null, hold: CFG.victory.hold };
   }
   function score(f) {
@@ -2622,8 +2635,9 @@
       }
     }
     // 剧本史事（日期 = 下个月；冷却与灾害间隔照常）
-    for (const h of D().historical) {
-      if (h.scenario !== g.scenario) continue;
+    const sid = china(g) ? 'classic' : g.scenario;   // 中国各时期共用同一份编年：到了那一年才会发生
+    for (const h of D().historical.concat((SG.Periods && SG.Periods.history) || [])) {
+      if (h.scenario !== sid) continue;
       const [y, m] = h.date.split('-').map(Number);
       if (y * 12 + m !== ym) continue;
       const ev = EV()[h.event];
@@ -2974,7 +2988,7 @@
     // 国策
     missionOffers, acceptMission, cancelMission, missions, missionGoal, missionText, offerMissions,
     // 文会、节庆、小游戏
-    wenhuiEntrants, setWenhuiEntrants, wenhuiEligible, wenhuiHost, wenhuiName, runWenhui, debate, touhuScore, touhuLoyalty, STANCES,
+    seedBonds, wenhuiEntrants, setWenhuiEntrants, wenhuiEligible, wenhuiHost, wenhuiName, runWenhui, debate, touhuScore, touhuLoyalty, STANCES,
     festivalOf, festivalCost, festivalRec, holdFestival,
     // 功业、胜利、天下榜
     achievements, victory, wangdaoConds, score, leaderboard, yearReview, scoreGameResult,

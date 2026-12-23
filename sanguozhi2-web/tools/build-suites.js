@@ -19,7 +19,7 @@ function load(withGen) {
   const ctx = { console, Math, JSON, Date, performance: { now: () => Date.now() } };
   ctx.window = ctx; ctx.globalThis = ctx;
   vm.createContext(ctx);
-  const files = ['core.js', 'music.js', 'music-inst.js', 'music-han.js', 'music-world.js', 'data.js', 'world-data.js', 'music-suites.js'];
+  const files = ['core.js', 'music.js', 'music-inst.js', 'music-han.js', 'music-world.js', 'data.js', 'world-data.js', 'people-data.js', 'music-suites.js'];
   if (withGen && fs.existsSync(GEN_FILE)) files.push('music-suites-gen.js');
   for (const f of files) vm.runInContext(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'), ctx, { filename: f });
   return ctx.SG;
@@ -39,6 +39,11 @@ function roster(SG) {
       out.push({ name: p[0], war: +p[1], intel: +p[2], pol: +p[3], faction: p[4], culture, sex: SG.WorldData.sexOf(p[0]), born: SG.WorldData.bornOf(p[0]), scen: si });
     }
   }
+  // 开局之后才出仕的人物（js/people-data.js）
+  for (const x of SG.People.list) if (!seen.has(x.name)) { seen.add(x.name); out.push({ name: x.name, war: x.war, intel: x.intel, pol: x.pol, faction: '', culture: x.culture || 'han', sex: x.sex || 'm', born: x.born, scen: 0 }); }
+  // 乐章冻结之后能力重新评定过的武将：动机仍按冻结时的能力生成（tools/suite-stats.json），已有的乐章因此不变
+  const was = JSON.parse(fs.readFileSync(path.join(__dirname, 'suite-stats.json'), 'utf8'));
+  for (const g of out) if (was[g.name]) [g.war, g.intel, g.pol] = was[g.name];
   return { gens: out, fac };
 }
 

@@ -54,7 +54,7 @@ const { GameState, StrategyAI, Mods, Econ, AIBudget, M } = SG;
 const E = SG.Engage;
 const B = SG.Balance;
 if (!E) { console.log('js/engage.js not loaded'); process.exit(1); }
-const V4 = ['Items', 'Titles', 'Engage', 'Tourney', 'Combos', 'Traits', 'Tension', 'Arms'];
+const V4 = ['Items', 'Titles', 'Engage', 'Tourney', 'Combos', 'Traits', 'Tension', 'Arms', 'Debuts'];
 if (ARGS[0] === '--perf-child') {
   const scen = ARGS[1] || 'classic', yrs = +(ARGS[2] || 3);
   SG.ScenarioData = SG.Scenarios[scen]; SG.Random.seed(31);
@@ -519,7 +519,7 @@ function campaign(scen, seeds, years, seed0, variant) {
   return { runs: out, aib: JSON.parse(JSON.stringify(AIBudget.stats)), est: JSON.parse(JSON.stringify(E.stats)) };
 }
 section(4, '战役平衡（全电脑，第四版全关 / 全开）', () => {
-  const sets = FULL ? [['classic', 48, 25, 0], ['classic', 48, 25, 1000], ['world', 24, 15, 0]] : QUICK ? [['classic', 12, 6, 0], ['world', 4, 6, 0]] : [['classic', 24, 10, 0], ['world', 8, 10, 0]];
+  const sets = FULL ? [['classic', 48, 25, 0], ['classic', 48, 25, 1000], ['world', 24, 15, 0]] : QUICK ? [['classic', 36, 6, 0], ['world', 4, 6, 0]] : [['classic', 24, 10, 0], ['world', 8, 10, 0]];
   for (const [scen, seeds, years, s0] of sets) {
     const t0 = Date.now();
     const off = campaign(scen, seeds, years, s0, 'off'), all = campaign(scen, seeds, years, s0, 'all');

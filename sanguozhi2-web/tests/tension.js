@@ -1,6 +1,6 @@
 'use strict';
 /* 第七版盛极而衰（js/tension.js）：疆域过广、据城叛投、严冬行军；关掉时不起作用；电脑全局对照。
-   node tests/tension.js [--seeds=6] [--years=15] */
+   node tests/tension.js [--seeds=16] [--years=15] */
 const { load } = require('./v4-load.js');
 const args = {};
 for (const a of process.argv.slice(2)) { const m = a.match(/^--([^=]+)(?:=(.*))?$/); if (m) args[m[1]] = m[2] === undefined ? true : m[2]; }
@@ -98,7 +98,7 @@ console.log('== 严冬行军');
 
 console.log('== 电脑全局对照（盛极而衰 开 / 关）');
 {
-  const seeds = +(args.seeds || 6), years = +(args.years || 15);
+  const seeds = +(args.seeds || 16), years = +(args.years || 15);
   const camp = (on, seed) => {
     TN.enabled = on;
     TN.stats.revolts = 0; TN.stats.winterLoss = 0;

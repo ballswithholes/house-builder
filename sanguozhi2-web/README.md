@@ -179,6 +179,13 @@ text on the page and on canvases using the dictionary in `js/i18n-en.js`.
   猛士 (Germania, Gaul) and 貊弓手 (Korea, Wa). Change a unit's type in 训练 (改编:
   −20 training, and horses cost 1 gold per 10 troops). Neighbouring AI rulers
   re-arm their front line each January to counter the player's main troop type.
+- **Five periods** (`js/periods-data.js`): the China mode starts in 190, 200, 208, 221 or
+  257, each with its own rulers, borders, officers and relations.
+- **New generations** (`js/people-data.js`, `js/debuts.js`): 429 more officers. In a new game
+  they appear in the year they really entered service and join their family or lord, or wait
+  at home to be found.
+- **Ruler difficulty** (`js/difficulty.js`): five steps with a reason on the ruler screen.
+  Sources, stat scale and formula: `design-v4/GENERALS.md`.
 
 ## Tests
 
@@ -189,6 +196,8 @@ text on the page and on canvases using the dictionary in `js/i18n-en.js`.
 - `node tests/battle-ai.js` — battlefield AI against the previous AI.
 - `node tests/traits.js`, `tests/tension.js`, `tests/arms.js` — the v7 traits, late-game
   tension and troop types (`battle-ai.js --form=0 --traits=0 --arms=0` switches them off).
+- `node tests/periods.js` — the five China periods, officers who enter later, ruler difficulty
+  (`--table` prints every rating).
 - `node tests/engage.js`, `tests/tourney.js`, `tests/city-layout.js`, `tests/titles.js`,
   `tests/items.js`, `tests/econ.js`, `tests/save-v4.js` — the v4/v5 systems;
   `node tests/v4-all.js` runs their cross-system gates.

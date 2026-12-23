@@ -231,9 +231,12 @@
       g.player = g.factionByKey(playerFactionKey).id;
       const n = g.factions.length;
       for (let i = 0; i < n * n; i++) g.alliance.push(0);
+      // 时期剧本的开局盟约 [势力键, 势力键, 月数]（js/periods-data.js）
+      for (const [a, b, m] of ScenarioData.Pacts || []) { const x = g.factionByKey(a), y = g.factionByKey(b); if (x && y) g.setAlliance(x.id, y.id, g.monthIndex + m); }
       g.tokens = g.tokensFor(g.player);
       // 第四版：各模块的新局初始化（ITEMS 起始装备 → TITLES 授官 → ENGAGEMENT 民心 / 邦交 → TOURNAMENT → COMBAT / DOMESTIC）
       if (SG.MigrateV4) SG.MigrateV4.init(g);
+      if (SG.Debuts) SG.Debuts.start(g);   // 后起之秀：只对新开的局（js/debuts.js）
       if (SG.Clock) SG.Clock.monthStart(g);
       return g;
     }
@@ -254,25 +257,29 @@
         const a = city(p[0]).id, b = city(p[1]).id;
         this.seaLinks.add(Math.min(a, b) + '-' + Math.max(a, b));
       }
-      const WD = SG.WorldData, WI = SG.WorldInfo || {};
-      const cityCult = {}, facCult = {}, facReg = {}, genCult = {}, genBorn = {};
+      const WD = SG.WorldData;
+      const cityCult = {}, facCult = {}, facReg = {};
       for (const l of ScenarioData.Cities) { const p = l.split('|'); if (p[10]) cityCult[p[0]] = p[10]; }
       for (const l of ScenarioData.Factions) { const p = l.split('|'); if (p[6]) facCult[p[0]] = p[6]; if (p[7]) facReg[p[0]] = p[7]; }
-      for (const l of ScenarioData.Generals) { const p = l.split('|'); if (p[9]) genCult[p[0]] = p[9]; if (p[10]) genBorn[p[0]] = parseInt(p[10], 10); }
       for (const c of this.cities) derived(c, 'culture', cityCult[c.key] || (WD ? WD.cultureOfCity(c.key) : 'han'));
       for (const f of this.factions) {
         derived(f, 'culture', facCult[f.key] || (WD ? WD.cultureOfFaction(f.key) : 'han'));
         derived(f, 'region', facReg[f.key] || (WD ? WD.regionOfFaction(f.key) : 'zhongyuan'));
       }
-      for (const x of this.generals) {
-        derived(x, 'culture', genCult[x.name] || (WD ? WD.cultureOfGeneral(x.name) : 'han'));
-        let born = genBorn[x.name];
-        if (!(born > 0) && WD) born = WD.bornOf(x.name);
-        derived(x, 'born', born > 0 ? born : null);
-        const sex = (WI[x.name] && WI[x.name].sex) || (WD ? WD.sexOf(x.name) : 'm');
-        derived(x, 'sex', sex === 'f' ? 'f' : 'm');
-        derived(x, 'female', sex === 'f');
-      }
+      const rows = new Map();
+      for (const l of ScenarioData.Generals) { const p = l.split('|'); if (p[9] || p[10]) rows.set(p[0], p); }
+      for (const x of this.generals) this.deriveGeneral(x, rows.get(x.name) || null);
+    }
+    // 一位武将的非序列化数据（文化、生年、性别）；row = 剧本行（可省：开局之后出仕的新人只有 SG.WorldData 的资料）
+    deriveGeneral(x, row) {
+      const WD = SG.WorldData, WI = SG.WorldInfo || {};
+      derived(x, 'culture', (row && row[9]) || (WD ? WD.cultureOfGeneral(x.name) : 'han'));
+      let born = row && row[10] ? parseInt(row[10], 10) : 0;
+      if (!(born > 0) && WD) born = WD.bornOf(x.name);
+      derived(x, 'born', born > 0 ? born : null);
+      const sex = (WI[x.name] && WI[x.name].sex) || (WD ? WD.sexOf(x.name) : 'm');
+      derived(x, 'sex', sex === 'f' ? 'f' : 'm');
+      derived(x, 'female', sex === 'f');
     }
 
     // ------------------------------------------------------------ 查询 --

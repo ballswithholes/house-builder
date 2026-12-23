@@ -25,6 +25,8 @@ const DEPS = {
   'js/world-geo.js': ['js/core.js'],
   'js/data.js': ['js/core.js'],
   'js/world-data.js': ['js/data.js', 'js/world-geo.js'],
+  'js/people-data.js': ['js/world-data.js'],                                   // 后起之秀的资料与羁绊
+  'js/periods-data.js': ['js/people-data.js'],                                  // 中国剧本的五个时期（登记进 SG.Scenarios）
   'js/items-data.js': ['js/world-data.js'],
   'js/titles-data.js': ['js/world-data.js'],
   'js/engage-data.js': ['js/world-data.js'],
@@ -40,6 +42,8 @@ const DEPS = {
   'js/traits.js': ['js/econ.js', 'js/data.js', 'js/world-data.js'],
   'js/tension.js': ['js/econ.js', 'js/model.js', 'js/strategy-ai.js'],
   'js/arms.js': ['js/econ.js', 'js/data.js', 'js/strategy-ai.js'],
+  'js/debuts.js': ['js/people-data.js', 'js/periods-data.js', 'js/strategy-ai.js'],   // 后起之秀：到了年份出仕（月末 news 相）
+  'js/difficulty.js': ['js/data.js', 'js/model.js'],                              // 君主难度
   'js/migrate-v4.js': ['js/model.js', 'js/items.js', 'js/titles.js', 'js/engage.js', 'js/tourney.js', 'js/combos.js'],
   'js/strategy-ai.js': ['js/model.js', 'js/econ.js', 'js/migrate-v4.js'],
   'js/battle-math.js': ['js/econ.js', 'js/strategy-ai.js'],
@@ -110,7 +114,7 @@ const DEPS = {
 };
 // 第四版的规则层文件：不得引用 THREE / document（Node 可载入）
 const V4_RULE_FILES = ['registry.js', 'econ.js', 'migrate-v4.js', 'battle-math.js', 'items-data.js', 'titles-data.js', 'engage-data.js', 'tourney-data.js', 'combo-data.js',
-  'items.js', 'titles.js', 'engage.js', 'tourney.js', 'combos.js', 'traits.js', 'tension.js', 'arms.js', 'settings.js', 'domestic-tiers.js', 'city-layout.js', 'data.js', 'model.js', 'strategy-ai.js'];
+  'items.js', 'titles.js', 'engage.js', 'tourney.js', 'combos.js', 'traits.js', 'tension.js', 'arms.js', 'people-data.js', 'periods-data.js', 'debuts.js', 'difficulty.js', 'settings.js', 'domestic-tiers.js', 'city-layout.js', 'data.js', 'model.js', 'strategy-ai.js'];
 
 const scripts = indexScripts();
 console.log('== index.html: ' + scripts.length + ' scripts');

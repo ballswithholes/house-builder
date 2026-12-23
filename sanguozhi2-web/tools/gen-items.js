@@ -54,7 +54,7 @@ function scenarioGenerals() {
   const ctx = { console, Math, JSON };
   ctx.window = ctx; ctx.global = ctx;
   vm.createContext(ctx);
-  for (const f of ['core.js', 'world-geo.js', 'data.js', 'world-data.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'), ctx, { filename: f });
+  for (const f of ['core.js', 'world-geo.js', 'data.js', 'world-data.js', 'people-data.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'), ctx, { filename: f });
   const SG = ctx.SG, out = new Map();
   for (const sid of ['classic', 'world']) {
     for (const l of SG.Scenarios[sid].Generals) {
@@ -62,6 +62,7 @@ function scenarioGenerals() {
       if (!out.has(p[0])) out.set(p[0], { name: p[0], war: +p[1], intel: +p[2], pol: +p[3], culture: p[9] || SG.WorldData.cultureOfGeneral(p[0]) });
     }
   }
+  for (const x of SG.People.list) if (!out.has(x.name)) out.set(x.name, { name: x.name, war: x.war, intel: x.intel, pol: x.pol, culture: x.culture || 'han' });
   return Array.from(out.values());
 }
 function kitWeapons(data, from) {
@@ -83,7 +84,7 @@ function kitWeapons(data, from) {
     shortji: 'shortji', mace: 'mace', twinsword: 'twinsword', twinji: 'twinji', twindao: 'twindao', gladius: 'gladius', lance: 'lance', handaxe: 'handaxe', tachi: 'tachi' };
   if (from === 'figure') {
     try {
-      const SG = tryLoad(['vendor/three.min.js', 'js/core.js', 'js/data.js', 'js/world-data.js', 'js/portrait-data.js', 'js/portrait.js', 'js/lowpoly.js', 'js/lp-props.js', 'js/figure.js']);
+      const SG = tryLoad(['vendor/three.min.js', 'js/core.js', 'js/data.js', 'js/world-data.js', 'js/people-data.js', 'js/portrait-data.js', 'js/portrait.js', 'js/lowpoly.js', 'js/lp-props.js', 'js/figure.js']);
       for (const g of gens) {
         const w = SG.Figure.lookOf(g).weapon;
         const t = fig2type[w];

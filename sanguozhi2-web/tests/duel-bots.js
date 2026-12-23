@@ -626,12 +626,13 @@ section(7, 'guard-and-poke / cautious / turtle bots vs AI; war-gap ladder', () =
   ok(res.backstepper.avg <= 55, `poke-and-backstep should not beat equal mid AIs (got ${res.backstepper.avg.toFixed(0)}%, want <= 55%)`);
   const L = ['简雍', '刘表', '徐庶', '樊稠', '董卓', '吕布'];
   for (const k of ['guard', 'parry']) {
-    const row = L.map(a => (play(k, '刘备', a, n).pct + play(k, '曹操', a, n).pct) / 2);
+    // 最后一格（吕布）的门槛是 15%，40 场时 σ ≈ 5，故这一格取 n ≥ 80
+    const row = L.map(a => { const m = a === '吕布' ? Math.max(80, n) : n; return (play(k, '刘备', a, m).pct + play(k, '曹操', a, m).pct) / 2; });
     console.log(`  ladder ${k.padEnd(6)} vs AI war ${L.map(a => gens[a].war).join('/')}: ${row.map(x => x.toFixed(0)).join(' ')}`);
     ok(row.every((x, i) => i === 0 || x <= row[i - 1] + 12), `${k} win rate should fall as the AI's war rises (${row.map(x => x.toFixed(0)).join(' ')})`);
     ok(row[0] >= 85 && row[L.length - 1] <= 15, `${k}: war 30 AI should be easy and war 100 AI hard for a war 72-76 player (${row[0].toFixed(0)}% / ${row[L.length - 1].toFixed(0)}%)`);
   }
-  for (const [ps, below, near6] of [[['刘表', '张鲁'], ['陆康'], ['糜芳']], [['关羽', '马超'], ['董卓', '华雄'], ['张辽', '关羽']]]) {
+  for (const [ps, below, near6] of [[['张鲁', '刘繇'], ['刘度'], ['陶谦']], [['关羽', '马超'], ['董卓', '华雄'], ['张辽', '关羽']]]) {
     const a2 = (as, nn) => as.reduce((t, a) => t + ps.reduce((u, p) => u + play('parry', p, a, nn || n).pct, 0) / ps.length, 0) / as.length;
     // 关羽 / 马超 对低 6–12 武力的真值约 68–72%（n 800），n 20 × 4 时 σ ≈ 5，离门槛 65% 太近：「低于」这一项取 n ≥ 60
     const lo = a2(below, Math.max(60, n)), hi = a2(near6);

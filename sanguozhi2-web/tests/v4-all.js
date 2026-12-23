@@ -43,6 +43,7 @@ const median = a => { const b = a.slice().sort((x, y) => x - y); return b.length
 const MODULES = [   // switch objects of the v4 systems (INTEGRATION §1.2)
   ['Items', 'items.js'], ['Titles', 'titles.js'], ['Engage', 'engage.js'], ['Tourney', 'tourney.js'], ['Combos', 'combos.js'], ['Crit', 'battle-math.js'],
   ['Traits', 'traits.js'], ['Tension', 'tension.js'], ['Arms', 'arms.js'],   // 第七版
+  ['Debuts', 'debuts.js'],   // 后起之秀
 ];
 function setSwitches(SG, on) {
   const set = [];
@@ -113,7 +114,7 @@ function nativeCampaign(scen, seeds, years, seed0) {
 }
 function nativeGates() {
   // DESIGN-V4 §16 / INTEGRATION §9.1 measure the classic gates on two sets of 48 seeds (seeds 1–48 and 1001–1048), each set gated
-  const sets = NIGHTLY ? [['classic', 48, 25, 0], ['classic', 48, 25, 1000], ['world', 24, 15, 0]] : [['classic', 12, 6, 0], ['world', 4, 6, 0]];
+  const sets = NIGHTLY ? [['classic', 48, 25, 0], ['classic', 48, 25, 1000], ['world', 24, 15, 0]] : [['classic', 36, 6, 0], ['world', 4, 6, 0]];   // 36 seeds: with 12 the median moves by more than the 1-year tolerance
   nativeIdentity();
   for (const [scen, seeds, years, s0] of sets) {
     const t0 = Date.now();

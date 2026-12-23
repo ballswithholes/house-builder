@@ -28,6 +28,7 @@ function switchModules(on) {
   return out;
 }
 const LANDED = switchModules(false);
+if (SG.Debuts) SG.Debuts.enabled = false;   // 后起之秀只在新开的局里写 g.debuts，另由 tests/periods.js 检查
 console.log('  v4 modules present (switched off for sections 1–8): ' + (LANDED.length ? LANDED.join(', ') : 'none'));
 
 // localStorage stand-in with an optional quota (characters)

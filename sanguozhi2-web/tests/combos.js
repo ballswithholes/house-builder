@@ -13,7 +13,7 @@ const path = require('path'), fs = require('fs'), vm = require('vm');
 global.window = global;
 const JS = path.join(__dirname, '..', 'js');
 const load = f => vm.runInThisContext(fs.readFileSync(path.join(JS, f), 'utf8'), { filename: f });
-for (const f of ['core.js', 'data.js', 'world-data.js', 'model.js', 'battle-model.js', 'specials-data.js', 'specials.js', 'tactics-data.js']) load(f);
+for (const f of ['core.js', 'data.js', 'world-data.js', 'people-data.js', 'model.js', 'battle-model.js', 'specials-data.js', 'specials.js', 'tactics-data.js']) load(f);
 const t0 = process.hrtime.bigint();
 load('combo-data.js');
 const tLoad = Number(process.hrtime.bigint() - t0) / 1e6;
@@ -29,6 +29,7 @@ function section(name, fn) { console.log('== ' + name); try { fn(); } catch (e) 
 section('(1) table: coverage, legality, distinctness, kStr', () => {
   const names = new Set();
   for (const sc of ['classic', 'world']) for (const l of SG.Scenarios[sc].Generals) names.add(l.split('|')[0]);
+  if (SG.People) for (const x of SG.People.list) names.add(x.name);   // 后起之秀（开局之后才出仕）也各有一套
   const missing = [...names].filter(n => !C.has(n));
   // 名册只增不减（原有 499 人）；武将新增后先跑 node tools/gen-combos.js append，这里才会过（缺谁就报谁）
   ok(names.size >= 499 && missing.length === 0, `all ${names.size} generals of both scenarios have a string (missing ${missing.length}: ${missing.slice(0, 5).join(' ')}${missing.length ? ' — run node tools/gen-combos.js append' : ''})`);
