@@ -294,7 +294,7 @@
     }
 
     updateHud() {
-      const Mdl = this.M, B = SG.Balance;
+      const Mdl = this.M, B = SG.Balance, n0 = v => (v | 0).toLocaleString('en-US');
       const side = Mdl.side === 0 ? '<span class="sg-side0">攻方</span>' : Mdl.side === 2 ? '<span class="sg-side2">贼寇</span>' : '<span class="sg-side1">守方</span>';
       const dots = '●'.repeat(Math.max(0, Mdl.ap)) + '○'.repeat(Math.max(0, Mdl.actionPoints(Mdl.side) - Mdl.ap));
       const t0 = sumTroops(Mdl.alive(0)), t1 = sumTroops(Mdl.alive(1));
@@ -304,10 +304,10 @@
       const lb = third.length ? (third.every(u => u.enc) ? bandLabel(third[0]) : '贼') : '';
       // 两组：窄屏换行时在分隔符处断开
       this.top.innerHTML =
-        `<span>第 <b>${Math.min(Mdl.day, B.BattleDays)}</b>/${B.BattleDays} 日　${side}行动　行动力 <span class="sg-tokens">${dots}</span></span>` +
+        `<span class="sg-bt-day">${SG.I18n && SG.I18n.isEn() ? '<span data-no-i18n>Day <b>' + Math.min(Mdl.day, B.BattleDays) + '</b> / ' + B.BattleDays + '</span>' : '第 <b>' + Math.min(Mdl.day, B.BattleDays) + '</b> / ' + B.BattleDays + ' 日'}${side}<span class="sg-tokens" title="行动力">${dots}</span></span>` +
         `<span class="sg-sep">｜</span>` +
-        `<span><span class="sg-side0">攻</span> <b>${t0 - hidT(0)}</b>&ensp;粮${Mdl.food[0]}　<span class="sg-side1">守</span> <b>${t1 - hidT(1)}</b>&ensp;粮${Mdl.food[1]}` +
-        (third.length ? `　<span class="sg-side2">${lb}</span> <b>${sumTroops(third)}</b>` : '') + `</span>`;
+        `<span class="sg-bt-force"><span class="sg-side0">攻</span>${UI().icon('troops')}<b>${n0(t0 - hidT(0))}</b>${UI().icon('food')}${n0(Mdl.food[0])}<i></i><span class="sg-side1">守</span>${UI().icon('troops')}<b>${n0(t1 - hidT(1))}</b>${UI().icon('food')}${n0(Mdl.food[1])}` +
+        (third.length ? `<i></i><span class="sg-side2">${lb}</span>${UI().icon('troops')}<b>${n0(sumTroops(third))}</b>` : '') + `</span>`;
       const sep = this.top.querySelector('.sg-sep');
       if (sep && sep.previousElementSibling && sep.nextElementSibling) {
         sep.style.display = '';
@@ -357,18 +357,21 @@
         this.card.style.display = 'none'; void this.card.offsetWidth; this.card.style.display = '';
       }
       this._cardUnit = u;
+      // 头像、名字在上；兵力一条；四个圈（武、智、训练、士气）；阵型与兵种各一行，克 ▲ 畏 ▼ 用色与箭头说话
+      const ring = (lab, ic, v) => `<span class="sg-gtip-st" title="${lab}" style="--v:${Math.max(0.03, M.clamp01(v / 100)).toFixed(3)};--tc:${UI().quality(v)}"><i>${UI().icon(ic)}</i><b class="sg-num">${v}</b><small>${lab}</small></span>`;
+      const pct = k => (k >= 1 ? '+' : '−') + Math.abs(Math.round((k - 1) * 100)) + '%';
       this.card.innerHTML =
-        `<div><span class="sg-card-name">${SG.esc(u.gen.name)}</span>${u.side === 2 ? '' : this.levelChip(u.gen)}<span class="sg-card-sub">${u.side === 0 ? '攻方' : u.side === 2 ? bandLabel(u) : '守方'}${u.commander ? '·主将' : ''}</span></div>` +
-        `<div class="sg-bar" style="--c:${sideColor(u.side)};--v:${M.clamp01(u.troops / max).toFixed(3)}"><i class="sg-bar-fill"></i></div>` +
-        `<div>兵力 <b>${u.troops}</b>　士气 ${u.morale}　训练 ${u.gen.training}</div>` +
-        `<div>武力 ${u.gen.war}　智力 ${u.gen.intel}${this.vetText(u.gen)}</div>` +
-        `<div>阵型 <span class="sg-goldc">${f.name}</span>（攻×${f.atk.toFixed(2)} 防×${f.def.toFixed(2)}）${this.critText(u)}${this.formText(u)}</div>` +
-        `<div>地形 ${SG.Defs.terrainName(this.M.map[u.x][u.y])}${u.confused > 0 ? '　<span style="color:#c79bff">混乱中</span>' : ''}${this.roleText(u)}</div>` +
+        `<div class="sg-bc-head"><div class="sg-bc-id"><div><span class="sg-card-name">${SG.esc(u.gen.name)}</span>${u.side === 2 ? '' : this.levelChip(u.gen)}</div>` +
+        `<span class="sg-card-sub">${u.side === 0 ? '攻方' : u.side === 2 ? bandLabel(u) : '守方'}${u.commander ? ' · 主将' : ''} · ${SG.Defs.terrainName(this.M.map[u.x][u.y])}</span></div></div>` +
+        `<div class="sg-bc-tr">${UI().icon('troops')}<div class="sg-bar" style="--c:${sideColor(u.side)};--v:${M.clamp01(u.troops / max).toFixed(3)}"><i class="sg-bar-fill"></i></div><b class="sg-num">${u.troops.toLocaleString('en-US')}</b></div>` +
+        `<div class="sg-gtip-stats">${ring('武力', 'war', u.gen.war)}${ring('智力', 'intel', u.gen.intel)}${ring('训练', 'training', u.gen.training | 0)}${ring('士气', 'morale', u.morale | 0)}</div>` +
+        `<div class="sg-bc-form"><b>${f.name}</b><span class="sg-bc-mod">${UI().icon('attack')}<em class="${f.atk >= 1 ? 'sg-good' : 'sg-bad'}">${pct(f.atk)}</em></span><span class="sg-bc-mod">${UI().icon('defense')}<em class="${f.def >= 1 ? 'sg-good' : 'sg-bad'}">${pct(f.def)}</em></span>${this.critText(u)}</div>${this.formText(u)}` +
+        (u.confused > 0 || this.roleText(u) || this.vetText(u.gen) ? `<div>${u.confused > 0 ? '<span style="color:#c79bff">混乱中</span>' : ''}${this.roleText(u)}${this.vetText(u.gen)}</div>` : '') +
         this.traitLine(u) +
         this.armLine(u) +
         this.specialLine(u) +
         this.titleLine(u);
-      if (SG.Portrait) this.card.prepend(SG.Portrait.el(u.gen, { size: 70, className: u.alive ? '' : 'is-dead' }));
+      if (SG.Portrait) this.card.firstElementChild.prepend(SG.Portrait.el(u.gen, { size: 66, className: u.alive ? '' : 'is-dead' }));
     }
 
     // 第四版：军队会心率（COMBAT-V4 §2.5，情报卡「会心率 7%」；会心关闭或未载入时为空）
@@ -377,7 +380,7 @@
         const Mo = SG.Mods;
         if (!Mo || typeof Mo.critChance !== 'function' || (typeof Mo.critEnabled === 'function' && !Mo.critEnabled()) || SG.BattleModel.critEnabled === false) return '';
         const p = Mo.critChance(u);
-        return p > 0 ? `　<span style="color:#e8c25a">会心率 ${Math.round(p * 100)}%</span>` : '';
+        return p > 0 ? `<span class="sg-bc-crit">会心 ${Math.round(p * 100)}%</span>` : '';
       } catch (e) { return ''; }
     }
 
@@ -583,7 +586,7 @@
       const id = A.of(u.gen);
       if (!id) return '';
       const vs = r => A.BASES.filter(b => A.match(id, b) === r).map(b => A.BASE_NAME[b]).join('、') || '—';
-      return `<div>兵种 ${A.chip(u.gen, { small: true })}<span class="sg-card-sub">克 ${vs(1)} · 畏 ${vs(-1)}</span></div>`;
+      return `<div class="sg-bc-vs">${A.chip(u.gen, { small: true })}<span class="is-up" title="克制">${vs(1)}</span><span class="is-dn" title="被克">${vs(-1)}</span></div>`;
     }
     traitLine(u) {
       const T = SG.Traits;
@@ -593,13 +596,13 @@
       const a = T.atk(u, this.M), d = T.def(u, this.M);
       const pc = v => (v > 0 ? '+' : '') + Math.round(v * 100) + '%';
       const now = a || d ? `　<span class="${a + d >= 0 ? 'sg-good' : 'sg-bad'}">此刻 攻${pc(a)} 防${pc(d)}</span>` : '';
-      return `<div>特技 ${ch}${now}</div>`;
+      return `<div>${ch}${now}</div>`;
     }
     formText(u) {
       const BM = SG.BattleModel;
       if (!BM || !BM.formEnabled || !BM.formBeats) return '';
       const names = l => l.map(j => SG.Defs.formations[j].name).join('、');
-      return `<div class="sg-card-sub">克 ${names(BM.formBeats(u.formation))} · 畏 ${names(BM.formBeatenBy(u.formation))}</div>`;
+      return `<div class="sg-bc-vs"><span class="is-up" title="克制">${names(BM.formBeats(u.formation))}</span><span class="is-dn" title="被克">${names(BM.formBeatenBy(u.formation))}</span></div>`;
     }
     // 普通攻击的伤害预览：atkExpect × 0.85–1.15（不含会心），另注会心倍率与会心率
     attackPreview(a, t) {

@@ -66,7 +66,7 @@
       const win = st.win = UI().window('generals', { title: '武将录', seal: '将', width: 'calc(100vw - 16px)', height: 'calc(100vh - 16px)', className: 'sg-gens', side: !short, foot: true,
         onClose: () => { removeEventListener('resize', onResize); if (st.stage) st.stage.dispose(); cur = null; resolveP(); } });
       // 页签：我方 · 他国 · 在野
-      st.ftabs = UI().tabs(win.tools, [{ id: 'mine', label: '我方' }, { id: 'other', label: '他国' }, { id: 'free', label: '在野' }], id => { session.tab = id; st.sel = null; st.multi.clear(); refresh(); }, { value: session.tab, className: 'sg-gens-ftabs' });
+      st.ftabs = UI().tabs(win.tools, [{ id: 'mine', label: '我方' }, { id: 'other', label: '他国' }, { id: 'free', label: '在野武将' }], id => { session.tab = id; st.sel = null; st.multi.clear(); refresh(); }, { value: session.tab, className: 'sg-gens-ftabs' });
       win.tools.insertBefore(st.ftabs.el, win.tools.firstChild);
       // 筛选条
       const bar = h('div', 'sg-gens-bar', null, win.page);

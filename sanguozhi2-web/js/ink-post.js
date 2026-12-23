@@ -58,7 +58,7 @@
   const params = Object.assign({}, DEFAULTS);
   // 主场景（没有压上别的画面时）：战略地图用缺省；战场共用主场景，四边少压一点。
   // （青绿的山色画在地形着色器里——js/art.js「青绿山水」；在这里按像素颜色挑山坡会把枯草、裸土切得斑斑驳驳）
-  const MAP = {}, FIELD = { vignette: 0.28 };
+  const MAP = {}, FIELD = { sat: 0.76, gain: 0.88, contrast: 0.42, leaf: 0.42, toneS: 0.5, toneH: 0.12, glow: 0.1, line: 0.7, stroke: 0.06, cline: 0.34, vignette: 0.36, soften: 0.28 };
   // 华夏之外还没有画：把三维的山河压成同一卷旧绢的调子——彩度收、笔触重，免得比画里的中原还鲜亮
   const FAR = { sat: 0.66, gain: 0.82, contrast: 0.42, leaf: 0.35, toneS: 0.55, toneH: 0.1, glow: 0.08, line: 0.8, lineW: 1.2, stroke: 0.07, cline: 0.4, grain: 0.035, blotch: 0.07, vignette: 0.4, soften: 0.35 };
   const sceneParams = () => { const g = SG.Game; return g && g.battleView ? FIELD : g && g.map && g.map.region === 'world' ? FAR : MAP; };

@@ -249,7 +249,7 @@
         }, { kind: 'ghost' });
         if (!c || c.empty || (mode === 'save' && c.slot === 'auto')) del.setEnabled(false);
         if (mode === 'save') {
-          st.primary = UI().button(F, c ? '记录于「' + c.label + '」' : '记录', () => MenuScreen._doSave(st, c), { kind: 'seal' });
+          st.primary = UI().button(F, '保存', () => MenuScreen._doSave(st, c), { kind: 'seal' });
           if (!c || c.slot === 'auto' || c.slot === 'legacy' || !G() || (SG.Game.strategy && SG.Game.strategy.busy)) st.primary.setEnabled(c ? (c.slot === 'auto' ? '「自动」档在每月初自动写入。' : '指令执行中，请稍候。') : false);
         } else {
           st.primary = UI().button(F, '读　取', () => MenuScreen._doLoad(st, c), { kind: 'seal' });

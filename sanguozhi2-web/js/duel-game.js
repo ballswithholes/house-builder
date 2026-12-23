@@ -6730,7 +6730,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
 .sgd-rib i.m-on::after{color:#ffd24d;}
 .sgd-rib i.m-late::after{color:#d8d0c4;}
 .sgd-rib i.fin{width:auto;min-width:var(--rs);padding:0 8px 0 6px;border-radius:6px;display:flex;gap:4px;border:2px solid #8a2a18;box-shadow:0 0 0 1px rgba(124, 116, 80, .288),0 1px 3px rgba(0,0,0,.45);}
-.sgd-rib i.fin span{font:700 calc(var(--rs)*.4)/1 ${KAI};color:#5a1a0c;letter-spacing:.04em;white-space:nowrap;}
+.sgd-rib i.fin span{font:700 calc(var(--rs)*.4)/1 ${KAI};color:#ffc9a8;text-shadow:0 1px 2px #000;letter-spacing:.04em;white-space:nowrap;}
 .sgd-rib i.fin.ink span{color:#fff4dc;}
 .sgd-rib .sep{flex:none;font:700 calc(var(--rs)*.45)/1 ${SANS};color:rgba(236,206,150,.75);}
 .sgd-rib .sep.fin{color:#f0a050;}
@@ -7555,7 +7555,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
         const hp = h('sgd-hp', '<i class="trail"></i><i class="fill"></i>', info);
         for (let k = 1; k < 4; k++) { const t = document.createElement('i'); t.className = 'tick'; t.style.left = (k * 25) + '%'; t.style.width = '1px'; hp.appendChild(t); }
         const rr = h('sgd-ragerow', null, info);
-        const pchip = h('sgd-pchip ready', '格', rr);
+        const pchip = h('sgd-pchip ready', SG.UIIcons && SG.UIIcons.svg ? SG.UIIcons.svg('defense', null) : '格', rr);
         pchip.title = '格开冷却';
         const rage = h('sgd-rage', '<i></i>', rr);
         const lbl = h('sgd-ragelbl', '怒', rr);
@@ -7697,7 +7697,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       if (cls) s.classList.add(cls);
       if (m !== undefined) {
         s.classList.remove('m-on', 'm-late');
-        if (m) { s.setAttribute('data-m', m); s.classList.add(m === '准' ? 'm-on' : 'm-late'); } else s.removeAttribute('data-m');
+        if (m) { s.setAttribute('data-m', SG.I18n && SG.I18n.isEn() ? (m === '准' ? '✓' : '~') : m); s.classList.add(m === '准' ? 'm-on' : 'm-late'); } else s.removeAttribute('data-m');
       }
       R.dirty = true; R.idleAt = this.realT + 1.4;
       R.el.classList.remove('idle');

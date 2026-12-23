@@ -76,5 +76,17 @@
 "城墙": "City Walls",
 "升为": "is now",
 "街市一新": "A grander city",
-"已至鼎盛": "At its best"
+"已至鼎盛": "At its best",
+"保存": "Save",
+"在野武将": "Free Officers",
+"买下装备给": "Buy & Equip: ",
+"买下装备给{0}": "Buy & Equip",
+"克制": "Strong against",
+"被克": "Weak against",
+"会心 {0}%": "Crit {0}%",
+"守军约 {0} 人，主将{1}。": "About {0} defenders, led by {1}.",
+"守军约 {0} 人{1}": "About {0} defenders{1}",
+"守军约": "Defenders: about",
+"未施展": "Ready",
+"已施展": "Used"
 }

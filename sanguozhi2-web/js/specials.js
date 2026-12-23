@@ -633,8 +633,8 @@
     const sig = list[0];
     // 第八版：招式名悬停 / 长按显示说明
     const tipA = sp => sp.desc && SG.UI && SG.UI.tipAttr ? SG.UI.tipAttr('<b>「' + esc(sp.name) + '」</b><br>' + esc(sp.desc)) : '';
-    const head = '<div>必杀 <span style="color:' + uiColor(sig) + '"' + tipA(sig) + '>「' + esc(sig.name) + '」</span>' +
-      (usedIn(u, sig) ? '<span class="sg-muted">　已施展</span>' : '<span class="sg-good">　未施展</span>') + '</div>';
+    const head = '<div class="sg-bc-sp"><span style="color:' + uiColor(sig) + '"' + tipA(sig) + '>「' + esc(sig.name) + '」</span>' +
+      (usedIn(u, sig) ? '<span class="sg-muted">已施展</span>' : '<span class="sg-good">未施展</span>') + '</div>';
     if (list.length === 1) return head;
     // 习得的招式压成一行：可用的着色，已施展的灰显划线（情报卡在横屏手机上也不至过长）；宝具另起一行
     const line = arr => arr.map(sp => usedIn(u, sp)
