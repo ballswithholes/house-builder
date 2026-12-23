@@ -121,9 +121,9 @@
       if (!this.ready || this.act || !k) return;
       if (this.card) this.card.remove();
       this.zone = k; this.toggleDock(false); this._over(k); this.root.classList.add('is-near'); sfx('ui-page', 0.5);
-      const [x, y] = PC.mark(k), sx = PC.mirrored ? 100 - x : x, side = sx < 50 ? -1 : 1, z = 1.45;      // side：建筑让到哪一边，签在另一边
+      const [x, y] = PC.mark(k), sx = PC.is3d ? PC.sign(k)[0] * 100 : PC.mirrored ? 100 - x : x, side = sx < 50 ? -1 : 1, z = 1.45;      // side：建筑让到哪一边，签在另一边
       const f = side * 0.17 * (PC.mirrored ? -1 : 1);
-      PC.look(x / 100 - f * Math.min(1, innerWidth / innerHeight / 1.5) * 0.97 / z, y / 100, z);
+      if (PC.is3d) PC.focus(k, side); else PC.look(x / 100 - f * Math.min(1, innerWidth / innerHeight / 1.5) * 0.97 / z, y / 100, z);
       this.card = el('div', 'sg-pc-card ' + (side < 0 ? 'is-r' : 'is-l'), null, this.root); this._cardKey = '';
       this._card();
     }
@@ -235,13 +235,13 @@
       const W = this.w, H = this.h, u = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, short = H < 560, top = short ? 70 : 6.6 * u, put = [];
       const bottom = H - (short ? 84 : 9.2 * u);
       for (const k of KEYS) {
-        const b = this.signs[k], [x0, y0] = PC.spot(...PC.mark(k)), x = clamp(x0 * W, 30, W - 30), y = clamp(y0 * H, top, bottom);
-        const no = Math.abs(x - x0 * W) > 60 || Math.abs(y - y0 * H) > 70 || put.some(q => Math.hypot(q[0] - x, q[1] - y) < (short ? 40 : 48));
+        const b = this.signs[k], [x0, y0, seen] = PC.sign(k), x = clamp(x0 * W, 30, W - 30), y = clamp(y0 * H, top, bottom);
+        const no = !seen || Math.abs(x - x0 * W) > 60 || Math.abs(y - y0 * H) > 70 || put.some(q => Math.hypot(q[0] - x, q[1] - y) < (short ? 40 : 48));
         if (!no) put.push([x, y]);
         b.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-50%)'; b.style.visibility = no ? 'hidden' : '';
       }
     }
-    _mid(k) { const [x, y] = PC.spot(...PC.mark(k)); return [x * this.w, y * this.h]; }
+    _mid(k) { const [x, y] = PC.sign(k); return [x * this.w, y * this.h]; }
 
     // ---------------------------------------------------------------- 火花 --
     burst(x, y, n, f, tone, t) {

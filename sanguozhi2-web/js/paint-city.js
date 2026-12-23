@@ -2,8 +2,8 @@
 /* ==========================================================================
    三国志-霸王的世界 · 网页版 · 画中的城（SG.PaintCity）—— 只管画，界面在 js/paint-city-view.js
 
-   一座城三幅画（邑、县城、都会）× 四季，每幅带一张深浅图：画贴在它自己的起伏上，从画家站的地方看，与原画分毫不差；
-   镜头一动就有前后。所以「画」与「立体」是同一个场景：切换只是镜头绕过去、再绕回来。
+   一座城三幅画（邑、县城、都会）× 四季，每幅带一张深浅图：画贴在它自己的起伏上，从画家站的地方看，与原画分毫不差。
+   立体是另一座真搭起来的城（js/city3d.js），与画同一处布局、同在一片山川里：换的时候镜头先正对着画，画与模型对化，再绕开。
    前面的东西（墙、树、屋）与后面的街道分两层，后层在遮住的地方补了画，转开也不露白。
    城外是真的周遭：js/city-land.js 按这座城在天下图上的位置铺开山川、海港、林木与天。街上的人在 js/city-folk.js。
 
@@ -11,7 +11,8 @@
      .show(幅 1–3, 季 0–3, [已长成下一幅的建筑], 哪一套, 在哪里) → Promise<bool>   十二套见 SETS；在哪里 = { region, x, y, key }
      .step(t, dt) .render(renderer) .size(w, h)
      .look / .home / .zoom / .pan / .parallax          镜头（1/倍率 与位置一起走：放缩时指着的那一点不动）
-     .orbit(dx, dy) .solid(true|false) .is3d           立体：绕着看；回到画里先由最近的一边转正
+     .orbit(dx, dy) .solid(true|false) .is3d           立体：绕一整圈、走进街里；回到画里先由最近的一边转正
+     .focus(建筑, 偏左 -1 | 偏右 1) .sign(建筑) → [x, y, 看得见]   两种看法都能用
      .pick(sx, sy) → 建筑 | null · .spot(x%, y%) → 屏幕 0–1 · .mark(key) · .hover(key)
      .grow(key, 秒, 完) · .rise(秒, 完) · .flash(v) · .still()（留住眼前这一帧，下一幅从墨里化出来）
      .dress({ night, mirror, grade, reveal })
@@ -54,7 +55,7 @@
   const F = 1.25, VH = 0.165, AS = 1.5, CH = 0.645, TL = Math.atan((0.5 - VH) / F), cT = Math.cos(TL), sT = Math.sin(TL), KD = CH * F / cT;
   const WX = 0.18, WY = 0.10, WK = 0.64;                                 // 宽画（城外还有一圈）里原画的位置
   const V0 = 100 / 1024, VK = 1024 / 880, GW = 384, GH = 220, LO = Math.log(0.05);
-  const far = z => (z > 4 ? 4 + (z - 4) * 0.35 : z);                     // 远处沿视线收拢：画面不变，转着看时不至于拖得太长
+  const far = z => z;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
   const at = (u, v, z, o) => { const x = (u - 0.5) * AS / F, y = (0.5 - v) / F; o[0] = x * z; o[1] = CH + (y * cT - sT) * z; o[2] = -(cT + y * sT) * z; return o; };
   const plane = v => far(KD / Math.max(0.03, v - VH));                   // 平地在画上这一行有多远
@@ -77,7 +78,7 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * vec4( vW, 1.0 );
 }`;
   const TOWN_FS = RAYS + `
-varying vec3 vW, vL; varying float vK; uniform sampler2D A, B, Ab, Bb, Am, Bm, H0, H1, H2, G0, G1, G2; uniform float near, sweep, lift, sway, duo, turned; uniform vec4 g0, g1, g2, h0, h1, h2; uniform vec2 y0[10];
+varying vec3 vW, vL; varying float vK; uniform sampler2D A, B, Ab, Bb, Am, Bm, H0, H1, H2, G0, G1, G2; uniform float near, sweep, lift, sway, duo; uniform vec4 g0, g1, g2, h0, h1, h2; uniform vec2 y0[10];
 #define t pmT
   float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
   float L(vec2 u){return dot(texture2D(B,inWide(u)).rgb,vec3(.3,.59,.11));}
@@ -100,7 +101,7 @@ varying vec3 vW, vL; varying float vK; uniform sampler2D A, B, Ab, Bb, Am, Bm, H
   void main() {
     vec2 v = inPaint( vW ), w = inWide( v ), sc = vec2( vW.x, - vW.z ); float side = 1.0 - smoothstep( 0.10, 0.20, max( - v.x, v.x - 1.0 ) );
     // 凡是前后错开的地方，每一点只归它自己的那一面：近的归近面，远的归远面，中间裁开
-    if ( near > -0.5 ) { vec2 l = vL.xy / vL.z; float b = vK > 0.5 ? texture2D( Bm, w ).b : texture2D( Am, w ).b, g = l.x - l.y, e = ( b - l.y ) / max( g, 0.001 ), m = 0.30 * turned; if ( g > 0.008 && ( near > 0.5 ? e < 0.5 + m || e > 1.5 + 9.0 * ( 1.0 - turned ) : g > 0.055 * ( 1.0 - turned ) && e >= 0.5 - m ) || g <= 0.008 && near < 0.5 ) discard; }
+    if ( near > -0.5 ) { vec2 l = vL.xy / vL.z; float b = vK > 0.5 ? texture2D( Bm, w ).b : texture2D( Am, w ).b, g = l.x - l.y, e = ( b - l.y ) / max( g, 0.001 ); if ( g > 0.008 && ( near > 0.5 ? e < 0.5 || e > 10.5 : g > 0.055 && e >= 0.5 ) || g <= 0.008 && near < 0.5 ) discard; }
     vec4 a0 = texture2D( H0, v ) * side, a1 = texture2D( H1, v ) * side, a2 = texture2D( H2, v ) * side;
     vec2 o = vec2( a0.r * ( sin( v.x * 46.0 + v.y * 30.0 - t * 2.2 ) * 0.6 + sin( v.x * 120.0 - t * 3.4 ) * 0.4 ) * 0.0008 * sway, 0.0 );
     vec4 p = part( A, Ab, Am, w, o ); vec3 c = p.rgb; float al = p.a, hot = 0.0, sk = 0.0, rise = dot( a0, h0 ) + dot( a1, h1 ) + dot( a2, h2 );
@@ -131,7 +132,7 @@ varying vec3 vW, vL; varying float vK; uniform sampler2D A, B, Ab, Bb, Am, Bm, H
   const BALMY = { arab: 1, india: 1, seasia: 1, africa: 1 }, MONSOON = { india: 1, seasia: 1, africa: 1 };      // 没有雪的地方冬天照常下田；热带的夏天是雨季
   const S = { st: 1, q: 0, set: 'c', G: new Float32Array(12), grow: [], sweep: 0, night: 0, town: null, next: null, folk: null, cam: null, right: [1, 0, 0], up: [0, cT, -sT], mir: 1 };
   let scene = null, cam = null, sheets = [], folkMesh = null, land = null, on = false, turn = 0, sweepT = null, hov = -1, lift = 0, rev = 1, grade = [1, 1, 1], asp = 1.78, rate = 4.2, par = [0, 0, 1], win = [0.5, 0.5, 1, 1];
-  let view = { x: 0.5, y: 0.45, u: 1 }, goal = { x: 0.5, y: 0.45, u: 1 }, pose = { yaw: 0, pit: 0, d: 1 }, aim = { yaw: 0, pit: 0, d: 1 }, solid = false, ease = 3, busy3 = 0;
+  let view = { x: 0.5, y: 0.45, u: 1 }, goal = { x: 0.5, y: 0.45, u: 1 }, solid = false;
   const H = new Float32Array(12), G = S.G, own = {}, L4 = a => new THREE.Vector4(a, a, a, a);
   const feel = () => (S.q === 3 && BALMY[S.set] ? 0 : S.q);
 
@@ -267,7 +268,7 @@ varying vec3 vW, vL; varying float vK; uniform sampler2D A, B, Ab, Bb, Am, Bm, H
     if (scene) return Promise.resolve(true);
     const Q = SG.Land; scene = new THREE.Scene(); cam = S.cam = new THREE.PerspectiveCamera(); cam.matrixAutoUpdate = false;
     const no = { value: null }, U = S.U = { A: { value: null }, B: { value: null }, Ab: { value: null }, Bb: { value: null }, Am: { value: null }, Bm: { value: null }, H0: { value: null }, H1: { value: null }, H2: { value: null }, G0: { value: null }, G1: { value: null }, G2: { value: null },
-      sweep: { value: 0 }, lift: { value: 0 }, sway: { value: 1 }, duo: { value: 0 }, turned: { value: 0 }, g0: { value: L4(0) }, g1: { value: L4(0) }, g2: { value: L4(0) }, h0: { value: L4(0) }, h1: { value: L4(0) }, h2: { value: L4(0) }, y0: { value: null } };
+      sweep: { value: 0 }, lift: { value: 0 }, sway: { value: 1 }, duo: { value: 0 }, g0: { value: L4(0) }, g1: { value: L4(0) }, g2: { value: L4(0) }, h0: { value: L4(0) }, h1: { value: L4(0) }, h2: { value: L4(0) }, y0: { value: null } };
     const mk = near => { const m = new THREE.Mesh(new THREE.BufferGeometry(), Q.shader(TOWN_VS, TOWN_FS, Object.assign({}, Q.BLEND, { depthWrite: near >= 0 }), Object.assign({ near: { value: near } }, U))); m.geometry.setAttribute('uv0', near < 0 ? uvS : uvA); if (near < 0) m.geometry.setIndex(idxS); m.frustumCulled = false; m.renderOrder = near - 6; m.name = 'Town' + near; scene.add(m); return m; };
     sheets = [[mk(-1), 'zS', 0], [mk(0), 'zM', 4], [mk(1), 'zM', 1]];
     folkMesh = SG.CityFolk.mesh(S, api); scene.add(folkMesh);
@@ -284,10 +285,11 @@ varying vec3 vW, vL; varying float vK; uniform sampler2D A, B, Ab, Bb, Am, Bm, H
     const my = ++turn, w = SETS.includes(who) ? who : 'c'; await start();
     const [A, B, folk, La] = await Promise.all([load(stage, season, w), stage < 3 ? load(stage + 1, season, w).catch(() => null) : null, SG.CityFolk.dress(w), where && !(land && land.key === (where.key + season + w + S.mir)) ? SG.CityLand.make(where, { S, api, set: w, season, mirror: S.mir < 0 }).then(l => { l.key = where.key + season + w + S.mir; return l; }).catch(e => { console.warn('CityLand: ' + e.message); return null; }) : land]);
     if (my !== turn) { if (La && La !== land) La.dispose(); return false; }
+    S.key = where ? where.key : who; const was3 = D3.want;
     S.folk = folk; S.st = stage; S.q = season; S.set = w; S.town = A; S.next = B;
     if (La !== land) { if (land) { scene.remove(land.group); land.dispose(); } land = La; if (land) scene.add(land.group); }
     G.fill(0); for (const k of done || []) { G[KEY.indexOf(k)] = 1; if (stage === 1 && (k === 'recruit' || k === 'train')) G[2] = G[3] = 1; }
-    S.grow = []; S.sweep = 0; sweepT = null; on = true; hov = -1; H.fill(0); wear();
+    S.grow = []; S.sweep = 0; sweepT = null; on = true; hov = -1; H.fill(0); wear(); if (was3 || D3.city) { D3.key = ''; await model().catch(() => {}); if (D3.show && land) land.round(true); }
     // 只留眼前用着的画
     const keep = [A.p.k, B && B.p.k]; for (const k in paint) if (!keep.includes(k)) { paint[k].then(p => { p.a.dispose(); p.b.dispose(); }, () => {}); delete paint[k]; }
     return true;
@@ -302,24 +304,51 @@ varying vec3 vW, vL; varying float vK; uniform sampler2D A, B, Ab, Bb, Am, Bm, H
     const k = smooth(0.85, OUT(), g.u), lo = (a, b) => a + (b - a) * k;
     g.x = m(lo(-0.12, EU[0]), lo(1.12, EU[1]), g.x, w); g.y = m(lo(-0.10, EV[0]), lo(1.08, EV[1]), g.y, h);
   }
-  const PIV = [0.12, 0, -2.45], _m = new THREE.Matrix4(), _e = new THREE.Euler(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _w = new THREE.Vector3(), _p = new THREE.Vector4();
+  const _m = new THREE.Matrix4(), _e = new THREE.Euler(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _w = new THREE.Vector3(), _p = new THREE.Vector4();
+  // ---------------------------------------------------------------- 立体的城：何时搭、何时化进化出 --
+  // want 想看哪一种；show 眼前是不是模型；e 镜头离画家那里多远（0 就在那里，1 自由）；fade 前一种样子还剩多少
+  const D3 = { city: null, key: '', job: null, want: false, show: false, e: 0, fade: 0, fog: 2.57, rig: null, off: 0, offG: 0, hold: 0 };
+  const lv3 = () => Object.fromEntries(KEY.map((k, i) => [k, Math.min(3, S.st + (G[i] >= 1 ? 1 : 0))]));
+  function model() {
+    const lv = lv3(), key = [S.set, S.q, S.key, S.mir, ...KEY.map(k => lv[k])].join(); if (!SG.City3D) return Promise.reject(new Error('no City3D')); if (D3.key === key && D3.job) return D3.job;
+    D3.key = key; let seed = 11; for (const ch of String(S.key)) seed = (seed * 31 + ch.charCodeAt(0)) % 2147483647;
+    return (D3.job = SG.City3D.make({ set: S.set, feel: feel(), season: S.q, lv, seed, land, state: S, api }).then(c => { if (D3.key !== key || !on) { c.dispose(); return null; } if (D3.city) { scene.remove(D3.city.group); D3.city.dispose(); } D3.city = c; c.group.visible = false; scene.add(c.group); return c; }).catch(e => { console.warn('City3D: ' + e.message); D3.job = null; D3.key = ''; throw e; }));
+  }
+  function drop3() { D3.key = ''; D3.job = null; D3.show = D3.want = solid = false; D3.e = D3.fade = 0; if (D3.city) { scene.remove(D3.city.group); D3.city.dispose(); D3.city = null; } if (land) land.round(false); }
+  /** 留住眼前这一帧，让它慢慢化开。 */
+  function melt() { if (rev < 1) return; const R = SG.Gfx.renderer; render(R); veil.keep(); D3.fade = 1; }
+  function step3(t, d) {
+    if (D3.fade > 0) D3.fade = Math.max(0, D3.fade - d / 0.7);
+    if (D3.want && !D3.show && D3.city && rev >= 0.98 && Math.abs(view.u - goal.u) + Math.abs(view.x - goal.x) + Math.abs(view.y - goal.y) < 0.02) { melt(); D3.show = true; D3.hold = 0.35; if (land) { land.round(true); } }
+    if (D3.show) {
+      if (D3.hold > 0) D3.hold -= d; else D3.e = clamp(D3.e + (D3.want ? d / 1.7 : -d / 1.5), 0, 1);
+      if (!D3.want && D3.e <= 0) { aimCamera(); melt(); D3.show = false; if (land) { land.round(false); land.facing(0); } }
+      D3.rig.step(d); D3.off += (D3.offG - D3.off) * (1 - Math.exp(-d * 4)); if (D3.city) D3.city.update(t, d, cam);
+    }
+  }
   function aimCamera() {
-    const [vw, vh] = FIT(), w = vw * view.u, h = vh * view.u, k = 0, n = 0.12, f = 90;
-    win = [view.x + par[0] * k, view.y + par[1] * k, w, h];
-    // 画就是画：镜头永远站在画家站的地方，一丝不弯（要绕着看用 js/city3d.js 的真模型）
-    const yaw = pose.yaw, pit = pose.pit;
-    _q.setFromEuler(_e.set(-pit, -yaw, 0, 'YXZ')); _v.set(-PIV[0], CH - PIV[1], -PIV[2]).applyQuaternion(_q).multiplyScalar(pose.d); cam.position.set(PIV[0] + _v.x, PIV[1] + _v.y, PIV[2] + _v.z); if (cam.position.y < 0.12) cam.position.y = 0.12;
-    cam.quaternion.copy(_q).multiply(new THREE.Quaternion().setFromAxisAngle(_v.set(1, 0, 0), -TL)); cam.updateMatrix(); cam.updateMatrixWorld(true);
-    const l = (win[0] - w / 2 - 0.5) * AS / F * n, r = (win[0] + w / 2 - 0.5) * AS / F * n, tp = (0.5 - win[1] + h / 2) / F * n, b = (0.5 - win[1] - h / 2) / F * n;
+    const [vw, vh] = FIT(), sm = D3.e * D3.e * D3.e * (D3.e * (D3.e * 6 - 15) + 10), three = D3.show && D3.rig, L = (a, b) => a + (b - a) * sm; let w = vw * view.u, h = vh * view.u, X = view.x, Y = view.y, n = 0.12, f = 110;
+    if (three) {
+      // 画家的镜头也写成「看着哪里、多远、多斜」，两头直接过渡
+      const a = D3.rig.HOME, b = D3.rig.view, yaw = L(0, b.yaw), pit = L(a.pit, b.pit), dd = a.d * Math.pow(b.d / a.d, sm), x = L(a.x, b.x), y = L(a.y, b.y), z = L(a.z, b.z), c = Math.cos(pit);
+      cam.position.set(x + Math.sin(yaw) * c * dd, y + Math.sin(pit) * dd, z + Math.cos(yaw) * c * dd); const lo = D3.city.H(cam.position.x, cam.position.z) + 0.05; if (cam.position.y < lo) cam.position.y = lo;
+      cam.quaternion.setFromEuler(_e.set(-pit, yaw, 0, 'YXZ')); w = L(w, vw); h = L(h, vh); X = L(X, 0.5 + D3.off * S.mir); Y = L(Y, 0.5); n = L(0.12, clamp(dd * 0.04, 0.015, 0.12)); D3.fog = L(2.57, Math.max(2.57, dd)); if (land) land.facing(yaw);
+    } else { cam.position.set(0, CH, 0); cam.quaternion.setFromAxisAngle(_v.set(1, 0, 0), -TL); }
+    win = [X, Y, w, h]; cam.updateMatrix(); cam.updateMatrixWorld(true);
+    const l = (X - w / 2 - 0.5) * AS / F * n, r = (X + w / 2 - 0.5) * AS / F * n, tp = (0.5 - Y + h / 2) / F * n, b = (0.5 - Y - h / 2) / F * n;
     cam.projectionMatrix.makePerspective(l, r, tp, b, n, f); if (S.mir < 0) cam.projectionMatrix.premultiply(_m.makeScale(-1, 1, 1)); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); cam.near = n; cam.far = f;
     const e = cam.matrixWorld.elements; S.right = [e[0], e[1], e[2]]; S.up = [e[4], e[5], e[6]];
   }
+  const toScreen = (x, y, z) => { _p.set(x, y, z, 1).applyMatrix4(cam.matrixWorldInverse).applyMatrix4(cam.projectionMatrix); return [_p.x / _p.w * 0.5 + 0.5, 0.5 - _p.y / _p.w * 0.5, _p.w > 0.02]; };
+  /** 屏幕上一点的视线。 */
+  const beam = (sx, sy) => { _w.set(sx * 2 - 1, 1 - sy * 2, 0.5).applyMatrix4(cam.projectionMatrixInverse).applyMatrix4(cam.matrixWorld).sub(cam.position).normalize(); return _w; };
+  function hitGround(sx, sy) { const v = beam(sx, sy), p = cam.position, Hh = D3.city.H; for (let t = 0.05; t < 14; t += 0.05) { const y = p.y + v.y * t, x = p.x + v.x * t, z = p.z + v.z * t; if (y <= Hh(x, z)) return { x, y, z }; } return null; }
   const P3 = [0, 0, 0];
-  function screen(x, y, z) { at(x / 100, y / 100, z, P3); _p.set(P3[0], P3[1], P3[2], 1).applyMatrix4(cam.matrixWorldInverse).applyMatrix4(cam.projectionMatrix); return [_p.x / _p.w * 0.5 + 0.5, 0.5 - _p.y / _p.w * 0.5]; }
+  function screen(x, y, z) { at(x / 100, y / 100, z, P3); return toScreen(P3[0], P3[1], P3[2]); }
   const spot = (x, y) => (cam ? screen(x, y, depth(x, y)) : [0.5, 0.5]);
   const inside = (x, y, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > y !== p[j][1] > y && x < ((p[j][0] - p[i][0]) * (y - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
   function pick(sx, sy) {
-    if (!on) return null;
+    if (!on) return null; if (D3.show) return D3.city.ray(cam.position, beam(sx, sy));
     for (const k of ['attack', 'appoint', 'search', 'smith', 'train', 'recruit', 'trade', 'farm', 'houses', 'build']) {
       const z = depth(...MARK[k][S.st - 1]);
       if (POLY[k][S.st - 1].some(p => { let mx = 0, my = 0; for (const a of p) { mx += a[0] / p.length; my += a[1] / p.length; } const zz = k === 'build' ? depth(mx, my) : z; return inside(sx, sy, p.map(a => screen(a[0], a[1], k === 'farm' || k === 'train' ? plane(a[1] / 100) : zz))); })) return k;
@@ -332,11 +361,12 @@ varying vec3 vW, vL; varying float vK; uniform sampler2D A, B, Ab, Bb, Am, Bm, H
     tex: null, mesh: null, have: false,
     init() {
       this.mat = SG.Land.shader('varying vec2 s; void main() { s = position.xy * 0.5 + 0.5; gl_Position = vec4( position.xy, 0.0, 1.0 ); }', `
-varying vec2 s; uniform sampler2D was; uniform float rv, has;
+varying vec2 s; uniform sampler2D was; uniform float rv, has, xf;
 void main() {
+  if ( xf > 0.0 ) { gl_FragColor = vec4( texture2D( was, s ).rgb * xf, xf ); return; }
   float z = rv * 1.75 - .12 - length( ( s - .5 ) * vec2( 1.6, 1. ) ) - ( texture2D( lZ, s * vec2( .27, .18 ) ).r * .6 + texture2D( lZ, s * vec2( 1.2, .8 ) ).g * .4 ) * .42, a = 1. - smoothstep( .02, .26, z ); if ( a < .004 ) discard;
   vec3 ink = vec3( .05, .045, .04 ), c = mix( ink, texture2D( was, s ).rgb, has * ( 1. - smoothstep( -.10, .02, z ) ) ); gl_FragColor = vec4( c * a, a );
-}`, Object.assign({}, SG.Land.BLEND, { depthTest: false }), { was: { value: null }, rv: { value: 0 }, has: { value: 0 } });
+}`, Object.assign({}, SG.Land.BLEND, { depthTest: false }), { was: { value: null }, rv: { value: 0 }, has: { value: 0 }, xf: { value: 0 } });
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); this.mesh = new THREE.Mesh(g, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 99; scene.add(this.mesh);
     },
     keep() {
@@ -349,7 +379,7 @@ void main() {
   function still() {
     if (!scene) return; const R = SG.Gfx.renderer;
     if (on) render(R); else R.render(SG.Gfx.scene, SG.Gfx.camera);
-    veil.keep(); rev = 0;
+    veil.keep(); rev = 0; D3.fade = 0;
   }
 
   // ---------------------------------------------------------------- 每帧 --
@@ -357,8 +387,7 @@ void main() {
   let T = 0;
   function step(t, d) {
     if (!on) return false; T = t;
-    const e = 1 - Math.exp(-d * rate), e3 = 1 - Math.exp(-d * ease); for (const k in goal) view[k] += (goal[k] - view[k]) * e; for (const k in aim) pose[k] += (aim[k] - pose[k]) * e3;
-    if (!solid && Math.abs(pose.yaw) + Math.abs(pose.pit) + Math.abs(pose.d - 1) < 0.0006) { pose.yaw = pose.pit = 0; pose.d = 1; }
+    const e = 1 - Math.exp(-d * rate); for (const k in goal) view[k] += (goal[k] - view[k]) * e;
     for (let i = 0; i < N; i++) H[i] += ((i === hov ? 1 : 0) - H[i]) * (1 - Math.exp(-d * 10));
     for (let i = S.grow.length - 1; i >= 0; i--) { const g = S.grow[i]; g.a += d / g.d; for (const z of g.z) G[z] = clamp(g.a, 0.001, 1); if (g.a >= 1) { S.grow.splice(i, 1); if (g.done) g.done(); } }
     if (sweepT) {
@@ -369,8 +398,8 @@ void main() {
         if (f) f();
       }
     }
-    lift *= Math.exp(-d * 2.6); aimCamera(); if (land) land.update(t, d);
-    folkMesh.visible = !sweepT && !!S.folk; if (folkMesh.visible) SG.CityFolk.update(t);
+    lift *= Math.exp(-d * 2.6); step3(t, d); aimCamera(); if (land) land.update(t, d);
+    folkMesh.visible = !sweepT && !!S.folk && !D3.show; if (folkMesh.visible) SG.CityFolk.update(t);
     return true;
   }
   const U0 = ['pmK', 'pmT', 'pmWin', 'pmNit'], U1 = ['pmTint', 'pmMist', 'pmEye', 'pmFog'], kept = {};
@@ -379,35 +408,44 @@ void main() {
     const Q = SG.Land.U, U = S.U, n = S.night, mist = MIST[land ? land.sky : 'fair'], g4 = (v, a, o) => v.set(a[o], a[o + 1], a[o + 2], a[o + 3]);
     for (const k of U0) kept[k] = Q[k].value; for (const k of U1) { if (!own[k]) own[k] = Q[k].value.clone(); kept[k] = Q[k].value; Q[k].value = own[k]; }
     const tone = S.tone = grade.map((v, i) => v * (1 - n * (1 - NIGHT[i])));
-    Q.pmK.value = 0; Q.pmT.value = T; Q.pmWin.value = feel() === 3 ? 1 : 0; Q.pmNit.value = n; own.pmTint.set(...tone); own.pmMist.set(...mist.map((v, i) => v * (1 - n * (1 - NIGHT[i] * 0.55)))); own.pmEye.copy(cam.position); own.pmFog.set(3.5, 19, 0.86);
-    U.sweep.value = S.sweep; U.turned.value = smooth(0.01, 0.06, Math.abs(pose.yaw) + Math.abs(pose.pit)); U.lift.value = lift; U.sway.value = feel() === 3 ? 0 : 1; U.duo.value = S.next && (S.sweep > 0 || G.some(x => x > 0)) ? 1 : 0; for (const i of [0, 1, 2]) { g4(U['g' + i].value, G, i * 4); g4(U['h' + i].value, H, i * 4); }
-    veil.mesh.visible = rev < 1; veil.mat.uniforms.rv.value = rev; if (rev >= 1 && veil.have) veil.drop();
+    Q.pmK.value = 0; Q.pmT.value = T; Q.pmWin.value = feel() === 3 ? 1 : 0; Q.pmNit.value = n; own.pmTint.set(...tone); own.pmMist.set(...mist.map((v, i) => v * (1 - n * (1 - NIGHT[i] * 0.55)))); own.pmEye.copy(cam.position); own.pmFog.set(D3.show ? D3.fog : 2.57, D3.show ? D3.fog + 46 : 46.9, 0.86);
+    U.sweep.value = S.sweep; U.lift.value = lift; U.sway.value = feel() === 3 ? 0 : 1; U.duo.value = S.next && (S.sweep > 0 || G.some(x => x > 0)) ? 1 : 0; for (const i of [0, 1, 2]) { g4(U['g' + i].value, G, i * 4); g4(U['h' + i].value, H, i * 4); }
+    const xf = D3.fade > 0 ? D3.fade * D3.fade * (3 - 2 * D3.fade) : 0; veil.mesh.visible = rev < 1 || xf > 0; veil.mat.uniforms.rv.value = rev; veil.mat.uniforms.xf.value = xf; if (rev >= 1 && xf <= 0 && veil.have) veil.drop();
+    for (const [M] of sheets) M.visible = !D3.show; if (D3.city) { D3.city.group.visible = D3.show; if (D3.show) { D3.city.hover(H); D3.city.shade(R); } }
     try { R.render(scene, cam); } finally { for (const k of U0.concat(U1)) Q[k].value = kept[k]; }
   }
 
   // 看哪里：x、y 是画上的百分比 / 100，z 倍率（以整幅画为 1）
   function look(x, y, z, r) { goal = { x, y, u: 1 / z / 1.16 }; rate = r || 4.2; }
-  function home(now) { goal = { x: 0.5, y: 0.47, u: 1 }; hold(goal); rate = 4.2; if (now) { view = { ...goal }; pose = { yaw: 0, pit: 0, d: 1 }; aim = { ...pose }; solid = false; } }
+  function home(now) { goal = { x: 0.5, y: 0.47, u: 1 }; hold(goal); rate = 4.2; D3.offG = 0; if (now) { view = { ...goal }; if (D3.city || D3.job) drop3(); D3.want = solid = false; } else if (D3.rig && D3.want) D3.rig.go(D3.back || D3.rig.OPEN, 3, D3.city && D3.city.H); D3.back = null; }
   // 以屏幕上的一点为心放缩：那一点始终钉在指针下
   function zoom(f, sx, sy) {
+    if (D3.show) { if (D3.want) D3.rig.zoom(f, f < 1 ? hitGround(sx, sy) : null, D3.city.H); return; }
     if (S.mir < 0) sx = 1 - sx; const [vw, vh] = FIT(), u = clamp(goal.u * f, 1 / 2, OUT()), X = goal.x + (sx - 0.5) * vw * goal.u, Y = goal.y + (sy - 0.5) * vh * goal.u;
     goal = { x: X - (sx - 0.5) * vw * u, y: Y - (sy - 0.5) * vh * u, u }; rate = 9; hold(goal);
   }
-  function pan(dx, dy) { const [vw, vh] = FIT(); goal.x -= dx * S.mir * vw * goal.u; goal.y -= dy * vh * goal.u; rate = 18; hold(goal); }
-  /** 立体时拖动：绕着城看；转到头了就平移。 */
-  const YAW = 0.12, PIT = 0.09;
-  function orbit(dx, dy) {
-    if (!solid) return pan(dx, dy); const y = aim.yaw + dx * S.mir * 1.05, p = aim.pit + dy * 0.62, Y = clamp(y, -YAW, YAW), Pp = clamp(p, -0.03, PIT);
-    aim.yaw = Y; aim.pit = Pp; ease = 14; if (y !== Y || p !== Pp) pan((y - Y) * S.mir / 1.05 * 0.6, (p - Pp) / 0.62 * 0.6);
+  function pan(dx, dy) { if (D3.show) { if (D3.want) D3.rig.pan(dx * S.mir, dy, D3.city.H); return; } const [vw, vh] = FIT(); goal.x -= dx * S.mir * vw * goal.u; goal.y -= dy * vh * goal.u; rate = 18; hold(goal); }
+  /** 立体时拖动：绕着城转，想转几圈转几圈。 */
+  function orbit(dx, dy) { if (!D3.want) return pan(-dx, dy); if (D3.show) D3.rig.orbit(-dx * S.mir, dy, D3.city.H); }
+  function turn3d(v) {
+    if (v === D3.want || v && !SG.City3D) return; D3.want = solid = v; if (!D3.rig) D3.rig = SG.City3D.rig();
+    if (v) { home(); rate = 6; if (!D3.show) { D3.rig.start(); D3.rig.goal.yaw *= S.mir; Object.assign(D3.rig.view, D3.rig.goal); } model().catch(() => { D3.want = solid = false; }); }
+    else { D3.offG = 0; D3.back = null; D3.rig.unwind(); goal = { x: 0.5, y: 0.47, u: 1 }; hold(goal); }
   }
-  function turn3d(v) { solid = v; ease = 2.6; aim = v ? { yaw: -0.09 * S.mir, pit: 0.045, d: 1.01 } : { yaw: 0, pit: 0, d: 1 }; }
+  /** 走到一座建筑跟前；side：让到画面哪一边（签在另一边）。 */
+  function focus(k, side) {
+    const p = D3.city && D3.city.top(k); if (!p || !D3.show) return; const v = D3.rig.goal; D3.back = D3.back || { x: v.x, z: v.z, yaw: v.yaw, pit: v.pit, d: v.d };
+    const near = { appoint: 1.9, build: 1.7, farm: 1.8, houses: 1.5, attack: 1.6, train: 1.4, recruit: 1.5 }[k] || 1.3; D3.offG = -(side || 0) * 0.17 * Math.min(1, asp / 1.5); D3.rig.go({ x: p[0], z: p[2], d: near, pit: 0.36 }, 3.2, D3.city.H);
+  }
+  /** 签立在哪里：画上是标好的点，立体时是那座建筑的顶。 */
+  function sign(k) { const a = spot(...MARK[k][S.st - 1]); if (!D3.show || !D3.city) return [a[0], a[1], true]; const p = D3.city.top(k); if (!p) return [a[0], a[1], false]; const b = toScreen(...p), e = smooth(0, 0.35, D3.e); return D3.e <= 0 ? [a[0], a[1], true] : e < 1 && b[2] ? [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e, true] : b; }
 
   const api = {
     KEY, MARK, POLY, N, SETS, BALMY, MONSOON, F, VH, AS, CH, KD, TL, WX, WY, WK, RAYS, at, far, plane, depth, smooth, clamp, feel, file, texture, store, extra, lean, tones: () => S.tone || [1, 1, 1],
     put(k, v, x) { store[k] = v; if (x) extra[k] = x; },
-    start, show, step, render, still, pick, spot, load: (s, q, w) => start().then(() => load(s, q, w)), look, home, zoom, pan, orbit, solid: turn3d,
-    get is3d() { return solid; }, get ok() { return !!scene && !SG.Gfx.renderer.getContext().isContextLost(); }, get stage() { return S.st; }, get season() { return S.q; }, get on() { return on; }, get mirrored() { return S.mir < 0; }, get zoomed() { return goal.u < 0.9 || solid; }, get land() { return land; }, get state() { return S; }, get camera() { return cam; }, get scene() { return scene; },
-    hide() { on = false; turn++; if (land) { scene.remove(land.group); land.dispose(); land = null; } if (veil.have) veil.drop(); },
+    start, show, step, render, still, pick, spot, sign, focus, model, d3: D3, load: (s, q, w) => start().then(() => load(s, q, w)), look, home, zoom, pan, orbit, solid: turn3d,
+    get is3d() { return D3.want; }, get ok() { return !!scene && !SG.Gfx.renderer.getContext().isContextLost(); }, get stage() { return S.st; }, get season() { return S.q; }, get on() { return on; }, get mirrored() { return S.mir < 0; }, get zoomed() { return goal.u < 0.9 || D3.want; }, get land() { return land; }, get state() { return S; }, get camera() { return cam; }, get scene() { return scene; },
+    hide() { on = false; turn++; drop3(); if (land) { scene.remove(land.group); land.dispose(); land = null; } if (veil.have) veil.drop(); },
     size(w, h) { asp = w / h; hold(goal); hold(view); },
     parallax(x, y, k) { par = [S.mir * x, y, k]; },
     hover(k) { hov = k ? KEY.indexOf(k) : -1; },

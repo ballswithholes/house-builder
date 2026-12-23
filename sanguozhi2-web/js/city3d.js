@@ -1,0 +1,341 @@
+'use strict';
+/* ==========================================================================
+   三国志-霸王的世界 · 网页版 · 立体的城（SG.City3D）
+
+   与画同一处布局、同一套料，但每座屋、楼、墙、田、树都是单独的真模型：可以绕一整圈看，可以走进街里看。
+   几何由 js/city3d-kit.js 搭；料与立牌各十六格在 art/city/mat-<套>.js；街上的人在 js/city3d-folk.js；城外与画共用 js/city-land.js。
+   一座城合成一份几何、一张贴图阵、一张不动的日影：全城三四次绘制。
+
+   SG.City3D.make({ set, season, lv: {建筑: 1–3}, seed, api }) → Promise<city>
+     city = { group, H(x, z), update(t, dt, cam), shade(renderer), ray(o, d) → 建筑, top(建筑) → [x, y, z], hover(权重[]), regrow(建筑, 级, 秒), dispose() }
+   SG.City3D.rig()                看城的镜头：转、推、移、放缩（paint-city.js 用它，并在它与画家的镜头之间过渡）
+   ========================================================================== */
+(function () {
+  const SG = window.SG; if (!SG || typeof THREE === 'undefined' || !SG.CityKit3 || !SG.PaintCity) return;
+  const { Geo, M, C } = SG.CityKit3, A = SG.PaintCity, KEY = A.KEY, Z = Object.fromEntries(KEY.map((k, i) => [k, i])), NONE = 10;
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), mix = (a, b, t) => a + (b - a) * t, smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, PI = Math.PI;
+
+  // ---------------------------------------------------------------- 地势与方位 --
+  // 城墙四角：前墙从 A（左后）到 B（右前），往里 2.6；城心的山在 K
+  const FA = [-1.71, -4.04], FL = 3.866, FX = [0.794, 0.608], FN = [0.608, -0.794], DP = 2.7, YAW = -0.6535;
+  const Q = (f, n) => [FA[0] + FX[0] * f + FN[0] * n, FA[1] + FX[1] * f + FN[1] * n], back = (x, z) => { x -= FA[0]; z -= FA[1]; return [x * FX[0] + z * FX[1], x * FN[0] + z * FN[1]]; };
+  const HILL = Q(1.76, 1.52), GATE = 2.595;
+  /** 画上的一点（百分比）落在平地上的哪里。 */
+  const cT = Math.cos(A.TL), sT = Math.sin(A.TL);
+  const W = (u, v) => { u /= 100; v /= 100; const z = A.KD / Math.max(0.05, v - A.VH); return [(u - 0.5) * A.AS / A.F * z, -(cT + (0.5 - v) / A.F * sT) * z]; };
+  // 城的地界（墙外留一圈，前面到大路外）
+  const EDGE = [W(-24, 50), W(-26, 66), W(-24, 86), W(-6, 104), W(22, 118), W(60, 124), W(98, 124), W(122, 112), W(128, 88), W(130, 68), Q(FL + 0.55, 0.9), Q(FL + 0.5, DP + 0.45), Q(1.8, DP + 0.55), Q(-0.28, DP + 0.32), Q(-0.32, 1.2), Q(-0.32, 0.0)];
+  function edge(x, z) { let d = 1e9, c = false; for (let i = 0, j = EDGE.length - 1; i < EDGE.length; j = i++) { const a = EDGE[i], b = EDGE[j], ex = b[0] - a[0], ez = b[1] - a[1], t = clamp(((x - a[0]) * ex + (z - a[1]) * ez) / (ex * ex + ez * ez), 0, 1); d = Math.min(d, Math.hypot(x - a[0] - ex * t, z - a[1] - ez * t)); if (a[1] > z !== b[1] > z && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c ? d : -d; }
+
+  const VSH = `
+uniform float pmT, gr[11]; varying vec3 vW, vN, vT; varying vec2 vUv; varying float vA, vG; flat varying vec3 vL;
+`;
+  const LIT = `
+precision highp sampler2DArray; precision highp sampler2DShadow;
+uniform sampler2DArray tM; uniform sampler2DShadow tS; uniform mat4 shM; uniform vec3 sun; uniform float hv[11], snow, shOn; uniform vec3 tint[16], leaf;
+float lit( vec3 w, vec3 n ) {
+  if ( shOn < 0.5 ) return 1.0; vec4 q = shM * vec4( w + n * 0.010, 1.0 ); vec3 p = q.xyz * 0.5 + 0.5; if ( p.x < 0.002 || p.y < 0.002 || p.x > 0.998 || p.y > 0.998 ) return 1.0; p.z -= 0.0008;
+  float s = 0.0, e = 0.00055; for ( int i = 0; i < 4; i ++ ) s += texture( tS, vec3( p.xy + e * ( i == 0 ? vec2( -0.9, -0.3 ) : i == 1 ? vec2( 0.3, -0.9 ) : i == 2 ? vec2( 0.9, 0.3 ) : vec2( -0.3, 0.9 ) ), p.z ) ); return s * 0.25;
+}
+vec3 light( vec3 c, vec3 n, float ao, float s ) { vec3 a = mix( vec3( 0.46, 0.42, 0.42 ), vec3( 0.52, 0.56, 0.64 ), n.y * 0.5 + 0.5 ) * ( 0.42 + 0.58 * ao ); return c * ( a + vec3( 1.02, 0.90, 0.68 ) * max( dot( n, sun ), 0.0 ) * s ); }
+`;
+  const TOWN_VS = `
+attribute vec4 lz, tone;` + VSH + `
+void main() {
+  int i = int( lz.y + 0.5 ); float g = gr[ i ], b = lz.w / 128.0 - 0.5; vec3 p = position; vG = 1.0;
+  if ( g < 1.0 ) { float h = fract( sin( dot( floor( p.xz * 5.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ), k = clamp( g * 1.7 - h * 0.7, 0.0, 1.0 ), e = 1.0 - pow( 1.0 - k, 3.0 ) * cos( k * 9.0 ); p.y = b - 0.03 + ( p.y - b + 0.03 ) * e; vG = k; }
+  vec3 n0 = normal;
+#ifdef USE_INSTANCING
+  p = ( instanceMatrix * vec4( p, 1.0 ) ).xyz; n0 = normalize( mat3( instanceMatrix ) * n0 );
+#endif
+  if ( lz.z > 3.5 ) { float s = sin( pmT * 2.1 + p.x * 21.0 + p.y * 17.0 ) * 0.0035; p.x += s; p.z += s * 1.4 + 0.002; }
+  vW = p; vN = n0; vUv = uv; vL = vec3( lz.x, lz.y, lz.z ); vT = tone.rgb * 2.0079; vA = tone.a; gl_Position = projectionMatrix * viewMatrix * vec4( p, 1.0 );
+}`, TOWN_FS = LIT + `
+varying vec3 vW, vN, vT; varying vec2 vUv; varying float vA, vG; flat varying vec3 vL;
+void main() {
+  vec4 t = texture( tM, vec3( vUv, vL.x ) ); if ( vL.x > 15.5 ) { if ( t.a < 0.42 ) discard; }
+  vec3 n = normalize( vN ); float fl = vL.z; bool flat2 = mod( floor( fl / 2.0 ), 2.0 ) > 0.5, lamp = mod( fl, 2.0 ) > 0.5; if ( flat2 ) n = normalize( vec3( n.x * 0.25, 0.6, n.z * 0.25 ) + sun * 0.5 );
+  float l = dot( t.rgb, vec3( 0.36, 0.50, 0.14 ) ); vec3 c = t.rgb * vT;
+  if ( vL.x < 15.5 ) c *= tint[ int( vL.x + 0.5 ) ]; else if ( vL.x < 24.5 ) c = mix( c, l * leaf * vT, 0.6 * smoothstep( -0.04, 0.10, t.g - t.r * 0.86 ) );
+  float sn = snow * smoothstep( 0.35, 0.75, n.y ) * ( flat2 ? 0.55 : 1.0 ) * smoothstep( 0.16, 0.42, l * 0.55 + texture2D( lZ, vW.xz * 0.9 ).r * 0.75 ); c = mix( c, vec3( 0.90, 0.94, 1.0 ) * ( 0.70 + 0.36 * l ), sn * 0.9 );
+  float s = lit( vW, n ), h = hv[ int( vL.y + 0.5 ) ]; vec3 k = light( pmDrift( c, vec2( vW.x, - vW.z ) * 11.0 ), n, vA, s );
+  k *= 1.0 + 0.16 * h; k += h * vec3( 0.20, 0.135, 0.04 ) * ( 0.35 + pow( 1.0 - abs( dot( n, normalize( pmEye - vW ) ) ), 2.0 ) ); k += ( 1.0 - vG ) * vec3( 0.75, 0.50, 0.18 );
+  k *= pmTint;
+  if ( lamp && pmNit > 0.01 ) { float w = smoothstep( 0.62, 0.85, t.r ) * smoothstep( 0.05, 0.25, t.r - t.b ); if ( vL.x > 3.5 && vL.x < 6.5 ) w = step( 0.30, vUv.x ) * step( vUv.x, 0.73 ) * step( 0.27, vUv.y ) * step( vUv.y, 0.64 ) * smoothstep( 0.42, 0.62, l ) * ( vL.x > 4.5 && vL.x < 5.5 ? 0.0 : 1.0 ); k = mix( k, vec3( 1.25, 0.86, 0.42 ) * ( 0.35 + l ), w * pmNit ); }
+  gl_FragColor = vec4( pmFar( k, vW ), 1.0 );
+}`;
+  // 立牌：绕竖轴朝着镜头，俯看时略往后仰
+  const CARD_VS = `
+attribute vec4 at, op; attribute vec3 ct;` + VSH + `uniform vec4 bx[16]; uniform vec3 sunR; uniform float toSun; varying vec2 vQ; varying float vH;
+void main() {
+  int k = int( op.x + 0.5 ), zi = int( op.y + 0.5 ); vec4 b = bx[ k ]; float w = at.w, h = w * ( b.w - b.y ) / ( b.z - b.x ), g = gr[ zi ]; vec3 R = toSun > 0.5 ? sunR : normalize( vec3( viewMatrix[0][0], 0.0, viewMatrix[2][0] ) );
+  vec3 Fw = vec3( - viewMatrix[0][2], 0.0, - viewMatrix[2][2] ); float dn = clamp( - ( - viewMatrix[1][2] ), 0.0, 1.0 ), up = toSun > 0.5 ? 1.0 : 1.0 - dn * dn * 0.22; Fw = normalize( Fw + vec3( 1e-4, 0.0, 0.0 ) );
+  vec2 q = position.xy; vQ = q; float sw = op.z * sin( pmT * 1.25 + at.x * 5.0 + at.z * 3.0 ) * 0.022 * q.y * h; h *= g < 1.0 ? smoothstep( 0.0, 1.0, g ) : 1.0;
+  vW = at.xyz + R * ( q.x * w + sw ) + vec3( 0.0, q.y * h * up, 0.0 ) + ( toSun > 0.5 ? vec3( 0.0 ) : Fw * q.y * h * dn * 0.45 ); vN = vec3( 0.0, 1.0, 0.0 ); vT = ct; vH = h; vA = 1.0; vG = g;
+  float u = op.w > 0.5 ? 0.5 - q.x : 0.5 + q.x; vUv = vec2( mix( b.x, b.z, u ), mix( b.w, b.y, q.y ) ); vL = vec3( op.x + 16.0, op.y, op.z ); gl_Position = projectionMatrix * viewMatrix * vec4( vW, 1.0 );
+}`, CARD_FS = LIT + `
+varying vec3 vW, vN, vT; varying vec2 vUv, vQ; varying float vA, vG, vH; flat varying vec3 vL;
+void main() {
+  vec4 t = texture( tM, vec3( vUv, vL.x ) ); float a = clamp( ( t.a - 0.45 ) / max( fwidth( t.a ), 0.02 ) + 0.5, 0.0, 1.0 ); if ( a < 0.05 ) discard;
+  float l = dot( t.rgb, vec3( 0.36, 0.50, 0.14 ) ), lf = vL.x < 21.5 ? smoothstep( -0.04, 0.10, t.g - t.r * 0.86 ) : 0.0; vec3 c = mix( t.rgb, l * mix( leaf * vT * 1.06, vT * 1.55, step( 1.06, vT.r ) ), lf * mix( 0.72, 1.0, step( 1.06, vT.r ) ) );
+  c = mix( c, vec3( 0.93, 0.96, 1.0 ) * ( 0.55 + 0.7 * l ), snow * smoothstep( 0.10, 0.62, vQ.y + l * 0.4 - 0.12 ) * 0.86 );
+  float s = lit( vW + vec3( 0.0, 0.02, 0.0 ) + sun * vH * 0.30, vec3( 0.0, 1.0, 0.0 ) ), h = hv[ int( vL.y + 0.5 ) ]; vec3 k = pmDrift( c, vec2( vW.x, - vW.z ) * 11.0 ) * mix( vec3( 0.56, 0.60, 0.68 ), vec3( 1.12, 1.07, 0.97 ), s ) * mix( 0.80, 1.04, smoothstep( 0.0, 0.5, vQ.y ) );
+  k *= 1.0 + 0.16 * h; k += h * vec3( 0.10, 0.07, 0.02 ); gl_FragColor = vec4( pmFar( k * pmTint, vW ), a );
+}`;
+  // 城里的地：草、土、石板、垄，由一张小图说明哪里是哪样
+  const SOIL_VS = `
+attribute float ed; varying float vE; varying vec3 vW, vN; void main() { vE = ed; vW = position; vN = normal; gl_Position = projectionMatrix * viewMatrix * vec4( position, 1.0 ); gl_Position.z -= 0.00025 * gl_Position.w; }`, SOIL_FS = LIT + `
+varying float vE; varying vec3 vW, vN; uniform sampler2D tG; uniform vec4 gb;
+void main() {
+  vec2 p = vW.xz; vec4 z = texture2D( lZ, p * 0.31 ), y = texture2D( lZ, p * 1.7 ); float a = smoothstep( 0.0, 0.16, vE + ( z.r - 0.5 ) * 0.34 + ( y.g - 0.5 ) * 0.10 ); if ( a < 0.01 ) discard;
+  vec3 m = texture2D( tG, ( p - gb.xy ) * gb.zw ).rgb; float w = ( y.r - 0.5 ) * 0.55 + ( z.g - 0.5 ) * 0.35; m = smoothstep( vec3( 0.36 ), vec3( 0.62 ), m + w * step( 0.02, m ) );
+  vec3 g = texture( tM, vec3( p * 4.2, 14.0 ) ).rgb * tint[ 14 ] * mix( vec3( 0.76, 0.82, 0.74 ), vec3( 1.16, 1.06, 0.92 ), z.b ), e = texture( tM, vec3( p * 2.6, 13.0 ) ).rgb * tint[ 13 ] * mix( 0.90, 1.08, z.r ), c = texture( tM, vec3( p * 5.0, 12.0 ) ).rgb * tint[ 12 ];
+  vec3 k = mix( g, e, max( m.r, m.b * 0.85 ) ); k = mix( k, e * vec3( 0.62, 0.55, 0.50 ), m.b * 0.75 ); k = mix( k, c, m.g );
+  vec3 n = normalize( vN ); k = mix( k, vec3( 0.90, 0.94, 1.0 ) * ( 0.80 + 0.2 * z.g ), snow * smoothstep( 0.30, 0.55, z.r * 0.6 + y.b * 0.5 - max( m.r, m.g ) * 0.22 ) * 0.92 );
+  k = light( pmDrift( k, vec2( vW.x, - vW.z ) * 11.0 ), n, 1.0, lit( vW, n ) ); k = pmFar( k * pmTint, vW ); gl_FragColor = vec4( k * a, a );
+}`;
+  const CAST_FS = `precision highp sampler2DArray; uniform sampler2DArray tM; varying vec2 vUv; flat varying vec3 vL; void main() { if ( vL.x > 15.5 && texture( tM, vec3( vUv, vL.x ) ).a < 0.45 ) discard; gl_FragColor = vec4( 1.0 ); }`;
+
+  // ---------------------------------------------------------------- 料 --
+  const mats = {};
+  function stuff(set) {
+    return mats[set] || (mats[set] = (async () => {
+      const k = 'mat-' + set; await A.file(k); const s = A.store[k], n = A.lean() ? 256 : 512, cv = document.createElement('canvas'); cv.width = cv.height = n; const g = cv.getContext('2d', { willReadFrequently: true }), D = new Uint8Array(n * n * 4 * 32);
+      for (let j = 0; j < 2; j++) {
+        const b = await createImageBitmap(bytes(s[j]), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), q = b.width / 4;
+        for (let i = 0; i < 16; i++) { g.clearRect(0, 0, n, n); g.drawImage(b, i % 4 * q, (i >> 2) * q, q, q, 0, 0, n, n); D.set(g.getImageData(0, 0, n, n).data, (j * 16 + i) * n * n * 4); if (i % 8 === 7) await new Promise(r => setTimeout(r)); } b.close();
+      }
+      const t = new THREE.DataArrayTexture(D, n, n, 32); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = Math.min(A.lean() ? 2 : 8, SG.Gfx.renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; SG.Gfx.renderer.initTexture(t); t.image.data = null; t.source.data.data = null;
+      return { t, box: A.extra[k].box, tint: A.extra[k].tint };
+    })().catch(e => { delete mats[set]; throw e; }));
+  }
+  const bytes = d => { const s = atob(d.slice(d.indexOf(',') + 1)), a = new Uint8Array(s.length); for (let i = 0; i < a.length; i++) a[i] = s.charCodeAt(i); return new Blob([a], { type: 'image/webp' }); };
+
+  // ---------------------------------------------------------------- 各地的样子 --
+  /** 每套：三级的墙料、屋顶、殿……（由 STYLE[套] 覆盖） */
+  const BASE = {
+    wall: [M.rubble, M.block, M.block], wallH: [0.20, 0.235, 0.265], merlon: [0, 1, 1],
+    roof: [{ lay: M.thatch }, { lay: M.tile }, { lay: M.tile }], fine: [{ lay: M.thatch }, { lay: M.jade }, { lay: M.gold }], tower: [{ lay: M.thatch }, { lay: M.tile }, { lay: M.jade }], face: [M.plank, M.palace, M.palace], stone: [M.rubble, M.block, M.block],
+    home: [[M.win, M.door], [M.win, M.door], [M.win, M.door]], street: [0, 1, 1], cloths: [[0.98, 0.94, 0.86], [0.50, 0.66, 0.82], [0.96, 0.90, 0.80], [0.86, 0.46, 0.38], [0.62, 0.78, 0.66]],
+  };
+  const STYLE = { c: {} };
+
+  // ---------------------------------------------------------------- 搭一座城 --
+  function town(st, lv, seed, o) {
+    let sd = (seed % 2147483646) + 1; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, R = (a, b) => a + (b - a) * rnd(); for (let i = 0; i < 5; i++) rnd();
+    const pal = lv.appoint, pr = [0.40, 0.52, 0.66][pal - 1], top = [0.62, 0.66, 0.66][pal - 1];
+    const lump = (x, z) => Math.sin(x * 2.1 + 1.3) * Math.cos(z * 1.9 + 0.4) * 0.5 + 0.5;
+    const H = (x, z) => { const d = Math.hypot(x - HILL[0], z - HILL[1]) * (1 + 0.05 * Math.sin(Math.atan2(z - HILL[1], x - HILL[0]) * 3 + 1)); if (d > 1.5) return 0; const t = 1 - smooth(pr, 1.5, d); return top * Math.pow(t, 0.92); };
+    const g = new Geo(), hits = [], tops = {}, F = { ways: [], stalls: [], chat: [], anvils: [], butts: [], posts: [], court: [], beats: [], drill: null, field: null };
+    /** 摆一座：地上一点、朝向、占多大；底落在四角里最低处。 */
+    const put = (k, x, z, yaw, w, d, h, fn, sink) => {
+      const zi = k == null ? NONE : Z[k], c = Math.cos(yaw), s = Math.sin(yaw); let y = H(x, z), lo = y; for (const a of [-1, 1]) for (const b of [-1, 1]) lo = Math.min(lo, H(x + a * w / 2 * c + b * d / 2 * s, z - a * w / 2 * s + b * d / 2 * c)); y = mix(lo, y, 0.5);
+      g.zone = zi; g.base = y; g.at(x, y, z, yaw, G => { if (y - lo > 0.012) G.box(w + 0.03, y - lo + 0.02, d + 0.03, sink === undefined ? M.rubble : sink, { y: lo - y - 0.01, ao: [0.6, 0.9] }); fn(G); }); g.base = 0;
+      if (k != null) hits.push([zi, x, y, z, c, s, w / 2 + 0.02, d / 2 + 0.02, h]); g.zone = NONE; return y;
+    };
+    const mark = (k, x, y, z) => { tops[k] = [x, y, z]; };
+    const tree = (x, z, w, k, t) => { if (edge(x, z) < 0.03) return; g.card(x, H(x, z) - 0.004, z, w, k, { t, flip: rnd() < 0.5 }); };
+    const cobble = [], earth = [], soil = [];
+
+    // ---- 城墙与角楼 ----
+    { const L = lv.build, lay = st.wall[L - 1], h = st.wallH[L - 1], w = [0.075, 0.10, 0.12][L - 1], gw = [0.26, 0.30, 0.37][lv.attack - 1], m = st.merlon[L - 1] ? 0.052 : 0, gy = (x, z) => H(x, z); g.zone = Z.build;
+      const front = [[0, GATE - gw], [GATE + gw, FL]], line = (a, b) => [Q(...a), Q(...b)], wo = { merlon: m, gy, follow: 1, t: st.wallT };
+      g.cityWall(line([0, 0], [front[0][1], 0]), h, w, lay, wo); g.cityWall(line([front[1][0], 0], [FL, 0]), h, w, lay, wo); g.cityWall(line([FL, 0], [FL, DP]), h, w, lay, wo); g.cityWall(line([FL, DP], [0, DP]), h, w, lay, wo); g.cityWall(line([0, DP], [0, 0]), h, w, lay, wo);
+      const seg = (f, n, yaw, l) => { const p = Q(f, n); hits.push([Z.build, p[0], 0, p[1], Math.cos(yaw), Math.sin(yaw), l / 2, 0.08, h + 0.03]); }; seg((GATE - gw) / 2, 0, YAW, GATE - gw); seg((GATE + gw + FL) / 2, 0, YAW, FL - GATE - gw); seg(FL, DP / 2, YAW + PI / 2, DP); seg(FL / 2, DP, YAW, FL); seg(0, DP / 2, YAW + PI / 2, DP);
+      const tw = (f, n, r, big) => { const p = Q(f, n), y = H(...p); put('build', p[0], p[1], YAW, r * 2, r * 2, h * 1.8, G => { st.turret ? st.turret(G, L, r, h, big) : turret(G, L, r, h, big, st); }); return y; };
+      tw(FL, 0, [0.125, 0.15, 0.175][L - 1], 1); tw(0, 0, [0.09, 0.11, 0.13][L - 1], L > 1); tw(FL, DP, [0.09, 0.12, 0.14][L - 1], L > 1); tw(0, DP, [0.09, 0.12, 0.14][L - 1], L > 1);
+      if (L > 1) for (const [f, n] of [[1.35, 0], [FL, 1.35], [2.6, DP], [1.2, DP], [0, 1.35]]) tw(f, n, 0.10, L > 2);
+      for (const [f0, n0, f1, n1] of L > 1 ? [[0.17, 0, 1.20, 0], [1.50, 0, GATE - gw - 0.05, 0], [GATE + gw + 0.05, 0, FL - 0.21, 0], [FL, 0.21, FL, 1.20], [FL, 1.50, FL, DP - 0.17], [0, 0.17, 0, 1.20], [FL - 0.17, DP, 2.75, DP]] : [[0.13, 0, GATE - gw - 0.04, 0], [GATE + gw + 0.04, 0, FL - 0.17, 0], [FL, 0.17, FL, DP - 0.13], [0, 0.13, 0, DP - 0.13]]) F.beats.push({ l: [Q(f0, n0), Q((f0 + f1) / 2, (n0 + n1) / 2), Q(f1, n1)], w: 0, top: h + 0.004, hill: 1 });
+      const b = Q(FL, 0); mark('build', b[0], h + [0.20, 0.27, 0.36][L - 1], b[1]);
+    }
+    // ---- 城门 ----
+    { const L = lv.attack, p = Q(GATE, 0), h = [0.215, 0.265, 0.30][L - 1], w = [0.52, 0.60, 0.74][L - 1]; put('attack', p[0], p[1], YAW, w, 0.2, h + 0.25, G => (st.gate || gate)(G, L, w, h, st)); mark('attack', p[0], h + [0.27, 0.28, 0.42][L - 1], p[1]); const gw = [0.17, 0.19, 0.22][L - 1] / 2 + 0.032, gd = -[0.15, 0.20, 0.24][L - 1] / 2 - 0.05; for (const k of [-1, 1]) { const c = Q(GATE + k * gw, gd); F.posts.push([c[0], c[1], YAW]); } }
+    // ---- 山上的府邸 ----
+    { const L = pal, y = put('appoint', HILL[0], HILL[1], YAW * 0.55, pr * 1.5, pr * 1.2, [0.3, 0.4, 0.5][L - 1], G => (st.palace || palace)(G, L, st), st.stone[L - 1]); mark('appoint', HILL[0], y + [0.26, 0.42, 0.56][L - 1], HILL[1]); const a = YAW * 0.55, zc = [0.185, 0.245, 0.315][L - 1]; for (const k of L > 2 ? [-3, -1, 1, 3] : [-1, 1]) { const u = k * [0.075, 0.10, 0.12][L - 1]; F.court.push([HILL[0] + u * Math.cos(a) + zc * Math.sin(a), HILL[1] - u * Math.sin(a) + zc * Math.cos(a), a, L > 2 ? y + 0.056 : undefined]); } }
+    // ---- 学宫、宝塔 ----
+    { const L = lv.search, p = L === 1 ? Q(0.72, 0.09) : Q(0.62, 0.52); put('search', p[0], p[1], YAW, 0.24, 0.24, [0.55, 0.7, 0.85][L - 1], G => (st.academy || academy)(G, L, st)); mark('search', p[0], H(...p) + [0.56, 0.74, 0.94][L - 1], p[1]); }
+    // ---- 铁匠铺 ----
+    { const L = lv.smith, a = W(33, 50.5), b = W(50, 56.5), x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, yaw = -Math.atan2(b[1] - a[1], b[0] - a[0]), w = [0.46, 0.56, 0.66][L - 1], h = [0.078, 0.088, 0.10][L - 1]; put('smith', x, z, yaw, w, 0.15, 0.2, G => (st.smithy ? st.smithy(G, L, w, h, st) : G.smithy(w, 0.13, h, { roof: st.roof[L - 1], stone: st.stone[L - 1], fires: L === 1 ? [-0.24] : L === 2 ? [-0.3, 0.05] : [-0.36, -0.12, 0.12] }))); mark('smith', x, h + 0.15, z); for (const k of [0.12, -0.12, 0.33]) { const u = w * k - 0.026, v = 0.107; F.anvils.push([x + u * Math.cos(yaw) + v * Math.sin(yaw), z - u * Math.sin(yaw) + v * Math.cos(yaw), yaw + PI / 2]); } earth.push(['l', [a, b], 0.26]); }
+    // ---- 市集 ----
+    { const L = lv.trade, V = [[62.5, 65.5], [71, 67.2], [80, 69.3], [89.5, 72]], n = [4, 5, 7][L - 1], a = W(60.5, 64.5), b = W(93, 73), l = Math.hypot(b[0] - a[0], b[1] - a[1]), yaw = -Math.atan2(b[1] - a[1], b[0] - a[0]);
+      for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, x = mix(a[0], b[0], t), z = mix(a[1], b[1], t), w = l / n * 0.80; put('trade', x, z, yaw, w, 0.09, 0.12, G => G.stall(w, 0.072, 0.082, st.cloths[(i + (seed % 5)) % 5], { k: i })); F.stalls.push([x, z, yaw]); }
+      if (L > 1) for (const t of L === 2 ? [0.34, 0.68] : [0.2, 0.5, 0.8]) { const x = mix(a[0], b[0], t) + 0.17 * Math.sin(yaw) * -1 - 0.02, z = mix(a[1], b[1], t) - 0.17 * Math.cos(yaw); put('trade', x, z, yaw, 0.26, 0.13, 0.22, G => (st.shop || shop)(G, L, st)); }
+      const c = W(81, 66); mark('trade', c[0], 0.21, c[1]); earth.push(['l', [W(58, 62), W(70, 71), W(84, 75), W(99, 79)], 0.30]); F.ways.push({ l: [W(57, 60), W(64, 67.5), W(76, 73.2), W(90, 77), W(105, 82)], w: 0.15, k: 2.2 });
+    }
+    // ---- 营房与校场 ----
+    { const a = lv.recruit, b = lv.train, one = a === 1 && b === 1, quad = one ? [[44.5, 84], [64, 73], [104, 80.5], [93, 99]] : [[39, 82.5], [47, 71.5], [97, 83.5], [86, 98.5]], q = quad.map(p => W(...p)), L4 = (s, t) => { const A0 = [mix(q[0][0], q[1][0], t), mix(q[0][1], q[1][1], t)], B0 = [mix(q[3][0], q[2][0], t), mix(q[3][1], q[2][1], t)]; return [mix(A0[0], B0[0], s), mix(A0[1], B0[1], s)]; };
+      const yaw = -Math.atan2(q[3][1] - q[0][1], q[3][0] - q[0][0]); earth.push(['p', q]); g.zone = Z.recruit; g.base = 0; const rg = [q[0], q[3], q[2], q[1], q[0]];
+      if (a === 1) g.fence(rg.slice(0, 2), 0.085, M.stake, { step: 0.10 }), g.fence(rg.slice(2, 5), 0.085, M.stake, { step: 0.10 }); else g.fence(rg.slice(0, 2), 0.10, st.yardWall === undefined ? M.block : st.yardWall, { s: 0.12, w: 0.012, cope: st.roof[a - 1].lay, step: 0.2 }), g.fence(rg.slice(2, 5), 0.10, st.yardWall === undefined ? M.block : st.yardWall, { s: 0.12, w: 0.012, cope: st.roof[a - 1].lay, step: 0.2 });
+      (st.barracks || barracks)(put, g, a, b, L4, yaw, st, one); const c = L4(one ? 0.24 : 0.42, one ? 0.45 : 0.62); if (one) mark('recruit', c[0], 0.17, c[1]); else { const m = W(58, 78.5); mark('recruit', m[0], 0.21, m[1]); }
+      if (one) { const t = L4(0.80, 0.5); mark('train', t[0], 0.13, t[1]); hits.push([Z.train, t[0], 0, t[1], Math.cos(yaw), Math.sin(yaw), 0.16, 0.14, 0.09]); F.drill = [L4(0.36, 0.16), L4(0.94, 0.16), L4(0.94, 0.70), L4(0.36, 0.70)]; for (const [s, t] of [[0.62, 0.80], [0.74, 0.80]]) F.butts.push([...L4(s, 0.36), ...L4(s, t)]); }
+      else { const y = [[8, 73.5], [30, 66.5], [45, 71], [38, 79.5], [20, 81]].map(p => W(...p)); earth.push(['p', y]); g.zone = Z.train; g.fence(y.slice(0, 3), 0.05, 0, { card: C.rail, step: 0.095 }); g.fence([y[4], y[0]], 0.05, 0, { card: C.rail, step: 0.095 }); const c2 = W(26, 73.5); (st.drill || drill)(put, g, b, st); mark('train', c2[0], 0.14, c2[1]); hits.push([Z.train, c2[0], 0, c2[1], Math.cos(yaw), Math.sin(yaw), 0.30, 0.17, 0.05]); F.drill = [[13, 75], [30.5, 69.4], [40.5, 72.6], [24, 79.2]].map(p => W(...p)); for (const [u, v] of [[24.5, 68.8], [27.8, 68.2], [36, 70.2], [31, 67.8]]) F.butts.push([...W(u - 1.5, v + 4.6), ...W(u, v)]);
+        F.squad = { l: [L4(0.12, 0.24), L4(0.88, 0.24), L4(0.90, 0.40), L4(0.78, 0.56), L4(0.16, 0.56), L4(0.10, 0.40)], w: 0.06, loop: 1 }; }
+    }
+    // ---- 田 ----
+    { const L = lv.farm, big = L === 1 ? [[-17, 54], [2, 45], [47, 62], [2, 73.5]] : [[-17, 56], [3, 44.5], [33, 63], [3, 71]], q = big.map(p => W(...p)), n = [2, 3, 4][L - 1], m = [2, 3, 3][L - 1], at = (s, t) => { const a = [mix(q[0][0], q[1][0], s), mix(q[0][1], q[1][1], s)], b = [mix(q[3][0], q[2][0], s), mix(q[3][1], q[2][1], s)]; return [mix(a[0], b[0], t), mix(a[1], b[1], t)]; }; g.zone = Z.farm; g.base = 0;
+      soil.push(['p', q]); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const e = 0.012, a = i / n + e, b = (i + 1) / n - e, c = j / m + e, d = (j + 1) / m - e, k = (i + j) % 2 && L > 1 ? C.veg : C.wheat; g.crops([at(a, d), at(b, d), at(b, c), at(a, c)], k, { h: k === C.veg ? 0.030 : 0.042, row: k === C.veg ? 0.055 : 0.042, t: o.crop }); }
+      g.fence([q[0], q[3], q[2], q[1]], 0.045, 0, { card: C.rail, step: 0.085 });
+      const h = W(L === 1 ? -5 : -10, L === 1 ? 48 : 49.5), w = [0.21, 0.24, 0.26][L - 1]; put('farm', h[0], h[1], 0.25, w, 0.13, 0.2, G => (st.farmhouse ? st.farmhouse(G, L, w, st) : (G.house(w, 0.12, 0.085, { win: st.home[0][0], door: st.home[0][1], roof: st.roof[0], wt: st.homeT }), G.box(0.03, 0.17, 0.03, M.rubble, { x: w * 0.32, z: -0.02, s: 0.12 }), g.smokes.push(G.w([w * 0.32, 0.18, -0.02]))))); const s = W(L === 1 ? -13 : -2.5, 49.2); put('farm', s[0], s[1], 0, 0.12, 0.12, 0.14, G => G.haystack(0.058, 0.13)); F.field = q; mark('farm', q[3][0] * 0.3 + q[1][0] * 0.7, 0.10, q[3][1] * 0.3 + q[1][1] * 0.7); hits.push([Z.farm, at(0.5, 0.5)[0], 0, at(0.5, 0.5)[1], 1, 0, 0.6, 0.35, 0.03]); earth.push(['l', [h, s], 0.16]);
+    }
+    // ---- 民居：从城门上山的大街，两边一排一排的院落 ----
+    const main = [Q(GATE, 0.08), Q(GATE - 0.06, 0.28), Q(2.30, 0.54)], lanes = [[Q(0.35, 0.42), Q(1.2, 0.36), Q(GATE, 0.44), Q(3.5, 0.42)], [Q(3.45, 0.42), Q(3.42, 1.5), Q(3.3, 2.35), Q(1.8, 2.44), Q(0.4, 2.35), Q(0.34, 1.4), Q(0.35, 0.42)]];
+    { const L = lv.houses, sp = 0.355, cand = []; for (let n = 0.24; n < DP - 0.16; n += 0.30) for (let f = 0.24; f < FL - 0.18; f += sp) { const F = f + ((n * 7 | 0) % 2) * 0.10 + R(-0.03, 0.03), N = n + R(-0.02, 0.02), p = Q(F, N), d = Math.hypot(p[0] - HILL[0], p[1] - HILL[1]); if (F > FL - 0.2 || d < pr + 0.20) continue; if (near(p, main) < 0.15 || lv.search > 1 && Math.hypot(F - 0.62, N - 0.52) < 0.27 || lv.search === 1 && Math.hypot(F - 0.72, N - 0.09) < 0.2) continue; if (Math.min(near(p, lanes[0]), near(p, lanes[1])) < 0.10) continue; cand.push([F, N, p, d]); }
+      const keep = [0.50, 0.88, 1][L - 1]; let best = null;
+      for (const [F, N, p, d] of cand) {
+        if (rnd() > keep) { if (rnd() < 0.8) tree(p[0], p[1], R(0.13, 0.20), rnd() < 0.7 ? C.tree : C.tall); continue; }
+        const dn = Math.atan2(p[0] - HILL[0], p[1] - HILL[1]), rel = Math.round((dn - YAW) / (PI / 2)) * PI / 2, yaw = YAW + (d > 1.5 ? (N < 0.9 ? 0 : F < 0.8 ? -PI / 2 : F > 3 ? PI / 2 : PI) : rel) + R(-0.05, 0.05), k = L === 3 ? 1.12 : 1, w = R(0.17, 0.225) * k, dd = R(0.10, 0.125) * k, h = R(0.066, 0.078) * k, two = L === 3 && rnd() < 0.45 || L === 2 && rnd() < 0.15;
+        earth.push(['l', [[p[0] - Math.cos(yaw) * w * 0.45 + Math.sin(yaw) * 0.05, p[1] + Math.sin(yaw) * w * 0.45 + Math.cos(yaw) * 0.05], [p[0] + Math.cos(yaw) * w * 0.45 + Math.sin(yaw) * 0.05, p[1] - Math.sin(yaw) * w * 0.45 + Math.cos(yaw) * 0.05]], dd + 0.09]); put('houses', p[0], p[1], yaw, w, dd, two ? 0.24 : 0.16, G => (st.house || house)(G, L, w, dd, h, two, st, rnd)); if (L < 3 && rnd() < 0.5) { const a = yaw + PI, e = R(0.12, 0.16); tree(p[0] + Math.sin(a) * e, p[1] + Math.cos(a) * e, R(0.09, 0.14), rnd() < 0.6 ? C.tree : C.bush); }
+        if (rnd() < 0.35) { const x = p[0] + Math.cos(yaw) * w * 0.62, z = p[1] - Math.sin(yaw) * w * 0.62; g.zone = Z.houses; g.card(x, H(x, z), z, 0.045, rnd() < 0.5 ? C.sacks : C.crates); g.zone = NONE; } if (!best || Math.abs(F - 1.1) + N < best[0]) best = [Math.abs(F - 1.1) + N, p];
+      }
+      if (best) mark('houses', best[1][0], H(...best[1]) + 0.24, best[1][1]);
+      // 坊楼、市楼
+      if (L > 1) { const p = Q(3.05, 1.15); put('houses', p[0], p[1], YAW, 0.16, 0.16, 0.5, G => (st.belfry || belfry)(G, L, st)); }
+    }
+    for (const l of lanes) (st.street[lv.houses - 1] ? cobble : earth).push(['l', l, 0.115]); (st.street[pal - 1] ? cobble : earth).push(['l', main, 0.15]);
+    // 山道的石阶
+    { const p = Q(2.30, 0.54), a = Math.atan2(p[0] - HILL[0], p[1] - HILL[1]); g.zone = Z.appoint; for (let i = 0; i < 34; i++) { const d = mix(pr * 1.02, 1.12, i / 33), x = HILL[0] + Math.sin(a) * d, z = HILL[1] + Math.cos(a) * d, y = H(x, z); g.base = y; g.at(x, y, z, a, G => G.box(0.13, 0.034, 0.030, st.stone[pal - 1], { y: -0.020, s: 0.16, tt: [1.12, 1.1, 1.05] })); } g.zone = NONE; g.base = 0; }
+
+    // ---- 路 ----
+    const road = [W(-24, 78), W(-6, 80.5), W(10, 85), W(22, 88.5), W(38, 94), W(56, 100.5), W(80, 107), W(104, 113), W(124, 119)]; cobble.push(['l', road, 0.155]); (lv.trade > 1 ? cobble : earth).push(['l', [W(61, 50), W(58, 57), W(52, 64), W(47, 67.5), W(38, 73.5), W(26, 77), W(14, 82)].slice(0, lv.recruit + lv.train === 2 ? 7 : 4), 0.21]); (lv.trade > 1 ? cobble : earth).push(['l', [W(57, 59), W(64, 66), W(76, 72.5), W(90, 76.5), W(106, 82), W(112, 92), W(108, 106)], 0.19]);
+    earth.push(['p', [W(56, 52), W(66, 53), W(70, 60), W(54, 66), W(48, 62)]]);
+
+    // ---- 井、车、灯、旗 ----
+    { const p = W(111, 88); put(null, p[0], p[1], 0.3, 0.1, 0.1, 0.15, G => G.well(0.042)); const c = W(98, 78); put(null, c[0], c[1], -0.5, 0.12, 0.06, 0.1, G => G.cart()); }
+
+    // ---- 草木：墙脚、路边、坡上 ----
+    const busy = (x, z) => { for (const h of hits) { const dx = x - h[1], dz = z - h[3], u = Math.abs(dx * h[4] - dz * h[5]), v = Math.abs(dx * h[5] + dz * h[4]); if (u < h[6] + 0.03 && v < h[7] + 0.03) return true; } return false; }, ways = [[road, 0.13], [main, 0.12], [lanes[0], 0.08], [lanes[1], 0.08], ...cobble.concat(earth).filter(a => a[0] === 'l').map(a => [a[1], a[2] * 0.5 + 0.03])], pens = earth.concat(soil).filter(a => a[0] === 'p').map(a => a[1]), clear = (x, z) => !busy(x, z) && ways.every(([l, w]) => near([x, z], l) > w) && pens.every(p => !within([x, z], p));
+    for (const [u, v, w, k] of [[-14, 91, 0.17, 0], [5.5, 90, 0.16, 0], [16, 95, 0.12, 0], [26, 98, 0.13, 0], [40, 105, 0.15, 0], [62, 112, 0.12, 0], [-19, 73, 0.18, 1], [-21, 57, 0.19, 0], [109, 105, 0.13, 0], [116, 98, 0.13, 0], [120, 81, 0.17, 0], [42, 82, 0.13, 0], [-12, 44, 0.22, 1], [-2, 42, 0.22, 0], [98, 66, 0.20, 0]]) { const p = W(u, v); if (clear(...p)) tree(p[0], p[1], w, k); }
+    for (let i = 0; i < 40; i++) { const f = rnd() * FL, p = Q(f, -R(0.09, 0.15)); if (Math.abs(f - GATE) < 0.42 || !clear(...p)) continue; tree(p[0], p[1], R(0.08, 0.15), [C.bush, C.hedge, C.tree, C.bush][i % 4]); }
+    for (let i = 0; i < 90; i++) { const s = i % 3, p = s === 0 ? Q(FL + R(0.10, 0.5), R(-0.1, DP + 0.4)) : s === 1 ? Q(R(-0.4, FL + 0.4), DP + R(0.10, 0.62)) : Q(-R(0.10, 0.48), R(-0.1, DP + 0.4)); if (clear(...p)) tree(p[0], p[1], R(0.12, 0.23), rnd() < 0.55 ? C.tree : rnd() < 0.6 ? C.tall : C.bush); }
+    for (let i = 0; i < 420; i++) { const a = rnd() * 2 * PI, d = R(pr + 0.10, 1.36), x = HILL[0] + Math.sin(a) * d, z = HILL[1] + Math.cos(a) * d; if (Math.sin(x * 7.3 + 1) + Math.cos(z * 6.1) + 0.7 * rnd() < -0.15 || !clear(x, z)) continue; tree(x, z, R(0.07, 0.15), [C.tree, C.bush, C.tall, C.hedge, C.tree, i % 24 === 5 ? C.bloom : i % 24 === 11 ? C.rock : C.bush][i % 6]); }
+    for (let i = 0; i < 130; i++) { const u = R(-22, 122), v = R(80, 122), p = W(u, v); if (edge(...p) > 0.05 && clear(...p)) tree(p[0], p[1], R(0.045, 0.085), [C.tuft, C.bush, C.tuft, C.hedge, C.tuft, C.rock][i % 6]); }
+    for (let i = 0; i < 60; i++) { const p = [R(-2.3, 3.4), R(-6.6, -0.6)]; if (edge(...p) > 0.05 && clear(...p) && H(...p) < 0.01) { const [f, n] = back(...p); if (f > 0 && f < FL && n > 0 && n < DP) tree(p[0], p[1], R(0.08, 0.15), i % 9 === 0 ? C.bloom : C.tree); else tree(p[0], p[1], R(0.05, 0.10), i % 3 ? C.tuft : C.rock); } }
+    // ---- 街上走人的路 ----
+    { const a = Math.atan2(main[2][0] - HILL[0], main[2][1] - HILL[1]), up = []; for (const d of [0.95, 0.80, pr * 1.0]) up.push([HILL[0] + Math.sin(a) * d, HILL[1] + Math.cos(a) * d]);
+      F.ways.push({ l: road.slice(1, -1), w: 0.13, k: 1.6, big: 1 }, { l: [W(39, 73), W(47, 67.5), W(53, 63), Q(GATE, -0.36), Q(GATE, -0.12), Q(GATE, 0.12), Q(GATE - 0.06, 0.28), main[2]], w: 0.085, k: 3, big: 1 }, { l: [main[1], main[2], ...up], w: 0.075, k: 2.2, lift: 0.014 }, { l: lanes[0], w: 0.08, k: 1.7 }, { l: lanes[1].concat([lanes[1][0]]), w: 0.08, k: 1.5, loop: 1 }, { l: [W(105, 82), W(111, 92), W(107, 105)], w: 0.13, k: 1 });
+      const spots = [Q(GATE + 0.20, 0.40), Q(GATE - 0.24, 0.40), Q(3.44, 1.0), Q(0.36, 0.95), W(61, 60.5), W(100, 86), W(20, 91), W(76, 109), W(52, 66), Q(1.2, 0.36), Q(3.0, 2.40), W(4, 86)]; F.chat = spots.filter(p => !busy(...p)).slice(0, [6, 8, 11][Math.max(lv.houses, lv.trade) - 1]); }
+    return Object.assign(F, { g, H, hits, tops, cobble, earth, soil, road, main, lanes, busy, smokes: g.smokes, fires: g.fires });
+  }
+  function near(p, L) { let d = 1e9; for (let i = 0; i + 1 < L.length; i++) { const a = L[i], b = L[i + 1], x = b[0] - a[0], z = b[1] - a[1], t = clamp(((p[0] - a[0]) * x + (p[1] - a[1]) * z) / (x * x + z * z), 0, 1); d = Math.min(d, Math.hypot(p[0] - a[0] - x * t, p[1] - a[1] - z * t)); } return d; }
+  function within(p, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (P[i][1] > p[1] !== P[j][1] > p[1] && p[0] < (P[j][0] - P[i][0]) * (p[1] - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; }
+
+  // ---------------------------------------------------------------- 中原的屋宇（别处没有自己的，就用它） --
+  const RED = [1, 1, 1];
+  function turret(G, L, r, h, big, st) {
+    const lay = st.wall[L - 1], n = L === 1 || big ? 8 : 4, H1 = h + (big ? 0.05 : 0.03), s = lay === M.rubble ? 0.15 : 0.12, R = st.tower[L - 1];
+    G.poly(n, r * 1.12, r, -0.05, H1, lay, { s, top: lay, tt: [1.08, 1.05, 1], t: st.wallT });
+    if (L > 1) { for (let i = 0; i < n * 2; i++) { const a = (i + 0.5) / (n * 2) * 2 * PI, q = n === 4 ? r / Math.max(Math.abs(Math.sin(a)), Math.abs(Math.cos(a))) : r; G.at(Math.sin(a) * (q - 0.006), H1, Math.cos(a) * (q - 0.006), n === 4 ? Math.round(a / (PI / 2)) * PI / 2 : a, g => g.box(r * 0.36, 0.026, 0.012, lay, { s: 0.12, t: [1.08, 1.06, 1.02] })); } }
+    if (!big && L > 1) { G.at(0, H1, 0, 0, g => { g.post(0, 0, 0, 0.17, 0.004); g.banner(0.032, 0.165, 0.002, 0.06, 0.10); }); return; }
+    const k = r * 0.76, y = H1 + 0.002; G.poly(n, k, k, y, y + 0.075, L === 1 ? M.plank : M.palace, { fl: 1 });
+    if (L === 3) { G.polyRoof(n, k + 0.055, y + 0.075, 0.045, Object.assign({ r1: k * 0.8 }, R)); G.poly(n, k * 0.78, k * 0.78, y + 0.11, y + 0.165, M.palace, { fl: 1 }); G.polyRoof(n, k * 0.78 + 0.05, y + 0.165, r * 0.75, R); } else G.polyRoof(n, k + 0.055, y + 0.075, r * (L === 1 ? 1.0 : 0.85), R);
+    if (L > 1 && big) for (const a of n === 8 ? [0, PI / 4, -PI / 4] : [0]) G.at(Math.sin(a) * r * 1.09, 0, Math.cos(a) * r * 1.09, a, g => g.banner(0, h * 0.92, 0.004, 0.07, 0.17));
+  }
+  function gate(G, L, w, h, st) {
+    const lay = st.wall[Math.min(2, L - 1)], d = [0.15, 0.20, 0.24][L - 1], gw = [0.17, 0.19, 0.22][L - 1], gh = [0.155, 0.185, 0.205][L - 1], F = st.fine[L - 1], R = Object.assign({ kind: 'xie', e: 0.05, lift: L > 1 ? 0.022 : 0.006 }, L === 1 ? st.roof[0] : L === 2 ? st.tower[1] : F);
+    G.portal(w, h, d, gw, gh, L > 1, lay, { t: st.wallT }); if (L > 1) G.crown(w, d, h, lay, st.wallT);
+    G.at(0, h, 0, 0, g => { if (L === 1) g.hall(w * 0.86, d * 0.82, 0.072, { plat: 0, face: M.plank, roof: R, rh: 0.10 }); else if (L === 2) g.hall(w * 0.74, d * 0.62, 0.082, { plat: 0.008, face: st.face[1], roof: R, cols: 1, rh: 0.095, stone: st.stone[1], pw: 0.02 }); else g.hall(w * 0.78, d * 0.66, 0.082, { plat: 0.010, face: st.face[2], roof: R, cols: 1, two: 0.80, stone: st.stone[2], pw: 0.02 }); });
+    if (L > 1) for (const x of [-1, 1]) { g2(G, x * w * 0.335, h * 0.86, d / 2 + 0.018); }
+    if (L > 1) { G.steps(gw * 1.35, 0.012, d / 2 + 0.03, st.stone[1]); for (const x of [-1, 1]) lion(G, x * gw * 0.92, d / 2 + 0.10, st.stone[1]); }
+  }
+  const g2 = (G, x, y, z) => G.banner(x, y, z, 0.075, 0.15);
+  /** 石狮：须弥座上蹲着的兽，几块石头。 */
+  function lion(G, x, z, lay) { const t = [1.05, 1.03, 1.0]; G.at(x, 0, z, 0, g => { g.box(0.05, 0.035, 0.055, lay, { s: 0.14, t }); g.box(0.030, 0.030, 0.038, lay, { y: 0.035, z: -0.004, s: 0.14, batter: 0.004, t }); g.box(0.022, 0.030, 0.020, lay, { y: 0.050, z: 0.010, s: 0.14, t }); g.poly(8, 0.017, 0.015, 0.072, 0.098, lay, { s: 0.10, top: lay, t }); g.box(0.012, 0.010, 0.012, lay, { y: 0.076, z: 0.018, s: 0.1, t }); }); }
+  function palace(G, L, st) {
+    const F = Object.assign({ e: 0.05, lift: 0.026, kind: 'xie' }, st.fine[L - 1]);
+    if (L === 1) { G.hall(0.42, 0.22, 0.09, { plat: 0.045, face: st.face[0], stone: st.stone[0], roof: Object.assign({}, F, { lift: 0.008 }), rh: 0.13, pw: 0.05 }); return; }
+    if (L === 2) { G.hall(0.60, 0.26, 0.10, { plat: 0.05, face: st.face[1], stone: st.stone[1], roof: F, cols: 1, two: 0.74, rail: 1, pw: 0.07 }); for (const x of [-1, 1]) G.at(x * 0.46, 0, 0.10, x * -PI / 2, g => g.hall(0.24, 0.10, 0.07, { plat: 0.02, face: st.face[1], stone: st.stone[1], roof: Object.assign({}, st.tower[1], { kind: 'gable', e: 0.03 }), pw: 0.02 })); return; }
+    G.box(1.12, 0.075, 0.72, st.stone[2], { y: -0.02, s: 0.14, ao: [0.65, 0.95], tt: [1.12, 1.10, 1.06] }); G.at(0, 0.055, 0, 0, g => { g.rail(1.10, 0.70, 0, st.stone[2], null, 0.18); g.at(0, 0, -0.06, 0, q => q.hall(0.74, 0.32, 0.115, { plat: 0.055, face: st.face[2], stone: st.stone[2], roof: F, cols: 1, two: 0.76, three: st.three === undefined ? 1 : st.three, rail: 1, pw: 0.06 })); for (const x of [-1, 1]) g.at(x * 0.47, 0, 0.16, x * -PI / 2, q => q.hall(0.24, 0.10, 0.075, { plat: 0.015, face: st.face[2], stone: st.stone[2], roof: Object.assign({}, st.tower[2], { kind: 'xie', e: 0.03 }), pw: 0.015 })); }); G.steps(0.18, 0.055, 0.36, st.stone[2]);
+  }
+  function academy(G, L, st) {
+    const R = st.tower[L - 1]; if (L === 1) { G.box(0.20, 0.26, 0.17, st.wall[0], { y: -0.03, batter: 0.012, s: 0.15 }); G.pagoda(4, 0.058, 3, 0.066, { y: 0.23, face: M.plank, roof: Object.assign({}, st.roof[0], { T: 0.06 }), e: 0.026, k: 0.9 }); return; }
+    G.poly(8, 0.135, 0.13, -0.04, 0.035, st.stone[L - 1], { s: 0.12, top: st.stone[L - 1] }); G.pagoda(8, L === 2 ? 0.088 : 0.096, L === 2 ? 5 : 6, 0.078, { y: 0.033, face: st.face[L - 1], roof: Object.assign({ T: 0.06, tip: 0.07, tt: [1.4, 1.1, 0.4] }, R), e: 0.030, k: 0.90 });
+  }
+  function shop(G, L, st) { G.hall(0.24, 0.10, 0.082, { plat: 0.012, face: L > 2 ? st.face[2] : M.shop, stone: st.stone[1], roof: Object.assign({ kind: 'xie', e: 0.032, lift: 0.014 }, st.tower[L - 1]), rh: 0.07, pw: 0.014 }); }
+  function house(G, L, w, d, h, two, st) { const R = st.roof[L - 1], H = st.home[L - 1]; if (two) { G.house(w, d, h, { win: H[0], door: H[1], wt: st.homeT, plinth: st.stone[0], rh: 0.03, roof: Object.assign({}, R, { kind: 'gable' }) }); G.at(0, h + 0.012, 0, 0, g => g.house(w * 0.80, d * 0.80, h * 0.92, { base: 0.012, win: H[0], door: H[0], wt: st.homeT, plinth: M.plank, roof: Object.assign({}, R, L === 3 ? { kind: 'xie', lift: 0.012 } : {}) })); } else G.house(w, d, h, { win: H[0], door: H[1], wt: st.homeT, plinth: st.stone[0], roof: R }); }
+  function belfry(G, L, st) { G.box(0.15, 0.10, 0.15, st.stone[L - 1], { y: -0.03, batter: 0.008, s: 0.12 }); if (L === 2) for (const a of [-1, 1]) for (const b of [-1, 1]) G.post(a * 0.05, b * 0.05, 0.07, 0.30, 0.006); G.pagoda(4, 0.060, L === 2 ? 1 : 3, 0.075, { y: L === 2 ? 0.26 : 0.07, face: L === 2 ? M.plank : st.face[2], roof: st.tower[L - 1], e: 0.034 }); }
+  function barracks(put, g, a, b, at, yaw, st, one) {
+    const p = (s, t) => at(s, t);
+    if (a === 1) { let q = p(0.17, 0.30); put('recruit', q[0], q[1], yaw - 0.35, 0.17, 0.11, 0.1, G => G.tent(0.16, 0.10, 0.088)); q = p(0.24, 0.72); put('recruit', q[0], q[1], yaw + 0.5, 0.13, 0.10, 0.1, G => G.tent(0.125, 0.09, 0.09)); q = p(0.03, 0.10); put('recruit', q[0], q[1], yaw, 0.085, 0.075, 0.13, G => G.house(0.075, 0.065, 0.062, { win: M.plank, door: M.door, roof: st.roof[0] })); q = p(0.965, 0.07); put('recruit', q[0], q[1], yaw, 0.10, 0.10, 0.17, G => { G.poly(4, 0.044, 0.044, 0, 0.085, M.plank, {}); G.polyRoof(4, 0.066, 0.085, 0.052, st.roof[0]); });
+      g.zone = Z.train; if (one) { for (const [s, t] of [[0.62, 0.80], [0.74, 0.80]]) { const q = p(s, t); g.card(q[0], 0, q[1], 0.052, C.target); } const r = p(0.90, 0.80); g.card(r[0], 0, r[1], 0.085, C.rack); const c = p(0.46, 0.93); g.card(c[0], 0, c[1], 0.07, C.sacks); } g.zone = NONE; return; }
+    let q = W(58, 78.5); put('recruit', q[0], q[1], yaw - 0.02, 0.42, 0.17, 0.20, G => G.hall(0.40, 0.14, 0.072, { plat: 0.012, face: a === 3 ? st.face[2] : M.plank, stone: st.stone[1], roof: Object.assign({ kind: 'xie', e: 0.034, lift: 0.012 }, st.tower[a - 1]), rh: 0.070, pw: 0.015 })); q = W(81, 88.5); put('recruit', q[0], q[1], yaw + 0.06, 0.28, 0.13, 0.17, G => G.house(0.27, 0.12, 0.08, { win: M.plank, door: M.door, roof: st.tower[a - 1], plinth: st.stone[1] }));
+    q = p(0.02, 0.04); put('recruit', q[0], q[1], yaw, 0.11, 0.11, 0.2, G => { G.box(0.10, 0.10, 0.10, st.stone[1], { y: -0.02, s: 0.12, batter: 0.004 }); G.poly(4, 0.040, 0.040, 0.08, 0.135, a === 3 ? st.face[2] : M.plank, { fl: 1 }); G.polyRoof(4, 0.066, 0.135, 0.050, st.tower[a - 1]); }); if (a === 3) { q = p(0.97, 0.05); put('recruit', q[0], q[1], yaw, 0.12, 0.12, 0.22, G => { G.box(0.11, 0.11, 0.11, st.stone[1], { y: -0.02, s: 0.12, batter: 0.004 }); G.poly(4, 0.045, 0.045, 0.09, 0.15, st.face[2], { fl: 1 }); G.polyRoof(4, 0.075, 0.15, 0.055, st.tower[2]); }); }
+    g.zone = Z.recruit; for (const [s, t, k, w] of [[0.16, 0.50, C.rack, 0.09], [0.26, 0.46, C.rack, 0.09], [0.50, 0.36, C.sacks, 0.06], [0.60, 0.80, C.crates, 0.06]]) { const r = p(s, t); g.card(r[0], 0, r[1], w, k); } for (const t of [0.10, 0.42, 0.74]) { const r = p(t, -0.05); g.at(r[0], 0, r[1], yaw, G => { G.post(0, 0, 0, 0.165, 0.0035); G.banner(0, 0.16, 0.005, 0.05, 0.10); }); } g.zone = NONE;
+  }
+  function drill(put, g, b, st) { g.zone = Z.train; for (const [u, v, w, k] of [[24.5, 68.8, 0.055, C.target], [27.8, 68.2, 0.055, C.target], [31, 67.8, 0.055, C.target], [18, 76.3, 0.10, C.rack], [36, 70.2, 0.055, C.target], [11.5, 74, 0.055, C.target]].slice(0, b === 1 ? 4 : 6)) { const p = W(u, v); g.card(p[0], 0, p[1], w, k); } for (const [u, v] of [[12, 73], [40, 71]]) { const p = W(u, v); g.at(p[0], 0, p[1], 0, G => { G.post(0, 0, 0, 0.17, 0.0035); G.banner(0, 0.165, 0.005, 0.05, 0.10); }); } g.zone = NONE; }
+
+  // ---------------------------------------------------------------- 造 --
+  const GB = [-3.1, -7.3, 7.4, 7.2];                                      // 地面图盖住的范围 x0 z0 宽 深
+  function groundMap(T) {
+    const n = 1024, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, n, n); g.lineJoin = g.lineCap = 'round'; g.globalCompositeOperation = 'lighter'; const X = p => (p[0] - GB[0]) / GB[2] * n, Y = p => (p[1] - GB[1]) / GB[3] * n;
+    g.filter = 'blur(3px)'; for (const [list, col] of [[T.earth, '#f00'], [T.cobble, '#0f0'], [T.soil, '#00f']]) for (const a of list) { g.beginPath(); if (a[0] === 'p') { a[1].forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](X(p), Y(p))); g.closePath(); g.fillStyle = col; g.fill(); } else { const L = a[1]; g.moveTo(X(L[0]), Y(L[0])); for (let i = 1; i < L.length - 1; i++) g.quadraticCurveTo(X(L[i]), Y(L[i]), (X(L[i]) + X(L[i + 1])) / 2, (Y(L[i]) + Y(L[i + 1])) / 2); const e = L[L.length - 1]; g.lineTo(X(e), Y(e)); g.strokeStyle = col; g.lineWidth = a[2] / GB[2] * n; g.stroke(); } }
+    const t = new THREE.CanvasTexture(c); t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.colorSpace = THREE.NoColorSpace; return t;
+  }
+  function groundMesh(H) {
+    const nx = 118, nz = 116, P = [], N = [], E = [], I = []; for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = GB[0] + GB[2] * i / nx, z = GB[1] + GB[3] * j / nz, y = H(x, z), e = 0.02, a = (H(x - e, z) - H(x + e, z)) / (2 * e), b = (H(x, z - e) - H(x, z + e)) / (2 * e), l = Math.hypot(a, 1, b); P.push(x, y, z); N.push(a / l, 1 / l, b / l); E.push(edge(x, z)); }
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const o = j * (nx + 1) + i, d = o + nx + 1; if (Math.max(E[o], E[o + 1], E[d], E[d + 1]) < -0.12) continue; I.push(o, d, o + 1, o + 1, d, d + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('ed', new THREE.Float32BufferAttribute(E, 1)); g.setIndex(I); return g;
+  }
+  const SUN = new THREE.Vector3(-0.52, 0.70, 0.49).normalize();
+  async function make(o) {
+    const set = o.set, st = Object.assign({}, BASE, STYLE[set]), S = await stuff(set), Q0 = SG.Land, feel = o.feel, R = SG.Gfx.renderer, sz = A.lean() ? 1024 : 2048;
+    const F11 = v => new Array(11).fill(v), U = { tM: { value: S.t }, tS: { value: null }, shM: { value: new THREE.Matrix4() }, sun: { value: SUN }, hv: { value: F11(0) }, gr: { value: F11(1) }, snow: { value: feel === 3 ? 1 : 0 }, shOn: { value: 0 }, bx: { value: S.box.map(b => new THREE.Vector4(...b)) }, sunR: { value: new THREE.Vector3(-SUN.z, 0, SUN.x).normalize().negate() }, toSun: { value: 0 }, tG: { value: null }, gb: { value: new THREE.Vector4(GB[0], GB[1], 1 / GB[2], 1 / GB[3]) }, tint: { value: S.tint[feel].slice(0, 16).map(c => new THREE.Vector3(...c)) }, leaf: { value: new THREE.Vector3(...S.tint[feel][16]) } };
+    const mt = (vs, fs, x) => Q0.shader(vs, fs, x || {}, U), group = new THREE.Group(), DS = { side: THREE.DoubleSide };
+    const town3 = new THREE.Mesh(new THREE.BufferGeometry(), mt(TOWN_VS, TOWN_FS, DS)), cards = new THREE.Mesh(new THREE.BufferGeometry(), mt(CARD_VS, CARD_FS, { side: THREE.DoubleSide, alphaToCoverage: true })), soil = new THREE.Mesh(new THREE.BufferGeometry(), mt(SOIL_VS, SOIL_FS, Object.assign({}, Q0.BLEND)));
+    town3.name = 'City3D'; cards.name = 'City3DCards'; soil.name = 'City3DGround'; soil.renderOrder = -12; town3.renderOrder = -8; cards.renderOrder = -7; for (const m of [town3, cards, soil]) { m.frustumCulled = false; m.matrixAutoUpdate = false; group.add(m); }
+    // 日影：从太阳那边画一遍深浅，只在城变了的时候重画
+    const rt = new THREE.WebGLRenderTarget(sz, sz, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); rt.depthTexture = new THREE.DepthTexture(sz, sz, THREE.UnsignedIntType); rt.depthTexture.compareFunction = THREE.LessEqualCompare; rt.depthTexture.minFilter = rt.depthTexture.magFilter = THREE.LinearFilter; U.tS.value = rt.depthTexture;
+    const sc = new THREE.OrthographicCamera(-3.9, 3.9, 3.3, -3.3, 0.1, 14); sc.position.set(0.55, 0, -3.5).addScaledVector(SUN, 7); sc.lookAt(0.55, 0.1, -3.5); sc.updateMatrixWorld(true); U.shM.value.multiplyMatrices(sc.projectionMatrix, sc.matrixWorldInverse);
+    const cm = [mt(TOWN_VS, CAST_FS, DS), mt(CARD_VS, CAST_FS, DS)], cs = new THREE.Scene(), c1 = new THREE.Mesh(town3.geometry, cm[0]), c2 = new THREE.Mesh(cards.geometry, cm[1]); for (const m of [c1, c2]) { m.frustumCulled = false; cs.add(m); }
+    // 投影时不能同时读那张影：换一份没有它的变量
+    for (const m of cm) { m.uniforms = Object.assign({}, m.uniforms, { tS: { value: null }, toSun: { value: 1 } }); }
+    let T = null, city = null, dirty = true, lvs = Object.assign({}, o.lv), growT = [], people = null;
+    // 街上的人另外载入；城变了就换一批
+    let gen = 0; const toolM = mt(TOWN_VS, TOWN_FS, DS);
+    function folk() { const n = ++gen; if (!SG.City3DFolk) return Promise.resolve(); return (city.folk = SG.City3DFolk.make({ set, T, U, LIT, townMat: toolM, lv: lvs, seed: o.seed || 7 }).then(p => { if (n !== gen) { p.dispose(); return; } if (people) { group.remove(people.group); people.dispose(); } people = p; group.add(p.group); p.update(performance.now() / 1000, 0.016); }).catch(e => console.warn('City3DFolk: ' + (e && e.message)))); }
+    function build() {
+      T = town(st, lvs, o.seed || 7, { crop: feel === 2 ? [1.32, 1.05, 0.55] : feel === 3 ? [0.86, 0.84, 0.72] : null });
+      if (feel === 2) for (const c of T.g.K) if (c[4] < 2) c[7] = [[1.30, 0.86, 0.30], [1.35, 0.62, 0.26], [1.10, 0.98, 0.36]][Math.abs(Math.round(c[0] * 97)) % 3];
+      if (feel !== 0) for (const c of T.g.K) if (c[4] === C.bloom) { c[4] = C.tree; if (feel === 2) c[7] = [1.38, 0.55, 0.26]; }
+      const m = T.g.mesh(); for (const [a, g] of [[town3, m.solid], [cards, m.cards]]) { a.geometry.dispose(); a.geometry = g; } c1.geometry = m.solid; c2.geometry = m.cards;
+      soil.geometry.dispose(); soil.geometry = groundMesh(T.H); if (U.tG.value) U.tG.value.dispose(); U.tG.value = groundMap(T); dirty = true; folk(); T.g.P = T.g.N = T.g.U = T.g.L = T.g.C = T.g.I = null;
+    }
+    if (o.land) { const g = S.tint[feel][14]; o.land.tone([0.39 * g[0] * 1.1, 0.53 * g[1] * 1.1, 0.10 * g[2] * 1.1]); }
+    city = {
+      group, rt, get T() { return T; }, get stats() { return { tris: town3.geometry.index.count / 3, cards: cards.geometry.instanceCount }; }, H: (x, z) => T.H(x, z), U, road: null,
+      /** 太阳那一遍；城没变就什么也不做。 */
+      shade(r) { if (!dirty) return; dirty = false; const old = r.getRenderTarget(), ac = r.autoClear; r.autoClear = true; r.setRenderTarget(rt); r.render(cs, sc); r.setRenderTarget(old); r.autoClear = ac; U.shOn.value = 1; },
+      update(t, d) { for (let i = growT.length - 1; i >= 0; i--) { const g = growT[i]; g.a += d / g.d; for (const z of g.z) U.gr.value[z] = clamp(g.a, 0, 1); dirty = true; if (g.a >= 1) { growT.splice(i, 1); if (g.done) g.done(); } } if (people) people.update(t, d); },
+      hover(h) { for (let i = 0; i < 10; i++) U.hv.value[i] = h[i]; },
+      /** 几处建筑一起长到新的一级。 */
+      regrow(lv, zs, sec, done) { lvs = Object.assign({}, lvs, lv); build(); growT.push({ a: 0, d: sec || 2, z: zs.map(k => Z[k]), done }); for (const k of zs) U.gr.value[Z[k]] = 0; },
+      get levels() { return lvs; }, top: k => T.tops[k],
+      ray(p, v) { let best = 1e9, hit = null; for (const [z, x, y, zz, c, s, w, d, h] of T.hits) { const ox = p.x - x, oz = p.z - zz, a = [ox * c - oz * s, p.y - y, ox * s + oz * c], b = [v.x * c - v.z * s, v.y, v.x * s + v.z * c], lo = [-w, -0.02, -d], hi = [w, h, d]; let t0 = 0, t1 = best; for (let i = 0; i < 3 && t0 <= t1; i++) { if (Math.abs(b[i]) < 1e-7) { if (a[i] < lo[i] || a[i] > hi[i]) t0 = 1e9; continue; } let q = (lo[i] - a[i]) / b[i], r = (hi[i] - a[i]) / b[i]; if (q > r) { const e = q; q = r; r = e; } t0 = Math.max(t0, q); t1 = Math.min(t1, r); } if (t0 <= t1 && t0 < best) { best = t0; hit = z; } }
+        // 山挡着的不算
+        if (hit !== null) for (let t = 0.1; t < best - 0.05; t += 0.04) if (p.y + v.y * t < T.H(p.x + v.x * t, p.z + v.z * t) - 0.01) return null; return hit === null ? null : KEY[hit]; },
+      get people() { return people; }, folk: null,
+      dispose() { gen++; toolM.dispose(); for (const m of [town3, cards, soil]) { m.geometry.dispose(); m.material.dispose(); } cm.forEach(m => m.dispose()); rt.dispose(); rt.depthTexture.dispose(); if (U.tG.value) U.tG.value.dispose(); if (people) people.dispose(); },
+    };
+    build(); return city;
+  }
+
+  // ---------------------------------------------------------------- 看城的镜头 --
+  /** 目标点、绕、俯、远近；view 慢慢跟上 goal。 */
+  function rig() {
+    const D0 = A.CH / sT, HOME = { x: 0, y: 0, z: -cT * D0, yaw: 0, pit: A.TL, d: D0 }, OPEN = { x: 0.42, y: 0.10, z: -2.85, yaw: 0.42, pit: 0.52, d: 3.9 };
+    const g = Object.assign({}, OPEN), v = Object.assign({}, HOME); let rate = 5;
+    const fit = H => { const [f, n] = back(g.x, g.z); g.x = clamp(g.x, -2.2, 3.2); g.z = clamp(g.z, -6.4, -0.7); g.pit = clamp(g.pit, 0.04, 1.35); g.d = clamp(g.d, 0.42, 7.2); g.y = (H ? H(g.x, g.z) : 0) + 0.05 + 0.04 * clamp(g.d, 0, 2); };
+    return {
+      HOME, OPEN, goal: g, view: v, fit,
+      orbit(dx, dy, H) { g.yaw -= dx * 3.4; g.pit += dy * 2.0; rate = 14; fit(H); },
+      pan(dx, dy, H) { const k = g.d * 0.95, c = Math.cos(g.yaw), s = Math.sin(g.yaw), a = -dx * k * 1.5, b = -dy * k / Math.max(0.35, Math.sin(g.pit)); g.x += a * c + b * s; g.z += -a * s + b * c; rate = 16; fit(H); },
+      /** 朝指针下那一点放缩 */
+      zoom(f, p, H) { const d = clamp(g.d * f, 0.42, 7.2), k = 1 - d / g.d; if (p && k > 0) { g.x += (p.x - g.x) * k; g.z += (p.z - g.z) * k; } g.d = d; if (k > 0) g.pit = mix(g.pit, clamp(0.16 + 0.12 * d, 0.16, g.pit), k * 0.5); rate = 7; fit(H); },
+      go(o, r, H) { Object.assign(g, o); if (o.yaw !== undefined) while (g.yaw - v.yaw > PI) g.yaw -= 2 * PI; while (v.yaw - g.yaw > PI) g.yaw += 2 * PI; rate = r || 3; const y = g.y; fit(H); if (o.y !== undefined) g.y = y; },
+      /** 转了几圈的零头去掉，回画时才走最近的一边 */
+      unwind() { const n = Math.round(v.yaw / (2 * PI)) * 2 * PI; v.yaw -= n; g.yaw -= n; },
+      start() { Object.assign(v, HOME); Object.assign(g, OPEN); rate = 2.2; },
+      step(d) { const e = 1 - Math.exp(-d * rate); for (const k in g) v[k] = k === 'd' ? v.d * Math.pow(g.d / v.d, e) : v[k] + (g[k] - v[k]) * e; },
+    };
+  }
+  SG.City3D = { make, rig, stuff, STYLE, BASE, edge, EDGE, HILL, W, Q, back, near, within, kit: { turret, gate, palace, academy, shop, house, belfry, barracks, drill, lion }, FL, DP, YAW, GATE, SUN };
+})();

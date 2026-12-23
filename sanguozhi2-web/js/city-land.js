@@ -41,12 +41,16 @@
     if (best && best.r < 5) rot = Math.atan2(best.y, best.x) - on(pi * 0.80);
     else { let mx = 0, my = 0; for (let r = 3; r < 26; r += 1.5) for (let i = 0; i < 36; i++) { const a = i / 36 * pi * 2, h = Math.max(0, L.surfaceY(X + Math.cos(a) * r, Y + Math.sin(a) * r) - 1.2) / r; mx += Math.cos(a) * h; my += Math.sin(a) * h; } rot = Math.hypot(mx, my) > 1.5 ? Math.atan2(my, mx) - on(pi * 0.46) : 0; }
     const r0 = clamp(best ? best.r - 0.14 : 1.1, 0.35, 1.1), k0 = r0 / RT, c = Math.cos(rot), s = Math.sin(rot);
+    // 城的地界不是正圆：山背后、右后方多让出一些（画里看不见，立体时要站得下整座城）
+    const RR = new Float32Array(256).fill(RT); if (SG.City3D) { const E = SG.City3D.EDGE; for (let i = 0; i < 256; i++) { const a = (i + 0.5) / 256 * 2 * pi - pi, dx = Math.cos(a) * EX, dy = Math.sin(a); let m = RT; for (let q = 0, j = E.length - 1; q < E.length; j = q++) { const x1 = E[q][0] - S0[0], y1 = -E[q][1] - S0[1], x2 = E[j][0] - S0[0], y2 = -E[j][1] - S0[1], ex = x2 - x1, ey = y2 - y1, den = dx * ey - dy * ex; if (Math.abs(den) < 1e-9) continue; const t = (x1 * ey - y1 * ex) / den, u = (x1 * dy - y1 * dx) / den; if (t > 0 && u >= 0 && u <= 1) m = Math.max(m, t + 0.05); } RR[i] = m; } const B = RR.slice(); for (let i = 0; i < 256; i++) { let s = 0; for (let k = -5; k <= 5; k++) s += B[(i + k + 256) % 256]; RR[i] = Math.max(s / 11, RT); } }
+    const rim = (x, y) => { const a = (Math.atan2(y, x) / (2 * pi) + 0.5) * 256 - 0.5, i = Math.floor(a), f = a - i; return RR[(i + 256) % 256] * (1 - f) + RR[(i + 1) % 256] * f; };
+    const tuck = (r, R) => (r < R ? r * RT / R : r - (R - RT) * Math.exp((R - r) / 2.2)), untuck = (q, R) => { if (q < RT) return q * R / RT; let r = q; for (let i = 0; i < 14; i++) r = q + (R - RT) * Math.exp((R - Math.max(r, R)) / 2.2); return r; };
     const rho = r => { const x = r - RT; return x < 0 ? r * k0 : r0 + k0 * x + (1 - k0) * (x < WD ? x * x / (2 * WD) : x - WD / 2); };
     const inv = q => { if (q <= r0) return q / k0; let a = RT, b = RT + q / Math.min(1, k0) + 8; for (let i = 0; i < 34; i++) { const m = (a + b) / 2; if (rho(m) < q) a = m; else b = m; } return (a + b) / 2; };
     return {
-      best, rot, r0, k0, fx, c, s, rho,
-      to(x, y) { let px = (x - S0[0]) / EX, py = y - S0[1]; const r = Math.hypot(px, py), k = r > 1e-4 ? rho(r) / r : k0; px *= k * fx; py *= k; return [X + px * c - py * s, Y + px * s + py * c]; },
-      from(gx, gy) { gx -= X; gy -= Y; let px = (gx * c + gy * s) * fx, py = -gx * s + gy * c; const q = Math.hypot(px, py), k = q > 1e-4 ? inv(q) / q : 1; return [S0[0] + px * k * EX, S0[1] + py * k]; },
+      best, rot, r0, k0, fx, c, s, rho, RR, rim,
+      to(x, y) { let px = (x - S0[0]) / EX, py = y - S0[1]; const r = Math.hypot(px, py), k = r > 1e-4 ? rho(tuck(r, rim(px, py))) / r : k0; px *= k * fx; py *= k; return [X + px * c - py * s, Y + px * s + py * c]; },
+      from(gx, gy) { gx -= X; gy -= Y; let px = (gx * c + gy * s) * fx, py = -gx * s + gy * c; const q = Math.hypot(px, py), k = q > 1e-4 ? untuck(inv(q), rim(px, py)) / q : 1; return [S0[0] + px * k * EX, S0[1] + py * k]; },
     };
   }
 
@@ -73,7 +77,7 @@ void main() { vec4 c = texture2D( tA, vUv ); if ( c.a < 0.02 ) discard; vec3 k =
     const dry = L.at('c', 0, where.x, where.y), typ = L.at('c', 1, where.x, where.y), cold = Math.min(1, L.at('c', 2, where.x, where.y) * 2), h0 = L.surfaceY(where.x, where.y);
     let seed = 7; for (const ch of String(where.key)) seed = (seed * 31 + ch.charCodeAt(0)) % 2147483647; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; rnd();
     const sky = season === 3 ? (cold > 0.45 && !warm ? 'winter' : dry > 0.5 || warm ? 'gold' : 'autumn') : season === 1 ? (A.MONSOON[set] && dry < 0.6 ? 'rain' : dry > 0.55 ? 'gold' : 'fair') : season === 2 ? (warm || dry > 0.55 ? 'gold' : 'autumn') : dry > 0.55 ? 'gold' : warm ? 'fair' : 'spring';
-    const wash = WASH[sky], tint = { value: new THREE.Vector3(1, 1, 1) }, fine = !A.lean(), fog = new THREE.Vector3(5, 60, 0.94), near = new THREE.Vector3(3.5, 19, 0.86);
+    const wash = WASH[sky], tint = { value: new THREE.Vector3(1, 1, 1) }, fine = !A.lean(), fog = new THREE.Vector3(6.9, 164, 0.94), near = new THREE.Vector3(2.57, 46.9, 0.86);
     const [tS, tM, tT, tH] = await Promise.all([tex(A, 'sky-' + sky, { wrap: THREE.MirroredRepeatWrapping }), tex(A, 'mountains', { pre: true, mip: true }), leaves(season === 3), tex(A, 'ships', { pre: true, mip: true }), Q.materials(season)]);
     const group = new THREE.Group(), up = (x, y) => { const g = C.to(x, y), r = Math.hypot((x - S0[0]) / EX, y - S0[1]), f = smooth(RT * 0.98, RT * 2.0, r); return 2.3 * (1 - Math.exp(-Math.max(0, L.surfaceY(g[0], g[1]) - h0 * 0.95) * 0.30 * f / 2.3)); };
     // 与城一样，远处沿视线收拢；返回 [x, y, z, 缩了多少]
@@ -94,21 +98,22 @@ void main() { vec3 d = normalize( vD ); float az = atan( d.x, - d.z ), el = atan
 
     // ---- 地 ----
     const pars = A.RAYS + `
-uniform sampler2D cP, cD; uniform vec4 cM, cR;
-vec2 toMap( vec2 s ) { vec2 p = ( s - vec2( ${S0[0]}, ${S0[1]} ) ) / vec2( ${EX}, 1.0 ); float r = length( p ), x = r - ${RT}, q = x < 0.0 ? r * cR.y : cR.x + cR.y * x + ( 1.0 - cR.y ) * ( x < ${WD.toFixed(2)} ? x * x / ${(2 * WD).toFixed(2)} : x - ${(WD / 2).toFixed(2)} ); p *= q / max( r, 0.0001 ); p.x *= cR.z; return cM.xy + vec2( p.x * cM.z - p.y * cM.w, p.x * cM.w + p.y * cM.z ); }
+uniform sampler2D cP, cD, cE2; uniform vec4 cM, cR; uniform vec3 cL;
+vec2 toMap( vec2 s ) { vec2 p = ( s - vec2( ${S0[0]}, ${S0[1]} ) ) / vec2( ${EX}, 1.0 ); float r = length( p ), R = texture2D( cE2, vec2( atan( p.y, p.x ) * 0.1591549 + 0.5, 0.5 ) ).r, r1 = r < R ? r * ${RT} / R : r - ( R - ${RT} ) * exp( ( R - r ) / 2.2 ), x = r1 - ${RT}, q = x < 0.0 ? r1 * cR.y : cR.x + cR.y * x + ( 1.0 - cR.y ) * ( x < ${WD.toFixed(2)} ? x * x / ${(2 * WD).toFixed(2)} : x - ${(WD / 2).toFixed(2)} ); p *= q / max( r, 0.0001 ); p.x *= cR.z; return cM.xy + vec2( p.x * cM.z - p.y * cM.w, p.x * cM.w + p.y * cM.z ); }
 // 城边的地染上画里城外的颜色，接得上
 vec3 cityTone( vec3 c, vec2 s ) {
+  if ( cR.w > 0.5 ) { vec2 p = ( s - vec2( ${S0[0]}, ${S0[1]} ) ) / vec2( ${EX}, 1.0 ); float r = length( p ), R = texture2D( cE2, vec2( atan( p.y, p.x ) * 0.1591549 + 0.5, 0.5 ) ).r; return mix( c, cL * ( 0.42 + 1.25 * dot( c, vec3( 0.36, 0.50, 0.14 ) ) ), 0.62 * exp( - max( r - R * 0.94, 0.0 ) / 1.1 ) ); }
   vec3 P = vec3( s.x, 0.0, - s.y ); float z = - ( P.y - ${A.CH} ) * ${sT.toFixed(6)} + s.y * ${cT.toFixed(6)}; if ( z < 0.12 ) return c; vec2 w = inWide( inPaint( P ) ); vec2 o = max( max( - w, w - 1.0 ), 0.0 ); w = clamp( w, 0.002, 0.998 );
   float d = texture2D( cD, w ).r * 170.0 + length( o ) * 900.0, k = exp( - d / 30.0 ); vec3 q = texture2D( cP, w ).rgb; return mix( c, q * ( 0.42 + 1.25 * dot( c, vec3( 0.36, 0.50, 0.14 ) ) ), k * 0.62 );
 }`;
     const mat = Q.shader('attribute vec3 pw; varying vec3 vW; void main() { vW = pw; gl_Position = projectionMatrix * viewMatrix * vec4( position, 1.0 ); }', '#define CITY\n#define LSC 0.115\n#define SHORE 0.55\nuniform vec2 lG;\n' + Q.GROUND_FS.replace('CITY_PARS', pars), { side: THREE.DoubleSide }, {
       lH: { value: L.tH }, lA: { value: L.ta }, lB: { value: L.tb }, lN: { value: L.tn }, lC: { value: L.tc }, lP: { value: new THREE.Vector2(L.nx, L.nz) }, lR: { value: new THREE.Vector4(L.x0, L.z1, 1 / (L.nx * L.r), 1 / (L.nz * L.r)) }, lG: { value: new THREE.Vector2(season === 2 ? 1 : season === 3 ? 0.55 : 0, season === 1 ? 1 : 0) }, pmFog: { value: fog }, pmTint: tint,
-      cP: { value: null }, cD: { value: null }, cM: { value: new THREE.Vector4(where.x, where.y, C.c, C.s) }, cR: { value: new THREE.Vector4(C.r0, C.k0, C.fx, 0) } });
+      cL: { value: new THREE.Vector3(0.4, 0.42, 0.16) }, cP: { value: null }, cD: { value: null }, cE2: { value: (() => { const t = new THREE.DataTexture(Uint16Array.from(C.RR, v => THREE.DataUtils.toHalfFloat(v)), 256, 1, THREE.RedFormat, THREE.HalfFloatType); t.wrapS = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })() }, cM: { value: new THREE.Vector4(where.x, where.y, C.c, C.s) }, cR: { value: new THREE.Vector4(C.r0, C.k0, C.fx, 0) } });
     const gg = new THREE.BufferGeometry(), ground = new THREE.Mesh(gg, mat); ground.frustumCulled = false; ground.renderOrder = -15; ground.name = 'CityGround'; group.add(ground);
     const land = { key: '', group, sky, chart: C, where, _t: null };
     function lay() {
       const NR = fine ? 92 : 60, NA = fine ? 168 : 110, P = [], W = [], I = [];
-      for (let i = 0; i <= NR; i++) { const r = 0.9 * Math.pow(52, i / NR); for (let j = 0; j <= NA; j++) { const a = j / NA * Math.PI * 2, x = S0[0] + Math.cos(a) * r * EX, y = S0[1] + Math.sin(a) * r; let h = up(x, y); const d = away(x, y); h -= 0.035 * (1 - smooth(6, 60, d)); const p = warp(x, h, y); P.push(p[0], p[1], p[2]); W.push(x, h, -y); if (i && j && y > -2.4) { const o = i * (NA + 1) + j; I.push(o - NA - 2, o - NA - 1, o - 1, o - 1, o - NA - 1, o); } } }
+      for (let i = 0; i <= NR; i++) { const r = 0.9 * Math.pow(52, i / NR); for (let j = 0; j <= NA; j++) { const a = j / NA * Math.PI * 2, x = S0[0] + Math.cos(a) * r * EX, y = S0[1] + Math.sin(a) * r; let h = up(x, y); const d = away(x, y); h -= 0.035 * (1 - smooth(6, 60, d)); const p = warp(x, h, y); P.push(p[0], p[1], p[2]); W.push(x, h, -y); if (i && j) { const o = i * (NA + 1) + j; I.push(o - NA - 2, o - NA - 1, o - 1, o - 1, o - NA - 1, o); } } }
       gg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); gg.setAttribute('pw', new THREE.Float32BufferAttribute(W, 3)); gg.setIndex(I);
     }
 
@@ -120,13 +125,13 @@ vec3 cityTone( vec3 c, vec2 s ) {
     }
     const mt = p => { const d = L.at('c', 0, p.gx, p.gy), t = L.at('c', 1, p.gx, p.gy), ev = L.at('c', 2, p.gx, p.gy) * 2 - 1; if (ev > 0.25 || p.h > 5.4) return 3; if (d > 0.62 || style === 'east' && d > 0.30) return rnd() < 0.5 ? 6 : 7; if (d > 0.42) return style === 'med' ? 8 : t < 0.5 ? (style === 'hua' ? 4 : 11) : 7; if (t > 0.7) return style === 'isle' && rnd() < 0.5 ? 9 : 2; if (t > 0.52) return style === 'med' ? 8 : p.h > 2.6 ? 5 : rnd() < 0.4 ? 2 : 0; if (t < 0.32) return p.h > 3.2 ? 3 : 10; return p.h > 3 ? 1 : p.h > 2 ? 5 : style === 'north' ? 10 : 0; };
     const range = []; for (const p of peaks) { if (range.length > (fine ? 34 : 20)) break; const hh = clamp((p.h - 0.4) * 0.40, 0.42, 1.9) * (1 + p.d * 0.012); if (range.some(q => Math.abs(q.y - p.y) < 1.4 && Math.abs(q.x - p.x) < 0.9 * hh)) continue; const b = MT[mt(p)], y0 = up(p.x, p.y) * 0.62, w = warp(p.x, y0 - 0.02, p.y); range.push({ y: p.y, x: p.x, p: [w[0], w[1], w[2]], w: hh * b[2] / b[3] * w[3], h: hh * w[3], box: b, flip: rnd() < 0.5 }); }
-    range.sort((a, b) => b.y - a.y); if (range.length) group.add(cards(range, tM, MS, { order: -14, name: 'CityPeaks', tint, fog, melt: 0.22, snow: season === 3 && !warm ? cold : 0 }));
+    range.sort((a, b) => b.y - a.y); let peakM = null; if (range.length) group.add(peakM = cards(range, tM, MS, { order: -14, name: 'CityPeaks', tint, fog, melt: 0.22, snow: season === 3 && !warm ? cold : 0 }));
 
     // ---- 港口：水边最近的那一处 ----
     let port = null; const wet = (x, y) => { const g = C.to(x, y); return L.waterDist(g[0], g[1]); };
     if (where.dock && C.best) {
       const a = Math.PI * 0.80; let r = RT * 0.8; while (r < 7 && wet(S0[0] + Math.cos(a) * r * EX, S0[1] + Math.sin(a) * r) > -0.02) r += 0.04;
-      if (r < 5) { const big = C.best.kind === 'sea', P = PT[style], b = P[big ? 0 : 1], w = big ? 2.5 : 1.5, h = w * b[3] / b[2], x = S0[0] + Math.cos(a) * r * EX - w * 0.20, y = S0[1] + Math.sin(a) * r + (big ? 0.35 : 0.12), q = warp(x, 0, y); port = { big, x, y, r, kind: C.best.kind }; const t = await tex(A, 'port-' + style, { pre: true, mip: true }); group.add(cards([{ p: [q[0], q[1] - 0.012, q[2]], w: w * q[3], h: h * q[3], box: b }], t, P[2], { order: -11, name: 'CityPort', tint, fog: near, melt: 0.05, snow: season === 3 && !warm ? cold * 0.5 : 0 })); }
+      if (r < 5) { const big = C.best.kind === 'sea', P = PT[style], b = P[big ? 0 : 1], w = big ? 2.5 : 1.5, h = w * b[3] / b[2], x = S0[0] + Math.cos(a) * r * EX - w * 0.20, y = S0[1] + Math.sin(a) * r + (big ? 0.35 : 0.12), q = warp(x, 0, y); port = { big, x, y, r, kind: C.best.kind }; const t = await tex(A, 'port-' + style, { pre: true, mip: true }); group.add(port.card = cards([{ p: [q[0], q[1] - 0.012, q[2]], w: w * q[3], h: h * q[3], box: b }], t, P[2], { order: -11, name: 'CityPort', tint, fog: near, melt: 0.05, snow: season === 3 && !warm ? cold * 0.5 : 0 })); }
     }
     land.port = port;
 
@@ -154,9 +159,15 @@ void main() { tP = vec2( vW.x, - vW.z ); tX = dFdx( tP ); tY = dFdy( tP ); vec4 
     }
 
     // ---- 林木 ----
-    function plant() {
+    const seen = (x, y) => { const p = paintU(x, y); return p && p[0] > -0.62 && p[0] < 1.62 && p[1] > 0.19 && p[1] < 1.37; };
+    function plant(round) {
       const T = [], N = fine ? 15000 : 6000, cap = fine ? 5200 : 2000, X = port;
-      for (let i = 0; i < N && T.length < cap; i++) {
+      // 画家看不见的那半圈：转到背后时才用得上
+      if (round) for (let i = 0; i < N * 1.6 && T.length < cap; i++) {
+        const a = rnd() * Math.PI * 2, q = 1 + 9 * Math.pow(rnd(), 1.7), R = C.rim(Math.cos(a), Math.sin(a)), r = R * 0.98 * q, x = S0[0] + Math.cos(a) * r * EX, y = S0[1] + Math.sin(a) * r, k = rnd(); if (seen(x, y)) continue; const g = C.to(x, y), sd = L.waterDist(g[0], g[1]); if (sd < 0.05) continue; if (X && Math.abs(x - X.x) < (X.big ? 1.1 : 0.7) && Math.abs(y - X.y) < 0.5) continue;
+        const f = Q.flora(L, g[0], g[1], k, Math.max(sd, 0.43)), p = f[0] < 0.05 ? f[0] * 3.2 : Math.min(1, f[0] * 1.5); if (rnd() > p) continue; const s = f[2] * (0.085 + 0.015 * Math.max(0, r - 3)) * (0.75 + 0.5 * rnd()); T.push([x, up(x, y) - 0.004, -y, s, f[1], Math.min(1, L.at('c', 2, g[0], g[1]) * 2)]);
+      }
+      else for (let i = 0; i < N && T.length < cap; i++) {
         const v = 0.19 + 1.18 * Math.pow(rnd(), 1.25), z = A.KD / (v - A.VH), u = -0.62 + 2.24 * rnd(), k = rnd(), x = (u - 0.5) * A.AS / A.F * z, y = (z * cT - A.CH * 0 + (0.5 - v) / A.F * z * sT); if (z > 26) continue;
         const d = away(x, y); if (d < 14) continue; const g = C.to(x, y), sd = L.waterDist(g[0], g[1]); if (sd < 0.05) continue; if (X && Math.abs(x - X.x) < (X.big ? 1.1 : 0.7) && Math.abs(y - X.y) < 0.5) continue;
         const f = Q.flora(L, g[0], g[1], k, Math.max(sd, 0.43)), p = f[0] < 0.05 ? f[0] * 3.2 : Math.min(1, f[0] * 1.5); if (rnd() > p) continue;
@@ -182,10 +193,16 @@ void main() { q = position.xy; float sp = kd < 0.5 ? 0.10 : kd < 1.5 ? 1.7 : kd 
 uniform float kd; varying vec2 q; varying float vA, vK;
 void main() { float r = length( q ), a = vA * ( kd < 1.5 && kd > 0.5 ? ( 1.0 - abs( q.x ) ) * ( 1.0 - abs( q.y ) ) * 0.34 : smoothstep( 1.0, kd < 0.5 ? 0.2 : kd < 3.5 ? 0.75 : 0.0, r ) ); vec3 c = kd < 0.5 ? vec3( 1.0 ) : kd < 1.5 ? vec3( 0.86, 0.92, 0.98 ) : kd < 2.5 ? mix( vec3( 1.0, 0.80, 0.86 ), vec3( 1.0, 0.92, 0.94 ), vK ) : kd < 3.5 ? mix( vec3( 0.86, 0.36, 0.14 ), vec3( 0.95, 0.70, 0.22 ), vK ) : vec3( 1.0, 0.93, 0.74 ); a *= kd > 3.5 ? 0.42 : 0.92; if ( a < 0.01 ) discard; gl_FragColor = vec4( c * pmTint * a, a ); }`, Object.assign({}, Q.BLEND), { kd: { value: kind } })); m.frustumCulled = false; m.renderOrder = 6; group.add(m); }
 
-    let wood = null; const at = shipM && shipM.geometry.attributes, box = shipM && ships.map(s => s.box);
+    let wood = null, ring = null, face3 = 9; const at = shipM && shipM.geometry.attributes, box = shipM && ships.map(s => s.box);
     Object.assign(land, {
       /** 换了一幅城（长大、升格）：城边的地跟着让开、染色。 */
       town(T) { const first = !this._t; this._t = T; mat.uniforms.cP.value = T.p.b; mat.uniforms.cD.value = T.r.dist; if (this._k === T.r.k) return; this._k = T.r.k; lay(); if (first || wood) { if (wood) { group.remove(wood); wood.geometry.dispose(); wood.material.dispose(); } wood = plant(); if (wood) group.add(wood); } },
+      /** 立体：把背后那半圈也种上；码头换成真的。 */
+      tone(c) { mat.uniforms.cL.value.set(...c); },
+      round(on) { mat.uniforms.cR.value.w = on ? 1 : 0; if (on && !ring) { ring = plant(true); if (ring) group.add(ring); } if (ring) ring.visible = on; if (port && port.card) port.card.visible = !(on && port.real); },
+      /** 转到另一边看时，山由远及近重排一遍。 */
+      facing(yaw) { if (!peakM || Math.abs(yaw - face3) < 0.12) return; face3 = yaw; const s = Math.sin(yaw), c = Math.cos(yaw), L2 = range.slice().sort((a, b) => (a.p[0] * s + a.p[2] * c) - (b.p[0] * s + b.p[2] * c)), g = peakM.geometry.attributes; L2.forEach((q, i) => { g.at.setXYZW(i, ...q.p, 0); g.box.setXYZW(i, ...q.box); g.size.setXY(i, q.w, q.h); g.opt.setXY(i, q.flip ? -1 : 1, 1); }); for (const k of ['at', 'box', 'size', 'opt']) g[k].needsUpdate = true; },
+      wet: (x, z) => { const g = C.to(x, -z); return L.waterDist(g[0], g[1]); }, up: (x, z) => up(x, -z), S0, RT, EX,
       update(t) {
         const tn = A.tones(); tint.value.set(tn[0] * wash[0], tn[1] * wash[1], tn[2] * wash[2]); skyM.uniforms.iP.value.copy(A.camera.projectionMatrixInverse);
         if (ships.length) { ships.forEach((s, i) => { const T = s.d / s.v, k = ((t + s.s * 9) % (2 * T)) / T, bk = k > 1, e = smooth(0, 1, bk ? 2 - k : k), x = s.a[0] + (s.b[0] - s.a[0]) * e, y = s.a[1] + (s.b[1] - s.a[1]) * e, w = warp(x, 0.002, y); at.at.setXYZW(i, w[0], w[1], w[2], 0.05); at.size.setXY(i, s.h * box[i][2] / box[i][3] * w[3], s.h * w[3]); at.opt.setX(i, (s.b[0] - s.a[0] < 0) !== bk ? -1 : 1); }); at.at.needsUpdate = at.size.needsUpdate = at.opt.needsUpdate = true; }
