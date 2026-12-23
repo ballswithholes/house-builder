@@ -26,3 +26,16 @@
   font-weight: 400 800; font-style: italic; font-display: swap;
   unicode-range: U+0020-007E, U+00A0-00B6, U+00B8-00FF, U+0100-017F, U+2013, U+2018-2019, U+20AC, U+2122, U+2190-2193, U+2212;
 }
+/* 第八版 · 英文界面的字体（SIL OFL，许可见 fonts/licenses/）：
+     SG Title  Cinzel          大标题、窗口题名（刻碑体大写）
+     SG Name   Alegreya        人名、按钮、小标题（带笔意的粗衬线）
+     SG Text   Alegreya Sans   正文、数值、说明（同一家的无衬线，小字也清楚，比 Garamond 窄）
+   中文界面仍用上面的一套。 */
+@font-face { font-family: "SG Title"; src: url("../fonts/sg-cinzel-700.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201D, U+2026; }
+@font-face { font-family: "SG Name"; src: url("../fonts/sg-alegreya-500.woff2") format("woff2"); font-weight: 100 599; font-style: normal; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201D, U+2026, U+2212; }
+@font-face { font-family: "SG Name"; src: url("../fonts/sg-alegreya-700.woff2") format("woff2"); font-weight: 600 749; font-style: normal; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201D, U+2026, U+2212; }
+@font-face { font-family: "SG Name"; src: url("../fonts/sg-alegreya-800.woff2") format("woff2"); font-weight: 750 900; font-style: normal; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201D, U+2026, U+2212; }
+@font-face { font-family: "SG Text"; src: url("../fonts/sg-alegreya-sans-500.woff2") format("woff2"); font-weight: 100 599; font-style: normal; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201D, U+2026, U+2212; }
+@font-face { font-family: "SG Text"; src: url("../fonts/sg-alegreya-sans-500i.woff2") format("woff2"); font-weight: 100 599; font-style: italic; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201D, U+2026, U+2212; }
+@font-face { font-family: "SG Text"; src: url("../fonts/sg-alegreya-sans-700.woff2") format("woff2"); font-weight: 600 749; font-style: normal; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201D, U+2026, U+2212; }
+@font-face { font-family: "SG Text"; src: url("../fonts/sg-alegreya-sans-800.woff2") format("woff2"); font-weight: 750 900; font-style: normal; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201D, U+2026, U+2212; }

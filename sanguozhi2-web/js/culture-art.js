@@ -2818,6 +2818,8 @@
     else if (m === 'sarmatian') m = capital || (city && city.town >= 350) ? 'greek' : 'camp';
     else if (m === 'village' || m === 'hillfort') m = m + ':' + c;
     else if (m === 'persia' && capital && city && city.key === 'ctesiphon') m = 'persia:ctesiphon';   // 唯一的大拱（Taq Kasra）
+    // 第五版：同一文化再按地区分（江南 / 巴蜀 / 岭南 / 凉州 / 辽东、罗马边境军城、埃及、也门……），见 js/region-models.js
+    if (SG.RegionModels && SG.RegionModels.ready()) m = SG.RegionModels.regionKey(m, city);
     return m;
   }
   /** 档次：0 = 普通，1 = 大城（size ≥ 1.22，约町 ≥ 430），2 = 都城 */
@@ -2832,14 +2834,23 @@
   /** 建一个模型（米），收尾：缩到单位尺寸、抬到底座顶 y = LIFT */
   function build(mk, culture, tier, variant, lod, city) {
     // 中景（mid）与近景同一个种子、同一套布局与配色，只是去掉垛口、墙缝、灯笼、屋脊饰、多余的树冠团（远近切换时不跳色）
-    const seed = (strHash(mk + ':' + tier + ':' + variant + ':' + (lod === 'mid' ? 'near' : lod)) % 100000) + 1;
+    const seed = (strHash(mk + ':' + tier + ':' + variant + ':' + (lod === 'mid' || SG.RegionModels ? 'near' : lod)) % 100000) + 1;
     const K = context(seed);
     K.glowLeft = lod === 'far' ? 3 : 0;
     K.mid = lod === 'mid';
     const o = { cap: tier === 2, tier, variant, culture, city, far: lod === 'far', landmark: mk.endsWith(':ctesiphon') };
     const fnName = mk.split(':')[0];
-    const fn = lod === 'far' ? (F[fnName] || F.han) : (B[fnName] || B.han);
-    fn(K, o);
+    // 第五版（js/region-models.js）：近 / 中 / 远三档共用一份布局；没有载入时用本文件的第四版模型
+    const RM = SG.RegionModels && SG.RegionModels.ready() ? SG.RegionModels.city[fnName] : null;
+    if (RM) {
+      K.lv = lod === 'far' ? 2 : lod === 'mid' ? 1 : 0;
+      K.M.aoStrength = 0.26; K.M.aoHeight = 2.4; K.M.jitter = 0.05;
+      o.region = mk.split(':')[1] || '';
+      RM(K, o);
+    } else {
+      const fn = lod === 'far' ? (F[fnName] || F.han) : (B[fnName] || B.han);
+      fn(K, o);
+    }
     mark(K, 'rest');
     const out = { ink: null, plain: null, lamps: [], tris: 0, height: 0, parts: K.parts };
     const k = 1 / U;
@@ -2882,6 +2893,8 @@
   }
   function mergeGeo(a, b) {
     const out = new THREE.BufferGeometry();
+    // 叶片卡的坐标（lpLeaf）只有带树的部分才有：缺的一侧补零
+    for (const [g, o] of [[a, b], [b, a]]) if (o.attributes.lpLeaf && !g.attributes.lpLeaf) g.setAttribute('lpLeaf', new THREE.BufferAttribute(new Int8Array(g.attributes.position.count * 4), 4, true));
     for (const name of Object.keys(a.attributes)) {
       const x = a.attributes[name], y = b.attributes[name];
       if (!y) continue;
@@ -3054,7 +3067,7 @@
    *   > lodDist            远景（≤ ~400 三角形）
    * 中景是在同一个实例化网格上换几何体（近景 ↔ 中景，墨线子网格同换），返回的 scatter.chunks 仍是 { near, far, isFar } 的结构。
    * list = [{ x, y, z（three 坐标，城心地面）, yaw（弧度）, size, culture, capital, city }]；opts = { chunk: 60, lodDist: 90,
-   * inkDist: 45（0 = 近景一律描墨线）, midDist（缺省 = inkDist；0 = 不用中景）, name } → { group, scatter, lamps, update(camera) }
+   * outline: false（第五版的地图：不描墨线，线条由画面着色器勾）, inkDist: 45（0 = 近景一律描墨线）, midDist（缺省 = inkDist；0 = 不用中景）, name } → { group, scatter, lamps, update(camera) }
    * （每帧或镜头移动后调 update）
    */
   function scatter(list, opts) {
@@ -3075,7 +3088,7 @@
         repOf.set(m.ink, Object.assign({ part: 'ink' }, rp));
         if (m.plain) repOf.set(m.plain, Object.assign({ part: 'plain' }, rp));
       }
-      if (m.ink) sc.add({ near: m.ink, far: f.ink || undefined }, it.x, it.y, it.z, yaw, s, null, { castShadow: true });
+      if (m.ink) sc.add({ near: m.ink, far: f.ink || undefined }, it.x, it.y, it.z, yaw, s, null, { castShadow: true, outline: opts.outline !== false });
       if (m.plain) sc.add({ near: m.plain, far: f.plain || undefined }, it.x, it.y, it.z, yaw, s, null, { outline: false, castShadow: false });
       const c = Math.cos(yaw), sn = Math.sin(yaw);
       for (const l of m.lamps) {

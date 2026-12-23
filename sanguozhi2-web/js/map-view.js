@@ -1257,7 +1257,7 @@ void main() {
   // ---------------------------------------------------------- 植被与小物件（实例化）--
   // 叶片 / 屋顶等顶点（属性 sgLeaf = 1）乘以实例颜色，树干、墙体保持原色：一种几何体可画出各种颜色
   let _treeMat = null, _grassMat = null;
-  // 四季的叶色（SG.SeasonFx → SG.Gfx.season）：约七成的阔叶树（按实例位置散列）春天嫩绿 / 少数开花，秋天赤红、金黄、赭褐，
+  // 四季的叶色（SG.SeasonFx → SG.Gfx.season）：约七成的阔叶树（按实例位置散列）春天嫩绿（开花的另有桃、梅、樱几种树），秋天赤红、金黄、赭褐，
   // 冬天落叶后的灰褐；朝上的叶面按纬度积雪（北方先白）。针叶（偏青、偏暗）只随冬雪。sh = 散列，up = 朝上程度，lat = 0 南 – 1 北
   const SEASON_GLSL = `
 uniform vec4 sgSeason;
@@ -1271,7 +1271,6 @@ vec3 sgSeasonLeaf( vec3 c, float sh, float up, float lat ) {
 	float grn = clamp( ( c.g - max( c.r, c.b ) ) * 6.0 + 0.25, 0.0, 1.0 );
 	float dec = max( grn * step( 0.3, sh ) * smoothstep( 0.0, 0.06, c.g - c.b ), pink );
 	c = mix( c, c * vec3( 1.05, 1.13, 0.85 ), sgSeason.z * grn * 0.8 );
-	c = mix( c, vec3( 0.97, 0.76, 0.83 ) * ( 0.72 + L ), sgSeason.z * dec * step( 0.76, sh ) * 0.75 );
 	c = mix( c, c * vec3( 0.82, 0.95, 0.8 ), sgSeason.w * grn * 0.7 );
 	vec3 a = sh < 0.55 ? vec3( 0.80, 0.30, 0.13 ) : sh < 0.8 ? vec3( 0.9, 0.6, 0.15 ) : vec3( 0.72, 0.5, 0.22 );
 	c = mix( c, a * ( 0.55 + L * 1.2 ), sgSeason.x * dec * 0.85 );
@@ -1787,7 +1786,9 @@ void main() {
   // 修订：地图比例下，黄山松（云片）远看像苏铁、竹丛像竿上的棒棒糖——地中海的伞松用道具库的伞松（tree_stonepine：高干、扁圆的伞盖；
   // 原先是压扁的松），竹丛改用加宽的杨树团（一簇浓密的竹林）。图集共 32 格（IMP_COLS × IMP_ROWS），树种不要超过这个数
   const VEG_KINDS = Object.keys(VEG);
+  const VEG_DEC = new Set(['huai', 'elm', 'oak', 'poplar', 'birch', 'willow', 'maple', 'blossom', 'plum', 'cherry', 'ginkgo', 'huyang', 'plane']);   // 落叶树
   const VEG_NEAR = 28;            // 镜头到树的距离 < VEG_NEAR：3D 模型；否则公告板（第三轮：34 → 28，特写视角的帧时间）
+  const VEG_H = 0.66;             // 第五版：树高整体收到约 0.8 单位——城池才是主角；林子靠株数（见 _genTrees 的伴生树）而不是靠个头
   const VEG_WIND = 0.3;           // 风摆（世界单位的摆幅随缩放变小）
   function LP_HASH(x, z) { const v = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return v - Math.floor(v); }
   // 群落色 c 相对树种常用色 ref 的实例调色（乘在道具原色上）：只调亮度（−12% … +4%：北方的树不提亮成黄绿）外加一点冷暖（红、蓝反向，绿不动）——
@@ -1803,7 +1804,7 @@ void main() {
     const d = VEG[kind];
     if (d.s) return d.s;
     const g = SG.LPProps.geometry(d.r, Object.assign({ seed: 0, lod: 'near' }, d.o || {}));
-    d.s = d.h / Math.max(0.1, g.box.max.y);
+    d.s = d.h * VEG_H / Math.max(0.1, g.box.max.y);
     return d.s;
   }
   // 道具库几何体（缓存于道具库，共用，勿释放）。lod 0 = 道具库近景，1 = 远景
@@ -1854,13 +1855,15 @@ void main() {
   }
   // LP.mergeGeometries 能合并的几何体（非索引、无 uv / 蒙皮、带 lpSmooth）
   const lpMergeable = g => !!(g && g.attributes.position && g.attributes.lpSmooth && !g.attributes.uv && !g.attributes.skinIndex && !g.index);
-  // LP 实例化网格（+ 实例化墨线）；count 由调用方设置（setInstCount 同步墨线）
+  // 第五版（青绿山水）：地图上的模型一律不描网格墨线——线条由全屏的 js/ink-post.js 按深度 / 法线淡淡地勾，
+  // 固定像素宽的黑边在树丛、屋顶上只会糊成一团（顺带省下约十六万个三角形）
+  // LP 实例化网格；o.outline === true 才另加实例化墨线；count 由调用方设置（setInstCount 同步墨线）
   function lpInst(geo, n, o) {
     o = o || {};
     const wind = o.wind != null ? o.wind : VEG_WIND;
     const im = SG.LP.instances(geo, Math.max(1, n), {
       material: o.tint === false ? null : lpTintMaterial(wind),
-      tints: true, outline: o.outline !== false, castShadow: o.shadow !== false, receiveShadow: true, windScale: o.wind != null ? o.wind : VEG_WIND,
+      tints: true, outline: o.outline === true, castShadow: o.shadow !== false, receiveShadow: true, windScale: o.wind != null ? o.wind : VEG_WIND,
       dynamic: !!o.dynamic, outlineOpts: { windScale: o.wind != null ? o.wind : VEG_WIND, width: o.ink || 2.0 },
     });
     im.userData.sharedGeometry = true;
@@ -1880,10 +1883,10 @@ void main() {
   }
 
   // ---------------------------------------------------------- 冒名顶替的公告板 --
-  // 图集 1024×512（8×4 格，每格 128²），每种树一格：正午的 LP 光照 + 墨线，从前上方 32° 俯视渲染；cells[kind] = { i, w, h, base }
+  // 图集 1536×768（8×4 格，每格 192²），每种树一格：正午的 LP 光照，从前上方 32° 俯视渲染；cells[kind] = { i, w, h, base }
   // （w、h：公告板的宽高，单位 = 道具库的米；base：模型原点（树根）在格内的高度比例）
   let _imp = null;
-  const IMP_C = 128, IMP_COLS = 8, IMP_ROWS = 4, IMP_PITCH = 32;
+  const IMP_C = 192, IMP_COLS = 8, IMP_ROWS = 4, IMP_PITCH = 32;
   function vegImpostors() {
     if (!_imp) { const it = vegImpostorsGen(); while (!it.next().done) { /* 同步跑完 */ } }
     return _imp;
@@ -1918,7 +1921,7 @@ void main() {
     const LP = SG.LP, b = impBake(), F = new LP.MeshBuilder(1);
     F.color = [0.5, 0.6, 0.3];
     F.box([0, 0.5, 0], [1, 1, 1]);
-    const mesh = LP.mesh(F.toGeometry(), { castShadow: false, receiveShadow: false, outline: true });
+    const mesh = LP.mesh(F.toGeometry(), { castShadow: false, receiveShadow: false, outline: false });
     b.scene.add(mesh);
     try { SG.Gfx.renderer.compile(b.scene, b.cam); } catch (e) { /* 编译失败时照常在烘焙时编 */ }
     b.scene.remove(mesh);
@@ -1941,7 +1944,6 @@ void main() {
     r.autoClear = false;
     const cells = {};
     const corner = new THREE.Vector3();
-    // 图集里也描墨线（按 128 像素的格算线宽：公告板缩到四五十像素时只剩一圈淡淡的暗边，与近处 3D 树的墨线接得上）
     const vw = LP.globals.lpView.value, saveView = vw.clone();
     vw.set(IMP_C, IMP_C, 0.62, 0.9);
     const restore = () => { r.setRenderTarget(prev.rt); r.autoClear = prev.auto; r.setClearColor(prev.col, prev.a); };
@@ -1964,7 +1966,7 @@ void main() {
       rt.scissor.set(col * IMP_C, row * IMP_C, IMP_C, IMP_C);
       rt.scissorTest = true;
       r.setRenderTarget(rt);
-      const mesh = LP.mesh(g, { castShadow: false, receiveShadow: false, outline: true });
+      const mesh = LP.mesh(g, { castShadow: false, receiveShadow: false, outline: false });
       scene.add(mesh);
       vw.set(IMP_C, IMP_C, 0.62, 0.9);
       r.render(scene, cam);
@@ -1992,6 +1994,7 @@ void main() {
 attribute float aCell;
 uniform vec2 uAtlas;
 uniform float uBase[32];
+uniform float uDec[ 32 ];
 uniform float uOx[32];
 varying vec2 vUv;
 varying vec3 vTint;
@@ -2001,7 +2004,8 @@ uniform vec4 sgSeasonBox;
 #include <fog_pars_vertex>
 void main() {
   vec3 c = vec3( instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2] );
-  vSgS = vec3( fract( sin( dot( c.xz, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ), uv.y, clamp( ( - c.z - sgSeasonBox.y ) / max( sgSeasonBox.w - sgSeasonBox.y, 1.0 ), 0.0, 1.0 ) );
+  // 常绿的（松、柏、橄榄、椰……）散列取 0.1：秋冬不变赤、不落叶
+  vSgS = vec3( uDec[ int( aCell + 0.5 ) ] > 0.5 ? fract( sin( dot( c.xz, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ) : 0.1, uv.y, clamp( ( - c.z - sgSeasonBox.y ) / max( sgSeasonBox.w - sgSeasonBox.y, 1.0 ), 0.0, 1.0 ) );
   float sx = length( vec3( instanceMatrix[0][0], instanceMatrix[0][1], instanceMatrix[0][2] ) );
   float sy = length( vec3( instanceMatrix[1][0], instanceMatrix[1][1], instanceMatrix[1][2] ) );
   vec3 R = vec3( viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0] );
@@ -2063,11 +2067,11 @@ void main() {
   function impostorMaterial() {
     if (_impMat) return _impMat;
     const imp = vegImpostors(), G = SG.LP.globals;
-    const base = new Array(32).fill(0), ox = new Array(32).fill(0);
-    for (const k of VEG_KINDS) { const c = imp.cells[k]; base[c.i] = c.base; ox[c.i] = c.ox; }
+    const base = new Array(32).fill(0), ox = new Array(32).fill(0), dec = new Array(32).fill(0);
+    for (const k of VEG_KINDS) { const c = imp.cells[k]; base[c.i] = c.base; ox[c.i] = c.ox; dec[c.i] = VEG_DEC.has(k) ? 1 : 0; }
     _impMat = new THREE.ShaderMaterial({
       uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
-        uAtlas: { value: new THREE.Vector2(IMP_COLS, IMP_ROWS) }, uBase: { value: base }, uOx: { value: ox },
+        uAtlas: { value: new THREE.Vector2(IMP_COLS, IMP_ROWS) }, uBase: { value: base }, uOx: { value: ox }, uDec: { value: dec },
         uRefSun: { value: new THREE.Vector3(imp.ref[0], imp.ref[1], imp.ref[2]) }, uRefSky: { value: new THREE.Vector3(imp.ref[3], imp.ref[4], imp.ref[5]) },
       }]),
       vertexShader: IMP_VS, fragmentShader: IMP_FS, fog: true, alphaToCoverage: true,
@@ -2097,6 +2101,7 @@ void main() {
     return (_propW[name] = Math.max(0.1, g.box.max.x - g.box.min.x, g.box.max.z - g.box.min.z));
   }
   function propGeo(name, variant, lod) {
+    if (name.startsWith('rm/')) return SG.RegionModels.house(name.slice(3), variant || 0, false);
     const info = SG.LPProps.info(name);
     const r = SG.LPProps.geometry(name, { seed: variant || 0, lod: lod && info && info.lod ? 'far' : 'near' });
     return r.ink || r.plain;
@@ -2116,7 +2121,8 @@ void main() {
     house_han: ['#E6DCC4', '#6F757C', 'gable'], house_thatch: ['#DDC9A0', '#C9994A', 'gable'], house_med: ['#EFE6D6', '#C4643E', 'gable'],
     house_mud: ['#CF9C68', '#D9AA76', 'flat'], yurt: ['#EEE8DA', '#E2D8C2', 'cone'], haystack: ['#D9B45C', '#E2C068', 'cone'], well: ['#A29C92', '#7E6A50', 'flat'],
   };
-  function speckGeo(name) {
+  function speckGeo(name, variant) {
+    if (name.startsWith('rm/')) return SG.RegionModels.house(name.slice(3), variant || 0, true);
     return SG.LP.MeshCache.get('map:speck:' + name, () => {
       const LP = SG.LP, H = LP.Paint.hex, d = SPECK[name] || SPECK.house_han;
       const b = SG.LPProps.geometry(name, { seed: 0 }).box;
@@ -2215,11 +2221,13 @@ void main() {
     return _titleUp;
   }
   const defaultHour = () => (titleUp() ? TITLE_HOUR : MAP_HOUR);
-  // 城池（CultureArt.scatter）：镜头到区块 < CITY_LOD 用近景模型，< CITY_INK 描墨线；镜头高于 CITY_OV_Y 时换成合并的远景（全图视角）
-  const CITY_LOD = 72, CITY_INK = 38, CITY_OV_Y = 115;
+  // 城在地图上的尺寸（1 = 约 1.8 单位见方）；第五版放大一成半：城池是地图的主角
+  const citySize = c => M.lerp(1.06, 1.68, M.inverseLerp(180, 650, c.town));
+  // 城池（CultureArt.scatter）：镜头到区块 < CITY_MID 用近景模型，< CITY_LOD 用中景，再远用远景；镜头高于 CITY_OV_Y 时换成合并的远景（全图视角）
+  const CITY_LOD = 72, CITY_MID = 34, CITY_OV_Y = 115;
   // 村落：远于 VILLAGE_HIDE 的区块不画（远看只是几个像素）；桥与关隘的墨线只在 PROP_INK 以内
   //（修订：55 → 30——中景里垛口只隔两三个像素，固定像素宽的墨线把关墙画成黑黄相间的斑马纹）
-  const VILLAGE_HIDE = 105, PROP_INK = 30;
+  const VILLAGE_HIDE = 105, PROP_INK = 0;
   // 村落近景（道具库远景细节 + 墨线 + 投影）的半径；更远处用十来个三角形的「小房块」（远看只有几个像素；修订：38 → 24，
   // 小房块按区块合并成一次绘制）
   const VILLAGE_NEAR = 24;
@@ -2829,7 +2837,7 @@ void main() {
           for (let q = 0; q < n && !bad; q++) if (q !== c.id && Math.hypot(this._cityX[q] - hx, this._cityZ[q] - hz) < 4.2) bad = true;
           for (const o of out) if (!bad && Math.hypot(o.x - hx, o.z - hz) < 3.2) bad = true;
           if (bad) continue;
-          out.push({ x: hx, z: hz, culture, n: 3 + rnd.next(4), yaw: a, city: c.id });
+          out.push({ x: hx, z: hz, culture, key: c.key, n: 3 + rnd.next(4), yaw: a, city: c.id });
           placed++;
         }
         if ((c.id & 7) === 7) yield;
@@ -2876,7 +2884,7 @@ void main() {
         }
       };
       for (const c of state.cities) {
-        const size = M.lerp(0.9, 1.5, M.inverseLerp(180, 650, c.town));
+        const size = citySize(c);
         worn(this._cityX[c.id], this._cityZ[c.id], size * 1.3 + 0.2, size * 1.3 + 1.3, 0.75);
         if ((c.id & 31) === 31) yield;
       }
@@ -2885,7 +2893,7 @@ void main() {
       yield;
       // A = 城池压平 / 视线楔形削出的坡（人工的路堑与台地）：着色时不当作岩壁、裸土，仍是草坡
       for (const c of state.cities) {
-        const cx = this._cityX[c.id], cz = this._cityZ[c.id], size = M.lerp(0.9, 1.5, M.inverseLerp(180, 650, c.town));
+        const cx = this._cityX[c.id], cz = this._cityZ[c.id], size = citySize(c);
         const R1 = size * 1.3 + 0.35, R2 = R1 + 1.6;
         const i0 = Math.max(0, Math.floor((cx - R2 - 4 - x0) / step)), i1 = Math.min(w - 1, Math.ceil((cx + R2 + 4 - x0) / step));
         const j0 = Math.max(0, Math.floor((cz - 11 - z0) / step)), j1 = Math.min(hgt - 1, Math.ceil((cz + R2 + 1.5 - z0) / step));
@@ -2931,7 +2939,7 @@ void main() {
       const TAN = 0.72, AHEAD = 10;
       for (const c of state.cities) {
         const cx = this._cityX[c.id], cz = this._cityZ[c.id];
-        const size = M.lerp(0.9, 1.5, M.inverseLerp(180, 650, c.town));
+        const size = citySize(c);
         const y = Math.max(0.3, at(cx, cz));
         base[c.id] = y;
         const R1 = size * 1.3 + 0.35, R2 = R1 + 1.6;
@@ -3337,7 +3345,7 @@ void main() {
         }
         const sph = new THREE.Sphere(new THREE.Vector3(b.cx, 1, -b.cz), r + 2);
         const mk = lod => {
-          const im = lpInst(geoFn(b.kind, lod), n, { outline: !lod, shadow: shadow && !lod });
+          const im = lpInst(geoFn(b.kind, lod), n, { shadow: shadow && !lod });
           im.name = name + (lod ? 'Far' : '');
           im.instanceMatrix.array.set(mats);
           im.instanceColor.array.set(cols);
@@ -3390,7 +3398,7 @@ void main() {
             if (fc) entries.push({ geo: fg, matrix: mx, tint: [b.c[j * 3], b.c[j * 3 + 1], b.c[j * 3 + 2]] });
             vstart[i] = nv; vcount[i] = fc; nv += fc;
           }
-          const im = lpInst(nearGeoFn(b.kind), m, { outline: o.outline !== false, shadow: o.shadow ? !!o.shadow(b.kind) : false, wind: o.wind });
+          const im = lpInst(nearGeoFn(b.kind), m, { outline: o.outline === true, shadow: o.shadow ? !!o.shadow(b.kind) : false, wind: o.wind });
           im.name = name;
           im.visible = false;
           near.push(im);
@@ -3605,6 +3613,7 @@ void main() {
           default: return VEG[kind] ? kind : 'huai';
         }
       };
+      let clump = false;
       const add = (kind, px, py, pz, s, sy, yaw, c, jit) => {
         const k = 1 + jit;
         if (LPV) {
@@ -3618,6 +3627,17 @@ void main() {
           // 当树种的灌丛（稀树草原、荒漠）小一号：道具库的灌丛又宽又矮，与树冠同宽时远看是一团团怪异的大色块
           const ks = kind === 'shrub' || kind === 'dshrub' ? 0.75 : 1;
           B.add(vk + ':' + variant, px, py, pz, s * ks * (d.sx || 1), sy * ks * (d.sy || 1), yaw, Math.min(1.3, t[0] * k), Math.min(1.3, t[1] * k), Math.min(1.3, t[2] * k));
+          // 第五版：林地里每株树带一两株伴生的小树（同种、略小、明暗各异）——树小了，林子反而更密、更像林子
+          if (clump) {
+            const n = hv < 0.35 ? 2 : 1;
+            for (let q = 0; q < n; q++) {
+              const a = yaw + 1.1 + q * 2.4, rr = 0.36 + 0.16 * LP_HASH(px + q, pz), x2 = px + Math.cos(a) * rr, z2 = pz + Math.sin(a) * rr, y2 = this.surfaceY(x2, z2) - 0.04;
+              if (y2 < 0.4 || Math.abs(y2 - py) > 0.5) continue;
+              const s2 = 0.62 + 0.3 * LP_HASH(z2, x2), k2 = k * (0.92 + 0.16 * LP_HASH(x2 * 1.7, z2));
+              B.add(vk + ':0', x2, y2, z2, s * ks * s2 * (d.sx || 1), sy * ks * s2 * (d.sy || 1), a, Math.min(1.3, t[0] * k2), Math.min(1.3, t[1] * k2), Math.min(1.3, t[2] * k2));
+              count++;
+            }
+          }
         } else B.add(kind, px, py, pz, s, sy, yaw, Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k));
         count++;
       };
@@ -3657,6 +3677,7 @@ void main() {
           const e = 0.5, sl = Math.abs(this.surfaceY(px + e, pz) - this.surfaceY(px - e, pz)) + Math.abs(this.surfaceY(px, pz + e) - this.surfaceY(px, pz - e));
           if (sl > 1.1) continue;
           const north = M.inverseLerp(10, 95, pz);
+          clump = forest;
           // 修订：林地里的树大一些（道具库的树比第三版的圆球小，同样的株数成片时读成稀疏的果园）——只改大小，不改位置与株数
           const v = rnd.nextDouble(), s = (0.85 + rnd.nextDouble() * 0.6) * (forest && LPV ? 1.22 : 1), jit = (rnd.nextDouble() - 0.5) * 0.16;
           const hy = Math.sin(px * 12.9898 + pz * 78.233) * 43758.5453;
@@ -3714,6 +3735,7 @@ void main() {
         this._sub(0.8 * xi / xs.length);
         yield;
       }
+      clump = false;
       // 村边果树
       for (const o of this._hamlets || []) {
         for (let k = 0; k < 3; k++) {
@@ -3846,13 +3868,16 @@ void main() {
         stilt: [[0.66, 0.56, 0.34], [0.58, 0.5, 0.3]], long: [[0.62, 0.54, 0.32], [0.55, 0.48, 0.3]],
       };
       let houses = 0;
+      // 第五版：村舍也分地区（js/region-models.js：江南粉墙黛瓦、巴蜀木楼、凉州土屋、帐篷、高脚屋、圆草屋、也门土楼……）
+      const RM = LPV && SG.RegionModels && SG.RegionModels.ready() ? SG.RegionModels : null;
       for (const o of this._hamlets || []) {
         const style = STYLE[o.culture] || STYLE[SG.cultureBase ? SG.cultureBase(o.culture) : 'han'] || 'han', pal = ROOF[style];
         const pts = [];
-        for (let k = 0; k < o.n * 4 && pts.length < o.n; k++) {
-          const a = rnd.nextDouble() * Math.PI * 2, r = Math.sqrt(rnd.nextDouble()) * 1.15;
+        const want = RM ? Math.round(o.n * 1.7) : o.n, gap = RM ? 0.46 : 0.5;
+        for (let k = 0; k < want * 5 && pts.length < want; k++) {
+          const a = rnd.nextDouble() * Math.PI * 2, r = Math.sqrt(rnd.nextDouble()) * (RM ? 1.3 : 1.15);
           const px = o.x + Math.cos(a) * r, pz = o.z + Math.sin(a) * r;
-          if (pts.some(p => Math.hypot(p[0] - px, p[1] - pz) < 0.5)) continue;
+          if (pts.some(p => Math.hypot(p[0] - px, p[1] - pz) < gap)) continue;
           const h = this.surfaceY(px, pz);
           if (h < 0.4) continue;
           pts.push([px, pz, h]);
@@ -3862,7 +3887,10 @@ void main() {
           // 修订（LP）：屋向只取顺着 / 垂直于村道两种，不再随机偏转（偏转的一堆小房块远看像散落的杂物）
           const yaw = -o.yaw + Math.PI / 2 + (rnd.next(2) ? 0 : Math.PI / 2) + (rnd.nextDouble() - 0.5) * (LPV ? 0 : 0.3);
           const s = 0.9 + rnd.nextDouble() * 0.3;
-          if (LPV) {
+          if (RM) {
+            const hv = LP_HASH(px + 7.7, pz - 3.1), sc = s * 0.86;
+            HB.add('rm/' + RM.houseStyle(o.culture, o.key) + ':' + (hv < 0.45 ? 0 : 1), px, h - 0.02, pz, sc, sc, yaw + Math.PI, k, k, k);
+          } else if (LPV) {
             // 汉地村落：瓦房与草房相间（草顶的暖金色让村子在地图上一眼可见，同 Lanternvale 的农舍）
             const hv = LP_HASH(px + 7.7, pz - 3.1), rec = style === 'han' && hv < 0.6 ? 'house_thatch' : HOUSE_LP[style] || 'house_han';
             // 修订：地图比例下每种屋只用一个变体（变化靠朝向、大小、明暗；每个变体都是一次绘制 + 墨线 + 投影）
@@ -3894,7 +3922,7 @@ void main() {
         // 村舍近景也用道具库的远景细节（地图上一间屋只有十几个像素宽）；远处的区块整片隐去
         const before = this._scatter.length;
         this._traceTag = 'villages.mesh';
-        yield* this._lpMergedTiles(HB, key => { const [k, v] = key.split(':'); return propGeo(k, +v, 1); }, key => speckGeo(key.split(':')[0]), 'Villages', this._scatter, { shadow: k => !/^(haystack|well)/.test(k) });
+        yield* this._lpMergedTiles(HB, key => { const [k, v] = key.split(':'); return propGeo(k, +v, 1); }, key => { const [k, v] = key.split(':'); return speckGeo(k, +v); }, 'Villages', this._scatter, { shadow: k => !/^(haystack|well)/.test(k) });
         for (let i = before; i < this._scatter.length; i++) { this._scatter[i].hideFar = VILLAGE_HIDE; this._scatter[i].nearR = VILLAGE_NEAR; }
       } else yield* this._instMeshes(HB, kind => houseGeometry(kind), treeMaterial(), 'Villages', this._scatter, true);
       this.houseCount = houses;
@@ -4104,7 +4132,7 @@ void main() {
       }
       for (const list of bins.values()) {
         const sb = new SG.LP.StaticBatch({ chunk, name });
-        for (const e of list) sb.add(e.geo, e.matrix, { castShadow: true });
+        for (const e of list) sb.add(e.geo, e.matrix, { castShadow: true, outline: false });
         const g = sb.build();
         for (const c of g.children.slice()) { c.name = name; parent.add(c); this._inkProps.push(c); }
         yield;
@@ -4432,7 +4460,7 @@ void main() {
       for (const c of state.cities) {
         const mx = this._cityX[c.id], mz = this._cityZ[c.id];
         const y = Math.max(0.3, this.surfaceY(mx, mz));
-        const size = M.lerp(0.9, 1.5, M.inverseLerp(180, 650, c.town));
+        const size = citySize(c);
         // 城池模型按文化（js/culture-art.js）；汉地与未知文化用原模型，都城变体：汉地为洛阳、长安，其他文化为各势力的初始都城
         const CA = SG.CultureArt;
         const culture = CA ? CA.cultureOfCity(c) : 'han';
@@ -4514,7 +4542,7 @@ void main() {
       for (const tile of bodies.values()) { yield* flushBody(tile, 'near'); yield; yield* flushBody(tile, 'far'); yield; }
       if (lpCities) {
         this._traceTag = 'cities.scatter';
-        const sc = this._cityScatter = SG.CultureArt.scatter(cityList, { chunk: this._cityChunk || 60, lodDist: CITY_LOD, inkDist: CITY_INK, name: 'Cities' });
+        const sc = this._cityScatter = SG.CultureArt.scatter(cityList, { chunk: this._cityChunk || 60, lodDist: CITY_LOD, outline: false, inkDist: 0, midDist: CITY_MID, name: 'Cities' });
         this._cityOv = { list: cityList, bins: null, keys: null, k: 0, group: null, on: false };
         sc.group.traverse(o => { if (o.isMesh) o.userData.sharedGeometry = true; });
         this.root.add(sc.group);

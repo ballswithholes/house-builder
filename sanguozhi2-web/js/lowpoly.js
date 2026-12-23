@@ -205,6 +205,8 @@
       this.jitterAll = false;
       this.aoStrength = 0; this.aoHeight = 0.5;
       this.softParts = [];
+      // leaf cards (see _tufts): vertex index → [u, v, kind] — geometry attribute lpLeaf, cut to a leaf cluster by the shader
+      this.leafUV = null;
     }
     get vertexCount() { return this.P.length / 3; }
     get triangleCount() { return this.T.length / 3; }
@@ -598,7 +600,7 @@
       if (!geo || !geo.attributes || !geo.attributes.position) return this;
       opts = opts || {};
       const A = geo.attributes, pos = A.position.array, nor = A.normal ? A.normal.array : null, col = A.color ? A.color.array : null;
-      const wind = A.lpWind ? A.lpWind.array : null, sm = A.lpSmooth ? A.lpSmooth.array : null;
+      const wind = A.lpWind ? A.lpWind.array : null, sm = A.lpSmooth ? A.lpSmooth.array : null, leaf = A.lpLeaf ? A.lpLeaf.array : null;
       const nScale = A.normal && A.normal.normalized ? 1 / 127 : 1, cScale = A.color && A.color.normalized ? 1 / 255 : 1, sScale = A.lpSmooth && A.lpSmooth.normalized ? 1 / 127 : 1;
       const cStride = A.color ? A.color.itemSize : 4;
       const inkMode = opts.ink == null ? 'attr' : opts.ink, bone = opts.bone | 0;
@@ -618,6 +620,7 @@
         } else { this.C.push(1, 1, 1); this.E.push(0); }
         this.W.push(wind ? wind[i] : 0);
         this.B.push(bone);
+        if (leaf && leaf[i * 4 + 2]) (this.leafUV || (this.leafUV = new Map())).set(base + i, [leaf[i * 4] / 126, leaf[i * 4 + 1] / 126, leaf[i * 4 + 2] / 126]);
         this.K.push(inkMode === 'attr' ? (sm ? Math.min(1, Math.hypot(sm[i * 3], sm[i * 3 + 1], sm[i * 3 + 2]) * sScale) : 1) : +inkMode);
       }
       for (let i = 0; i + 2 < n; i += 3) this.addTri(base + i, base + i + 1, base + i + 2);
@@ -827,7 +830,8 @@
       if (!Array.isArray(r)) r = [r, r, r];
       const seed = Math.round(c[0] * 97 + c[1] * 31 + c[2] * 13 + yawDeg);
       const rot = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yawDeg * D2R, 0));
-      const start = this.vertexCount;
+      const start = this.vertexCount, jit = this.jitter, ao = this.aoStrength;
+      this.jitter = 0; this.aoStrength = 0;   // 明暗、抖动、贴地 AO 都在 _soften 里算
       const D = dir => {
         const k = 1 + (hash01(dir, seed) * 2 - 1) * lumpiness;
         const p = [dir[0] * k * r[0], dir[1] * k * r[1], dir[2] * k * r[2]];
@@ -841,8 +845,72 @@
         if (V.dot(V.cross(V.sub(b, a), V.sub(d, a)), V.sub(V.mul(V.add(V.add(a, b), d), 1 / 3), c)) < 0) this.triangle(a, d, b, white);
         else this.triangle(a, b, d, white);
       }
+      if (this.leafy > 0) this._tufts(c, r, rot, seed);
+      this.jitter = jit; this.aoStrength = ao;
       const trs = new THREE.Matrix4().compose(new THREE.Vector3(...c), rot, new THREE.Vector3(...r));
       this.softParts.push({ start, end: this.vertexCount, ramp, toUnit: this.m.clone().multiply(trs).invert(), jitter: this.jitter, ao: this.aoStrength, aoHeight: this.aoHeight });
+    }
+    /**
+     * 叶簇：在软团外壳上按黄金角铺一层叶片卡（两个三角形一张，不描墨线），着色器按卡上的坐标把它裁成一簇放射状的叶子
+     * （几何属性 lpLeaf：xy = 卡上坐标 −1…1，z = 叶形：0.5 阔叶、1 针叶）。大部分卡贴着表面、随机倾斜，另有一些竖立的双面卡
+     * 伸出轮廓，树冠的边缘因此是参差的叶子而不是光滑的球。this.leafy = 疏密（0 = 不铺），this.leafMax = 每团的卡数上限，
+     * this.leafKind = 叶形。颜色由 _soften 按软团的明暗给出，这里的初始顶点色只是每张卡的明暗系数
+     */
+    _tufts(c, r, rot, seed) {
+      const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v), kind = this.leafKind || 0.5;
+      const rm = Math.cbrt(r[0] * r[1] * r[2]), rmin = Math.min(r[0], r[1], r[2]), n = Math.round(clamp(this.leafy * (7 + 5.5 * rm), 5, this.leafMax || 22)), ink = this.ink, q = new THREE.Vector3();
+      const S0 = rm * 0.74 * Math.pow(12 / Math.max(6, n), 0.35) * (this.leafSize || 1);
+      this.ink = 0;
+      if (!this.leafUV) this.leafUV = new Map();
+      const R = d => { q.set(d[0], d[1], d[2]).applyQuaternion(rot); return [q.x, q.y, q.z]; };
+      const card = (p, u, w, nn, S, k, spin, both) => {
+        const cs = Math.cos(spin), sn = Math.sin(spin), N0 = R(nn), P0 = R(p), U0 = R(u), W0 = R(w), ids = [];
+        for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+          const v = this.addVertex([c[0] + P0[0] + (U0[0] * x + W0[0] * y) * S, c[1] + P0[1] + (U0[1] * x + W0[1] * y) * S, c[2] + P0[2] + (U0[2] * x + W0[2] * y) * S], N0, [k, k, k]);
+          this.leafUV.set(v, [(x * cs - y * sn) * 0.7071, (x * sn + y * cs) * 0.7071, kind]);
+          ids.push(v);
+        }
+        this.addTri(ids[0], ids[1], ids[2]); this.addTri(ids[0], ids[2], ids[3]);
+        if (both) { this.addTri(ids[2], ids[1], ids[0]); this.addTri(ids[3], ids[2], ids[0]); }
+      };
+      for (let i = 0; i < n; i++) {
+        const h0 = hash01([i, seed, 1], 3), h1 = hash01([i, seed, 2], 5), h2 = hash01([i, seed, 3], 9), h3 = hash01([i, seed, 4], 11);
+        const fin = i % 3 === 2;
+        const y = fin ? 0.75 - 1.05 * h2 : 1 - (i + 0.35) / n * 1.5, a = i * 2.39996 + h0 * 0.8, qq = Math.sqrt(Math.max(0, 1 - y * y));
+        const d = [Math.cos(a) * qq, y, Math.sin(a) * qq], under = y < 0 ? SOFT_UNDER : 1;
+        const nn = V.norm([d[0] / r[0], d[1] / r[1], d[2] / r[2]]);
+        const e1 = V.norm(V.cross(Math.abs(nn[1]) < 0.95 ? [0, 1, 0] : [1, 0, 0], nn)), e2 = V.cross(nn, e1);
+        const S = S0 * (0.78 + 0.44 * h1), k = 0.84 + 0.34 * h3;
+        if (fin) card([d[0] * r[0] * 1.0, d[1] * r[1] * 1.0 * under, d[2] * r[2] * 1.0], V.norm(V.add(e1, V.mul(e2, (h1 - 0.5) * 0.8))), nn, nn, Math.min(S * 0.92, rmin * 1.15), k * 0.94, h0 * 6.28, true);
+        else {
+          // 贴面卡：绕切向倾斜（多半向下翻，像一层层的叶）
+          const t = 0.18 + 0.4 * h2, u = V.norm(V.add(e1, V.mul(nn, (h0 - 0.5) * 0.6))), w = V.norm(V.add(e2, V.mul(nn, -t)));
+          const out = 1.02 + 0.08 * h1;
+          let U = u, W = w;
+          if (V.dot(V.cross(U, W), nn) < 0) W = V.neg(W);
+          card([d[0] * r[0] * out, d[1] * r[1] * out * under, d[2] * r[2] * out], U, W, nn, S, k, h0 * 6.28, false);
+        }
+      }
+      this.ink = ink;
+    }
+    /**
+     * 单张叶片卡（不经软团）：中心 p、两条半轴方向 u / w（单位向量）、法线 n、半边长 S、颜色 col（或函数 (y) → 颜色）、叶形 kind（0.5 / 1）；
+     * both = 两面都画。松枝、垂条等用
+     */
+    leafCard(p, u, w, n, S, col, kind = 0.5, spin = 0, both = false, S2 = S) {
+      const ink = this.ink, cs = Math.cos(spin), sn = Math.sin(spin), ids = [];
+      this.ink = 0;
+      if (!this.leafUV) this.leafUV = new Map();
+      if (V.dot(V.cross(u, w), n) < 0) w = V.neg(w);
+      for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        const q = [p[0] + u[0] * x * S + w[0] * y * S2, p[1] + u[1] * x * S + w[1] * y * S2, p[2] + u[2] * x * S + w[2] * y * S2];
+        const v = this.addVertex(q, n, typeof col === 'function' ? col(q[1]) : col);
+        this.leafUV.set(v, [(x * cs - y * sn) * 0.7071, (x * sn + y * cs) * 0.7071, kind]);
+        ids.push(v);
+      }
+      this.addTri(ids[0], ids[1], ids[2]); this.addTri(ids[0], ids[2], ids[3]);
+      if (both) { this.addTri(ids[2], ids[1], ids[0]); this.addTri(ids[3], ids[2], ids[0]); }
+      this.ink = ink;
     }
     _soften() {
       for (const part of this.softParts) {
@@ -859,7 +927,8 @@
           k *= 1 + (hash01([x * 1.7, y * 1.7, z * 1.7], 7) * 2 - 1) * part.jitter * 0.5;
           if (part.ao > 0 && part.aoHeight > 0) k *= lerp(1 - part.ao, 1, clamp01(y / part.aoHeight));
           const c = part.ramp(y);
-          this.C[i * 3] = clamp01(c[0] * k); this.C[i * 3 + 1] = clamp01(c[1] * k); this.C[i * 3 + 2] = clamp01(c[2] * k);
+          const q = k * this.C[i * 3];   // 初始顶点色 = 每片叶簇的明暗系数（软团本体为 1）
+          this.C[i * 3] = clamp01(c[0] * q); this.C[i * 3 + 1] = clamp01(c[1] * q); this.C[i * 3 + 2] = clamp01(c[2] * q);
         }
       }
       this.softParts = [];
@@ -911,6 +980,11 @@
       g.setAttribute('color', new THREE.BufferAttribute(col, 4, compact));
       g.setAttribute('lpWind', new THREE.BufferAttribute(wind, 1));
       g.setAttribute('lpSmooth', new THREE.BufferAttribute(sm, 3, compact));
+      if (this.leafUV) {
+        const lf = new Int8Array(nt * 4);
+        for (let t = 0; t < nt; t++) { const u = this.leafUV.get(T[t]); if (u) { lf[t * 4] = Math.round(u[0] * 126); lf[t * 4 + 1] = Math.round(u[1] * 126); lf[t * 4 + 2] = Math.round(u[2] * 126); } }
+        g.setAttribute('lpLeaf', new THREE.BufferAttribute(lf, 4, true));
+      }
       if (skinned) { g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); }
       g.computeBoundingBox(); g.computeBoundingSphere();
       g.userData.tris = nt / 3;
@@ -918,7 +992,7 @@
       return g;
     }
     clear() {
-      this.P = []; this.N = []; this.C = []; this.E = []; this.W = []; this.B = []; this.T = []; this.K = []; this.stack = []; this.softParts = [];
+      this.P = []; this.N = []; this.C = []; this.E = []; this.W = []; this.B = []; this.T = []; this.K = []; this.stack = []; this.softParts = []; this.leafUV = null;
       this.setMatrix(new THREE.Matrix4());
     }
     /**
@@ -1095,6 +1169,8 @@ float lpBayer( vec2 p ) {
 #include <fog_pars_vertex>
 ${GLSL_COMMON}
 attribute float lpWind;
+attribute vec4 lpLeaf;   // leaf cards: xy = card coordinates, z = kind (0 = not a leaf)
+varying vec3 vLeaf;
 uniform float uWindScale;
 varying vec3 vViewPosition;
 varying vec3 vNormalV;
@@ -1127,6 +1203,7 @@ void main() {
   gl_Position = projectionMatrix * mvPosition;
   vViewPosition = - mvPosition.xyz;
   vColor = color;
+  vLeaf = lpLeaf.xyz;
   #ifdef USE_INSTANCING_COLOR
     vInstTint = lpLin( instanceColor );
   #else
@@ -1167,6 +1244,29 @@ uniform float uLit;
 varying vec3 vViewPosition;
 varying vec3 vNormalV;
 varying vec4 vColor;
+varying vec3 vLeaf;
+// A leaf card is cut to a cluster of radiating leaves (kind 0.5: seven rounded leaves; 1: a spray of needles). Returns the
+// shade of the leaf at this pixel (veins darker, tips lighter), or a negative value outside the leaves.
+float lpLeafRing( float r, float a, float nl, float size, float s0 ) {
+  float id = floor( a * nl ), f = abs( fract( a * nl ) - 0.5 ) * 2.0;
+  float t = r / ( size * ( 0.76 + 0.24 * fract( sin( id * 12.9898 + s0 ) * 43758.5453 ) ) );
+  if ( t > 1.0 || f > 0.98 * sqrt( max( 0.0, 1.0 - pow( abs( t - 0.54 ) / 0.48, 2.0 ) ) ) ) return -1.0;
+  return 0.74 + 0.34 * t - 0.12 * smoothstep( 0.2, 0.0, f );
+}
+float lpLeafCut( vec3 q ) {
+  float r = length( q.xy ) * 1.02, a = atan( q.y, q.x ) * 0.15915494 + 0.5;
+  if ( q.z > 0.75 ) {   // needles: a dense spray, dark at the twig, light at the tips
+    float f = abs( fract( a * 17.0 ) - 0.5 ) * 2.0, len = 0.7 + 0.3 * fract( sin( floor( a * 17.0 ) * 12.9898 ) * 43758.5453 ), t = r / len;
+    if ( t > 1.0 || f > 0.8 * ( 1.0 - t ) + 0.16 + step( r, 0.3 ) ) return -1.0;
+    return 0.72 + 0.42 * t;
+  }
+  // broad leaves: a small bright rosette over a wider, darker one
+  float k = lpLeafRing( r, a, 6.0, 0.6, 1.3 );
+  if ( k > 0.0 ) return k * 1.1;
+  k = lpLeafRing( r, fract( a + 0.06 ), 9.0, 1.0, 4.1 );
+  if ( k > 0.0 ) return k * 0.94;
+  return r < 0.42 ? 0.62 : - 1.0;
+}
 // per-instance tint (instanceColor, sRGB multiplier) linearised in the vertex shader; 1 without instance colours.
 // (three r158 defines USE_INSTANCING_COLOR in the vertex shader only, so the fragment shader reads it unconditionally)
 varying vec3 vInstTint;
@@ -1199,6 +1299,12 @@ void main() {
     n = gl_FrontFacing ? n : - n;
   #endif
   vec3 albedo = lpLin( vColor.rgb ) * uTint;
+  if ( vLeaf.z > 0.1 ) {
+    float lpK = lpLeafCut( vLeaf );
+    if ( lpK < 0.0 ) discard;
+    albedo *= lpK;
+    n = normalize( vNormalV );   // both faces of a leaf card take the canopy's soft light
+  }
   albedo *= vInstTint;
   float alpha = 1.0;
   #ifdef LP_DETAIL
@@ -1315,6 +1421,7 @@ void main() {
 ${GLSL_COMMON}
 attribute float lpWind;
 attribute vec3 lpSmooth;
+attribute vec4 lpLeaf;
 uniform float uWindScale;
 uniform float uWidth;
 #ifdef LP_INK_DIST
@@ -1348,6 +1455,7 @@ void main() {
     #endif
     pos.xy += ( nc / l ) * ( px * 2.0 / lpView.xy ) * pos.w;
   }
+  if ( lpLeaf.z > 0.1 ) pos = vec4( 2.0, 2.0, 2.0, 1.0 );   // leaf cards have no ink hull
   gl_Position = pos;
   vDist = length( mvPosition.xyz );
   #include <fog_vertex>
@@ -1755,6 +1863,7 @@ void main() {
     const list = entries.filter(e => e.geo && e.geo.attributes.position && e.geo.attributes.lpSmooth && !e.geo.attributes.uv && !e.geo.attributes.skinIndex && !e.geo.index);
     for (const e of list) n += e.geo.attributes.position.count;
     const pos = new Float32Array(n * 3), nor = new Int8Array(n * 3), col = new Uint8Array(n * 4), wind = new Float32Array(n), sm = new Int8Array(n * 3);
+    const leaf = list.some(e => e.geo.attributes.lpLeaf) ? new Int8Array(n * 4) : null;
     const v = new THREE.Vector3();
     let o = 0, tris = 0;
     for (const e of list) {
@@ -1780,6 +1889,7 @@ void main() {
           col[d * 4 + k] = Math.round(clamp01(c) * 255);
         }
         wind[d] = A.lpWind ? A.lpWind.array[src] : 0;
+        if (leaf && A.lpLeaf) for (let k = 0; k < 4; k++) leaf[d * 4 + k] = A.lpLeaf.array[src * 4 + k];
       }
       o += cnt;
       tris += cnt / 3;
@@ -1790,6 +1900,7 @@ void main() {
     g.setAttribute('color', new THREE.BufferAttribute(col, 4, true));
     g.setAttribute('lpWind', new THREE.BufferAttribute(wind, 1));
     g.setAttribute('lpSmooth', new THREE.BufferAttribute(sm, 3, true));
+    if (leaf) g.setAttribute('lpLeaf', new THREE.BufferAttribute(leaf, 4, true));
     g.computeBoundingBox(); g.computeBoundingSphere();
     g.userData.tris = tris;
     g.userData.lp = true;

@@ -495,8 +495,8 @@
       if (quick) {
         try {
           SG.ScenarioData = scenarioOf(quickScen);
+          SG.G = SG.GameState.newGame(quick, quickScen);   // 先有这一局的城池，再建地图（否则世界地图上只有标题那一局的 38 城）
           await this.ensureMap(quickScen);
-          SG.G = SG.GameState.newGame(quick, quickScen);
           { const d = new URLSearchParams(location.search).get('diff'); if (d === 'easy' || d === 'hard') SG.G.difficulty = d; }
           preloadPortraits();
           rig.desiredYaw = 0;
