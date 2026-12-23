@@ -19,6 +19,8 @@
   const mul = (t, k) => [t[0] * k, t[1] * k, t[2] * k];
   const F_LAMP = 1, F_FLAT = 2, F_CLOTH = 4;          // 夜里亮灯 / 两面一样亮 / 随风
 
+  /** 石料的一格画得大：贴的时候缩一缩，石头才不比人高。 */
+  const FINE = lay => (lay === M.rubble ? 0.70 : lay === M.block ? 0.74 : 1);
   class Geo {
     constructor() { this.P = []; this.N = []; this.U = []; this.L = []; this.C = []; this.I = []; this.K = []; this.zone = 0; this.base = 0; this.f = [1, 0, 0, 0, 0]; this.smokes = []; this.fires = []; }
     at(x, y, z, yaw, fn) {
@@ -46,7 +48,7 @@
     }
     /** 铺满一种料的面：s = 一格多大。 */
     tiled(a, b, c, d, lay, s, t, ao, fl) {
-      const w = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), h = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]), o = this.w(a), u0 = (o[0] * 1.31 + o[2] * 1.77) % 1;
+      const w = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), h = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]), o = this.w(a), u0 = (o[0] * 1.31 + o[2] * 1.77) % 1; s *= FINE(lay);
       return this.quad(a, b, c, d, lay, [u0, h / s, u0 + w / s, 0], t, ao, fl);
     }
     box(w, h, d, lay, o) {
@@ -70,7 +72,9 @@
      * 四面坡 hip、两面坡 gable、歇山 xie。w × d = 墙的大小，y = 檐口高，h = 屋顶高，e = 出檐，lift = 翼角起翘，r = 正脊半长
      */
     roof(w, d, y, h, o) {
-      const e = o.e === undefined ? 0.03 : o.e, kind = o.kind || 'gable', lay = o.lay === undefined ? M.tile : o.lay, T = o.T || 0.105, lift = o.lift === undefined ? 0.016 : o.lift, t0 = o.t || WHITE, sag = o.sag === undefined ? 0.42 : o.sag, th = o.th || (lay === M.thatch ? 0.016 : 0.009);
+      if (o.kind === 'flat') return this.deck(w, d, y, o);
+      if (o.kind === 'vault') return this.vault(w, d, y, h, o);
+      const e = o.e === undefined ? 0.03 : o.e, kind = o.kind || 'gable', lay = o.lay === undefined ? M.tile : o.lay, T = o.T || (lay === M.thatch ? 0.095 : 0.066), lift = o.lift === undefined ? 0.016 : o.lift, t0 = o.t || WHITE, sag = o.sag === undefined ? 0.42 : o.sag, th = o.th || (lay === M.thatch ? 0.016 : 0.009);
       const W = w / 2 + (kind === 'gable' ? (o.eg === undefined ? e * 0.7 : o.eg) : e), D = d / 2 + e, R = o.r === undefined ? Math.max(W - D * 0.95, W * 0.10) : o.r, wg = w / 2 * 0.90, tb = clamp((W - wg) / D, 0.25, 0.62);
       const Y = t => y + h * (t * (1 - sag) + sag * t * t), X = t => (kind === 'gable' ? W : kind === 'hip' ? W - (W - R) * t : t < tb ? W - (W - wg) * t / tb : wg), Z = t => D * (1 - t), up = (s, t) => lift * Math.pow(Math.abs(s), 5) * (1 - t) * (1 - t);
       const len = Math.hypot(D, h) * 1.02, rows = this.rows(len, T), nS = clamp(Math.ceil(W * 2 / 0.055), 6, 16);
@@ -89,41 +93,108 @@
       // 山花
       if (kind !== 'hip') for (const k of [1, -1]) { const x = (kind === 'gable' ? w / 2 : wg - 0.008) * k, a0 = kind === 'gable' ? 1 - (d / 2) / D : tb, n = 4; for (let i = 0; i < n; i++) { const a = a0 + (1 - a0) * i / n, b = a0 + (1 - a0) * (i + 1) / n, za = Z(a), zb = Z(b), g = o.gable === undefined ? M.plank : o.gable, v = i / n * 0.2; this.quad([x, Y(a) - 0.004, k * za], [x, Y(a) - 0.004, -k * za], [x, Y(b) - 0.004, -k * zb], [x, Y(b) - 0.004, k * zb], g, g === M.win ? [0.2, 0.92 - v, 0.8, 0.86 - v] : [0.1, 0.98 - v, 0.9, 0.93 - v], o.gt, 0.72); } }
       // 正脊、垂脊、翼角
-      const rt = o.rt || (lay === M.thatch ? [0.78, 0.70, 0.60] : [0.72, 0.72, 0.74]), rl = X(1), rh = o.rh || (lay === M.thatch ? 0.010 : 0.013);
+      const rt = o.rt || (lay === M.thatch ? [0.78, 0.70, 0.60] : [0.72, 0.72, 0.74]), rl = X(1), rh = o.rb || (lay === M.thatch ? 0.010 : 0.0100);
       this.beam([-rl, Y(1), 0], [rl, Y(1), 0], rh, lay, rt);
-      if (lay !== M.thatch && o.horn !== 0) {
-        for (const k of [1, -1]) { const q = o.horn || 1; this.beam([rl * k, Y(1) + rh * 0.5, 0], [(rl + 0.006 * q) * k, Y(1) + rh * (1 + 1.3 * q), 0], rh * 1.05, lay, rt); this.beam([(rl + 0.006 * q) * k, Y(1) + rh * (1 + 1.3 * q), 0], [(rl - 0.008 * q) * k, Y(1) + rh * (1.2 + 2.2 * q), 0], rh * 0.7, lay, rt); }
-        for (const a of [1, -1]) for (const b of [1, -1]) { let p = null; const n = 5; for (let i = 0; i <= n; i++) { const t = i / n * (kind === 'xie' ? tb : 1), q = kind === 'gable' ? [X(t) * a, Y(t) + 0.004, Z(t) * b] : [F(a, t, 1)[0], F(1, t, 1)[1] + 0.003 + (i ? 0 : 0.006), Z(t) * b]; if (p) this.beam(p, q, rh * 0.62, lay, rt); p = q; } if (kind === 'xie') this.beam([wg * a, Y(tb) + 0.004, Z(tb) * b], [wg * a, Y(1) + 0.004, 0], rh * 0.62, lay, rt); }
+      if (o.chigi) for (const k of [1, -1]) for (const q of [1, -1]) this.beam([(rl - 0.012) * k, Y(1) - 0.012, -0.012 * q], [(rl - 0.004) * k, Y(1) + 0.050, 0.030 * q], 0.0050, M.plank, o.ct || [0.9, 0.72, 0.5]);
+      if (o.knobs) for (let i = 0; i < o.knobs; i++) { const x = rl * 0.8 * (o.knobs > 1 ? -1 + 2 * i / (o.knobs - 1) : 0); this.at(x, Y(1) + rh * 0.8, 0, PI / 2, g => g.poly(6, 0.0085, 0.0085, 0, 0.012, M.plank, { s: 0.1, top: M.plank, t: o.ct })); }
+      if (lay !== M.thatch && o.ridge !== 0) {
+        if (o.horn !== 0)
+        // 鸱吻：正脊两头一弯往里卷的尖
+        for (const k of [1, -1]) { const q = (o.horn || 1) * rh, P = [[0, 0.2, 1.25], [0.75, 1.5, 1.15], [0.95, 2.9, 0.85], [0.35, 4.1, 0.55], [-0.55, 4.6, 0.25]]; for (let i = 0; i < 4; i++) { const a = P[i], b = P[i + 1]; this.horn([(rl + a[0] * q) * k, Y(1) + a[1] * q, 0], [(rl + b[0] * q) * k, Y(1) + b[1] * q, 0], a[2] * q * 0.8, b[2] * q * 0.8, lay, rt); } }
+        for (const a of [1, -1]) for (const b of [1, -1]) { let p = null; const n = 5; for (let i = 0; i <= n; i++) { const t = i / n * (kind === 'xie' ? tb : 1), q = kind === 'gable' ? [X(t) * a, Y(t) + 0.004, Z(t) * b] : [F(a, t, 1)[0], F(1, t, 1)[1] + 0.003 + (i ? 0 : 0.006), Z(t) * b]; if (p) this.beam(p, q, rh * 0.60, lay, rt); p = q; } if (kind === 'xie') this.beam([wg * a, Y(tb) + 0.004, Z(tb) * b], [wg * a, Y(1) + 0.004, 0], rh * 0.62, lay, rt); }
       }
       return this;
     }
+    /** 一段弯角：立在正脊方向的平面里，两头粗细不同。 */
+    horn(a, b, r0, r1, lay, t) {
+      const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, q = (p, r, u, v) => [p[0] + nx * r * u, p[1] + ny * r * u, p[2] + r * v * 0.75], uv = [0.42, 0.62, 0.58, 0.46], C4 = [[1, 0.5], [1, -0.5], [-1, -0.5], [-1, 0.5]];
+      for (let i = 0; i < 4; i++) { const c = C4[i], e = C4[(i + 1) % 4]; this.quad(q(a, r0, ...c), q(b, r1, ...c), q(b, r1, ...e), q(a, r0, ...e), lay, uv, t, 0.95, 2); } return this;
+    }
     /** 一段脊（截面是帐篷形）。 */
     beam(a, b, r, lay, t) {
-      const dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, nx = -dz / l * r, nz = dx / l * r, q = (p, k, h) => [p[0] + nx * k, p[1] + h, p[2] + nz * k], L = Math.hypot(l, b[1] - a[1]) / 0.11, h = r * 1.5;
+      const dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, nx = -dz / l * r, nz = dx / l * r, q = (p, k, h) => [p[0] + nx * k, p[1] + h, p[2] + nz * k], L = Math.hypot(l, b[1] - a[1]) / 0.07, h = r * 1.5;
       this.quad(q(a, 1, -r * 0.5), q(b, 1, -r * 0.5), q(b, 0.45, h), q(a, 0.45, h), lay, [0, 0.62, L, 0.46], t, 0.95); this.quad(q(b, -1, -r * 0.5), q(a, -1, -r * 0.5), q(a, -0.45, h), q(b, -0.45, h), lay, [0, 0.62, L, 0.46], t, 0.95); this.quad(q(a, 0.45, h), q(b, 0.45, h), q(b, -0.45, h), q(a, -0.45, h), lay, [0, 0.50, L, 0.44], t, 1);
       return this.quad(q(b, 1, -r * 0.5), q(b, -1, -r * 0.5), q(b, -0.45, h), q(b, 0.45, h), lay, [0, 0.62, 0.15, 0.46], t, 0.85).quad(q(a, -1, -r * 0.5), q(a, 1, -r * 0.5), q(a, 0.45, h), q(a, -0.45, h), lay, [0, 0.62, 0.15, 0.46], t, 0.85);
     }
     /** n 边的墙。a0 = 转多少（0 = 有一面正对前方） */
     poly(n, r0, r1, y0, y1, lay, o) {
-      o = o || {}; const p = (i, r) => { const a = (i - 0.5) / n * 2 * PI + (o.a0 || 0); return [Math.sin(a) * r, Math.cos(a) * r]; }, k = 1 / Math.cos(PI / n), s = o.s;
+      o = o || {}; const p = (i, r) => { const a = (i - 0.5) / n * 2 * PI + (o.a0 || 0); return [Math.sin(a) * r, Math.cos(a) * r]; }, k = 1 / Math.cos(PI / n), s = o.s && o.s * FINE(lay);
       for (let i = 0; i < n; i++) { const a = p(i, r0 * k), b = p(i + 1, r0 * k), c = p(i + 1, r1 * k), d = p(i, r1 * k), w = 2 * r0 * k * Math.sin(PI / n), L = Array.isArray(lay) ? lay[i % lay.length] : lay; this.quad([a[0], y0, a[1]], [b[0], y0, b[1]], [c[0], y1, c[1]], [d[0], y1, d[1]], L, s ? [i * w / s, (y1 - y0) / s, (i + 1) * w / s, 0] : [0, 1, 1, 0], o.t, o.ao || [0.75, 0.95], o.fl); }
       if (o.top !== undefined) for (let i = 0; i < n; i++) { const a = p(i, r1 * k), b = p(i + 1, r1 * k); this.quad([a[0], y1, a[1]], [b[0], y1, b[1]], [0, y1, 0], [0, y1, 0], o.top, [a[0] / 0.14, a[1] / 0.14, b[0] / 0.14, b[1] / 0.14, 0, 0, 0, 0], o.tt || o.t, 1); }
       return this;
     }
     /** n 边攒尖顶；r1 > 0 时只做一圈披檐。 */
     polyRoof(n, R, y, h, o) {
-      o = o || {}; const r1 = o.r1 || 0, lay = o.lay === undefined ? M.tile : o.lay, T = o.T || 0.085, lift = o.lift === undefined ? 0.016 : o.lift, sag = 0.45, k = 1 / Math.cos(PI / n), th = lay === M.thatch ? 0.014 : 0.008, t0 = o.t || WHITE, a0 = o.a0 || 0;
+      o = o || {}; const r1 = o.r1 || 0, lay = o.lay === undefined ? M.tile : o.lay, T = o.T || (lay === M.thatch ? 0.080 : 0.058), lift = o.lift === undefined ? 0.016 : o.lift, sag = o.sag === undefined ? 0.45 : o.sag, k = 1 / Math.cos(PI / n), th = lay === M.thatch ? 0.014 : 0.008, t0 = o.t || WHITE, a0 = o.a0 || 0;
+      if (o.kind === 'flat' && !o.dome) { const w = R * 2 - 0.03; this.poly(n, w / 2 + 0.012, w / 2 + 0.012, y, y + 0.014, o.lay, { s: 0.1, top: o.lay, t: o.t, a0 }); if (!r1 && o.crown) this.ring(n, w / 2 + 0.008, y + 0.013, o.crown, o.t, a0); return this; }
+      if (o.dome) { if (r1) return this.poly(n, R - 0.012, R - 0.012, y, y + 0.012, o.lay, { s: 0.1, top: o.lay, t: o.t, a0 }); return this.dome(R - 0.024, h * (o.dh || 1), y, o.dome, { tip: o.tip, on: o.on, t: o.dt, ribs: o.ribs }); }
       const rad = t => (R + (r1 - R) * t) * k, Y = t => y + h * (t * (1 - sag) + sag * t * t), len = Math.hypot(R - r1, h), rows = this.rows(len, T), cor = (i, r) => { const a = (i - 0.5) / n * 2 * PI + a0; return [Math.sin(a) * r, Math.cos(a) * r]; }, nS = n > 8 ? 1 : n > 5 ? 3 : 6;
       const pt = (i, s, t) => { const r = rad(t), a = cor(i, r), b = cor(i + 1, r), l = lift * Math.pow(Math.abs(2 * s - 1), 4) * (1 - t) * (1 - t), g = 1 + (n > 8 ? 0 : 0.10 * Math.pow(Math.abs(2 * s - 1), 4) * (1 - t)); return [(a[0] + (b[0] - a[0]) * s) * g, Y(t) + l, (a[1] + (b[1] - a[1]) * s) * g]; }, W = t => 2 * rad(t) * Math.sin(PI / n);
       const rt = o.rt || (lay === M.thatch ? [0.78, 0.70, 0.60] : [0.72, 0.72, 0.74]);
       for (let i = 0; i < n; i++) {
         for (const [a, b, va, vb] of rows) for (let j = 0; j < nS; j++) { const s0 = j / nS, s1 = (j + 1) / nS, u = (s, t) => (s - 0.5) * W(t) / T + (n > 8 ? i * 0.7 : 0); this.quad(pt(i, s0, a), pt(i, s1, a), pt(i, s1, b), pt(i, s0, b), lay, [u(s0, a), va, u(s1, a), va, u(s1, b), vb, u(s0, b), vb], t0, 0.84 + 0.16 * Math.min(1, b * 2)); }
         for (let j = 0; j < nS; j++) { const a = pt(i, j / nS, 0), b = pt(i, (j + 1) / nS, 0), dn = p => [p[0], p[1] - th, p[2]], inn = p => [p[0] * 0.62, y - th, p[2] * 0.62]; this.quad(dn(a), dn(b), b, a, lay, [j, 1, j + W(0) / T / nS, 0.86], mul(t0, 0.72), 0.75); this.quad(inn(a), inn(b), dn(b), dn(a), M.plank, [0.1, 0.5, 0.4, 0.3], [0.62, 0.52, 0.46], 0.42); }
-        if (n <= 8 && lay !== M.thatch) { let p = null; for (let j = 0; j <= 4; j++) { const q = pt(i, 0, j / 4); q[1] += 0.003 + (j ? 0 : 0.005); if (p) this.beam(p, q, 0.0062, lay, rt); p = q; } }
+        if (n <= 8 && lay !== M.thatch) { let p = null; for (let j = 0; j <= 4; j++) { const q = pt(i, 0, j / 4); q[1] += 0.003 + (j ? 0 : 0.005); if (p) this.beam(p, q, 0.0052, lay, rt); p = q; } }
       }
       if (!r1) this.at(0, Y(1) - 0.004, 0, 0, g => g.poly(6, 0.010, 0.002, 0, o.tip || 0.030, lay, { t: o.tt || rt, s: 0.1 }));
       return this;
     }
+
+    // ---------------------------------------------------------------- 圆的东西 --
+    /** 车削：P = [[半径, 高], …] 由下往上，n 边；o.s 一格多大，o.lays 每段换料，o.flat 不磨圆。 */
+    lathe(P, n, lay, o) {
+      o = o || {}; const s = o.s || 0.12, a0 = o.a0 || 0, rm = Math.max(...P.map(p => p[0])), per = o.rep || Math.max(1, Math.round(2 * PI * rm / (s * FINE(lay)))), f = this.f; let v = 0;
+      for (let j = 0; j + 1 < P.length; j++) {
+        const [r0, y0] = P[j], [r1, y1] = P[j + 1], l = Math.hypot(r1 - r0, y1 - y0); if (l < 1e-6) continue; const L = o.lays ? o.lays[j] : lay, T = o.ts ? o.ts[j] : o.t, v1 = v + l / (s * FINE(L)), ny = (r0 - r1) / l, nr = (y1 - y0) / l;
+        for (let i = 0; i < n; i++) {
+          const a = (i - 0.5) / n * 2 * PI + a0, b = (i + 0.5) / n * 2 * PI + a0, k = i / n * per, m = (i + 1) / n * per, sa = Math.sin(a), ca = Math.cos(a), sb = Math.sin(b), cb = Math.cos(b);
+          this.quad([sa * r0, y0, ca * r0], [sb * r0, y0, cb * r0], [sb * r1, y1, cb * r1], [sa * r1, y1, ca * r1], L, o.fit ? [i % 1, 1 - y0 / o.fit, 1, 1 - y1 / o.fit] : [k, -v, m, -v1], T, j === 0 ? [0.72, 0.95] : 0.96, o.fl);
+          if (!o.flat) { const q = this.N.length - 12; for (const [e, x, z] of [[0, sa, ca], [3, sb, cb], [6, sb, cb], [9, sa, ca]]) { this.N[q + e] = (x * f[0] + z * f[1]) * nr; this.N[q + e + 1] = ny; this.N[q + e + 2] = (-x * f[1] + z * f[0]) * nr; } }
+        }
+        v = v1;
+      }
+      return this;
+    }
+    /** 穹顶：on > 0 时腰里鼓出来、顶上尖。 */
+    dome(r, h, y, lay, o) {
+      o = o || {}; const P = [], n = 7, on = o.on || 0; for (let i = 0; i <= n; i++) { const t = i / n, a = t * PI / 2; P.push([Math.max(0.0008, r * (Math.cos(a) * (1 - on * 0.35 * Math.sin(a * 2)) + on * 0.30 * Math.sin(a * 2) * (1 - t))), y + h * (Math.sin(a) * (1 - on * 0.25) + on * 0.25 * t * t)]); }
+      this.lathe(P, o.n || 14, lay, { s: o.s || 0.085, t: o.t }); if (o.ribs) for (let i = 0; i < o.ribs; i++) { const a = i / o.ribs * 2 * PI; let p = null; for (const q of P.filter((_, j) => j % 2 === 0)) { const e = [Math.sin(a) * q[0], q[1], Math.cos(a) * q[0]]; if (p) this.beam(p, e, 0.0028, M.gold, [1.1, 1, 0.8]); p = e; } }
+      if (o.tip !== 0) { const q = o.tip || r * 0.5; this.lathe([[r * 0.09 + 0.002, y + h * 0.985], [r * 0.10 + 0.003, y + h + q * 0.18], [0.0022, y + h + q * 0.34], [0.0055, y + h + q * 0.50], [0.0008, y + h + q]], 6, M.gold, { s: 0.2, t: o.tt || [1.25, 1.1, 0.8] }); }
+      return this;
+    }
+    /** 平顶：薄檐、女墙，也可以立几座小穹顶。 */
+    deck(w, d, y, o) {
+      const g = o.e === undefined ? 0.008 : Math.min(o.e, 0.014), p = o.par === undefined ? 0.014 : o.par, W = w + 2 * g, D = d + 2 * g, t = o.t; this.box(W, 0.010, D, o.lay, { y, s: 0.10, t, top: o.top === undefined ? o.lay : o.top, tt: o.tt });
+      if (p) for (const [x, z, a, b] of [[0, D / 2 - 0.004, W, 0.008], [0, -D / 2 + 0.004, W, 0.008], [W / 2 - 0.004, 0, 0.008, D - 0.016], [-W / 2 + 0.004, 0, 0.008, D - 0.016]]) this.box(a, p, b, o.lay, { x, z, y: y + 0.010, s: 0.10, t });
+      if (o.crown !== undefined) this.crown(W, D, y + 0.009, o.crown, t); const n = o.domes || 0; for (let i = 0; i < n; i++) { const x = W * ((i + 0.5) / n - 0.5), r = Math.min(D * 0.40, W / n * 0.42) * (o.dr || 1); this.at(x, 0, 0, 0, q => q.dome(r, r * (o.dk || 0.72), y + 0.010, o.dome === undefined ? o.lay : o.dome, { tip: o.tip === undefined ? 0 : o.tip, t: o.dt, on: o.on })); }
+      return this;
+    }
+    /** 筒拱顶（西域、天竺的车棚顶）。 */
+    vault(w, d, y, h, o) {
+      const e = o.e === undefined ? 0.03 : o.e, W = w / 2 + e * 0.8, D = d / 2 + e, n = 9, lay = o.lay, T = o.T || (lay === M.thatch ? 0.095 : 0.066), t0 = o.t || WHITE, p = i => { const a = (i / n) * PI; return [Math.cos(a) * D, y - 0.004 + Math.pow(Math.sin(a), 0.8) * h]; }, len = PI * D * 0.9;
+      for (let i = 0; i < n; i++) { const a = p(i), b = p(i + 1), up = i < n / 2, va = up ? (i ? 0.9 : 1) : 0.1, m = 8; const v0 = i * len / n / T, v1 = (i + 1) * len / n / T, vv = v => (up ? 1 - (v % 0.72) * 1 : 0.28 + (v % 0.72)); for (let j = 0; j < m; j++) { const x0 = -W + 2 * W * j / m, x1 = -W + 2 * W * (j + 1) / m; this.quad([x0, a[1], a[0]], [x1, a[1], a[0]], [x1, b[1], b[0]], [x0, b[1], b[0]], lay, [x0 / T, up ? (i ? 0.86 : 1) : 0.55, x1 / T, up ? (i ? 0.86 : 1) : 0.55, x1 / T, up ? 0.50 : 0.92, x0 / T, up ? 0.50 : 0.92], t0, 0.84 + 0.16 * Math.sin((i + 0.5) / n * PI)); } }
+      for (const k of [1, -1]) for (let i = 0; i < n; i++) { const a = p(i), b = p(i + 1), x = (w / 2 + 0.002) * k, q = 0.86; this.quad([x, y - 0.004, a[0] * q * k], [x, y - 0.004, b[0] * q * k], [x, y + (b[1] - y) * q, b[0] * q * k], [x, y + (a[1] - y) * q, a[0] * q * k], o.gable === undefined ? M.plank : o.gable, [0.5 - a[0] / D * 0.4, 0.95, 0.5 - b[0] / D * 0.4, 0.95, 0.5 - b[0] / D * 0.4, 0.75, 0.5 - a[0] / D * 0.4, 0.75], o.gt, 0.75); }
+      const top = p(n / 2)[1]; this.beam([-W, top - 0.002, 0], [W, top - 0.002, 0], 0.008, lay, o.rt || [0.75, 0.72, 0.68]); if (o.knobs) for (let i = 0; i < o.knobs; i++) { const x = W * 0.85 * (-1 + 2 * i / (o.knobs - 1)); this.lathe([[0.0045, top + 0.004], [0.007, top + 0.012], [0.002, top + 0.020], [0.0006, top + 0.034]].map(q => [q[0], q[1]]), 5, M.gold, { s: 0.2 }); if (i === 0) break; } return this;
+    }
+    /** 一圈垛口（n 边）。 */
+    ring(n, r, y, lay, t, a0) { const m = Math.max(n, Math.round(2 * PI * r / 0.05)); for (let i = 0; i < m; i++) { const a = (i + 0.5) / m * 2 * PI, b = a - (a0 || 0), q = n > 8 ? r : r * Math.cos(PI / n) / Math.cos(((b + PI / n) % (2 * PI / n) + 2 * PI / n) % (2 * PI / n) - PI / n) / Math.cos(PI / n), yaw = n > 8 ? a : Math.round(b / (2 * PI / n)) * (2 * PI / n) + (a0 || 0); this.at(Math.sin(a) * (q - 0.005), y, Math.cos(a) * (q - 0.005), yaw, g => g.box(0.028, 0.024, 0.011, lay, { s: 0.12, t: mul(t || WHITE, 1.08) })); } return this; }
+    /** 一排柱子绕一个矩形。 */
+    columns(w, d, y0, y1, nx, nz, r, o) { o = o || {}; const lay = o.lay === undefined ? M.palace : o.lay, put = (x, z) => { this.post(x, z, y0, y1, r, o.t, lay, 7); if (o.cap !== 0) { this.box(r * 2.9, r * 0.8, r * 2.9, M.block, { x, z, y: y1 - r * 0.8, s: 0.2, t: o.ct || o.t }); this.box(r * 2.7, r * 0.7, r * 2.7, M.block, { x, z, y: y0, s: 0.2, t: o.ct || o.t }); } }; for (let i = 0; i <= nx; i++) { const x = -w / 2 + w * i / nx; put(x, d / 2); if (o.back !== 0) put(x, -d / 2); } if (nz) for (let i = 1; i < nz; i++) { const z = -d / 2 + d * i / nz; put(-w / 2, z); put(w / 2, z); } return this; }
+    /** 列柱神庙：三级台基、内殿、一圈柱、檐部、两坡顶和山花（或平顶）。 */
+    temple(w, d, h, o) {
+      o = o || {}; const lay = o.stone === undefined ? M.block : o.stone, t = o.t, p = o.plat || 0.036, n = o.nx || 6, m = o.nz || 4, r = o.r || 0.0095; for (let i = 0; i < 3; i++) this.box(w + 0.075 - i * 0.022, p / 3 + 0.002 + (i ? 0 : 0.05), d + 0.075 - i * 0.022, lay, { y: i * p / 3 - (i ? 0 : 0.05), s: 0.14, t, tt: mul(t || WHITE, 1.1) }); if (o.steps !== 0) this.steps(w * 0.34, p, d / 2 + 0.034, lay, t);
+      const W = w * 0.76, D = d * 0.70, f = Math.max(1, Math.round(W / h / 0.9)), g = Math.max(1, Math.round(D / h / 0.9)), face = o.face === undefined ? M.palace : o.face; this.face(-W / 2, D / 2, W / 2, D / 2, p, p + h, face, f, t, 0, F_LAMP); this.face(W / 2, D / 2, W / 2, -D / 2, p, p + h, lay, g, t, 0.8); this.face(W / 2, -D / 2, -W / 2, -D / 2, p, p + h, face, f, t, 0, F_LAMP); this.face(-W / 2, -D / 2, -W / 2, D / 2, p, p + h, lay, g, t, 0.8);
+      this.columns(w - 0.02, d - 0.02, p, p + h, n, m, r, { t: o.ct || t, lay: o.col }); this.box(w + 0.006, h * 0.17, d + 0.006, o.frieze === undefined ? lay : o.frieze, { y: p + h, s: 0.12, t: mul(t || WHITE, 1.05) }); const y = p + h * 1.17;
+      if (o.flat) { this.box(w + 0.026, 0.010, d + 0.026, lay, { y, s: 0.14, t: mul(t || WHITE, 1.08) }); if (o.crown !== undefined) this.crown(w + 0.01, d + 0.01, y + 0.009, o.crown, t); return this; } return this.roof(w, d, y, o.rh || d * 0.30, Object.assign({ kind: 'gable', lift: 0, sag: 0, horn: 0, ridge: 0, e: 0.012, eg: 0.010, lay: M.tile, gable: o.ped === undefined ? lay : o.ped, gt: t }, o.roof));
+    }
+    /** 毡帐、圆屋：一圈墙，圆锥顶。o.roof 给出时用草顶。 */
+    yurt(r, h, o) {
+      o = o || {}; const n = 10, y = h * 0.46, dr = 0; for (let i = 0; i < n; i++) { const a = (i - 0.5) / n * 2 * PI, b = (i + 0.5) / n * 2 * PI; this.quad([Math.sin(a) * r, -0.01, Math.cos(a) * r], [Math.sin(b) * r, -0.01, Math.cos(b) * r], [Math.sin(b) * r, y, Math.cos(b) * r], [Math.sin(a) * r, y, Math.cos(a) * r], i === dr ? M.door : M.win, i === dr ? [0.18, 1, 0.82, 0] : o.roof ? [0, 1, 1, 0] : [0.05, 1, 0.45, 0], o.wt, [0.7, 0.96], F_LAMP); }
+      if (o.roof) return this.polyRoof(12, r * 1.32, y - 0.006, h * 0.66, Object.assign({ lift: 0, sag: 0.18, tip: 0.02 }, o.roof));
+      const lay = o.lay === undefined ? M.gold : o.lay; this.lathe([[r * 1.05, y - 0.006], [r * 1.04, y + 0.006], [r * 0.72, y + h * 0.27], [r * 0.24, y + h * 0.47]], 14, lay, { s: r * 1.1, rep: 6, t: o.t }); this.lathe([[r * 0.25, y + h * 0.46], [r * 0.23, y + h * 0.52], [0.001, y + h * 0.54]], 8, M.plank, { s: 0.1 }); if (o.tip) this.lathe([[0.004, y + h * 0.53], [0.010, y + h * 0.53 + o.tip * 0.4], [0.001, y + h * 0.53 + o.tip]], 6, M.gold, { s: 0.2, t: [1.3, 1.1, 0.6] }); return this;
+    }
+    /** 圆塔：下大上小，顶上垛口或屋顶。 */
+    tube(r0, r1, h, lay, o) { o = o || {}; this.lathe([[r0, -0.05], [r1, h], [r1 + 0.008, h + 0.004], [r1 + 0.008, h + 0.016], [0.001, h + 0.017]], o.n || 12, lay, { s: o.s || 0.12, t: o.t }); if (o.crown) this.ring(12, r1 + 0.006, h + 0.015, lay, o.t); return this; }
 
     // ---------------------------------------------------------------- 房子 --
     /** 民居：正面中间开门，其余开窗；檐下有台基。 */
@@ -141,13 +212,14 @@
       const wall = (W, D, y0, y1) => { const x = W / 2, z = D / 2; this.face(-x, z, x, z, y0, y1, L, n, o.wt, 0, F_LAMP); this.face(x, z, x, -z, y0, y1, L, m, o.wt, 0, F_LAMP); this.face(x, -z, -x, -z, y0, y1, L, n, o.wt, 0, F_LAMP); this.face(-x, -z, -x, z, y0, y1, L, m, o.wt, 0, F_LAMP); };
       wall(w, d, p, p + h);
       if (o.cols) { const q = 0.022; for (let i = 0; i <= n; i++) for (const k of [1, -1]) this.post(-a + w * i / n, k * (b + q), p, p + h, 0.0062, o.ct, o.cl === undefined ? M.palace : o.cl); }
-      if (o.two) { const q = o.two === true ? 0.72 : o.two, W = w * q, D = d * q, sk = (R.e + (w - W) / 2) * 0.55, y2 = p + h + sk * 0.82; this.skirt(w, d, W, D, p + h, sk, R); wall(W, D, y2 - 0.01, y2 + h * 0.62); this.roof(W, D, y2 + h * 0.62, o.rh || (D / 2 + R.e) * 0.95, Object.assign({}, R, { e: R.e * 0.95 })); if (o.three) this.at(0, y2 + h * 0.62 + (D / 2 + R.e) * 0.55, 0, 0, g => g.hall(W * 0.55, D * 0.62, h * 0.6, Object.assign({}, o, { plat: 0, two: 0, three: 0, cols: 0, rh: 0 }))); }
+      if (o.two) { const q = o.two === true ? 0.72 : o.two, W = w * q, D = d * q, sk = R.kind === 'flat' ? 0.017 : (R.e + (w - W) / 2) * 0.55, y2 = p + h + sk * 0.82; this.skirt(w, d, W, D, p + h, sk, R); wall(W, D, y2 - 0.01, y2 + h * 0.62); this.roof(W, D, y2 + h * 0.62, o.rh || (D / 2 + R.e) * 0.95, Object.assign({}, R, { e: R.e * 0.95 })); if (o.three) this.at(0, y2 + h * 0.62 + (D / 2 + R.e) * 0.55, 0, 0, g => g.hall(W * 0.55, D * 0.62, h * 0.6, Object.assign({}, o, { plat: 0, two: 0, three: 0, cols: 0, rh: 0 }))); }
       else this.roof(w, d, p + h, o.rh || (b + R.e) * 0.82, R);
       return this;
     }
     /** 一圈披檐：从 w×d 的墙外檐，收到上层 W×D 的墙根。 */
     skirt(w, d, W, D, y, h, R) {
-      const e = R.e, T = R.T || 0.105, lay = R.lay, A = [w / 2 + e, d / 2 + e], B = [W / 2, D / 2], len = Math.hypot(A[1] - B[1], h), rows = this.rows(len, T), n = 10, t0 = R.t || WHITE, rt = R.rt || [0.72, 0.72, 0.74];
+      if (R.kind === 'flat') { const g = 0.008; this.box(w + 2 * g, 0.014, d + 2 * g, R.lay, { y, s: 0.10, t: R.t }); if (R.crown) this.crown(w + 2 * g, d + 2 * g, y + 0.013, R.crown, R.t); return this; }
+      const e = R.e, T = R.T || (R.lay === M.thatch ? 0.095 : 0.066), lay = R.lay, A = [w / 2 + e, d / 2 + e], B = [W / 2, D / 2], len = Math.hypot(A[1] - B[1], h), rows = this.rows(len, T), n = 10, t0 = R.t || WHITE, rt = R.rt || [0.72, 0.72, 0.74];
       const side = (hx, hz, HX, HZ, map) => {
         const pt = (s, t) => map(s * (hx + (HX - hx) * t), y + h * (t * 0.6 + 0.4 * t * t) + R.lift * Math.pow(Math.abs(s), 5) * (1 - t) * (1 - t), hz + (HZ - hz) * t);
         for (const [a, b, va, vb] of rows) for (let i = 0; i < n; i++) { const s0 = -1 + 2 * i / n, s1 = -1 + 2 * (i + 1) / n, x = t => (hx + (HX - hx) * t) / T; this.quad(pt(s0, a), pt(s1, a), pt(s1, b), pt(s0, b), lay, [s0 * x(a), va, s1 * x(a), va, s1 * x(b), vb, s0 * x(b), vb], t0, 0.86); }
@@ -172,7 +244,7 @@
     // ---------------------------------------------------------------- 城 --
     /** 城墙：一串点（世界坐标 [x, z]，城外在左手边 = 从外面看由左往右），h 高，w 厚。 */
     cityWall(L, h, w, lay, o) {
-      o = o || {}; const s = o.s || (lay === M.rubble ? 0.15 : 0.12), m = o.merlon, gy = o.gy || (() => 0); let u = 0;
+      o = o || {}; const s = (o.s || (lay === M.rubble ? 0.15 : 0.12)) * FINE(lay), m = o.merlon, gy = o.gy || (() => 0); let u = 0;
       for (let i = 0; i + 1 < L.length; i++) {
         const a = L[i], b = L[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l, nx = -dz, nz = dx, N = Math.max(1, Math.round(l / 0.3)), pt = (t, k, y) => { const x = a[0] + dx * l * t + nx * k, z = a[1] + dz * l * t + nz * k; return [x, y, z]; };
         for (let j = 0; j < N; j++) {
@@ -191,7 +263,7 @@
     }
     /** 有门洞的一堵厚墙：w 宽、h 高、d 厚，门洞宽 gw 高 gh，arch = 拱形。 */
     portal(w, h, d, gw, gh, arch, lay, o) {
-      o = o || {}; const s = o.s || (lay === M.rubble ? 0.15 : 0.12), b = d / 2, n = 10, k = o.batter || 0.012, X = []; X.push(-w / 2, -w / 4 - gw / 4); for (let i = 0; i <= n; i++) X.push(-gw / 2 + gw * i / n); X.push(w / 4 + gw / 4, w / 2);
+      o = o || {}; const s = (o.s || (lay === M.rubble ? 0.15 : 0.12)) * FINE(lay), b = d / 2, n = 10, k = o.batter || 0.012, X = []; X.push(-w / 2, -w / 4 - gw / 4); for (let i = 0; i <= n; i++) X.push(-gw / 2 + gw * i / n); X.push(w / 4 + gw / 4, w / 2);
       const top = x => { if (Math.abs(x) >= gw / 2 - 1e-6) return 0; return arch ? gh - gw / 2 + Math.sqrt(Math.max(0, gw * gw / 4 - x * x)) : gh; };
       for (const f of [1, -1]) for (let i = 0; i + 1 < X.length; i++) {
         const x0 = X[i] * f, x1 = X[i + 1] * f, m = (X[i] + X[i + 1]) / 2, hole = Math.abs(m) < gw / 2, y0 = hole ? top(X[i] + 1e-4 * Math.sign(m - X[i])) : 0, y1 = hole ? top(X[i + 1] - 1e-4) : 0, z = y => f * (b + k * (1 - y / h));
@@ -237,10 +309,10 @@
       for (let i = 0; i + 1 < L.length; i++) {
         const a = L[i], b = L[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / st)), nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l;
         for (let j = 0; j < n; j++) {
-          const p = [a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n], q = [a[0] + (b[0] - a[0]) * (j + 1) / n, a[1] + (b[1] - a[1]) * (j + 1) / n], y0 = gy(...p), y1 = gy(...q), P = (r, k, y) => [r[0] + nx * k, y, r[1] + nz * k], uv = o.s ? [u / o.s, h / o.s, (u + l / n) / o.s, 0] : [0, 1, 1, 0.01]; u += l / n;
+          const p = [a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n], q = [a[0] + (b[0] - a[0]) * (j + 1) / n, a[1] + (b[1] - a[1]) * (j + 1) / n], y0 = gy(...p), y1 = gy(...q), P = (r, k, y) => [r[0] + nx * k, y, r[1] + nz * k], uv = o.s ? [u / o.s / FINE(lay), h / o.s / FINE(lay), (u + l / n) / o.s / FINE(lay), 0] : [0, 1, 1, 0.01]; u += l / n;
           if (o.card !== undefined) { this.quad(P(p, 0, y0 - 0.004), P(q, 0, y1 - 0.004), P(q, 0, y1 + h), P(p, 0, y0 + h), 16 + o.card, o.uv || [0.055, 0.83, 0.945, 0.28], o.t, [0.85, 1], F_FLAT); continue; }
           this.quad(P(p, w, y0 - 0.02), P(q, w, y1 - 0.02), P(q, w, y1 + h), P(p, w, y0 + h), lay, uv, o.t, [0.66, 1]); this.quad(P(q, -w, y1 - 0.02), P(p, -w, y0 - 0.02), P(p, -w, y0 + h), P(q, -w, y1 + h), lay, uv, o.t, [0.6, 0.95]);
-          if (o.cope !== undefined) { const c = w + 0.010; this.quad(P(p, c, y0 + h - 0.004), P(q, c, y1 + h - 0.004), P(q, 0, y1 + h + 0.014), P(p, 0, y0 + h + 0.014), o.cope, [0, 1, l / n / 0.10, 0.80], o.ct, 1); this.quad(P(q, -c, y1 + h - 0.004), P(p, -c, y0 + h - 0.004), P(p, 0, y0 + h + 0.014), P(q, 0, y1 + h + 0.014), o.cope, [0, 1, l / n / 0.10, 0.80], o.ct, 1); } else this.quad(P(p, w, y0 + h), P(q, w, y1 + h), P(q, -w, y1 + h), P(p, -w, y0 + h), lay, [0, 0.12, 1, 0.06], o.t, 0.9);
+          if (o.cope !== undefined) { const c = w + 0.010; this.quad(P(p, c, y0 + h - 0.004), P(q, c, y1 + h - 0.004), P(q, 0, y1 + h + 0.014), P(p, 0, y0 + h + 0.014), o.cope, [0, 1, l / n / 0.066, 0.86], o.ct, 1); this.quad(P(q, -c, y1 + h - 0.004), P(p, -c, y0 + h - 0.004), P(p, 0, y0 + h + 0.014), P(q, 0, y1 + h + 0.014), o.cope, [0, 1, l / n / 0.066, 0.86], o.ct, 1); } else this.quad(P(p, w, y0 + h), P(q, w, y1 + h), P(q, -w, y1 + h), P(p, -w, y0 + h), lay, [0, 0.12, 1, 0.06], o.t, 0.9);
         }
       }
       return this;
