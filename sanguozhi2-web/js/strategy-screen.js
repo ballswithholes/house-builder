@@ -251,15 +251,15 @@
   box-shadow: none;
   transform: none;
 }
-.sg-cmdgrid .sg-btn[aria-disabled="true"]:hover { border-color: rgba(243, 201, 105, .34); }
-.sg-cmdgrid .sg-btn.primary[aria-disabled="true"]:hover { border-color: rgba(243, 201, 105, .9); }
+.sg-cmdgrid .sg-btn[aria-disabled="true"]:hover { border-color: rgba(124, 116, 80, .245); }
+.sg-cmdgrid .sg-btn.primary[aria-disabled="true"]:hover { border-color: rgba(124, 116, 80, .648); }
 .sg-cmdgrid .sg-btn.sg-cmd-deny { animation: sg-cmd-deny .38s ease; }
 @keyframes sg-cmd-deny { 0%, 100% { translate: 0 0; } 20% { translate: -5px 0; } 40% { translate: 5px 0; } 60% { translate: -3px 0; } 80% { translate: 2px 0; } }
 .sg-cmdgrid .sg-btn.sg-cmd-hint { animation: sg-cmd-hint 1.1s ease-in-out 4; }
 .sg-cmdgrid .sg-btn.sg-cmd-hint.sg-cmd-deny { animation: sg-cmd-deny .38s ease; }
 @keyframes sg-cmd-hint {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(243, 201, 105, 0); }
-  50% { border-color: #f3c969; box-shadow: 0 0 0 2px rgba(243, 201, 105, .95), 0 0 1.4rem rgba(243, 201, 105, .65); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(124, 116, 80, 0); }
+  50% { border-color: rgba(124, 116, 80, .72); box-shadow: 0 0 0 2px rgba(124, 116, 80, .684), 0 0 1.4rem rgba(124, 116, 80, .468); }
 }
 .sg-toast .sg-cmd-name { color: #f3c969; font-weight: 700; margin-right: .5em; }`;
     document.head.appendChild(st);
@@ -510,6 +510,7 @@
       this._declutterOn = true;
       const step = now => {
         requestAnimationFrame(step);
+        SG.Shell.placeRing();
         try { this.declutterLabels(now, false); } catch (e) { if ((this._declutterErr = (this._declutterErr || 0) + 1) <= 3) console.error(e); }
       };
       requestAnimationFrame(step);
@@ -628,14 +629,18 @@
       let show = true;
       if (mode === 'sel') show = id === this.selected;
       else if (mode === 'near') show = mine || id === this.selected || c.links.some(i => g.cities[i].owner === g.player);
-      l.hidden = !show;
+      l.hidden = !show || id === this.selected;      // 选中的城：名字在指令环的城名牌上
     }
 
     selectCity(id) {
       const was = this.selected;
       this.selected = id;
       SG.Game.map.select(id);
-      if (id >= 0 && id !== was) SG.UI.sfx('ui-press-paper', 0.6);
+      if (id >= 0 && id !== was) {
+        SG.UI.sfx('ui-press-paper', 0.6);
+        // 镜头滑到这座城：指令环围着它展开
+        if (was !== undefined && this._labelsOn) { const p = SG.mapPos(G().cities[id]); SG.Game.rig.focusMap(p.x, p.y); }
+      }
       for (const [cid, l] of this.labels) { l.el.classList.toggle('is-selected', cid === id); if (l.hidden !== undefined) this.renderLabel(cid, l); }
       if (this._ringHandle) this._ringHandle.alpha = id >= 0 ? 1 : 0;
       this.refreshCityPanel();
@@ -707,6 +712,7 @@
     // 让某个指令按钮闪烁数次以引起注意（提示用）
     hintCmd(name) {
       this._hint = { name, until: performance.now() + 4400 };   // 面板重建时继续闪烁，直到时间到
+      SG.Shell.openGroup(SG.Shell.groupOf(name));
       const b = SG.Shell.tile(name);
       if (b && !b._why) SG.UI.pulse(b, 'sg-cmd-hint');
     }

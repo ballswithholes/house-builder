@@ -178,12 +178,12 @@
       floorInjected();
       const root = document.documentElement.style;
       // 不需要画的小件立即写入
-      root.setProperty('--cap-tl', cap(0)); root.setProperty('--cap-tr', cap(90)); root.setProperty('--cap-br', cap(180)); root.setProperty('--cap-bl', cap(270));
+      if (!document.documentElement.classList.contains('sg-jade')) { root.setProperty('--cap-tl', cap(0)); root.setProperty('--cap-tr', cap(90)); root.setProperty('--cap-br', cap(180)); root.setProperty('--cap-bl', cap(270)); }
       root.setProperty('--brush-line', BRUSH_LINE); root.setProperty('--brush-line-light', BRUSH_LINE_LIGHT); root.setProperty('--brush-under', BRUSH_UNDER);
       root.setProperty('--brush-mask', BRUSH_MASK); root.setProperty('--lock-ico', LOCK_ICO); root.setProperty('--cont-ico', CONT_ICO);
       try { filters(); } catch (e) { /* 无 DOM */ }
       // 纹理：生成器分片画（每片画到 4 ms 就停，≤ 8 ms），编码用 toBlob（在主线程之外压缩 PNG），blob: 地址写进 CSS 变量
-      const jobs = [['--tx-paper', 256, 256, paperGen], ['--tx-lacquer', 256, 256, lacquerGen], ['--tx-silk', 64, 64, silkGen], ['--tx-patina', 64, 64, patinaGen]];
+      const jobs = root && document.documentElement.classList.contains('sg-jade') ? [] : [['--tx-paper', 256, 256, paperGen], ['--tx-lacquer', 256, 256, lacquerGen], ['--tx-silk', 64, 64, silkGen], ['--tx-patina', 64, 64, patinaGen]];
       const idle = typeof requestIdleCallback === 'function' ? fn => requestIdleCallback(fn, { timeout: 400 }) : fn => setTimeout(fn, 16);
       promise = new Promise(resolve => {
         let cur = null, pending = 0, drawn = false;

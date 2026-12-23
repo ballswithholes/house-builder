@@ -251,6 +251,16 @@
     svg(id, size, opts) {
       opts = opts || {};
       const rid = realId(id) || 'help';
+      // 手绘图标（art/icons.webp）优先；只有收 / 勾这类记号还用线条
+      if (!opts.plain && SG.JadeArt && SG.JadeArt.has(rid)) {
+        const k2 = 'pt|' + rid + '|' + (size || '') + '|' + (opts.cls || '') + '|' + (opts.title || ''), h2 = cache.get(k2);
+        if (h2) return h2;
+        const s2 = '<svg class="ico ico-pt ico-' + rid.replace(/\./g, '-') + (opts.cls ? ' ' + opts.cls : '') + '" viewBox="0 0 64 64"' + (size ? ' width="' + size + '" height="' + size + '"' : '') + ' xmlns="http://www.w3.org/2000/svg"' +
+          (opts.title ? ' role="img" aria-label="' + escText(opts.title) + '"' : ' aria-hidden="true" focusable="false"') + '>' + SG.JadeArt.inner(rid) + '</svg>';
+        if (cache.size > 2000) cache.clear();
+        cache.set(k2, s2);
+        return s2;
+      }
       const ink = !opts.plain && inkOn();
       const key = rid + '|' + (size || '') + '|' + (opts.cls || '') + '|' + (opts.fc || '') + '|' + (opts.title || '') + (ink ? '|ink' : '') + (opts.pict ? '|p' : EN() ? '|en' : '');
       const hit = cache.get(key);

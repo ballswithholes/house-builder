@@ -39,3 +39,11 @@
 @font-face { font-family: "SG Text"; src: url("../fonts/sg-alegreya-sans-500i.woff2") format("woff2"); font-weight: 100 599; font-style: italic; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201D, U+2026, U+2212; }
 @font-face { font-family: "SG Text"; src: url("../fonts/sg-alegreya-sans-700.woff2") format("woff2"); font-weight: 600 749; font-style: normal; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201D, U+2026, U+2212; }
 @font-face { font-family: "SG Text"; src: url("../fonts/sg-alegreya-sans-800.woff2") format("woff2"); font-weight: 750 900; font-style: normal; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201D, U+2026, U+2212; }
+/* 翠玉皮肤 · 英文界面的字体（SIL OFL，许可见 fonts/licenses/）：
+     SG Script  Kaushan Script  大标题、页名、横幅（毛笔手写体）
+     SG Hand    Fondamento      人名、城名、按钮（楷书味的手写正体，小字也清楚）
+     SG Read    Quattrocento    装备名、说明（清楚的罗马体） */
+@font-face { font-family: "SG Script"; src: url("../fonts/sg-kaushan.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201D, U+2026; }
+@font-face { font-family: "SG Hand"; src: url("../fonts/sg-fondamento.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201D, U+2026; }
+@font-face { font-family: "SG Read"; src: url("../fonts/sg-quattrocento-400.woff2") format("woff2"); font-weight: 100 599; font-style: normal; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201D, U+2026, U+2212; }
+@font-face { font-family: "SG Read"; src: url("../fonts/sg-quattrocento-700.woff2") format("woff2"); font-weight: 600 900; font-style: normal; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201D, U+2026, U+2212; }

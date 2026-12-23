@@ -45,6 +45,7 @@
       this.autoFly = false;
       this.autoFlyMin = 60;
       this._fly = null;
+      this._glide = null;             // 平滑缩放（见 _stepGlide）
 
       this._pointers = new Map();     // pointerId → { x, y, button, type }
       this._pressing = false; this._dragging = false;
@@ -60,6 +61,7 @@
     // ------------------------------------------------------------ 公共接口 --
     focusMap(mapX, mapY, dist, instant) { this.focusWorld(SG.U(mapX, 0, mapY), dist, instant); }
     focusWorld(p, dist, instant) {
+      this._glide = null;
       if (dist === undefined) dist = -1;
       // 世界模式：远距离对焦改为平滑飞行
       if (!instant && this.autoFly) {
@@ -114,6 +116,7 @@
     }
     // 平滑飞行到地图坐标（远距离时先拉高再降落）。返回 Promise（到达或被中止时完成）
     flyTo(mapX, mapY, dist, opts) {
+      this._glide = null;
       opts = opts || {};
       this._endFly();
       const b = this.bounds;
@@ -180,8 +183,11 @@
       const k = 1 - Math.exp(-dt * 10);
       this._clampDesired();
       this.desiredDistance = M.clamp(this.desiredDistance, this.minDist, this.maxDist);
-      this.target.lerp(this.desired, k);
-      this.distance = M.lerp(this.distance, this.desiredDistance, k);
+      if (this._glide) this._stepGlide(dt);
+      else {
+        this.target.lerp(this.desired, k);
+        this.distance = M.lerp(this.distance, this.desiredDistance, k);
+      }
       this.yaw = M.lerpAngle(this.yaw, this.desiredYaw, k);
       this._applyPose();
     }
@@ -326,6 +332,7 @@
       this._lastGround = this.groundPoint(x, y);
     }
     _pan(dx, dz) {
+      this._glide = null;
       this.desired.x += dx; this.desired.z += dz;
       this.target.x += dx; this.target.z += dz;
       this._applyPose();
@@ -348,9 +355,30 @@
       if (e.deltaMode === 1) steps = -e.deltaY / 3;          // 行
       else if (e.deltaMode === 2) steps = -e.deltaY * 3;     // 页
       else steps = -e.deltaY * (e.ctrlKey ? 0.03 : 0.01);    // 像素（ctrlKey = 触控板捏合）
-      steps = M.clamp(steps, -4, 4);
+      steps = M.clamp(steps, -2, 2);
       this._endFly();
-      this.desiredDistance *= Math.pow(0.88, steps);
+      this.desiredDistance = M.clamp(this.desiredDistance * Math.pow(0.84, steps), this.minDist, this.maxDist);
+      this._glideAt(e.clientX, e.clientY);
+    }
+
+    // 滚轮 / 捏合缩放：距离走一根临界阻尼的弹簧（快慢都平滑），指针下的那一点不动
+    _glideAt(x, y) {
+      const g = this.groundPoint(x, y);
+      this._glide = { x, y, g, v: this._glide ? this._glide.v : 0 };
+    }
+    _stepGlide(dt) {
+      const z = this._glide, w = 11, to = Math.log(this.desiredDistance), n = Math.max(1, Math.ceil(dt / 0.008)), q = dt / n;
+      let l = Math.log(this.distance);
+      for (let i = 0; i < n; i++) { z.v += (w * w * (to - l) - 2 * w * z.v) * q; l += z.v * q; }
+      this.distance = M.clamp(Math.exp(l), this.minDist, this.maxDist);
+      this._applyPose();
+      const b = z.g && this.groundPoint(z.x, z.y);
+      if (b) {
+        this.desired.x += z.g.x - b.x; this.desired.z += z.g.z - b.z;
+        this._clampDesired();
+        this.target.x = this.desired.x; this.target.z = this.desired.z;
+      }
+      if (Math.abs(to - l) < 4e-4 && Math.abs(z.v) < 2e-3) { this.distance = this.desiredDistance; this._glide = null; }
     }
 
     _key(e, down) {
@@ -371,7 +399,7 @@
       if (K.has('KeyW') || K.has('ArrowUp') || K.has('w') || K.has('W')) v += 1;
       if (K.has('KeyS') || K.has('ArrowDown') || K.has('s') || K.has('S')) v -= 1;
       if (h !== 0 || v !== 0) {
-        this._endFly();
+        this._endFly(); this._glide = null;
         // Quaternion.Euler(0, Yaw, 0) * (h, 0, v)，Unity → three（z 取反）
         const y = this.yaw * M.deg2rad, s = dt * this.distance * 0.9;
         const ux = h * Math.cos(y) + v * Math.sin(y), uz = -h * Math.sin(y) + v * Math.cos(y);

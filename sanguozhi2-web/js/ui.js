@@ -2066,6 +2066,11 @@
     return '<span class="sg-slot ' + UI.rarityClass(item.rarity) + (opts.cls ? ' ' + opts.cls : '') + '" style="--s:' + size + 'px">' + ic +
       (opts.label ? '<span class="sg-slot-lbl">' + SG.esc(opts.label) + '</span>' : '') + '</span>';
   };
+  // 百分制能力的六档颜色与名字（弱 · 平 · 良 · 优 · 绝 · 神）
+  const QUAL = [[95, 6, '神品'], [85, 5, '绝伦'], [75, 4, '优异'], [60, 3, '良好'], [40, 2, '平平']];
+  UI.qualityTier = v => { for (const q of QUAL) if (v >= q[0]) return q[1]; return 1; };
+  UI.quality = v => 'var(--q' + UI.qualityTier(+v || 0) + ')';
+  UI.qualityName = v => { for (const q of QUAL) if (v >= q[0]) return q[2]; return '薄弱'; };
   // HTML：墨笔进度条。v 0..1；opts：{ gear: 金色斜纹的长度 0..1, cls, h }
   UI.brushBar = function (v, color, opts) {
     opts = opts || {};

@@ -2897,6 +2897,10 @@
     const e = entry(id);
     if (!e) return '<span class="sg-ia is-unknown" style="--sz:' + size + 'px"></span>';
     const hi = TIER[e.rar] >= 3;
+    if (SG.JadeArt && SG.JadeArt.itemUrl) {
+      const it = getItem(id), t = SG.JadeArt.tint(id, TIER[e.rar]);
+      return '<span class="sg-ia r-' + e.rar + (opts.cls ? ' ' + esc(opts.cls) : '') + '" data-item="' + esc(id) + '" role="img" aria-label="' + esc(opts.title || e.name) + '" style="--sz:' + size + 'px"><span class="sg-ia-art"><i style="background-image:url(' + SG.JadeArt.itemUrl(id, it && it.slot) + ')' + (t ? ';filter:' + t : '') + '"></i></span></span>';
+    }
     return '<span class="sg-ia r-' + e.rar + (opts.cls ? ' ' + esc(opts.cls) : '') + '" data-item="' + esc(id) + '" role="img" aria-label="' + esc(opts.title || e.name) + '" style="--sz:' + size + 'px">' +
       (hi ? '<i class="sg-ia-fx"></i><svg class="sg-ia-glow" viewBox="0 0 64 64" aria-hidden="true">' + ROOT + e.item + '</g></svg>' : '') +
       '<svg class="sg-ia-art" viewBox="0 0 64 64" aria-hidden="true" focusable="false">' + ROOT + e.bd + e.item + '</g></svg></span>';

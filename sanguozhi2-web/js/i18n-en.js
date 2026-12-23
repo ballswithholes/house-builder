@@ -1,7 +1,7 @@
 'use strict';
 /* ==========================================================================
    js/i18n-en.js — 生成文件，请勿手改（node tools/i18n-build.js；源文件在 i18n/en/，说明见 i18n/GLOSSARY.md）
-   英文界面的词典：11488 条整句、1412 个模板、1094 个名字。由 js/i18n.js 使用。
+   英文界面的词典：11502 条整句、1412 个模板、1094 个名字。由 js/i18n.js 使用。
    ========================================================================== */
 (function () {
   const W = typeof window !== 'undefined' ? window : globalThis;
@@ -2241,7 +2241,7 @@
 "礼贤下士":"Honor the Wise",
 "祁连山":"Qilian Mountains",
 "祈年祭":"Harvest Prayer Rite",
-"神品":"Divine Grade",
+"神品":"Legendary",
 "祥云":"Auspicious Clouds",
 "祥瑞":"Good Omen",
 "祭司":"Priests",
@@ -2681,7 +2681,7 @@
 "市场多":"Market has more",
 "市场货品高":"Market goods up",
 "师徒":"Master and disciple",
-"平平":"So-so",
+"平平":"Fair",
 "年历":"Annals",
 "年回顾 · 每年正月更新":"Year Review · updated each first month",
 "年年鉴":"Year Almanac",
@@ -11468,6 +11468,20 @@
 "依虑，285年鲜卑攻破夫余时自杀的夫余王。":"Uiryeo, king of Buyeo, who took his own life when the Xianbei sacked it in 285.",
 "狱中日记":"Prison Diary",
 "佩尔佩图阿在狱中写下日记，203年在迦太基殉道。":"Perpetua wrote a diary in prison and was martyred at Carthage in 203.",
+"人事":"People",
+"后勤":"Supply",
+"谋划":"Plans",
+"七月秋收的多少，看这一项。":"Decides the size of the harvest in July.",
+"工坊与矿冶：兵甲、器械。":"Workshops and mines: arms and tools.",
+"每月的金，看这一项。":"Decides the gold that comes in each month.",
+"民心高则人口增、少变乱。":"High support brings more people and less unrest.",
+"绝伦":"Superb",
+"优异":"Great",
+"良好":"Good",
+"薄弱":"Weak",
+"众将":"Officers",
+"群雄":"Rulers",
+"史事":"History",
 "语言 Language":"Language",
 "界面文字的语言 · Interface language":"Interface language",
 "中文":"中文 (Chinese)",
