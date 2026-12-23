@@ -116,6 +116,12 @@ text on the page and on canvases using the dictionary in `js/i18n-en.js`.
   splash. Stats run from 0 to 100 and take their colour from how good they are, next to a
   glowing pentagon. Item names and edge glow follow the rarity. Hover cards carry the detail,
   so pages show less text. Only the button you point at or have selected lights up gold.
+- **Officers in living ink** (v8, `js/paint-char.js`, `art/ch/`): painted portraits and a full
+  figure whose hair, cape and ribbons move in the wind while face, armour and weapon stay
+  still. One picture per officer, loaded only when needed; no 3D scene is built for them. The
+  33 officers of Shu are done, everybody else still has the drawn portrait and the 3D figure.
+  Their model sheets (four sides, parts, eight battle poses, colours and measures) are in
+  `design-v4/characters/`. What comes next is in `design-v4/PLANNED.md`.
 - **Painted maps with a 3D switch** (v8, `js/paint-map.js`, `js/ink-post.js`): both scenarios
   open on a painted map, one painting per season, with drifting clouds, boats, birds and
   marching troops. The World painting comes in 12 × 5 tiles per season (`art/world/`), loaded

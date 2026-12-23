@@ -1,0 +1,913 @@
+{
+ "liubei": {
+  "name": "刘备",
+  "en": "Liu Bei",
+  "cm": 173,
+  "build": "medium, upright",
+  "age": 38,
+  "face": "kind noble face, warm eyes, long earlobes, neat moustache and short pointed beard",
+  "hair": "black hair in a high topknot held by a small open-work gold crown, some long hair behind",
+  "outfit": "emerald-green silk robe with gold dragon brocade edges, open over a bronze scale cuirass, wide leather belt with a round gold buckle, layered green and cream robe skirt, dark trousers, tall brown boots with gold trim",
+  "weapon": "a pair of matching straight double-edged swords with gold guards, one in each hand",
+  "pose": "calm steady stance, both swords lowered and ready",
+  "colours": [
+   "#554524",
+   "#b58838",
+   "#6e725c",
+   "#d6c0a7"
+  ],
+  "cell": {
+   "w": 908,
+   "h": 941,
+   "foot": [
+    0.4489,
+    0.9872
+   ],
+   "tall": 0.9245
+  }
+ },
+ "guanyu": {
+  "name": "关羽",
+  "en": "Guan Yu",
+  "cm": 198,
+  "build": "very tall, broad, heavy",
+  "age": 42,
+  "face": "deep red-brown face, long narrow phoenix eyes, thick rising eyebrows, stern",
+  "hair": "deep green cloth headwrap with a gold ornament and two ribbons, magnificent long straight black beard down to the belt, blown by the wind",
+  "outfit": "deep green war robe with fine gold cloud brocade, gilded lamellar shoulder guard on his right shoulder, wide green sleeves with grey lining, dark gold lion-head belt buckle, bright red silk sash with long ends, gilded lamellar armour skirt, grey inner robe, black boots and greaves with gold trim",
+  "weapon": "one very long pole weapon with one huge broad crescent blade, a carved gold dragon at the blade root and a small red tassel at the butt end",
+  "pose": "standing tall with chin raised; his right hand grips the long straight shaft firmly at hip height, the whole shaft runs in front of his body in one unbroken straight line from the butt end at the upper left down to the great blade at the lower right; left arm relaxed behind",
+  "colours": [
+   "#826c40",
+   "#aa2917",
+   "#3d3c31",
+   "#dcae75",
+   "#51614a",
+   "#e7dcd1"
+  ],
+  "cell": {
+   "w": 868,
+   "h": 844,
+   "foot": [
+    0.4813,
+    0.9858
+   ],
+   "tall": 0.8614
+  }
+ },
+ "zhangfei": {
+  "name": "张飞",
+  "en": "Zhang Fei",
+  "cm": 190,
+  "build": "huge, barrel-chested, thick arms",
+  "age": 37,
+  "face": "fierce dark face, big round staring eyes, wide roaring mouth",
+  "hair": "bristling black beard and wild hair tied with a crimson headband with a gold plate",
+  "outfit": "blackened iron lamellar armour with bronze lion belly plate, deep crimson cape and torn crimson sash, heavy layered armour skirt, massive iron greaves",
+  "weapon": "a long spear with a wavy serpent-shaped blade and bronze serpent head socket",
+  "pose": "wide stance, roaring, thrusting the spear",
+  "colours": [
+   "#d42d22",
+   "#37211a",
+   "#a16b3f",
+   "#e1ad70"
+  ],
+  "cell": {
+   "w": 969,
+   "h": 814,
+   "foot": [
+    0.4975,
+    0.9853
+   ],
+   "tall": 0.7948
+  }
+ },
+ "zhaoyun": {
+  "name": "赵云",
+  "en": "Zhao Yun",
+  "cm": 186,
+  "build": "tall, athletic, slim waist",
+  "age": 30,
+  "face": "handsome calm young face, clear bright eyes, clean shaven",
+  "hair": "long black hair in a high tail with a silver crown clasp",
+  "outfit": "shining silver-white scale armour with gold lion shoulder guards, white cape, sky-blue sash and ribbons, white robe skirt with blue lining, silver greaves",
+  "weapon": "a long silver spear with a slender leaf blade and white horsehair tassel",
+  "pose": "flowing sweep of the spear, cape flying",
+  "colours": [
+   "#d7ccc1",
+   "#89847e",
+   "#355264",
+   "#668ca4",
+   "#323231",
+   "#6e5230"
+  ],
+  "cell": {
+   "w": 967,
+   "h": 1132,
+   "foot": [
+    0.4521,
+    0.7995
+   ],
+   "tall": 0.7924
+  }
+ },
+ "zhugeliang": {
+  "name": "诸葛亮",
+  "en": "Zhuge Liang",
+  "cm": 184,
+  "build": "tall, slender",
+  "age": 28,
+  "face": "serene intelligent young face, long eyes, thin moustache and small neat goatee",
+  "hair": "tall black ribbed silk scholar hat with a gold front ornament, long loose hair behind",
+  "outfit": "layered white and pale grey robes with teal lining, teal ribbons and fine gold crane embroidery, wide sleeves, jade belt pendant, soft black shoes",
+  "weapon": "a large white crane-feather fan with a gold handle",
+  "pose": "standing at ease in the wind, fan raised, robes and ribbons swirling",
+  "colours": [
+   "#e4d9cb",
+   "#234340",
+   "#c6a878",
+   "#9c9d94",
+   "#58544a"
+  ],
+  "cell": {
+   "w": 890,
+   "h": 936,
+   "foot": [
+    0.5252,
+    0.9861
+   ],
+   "tall": 0.9017
+  }
+ },
+ "machao": {
+  "name": "马超",
+  "en": "Ma Chao",
+  "cm": 188,
+  "build": "tall, powerful, long legs",
+  "age": 27,
+  "face": "strikingly handsome proud face, sharp jaw, fierce amber eyes, clean shaven",
+  "hair": "silver helmet shaped as a lion head with a long white plume, dark brown hair flowing out behind",
+  "outfit": "ivory and gold armour with a lion-face breastplate, thick white fur collar, orange-red cape and orange-red trousers, gold studded belt, western riding boots with fur tops",
+  "weapon": "a long cavalry lance with a broad steel head and an orange-red tassel",
+  "pose": "leaning forward as if charging, lance levelled",
+  "colours": [
+   "#ee5318",
+   "#402216",
+   "#dba86e",
+   "#f3e5d8"
+  ],
+  "cell": {
+   "w": 1018,
+   "h": 886,
+   "foot": [
+    0.5526,
+    0.9492
+   ],
+   "tall": 0.8939
+  }
+ },
+ "huangzhong": {
+  "name": "黄忠",
+  "en": "Huang Zhong",
+  "cm": 178,
+  "build": "stocky, very strong, broad chest",
+  "age": 64,
+  "face": "weathered lively old face, bright keen eyes, deep laugh lines",
+  "hair": "thick white hair in a topknot with an amber clasp, long full white beard",
+  "outfit": "amber and ochre robe over bronze lamellar armour, single leather archer shoulder guard, archer bracers, brown sash, a quiver of white-feathered arrows on the back",
+  "weapon": "a massive recurved war bow with gold tips",
+  "pose": "drawing the great bow to full, one knee bent",
+  "colours": [
+   "#ef8411",
+   "#714222",
+   "#d4b9a2"
+  ],
+  "cell": {
+   "w": 875,
+   "h": 962,
+   "foot": [
+    0.5786,
+    0.9875
+   ],
+   "tall": 0.894
+  }
+ },
+ "weiyan": {
+  "name": "魏延",
+  "en": "Wei Yan",
+  "cm": 187,
+  "build": "tall, hard muscle, wide shoulders",
+  "age": 34,
+  "face": "dusky reddish-brown face, sharp cheekbones, burning defiant eyes, short spiky beard and side whiskers",
+  "hair": "black hair pulled back hard under a dark iron half-helmet with two short swept-back crests",
+  "outfit": "black and burgundy lacquered armour with sharp overlapping plates, violet-grey torn cape, spiked bracers, dark trousers, iron boots",
+  "weapon": "a long-handled heavy sabre with a wide black-backed blade and burgundy tassel",
+  "pose": "aggressive low lunge, blade dragging behind him ready to cut upward",
+  "colours": [
+   "#8b4e47",
+   "#391f1b",
+   "#89787b",
+   "#dfa886"
+  ],
+  "cell": {
+   "w": 894,
+   "h": 800,
+   "foot": [
+    0.4687,
+    0.985
+   ],
+   "tall": 0.9038
+  }
+ },
+ "pangtong": {
+  "name": "庞统",
+  "en": "Pang Tong",
+  "cm": 168,
+  "build": "short, sturdy, slightly hunched",
+  "age": 33,
+  "face": "plain homely face with thick eyebrows, flat upturned nose, small clever eyes, short rough beard, sly half smile",
+  "hair": "messy black hair under a simple cloth cap, a wide bamboo hat hanging on his back",
+  "outfit": "loose worn plum-brown and rust Daoist robe with patches, rope belt with a wine gourd and an iron chain charm, straw sandals over cloth socks",
+  "weapon": "a gnarled wooden staff with a hanging phoenix feather and small rolled scroll",
+  "pose": "leaning on the staff, one finger raised as if revealing a plan",
+  "colours": [
+   "#36251f",
+   "#be5934",
+   "#d59e6b",
+   "#f1dbc5"
+  ],
+  "cell": {
+   "w": 1060,
+   "h": 874,
+   "foot": [
+    0.5448,
+    0.9863
+   ],
+   "tall": 0.9256
+  }
+ },
+ "fazheng": {
+  "name": "法正",
+  "en": "Fa Zheng",
+  "cm": 175,
+  "build": "lean",
+  "age": 39,
+  "face": "sharp thin face, narrow calculating eyes, arched eyebrows, thin moustache and pointed short beard",
+  "hair": "black hair under a low black official cap with a jade pin",
+  "outfit": "dark jade-green and black layered robe with silver geometric borders, high collar, silver belt hooks, black boots",
+  "weapon": "a slim dagger-sword in a black sheath in one hand and an opened bamboo-slip plan in the other",
+  "pose": "turned half away, looking back over the shoulder, sleeves sweeping",
+  "colours": [
+   "#223528",
+   "#c49f65",
+   "#536d58",
+   "#838476",
+   "#d3c8bf"
+  ],
+  "cell": {
+   "w": 893,
+   "h": 926,
+   "foot": [
+    0.4987,
+    0.987
+   ],
+   "tall": 0.933
+  }
+ },
+ "xushu": {
+  "name": "徐庶",
+  "en": "Xu Shu",
+  "cm": 180,
+  "build": "fit, swordsman build",
+  "age": 35,
+  "face": "gentle thoughtful face with sad kind eyes, light stubble and short beard",
+  "hair": "hair loosely tied under a grey-blue cloth scholar scarf",
+  "outfit": "grey-blue travelling robe with the skirt tucked up for walking, white inner robe, crossed cloth belt, leather wrist wraps, worn boots, small travel pack",
+  "weapon": "a plain straight sword with a long blue tassel",
+  "pose": "walking forward in the wind, sword drawn low, looking back with longing",
+  "colours": [
+   "#51647d",
+   "#1f2c3e",
+   "#624f3f",
+   "#959195",
+   "#bb9971",
+   "#efe3da"
+  ],
+  "cell": {
+   "w": 923,
+   "h": 823,
+   "foot": [
+    0.4754,
+    0.9842
+   ],
+   "tall": 0.9271
+  }
+ },
+ "jiangwei": {
+  "name": "姜维",
+  "en": "Jiang Wei",
+  "cm": 185,
+  "build": "tall, athletic",
+  "age": 27,
+  "face": "bright brave young face, intelligent eyes, straight eyebrows, clean shaven",
+  "hair": "black hair in a high topknot with a jade-green ribbon and light bronze circlet",
+  "outfit": "jade-green and teal armour with silver edges, light green cape, white sleeves, leather map case at the belt, silver greaves",
+  "weapon": "a long spear with a green jade ring under the blade and a green tassel",
+  "pose": "spinning the spear overhead, cape turning",
+  "colours": [
+   "#293328",
+   "#535240",
+   "#838b75",
+   "#c2c0ad",
+   "#8a7048",
+   "#f4ede6"
+  ],
+  "cell": {
+   "w": 1050,
+   "h": 875,
+   "foot": [
+    0.4581,
+    0.9863
+   ],
+   "tall": 0.7863
+  }
+ },
+ "jianyong": {
+  "name": "简雍",
+  "en": "Jian Yong",
+  "cm": 172,
+  "build": "soft, relaxed, round belly",
+  "age": 42,
+  "face": "cheerful round face, laughing eyes, loose moustache",
+  "hair": "untidy topknot with strands falling out",
+  "outfit": "loosely worn ochre-yellow robe with the collar open and one sleeve slipping, olive under-robe, cloth belt tied carelessly, soft shoes",
+  "weapon": "a painted wine gourd and a wine cup",
+  "pose": "laughing with arms wide, sleeves flying",
+  "colours": [
+   "#e99219",
+   "#382e1f",
+   "#efdac7"
+  ],
+  "cell": {
+   "w": 946,
+   "h": 881,
+   "foot": [
+    0.4615,
+    0.9864
+   ],
+   "tall": 0.9739
+  }
+ },
+ "sunqian": {
+  "name": "孙乾",
+  "en": "Sun Qian",
+  "cm": 176,
+  "build": "slim, straight-backed",
+  "age": 40,
+  "face": "courteous calm face, soft eyes, tidy moustache and medium beard",
+  "hair": "black gauze official cap with side ribbons",
+  "outfit": "neat grey-green court robe with white collar and cloud-pattern borders, jade belt, black court shoes",
+  "weapon": "a tall envoy staff with three yak-hair tassels",
+  "pose": "polite greeting step forward, holding the envoy staff",
+  "colours": [
+   "#908575",
+   "#d1bfad",
+   "#646255",
+   "#2d3027",
+   "#5f4328"
+  ],
+  "cell": {
+   "w": 1072,
+   "h": 954,
+   "foot": [
+    0.5257,
+    0.9832
+   ],
+   "tall": 0.9748
+  }
+ },
+ "mizhu": {
+  "name": "糜竺",
+  "en": "Mi Zhu",
+  "cm": 174,
+  "build": "well fed, dignified",
+  "age": 43,
+  "face": "gentle round generous face, neat beard",
+  "hair": "black hair with a golden merchant-lord cap and jade pin",
+  "outfit": "rich burgundy brocade robe with gold peony pattern, cream fur-edged vest, wide gold sash with strings of bronze coins and a jade pendant, embroidered shoes",
+  "weapon": "a bundle of bamboo account slips and a small lacquer treasure box",
+  "pose": "offering the box forward with a warm smile",
+  "colours": [
+   "#b3783a",
+   "#6e2b27",
+   "#ecb96e"
+  ],
+  "cell": {
+   "w": 928,
+   "h": 1043,
+   "foot": [
+    0.5214,
+    0.9022
+   ],
+   "tall": 0.8888
+  }
+ },
+ "mifang": {
+  "name": "糜芳",
+  "en": "Mi Fang",
+  "cm": 173,
+  "build": "heavy, soft",
+  "age": 37,
+  "face": "uneasy puffy face, sidelong worried eyes, thin patchy beard",
+  "hair": "bronze pot helmet with a mustard-yellow tassel",
+  "outfit": "mustard-yellow and brown robe under slightly loose bronze lamellar armour, brown cape, big leather belt",
+  "weapon": "a broad single-edged sabre",
+  "pose": "half drawn sabre, stepping back and glancing sideways",
+  "colours": [
+   "#ea9b1b",
+   "#37281e",
+   "#83604c",
+   "#e2c6af"
+  ],
+  "cell": {
+   "w": 977,
+   "h": 865,
+   "foot": [
+    0.5601,
+    0.9861
+   ],
+   "tall": 0.8751
+  }
+ },
+ "yanyan": {
+  "name": "严颜",
+  "en": "Yan Yan",
+  "cm": 180,
+  "build": "solid, broad old warrior",
+  "age": 60,
+  "face": "stern unbending old face, heavy grey eyebrows, fearless stare",
+  "hair": "iron-grey hair and a full squared grey beard, plain iron helmet with a dark red tassel",
+  "outfit": "dark red war robe under heavy iron plate-lamellar armour with tiger shoulder guards, thick leather belt, iron greaves",
+  "weapon": "a long-handled broad chopping blade",
+  "pose": "standing like a rock, blade planted upright, chin raised",
+  "colours": [
+   "#a33028",
+   "#37221c",
+   "#a26e4a",
+   "#ddab76",
+   "#eeddd3"
+  ],
+  "cell": {
+   "w": 1000,
+   "h": 914,
+   "foot": [
+    0.441,
+    0.9869
+   ],
+   "tall": 0.9453
+  }
+ },
+ "madai": {
+  "name": "马岱",
+  "en": "Ma Dai",
+  "cm": 182,
+  "build": "lean, wiry horseman",
+  "age": 28,
+  "face": "calm watchful tanned face, short dark beard",
+  "hair": "fur-trimmed western cavalry cap with a turquoise stone",
+  "outfit": "turquoise-blue robe with leather lamellar vest, brown fur shoulder mantle, woven western belt, riding trousers, tall soft boots",
+  "weapon": "a long curved cavalry sabre",
+  "pose": "quick turning cut, mantle swinging",
+  "colours": [
+   "#4e3f33",
+   "#b89367",
+   "#436a68",
+   "#dcc8b6"
+  ],
+  "cell": {
+   "w": 830,
+   "h": 861,
+   "foot": [
+    0.521,
+    0.9861
+   ],
+   "tall": 0.9431
+  }
+ },
+ "guanping": {
+  "name": "关平",
+  "en": "Guan Ping",
+  "cm": 187,
+  "build": "tall, strong, youthful",
+  "age": 22,
+  "face": "honest open young face, thick eyebrows, clean shaven",
+  "hair": "black hair in a high tail with a green headband with a small gold plate",
+  "outfit": "moss-green and blue-steel armour with light gold trim, green scarf, short green cape, red sash",
+  "weapon": "a very large two-handed broad sword with a green wrapped grip",
+  "pose": "great sword raised over one shoulder, striding forward",
+  "colours": [
+   "#a7834c",
+   "#a8402d",
+   "#575539",
+   "#352b1c",
+   "#d6c0a8"
+  ],
+  "cell": {
+   "w": 895,
+   "h": 889,
+   "foot": [
+    0.4688,
+    0.9865
+   ],
+   "tall": 0.82
+  }
+ },
+ "zhoucang": {
+  "name": "周仓",
+  "en": "Zhou Cang",
+  "cm": 195,
+  "build": "gigantic, thick limbs, big feet",
+  "age": 36,
+  "face": "very dark weathered face, wide grin, big nose, wild curly beard",
+  "hair": "bushy curly hair under a rough black iron cap",
+  "outfit": "black iron plates over a dark green sleeveless war robe, bare mighty forearms with leather straps, tiger hide belt, huge straw war boots",
+  "weapon": "a giant iron-ringed broad cleaver sabre",
+  "pose": "running at full speed, cleaver high",
+  "colours": [
+   "#343025",
+   "#5f442e",
+   "#a67a51",
+   "#6a6b5c",
+   "#e8be94"
+  ],
+  "cell": {
+   "w": 983,
+   "h": 894,
+   "foot": [
+    0.5217,
+    0.9866
+   ],
+   "tall": 0.8043
+  }
+ },
+ "wangping": {
+  "name": "王平",
+  "en": "Wang Ping",
+  "cm": 179,
+  "build": "compact, tough",
+  "age": 36,
+  "face": "plain steady soldier face, scar across one cheek, short beard",
+  "hair": "simple iron helmet with an olive cloth neck guard",
+  "outfit": "olive-green tunic with brown leather and iron scale armour, rolled sleeves, rope and tools at the belt, laced marching boots",
+  "weapon": "a round iron-studded shield and a sturdy short spear",
+  "pose": "braced behind the shield, spear ready",
+  "colours": [
+   "#413829",
+   "#997f56",
+   "#bfae99",
+   "#f1e0ce"
+  ],
+  "cell": {
+   "w": 933,
+   "h": 831,
+   "foot": [
+    0.4227,
+    0.9844
+   ],
+   "tall": 0.9314
+  }
+ },
+ "jiangwan": {
+  "name": "蒋琬",
+  "en": "Jiang Wan",
+  "cm": 178,
+  "build": "upright, full",
+  "age": 40,
+  "face": "calm wise broad face, steady eyes, well kept medium beard",
+  "hair": "tall black minister hat with a jade plate",
+  "outfit": "deep forest-green minister robe with gold crane medallions, wide sleeves, long white silk apron, jade belt, thick-soled court shoes",
+  "weapon": "a long white jade court tablet held in both hands",
+  "pose": "dignified stance, sleeves lifted by the wind",
+  "colours": [
+   "#283322",
+   "#7b683a",
+   "#484e3e",
+   "#dab375",
+   "#f3e5d8"
+  ],
+  "cell": {
+   "w": 770,
+   "h": 960,
+   "foot": [
+    0.5175,
+    0.9875
+   ],
+   "tall": 0.926
+  }
+ },
+ "maliang": {
+  "name": "马良",
+  "en": "Ma Liang",
+  "cm": 177,
+  "build": "slim",
+  "age": 32,
+  "face": "kind refined face with striking snow-white eyebrows, thin black moustache",
+  "hair": "black hair in a scholar bun with a white jade pin and white cloth band",
+  "outfit": "pale sky-blue scholar robe with white wave borders and dark blue sash, white inner robe, cloth shoes",
+  "weapon": "a large writing brush and a long flowing blank paper scroll",
+  "pose": "writing in the air with the brush, scroll swirling around him",
+  "colours": [
+   "#26303d",
+   "#7093ae",
+   "#fbf1e8",
+   "#c09b62",
+   "#c3cdd3"
+  ],
+  "cell": {
+   "w": 778,
+   "h": 851,
+   "foot": [
+    0.4822,
+    0.9859
+   ],
+   "tall": 0.9189
+  }
+ },
+ "masu": {
+  "name": "马谡",
+  "en": "Ma Su",
+  "cm": 181,
+  "build": "slim, elegant",
+  "age": 30,
+  "face": "handsome over-confident young face, raised chin, thin smile, clean shaven",
+  "hair": "black hair in a topknot with a peacock-feather silver crown",
+  "outfit": "peacock-blue robe with green and gold feather pattern over light silver chest armour, long blue sash, black boots",
+  "weapon": "a rolled map in one hand and a slim straight sword pointing ahead",
+  "pose": "commanding pose, sword pointing to a distant hill",
+  "colours": [
+   "#1b405a",
+   "#8e7f4e",
+   "#414c42",
+   "#5174af",
+   "#e9c795"
+  ],
+  "cell": {
+   "w": 838,
+   "h": 912,
+   "foot": [
+    0.5209,
+    0.9857
+   ],
+   "tall": 0.9123
+  }
+ },
+ "huangquan": {
+  "name": "黄权",
+  "en": "Huang Quan",
+  "cm": 179,
+  "build": "solid",
+  "age": 38,
+  "face": "serious loyal face, strong brows, short square beard",
+  "hair": "black officer cap with a silver band",
+  "outfit": "navy-blue robe with silver borders under a dark lamellar chest guard, dark blue cape, leather document tube at the belt, black boots",
+  "weapon": "a straight officer sword held upright in salute",
+  "pose": "one arm stretched out as if stopping someone, sword held back",
+  "colours": [
+   "#26304d",
+   "#5c6585",
+   "#b69169",
+   "#9c9493",
+   "#5e534a",
+   "#e7dbd2"
+  ],
+  "cell": {
+   "w": 1007,
+   "h": 945,
+   "foot": [
+    0.5516,
+    0.9852
+   ],
+   "tall": 0.9672
+  }
+ },
+ "wuyi": {
+  "name": "吴懿",
+  "en": "Wu Yi",
+  "cm": 180,
+  "build": "sturdy noble",
+  "age": 45,
+  "face": "noble composed face, full moustache, trimmed beard with first grey",
+  "hair": "gilded bronze helmet with a maroon crest",
+  "outfit": "bronze-gold armour with maroon robe and long maroon cape, round chest mirrors, gold belt, bronze greaves",
+  "weapon": "a long halberd with a crescent side blade and maroon tassel",
+  "pose": "commander stance, halberd held out to the side",
+  "colours": [
+   "#37201b",
+   "#823a3b",
+   "#b08051",
+   "#d5baa5"
+  ],
+  "cell": {
+   "w": 1005,
+   "h": 895,
+   "foot": [
+    0.4747,
+    0.9866
+   ],
+   "tall": 0.9777
+  }
+ },
+ "mengda": {
+  "name": "孟达",
+  "en": "Meng Da",
+  "cm": 181,
+  "build": "slim, graceful",
+  "age": 36,
+  "face": "handsome vain face, half-closed shifty eyes, thin curled moustache",
+  "hair": "black hair with a violet ribbon and silver snake clasp",
+  "outfit": "violet robe with silver scale armour on one side only, half cape violet outside and black inside, silver chains, polished black boots",
+  "weapon": "a slender curved sword hidden half behind the cape",
+  "pose": "smiling turn, one hand open in friendship, the other hiding the sword",
+  "colours": [
+   "#7f4b7a",
+   "#33262f",
+   "#58494a",
+   "#927c81",
+   "#dbc3bc",
+   "#d7b087"
+  ],
+  "cell": {
+   "w": 889,
+   "h": 852,
+   "foot": [
+    0.4677,
+    0.9859
+   ],
+   "tall": 0.9683
+  }
+ },
+ "liuba": {
+  "name": "刘巴",
+  "en": "Liu Ba",
+  "cm": 176,
+  "build": "thin",
+  "age": 41,
+  "face": "aloof thin face, high forehead, cool half-lidded eyes, long thin beard",
+  "hair": "plain grey cloth scholar cap",
+  "outfit": "austere white and ash-grey robe with one narrow vermilion border, no jewellery, simple cord belt with one square-holed bronze coin, plain shoes",
+  "weapon": "a bamboo ledger and a single large bronze coin held between two fingers",
+  "pose": "standing apart, holding up the coin, robe blown back",
+  "colours": [
+   "#38322c",
+   "#b0441f",
+   "#dccdc1",
+   "#ab835c"
+  ],
+  "cell": {
+   "w": 838,
+   "h": 958,
+   "foot": [
+    0.4727,
+    0.9875
+   ],
+   "tall": 0.9332
+  }
+ },
+ "huojun": {
+  "name": "霍峻",
+  "en": "Huo Jun",
+  "cm": 183,
+  "build": "thick, immovable",
+  "age": 35,
+  "face": "tired but unbreakable square face, bandaged brow, short beard",
+  "hair": "dented steel helmet with an orange tassel",
+  "outfit": "grey steel heavy armour over dark orange robe, arrow marks on the plates, wide war belt, steel greaves",
+  "weapon": "a tall rectangular bronze-studded tower shield and a one-handed axe",
+  "pose": "holding firm behind the tower shield, axe raised",
+  "colours": [
+   "#df5c13",
+   "#38291e",
+   "#c9b09a"
+  ],
+  "cell": {
+   "w": 918,
+   "h": 940,
+   "foot": [
+    0.6066,
+    0.9872
+   ],
+   "tall": 0.8702
+  }
+ },
+ "shamoke": {
+  "name": "沙摩柯",
+  "en": "Shamoke",
+  "cm": 196,
+  "build": "towering, powerful, bare-chested",
+  "age": 32,
+  "face": "fierce tribal king, skin painted deep red across the face, blue-green eyes, bone earrings, short beard",
+  "hair": "wild black hair with tall pheasant and eagle feathers and a bronze band",
+  "outfit": "leopard hide over one shoulder, bronze and tooth necklaces, wide woven belt in red and indigo patterns with two short bows hung on it, leather kilt, fur leg wraps, bare feet with anklets",
+  "weapon": "a huge iron club covered in knobs and spikes",
+  "pose": "war cry, club swung over the head",
+  "colours": [
+   "#b67c52",
+   "#372a23",
+   "#d0523d",
+   "#f0ad81",
+   "#57596f"
+  ],
+  "cell": {
+   "w": 1017,
+   "h": 1002,
+   "foot": [
+    0.5364,
+    0.988
+   ],
+   "tall": 0.8184
+  }
+ },
+ "xujing": {
+  "name": "许靖",
+  "en": "Xu Jing",
+  "cm": 174,
+  "build": "thin, elderly",
+  "age": 66,
+  "face": "learned old face, soft wrinkles, knowing gaze",
+  "hair": "white hair under a black minister hat, long thin white beard",
+  "outfit": "plum-brown court robe with cream collar and grey fur edge, jade belt, long sleeves, court shoes",
+  "weapon": "a carved elder walking staff with a dove head and a rolled scroll of judgements",
+  "pose": "slow dignified step, scroll unrolled in one hand",
+  "colours": [
+   "#3a2a25",
+   "#88594f",
+   "#b19b8b",
+   "#edd7c2"
+  ],
+  "cell": {
+   "w": 950,
+   "h": 960,
+   "foot": [
+    0.4211,
+    0.9875
+   ],
+   "tall": 0.9281
+  }
+ },
+ "laigong": {
+  "name": "赖恭",
+  "en": "Lai Gong",
+  "cm": 173,
+  "build": "medium",
+  "age": 52,
+  "face": "suntanned lined southern face, patient eyes, grey moustache and short beard",
+  "hair": "light woven cap with a black band",
+  "outfit": "light terracotta and cream linen official robe suited to the hot south, thin green sash with a southern shell pendant, sandals with cloth socks",
+  "weapon": "an official bronze seal on a long green cord and a palm-leaf fan",
+  "pose": "fanning himself with one hand, presenting the seal with the other",
+  "colours": [
+   "#c56439",
+   "#5c3722",
+   "#e4c6ab",
+   "#69634d"
+  ],
+  "cell": {
+   "w": 958,
+   "h": 953,
+   "foot": [
+    0.5804,
+    0.9874
+   ],
+   "tall": 0.9318
+  }
+ },
+ "xuci": {
+  "name": "许慈",
+  "en": "Xu Ci",
+  "cm": 170,
+  "build": "small, narrow shoulders",
+  "age": 45,
+  "face": "fussy bookish face, squinting eyes, wispy beard, ink on his fingers",
+  "hair": "slightly crooked grey scholar cap",
+  "outfit": "dark teal scholar robe with ink stains and pale yellow collar, belt hung with brushes and small bamboo slips, cloth shoes",
+  "weapon": "an armful of bamboo-slip books, one opened and flying out",
+  "pose": "arguing passionately, pointing at an open book, slips flying",
+  "colours": [
+   "#75512c",
+   "#33342c",
+   "#c6965e",
+   "#545952",
+   "#dfcbb8",
+   "#85918a"
+  ],
+  "cell": {
+   "w": 870,
+   "h": 839,
+   "foot": [
+    0.5662,
+    0.9845
+   ],
+   "tall": 0.9726
+  }
+ }
+}

@@ -1,0 +1,40 @@
+# Planned updates
+
+Agreed with the player, not built yet. The order below is the working order; each block gets its own design pass before any code.
+
+## 1. Characters in living ink (in progress)
+
+- Every officer on both maps gets the painted avatar and the moving full figure. Shu is done first and waits for the player's review (`design-v4/characters/shu/`).
+- The model sheets (four sides, separate parts, colours, height, weapon) are the source for the 3D models; the eight side-view poses are the source for the 2D battle figures.
+
+## 2. New battle screen: 2D turns and 3D real time in one fight
+
+- **First step: a small playable prototype**, before the real screen is built. The same fight, the same Shu officers in living ink, in two versions to compare: (a) full 3D with a camera the player turns freely, (b) a fixed view from above, in the manner of arena and classic real-time strategy games. The player tries both and picks the one that feels better.
+- One battle, two ways to play it. The player can switch at any moment between the painted 2D view with turns and a 3D real-time view played like a real-time strategy or arena game.
+- The switch must be seamless: same units, places, health, morale and facing on both sides, no loading, no jump.
+- It must stay smooth on weak computers and in a browser: small pictures loaded when needed, light 3D models with simpler versions at a distance, everything for the other view prepared before the player presses the button, detail that lowers itself when frames get slow.
+
+## 3. Finds while searching
+
+Today a search finds officers, and only a few fixed hidden items (`ITEMS.md` §8.5). Planned:
+
+- Every search has a chance to find an item or a piece of gear.
+- The officer's **intellect** drives both the chance and the quality of the find.
+- **Epic**: a rare event. It must feel exciting: its own moment on screen, with sound and glow in the epic colour.
+- **Legendary**: extremely rare. Legendaries lie scattered in the regions of their historical origin and can only be found in cities of that region. The nearer the city is to the place of origin, the higher the chance, multiplied by the officer's intellect.
+- To settle in the design pass: exact chances, how many legendaries exist in one campaign, whether rivals can find them too, what happens to the present hidden items.
+
+## 4. Wood, minerals and treasures
+
+- Three new things to own next to gold and food: **wood** (木材), **minerals** (矿石) and **treasures** (宝物).
+- Treasures are found while searching. They can be exchanged for a large sum of gold, or used to craft certain epic and legendary items.
+- Actions no longer cost orders. Each action uses up different resources instead, so developing the economy is what lets a ruler do more.
+- To settle: where wood and minerals come from (terrain, buildings, region), the cost of every action, what limits a turn once orders are gone, how rivals pay, how old saves are carried over.
+
+## 5. Economy, city building and trade (later, one large design)
+
+The whole economy, city building and resource balance is designed anew: deeper, more fun, and with much more to do on the map itself.
+
+- **Products**: every region and city makes common goods and its own special goods.
+- **Demand**: the people of a city or region take a sudden liking to something at random, and its price there rises a lot. That rewards long trade routes, which carry a higher risk.
+- **Sea trade**: ocean routes with ports and ships, and **pirates** who hunt them. The river docks and sea ports now standing on the maps are the starting points.

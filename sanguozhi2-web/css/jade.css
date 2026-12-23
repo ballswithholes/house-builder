@@ -1177,3 +1177,17 @@ html.sg-ctl-open .sg-agenda { opacity: 0; pointer-events: none; }
 html.sg-short .sg-home { right: calc(var(--sg-sar, 0px) + 170px); bottom: 8px; width: 46px; height: 46px; } html.sg-short .sg-home > span { display: none; } html.sg-short.sg-lefty .sg-home { right: auto; left: calc(var(--sg-sal, 0px) + 170px); }
 html.sg-short .sg-ctl { left: calc(var(--sg-sal, 0px) + 6px); top: 54px; bottom: 58px; width: 300px; } html.sg-short .sg-ctl.is-many { width: min(560px, calc(100vw - 60px)); } html.sg-short .sg-ct-b { height: 58px; } html.sg-short .sg-ct-pic { width: 72px; height: 72px; } html.sg-short .sg-ctl-h { padding-bottom: 0; } html.sg-short .sg-ct-go button { min-height: 44px; }
 @media (prefers-reduced-motion: reduce) { .sg-ctl, .sg-ct { transition: none; animation: none !important; } }
+
+/* 画里的人（js/paint-char.js） */
+.sg-pch-box { position: absolute; inset: 0; z-index: 1; display: grid; place-items: end center; pointer-events: none; }
+.sg-pch-box > * { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; aspect-ratio: 2 / 3; object-fit: contain; object-position: 50% 100%; }
+.sg-pch-box { container-type: size; } .sg-pch-box > * { width: min(100cqw, 66.667cqh); height: min(100cqh, 150cqw); }
+:where(.sg-portrait.is-drawn) { overflow: hidden; background: #e9e1d0; } .sg-portrait img { object-fit: cover; }
+.sg-portrait.has-ring::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--fc, transparent); pointer-events: none; }
+.sg-stage.is-drawn.is-puff::after { display: none; }
+.sg-char .sg-pch-box { bottom: calc(var(--u) * 198); } .sg-char[data-tab="overview"] .sg-pch-box { bottom: calc(var(--u) * 96); }
+html.sg-short .sg-char .sg-pch-box { inset-inline: -22%; bottom: 104px; } html.sg-short .sg-char[data-tab="overview"] .sg-pch-box { bottom: 50px; }
+@media (max-aspect-ratio: 3/4) { .sg-char .sg-pch-box { inset-inline: -26%; } }
+/* 名册开着时窗口变矮：多出来的列收起，不折行 */
+html.sg-short :is(.sg-gl-lv, .sg-gl-city, .sg-gl-gear, .sg-gl-hc.c-lv, .sg-gl-hc.c-city, .sg-gl-hc.c-gear) { display: none; }
+html.sg-short .sg-office-seat { min-width: 44px; min-height: 44px; }

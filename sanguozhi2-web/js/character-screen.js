@@ -161,10 +161,13 @@
     create(host, gen, opts) {
       opts = opts || {};
       host.classList.add('sg-stage');
-      let cv0 = null; try { cv0 = canStage() && !opts.portrait ? stageRenderer().domElement : null; } catch (e) { cv0 = null; }
-      const cv = cv0 || document.createElement('canvas');
+      // 有画的人只要一张画（js/paint-char.js），三维台等真要用时才搭
+      const drawn = g => !!(SG.PaintChar && !opts.portrait && SG.PaintChar.has(g));
+      const stand = () => { try { return canStage() && !opts.portrait ? stageRenderer().domElement : null; } catch (e) { return null; } };
+      let cv = (drawn(gen) ? null : stand()) || document.createElement('canvas');
       cv.className = 'sg-stage-cv'; host.appendChild(cv);
       const evs = []; const on = (t, fn, o) => { cv.addEventListener(t, fn, o); evs.push([t, fn, o]); };
+      const swap = c => { for (const [t, fn, o] of evs) { cv.removeEventListener(t, fn, o); c.addEventListener(t, fn, o); } cv.replaceWith(c); c.className = 'sg-stage-cv'; cv = st.cv = c; };
       const st = {
         host, cv, gen: null, pose: 'idle', t: 0, yaw: 0, vyaw: 0, zoom: 1, idle: 0, fallback: false, scene: null, cam: null, fig: null, horse: null, mood: null,
         disposed: false, drill: null, motes: null,
@@ -177,13 +180,14 @@
           host.classList.toggle('is-win', p === 'win');
         },
         canRide() { const Gr = SG.Gear; return !(SG.Items && SG.Items.enabled !== false && Gr) || !!Gr.item(st.gen, 'mount'); },
-        puff() { host.classList.remove('is-puff'); void host.offsetWidth; host.classList.add('is-puff'); },
+        puff() { if (st.pc) { st.pc.puff(); return; } host.classList.remove('is-puff'); void host.offsetWidth; host.classList.add('is-puff'); },
         dispose() {
           if (st.disposed) return;
           st.disposed = true;
           const i = STAGES.indexOf(st); if (i >= 0) STAGES.splice(i, 1);
           for (const [t, fn, o] of evs) cv.removeEventListener(t, fn, o);
           clear3d();
+          if (st.pc) { st.pc.dispose(); st.pc = null; }
           cv.remove();
           const top = STAGES[STAGES.length - 1]; if (top && stageR && top.cv === stageR.domElement) top.host.insertBefore(top.cv, top.host.firstChild);
           releaseScreen();
@@ -237,6 +241,15 @@
       }
       function build(poseOnly) {
         if (st.disposed || !st.gen) return;
+        if (drawn(st.gen)) {
+          clear3d(); st.fallback = false; host.classList.remove('is-fallback'); host.classList.add('is-drawn'); cv.style.display = 'none';
+          const fb = host.querySelector('.sg-stage-fb'); if (fb) fb.remove();
+          if (!st.pc) st.pc = SG.PaintChar.stage(host);
+          st.pc.show(st.gen); st.pose = 'idle'; if (st.poseSeg) { st.poseSeg.set('idle'); st.poseSeg.style.display = 'none'; }
+          return;
+        }
+        host.classList.remove('is-drawn'); if (st.pc) { st.pc.dispose(); st.pc = null; }
+        if (canStage() && !opts.portrait && !(stageR && cv === stageR.domElement)) { const c = stand(); if (c) swap(c); }
         if (!canStage() || opts.portrait) { toFallback(); return; }
         try {
           const g = G(), gen = st.gen;
@@ -282,6 +295,7 @@
           st.scene = scene;
           st.drill = drillPlan(gen);
           st.t = 0;
+          ensureScreen();
           host.classList.remove('is-fallback'); cv.style.display = '';
           const fb = host.querySelector('.sg-stage-fb'); if (fb) fb.remove();
           if (st.poseSeg) st.poseSeg.style.display = '';
@@ -351,7 +365,6 @@
       STAGES.push(st);
       st.gen = gen;
       build();
-      if (!st.fallback) ensureScreen();
       return st;
     },
     count() { return STAGES.length; },
