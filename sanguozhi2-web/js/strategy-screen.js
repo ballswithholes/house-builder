@@ -643,6 +643,7 @@
       if (this._ringHandle) this._ringHandle.alpha = id >= 0 ? 1 : 0;
       this.refreshCityPanel();
       this._occDirty = true;
+      if (id >= 0 && SG.PaintCityView) SG.PaintCityView.warm(G().cities[id]);   // 空闲时先备好城中之画
       // 镜头滑到这座城：指令环围着它展开（面板占去右边时，城落在余下的空处正中）
       if (id >= 0 && id !== was && was !== undefined && this._labelsOn) {
         const p = SG.mapPos(G().cities[id]), rig = SG.Game.rig, s = SG.Shell.ringShift ? SG.Shell.ringShift() : [0, 0], u = 2 * Math.tan(17 * Math.PI / 180) * rig.distance / innerHeight;
@@ -826,12 +827,13 @@
     }
 
     // ---------------------------------------------------------- 内政 --
-    async cmdDevelop(c) {
+    // kind：城中点了某处建筑来开发（田 → 土地、铁匠铺 → 产业、民居 → 町），不必再选
+    async cmdDevelop(c, kind) {
       const B = SG.Balance, K = SG.DevKind, C = SG.Commands;
       const kinds = [K.Land, K.Industry, K.Town];
       const desc = ['增加秋收的粮食', '增加每月的金收入', '增加人口与城防'];
       const vals = [c.land, c.industry, c.town];
-      const r = await UI().choose('开发（花费 ' + B.DevelopCost + ' 金）',
+      const r = kind !== undefined && kinds.indexOf(kind) >= 0 && c.gold >= B.DevelopCost ? kinds.indexOf(kind) : await UI().choose('开发（花费 ' + B.DevelopCost + ' 金）',
         kinds.map((k, i) => item(C.devName(k), vals[i] + ' / ' + B.StatMax, c.gold >= B.DevelopCost, desc[i])), '金 ' + c.gold);
       if (r < 0) return;
       const who = await this.pickGeneral('由谁主持？', G().officersIn(c), g => '政治 ' + g.pol);

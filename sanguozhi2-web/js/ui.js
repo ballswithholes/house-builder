@@ -443,7 +443,6 @@
     return x && typeof x.war === 'number' ? x : null;
   }
   UI.genFromEl = genFromEl;
-  const GRADE = v => v >= 95 ? '神' : v >= 85 ? '甲' : v >= 72 ? '乙' : v >= 58 ? '丙' : '丁';
   UI.genTip = function (gen) {
     if (!gen) return '';
     const g = SG.G, E = SG.esc;
@@ -462,22 +461,17 @@
     try { pic = SG.Portrait ? SG.Portrait.html(gen, { size: UI.facePx(FACE_REM.say) }) : ''; } catch (e) { pic = ''; }
     const W = (SG.WorldInfo || {})[gen.name];
     const role = W && W.role ? String(W.role) : '';
-    const stat = (k, lab, v, col) => '<div class="sg-gtip-st" style="--c:' + col + '"><i>' + lab + '</i><b class="sg-num">' + v + '</b><span class="sg-gtip-bar"><i style="--v:' + Math.max(0.04, Math.min(1, v / 100)).toFixed(3) + '"></i></span><em>' + GRADE(v) + '</em></div>';
+    // 一圈一个数：图标在圈里，数字按高低分色
+    const ring = (lab, ic, v) => '<span class="sg-gtip-st" title="' + lab + '" style="--v:' + Math.max(0.03, Math.min(1, v / 100)).toFixed(3) + ';--tc:' + UI.quality(v) + '"><i>' + iconHtml(ic) + '</i><b class="sg-num">' + v + '</b><small>' + lab + '</small></span>';
     let h = '<div class="sg-gtip" style="--fc:' + fc + '">';
     h += '<div class="sg-gtip-head"><div class="sg-gtip-pic">' + pic + '</div><div class="sg-gtip-id">' +
       '<div class="sg-gtip-name">' + E(gen.name) + (lv ? '<small>' + lv + '</small>' : '') + '</div>' +
       '<div class="sg-gtip-role"><span class="sg-gtip-off">' + E(off) + '</span>' + (f ? '<span class="sg-gtip-fac"><i></i>' + E(f.name) + '</span>' : '') + (c ? '<span class="sg-gtip-city">' + E(c.name) + '</span>' : '') + '</div>' +
-      (role ? '<div class="sg-gtip-bio">' + E(role.length > 30 ? role.slice(0, 29) + '…' : role) + '</div>' : '') +
+      (role ? '<div class="sg-gtip-bio">' + E(role) + '</div>' : '') +
       '</div></div>';
-    h += '<div class="sg-gtip-stats">' + stat('war', '武力', gen.war | 0, 'var(--war-t, #a8331f)') + stat('intel', '智力', gen.intel | 0, 'var(--int-t, #2a62a3)') + stat('pol', '政治', gen.pol | 0, 'var(--pol-t, #2f6e3e)') + '</div>';
-    const meta = [];
-    meta.push('<span>忠诚 <b class="sg-num">' + (isR ? '—' : (gen.loyalty | 0)) + '</b></span>');
-    meta.push('<span>兵 <b class="sg-num">' + ((gen.troops | 0).toLocaleString('en-US')) + '</b></span>');
-    meta.push('<span>训练 <b class="sg-num">' + (gen.training | 0) + '</b></span>');
+    h += '<div class="sg-gtip-stats">' + ring('武力', 'war', gen.war | 0) + ring('智力', 'intel', gen.intel | 0) + ring('政治', 'pol', gen.pol | 0) + ring('训练', 'training', gen.training | 0) + (isR ? '' : ring('忠诚', 'loyalty', gen.loyalty | 0)) + '</div>';
     const rec = gen.record || {};
-    if (rec.battles) meta.push('<span>战绩 <b class="sg-num">' + (rec.wins | 0) + '/' + (rec.battles | 0) + '</b></span>');
-    if (rec.duels) meta.push('<span>单挑 <b class="sg-num">' + (rec.duels | 0) + '</b></span>');
-    h += '<div class="sg-gtip-meta">' + meta.join('') + '</div>';
+    h += '<div class="sg-gtip-meta"><span>' + iconHtml('troops') + '<b class="sg-num">' + ((gen.troops | 0).toLocaleString('en-US')) + '</b></span>' + (rec.battles ? '<span>战绩 <b class="sg-num">' + (rec.wins | 0) + '/' + (rec.battles | 0) + '</b></span>' : '') + '</div>';
     // 必杀、计策、装备
     const extra = [];
     try { const tr = SG.Traits && SG.Traits.chips ? SG.Traits.chips(gen) : ''; if (tr) extra.push('<div class="sg-gtip-row"><i>特技</i>' + tr + '</div>'); } catch (e) { /* 无特技 */ }
@@ -504,9 +498,9 @@
     let face = '';
     if (P) { try { face = P.html(gen, { size: UI.facePx(FACE_REM.card), className: 'sg-gencard-face', mood: opts.mood }); } catch (e) { face = ''; } }
     // 第十一版：三项能力各成一枚小牌（字、数、细条、品第），不再是一行灰字
-    const chip = (lab, v, c) => '<span class="sg-gencard-st" style="--c:' + c + ';--v:' + Math.max(0, Math.min(1, (+v || 0) / 100)).toFixed(2) + '"><i>' + lab + '</i><b>' + v + '</b><span class="sg-gencard-bar"><span></span></span><em>' + GRADE(+v || 0) + '</em></span>';
+    const chip = (ic, v) => '<span class="sg-gencard-st" style="--tc:' + UI.quality(v) + ';--v:' + Math.max(0.03, Math.min(1, (+v || 0) / 100)).toFixed(3) + '"><i>' + iconHtml(ic) + '</i><b>' + v + '</b></span>';
     const stats = opts.stats !== undefined ? opts.stats
-      : (gen.war !== undefined ? chip('武', gen.war, '#a8331f') + chip('智', gen.intel, '#2a62a3') + chip('政', gen.pol, '#2f6e3e') : '');
+      : (gen.war !== undefined ? chip('war', gen.war) + chip('intel', gen.intel) + chip('pol', gen.pol) : '');
     const g = SG.G, f = g && g.factions && gen.faction >= 0 ? g.factions[gen.faction] : null;
     const fc = f && f.color ? f.color : '#8a7a5e';
     return '<span class="sg-gencard" style="--fc:' + fc + '">' + face + '<span class="sg-gencard-text"><span class="sg-gencard-name">' + SG.esc(gen.name || '') + '</span>' +
@@ -533,7 +527,7 @@
     const word = SG.I18n && SG.I18n.isEn() ? SG.I18n.t(ok ? opts.title || '登用成功' : opts.title || '登用未成') : ok ? opts.title || '登用成功' : opts.title || '登用未成';   // 先整句译好再逐字落笔
     const big = Array.from(word).map((ch, i) => '<span style="--i:' + i + '">' + (ch === ' ' ? '&nbsp;' : SG.esc(ch)) + '</span>').join('');
     const line = ok ? SG.esc(gen.name) + '<small>加入' + SG.esc(pf ? pf.name : '我') + '军</small>' : SG.esc(gen.name) + '<small>另有志向</small>';
-    const st = gen.war !== undefined ? '<span class="sg-rfx-st"><i>武</i>' + gen.war + '</span><span class="sg-rfx-st"><i>智</i>' + gen.intel + '</span><span class="sg-rfx-st"><i>政</i>' + gen.pol + '</span>' : '';
+    const st = gen.war !== undefined ? [['war', gen.war], ['intel', gen.intel], ['pol', gen.pol]].map(([ic, v]) => '<span class="sg-gencard-st" style="--tc:' + UI.quality(v) + ';--v:' + Math.max(0.03, Math.min(1, v / 100)).toFixed(3) + '"><i>' + iconHtml(ic) + '</i><b>' + v + '</b></span>').join('') : '';
     // 金墨放射（成功）/ 墨滴（失败）
     let svg = '';
     if (ok) {
@@ -625,10 +619,10 @@
     const max = opts.max === undefined ? 8 : opts.max;
     const used = new Set();
     let n = 0;
-    // 英文界面：头像都放到句首，句子本身不被头像切开，才能整句翻译
+    // 英文界面：头像都放到所在那一行的行首，句子本身不被头像切开，才能整句翻译
     const en = SG.I18n && SG.I18n.isEn && SG.I18n.isEn();
-    const lead = [];
-    const out = html.split(/(<[^>]*>|&[#\w]+;)/).map((seg, i) => {
+    let lead = '';
+    const one = line => { lead = ''; const out = line.split(/(<[^>]*>|&[#\w]+;)/).map((seg, i) => {
       if (i % 2 === 1 || !seg) return seg;
       return seg.replace(idx.re, (m, off, str) => {
         const e = idx.map.get(m);
@@ -646,11 +640,11 @@
         } else if (only && !only.has(m)) return m;
         used.add(m);
         n++;
-        if (en) { lead.push(UI.face(gen)); return m; }
+        if (en) { lead += UI.face(gen); return m; }
         return UI.face(gen) + m;
       });
-    }).join('');
-    return lead.length ? lead.join('') + out : out;
+    }).join(''); return lead + out; };
+    return en ? html.split(/(<br\s*\/?>|\n)/).map((x, i) => i % 2 ? x : one(x)).join('') : one(html);
   };
 
   // 重新触发一次 CSS 动画类（如单挑的 .sg-duel-vs.is-hit）

@@ -934,8 +934,12 @@ html.sg-short.sg-cityview .sg-endseal { display: none !important; }
       let first; try { first = CL.ctxFor(g, city); } catch (e) { console.warn('CityView: ' + e.message); return Promise.resolve(false); }
       const fixed = { coastal: first.coastal, river: first.river, waterSide: first.waterSide };
       const tile = name => (shell && shell.tile ? shell.tile(name) : null);
-      const scr = new CityScreen({
+      const PV = SG.PaintCityView, painted = !!(PV && PV.can(first)), Cls = painted ? PV.Screen : CityScreen;      // 华夏的城有画；别处用三维
+      const scr = new Cls({
         name: city.name, mine,
+        develop: kind => { if (ss && ss.do) ss.do(() => ss.cmdDevelop(city, kind)); },
+        busy: () => !!(ss && ss.busy),
+        onFail: () => { PV.dead = true; View.close(); View.open(city); },
         ctxOf: () => CL.ctxFor(g, city, fixed),
         clockOf: () => (SG.Clock && SG.Clock.hour ? SG.Clock.hour() : 10),      // 题头写的是游戏里的时辰
         // 游戏里的一天从 07:00 走到 20:00（令牌用完入暮）：清晨那段压到 09:20 以后，免得一进城总是灰蒙蒙的晨色
@@ -954,7 +958,7 @@ html.sg-short.sg-cityview .sg-endseal { display: none !important; }
       // 画面被别的全屏场景盖住时收不到 update：另设一只看门的钟，月末 / 换了城 / 被盖住都照样出城
       scr._watch = setInterval(() => { if (scr.closed) { clearInterval(scr._watch); return; } try { if (scr.o.shouldClose()) scr.close(); } catch (e) { scr.close(); } }, 300);
       const html = document.documentElement;
-      html.classList.add('sg-cityview'); html.classList.toggle('sg-cv-nodock', !!scr.phone);
+      html.classList.add('sg-cityview'); html.classList.toggle('sg-cv-nodock', painted || !!scr.phone); html.classList.toggle('sg-cv-paint', painted);
       SG.Gfx.pushScreen(scr);
       scr._layout();
       const rig = SG.Game && SG.Game.rig; if (rig) { scr._rigWas = rig.inputEnabled; rig.inputEnabled = false; }
@@ -969,7 +973,7 @@ html.sg-short.sg-cityview .sg-endseal { display: none !important; }
       if (live === scr) live = null;
       if (scr._watch) { clearInterval(scr._watch); scr._watch = 0; }
       try { SG.Gfx.popScreen(scr); } catch (e) { /* 已出栈 */ }
-      const html = document.documentElement; html.classList.remove('sg-cityview', 'sg-cv-nodock');
+      const html = document.documentElement; html.classList.remove('sg-cityview', 'sg-cv-nodock', 'sg-cv-paint');
       const rig = SG.Game && SG.Game.rig; if (rig && scr._rigWas != null) rig.inputEnabled = scr._rigWas;
       try { const ss = SG.Game && SG.Game.strategy; if (ss && ss.refreshAll && !ss.busy) ss.refreshAll(); } catch (e) { /* 界面未就绪 */ }
     },

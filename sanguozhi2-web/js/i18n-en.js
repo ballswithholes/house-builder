@@ -1,7 +1,7 @@
 'use strict';
 /* ==========================================================================
    js/i18n-en.js — 生成文件，请勿手改（node tools/i18n-build.js；源文件在 i18n/en/，说明见 i18n/GLOSSARY.md）
-   英文界面的词典：11529 条整句、1419 个模板、1094 个名字。由 js/i18n.js 使用。
+   英文界面的词典：11533 条整句、1419 个模板、1094 个名字。由 js/i18n.js 使用。
    ========================================================================== */
 (function () {
   const W = typeof window !== 'undefined' ? window : globalThis;
@@ -505,7 +505,7 @@
 "埃德萨":"Edessa",
 "城中武将智力超过 60 的部分之和 ÷ 10。":"Sum of the officers' Intellect above 60 in the city ÷ 10.",
 "城中诸将的兵力之和。":"Sum of the troops of all officers in the city.",
-"城墙":"City Wall",
+"城墙":"City Walls",
 "城墙·城门":"Wall & Gate",
 "城栅":"Palisade",
 "城防":"Defense",
@@ -815,7 +815,7 @@
 "金官":"Geumgwan",
 "金帐":"Golden Tent",
 "金库":"Gold Vault",
-"铁匠铺":"Smithy",
+"铁匠铺":"Blacksmith",
 "铁炉":"Iron Furnace",
 "铁都":"Iron Capital",
 "铁铤之市":"Iron Ingot Market",
@@ -875,7 +875,7 @@
 "奇观":"Wonder",
 "将成":"Nearly built",
 "屯田":"Military Farm",
-"已至鼎盛":"At its zenith",
+"已至鼎盛":"At its best",
 "市门":"Market Gate",
 "常平仓":"Ever-Normal Granary",
 "拖动平移 · 双指缩放 / 旋转 · 点建筑看详情":"Drag to pan · pinch to zoom / rotate · tap a building for details",
@@ -11509,6 +11509,10 @@
 "出　阵":"Begin",
 "立体":"3D View",
 "画卷":"Painting",
+"地图":"Map",
+"驻将":"Officers",
+"升为":"is now",
+"街市一新":"A grander city",
 "语言 Language":"Language",
 "界面文字的语言 · Interface language":"Interface language",
 "中文":"中文 (Chinese)",
