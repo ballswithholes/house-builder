@@ -228,16 +228,6 @@ html.sg-short .sg-eng-strip { padding: 3px 8px; }
     return icon(id, size || 64);
   }
   // 小景：400 × 150 的水墨底（.c1 类别色 · .c2 淡色 · .ik 墨 · .pp 纸），按类别换一幅
-  const SCENES = {
-    hills: '<circle class="c2" cx="318" cy="38" r="20" opacity=".8"/><path class="c2" d="M0 104 L48 62 L86 92 L132 44 L190 100 L236 70 L300 110 L352 78 L400 104 V150 H0Z" opacity=".55"/><path class="c1" d="M0 122 L60 90 L112 116 L168 84 L226 124 L290 96 L346 122 L400 100 V150 H0Z" opacity=".55"/><path class="pp" d="M0 118 Q100 104 200 118 T400 112 V128 Q300 120 200 130 T0 128Z" opacity=".7"/><path class="ik" d="M250 34 q5 -5 10 0 q5 -5 10 0 M276 46 q4 -4 8 0 q4 -4 8 0" fill="none" stroke-width="1.6"/>',
-    town: '<circle class="c2" cx="70" cy="36" r="18" opacity=".7"/><path class="c2" d="M0 96 L30 96 L46 80 L62 96 L96 96 L96 84 L120 68 L144 84 L144 96 L190 96 L206 82 L222 96 L262 96 L262 80 L292 60 L322 80 L322 96 L360 96 L374 84 L388 96 L400 96 V150 H0Z" opacity=".6"/><path class="c1" d="M0 114 H400 V150 H0Z" opacity=".5"/><path class="c1" d="M0 114 H20 V106 H40 V114 H60 V106 H80 V114 H100 V106 H120 V114 H140 V106 H160 V114 H180 V106 H200 V114 H220 V106 H240 V114 H260 V106 H280 V114 H300 V106 H320 V114 H340 V106 H360 V114 H380 V106 H400 V114Z" opacity=".75"/><path class="ik" d="M300 56 q-6 -10 2 -18 q8 -8 0 -18" fill="none" stroke-width="1.6" opacity=".5"/>',
-    court: '<path class="c2" d="M40 70 Q200 6 360 70 L340 80 H60Z" opacity=".75"/><path class="c1" d="M70 80 H330 V86 H70Z" opacity=".7"/><path class="c1" d="M92 86 V128 M152 86 V128 M248 86 V128 M308 86 V128" fill="none" stroke-width="9" opacity=".6"/><path class="c2" d="M30 128 H370 V136 H14 Z M0 136 H400 V150 H0Z" opacity=".7"/><path class="ik" d="M200 30 V14 M200 14 q14 -2 22 4 q-8 4 -4 10 q-10 -3 -18 -2" fill="none" stroke-width="1.6" opacity=".6"/>',
-    yard: '<path class="c2" d="M0 60 H400 V150 H0Z" opacity=".35"/><path class="c1" d="M0 52 H400 V62 H0Z" opacity=".6"/><circle class="pp" cx="290" cy="100" r="40" opacity=".85"/><circle class="c1" cx="290" cy="100" r="40" fill="none" opacity=".6" style="fill:none;stroke-width:5"/><path class="ik" d="M0 20 Q50 30 86 18 Q110 40 150 30" fill="none" stroke-width="3" opacity=".55"/><path class="c1" d="M60 22 q10 -12 22 -2 q-10 8 -22 2 M96 30 q12 -10 22 2 q-12 6 -22 -2 M30 22 q8 -10 18 0 q-8 6 -18 0" opacity=".7"/><path class="c2" d="M0 130 H400 V150 H0Z" opacity=".6"/>',
-    night: '<rect class="c1" x="0" y="0" width="400" height="150" opacity=".82"/><path class="pp" d="M40 30 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z M330 24 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5 -4 l-4 -1.5 l4 -1.5z M250 60 l1 3 l3 1 l-3 1 l-1 3 l-1 -3 l-3 -1 l3 -1z M110 70 l1 3 l3 1 l-3 1 l-1 3 l-1 -3 l-3 -1 l3 -1z M370 80 l1 3 l3 1 l-3 1 l-1 3 l-1 -3 l-3 -1 l3 -1z" opacity=".9"/><path class="ik" d="M0 120 L70 86 L130 116 L200 78 L270 120 L340 92 L400 118 V150 H0Z" opacity=".75"/>',
-    fest: '<path class="c2" d="M0 96 L60 96 L60 80 L96 58 L132 80 L132 96 L250 96 L250 76 L296 50 L342 76 L342 96 L400 96 V150 H0Z" opacity=".55"/><path class="ik" d="M0 18 Q100 44 200 22 T400 20" fill="none" stroke-width="1.6" opacity=".6"/><g class="c1"><ellipse cx="50" cy="38" rx="9" ry="11"/><ellipse cx="120" cy="45" rx="9" ry="11"/><ellipse cx="270" cy="32" rx="9" ry="11"/><ellipse cx="350" cy="30" rx="9" ry="11"/></g><g class="c2" opacity=".9"><ellipse cx="190" cy="38" rx="8" ry="10"/><ellipse cx="312" cy="27" rx="7" ry="9"/></g><path class="c1" d="M0 126 H400 V150 H0Z" opacity=".45"/>',
-    hall: '<path class="c2" d="M100 64 Q200 10 300 64 L288 74 H112Z" opacity=".75"/><path class="c1" d="M124 74 V124 M276 74 V124" fill="none" stroke-width="9" opacity=".6"/><path class="c2" d="M150 86 H250 V118 H150Z" opacity=".5"/><path class="ik" d="M162 96 H238 M162 104 H226 M162 112 H232" fill="none" stroke-width="1.6" opacity=".5"/><path class="c1" d="M60 124 H340 V132 H44Z M0 132 H400 V150 H0Z" opacity=".55"/><path class="c2" d="M20 110 q10 -30 0 -60 M34 114 q14 -34 4 -70 M380 110 q-10 -30 0 -60 M366 114 q-14 -34 -4 -70" fill="none" style="fill:none;stroke-width:3" opacity=".7"/>',
-    gate: '<path class="c2" d="M0 78 H400 V150 H0Z" opacity=".4"/><path class="c1" d="M0 78 H20 V68 H44 V78 H68 V68 H92 V78 H116 V68 H140 V78 H260 V68 H284 V78 H308 V68 H332 V78 H356 V68 H380 V78 H400 V88 H0Z" opacity=".7"/><path class="c2" d="M130 78 Q200 30 270 78 L258 86 H142Z" opacity=".85"/><path class="pp" d="M176 150 V112 Q200 92 224 112 V150Z" opacity=".85"/><path class="ik" d="M70 68 V34 M70 34 q16 -4 26 4 q-10 4 -6 12 q-10 -4 -20 -2 M330 68 V34 M330 34 q-16 -4 -26 4 q10 4 6 12 q10 -4 20 -2" fill="none" stroke-width="1.8" opacity=".6"/>',
-  };
   CSS.push(`
 /* ---- 小画 ---- */
 .sg-eng-illo { position: relative; overflow: hidden; border-radius: 5px; background: linear-gradient(180deg, #102926, #14332f); box-shadow: inset 0 0 0 2px var(--jd-0), inset 0 0 0 4px rgba(124, 116, 80, .432), 0 2px 0 rgba(14, 47, 45, .3); }
@@ -251,10 +241,13 @@ html.sg-short .sg-eng-strip { padding: 3px 8px; }
 .sg-eng-illo-cap { position: absolute; left: 8px; bottom: 6px; padding: 0 8px; border-radius: 3px; font-family: var(--f-display); font-size: max(var(--fs-min), .85rem); letter-spacing: .08em; color: #fff3e2; background: rgba(14, 39, 37, .72); }
 .sg-eng-illo-cat { position: absolute; right: 8px; top: 8px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 5px; font-family: var(--f-display); font-size: 1.1rem; line-height: 1; color: #fff3e2; background: var(--cc, #b23b2a); border: 1.5px solid var(--jd-rim); transform: rotate(4deg); box-shadow: 0 2px 0 rgba(6, 22, 21, .35); }
 `);
+  // 小画：当季的城景（art/scene0–3.webp）染上这类事的颜色，前面是画出来的大图标
+  const ACH_ICO = { cityStat999: 'develop.land', cityLevel: 'stageUp', cityPop: 'develop.town', allOrder: 'loyalty', cityOrder: 'loyalty', harvestTotal: 'harvest', projects: 'build', wonder: 'stageUp', reliefs: 'food', goldTotal: 'gold', caravans: 'caravan', caravanFamilies: 'caravan', tradeProfit: 'trade', pacts: 'ally', marriages: 'marriage', tributaries: 'tribute', relAll: 'diplomacy', truces: 'truce', farRel: 'x-foreign', wenhuiWin: 'ev-wen-hall', grandFestivals: 'ev-lantern', sages: 'book', event: 'chronicle', itemsOwned: 'guandao', rareOwned: 'guandao', epicOwned: 'special', codexPct: 'book', item: 'special', sworn: 'bonds', mentors: 'book', gens: 'generals', level: 'level', titleTier: 'title', hiddenFound: 'search', tourneyWin: 'trophy', defenses: 'shield', cities: 'city', expeditions: 'explore', sitesVisited: 'ev-scroll-map', mythSites: 'ev-qilin', clueFound: 'ev-scroll-map' };
+  const CAT_ICO = { dom: 'develop', eco: 'gold', dip: 'diplomacy', cul: 'book', col: 'guandao', ppl: 'generals', mil: 'war', exp: 'explore' };
   function illoHtml(o) {
-    const C = o.C || CAT.court;
-    return '<div class="sg-eng-illo" style="--cc:' + C.c + ';--cc2:' + C.c2 + (o.size ? ';--is:' + o.size + 'px' : '') + '"><svg class="sg-eng-scene" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + (SCENES[C.scene] || SCENES.hills) + '</svg>' +
-      '<span class="sg-eng-illo-ic">' + evIcon(o.icon) + '</span><span class="sg-eng-illo-cat" aria-hidden="true">' + esc(C.seal) + '</span>' + (o.cap ? '<span class="sg-eng-illo-cap">' + esc(o.cap) + '</span>' : '') + '</div>';
+    const C = o.C || CAT.court, g = G(), sn = g ? Math.floor((g.month - 1) / 3) : 0;
+    return '<div class="sg-eng-illo" style="--cc:' + C.c + ';--cc2:' + C.c2 + (o.size ? ';--is:' + o.size + 'px' : '') + '"><i class="sg-eng-scn" style="background-image:url(art/scene' + sn + '.webp)"></i>' +
+      '<span class="sg-eng-illo-ic">' + evIcon(o.icon) + '</span>' + (o.cap ? '<span class="sg-eng-illo-cap">' + esc(o.cap) + '</span>' : '') + '</div>';
   }
 
   // ================================================================ 卡（§5、§6.5）==
@@ -309,7 +302,7 @@ html.sg-short .sg-eng-strip { padding: 3px 8px; }
   function ring(p, size) {
     const s = size || 44, r = 16, c = 2 * Math.PI * r, v = clamp(p, 0, 1);
     const col = v >= 0.66 ? 'var(--good)' : v >= 0.4 ? 'var(--ochre)' : 'var(--bad)';
-    return '<span class="sg-eng-ring" style="--s:' + s + 'px" title="成算"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="' + r + '" fill="rgba(255,250,238,.8)" stroke="rgba(36,26,33,.18)" stroke-width="4"/>' +
+    return '<span class="sg-eng-ring" style="--s:' + s + 'px" title="成算"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="' + r + '" fill="rgba(8,30,28,.8)" stroke="rgba(36,26,33,.18)" stroke-width="4"/>' +
       '<circle cx="20" cy="20" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (c * v).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 20 20)"/></svg><b>' + Math.round(v * 100) + '<small>%</small></b></span>';
   }
   const costChips = cost => {
@@ -431,7 +424,7 @@ html.sg-short .sg-eng-res { gap: 5px; }
       const where = cityOf(card.city);
       let step = 'ask', result = null, remember = false, finished = false;
       const win = UI().window('engage-card', {
-        title: esc(card.name), seal: C.seal, info: esc(C.zh + (where && card.kind === 'event' ? ' · ' + where.name : '') + ' · ' + g.year + '年' + g.month + '月'),
+        title: esc(card.name), seal: C.seal, info: esc((where && card.kind === 'event' ? where.name : C.zh) + ' · ' + g.year + '年' + g.month + '月'),
         width: 'min(820px, calc(100vw - 16px))', height: 'min(520px, calc(100vh - 16px))', className: 'sg-eng sg-eng-card',
         onClose: () => { if (finished) return; finished = true; if (step === 'ask' && !card.done && !o.demo) { const r = E().dismiss(card); toastSafe(card, r); resolve(r); } else resolve(result); after(); },
       });
@@ -778,6 +771,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
   const noTokWhy = () => (G().tokens > 0 ? null : '本月令牌已用完——点「结束本月」进入下个月。');
   function spendToken(ss) { const s = strat(ss); if (s && typeof s.useToken === 'function') s.useToken(); else G().tokens = Math.max(0, G().tokens - 1); }
   function refreshAll(ss) { const s = strat(ss); try { if (s && s.refreshAll) s.refreshAll(); else if (SG.Shell && SG.Shell.refresh) SG.Shell.refresh(); } catch (e) { /* 忽略 */ } }
+  const PROJ_ICO = { irrigation: 'ev-wave-breach', tuntian: 'harvest', market: 'market', roads: 'caravan', academy: 'book', drill: 'train', walls: 'gate', temple: 'ev-lantern', granary: 'food', forge: 'develop.industry', harbour: 'transport', beacons: 'ev-roof-flame', wonder: 'stageUp' };
   const PROJ_COL = { farms: 'var(--jade)', market: 'var(--ochre)', walls: 'var(--bronze)', academy: 'var(--indigo)', drill: 'var(--zhu)', temple: 'var(--plum)', granary: 'var(--amber)', workshop: 'var(--ember)', harbour: 'var(--teal)', palace: 'var(--gold-lo)' };
   const projDef = id => D().projects.find(p => p.id === id) || null;
   function projFxLines(p) {
@@ -866,7 +860,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
     return new Promise(resolve => {
       const g = G(), EE = E();
       let did = false, sel = null, sup = null;
-      const win = UI().window('engage-build', { title: '营建', seal: '营', info: '', width: 'min(960px, calc(100vw - 16px))', height: 'min(590px, calc(100vh - 16px))', className: 'sg-eng sg-eng-build', onClose: () => resolve(did) });
+      const win = UI().window('engage-build', { title: '营建', seal: '营', info: '', width: 'min(960px, calc(100vw - 16px))', height: 'min(664px, calc(100vh - 16px))', className: 'sg-eng sg-eng-build', onClose: () => resolve(did) });
       const setInfo = () => win.setInfo(esc(c.name) + ' · 金 ' + n0(c.gold) + ' · 已建 ' + EE.projects(c).length + ' / ' + D().projects.length + ' · 开工耗 1 枚令牌');
       const now = projNow(c);
       if (now) h('div', 'sg-eng-strip', '<b>营建中</b><span>' + esc(now.name) + '</span>' + UI().brushBar(now.v, 'var(--jade)') + '<span class="sg-eng-sub">' + Math.round(now.pr.work) + ' / ' + now.p.work + ' · 约 ' + now.months + ' 个月' + (now.sup ? ' · 监工 ' + esc(now.sup.name) : '') + '</span>', win.page);
@@ -881,7 +875,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
           const p = projDef(x.id), done = x.why === '已建成', cur = now && now.p.id === x.id;
           const b = h('button', 'sg-eng-row' + (sel && sel.id === x.id ? ' is-sel' : '') + (x.ok ? '' : ' is-off'), null, list);
           b.type = 'button';
-          b.innerHTML = '<span class="sg-eng-glyph' + (done ? ' is-done' : '') + '" style="--gc:' + (PROJ_COL[p.anchor] || 'var(--ochre)') + '">' + (done ? icon('check', 24) : esc(SG.I18n && SG.I18n.isEn && SG.I18n.isEn() ? glyph(x.name) : p.name.charAt(p.name.length > 2 ? 2 : 0))) + '</span>' +
+          b.innerHTML = '<span class="sg-eng-med' + (done ? ' is-done' : '') + '">' + icon(PROJ_ICO[p.id] || 'build', 44) + '</span>' +
             '<span class="sg-eng-row-main"><b>' + esc(x.name) + '</b><small>' + esc(projFxLines(p).slice(0, 2).join('、')) + '</small></span>' +
             '<span class="sg-eng-row-right">' + (done ? '<span class="sg-eng-good">已建成</span>' : cur ? '<span>营建中</span>' : '<b>' + icon('gold', 16) + ' ' + n0(x.cost) + '</b><span>约 ' + x.months + ' 个月</span>') + '</span>';
           b.addEventListener('click', () => { sel = x; sfx('ui-press-paper'); drawList(); drawDet(); });
@@ -891,7 +885,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
         det.innerHTML = '';
         if (!sel) { h('div', 'sg-eng-empty', '选一项工程<small>工程完工后长期有效；一城同时只能营建一项。监工的政治越高，工期越短。</small>', det); return; }
         const p = projDef(sel.id), done = sel.why === '已建成';
-        h('div', 'sg-eng-h', esc(sel.name) + (sel.name !== p.name ? '<small>' + esc(p.name) + '</small>' : ''), det);
+        h('div', 'sg-eng-hero', '<span class="sg-eng-med is-big">' + icon(PROJ_ICO[p.id] || 'build', 92) + '</span><span><b>' + esc(sel.name) + '</b><small>' + (sel.name !== p.name ? esc(p.name) : '') + '</small></span>', det);
         h('div', 'sg-eng-chips', projFxLines(p).map(t => '<span class="sg-eng-chip is-gain">' + esc(t) + '</span>').join(''), det);
         const months = sup ? projMonths(p, sup, c, 0) : sel.months;
         h('div', 'sg-eng-kv', '<i>花费</i><span>' + icon('gold', 16) + ' <b class="sg-eng-num">' + n0(sel.cost) + '</b>' + (sel.cost < p.cost ? ' <span class="sg-eng-good">（献策减免，原价 ' + n0(p.cost) + '）</span>' : '') + '</span>' +
@@ -940,7 +934,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
       let did = false, sel = null, invest = 0;
       const leaders = leadersIn(c).sort((a, b) => b.pol - a.pol || a.id - b.id);
       let leader = leaders[0] || null;
-      const win = UI().window('engage-caravan', { title: '通商', seal: '商', info: '', width: 'min(960px, calc(100vw - 16px))', height: 'min(590px, calc(100vh - 16px))', className: 'sg-eng sg-eng-caravan', onClose: () => resolve(did) });
+      const win = UI().window('engage-caravan', { title: '通商', seal: '商', info: '', width: 'min(960px, calc(100vw - 16px))', height: 'min(664px, calc(100vh - 16px))', className: 'sg-eng sg-eng-caravan', onClose: () => resolve(did) });
       win.setInfo(esc(c.name) + ' · 金 ' + n0(c.gold) + ' · 商队 ' + EE.caravans(f).length + ' / ' + EE.caravanLimit(f) + ' · 发队耗 1 枚令牌');
       const way = EE.caravans(f), pacts = EE.pacts(f).filter(p => p.kind === 'trade');
       underWayStrip(win.page, '在途', way.map(caravanChip).concat(pacts.map(p => '<span class="sg-eng-chip is-gold">' + icon('tradepact', 16) + '通商协定：' + esc(facName(p.a === f ? p.b : p.a)) + '（余 ' + (p.until - g.monthIndex) + ' 月，利润 +' + pc(C.pact) + '）</span>')));
@@ -956,7 +950,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
           const tc = cityOf(t.city);
           const b = h('button', 'sg-eng-row' + (sel && sel.city === t.city ? ' is-sel' : ''), null, list);
           b.type = 'button';
-          b.innerHTML = '<span class="sg-eng-glyph" style="--gc:' + (fac(t.owner) ? fac(t.owner).color : 'var(--ochre)') + '">' + esc(glyph(tc.name)) + '</span>' +
+          b.innerHTML = '<span class="sg-eng-med is-town" style="--gc:' + (fac(t.owner) ? fac(t.owner).color : 'var(--ochre)') + '">' + icon('city', 44) + '</span>' +
             '<span class="sg-eng-row-main"><b>' + esc(tc.name) + (t.foreign ? ' <span class="sg-eng-tag" style="--tc:var(--teal)">异域</span>' : '') + (t.own ? ' <span class="sg-eng-tag" style="--tc:var(--jade)">己城</span>' : '') + '</b><small>' + esc(facName(t.owner)) + ' · ' + t.hops + ' 程' + (t.sea ? ' · 海路' : '') + ' · 利 ' + pc(t.margin) + ' · 险 ' + pc(t.risk) + '</small></span>' +
             '<span class="sg-eng-row-right"><b class="' + (t.expected >= 0 ? 'sg-eng-good' : 'sg-eng-bad') + '">' + sgn(expect(t, Math.min(t.invest, invMax()))) + '</b><span>' + t.months + ' 个月</span></span>';
           b.addEventListener('click', () => { sel = t; sfx('ui-press-paper'); drawList(); drawDet(); });
@@ -1004,6 +998,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
   }
 
   // ---- 探索 ----
+  const SITE_ICO = { mountain: 'develop.land', ruin: 'gate', wild: 'explore', sea: 'transport', holy: 'ev-lantern', mine: 'develop.industry' };
   const SITE_T = { mountain: ['名山', '山', 'var(--jade)'], ruin: ['古迹', '墟', 'var(--bronze)'], wild: ['荒野', '野', 'var(--ochre)'], sea: ['海岛', '海', 'var(--teal)'], holy: ['圣地', '圣', 'var(--plum)'], mine: ['矿山', '矿', 'var(--ember)'] };
   const POOL_ZH = { medicine: '药石', amulet: '护符', music: '乐器', relic: '古器', milbook: '兵书', civbook: '典籍', seal: '印玺', weapon: '兵器', mount: '良马', jewel: '珠玉', armour: '甲胄' };
   const STAT_ZH = { war: '武力', intel: '智力', pol: '政治' };
@@ -1027,7 +1022,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
       let did = false, sel = null;
       const leaders = leadersIn(c).sort((a, b) => (b.intel + b.war) - (a.intel + a.war) || a.id - b.id);
       let leader = leaders[0] || null;
-      const win = UI().window('engage-explore', { title: '探索', seal: '探', info: '', width: 'min(960px, calc(100vw - 16px))', height: 'min(590px, calc(100vh - 16px))', className: 'sg-eng sg-eng-explore', onClose: () => resolve(did) });
+      const win = UI().window('engage-explore', { title: '探索', seal: '探', info: '', width: 'min(960px, calc(100vw - 16px))', height: 'min(664px, calc(100vh - 16px))', className: 'sg-eng sg-eng-explore', onClose: () => resolve(did) });
       win.setInfo(esc(c.name) + ' · 金 ' + n0(c.gold) + ' · 探索队 ' + EE.expeditions(f).length + ' / ' + EE.expedLimit(f) + ' · 已访 ' + (g.engage.visited || []).length + ' / ' + D().sites.filter(s => g.cityByKey(s.near)).length + ' · 出发耗 1 枚令牌');
       underWayStrip(win.page, '在途', EE.expeditions(f).map(expedChip));
       const cols = h('div', 'sg-eng-cols', null, win.page), list = h('div', 'sg-eng-list', null, cols), det = h('div', 'sg-eng-detail', null, cols);
@@ -1039,7 +1034,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
           const T = SITE_T[x.site.type] || SITE_T.wild, nc = g.cityByKey(x.site.near);
           const b = h('button', 'sg-eng-row' + (sel && sel.site.id === x.site.id ? ' is-sel' : '') + (x.ok ? '' : ' is-off'), null, list);
           b.type = 'button';
-          b.innerHTML = '<span class="sg-eng-glyph" style="--gc:' + T[2] + '">' + T[1] + '</span>' +
+          b.innerHTML = '<span class="sg-eng-med">' + icon(SITE_ICO[x.site.type] || 'explore', 44) + '</span>' +
             '<span class="sg-eng-row-main"><b>' + esc(x.site.name) + (x.site.myth ? ' <span class="sg-eng-tag" style="--tc:var(--plum)">仙</span>' : '') + (x.visited ? ' <span class="sg-eng-tag" style="--tc:var(--ink-3)">已访</span>' : '') + '</b><small>' + T[0] + ' · ' + esc(nc ? nc.name : '') + '附近 · ' + x.hops + ' 程' + (x.why ? ' · <span class="sg-eng-bad">' + esc(x.why) + '</span>' : '') + '</small></span>' +
             '<span class="sg-eng-row-right"><b>' + icon('gold', 16) + ' ' + n0(x.cost) + '</b><span>' + x.months + ' 个月</span></span>';
           b.addEventListener('click', () => { sel = x; sfx('ui-press-paper'); drawList(); drawDet(); });
@@ -1084,7 +1079,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
     ensureCss();
     return new Promise(resolve => {
       const g = G(), EE = E(), f = g.player;
-      const win = UI().window('engage-overview', { title: '营建 · 商旅', seal: '览', info: esc(g.playerFaction.name) + ' · ' + g.year + '年' + g.month + '月', width: 'min(900px, calc(100vw - 16px))', height: 'min(580px, calc(100vh - 16px))', className: 'sg-eng sg-eng-over',
+      const win = UI().window('engage-overview', { title: '营建 · 商旅', seal: '览', info: esc(g.playerFaction.name) + ' · ' + g.year + '年' + g.month + '月', width: 'min(900px, calc(100vw - 16px))', height: 'min(620px, calc(100vh - 16px))', className: 'sg-eng sg-eng-over',
         tabs: [{ id: 'projects', label: '营建', icon: 'build' }, { id: 'caravans', label: '商队', icon: 'caravan' }, { id: 'expeditions', label: '探索', icon: 'explore' }], tabValue: tab || 'projects', onTab: t => draw(t), onClose: () => resolve() });
       function draw(t) {
         const P = win.page; P.innerHTML = '';
@@ -1092,20 +1087,20 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
         if (t === 'projects') {
           for (const c of g.citiesOf(f)) {
             const now = projNow(c), done = EE.projects(c);
-            h('div', 'sg-eng-row is-static', '<span class="sg-eng-glyph" style="--gc:var(--jade)">' + esc(glyph(c.name)) + '</span><span class="sg-eng-row-main"><b>' + esc(c.name) + '</b><small>' +
+            h('div', 'sg-eng-row is-static', '<span class="sg-eng-med">' + icon('city', 44) + '</span><span class="sg-eng-row-main"><b>' + esc(c.name) + '</b><small>' +
               (now ? '营建中：' + esc(now.name) + '（' + Math.round(now.v * 100) + '%，约 ' + now.months + ' 个月' + (now.sup ? '，监工 ' + esc(now.sup.name) : '') + '）' : '眼下没有工程') + '</small>' +
               (now ? '<span class="sg-eng-bar" style="--v:' + now.v.toFixed(3) + '"><i></i></span>' : '') + '</span>' +
-              '<span class="sg-eng-row-right"><span class="sg-eng-seals">' + done.map(id => { const p = projDef(id); return '<span class="sg-eng-pseal" title="' + esc(EE.projectName(id, famOf(c))) + '" style="--tc:' + (PROJ_COL[p.anchor] || 'var(--ochre)') + '">' + esc(SG.I18n && SG.I18n.isEn && SG.I18n.isEn() ? glyph(x.name) : p.name.charAt(p.name.length > 2 ? 2 : 0)) + '</span>'; }).join('') + '</span><span>已建 ' + done.length + ' 项</span></span>', list);
+              '<span class="sg-eng-row-right"><span class="sg-eng-seals">' + done.map(id => { const p = projDef(id); return '<span class="sg-eng-pseal" title="' + esc(EE.projectName(id, famOf(c))) + '" style="--tc:' + (PROJ_COL[p.anchor] || 'var(--ochre)') + '">' + icon(PROJ_ICO[id] || 'build', 30) + '</span>'; }).join('') + '</span><span>已建 ' + done.length + ' 项</span></span>', list);
           }
         } else if (t === 'caravans') {
           const way = EE.caravans(f), back = g.engage.caravans.filter(x => x.back && x.f === f).slice(-10).reverse();
           if (!way.length && !back.length) h('div', 'sg-eng-empty', '还没有派出过商队<small>在自己的城里用「通商」指令，派一员部将带本金去远方的城——路越远、文化越异，利越厚。</small>', list);
-          for (const cv of way) { const L = gen(cv.leader); h('div', 'sg-eng-row is-static', '<span class="sg-eng-glyph" style="--gc:var(--ochre)">' + icon('caravan', 26) + '</span><span class="sg-eng-row-main"><b>' + esc((cityOf(cv.from) || {}).name) + ' → ' + esc((cityOf(cv.to) || {}).name) + '</b><small>' + (L ? '领队 ' + esc(L.name) + ' · ' : '') + '本金 ' + n0(cv.inv) + ' · 利 ' + pc(cv.m) + ' · 险 ' + pc(cv.risk) + '</small></span><span class="sg-eng-row-right"><b>' + leftText(cv.until) + '</b><span>' + ymText(cv.until) + '</span></span>', list); }
+          for (const cv of way) { const L = gen(cv.leader); h('div', 'sg-eng-row is-static', '<span class="sg-eng-med">' + icon('caravan', 44) + '</span><span class="sg-eng-row-main"><b>' + esc((cityOf(cv.from) || {}).name) + ' → ' + esc((cityOf(cv.to) || {}).name) + '</b><small>' + (L ? '领队 ' + esc(L.name) + ' · ' : '') + '本金 ' + n0(cv.inv) + ' · 利 ' + pc(cv.m) + ' · 险 ' + pc(cv.risk) + '</small></span><span class="sg-eng-row-right"><b>' + leftText(cv.until) + '</b><span>' + ymText(cv.until) + '</span></span>', list); }
           for (const cv of back) { const it = cv.item && SG.Items && SG.Items.get ? SG.Items.get(cv.item) : null; h('div', 'sg-eng-row is-static', '<span class="sg-eng-glyph ' + (cv.lost ? 'is-lock' : 'is-done') + '">' + (cv.lost ? '险' : '归') + '</span><span class="sg-eng-row-main"><b>' + esc((cityOf(cv.to) || {}).name) + '</b><small>' + ymText(cv.until) + '归 · 本金 ' + n0(cv.inv) + (it ? ' · 带回' + esc(it.name) : '') + '</small></span><span class="sg-eng-row-right"><b class="' + (cv.ret - cv.inv >= 0 ? 'sg-eng-good' : 'sg-eng-bad') + '">' + sgn(cv.ret - cv.inv) + '</b><span>收回 ' + n0(cv.ret) + '</span></span>', list); }
         } else {
           const way = EE.expeditions(f), back = g.engage.exped.filter(x => x.back && x.f === f && x.res).slice(-10).reverse();
           if (!way.length && !back.length) h('div', 'sg-eng-empty', '还没有派出过探索队<small>用「探索」指令，派一员部将去探访名山、古迹、海岛——带回金、宝物、藏宝图与声望。</small>', list);
-          for (const ex of way) { const L = gen(ex.leader), s = D().sites.find(x => x.id === ex.site), T = SITE_T[s.type] || SITE_T.wild; h('div', 'sg-eng-row is-static', '<span class="sg-eng-glyph" style="--gc:' + T[2] + '">' + T[1] + '</span><span class="sg-eng-row-main"><b>' + esc(s.name) + '</b><small>' + (L ? '领队 ' + esc(L.name) + ' · ' : '') + '自' + esc((cityOf(ex.from) || {}).name) + '出发</small></span><span class="sg-eng-row-right"><b>' + leftText(ex.until) + '</b><span>' + ymText(ex.until) + '</span></span>', list); }
+          for (const ex of way) { const L = gen(ex.leader), s = D().sites.find(x => x.id === ex.site), T = SITE_T[s.type] || SITE_T.wild; h('div', 'sg-eng-row is-static', '<span class="sg-eng-med">' + icon(SITE_ICO[s.type] || 'explore', 44) + '</span><span class="sg-eng-row-main"><b>' + esc(s.name) + '</b><small>' + (L ? '领队 ' + esc(L.name) + ' · ' : '') + '自' + esc((cityOf(ex.from) || {}).name) + '出发</small></span><span class="sg-eng-row-right"><b>' + leftText(ex.until) + '</b><span>' + ymText(ex.until) + '</span></span>', list); }
           for (const ex of back) { const s = D().sites.find(x => x.id === ex.site), r = ex.res, it = r.item && SG.Items && SG.Items.get ? SG.Items.get(r.item) : null; h('div', 'sg-eng-row is-static', '<span class="sg-eng-glyph ' + (r.mishap ? 'is-lock' : 'is-done') + '">' + (r.mishap ? '伤' : '归') + '</span><span class="sg-eng-row-main"><b>' + esc(s ? s.name : '') + '</b><small>' + ymText(ex.until) + '归 · ' + (r.mishap ? '途中受伤，无功而返' : '金 +' + n0(r.gold) + (it ? ' · 得' + esc(it.name) : '') + (r.clue ? ' · 得藏宝图（' + esc((cityOf(r.clue.city) || {}).name || '') + '）' : '') + (r.prestige ? ' · 声望 +' + r.prestige : '')) + '</small></span>', list); }
         }
       }
@@ -1135,6 +1130,8 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
 .sg-eng-mp > i { width: .6rem; height: .6rem; rotate: 45deg; background: linear-gradient(0deg, #5ff0c0 calc(var(--v, 0) * 100%), #0a2628 0); box-shadow: 0 0 0 1.5px #6b6446; }
 .sg-eng-mp > i.is-on { box-shadow: 0 0 0 1.5px #6b6446, 0 0 8px rgba(95, 240, 192, .7); }
 `);
+  const GOAL_ICO = { cityStatGain: 'develop', foodMonths: 'food', hires: 'hire', drilled: 'train', minOrder: 'loyalty', caravans: 'caravan', relation: 'diplomacy', project: 'build', expeditions: 'explore', wenhuiPlace: 'ev-wen-hall', tourneyPlace: 'trophy', items: 'guandao', titled: 'title', levels: 'level', cityLevel: 'stageUp', defense: 'shield', conquer: 'attack' };
+  const misIcon = id => { const t = (D().missions || []).find(x => x.id === id); return '<span class="sg-eng-med">' + icon((t && GOAL_ICO[t.goal]) || 'missions', 60) + '</span>'; };
   const TIER_ZH = ['', '易', '中', '难'], TIER_C = ['', 'var(--jade)', 'var(--ochre)', 'var(--zhu)'];
   function rewardChips(R) {
     const out = [];
@@ -1149,30 +1146,30 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
     ensureCss();
     return new Promise(resolve => {
       const g = G(), EE = E(), f = g.player, slots = EE.CFG.missions.slots;
-      const win = UI().window('engage-missions', { title: '国策', seal: '策', info: '', width: 'min(940px, calc(100vw - 16px))', height: 'min(580px, calc(100vh - 16px))', className: 'sg-eng sg-eng-missions', onClose: () => { resolve(); refreshAll(); } });
+      const win = UI().window('engage-missions', { title: '国策', seal: '策', info: '', width: 'min(940px, calc(100vw - 16px))', height: 'min(620px, calc(100vh - 16px))', className: 'sg-eng sg-eng-missions', onClose: () => { resolve(); refreshAll(); } });
       const cols = h('div', 'sg-eng-cols', null, win.page);
       const colA = h('div', 'sg-eng-col', null, cols), colB = h('div', 'sg-eng-col', null, cols);
       function draw() {
         const act = EE.missions(f), offers = EE.missionOffers(f), done = (g.engage.missions || []).filter(m => m.done).slice(-3).reverse();
         win.setInfo('受命 ' + act.length + ' / ' + slots + ' · 朝议 ' + offers.length + ' 项 · 受命不耗令牌');
         colA.innerHTML = ''; colB.innerHTML = '';
-        h('div', 'sg-eng-colh', '受命在身<small>办成即有赏；逾期只是作罢，没有惩罚</small>', colA);
+        h('div', 'sg-eng-colh', '受命在身', colA);
         const la = h('div', 'sg-eng-list', null, colA); la.style.flex = '1';
         if (!act.length && !done.length) h('div', 'sg-eng-empty', '眼下没有国策<small>朝廷每三个月提两项建议，取其一（或都不取）。同时至多 ' + slots + ' 项。</small>', la);
         for (const m of act) {
           const p = m.progress || { cur: 0, need: 1 }, v = clamp(p.need ? p.cur / p.need : 0, 0, 1);
           const s = h('div', 'sg-eng-slip', null, la); s.style.setProperty('--tc', TIER_C[m.tier]);
-          s.innerHTML = '<div class="sg-eng-slip-h"><b>' + esc(m.name) + '</b><span class="sg-eng-tag" style="--tc:' + TIER_C[m.tier] + '">' + TIER_ZH[m.tier] + '</span><span>' + (m.left <= 2 ? '<b class="sg-eng-bad">余 ' + m.left + ' 个月</b>' : '余 ' + m.left + ' 个月') + '</span></div>' +
+          s.innerHTML = misIcon(m.id) + '<div class="sg-eng-slip-h"><b>' + esc(m.name) + '</b><span class="sg-eng-tag" style="--tc:' + TIER_C[m.tier] + '">' + TIER_ZH[m.tier] + '</span><span>' + (m.left <= 2 ? '<b class="sg-eng-bad">余 ' + m.left + ' 个月</b>' : '余 ' + m.left + ' 个月') + '</span></div>' +
             '<div class="sg-eng-slip-t">' + esc(m.text) + '</div>' +
             '<div class="sg-eng-slip-p"><span class="sg-eng-bar" style="--v:' + v.toFixed(3) + ';--c:' + (v >= 1 ? 'var(--good)' : 'var(--ochre)') + '"><i></i></span><span class="sg-eng-num">' + n0(Math.max(0, p.cur)) + ' / ' + n0(p.need) + '</span>' + (p.fail ? '<span class="sg-eng-bad">已不可成</span>' : v >= 1 ? '<span class="sg-eng-good">月末结算</span>' : '') + '</div>';
           const ft = h('div', 'sg-eng-slip-f', rewardChips(m.reward), s);
-          UI().button(ft, '作罢', async () => { if (await UI().confirm('放弃「' + m.name + '」？', '作　罢', '再想想')) { EE.cancelMission(f, m.mid); draw(); } }, { kind: 'paper', size: 'small' });
+          UI().button(ft, '作罢', async () => { if (await UI().confirm('放弃「' + m.name + '」？', '作　罢', '再想想')) { EE.cancelMission(f, m.mid); draw(); } }, { kind: 'ghost', size: 'small' });
         }
         for (const m of done) {
           const s = h('div', 'sg-eng-slip is-done', null, la); s.style.setProperty('--tc', 'var(--good)');
           let name = m.id, text = '';
           try { name = (D().missions.find(x => x.id === m.id) || {}).name || m.id; text = EE.missionText(m); } catch (e) { /* 忽略 */ }
-          s.innerHTML = '<div class="sg-eng-slip-h"><b>' + esc(name) + '</b><span class="sg-eng-tag" style="--tc:' + TIER_C[m.tier] + '">' + TIER_ZH[m.tier] + '</span><span>' + ymText(m.doneAt) + '</span></div><div class="sg-eng-slip-t">' + esc(text) + '</div>';
+          s.innerHTML = misIcon(m.id) + '<div class="sg-eng-slip-h"><b>' + esc(name) + '</b><span class="sg-eng-tag" style="--tc:' + TIER_C[m.tier] + '">' + TIER_ZH[m.tier] + '</span><span>' + ymText(m.doneAt) + '</span></div><div class="sg-eng-slip-t">' + esc(text) + '</div>';
         }
         h('div', 'sg-eng-colh', '朝议<small>取其一，另一项撤回</small>', colB);
         const lb = h('div', 'sg-eng-list', null, colB); lb.style.flex = '1';
@@ -1181,9 +1178,10 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
         for (const of of offers) {
           const by = gen(of.by);
           const s = h('div', 'sg-eng-slip', null, lb); s.style.setProperty('--tc', TIER_C[of.tier]);
-          s.innerHTML = '<div class="sg-eng-slip-h">' + (by ? frame(by, 34, { round: true }) : '') + '<b>' + esc(of.name) + '</b><span class="sg-eng-tag" style="--tc:' + TIER_C[of.tier] + '">' + TIER_ZH[of.tier] + '</span><span>期限 ' + of.months + ' 个月</span></div>' +
-            '<div class="sg-eng-slip-t">' + (by ? esc(by.name) + '进言：' : '') + '「' + esc(of.text) + '」</div>';
-          const ft = h('div', 'sg-eng-slip-f', rewardChips(of.reward) + '<span class="sg-eng-sub">此议留至 ' + ymOf(of.until).m + ' 月</span>', s);
+          s.innerHTML = misIcon(of.id) + '<div class="sg-eng-slip-h"><b>' + esc(of.name) + '</b><span class="sg-eng-tag" style="--tc:' + TIER_C[of.tier] + '">' + TIER_ZH[of.tier] + '</span><span>期限 ' + of.months + ' 个月</span></div>' +
+            '<div class="sg-eng-slip-t">' + esc(of.text) + '</div>';
+          const ft = h('div', 'sg-eng-slip-f', rewardChips(of.reward), s);
+          if (by) { const w = h('span', 'sg-eng-by', frame(by, 34, { round: true }), s.querySelector('.sg-eng-slip-h')); s.querySelector('.sg-eng-slip-h').insertBefore(w, s.querySelector('.sg-eng-slip-h').lastChild === w ? s.querySelector('.sg-eng-slip-h').children[2] : null); UI().tip(w, () => '<b>' + esc(by.name) + '</b><br>此议留至 ' + ymOf(of.until).m + ' 月'); }
           const b = UI().button(ft, '受　命', () => { const r = EE.acceptMission(f, of.oid); if (!r.ok) { UI().deny(b, esc(r.why)); return; } sfx('ui-stamp'); UI().toast('受命：<b>' + esc(of.name) + '</b>——' + esc(of.text), { seal: '策', seconds: 3 }); draw(); }, { kind: 'seal', size: 'small' });
           if (full) b.setEnabled('国策已满 ' + slots + ' 项——办成或放弃一项再受命。');
         }
@@ -1657,7 +1655,7 @@ html.sg-short .sg-eng-vic-t { font-size: 1.6rem; }
           const grid = h('div', 'sg-eng-grid', null, P);
           for (const a of xs) {
             const def = d.achievements.find(x => x.id === a.id) || {}, m = md[a.id];
-            h('div', 'sg-eng-feat' + (a.done ? ' is-done' : '') + (m ? ' is-medal' : ''), '<span class="sg-eng-feat-seal">' + esc(glyph(a.name)) + '</span><b>' + esc(a.name) + '</b>' +
+            h('div', 'sg-eng-feat' + (a.done ? ' is-done' : '') + (m ? ' is-medal' : ''), '<span class="sg-eng-med">' + icon(ACH_ICO[String(def.cond || '').split(':')[0]] || CAT_ICO[a.cat] || 'trophy', 52) + '</span><b>' + esc(a.name) + '</b>' +
               '<small>' + esc(achDesc(def)) + ' · 声望 +' + a.prestige + (a.done && a.month ? ' · ' + ymText(a.month) : '') + (m ? ' · <span style="color:var(--gold-lo)" class="sg-keepc">勋章 ×' + (m.n | 0) + '</span>' : '') + '</small>', grid);
           }
         }
@@ -1705,7 +1703,7 @@ html.sg-short .sg-eng-vic-t { font-size: 1.6rem; }
           for (const ev of d.events) { const seen = evs.has(ev.id); h('span', 'sg-eng-tile' + (seen ? '' : ' is-unk'), evIcon(ev.icon, 40) + '<span>' + (seen ? esc(ev.name) : '？？') + '</span>', te); }
           sech('名胜', L('sites').length + ' / ' + d.sites.length, P);
           const ts = h('div', 'sg-eng-tiles', null, P), sts = new Set(L('sites'));
-          for (const s of d.sites) { const seen = sts.has(s.id), T = SITE_T[s.type] || SITE_T.wild; h('span', 'sg-eng-tile' + (seen ? '' : ' is-unk'), '<span class="sg-eng-glyph" style="--gc:' + T[2] + '">' + T[1] + '</span><span>' + (seen ? esc(s.name) : '？？') + '</span>', ts); }
+          for (const s of d.sites) { const seen = sts.has(s.id), T = SITE_T[s.type] || SITE_T.wild; h('span', 'sg-eng-tile' + (seen ? '' : ' is-unk'), '<span class="sg-eng-med">' + icon(SITE_ICO[s.type] || 'explore', 44) + '</span><span>' + (seen ? esc(s.name) : '？？') + '</span>', ts); }
           if (L('items').length && SG.Items && SG.Items.get) {
             sech('宝物', '见过 ' + L('items').length + ' 件', P);
             const ti = h('div', 'sg-eng-tiles', null, P);
@@ -1726,7 +1724,7 @@ html.sg-short .sg-eng-vic-t { font-size: 1.6rem; }
         for (const ev of d.events) { const seen = evSeen[ev.id] !== undefined; h('span', 'sg-eng-tile' + (seen ? '' : ' is-unk'), evIcon(ev.icon, 40) + '<span>' + (seen ? esc(ev.name) : '？？') + '</span>', te); }
         sech('名胜', g.engage.visited.length + ' / ' + sitesHere.length, P);
         const ts = h('div', 'sg-eng-tiles', null, P);
-        for (const s of sitesHere) { const seen = g.engage.visited.indexOf(s.id) >= 0, T = SITE_T[s.type] || SITE_T.wild; h('span', 'sg-eng-tile' + (seen ? '' : ' is-unk'), '<span class="sg-eng-glyph" style="--gc:' + T[2] + '">' + T[1] + '</span><span>' + esc(s.name) + '</span>', ts); }
+        for (const s of sitesHere) { const seen = g.engage.visited.indexOf(s.id) >= 0, T = SITE_T[s.type] || SITE_T.wild; h('span', 'sg-eng-tile' + (seen ? '' : ' is-unk'), '<span class="sg-eng-med">' + icon(SITE_ICO[s.type] || 'explore', 44) + '</span><span>' + esc(s.name) + '</span>', ts); }
         if (col) {
           sech('宝物', col.seen + ' / ' + col.total + ' · 已有 ' + col.owned, P);
           const ti = h('div', 'sg-eng-tiles', null, P);
@@ -1746,12 +1744,12 @@ html.sg-short .sg-eng-vic-t { font-size: 1.6rem; }
         const v = EE.victory(f);
         win.setInfo('统一天下之外的几条路 · 条件齐备并保持 ' + v.hold + ' 个月即成');
         sech('霸业', '据有天下所有城池', P);
-        h('div', 'sg-eng-conds', '<div class="sg-eng-cond' + (g.cityCount(f) === g.cities.length ? ' is-ok' : '') + '"><i>' + (g.cityCount(f) === g.cities.length ? '✓' : '') + '</i><span>城池 ' + g.cityCount(f) + ' / ' + g.cities.length + '</span></div>', P);
+        h('div', 'sg-eng-conds', '<div class="sg-eng-cond' + (g.cityCount(f) === g.cities.length ? ' is-ok' : '') + '"><i>' + (g.cityCount(f) === g.cities.length ? '✓' : '○') + '</i><span>城池 ' + g.cityCount(f) + ' / ' + g.cities.length + '</span></div>', P);
         for (const kind of ['wangdao', 'tianming', 'wanguo']) {
           const x = v[kind]; if (!x) continue;
           const rows = condRows(kind, x), ok = rows.filter(r => r[0]).length;
           sech(VIC[kind].name, x.done !== null ? '已成（' + ymText(x.done) + '）' : ok + ' / ' + rows.length + (x.run ? ' · 已保持 ' + x.run + ' / ' + v.hold + ' 个月' : ''), P);
-          h('div', 'sg-eng-conds', rows.map(r => '<div class="sg-eng-cond' + (r[0] ? ' is-ok' : '') + '"><i>' + (r[0] ? '✓' : '') + '</i><span>' + esc(r[1]) + (r[2] ? '<small>' + esc(r[2]) + '</small>' : '') + '</span></div>').join(''), P);
+          h('div', 'sg-eng-conds', rows.map(r => '<div class="sg-eng-cond' + (r[0] ? ' is-ok' : '') + '"><i>' + (r[0] ? '✓' : '○') + '</i><span>' + esc(r[1]) + (r[2] ? '<small>' + esc(r[2]) + '</small>' : '') + '</span></div>').join(''), P);
         }
       }
       draw(tab);
@@ -1877,7 +1875,7 @@ html.sg-short .sg-eng-ledger .sg-bbar { min-width: 20px; }
     const now = mine ? projNow(c) : null;
     if (now) parts.push('<b>营建</b><span class="t">' + esc(now.name) + '</span>' + UI().brushBar(now.v, 'var(--jade)') + '<span>' + now.months + ' 月</span>');
     const done = EE.projects(c);
-    if (done.length) parts.push((now ? '' : '<b>营建</b>') + '<span class="sg-eng-seals">' + done.slice(0, now ? 4 : 9).map(id => { const p = projDef(id); return p ? '<span class="sg-eng-pseal" title="' + esc(EE.projectName(id, famOf(c))) + '" style="--tc:' + (PROJ_COL[p.anchor] || 'var(--ochre)') + '">' + esc(SG.I18n && SG.I18n.isEn && SG.I18n.isEn() ? glyph(x.name) : p.name.charAt(p.name.length > 2 ? 2 : 0)) + '</span>' : ''; }).join('') + '</span>');
+    if (done.length) parts.push((now ? '' : '<b>营建</b>') + '<span class="sg-eng-seals">' + done.slice(0, now ? 4 : 9).map(id => { const p = projDef(id); return p ? '<span class="sg-eng-pseal" title="' + esc(EE.projectName(id, famOf(c))) + '" style="--tc:' + (PROJ_COL[p.anchor] || 'var(--ochre)') + '">' + icon(PROJ_ICO[id] || 'build', 30) + '</span>' : ''; }).join('') + '</span>');
     if (mine) {
       const cv = EE.caravans(c.owner).filter(x => x.from === c.id && !x.back).length, ex = EE.expeditions(c.owner).filter(x => x.from === c.id && !x.back).length;
       if (cv) parts.push(icon('caravan', 18) + '<span title="在途的商队"><span class="w">商队 </span>' + cv + '</span>');
