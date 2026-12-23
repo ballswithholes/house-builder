@@ -77,15 +77,15 @@ eligible(g, post) =
 
 ### 2.3 How many generals qualify
 
-| | classic (162) | world (499) |
+| | classic (162) | world (861) |
 |---|---|---|
-| Highest attribute war / intel / pol | 98 / 41 / 23 | 278 / 111 / 110 |
-| … and > 80 (T3, T4) | 49 / 29 / 7 | 66 / 65 / 25 |
-| … and > 90 (T5) | 20 / 15 / 3 | 22 / 24 / 7 |
+| Highest attribute war / intel / pol | 98 / 39 / 25 | 483 / 203 / 175 |
+| … and > 80 (T3, T4) | 49 / 30 / 8 | 116 / 110 / 41 |
+| … and > 90 (T5) | 17 / 15 / 4 | 24 / 20 / 8 |
 
-T5-eligible by attribute in the classic scenario. War: 吕布, 张飞, 关羽, 马超, 赵云, 孙策, 典韦, 许褚, 张辽, 文丑, 庞德, 甘宁, 太史慈, 黄忠, 颜良, 孙坚, 兀突骨, 魏延, 夏侯渊, 徐晃. Intel: 诸葛亮, 司马懿, 郭嘉, 贾诩, 庞统, 周瑜, 陆逊, 田丰, 曹操, 荀攸, 法正, 沮授, 徐庶, 鲁肃, 邓艾. Pol: 荀彧, 张昭, 蒋琬. The world adds war 马克西明 and 芬恩; intel 阿尔达希尔, 巴戴桑, 盖伦, 保罗, 奥利金, 犹大亲王, 龙树, 伊兰戈 and 提婆; pol 乙巴素, 帕比尼安, 乌尔比安 and 科马克. The level 7 requirement (§12.4) does most of the gating in practice.
+T5-eligible by attribute in the classic scenario. War: 吕布, 张飞, 关羽, 马超, 赵云, 典韦, 许褚, 张辽, 孙策, 太史慈, 孙坚, 庞德, 兀突骨, 甘宁, 黄忠, 魏延, 徐晃. Intel: 诸葛亮, 郭嘉, 司马懿, 贾诩, 庞统, 周瑜, 陆逊, 田丰, 曹操, 荀攸, 法正, 邓艾, 沮授, 徐庶, 鲁肃. Pol: 荀彧, 张昭, 钟繇, 蒋琬. The world adds war 芬恩, 日本武尊, 轲比能, 马克西明, 迦梨迦罗, 范师蔓 and 克尼瓦; intel 龙树, 普罗提诺, 盖伦, 卑弥呼 and 奥利金; pol 乙巴素, 帕比尼安, 士燮 and 乌尔比安. The level 7 requirement (§12.4) does most of the gating in practice.
 
-Pol has few 一品 candidates, which is deliberate. A 丞相 should be a 荀彧 or an 乙巴素. Pol generals fill T1 and T2 broadly; T3 and T4 need > 80 (7 classic, 25 world generals).
+Pol has few 一品 candidates, which is deliberate. A 丞相 should be a 荀彧 or an 乙巴素. Pol generals fill T1 and T2 broadly; T3 and T4 need > 80 (8 classic, 41 world generals).
 
 ---
 
