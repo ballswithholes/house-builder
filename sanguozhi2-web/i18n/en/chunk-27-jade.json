@@ -88,5 +88,20 @@
 "守军约 {0} 人{1}": "About {0} defenders{1}",
 "守军约": "Defenders: about",
 "未施展": "Ready",
-"已施展": "Used"
+"已施展": "Used",
+"步兵：克骑兵（长枪拒马）": "Infantry: Beats cavalry (spear wall)",
+"骑兵：克弓兵；机动 +1；林、山、河中伤害 −10%": "Cavalry: Beats archers; movement +1; −10% damage in forest, mountains and rivers",
+"弓兵：克步兵；先射后接：所受反击 −40%": "Archers: Beats infantry; shoot first: −40% counter-damage taken",
+"弩兵：强弩：克骑兵、不被骑兵克，怕步兵近身；所受反击 −40%": "Crossbowmen: Strong crossbows: beat cavalry and are not beaten by it, but fear infantry up close; −40% counter-damage taken",
+"象兵：冲阵：克步兵、骑兵，不被步兵克，攻 +5%；畏弓箭，火伤 +30%；机动不加；险地 −10%": "War Elephant: Trample: beat infantry and cavalry, not beaten by infantry, attack +5%; fear arrows, +30% fire damage taken; no extra movement; −10% on rough ground",
+"藤甲兵：刀箭难入：克骑兵，不被弓克且弓弩伤害 −20%；火伤 +50%": "Rattan Troops: Blade- and arrow-proof: beat cavalry, not beaten by bows and −20% damage from them; +50% fire damage taken",
+"军团：龟甲阵：克步兵、不被弓克，防 +6%；不克骑兵": "Legion: Testudo: beats infantry, not beaten by bows, defence +6%; does not beat cavalry",
+"骑射：且战且走：克步兵、不被步兵克，所受反击 −40%；攻 −8%；险地 −10%": "Horse Archers: Hit and run: beat infantry, not beaten by it, −40% counter-damage taken; attack −8%; −10% on rough ground",
+"重骑：具装铁骑：克弓兵、不被步兵克，防 +10%；机动不加；险地 −10%": "Cataphracts: Armoured horse: beat archers, not beaten by infantry, defence +10%; no extra movement; −10% on rough ground",
+"驼骑：驼惊马：克弓兵、骑兵；攻 −5%；险地 −10%": "Camel Riders: Camels spook horses: beat archers and cavalry; attack −5%; −10% on rough ground",
+"猛士：克骑兵；攻 +12%、防 −10%": "Warband: Beats cavalry; attack +12%, defence −10%",
+"貊弓手：克步兵；所受反击 −50%，攻 +5%；防 −6%": "Maek Archers: Beats infantry; −50% counter-damage taken, attack +5%; defence −6%",
+"严冬 冻伤": "Winter frostbite",
+"支部队": "units",
+"或": "or"
 }

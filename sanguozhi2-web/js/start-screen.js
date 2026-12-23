@@ -83,7 +83,7 @@
           const ct = info.querySelector('.sg-start-ct').children, tips = ['城池', '武将', '德：越高越易登用人才', '人望：决定战场上的行动力'];
           for (let i = 0; i < 4; i++) UI().tip(ct[i], () => tips[i]);
           const nt = info.querySelector('.sg-start-note');
-          if (nt) UI().tip(nt, () => esc(fi.note) + (fi.liberty ? '<br><br><b>游戏取舍</b><br>' + esc(fi.liberty) : ''));
+          if (nt) UI().tip(nt, () => esc(fi.note) + (fi.liberty && !(SG.I18n && SG.I18n.isEn()) ? '<br><br><b>游戏取舍</b><br>' + esc(fi.liberty) : ''));
           try { if (!stage) stage = SG.CharStage.create(stand, ru, { poses: false, controls: false, compact: true }); else stage.setGen(ru); } catch (e) { console.warn(e); }
           if (!quiet) { sfx('ui-press-paper'); try { if (SG.Sfx && SG.Sfx.previewRuler) SG.Sfx.previewRuler(ru); } catch (e) { /* 无人声 */ } }
         }
