@@ -665,6 +665,7 @@ html.sg-short.sg-cityview .sg-endseal { display: none !important; }
    */
   class CityScreen {
     constructor(o) {
+      this.inkParams = { sat: 0.8, gain: 0.9, contrast: 0.4, toneS: 0.45, glow: 0.1, line: 0.7, stroke: 0.06, cline: 0.32, vignette: 0.42 };   // 与画里的城同一个调子
       ensureCss();
       this.o = o; this.tier = o.tier || (isPhone() ? 'phone' : 'desktop'); this.phone = this.tier === 'phone';
       const ctx = o.ctxOf();
