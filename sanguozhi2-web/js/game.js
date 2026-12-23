@@ -28,10 +28,12 @@
   function UI() { return SG.UI; }
   // 剧本（SG.Scenarios 的键）
   const SCENARIOS = [
-    { id: 'classic', name: '董卓专横 · 中原', desc: '原作剧本：董卓专权，关东诸侯并起，逐鹿中原。规则与原作相同。' },
+    { id: 'classic', name: '三国风云 · 中原', desc: '从诸侯讨董到三国末年，五个时期任选，逐鹿中原。' },
     { id: 'world', name: '天下大势 · 世界', desc: '东起倭国、西至罗马：欧亚大陆各国群雄并起，先选地域再选君主。' },
   ];
-  function scenarioName(id) { const s = SCENARIOS.find(x => x.id === id); return s ? s.name : id; }
+  function scenarioName(id) { const p = SG.Periods && SG.Periods.of(id), s = SCENARIOS.find(x => x.id === id); return p ? p.name : s ? s.name : id; }
+  // 网址 ?period=190|200|208|221|257（或 c200 …）→ 中国剧本的那个时期；没有或不认得时 null
+  function urlPeriod() { try { const p = SG.Periods && SG.Periods.of(new URLSearchParams(location.search).get('period')); return p ? p.scenario : null; } catch (e) { return null; } }
   // 标题画面的画：旌旗与披风（两小块裁出来的画）按竖条错位摆动；指针的远近错位
   function titleArt(root) {
     const fr = root.querySelector('.sg-ta-fr'), W = 1536, H = 1024;
@@ -491,9 +493,9 @@
       // 进入战略画面后由 StrategyScreen 按「昼夜光影」改为跟随时钟）
       try { if (this.map && this.map.setMood) this.map.setMood('title'); } catch (e) { /* 地图无氛围 */ }
       rig.inputEnabled = false;
-      // ?start=<势力键>：直接开局（测试 / 版式检查用）；&scen=world 用世界剧本
+      // ?start=<势力键>：直接开局（测试 / 版式检查用）；&scen=world 用世界剧本；&period=208 用中国剧本的那个时期（见 js/periods-data.js）
       let quick = null, quickScen = 'classic';
-      try { const q = new URLSearchParams(location.search); quick = q.get('start'); if (q.get('scen') === 'world') quickScen = 'world'; } catch (e) { quick = null; }
+      try { const q = new URLSearchParams(location.search); quick = q.get('start'); if (q.get('scen') === 'world') quickScen = 'world'; else quickScen = urlPeriod() || 'classic'; } catch (e) { quick = null; }
       if (quick) {
         try {
           SG.ScenarioData = scenarioOf(quickScen);
@@ -747,13 +749,14 @@
       if (list.length === 1) return list[0].id;
       const r = await SG.StartScreen.scenario(list.map(s => {
         const d = scenarioOf(s.id), alive = new Set(d.Generals.map(l => l.split('|')[4]).filter(k => k !== '-'));
-        return { name: s.name, desc: s.desc, art: 'art/scen-' + s.id + '.webp', year: d.StartYear + '年', cities: d.Cities.length, factions: d.Factions.filter(l => alive.has(l.split('|')[0])).length };
+        const P = s.id === 'classic' && SG.Periods ? SG.Periods.list : null;
+        return { name: s.name, desc: s.desc, art: 'art/scen-' + s.id + '.webp', year: P ? P[0].year + '–' + P[P.length - 1].year + '年' : d.StartYear + '年', cities: d.Cities.length, factions: d.Factions.filter(l => alive.has(l.split('|')[0])).length };
       }));
       return r >= 0 ? list[r].id : null;
     },
 
     // ---------------------------------------------------------- 选择君主 --
-    // 经典：单一列表；世界：先选地域再选君主。→ true（已开局）/ false（返回标题）
+    // 中国：先选时期（190 年即经典剧本）再选君主；世界：先选地域再选君主。→ true（已开局）/ false（返回标题）
     async selectRuler(sid) {
       SG.ScenarioData = scenarioOf(sid);
       // 临时局面：供地图与列表显示（经典剧本沿用标题背景的那一份，随机数序列与旧版相同）
@@ -762,14 +765,21 @@
       const g = SG.G, bySize = (a, b) => (g.cityCount(b.id) - g.cityCount(a.id)) || (a.id - b.id);
       const groups = sid === 'world' && SG.ScenarioData.Regions
         ? SG.ScenarioData.Regions.map(r => ({ name: r.name, fs: r.factions.map(k => g.factionByKey(k)).filter(f => f && f.alive).sort(bySize) })).filter(o => o.fs.length)
+        : SG.Periods ? SG.Periods.list.map(p => ({
+          name: p.name, year: p.year, scene: p.scene, scenario: p.scenario,
+          // 各时期的临时局面：点到那一签才生成
+          open() { if (!this.g) this.g = p.scenario === sid ? g : SG.GameState.newGame(SG.Scenarios[p.scenario].Factions[0].split('|')[0], p.scenario); this.fs = this.g.factions.filter(f => f.alive).sort((a, b) => (this.g.cityCount(b.id) - this.g.cityCount(a.id)) || (a.id - b.id)); SG.G = this.g; SG.ScenarioData = SG.Scenarios[p.scenario]; },
+        }))
         : [{ name: '', fs: g.factions.filter(f => f.alive).sort(bySize) }];
-      try { if (SG.Voice && SG.Voice.warm) SG.Voice.warm(groups[0].fs.map(f => g.ruler(f.id))); } catch (e) { /* 只是预热 */ }
+      const at = Math.max(0, groups.findIndex(o => o.scenario && o.scenario === urlPeriod()));
+      if (groups[at].open) groups[at].open();
+      try { if (SG.Voice && SG.Voice.warm) SG.Voice.warm(groups[at].fs.map(f => SG.G.ruler(f.id))); } catch (e) { /* 只是预热 */ }
       let last = 'normal';
       try { const v = window.localStorage.getItem('sg2.difficulty'); if (v === 'easy' || v === 'hard') last = v; } catch (e) { /* 忽略 */ }
-      const r = await SG.StartScreen.ruler({ g, groups, diffs: DIFFS, diff: last });
+      const r = await SG.StartScreen.ruler({ g, groups, at, diffs: DIFFS, diff: last });
       if (!r) return false;
       try { window.localStorage.setItem('sg2.difficulty', r.diff); } catch (e) { /* 忽略 */ }
-      SG.G = SG.GameState.newGame(r.f.key, sid);
+      SG.G = SG.GameState.newGame(r.f.key, r.scenario || sid);
       SG.G.difficulty = r.diff;
       this._focusCapital(SG.G, SG.G.factionByKey(r.f.key), 45);
       this.map.select(-1);

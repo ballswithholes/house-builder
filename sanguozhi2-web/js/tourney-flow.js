@@ -98,7 +98,7 @@
     const sd = TY().sides(m), who = m.round === T.rounds.length - 2 ? sd[1] : sd[0];
     const fam = FAMILY_OF[culOf(who.gen)] || null;
     const fams = TD().SLOTS.filter(s => s.family);
-    let slot = fam && T.g.scenario !== 'classic' ? TD().slotOfFamily(fam) : null;
+    let slot = fam && T.g.scenario === 'world' ? TD().slotOfFamily(fam) : null;
     if (!slot) slot = fams[(m.round * 5 + m.slot + (T.shown || 0)) % fams.length];
     const recent = T.backdrops || (T.backdrops = []);
     let guard = 0;
@@ -129,7 +129,7 @@
         stage: SG.Stadium && SG.Stadium.duelStage ? (scene, info) => SG.Stadium.duelStage(scene, Object.assign({}, info, {
           backdrop: slot, hour, host: T.host, hostColor: (g.factions[T.host] || {}).color, final: !m.third && m.round >= T.rounds.length - 1,
           factions: [...new Set(entrants.map(e => e.f))].map(f => ({ id: f, color: (g.factions[f] || {}).color || '#888', glyph: String((g.factions[f] || {}).name || '').charAt(0) })),
-          sideF: [hi.f, lo.f], classic: g.scenario === 'classic', sponsor: T.sponsor === 'name' ? (g.factions[g.player] || {}).color : null,
+          sideF: [hi.f, lo.f], classic: g.scenario !== 'world', sponsor: T.sponsor === 'name' ? (g.factions[g.player] || {}).color : null,
         })) : undefined,
       });
     } catch (e) { console.error(e); res = null; }

@@ -70,6 +70,7 @@
   Tourney.state = state;
 
   const scen = g => (g && g.scenario) || 'classic';
+  const scenKind = g => (scen(g) === 'world' ? 'world' : 'classic');   // 中国的各时期与经典剧本同一套数值
   function firstYear(g) {
     const sc = SG.Scenarios && SG.Scenarios[scen(g)];
     const y0 = sc && sc.StartYear ? sc.StartYear : (SG.ScenarioData && SG.ScenarioData.StartYear) || 190;
@@ -100,7 +101,7 @@
     const s = state(g), H = D().HOST;
     // 首届：洛阳（世界剧本：罗马）的主人
     if ((s.count | 0) === 0) {
-      const key = D().FIRST_HOST_CITY[scen(g)];
+      const key = D().FIRST_HOST_CITY[scenKind(g)];
       const c = key && g.cityByKey ? g.cityByKey(key) : null;
       if (c && c.owner >= 0 && g.factions[c.owner] && g.factions[c.owner].alive) return c.owner;
     }
@@ -117,7 +118,7 @@
   function hostCity(g, f) {
     const s = state(g);
     if ((s.count | 0) === 0) {
-      const key = D().FIRST_HOST_CITY[scen(g)], c = key && g.cityByKey ? g.cityByKey(key) : null;
+      const key = D().FIRST_HOST_CITY[scenKind(g)], c = key && g.cityByKey ? g.cityByKey(key) : null;
       if (c && c.owner === f) return c;
     }
     return capitalOf(g, f);
@@ -173,7 +174,7 @@
   const byScore = g => (a, b) => seedScore(g, b) - seedScore(g, a) || b.war - a.war || a.id - b.id;
   function aiPick(g, f) {
     const all = g.generalsOf(f).filter(x => eligible(g, x, true).ok).sort(byScore(g));
-    const min = D().AI_WAR[scen(g)] || 72, max = D().MAX_PER_FACTION;
+    const min = D().AI_WAR[scenKind(g)] || 72, max = D().MAX_PER_FACTION;
     const out = [];
     // 求战心切（ENGAGEMENT 的君臣对话）者优先
     if (engageOn() && SG.Engage.tourneyPicks) { try { for (const id of SG.Engage.tourneyPicks(f)) { const x = g.generals[id]; if (x && all.indexOf(x) >= 0 && out.indexOf(x) < 0 && out.length < max) out.push(x); } } catch (e) { /* 忽略 */ } }
@@ -185,7 +186,7 @@
   function defaultPick(g, f) {
     if (f === undefined) { f = g; g = G(); }
     const all = g.generalsOf(f).filter(x => eligible(g, x, true).ok).sort(byScore(g));
-    const min = D().AI_WAR[scen(g)] || 72;
+    const min = D().AI_WAR[scenKind(g)] || 72;
     const out = all.filter(x => x.war >= min).slice(0, D().MAX_PER_FACTION);
     if (!out.length && all.length) out.push(all[0]);
     return out;

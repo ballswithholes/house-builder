@@ -74,7 +74,7 @@
       if (d.toDateString() === y.toDateString()) return '昨天 ' + hm;
       return (d.getFullYear() !== n.getFullYear() ? d.getFullYear() + '年' : '') + (d.getMonth() + 1) + '月' + d.getDate() + '日';
     },
-    scenarioShort(id) { return id === 'world' ? '天下大势' : '董卓专横'; },
+    scenarioShort(id) { const p = SG.Periods && SG.Periods.of(id); return id === 'world' ? '天下大势' : p ? p.name : '董卓专横'; },
   };
   SG.SaveSlots = SaveSlots;
   if (typeof document === 'undefined') return;     // Node（tests/saves.js）只要上面的纯逻辑
