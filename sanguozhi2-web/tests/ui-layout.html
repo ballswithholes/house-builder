@@ -12,7 +12,7 @@
        可点部件 ≥ 44 × 44（矮屏）/ ≥ 32 × 32（桌面）；字 ≥ 13 px（矮屏）/ ≥ 12.5 px（桌面）；单行标签不被截断；无 pageerror / console.error。
      130 % 字号（桌面）与 115 % 字号（手机）各跑一遍（设置第 43 行，跑完改回 100 %）。
      一次只开一个框（省 CPU）。结果写在表格与 window.RESULT（{ fails, results }），data-ready="1" 表示跑完。
-     参数：?only=3（只跑第 4 种视口，可写 3,4）· ?screens=strategy,menu（只跑这些画面，名字取 SCREENS 的第一列）· ?keep=1（失败时截一张框内的说明）。
+     参数：?lang=en（英文界面）· ?only=3（只跑第 4 种视口，可写 3,4）· ?screens=strategy,menu（只跑这些画面，名字取 SCREENS 的第一列）· ?keep=1（失败时截一张框内的说明）。
      须经 http(s) 打开（同源才能读框内的 SG），例如在 sanguozhi2-web 目录 python3 -m http.server 8765 后访问 /tests/ui-layout.html。 */
   body { margin: 0; padding: 12px; background: #2b2420; color: #f3e7cc; font: 13px/1.5 system-ui, sans-serif; }
   h1 { font-size: 16px; margin: 0 0 8px; }
@@ -79,7 +79,7 @@ function row(v, name, r) {
 async function frame(v, start) {
   const f = document.createElement('iframe');
   f.width = v.w; f.height = v.h;
-  f.src = '../index.html?seed=7&uitest=1' + (start ? '&start=liubei' : '') + (v.ins ? '&insets=' + v.ins : '');
+  f.src = '../index.html?seed=7&uitest=1' + (start ? '&start=liubei' : '') + (v.ins ? '&insets=' + v.ins : '') + (q.has('lang') ? '&lang=' + q.get('lang') : '');
   S.innerHTML = ''; S.appendChild(f);
   const t0 = Date.now();
   for (;;) {

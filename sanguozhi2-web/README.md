@@ -1,8 +1,9 @@
 # 三国志-霸王的世界 · 网页版
 
 A 3D browser remake of Namco's Famicom strategy game 三国志II 霸王的大陆
-(1992), in Chinese, grown into a world game. Everything — terrain, cities,
-characters, soldiers, portraits, music and sound — is generated in code. Open
+(1992), in Chinese, grown into a world game. The 3D world, characters, portraits,
+music and sound are generated in code; the painted map, painted cities, title
+picture, icons and officer backgrounds are picture files in `art/`. Open
 `index.html`; there is no build step and no network access.
 
 The interface can be switched to **English**: the 中文 · English switch on the
@@ -110,22 +111,30 @@ text on the page and on canvases using the dictionary in `js/i18n-en.js`.
   staggers the opponent and opens an unblockable counter. Computer opponents fight
   as 猛攻, 稳守 or 诡变. Damage and speed come from 武力, but a well-played general
   10 war weaker still wins about half the time.
-- **Interface** (v6, `css/ui-v6.css`): matte lacquer panels framed by two fine gold
-  rules with folded corners, flat vermilion seals for the main actions, paper slips
-  for notes, and brush-written titles. Buttons light their gold rule and draw a thin
-  stroke underneath on hover and sink slightly when pressed. The title menu is a
-  column of brush-written entries: hover or ↑ ↓ sweeps a vermilion stroke under the
-  current one and a line below says what it does; Enter or the number keys 1–6 pick it.
+- **Interface** (v8, `css/jade.css`, on top of `style.css` and `ui-v6.css`): deep jade panels
+  with thin carved frames, painted icons, and officers standing in front of a living ink
+  splash. Stats run from 0 to 100 and take their colour from how good they are, next to a
+  glowing pentagon. Item names and edge glow follow the rarity. Hover cards carry the detail,
+  so pages show less text. Only the button you point at or have selected lights up gold.
+- **Painted map with a 3D switch** (v8, `js/paint-map.js`, `js/ink-post.js`): the classic
+  scenario opens on a painted map, one painting per season, with drifting clouds, boats,
+  birds and marching troops. The switch turns it into live 3D and back without a cut: the
+  camera first turns the shortest way back to the painting's angle, then the two pictures
+  line up point for point. `?paint=0` starts without the paintings.
+- **Painted cities** (v8, `js/paint-city.js`, `js/paint-city-view.js`): Chinese cities are
+  living paintings in four seasons. Troops drill and spar at the barracks, farmers work the
+  fields, a blacksmith hammers, guards walk the walls. Click a building to run its command;
+  buildings and houses visibly grow, with a level-up scene. Other cultures keep the 3D city.
 - **Type** (v6): self-hosted open fonts (SIL OFL, `fonts/`, licences in `fonts/licenses/`):
   马善政毛笔楷书 (Ma Shan Zheng) for titles and seals, 霞鹜文楷 (LXGW WenKai) for text and
   names, EB Garamond for Latin letters and numbers. `python3 tools/fonts-build.py <dir>`
   re-cuts them to the characters the game uses (run it after adding text with new characters).
+  In English, items, officers and cities have their own readable faces (see `css/fonts.css`).
 - **Item icons** (v6, `js/item-art.js`): all 602 weapons, armour, helmets, mounts,
   shields and treasures have their own drawn icon (no two alike), on a dark lacquer
-  tile edged in the rarity colour. The glow follows the rarity: none for common,
-  green for uncommon, blue for rare, a slow purple pulse for epic, and gold with
-  turning rays and sparks for legendary. They show in the market, the codex, the
-  armoury and the general's gear slots. `tests/item-icons.html` is a gallery with filters.
+  tile edged in the rarity colour. The better the rarity, the stronger the edge glow
+  (green, blue, purple, gold). They show in the market, the codex, the armoury and the
+  general's gear slots. `tests/item-icons.html` is a gallery with filters.
 - **Portraits everywhere**: every list of generals, report and news line shows
   the general's portrait.
 - **Music**: newly composed pieces in the spirit of the original, synthesized
