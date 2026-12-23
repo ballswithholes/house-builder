@@ -925,6 +925,7 @@ html.sg-short .sg-start-stage .sg-char-wash { width: min(100%, 45vh); } html.sg-
 html.sg-short .sg-start-foot { grid-template-columns: auto 1fr; align-items: center; gap: 8px; } html.sg-short .sg-start-foot .sg-btn.sg-start-go { width: 100%; min-width: 0; padding-inline: 6px; } html.sg-short .sg-start-foot .sg-seg-o { padding-inline: 9px; min-width: 0; }
 html.sg-en:not(.sg-short) .sg-start-note { -webkit-line-clamp: 3; }
 html:not(.sg-short) .sg-start-regs { flex-wrap: wrap; overflow: visible; } html:not(.sg-short) .sg-start-reg { min-height: 32px; padding: 0 12px; font-size: max(13px, var(--u) * 15); border-radius: 16px; }
+@media (max-aspect-ratio: 3/4) { .sg-start-h { flex-wrap: wrap; } .sg-start-t { flex: 1; } .sg-start-h .sg-start-tools { order: 3; flex: 1 0 100%; } .sg-start-tools:empty { display: none; } html:not(.sg-short) .sg-start-regs { flex-wrap: nowrap; overflow-x: auto; } html:not(.sg-short) .sg-start-reg { min-height: 40px; } .sg-start-scene { display: none; } }
 
 /* ==========================================================================
    画中的城（js/paint-city-view.js）
