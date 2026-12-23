@@ -4000,8 +4000,10 @@ void main() {
           let sea = false;
           if (isSea) { try { sea = !!isSea(c.id, o.id); } catch (e) { sea = false; } }
           if (sea) { seaPairs.push([Math.min(c.id, o.id), Math.max(c.id, o.id)]); continue; }
-          const ax = this._cityX[c.id], ay = this._cityZ[c.id], bx = this._cityX[o.id], by = this._cityZ[o.id];
-          const len = Math.hypot(bx - ax, by - ay);
+          // 道路照旧按两城的原址定线（与画上的路一致），只有靠城的一小段折向移到岸边的新址
+          const SH = SG.WorldGeo && SG.WorldGeo.shift || {}, sa = SH[c.key] || [0, 0, 0], sb = SH[o.key] || [0, 0, 0];
+          const ax = this._cityX[c.id] - sa[0], ay = this._cityZ[c.id] - sa[1], bx = this._cityX[o.id] - sb[0], by = this._cityZ[o.id] - sb[1];
+          const len = Math.hypot(bx - ax, by - ay), ra = Math.min(sa[2], len * 0.45) || 1, rb = Math.min(sb[2], len * 0.45) || 1;
           const n = Math.max(2, Math.ceil(len / STEP));
           const dx = (bx - ax) / len, dy = (by - ay) / len;
           const bend = (M.perlinNoise(c.id, o.id) - 0.5) * len * 0.12;
@@ -4009,7 +4011,8 @@ void main() {
           const pts = [];
           for (let i = 0; i <= n; i++) {
             const f = i / n, w = Math.sin(f * Math.PI) * bend;
-            const px = ax + (bx - ax) * f - dy * w, pz = ay + (by - ay) * f + dx * w;
+            const ka = Math.max(0, 1 - f * len / ra), kb = Math.max(0, 1 - (1 - f) * len / rb);
+            const px = ax + (bx - ax) * f - dy * w + sa[0] * ka + sb[0] * kb, pz = ay + (by - ay) * f + dx * w + sa[1] * ka + sb[1] * kb;
             pts.push({ x: px, z: pz, h: this.surfaceY(px, pz), y: 0, nx: 0, nz: 0, v: 0, gap: false });
           }
           for (let i = 0; i <= n; i++) {

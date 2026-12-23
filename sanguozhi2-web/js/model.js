@@ -124,7 +124,11 @@
 
   // C# 属性的替代
   // 第二版：经纬度 → 地图坐标与地形生成共用 SG.project（js/world-geo.js；中国本部与旧版公式完全相同）
-  SG.mapPos = function (c) { return SG.project ? SG.project(c.lon, c.lat) : { x: (c.lon - 100) * 5, y: (c.lat - 23) * 5.6 }; };
+  // 临水的城另有小小的位移，让城立在岸上而不骑在河上（SG.WorldGeo.shift；只影响画面，不影响经纬度与规则）
+  SG.mapPos = function (c) {
+    const p = SG.project ? SG.project(c.lon, c.lat) : { x: (c.lon - 100) * 5, y: (c.lat - 23) * 5.6 }, d = SG.WorldGeo && SG.WorldGeo.shift && c.key && SG.WorldGeo.shift[c.key];
+    return d ? { x: p.x + d[0], y: p.y + d[1] } : p;
+  };
   // 两城之间是否为海路（剧本 SeaLinks；地图据此画航线、行军沿航线前进）
   SG.linkIsSea = function (a, b) { const g = SG.G; return !!(g && g.seaLinks && g.seaLinks.has(Math.min(a, b) + '-' + Math.max(a, b))); };
   // 第四版：+ 提供者 cityDef（TITLES 驻军 garrison、ENGAGEMENT 城墙 / 地震；无提供者时为 0）

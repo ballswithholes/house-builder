@@ -2,6 +2,14 @@
 
 Agreed with the player, not built yet. The order below is the working order; each block gets its own design pass before any code.
 
+## 0. Next: city screens true to their place, with a 2D ↔ 3D switch
+
+- Every city's foreground and background are worked out from what really surrounds it on the map, in the direction the player looks: rivers, coast, mountains, desert, forest, fields, neighbouring land.
+- Towns with a river dock or a sea port on the map show it in the city screen too: water, quays and boats on the side where they really are.
+- **Every city gets something of its own**: a signature drawn from its real place and history (a landmark, a local trade, its boats, its street life), so visiting each one feels different.
+- City screens get the same seamless switch between painting and 3D as the map, with no loss of detail.
+- Sunlight, clouds, weather and the present colour vibrancy stay in both views.
+
 ## 1. Characters in living ink (in progress)
 
 - Every officer on both maps gets the painted avatar and the moving full figure. Shu is done first and waits for the player's review (`design-v4/characters/shu/`).

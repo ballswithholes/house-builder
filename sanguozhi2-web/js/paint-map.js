@@ -280,7 +280,7 @@ void main() {
     return group;
   }
 
-  // 桥、关隘、旗：自己的顶点色加简单的明暗；paint = 画着的时候取画的颜色（看不出来），立起来才显出本色
+  // 桥、关隘、旗：自己的顶点色加简单的明暗；paint = 画着的时候取画的颜色（看不出来），立起来才显出本色；'look'（桥）= 立起来后画家看得见的面仍用画
   function propMaterial(paint) {
     return shader(`
 attribute vec4 color; varying vec3 vC, vW, vN;
@@ -298,7 +298,7 @@ varying vec3 vC, vW, vN;
 void main() {
   vec3 N = normalize( vN ); float sun = abs( dot( N, normalize( vec3( -0.52, 0.72, 0.46 ) ) ) ); vec2 g = pmG( vW );
   vec3 c = vC * mix( vec3( 0.58, 0.60, 0.66 ), vec3( 1.06, 1.0, 0.90 ), 0.25 + 0.75 * sun );
-  ${paint ? 'c = mix( c, vec3( 0.86, 0.90, 0.97 ) * ( 0.74 + 0.3 * sun ), pmWn( g ) * 0.75 * smoothstep( 0.4, 0.85, N.y ) ); c = mix( c, pmAt( pmU( g ), 0.0 ), pmK );' : 'c = min( pow( vC, vec3( 0.72 ) ) * ( 0.98 + 0.24 * sun ), 1.0 );'}
+  ${paint ? 'c = mix( c, vec3( 0.86, 0.90, 0.97 ) * ( 0.74 + 0.3 * sun ), pmWn( g ) * 0.75 * smoothstep( 0.4, 0.85, N.y ) ); vec3 p = pmAt( pmU( g ), 0.0 ); ' + (paint === 'look' ? 'c = mix( c, p * ( 0.92 + 0.14 * sun ), 0.88 * smoothstep( 0.12, 0.5, dot( N, vec3( 0.0, ' + SP.toFixed(4) + ', ' + CP.toFixed(4) + ' ) ) ) ); ' : '') + 'c = mix( c, p, pmK );' : 'c = min( pow( vC, vec3( 0.72 ) ) * ( 0.98 + 0.24 * sun ), 1.0 );'}
   gl_FragColor = vec4( pmDim( pmFar( pmDrift( c, g ) * pmTint, vW ), g ), 1.0 );
 }`, { side: THREE.DoubleSide });
   }
@@ -307,6 +307,9 @@ void main() {
   // ---------------------------------------------------------------- 城 --
   const CELL = 3.0, CX = 1.5, CY = 1.15;   // 一格画 = 3 × 3 个城的单位，城心在 (1.5, 1.15)（从左下）
   const townU = { tC: { value: blank }, tC2: { value: blank }, tD: { value: blank }, hot: { value: new THREE.Vector4(-1, 0, -1, 0) } };
+  // 码头与海港：8 个朝向 × 6 种样式，另一张图；画法与城相同（模型见 js/ports.js）
+  const portU = { tC: { value: blank }, tC2: { value: blank }, tD: { value: blank }, hot: townU.hot };
+  const TOWNS = { U: townU, nx: 10, ny: 8, cx: CX, cy: CY, px: 160 }, DOCKS = SG.Ports ? { U: portU, nx: SG.Ports.COLS, ny: SG.Ports.ROWS, cx: SG.Ports.CX, cy: SG.Ports.CY, px: 144 } : null;
   // 这座城用哪张画：先找同样档次的，没有就用本地样式里最近的一档（模型跟着画走，二维三维才对得上；不借别处的城）
   function lookOf(cu, cap, city, size) {
     const CA = SG.CultureArt, L = store.towns || [], t0 = CA.tierOf(size, cap, city), v0 = t0 === 2 ? 0 : CA.variantOf(city);
@@ -317,13 +320,14 @@ void main() {
     return { cell: Math.max(0, L.indexOf('han|0|0')), cap, opts: { size, variant: v0 } };
   }
   // 画着的城：每座一张朝着画家的画
-  function townSprites(list) {
+  function townSprites(list, S) {
+    S = S || TOWNS;
     const P = [], T = [], I = [], X = [], O = [], C = [];
     list.forEach((c, i) => {
-      const s = c.size, cx = c.cell % 10, cy = Math.floor(c.cell / 10);
+      const s = c.size, cx = c.cell % S.nx, cy = Math.floor(c.cell / S.nx);
       for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
-        const u = (a * CELL - CX) * s, v = (b * CELL - CY) * s;
-        P.push(c.x + u, c.y + v * CP, c.z - v * SP); T.push((cx + a) / 10, (cy + 1 - b) / 8); X.push(c.id); O.push(0); C.push(u, v);
+        const u = (a * CELL - S.cx) * s, v = (b * CELL - S.cy) * s;
+        P.push(c.x + u, c.y + v * CP, c.z - v * SP); T.push((cx + a) / S.nx, (cy + 1 - b) / S.ny); X.push(c.id); O.push(0); C.push(u, v);
       }
       I.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3);
     });
@@ -351,8 +355,8 @@ void main() {
   }
   gl_FragColor = c * fade;
 }`, { transparent: true, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthTest: false, depthWrite: false, side: THREE.DoubleSide },
-      Object.assign({ fade: { value: 1 } }, townU));
-    const m = new THREE.Mesh(g, mat); m.name = 'PmTowns'; m.frustumCulled = false; m.renderOrder = 3;
+      Object.assign({ fade: { value: 1 } }, S.U));
+    const m = new THREE.Mesh(g, mat); m.name = S === TOWNS ? 'PmTowns' : 'PmPorts'; m.frustumCulled = false; m.renderOrder = S === TOWNS ? 3 : 2.6;
     return m;
   }
   // 三维里自己的城背后的金光：同一张城画的外缘，朝着镜头
@@ -408,6 +412,27 @@ void main() {
   vW = w.xyz; vN = normalize( mat3( modelMatrix ) * mat3( instanceMatrix ) * normal ); vTone = tone; vId = cid;
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
+  // 码头：样式相同的共用一个模型，朝向与画格随实例走
+  const PORT_VS = DOCKS && `
+attribute vec3 tone; attribute float cid; attribute vec4 icell; varying vec2 vUv; varying vec3 vW, vN, vTone; varying float vD, vId;
+vec3 tn( vec3 p ) { return vec3( p.x * icell.z + p.z * icell.w, p.y, p.z * icell.z - p.x * icell.w ); }
+void main() {
+  vec3 q = tn( position ); vec4 w = modelMatrix * instanceMatrix * vec4( q, 1.0 );
+  vUv = vec2( ( icell.x + ( q.x + ${DOCKS.cx.toFixed(2)} ) / ${CELL.toFixed(2)} ) / ${DOCKS.nx.toFixed(1)}, ( icell.y + 1.0 - ( q.y * ${CP.toFixed(6)} - q.z * ${SP.toFixed(6)} + ${DOCKS.cy.toFixed(2)} ) / ${CELL.toFixed(2)} ) / ${DOCKS.ny.toFixed(1)} );
+  vD = ( q.y * ${SP.toFixed(6)} + q.z * ${CP.toFixed(6)} ) * 0.2 + 0.4;
+  vW = w.xyz; vN = normalize( tn( normal ) ); vTone = tone; vId = cid;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+  function portGeometry(m, most) {
+    let P = m.pos, N = m.nor, C = m.col;
+    if (most && P.length / 9 > most) {
+      // 远处：只留大块的面
+      const n = P.length / 9, ar = Array.from({ length: n }, (_, t) => { const o = t * 9, a = P[o + 3] - P[o], b = P[o + 4] - P[o + 1], c = P[o + 5] - P[o + 2], d = P[o + 6] - P[o], e = P[o + 7] - P[o + 1], f = P[o + 8] - P[o + 2]; return [Math.hypot(b * f - c * e, c * d - a * f, a * e - b * d), t]; }).sort((x, y) => y[0] - x[0]).slice(0, most).map(x => x[1]);
+      const pick = A => { const o = new Float32Array(ar.length * 9); ar.forEach((t, i) => o.set(A.subarray(t * 9, t * 9 + 9), i * 9)); return o; }; P = pick(P); N = pick(N); C = pick(C);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('tone', new THREE.BufferAttribute(C, 3));
+    return g;
+  }
   const TOWN_FS = `
 uniform sampler2D tC, tC2, tD; uniform vec4 hot; varying vec2 vUv; varying vec3 vW, vN, vTone; varying float vD, vId;
 vec4 get( float b ) { vec4 c = texture2D( tC, vUv, b ); if ( pmWin > 0.0 ) c = mix( c, texture2D( tC2, vUv, b ), pmWn( pmG( vW ) ) ); return c; }
@@ -428,18 +453,19 @@ void main() {
   gl_FragColor = vec4( o, 1.0 );
 }`;
   // 每种城的模型各画一遍「画家看到的最前面」：三维时判断哪一面画得到
-  function depthAtlas(models) {
-    const R = SG.Gfx.renderer, C = 160, rt = new THREE.WebGLRenderTarget(C * 10, C * 8, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false });
-    const sc = new THREE.Scene(), cam = new THREE.OrthographicCamera(-CX, CELL - CX, CELL - CY, -CY, -50, 50);
+  function depthAtlas(models, S) {
+    S = S || TOWNS;
+    const R = SG.Gfx.renderer, C = S.px, rt = new THREE.WebGLRenderTarget(C * S.nx, C * S.ny, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false });
+    const sc = new THREE.Scene(), cam = new THREE.OrthographicCamera(-S.cx, CELL - S.cx, CELL - S.cy, -S.cy, -50, 50);
     cam.position.set(0, SP * 10, CP * 10); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(true);
-    const mat = new THREE.ShaderMaterial({ vertexShader: `varying float vD; void main() { vD = ( position.y * ${SP.toFixed(6)} + position.z * ${CP.toFixed(6)} ) * 0.2 + 0.4; gl_Position = projectionMatrix * viewMatrix * vec4( position, 1.0 ); }`,
+    const mat = new THREE.ShaderMaterial({ vertexShader: `varying float vD; void main() { vec4 q = modelMatrix * vec4( position, 1.0 ); vD = ( q.y * ${SP.toFixed(6)} + q.z * ${CP.toFixed(6)} ) * 0.2 + 0.4; gl_Position = projectionMatrix * viewMatrix * q; }`,
       fragmentShader: 'varying float vD; void main() { float a = clamp( vD, 0.0, 0.9999 ) * 255.0; gl_FragColor = vec4( floor( a ) / 255.0, fract( a ), 0.0, 1.0 ); }', side: THREE.DoubleSide });
     const keepT = R.getRenderTarget(), auto = R.autoClear, col = new THREE.Color(), al = R.getClearAlpha(), sh = R.shadowMap.enabled; R.getClearColor(col);
     R.setRenderTarget(rt); R.setClearColor(0, 0); R.clear(); R.autoClear = false; R.shadowMap.enabled = false;
-    for (const [cell, geo] of models) {
-      const me = new THREE.Mesh(geo, mat); sc.add(me);
+    for (const [cell, geo, ry] of models) {
+      const me = new THREE.Mesh(geo, mat); me.rotation.y = ry || 0; sc.add(me);
       // 纹理从上往下数（flipY = false）：第 0 行在 v = 0
-      rt.viewport.set((cell % 10) * C, Math.floor(cell / 10) * C, C, C); cam.top = -CY; cam.bottom = CELL - CY; cam.updateProjectionMatrix();
+      rt.viewport.set((cell % S.nx) * C, Math.floor(cell / S.nx) * C, C, C); cam.top = -S.cy; cam.bottom = CELL - S.cy; cam.updateProjectionMatrix();
       R.setRenderTarget(rt); R.render(sc, cam); sc.remove(me);
     }
     R.setRenderTarget(keepT); R.autoClear = auto; R.setClearColor(col, al); R.shadowMap.enabled = sh; mat.dispose();
@@ -590,6 +616,11 @@ void main() {
     boats.sort((a, b) => b.length - a.length).slice(0, many(14)).forEach((L, i) => { const D = len(L); for (let k = 0; k < (L.length > 40 ? 2 : 1); k++) river.push({ L, D, s: rnd() * 50, v: rr(0.25, 0.5), n: ['boat', 'raft', 'fisher', 'boat', 'net'][(i + k) % 5], w: 0.95 }); });
     const ships = [], sea = (x, z) => map.surfaceY(x, z) < -1.2;
     for (let i = 0; i < many(400) && ships.length < many(11); i++) { const x = rr(SHEET.x0 + 6, SHEET.x1 - 6), z = rr(SHEET.z0 + 6, SHEET.z1 - 6), a = rr(2, 5), b = rr(1.5, 3.5); if (!sea(x, z) || !sea(x + a, z) || !sea(x - a, z) || !sea(x, z + b) || !sea(x, z - b) || ships.some(s => Math.hypot(s[0] - x, s[1] - z) < 9)) continue; const n = ['junk', 'ship', 'fisher', 'junk', 'boat'][ships.length % 5]; ships.push([x, z, a, b, rr(0.05, 0.09), n, n === 'junk' ? 2.1 : n === 'ship' ? 1.9 : 1.2]); }
+    // 海港外：进进出出的船
+    for (const d of (PM._docks || [])) if (d.sea) {
+      const a = d.dir * Math.PI / 4, ux = -Math.sin(a), uz = Math.cos(a);
+      for (const r of [3.6, 2.8]) { const x = d.x + ux * r, z = -d.z + uz * r; if (sea(x, z) && sea(x + 1.6, z) && sea(x - 1.6, z) && sea(x, z + 1) && sea(x, z - 1)) { ships.push([x, z, 1.5, 0.9, rr(0.05, 0.09) * (rnd() < 0.5 ? -1 : 1), d.kind === 3 ? 'junk' : 'ship', rr(1.0, 1.25)]); break; } }
+    }
     const farm = [];
     for (let i = 0; i < many(700) * (big ? 3 : 1) && farm.length < many(22); i++) { const x = rr(X0 + 23, X1 - 19), z = big ? rr(-40, 130) : rr(6, 96), t = map.terrainInfo(x, z); if ((t.farm || 0) > 0.6 && !t.water && map._cityNearDist(x, z) > 3.6 && !farm.some(f => Math.hypot(f[0] - x, f[1] - z) < 4)) farm.push([x, z]); }
     const cloud = Array.from({ length: many(12) }, (_, i) => [rnd() * (SHEET.w + 40), rr(SHEET.z0 + 4, SHEET.z1 - 4), rr(9, 13), rr(12, 22), rr(0.30, 0.7), [1, 3, 0, 2, 3, 1, 0, 3, 2, 1, 0, 3][i % 12]]);
@@ -618,14 +649,14 @@ void main() {
       if (!this.supports(region)) return false;
       const R = REG[region || 'china'];
       try {
-        const q = seasonOf(month), jobs = [file('base'), file('towns0')];
+        const q = seasonOf(month), jobs = [file('base'), file('towns0')].concat(DOCKS ? file('ports0') : []);
         if (R.tiles) jobs.push(file('base', R.dir));
         SHEET = R; drop(k => k.replace(/\d$/, '') === R.key);
         if (!R.tiles) tileFree(); else tileSetup();
         const [t] = await Promise.all([sheet(q, R)].concat(jobs));
         this._q = this._q2 = q; U.pmQ.value = U.pmQ2.value = t; U.pmMix.value = 0; U.pmWin.value = q === 3 ? 1 : 0;
         U.pmR.value.set(R.x0, R.zc, 1 / R.w, SP / R.h); U.pmSw.value = R.tiles ? 1 : 0; U.pmO.value.x = R.tiles ? 1 : 0; U.pmD.value = TL.tex || none; U.pmI.value = TL.idx || blank;
-        if (!this._tx) { const [life, towns] = await Promise.all([picture('life', { alpha: true }), picture('towns0', { alpha: true })]); this._tx = { life, towns }; townU.tC.value = townU.tC2.value = towns; }
+        if (!this._tx) { const [life, towns] = await Promise.all([picture('life', { alpha: true }), picture('towns0', { alpha: true })]); this._tx = { life, towns }; townU.tC.value = townU.tC2.value = towns; if (DOCKS) portU.tC.value = portU.tC2.value = this._tx.ports = await picture('ports0', { alpha: true }); }
         const X = this._rx = this._tx[R.key] || (this._tx[R.key] = {});
         if (!X.mask) [X.mask, X.trees] = await Promise.all([picture(R.key + '-mask', { mip: false }), picture(R.atlas[0], { alpha: true })]);
         U.pmM.value = X.mask;
@@ -639,7 +670,7 @@ void main() {
     },
     async _snow() {
       const X = this._rx, key = SHEET.atlas[1];
-      if (!this._tx.snow) { await file('towns1'); this._tx.snow = townU.tC2.value = await picture('towns1', { alpha: true }); }
+      if (!this._tx.snow) { await file('towns1'); this._tx.snow = townU.tC2.value = await picture('towns1', { alpha: true }); if (DOCKS) { await file('ports1'); portU.tC2.value = await picture('ports1', { alpha: true }); } }
       if (!X.treesW) X.treesW = await picture(key, { alpha: true });
       if (this.trees) this.trees.userData.mat.uniforms.tB.value = this._rx.treesW;
     },
@@ -650,13 +681,13 @@ void main() {
       this._map = map; map._painted = true;
       const hid = this._hid = new THREE.Group(); hid.name = 'PmHidden'; hid.visible = false;
       const only3 = this._only3 = [];
-      const wm = this._wm = waterMaterial(), pm3 = propMaterial(true), pmF = propMaterial(false); pmF.transparent = true;
+      const wm = this._wm = waterMaterial(), pm3 = propMaterial(true), pmB = propMaterial('look'), pmF = propMaterial(false); pmF.transparent = true;
       for (const c of root.children.slice()) {
         if (/^(Trees|TreeSprites|Rocks|RocksFar|Shrubs|ShrubsFar|Villages|VillagesFar|Roads|Grass|Flowers|Cities|CitiesFar|SelectRing|Cloud|CityGlow)$/.test(c.name)) { hid.add(c); continue; }
         if (/^(Terrain|SeaBed|Water|WaterFar|Bridges|Passes)$|^LPProp/.test(c.name)) only3.push(c);
         if (c.name === 'SeaLanes') { c.material.uniforms.uOpacity.value = 0.34; c.material.uniforms.uW.value = 0.1; }      // 航线：淡淡的虚线
         if (/^Water/.test(c.name)) c.traverse(o => { if (o.isMesh) o.material = wm; });
-        if (/^(Bridges|Passes)$|^LPProp/.test(c.name)) c.traverse(o => { if (!o.isMesh) return; if (isInk(o)) o.visible = false; else if (o.geometry.attributes.color) o.material = pm3; });
+        if (/^(Bridges|Passes)$|^LPProp/.test(c.name)) c.traverse(o => { if (!o.isMesh) return; if (isInk(o)) o.visible = false; else if (o.geometry.attributes.color) o.material = c.name === 'Bridges' ? pmB : pm3; });
       }
       root.add(hid);
       patchTerrain(map._lod && map._lod.mat);
@@ -678,6 +709,10 @@ void main() {
       this._towns = new Map(towns.map(t => [t.id, t]));
       this.sprites = townSprites(towns); g.add(this.sprites); this.halo = haloMesh(this.sprites); g.add(this.halo);
       this._tagAt = null;
+      // 码头与海港
+      this._docks = []; this._ports = []; this.portSprites = null; if (this._portDepth) { this._portDepth.dispose(); this._portDepth = null; }
+      if (DOCKS) for (const cv of map.cities.values()) { const p = SG.Ports.of(cv.city); if (p) this._docks.push({ id: cv.city.id, x: p.x, y: 0.02, z: -p.y, size: p.sea ? 1.75 : 1.4, dir: p.dir, sea: p.sea, kind: p.kind, cell: p.kind * DOCKS.nx + p.dir }); }
+      if (this._docks.length) { this._docks.sort((p, q) => p.z - q.z); this.portSprites = townSprites(this._docks, DOCKS); g.add(this.portSprites); }
       this._order = towns.map(t => t.id); if (SG.G) this.owners(SG.G);
       const solid = this.solid = new THREE.Group(); solid.name = 'PmSolid'; g.add(solid);
       const seen = [], mt = new THREE.Matrix4(), qt = new THREE.Quaternion();
@@ -695,6 +730,16 @@ void main() {
         seen.push([k.cell, geo]);
       }
       this._depth = depthAtlas(seen); townU.tD.value = this._depth.texture;
+      if (this._docks.length) {
+        const cells = new Map(), mat = shader(PORT_VS, TOWN_FS, { side: THREE.DoubleSide }, portU), byKind = new Map();
+        for (const d of this._docks) { if (!byKind.has(d.kind)) byKind.set(d.kind, []); byKind.get(d.kind).push(d); }
+        for (const [kind, L] of byKind) {
+          const m = SG.Ports.model(kind), n = L.length, near = portGeometry(m), mk = geo => { const im = new THREE.InstancedMesh(geo, mat, n); geo.setAttribute('cid', new THREE.InstancedBufferAttribute(new Float32Array(n), 1)); geo.setAttribute('icell', new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4)); im.frustumCulled = false; im.count = 0; solid.add(im); return im; };
+          for (const d of L) if (!cells.has(d.cell)) cells.set(d.cell, [d.cell, near, d.dir * Math.PI / 4]);
+          this._ports.push({ near: mk(near), far: mk(portGeometry(m, 460)), key: '', list: L.map(d => ({ d, far: false, m: new THREE.Matrix4().makeScale(d.size, d.size, d.size).setPosition(d.x, d.y, d.z), c: [d.cell % DOCKS.nx, Math.floor(d.cell / DOCKS.nx), Math.cos(d.dir * Math.PI / 4), Math.sin(d.dir * Math.PI / 4)] })) });
+        }
+        this._portDepth = depthAtlas([...cells.values()], DOCKS); portU.tD.value = this._portDepth.texture;
+      }
       this._plan = plan(map); this.life = lifeMesh(this._tx.life); g.add(this.life);
       if (map._rings) {
         // 归属：城下一圈柔光（势力色），不画线
@@ -710,7 +755,7 @@ void main() {
     detach() {
       if (!this._map) return;
       this.ready = false; this._map._painted = false; this._map = null;
-      if (this._depth) { this._depth.dispose(); this._depth = null; }
+      if (this._depth) { this._depth.dispose(); this._depth = null; } if (this._portDepth) { this._portDepth.dispose(); this._portDepth = null; }
       if (this.group) { if (this.group.parent) this.group.parent.remove(this.group); this.group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.dispose) o.material.dispose(); } }); this.group = null; }
     },
     look: lookOf,
@@ -813,6 +858,12 @@ void main() {
         const fill = (im, L) => { L.forEach((o, i) => { im.setMatrixAt(i, o.m); im.geometry.attributes.cid.array[i] = o.t.id; }); im.count = L.length; im.instanceMatrix.needsUpdate = true; im.geometry.attributes.cid.needsUpdate = true; im.visible = L.length > 0; };
         fill(k.near, a); fill(k.far, b.concat(a, c)); k.far.userData.far = b.length;
       }
+      for (const k of this._ports) {
+        const a = [], b = [];
+        for (const o of k.list) { _sp.center.set(o.d.x, 0.4, o.d.z); _sp.radius = 1.6; if (!_fr.intersectsSphere(_sp)) continue; const d = _sp.center.distanceTo(e); o.far = d > (o.far ? 44 : 48); (o.far ? b : a).push(o); }
+        const key = a.map(o => o.d.id).join() + '|' + b.map(o => o.d.id).join(); if (key === k.key) continue; k.key = key;
+        for (const [im, L] of [[k.near, a], [k.far, b]]) { const A = im.geometry.attributes; L.forEach((o, i) => { im.setMatrixAt(i, o.m); A.cid.array[i] = o.d.id; A.icell.array.set(o.c, i * 4); }); im.count = L.length; im.visible = L.length > 0; im.instanceMatrix.needsUpdate = A.cid.needsUpdate = A.icell.needsUpdate = true; }
+      }
     },
     // 哪些城是自己的（沿轮廓有金光）
     owners(state) {
@@ -827,6 +878,7 @@ void main() {
       const en = !!(SG.I18n && SG.I18n.isEn && SG.I18n.isEn()), T = [...this._towns.values()], own = SG.G ? SG.G.player : -1, done = [], out = new Map();
       const hit = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
       const box = T.map(t => [t.x - t.size * 1.05, t.z * SP - t.size * 1.0, t.x + t.size * 1.05, t.z * SP + t.size * 0.86]);
+      const dk = (this._docks || []).map(d => [d.x - 0.95, d.z * SP - 0.95, d.x + 0.95, d.z * SP + 0.75]);
       const at = (t, k) => {
         const n = String(t.cv.city.name), w = (en ? SG.I18n.t(n).length * 0.34 + 1.0 : n.length * 0.62 + 1.0) + (t.cv.city.owner === own ? 1.6 : 0), h = 1.0, y = t.z * SP, z = t.size;
         return k === 0 ? [t.x - w / 2, y + z * 0.86, t.x + w / 2, y + z * 0.86 + h] : k === 1 ? [t.x - w / 2, y - z - h, t.x + w / 2, y - z] : k === 2 ? [t.x - z * 1.02 - w, y - h / 2, t.x - z * 1.02, y + h / 2] : [t.x + z * 1.02, y - h / 2, t.x + z * 1.02 + w, y + h / 2];
@@ -837,6 +889,7 @@ void main() {
         for (let k = 0; k < 4; k++) {
           const b = at(t, k); let c = [0, 0.35, 0.55, 0.5][k];
           for (let j = 0; j < T.length; j++) if (j !== i) { if (Math.abs(T[j].x - t.x) > 14) continue; c += hit(b, box[j]) * 1.5; if (done[j]) c += hit(b, done[j]) * 2; }
+          for (const q of dk) if (Math.abs(q[0] + 0.95 - t.x) < 14) c += hit(b, q) * 1.4;
           if (c < low) { low = c; best = k; }
         }
         done[i] = at(t, best); out.set(t.id, best);
@@ -873,7 +926,7 @@ void main() {
       this._flat.visible = flat;
       for (const o of this._only3) o.visible = !flat;
       this.trees.visible = this.solid.visible = !flat;
-      const f = 1 - smooth(0.0, 0.10, this.m); this.sprites.visible = f > 0.002; this.sprites.material.uniforms.fade.value = f;
+      const f = 1 - smooth(0.0, 0.10, this.m); this.sprites.visible = f > 0.002; this.sprites.material.uniforms.fade.value = f; if (this.portSprites) { this.portSprites.visible = f > 0.002; this.portSprites.material.uniforms.fade.value = f; }
       this.halo.visible = !flat; this.halo.material.uniforms.fade.value = 1 - f;
       U.pmK.value = 1 - smooth(0.05, 0.62, this.m);
     },
