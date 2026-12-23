@@ -9,7 +9,7 @@
    · 对话的打字机：新出的字不是一下子跳出来，而是墨色化开地淡入（js/ui.js 的 typewriter 调 SG.Brush.tail）。
    · 转场：三维场景切换（进出战场、合战、单挑、城景）时，画面先被一片墨盖住，墨再化开露出新场景
      （SG.InkPost.wipe：就在全屏水墨化的那一遍着色器里做，不另铺一层）。
-   样式在 css/ink-fx.css（全部以 html.sg-ink 开头）。减少动态（prefers-reduced-motion）时都不做。
+   样式在 css/jade.css。减少动态（prefers-reduced-motion）时都不做。
 
    公开接口
      SG.Brush.write(el, opts) → 毫秒（写完要多久；0 = 没写）   opts：{ step 每字间隔 ms, dur 每字 ms, delay, keep 不还原 }

@@ -5321,7 +5321,7 @@ void main() {
 
     _updateFlags() {
       const flags = this._flags;
-      if (!flags) return;
+      if (!flags || !flags.visible) return;
       for (const cv of this.cities.values()) {
         const fi = this._flagInfo[cv.city.id];
         if (!fi.visible) { flags.setMatrixAt(cv.city.id, ZERO_MATRIX); continue; }

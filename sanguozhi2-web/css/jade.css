@@ -1152,6 +1152,16 @@ html:not(.sg-short) .sg-gens-bar .sg-select { flex: 0 1 7.4rem; min-width: 0; } 
 html.sg-cityview .sg-home, html.sg-cityview .sg-ctl { display: none !important; }
 .sg-nav .sg-btn.k-icon.is-on { filter: brightness(1.2) drop-shadow(0 0 10px rgba(255, 214, 120, .7)); }
 .sg-ctl { position: absolute; left: 1.1rem; top: 8.6rem; bottom: 9.4rem; width: 21.5rem; z-index: 6; display: flex; flex-direction: column; pointer-events: auto; opacity: 0; visibility: hidden; transform: translateX(-108%); transition: transform .42s cubic-bezier(.2, 1, .3, 1), opacity .25s, visibility 0s .42s; }
+/* 指着的城：小名片 */
+.sg-cc { position: fixed; left: 0; top: 0; z-index: 30; width: 19.5rem; box-sizing: border-box; padding: .75rem .9rem .85rem; border-radius: 14px; color: #fdf3da; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .14s, visibility 0s .14s;
+  background: linear-gradient(105deg, color-mix(in srgb, var(--fc) 34%, rgba(14, 54, 51, .97)), rgba(12, 46, 45, .97) 42%, rgba(6, 27, 28, .97)); box-shadow: 0 14px 32px rgba(0, 0, 0, .55), 0 0 26px color-mix(in srgb, var(--fc) 38%, transparent), inset 0 1px 0 rgba(200, 244, 220, .18); }
+.sg-cc.is-on { opacity: 1; visibility: visible; transition: opacity .14s; }
+.sg-cc-h { display: flex; align-items: center; gap: .65rem; } .sg-cc-h > div { min-width: 0; display: grid; gap: .1rem; }
+.sg-cc-flag { flex: none; display: grid; place-items: center; width: 2.7rem; height: 2.7rem; background: linear-gradient(100deg, color-mix(in srgb, var(--fc) 86%, #fff), var(--fc)); color: #fff6dc; font: 700 1.9rem/1 "SG Kai", "KaiTi", "STKaiti", serif; font-style: normal; text-shadow: 0 0 2px #000, 0 1px 3px rgba(0, 0, 0, .8); clip-path: polygon(0 0, 100% 0, 88% 50%, 100% 100%, 0 100%); }
+.sg-cc-n { font: 400 1.65rem/1.1 "SG Hand", "SG Kai", "STKaiti", "KaiTi", serif; color: #ffe6ac; text-shadow: 0 2px 4px #000; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sg-cc-lv { font: 400 .98rem/1.2 var(--f-item); color: #bfe6cd; }
+.sg-cc-p { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem 1rem; margin: .6rem 0 .65rem; } .sg-cc-who { display: flex; align-items: center; gap: .5rem; min-width: 0; } .sg-cc-who > span { display: grid; min-width: 0; }
+.sg-cc-who small, .sg-cc-i small { font: 400 .82rem/1.15 var(--f-item); color: #b9b497; } .sg-cc-who b { font: 700 1.05rem/1.2 var(--f-item); color: #fdf3da; } .sg-cc-who .sg-frame { flex: none; border: 0; box-shadow: 0 0 0 2px rgba(5, 20, 20, .85); }
+.sg-cc-g { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: .5rem .6rem; padding-top: .6rem; border-top: 1px solid rgba(190, 240, 214, .16); } .sg-cc-i { display: flex; align-items: center; gap: .3rem; } .sg-cc-i > span { display: grid; } .sg-cc-i .ico { width: 1.8rem; height: 1.8rem; flex: none; } .sg-cc-i b { font: 700 1.05rem/1.15 var(--f-num); color: #fff; }
 .sg-ctl.is-many { width: min(42rem, 62vw); } .sg-ctl.is-many .sg-ct-main b { font-size: 1.32rem; } .sg-ctl.is-many .sg-ct-st { gap: .4rem; } .sg-ctl.is-many .sg-ct-pic { width: 5.9rem; height: 5.9rem; margin: -.3rem -.25rem -.3rem -.45rem; }
 .sg-ctl.is-open { opacity: 1; visibility: visible; transform: none; transition: transform .42s cubic-bezier(.2, 1, .3, 1), opacity .25s; }
 html.sg-ctl-open .sg-agenda { opacity: 0; pointer-events: none; }

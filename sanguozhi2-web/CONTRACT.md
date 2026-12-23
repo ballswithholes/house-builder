@@ -405,7 +405,7 @@ WebGL (Node tests) `bust()` returns `null` and `SG.Portrait` draws the old 2D po
 restores the two LP globals that are not reset per scene (`lpView`, wind). `tests/avatars.html` shows a sheet
 (`names`, `all=1&from=&n=`, `sizes`, `mood`, `flip`, `frame=0`, `off=1` for the 2D fallback).
 
-### Ink-wash look (v7): `js/ink-post.js`, `js/brush-fx.js`, `css/ink-fx.css`
+### Ink-wash look (v7): `js/ink-post.js`, `js/brush-fx.js`
 
 The whole game is drawn as Chinese ink and wash. Shared colours: rice paper `#EFE6D2`, darker paper `#E2D5B8`,
 ink `#1E1A19`, seal red `#B8392A` (`SG.InkPost.PAPER / PAPER2 / INK / ZHU`, CSS `--ink-paper / --ink-paper2 /
@@ -427,13 +427,6 @@ ink `#1E1A19`, seal red `#B8392A` (`SG.InkPost.PAPER / PAPER2 / INK / ZHU`, CSS 
   applies it to every element matching `SG.Brush.SELECTORS` when it enters the document or its text is replaced —
   add a selector there for new headline text; wrap a subtree in `.sg-no-brush` to opt out. The dialogue typewriter
   uses `SG.Brush.tail(char)`. `SG.Brush.reveal(sec)` = `SG.InkPost.wipe`.
-- **`css/ink-fx.css`** (generated: edit `tools/ink-fx.tpl.css`, run `python3 tools/ink-fx-build.py`): the brush
-  animation classes, calligraphy styling of announcement text (banners, duel announcer, special-move cut-ins,
-  clash pops, event-card titles), event cards as paper scrolls with muted pigment, the scroll-unroll animation of
-  modals, and the brush-stroke / ink-blot images as CSS variables (`--ink-stroke`, `--ink-stroke-red`,
-  `--ink-stroke-paper`, `--ink-stroke-solid`, `--ink-blot`, `--ink-blot-red`). All rules start with `html.sg-ink`
-  so they outrank styles injected by JS modules. Panel, button and HUD skins live in `css/ui-ink.css`.
-- `tests/ink-fx.html?t=ms` freezes the brush animations at a moment for screenshots.
 
 Battle board: `Balance.BattleW × BattleH` is 22 × 16 (was 18 × 13) and `BattleDays` 33 (was 30). Nothing may
 assume a board size — read `model.W / model.H`. The Node fallback terrain keeps the river at the same distance

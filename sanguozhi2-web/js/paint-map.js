@@ -28,7 +28,7 @@
   for (const k in REG) { const e = REG[k]; e.z0 = e.zc - e.h / 2 / SP; e.z1 = e.zc + e.h / 2 / SP; e.cx = (e.x0 + e.x1) / 2; }
   let SHEET = REG.china;
   const LIFE = {"foot0":[6,6,204,220],"foot1":[218,6,204,220],"junk":[430,6,236,202],"cloud5":[674,6,420,191],"cloud2":[1102,6,420,187],"cloud1":[1530,6,420,182],"horse0":[6,234,236,168],"horse1":[250,234,236,168],"rider0":[494,234,190,155],"rider1":[692,234,190,155],"cloud4":[890,234,420,147],"boat":[1318,234,190,145],"cloud3":[1516,234,420,141],"flock0":[6,410,236,134],"flock1":[250,410,236,134],"ship":[494,410,190,127],"fisher":[692,410,190,114],"cloud0":[890,410,420,110],"van0":[1318,410,236,109],"van1":[1562,410,236,109],"cart0":[1806,410,190,104],"net":[6,552,190,97],"raft":[204,552,190,92],"plow0":[402,552,190,79],"plow1":[600,552,190,79]};
-  const _fr = new THREE.Frustum(), _pm = new THREE.Matrix4(), _sp = new THREE.Sphere();
+  const _tp = new THREE.Vector3(), _fr = new THREE.Frustum(), _pm = new THREE.Matrix4(), _sp = new THREE.Sphere();
   const mix = (a, b, t) => a + (b - a) * t, clamp = M.clamp;
   const smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
   const ease = v => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
@@ -346,13 +346,19 @@ void main() {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); g.setAttribute('cid', new THREE.Float32BufferAttribute(X, 1)); g.setIndex(I);
     g.setAttribute('own', new THREE.Float32BufferAttribute(O, 1)); g.setAttribute('cuv', new THREE.Float32BufferAttribute(C, 2));
-    const mat = shader('attribute float cid, own; varying vec2 vUv; varying vec3 vW; varying float vId, vOwn; void main() { vUv = uv; vId = cid; vOwn = own; vW = position; gl_Position = projectionMatrix * viewMatrix * vec4( position, 1.0 ); }', `
+    const mat = shader(`attribute float cid, own; attribute vec2 cuv; uniform vec4 hot; varying vec2 vUv; varying vec3 vW; varying float vId, vOwn;
+void main() {
+  vUv = uv; vId = cid; vOwn = own; vW = position; float up = abs( cid - hot.z ) < 0.5 ? hot.w : 0.0;   // 指着的城：微微浮起、略大一点
+  vec3 p = position + ( cuv.x * vec3( 1.0, 0.0, 0.0 ) + ( cuv.y + 1.6 ) * vec3( 0.0, ${CP.toFixed(5)}, ${(-SP).toFixed(5)} ) ) * 0.055 * up;
+  gl_Position = projectionMatrix * viewMatrix * vec4( p, 1.0 );
+}`, `
 uniform sampler2D tC, tC2; uniform vec4 hot; uniform float fade; varying vec2 vUv; varying vec3 vW; varying float vId, vOwn;
 vec4 get( float b ) { vec4 c = texture2D( tC, vUv, b ); if ( pmWin > 0.0 ) c = mix( c, texture2D( tC2, vUv, b ), pmWn( pmG( vW ) ) ); return c; }
 void main() {
   vec4 c = get( -0.3 ); vec2 g = pmG( vW );
   float me = abs( vId - hot.x ) < 0.5 ? hot.y : abs( vId - hot.z ) < 0.5 ? hot.w : 0.0;
-  c.rgb = pmLamp( pmDrift( c.rgb, g ), vUv, pmTint ) * ( 1.0 + 0.10 * me );
+  float hv = abs( vId - hot.z ) < 0.5 ? hot.w : 0.0;
+  c.rgb = pmLamp( pmDrift( c.rgb, g ), vUv, pmTint ) * ( 1.0 + 0.10 * me + 0.10 * hv );
   if ( pmNit > 0.01 ) { float h = smoothstep( 0.05, 0.9, get( 4.6 ).a ) * ( 1.0 - c.a ) * pmNit; c = vec4( c.rgb + vec3( 0.80, 0.46, 0.18 ) * h * 0.34, c.a + h * 0.12 ); }
   if ( me < 0.01 || abs( vId - hot.x ) > 0.5 ) c.rgb = pmDim( c.rgb, g );
   if ( vOwn > 0.0 ) {
@@ -360,7 +366,11 @@ void main() {
     float o = 1.0 - c.a, w = get( 2.4 ).a, rim = smoothstep( 0.10, 0.42, w ) * o, halo = smoothstep( 0.03, 0.8, get( 3.4 ).a * 0.55 + get( 4.6 ).a * 0.75 ) * o, br = 0.88 + 0.12 * sin( pmT * 1.1 + vId );
     c = vec4( c.rgb + ( vec3( 0.96, 0.78, 0.40 ) * rim * 0.62 + vec3( 0.98, 0.68, 0.28 ) * halo * 0.34 ) * br, c.a + rim * 0.42 + halo * 0.10 );
   }
-  if ( me > 0.0 ) {
+  if ( hv > 0.0 ) {
+    // 指着的城：沿轮廓一道亮边，外面一圈象牙色的光
+    float o = 1.0 - c.a, rim = smoothstep( 0.06, 0.30, get( 2.6 ).a ) * o, gl = smoothstep( 0.02, 0.75, get( 3.6 ).a * 0.55 + get( 4.8 ).a * 0.8 ) * o;
+    c = vec4( c.rgb + ( vec3( 1.0, 0.95, 0.78 ) * rim * 0.95 + vec3( 1.0, 0.86, 0.52 ) * gl * 0.75 ) * hv, c.a + ( rim * 0.6 + gl * 0.25 ) * hv );
+  } else if ( me > 0.0 ) {
     // 沿着城墙的一圈柔光
     float w = get( 3.2 ).a * 0.6 + get( 4.4 ).a * 0.7, q = smoothstep( 0.06, 0.75, w ) * ( 1.0 - c.a ) * me * ( 0.86 + 0.14 * sin( pmT * 2.2 ) );
     c = vec4( c.rgb + vec3( 0.98, 0.84, 0.46 ) * q * 0.8, c.a + q * 0.42 );
@@ -377,13 +387,22 @@ void main() {
     for (let i = 0; i < n; i++) { const u = C.array[i * 2], v = C.array[i * 2 + 1]; P[i * 3] -= u; P[i * 3 + 1] -= v * CP; P[i * 3 + 2] += v * SP; }
     g.setAttribute('position', new THREE.BufferAttribute(P, 3)); for (const k of ['uv', 'cid', 'own', 'cuv']) g.setAttribute(k, s.attributes[k]); g.setIndex(s.index);
     const m = new THREE.Mesh(g, shader(`
-attribute float cid, own; attribute vec2 cuv; varying vec2 vUv; varying float vId;
+attribute float cid, own; attribute vec2 cuv; uniform vec4 hot; varying vec2 vUv; varying float vId, vH, vO;
 void main() {
-  vUv = uv; vId = cid; vec3 R = vec3( viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0] ), V = vec3( viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1] );
-  gl_Position = own > 0.0 ? projectionMatrix * viewMatrix * vec4( position + cuv.x * R + cuv.y * V, 1.0 ) : vec4( 2.0, 2.0, 2.0, 1.0 );
+  vUv = uv; vId = cid; vO = own; vH = abs( cid - hot.z ) < 0.5 ? hot.w : 0.0; vec3 R = vec3( viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0] ), V = vec3( viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1] );
+  if ( own < 0.5 && vH < 0.001 ) { gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 ); return; }
+  // 光铺在城四周的地上：深浅按地面算，城挡得住它，地挡不住它
+  vec3 B = vec3( viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2] ), p = position + ( cuv.x * R + cuv.y * V ) * ( 1.0 + 0.10 * vH );
+  vec4 d = projectionMatrix * viewMatrix * vec4( p + B * ( ( 0.15 - ( p.y - position.y ) ) / max( B.y, 0.25 ) + 0.7 ), 1.0 );
+  gl_Position = projectionMatrix * viewMatrix * vec4( p, 1.0 ); gl_Position.z = d.z / d.w * gl_Position.w;
 }`, `
-uniform sampler2D tC; uniform float fade; varying vec2 vUv; varying float vId;
-void main() { float a = texture2D( tC, vUv, 3.0 ).a * 0.5 + texture2D( tC, vUv, 4.6 ).a * 0.8; gl_FragColor = vec4( vec3( 1.0, 0.72, 0.30 ) * smoothstep( 0.04, 0.9, a ) * ( 1.0 - texture2D( tC, vUv, 1.6 ).a ) * 0.75 * fade * ( 0.88 + 0.12 * sin( pmT * 1.1 + vId ) ), 0.0 ); }`,
+uniform sampler2D tC; uniform float fade; varying vec2 vUv; varying float vId, vH, vO;
+void main() {
+  float a = texture2D( tC, vUv, 3.0 ).a * 0.5 + texture2D( tC, vUv, 4.6 ).a * 0.8, o = 1.0 - texture2D( tC, vUv, 1.6 ).a, br = 0.88 + 0.12 * sin( pmT * 1.1 + vId );
+  vec3 c = vec3( 1.0, 0.72, 0.30 ) * smoothstep( 0.04, 0.9, a ) * o * 0.75 * br * step( 0.5, vO );
+  c = mix( c, ( vec3( 1.0, 0.95, 0.78 ) * smoothstep( 0.06, 0.30, texture2D( tC, vUv, 2.6 ).a ) * 0.9 + vec3( 1.0, 0.86, 0.52 ) * smoothstep( 0.02, 0.75, a ) * 0.8 ) * o, vH );
+  gl_FragColor = vec4( c * fade, max( c.r, 0.0 ) * 0.35 * fade * vH );
+}`,
       { transparent: true, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthWrite: false, side: THREE.DoubleSide }, Object.assign({ fade: { value: 0 } }, townU)));
     m.name = 'PmHalo'; m.frustumCulled = false; m.renderOrder = 2; m.visible = false;
     return m;
@@ -416,12 +435,13 @@ void main() { float a = texture2D( tC, vUv, 3.0 ).a * 0.5 + texture2D( tC, vUv, 
     return g;
   }
   const TOWN_VS = `
-attribute vec3 tone; attribute float cid; uniform vec2 cell; varying vec2 vUv; varying vec3 vW, vN, vTone; varying float vD, vId;
+attribute vec3 tone; attribute float cid; uniform vec2 cell; uniform vec4 hot; varying vec2 vUv; varying vec3 vW, vN, vTone; varying float vD, vId;
 void main() {
   vec3 q = position; vec4 w = modelMatrix * instanceMatrix * vec4( q, 1.0 );
   vUv = vec2( ( cell.x + ( q.x + ${CX.toFixed(2)} ) / ${CELL.toFixed(2)} ) / 10.0, ( cell.y + 1.0 - ( q.y * ${CP.toFixed(6)} - q.z * ${SP.toFixed(6)} + ${CY.toFixed(2)} ) / ${CELL.toFixed(2)} ) / 8.0 );
   vD = ( q.y * ${SP.toFixed(6)} + q.z * ${CP.toFixed(6)} ) * 0.2 + 0.4;
   vW = w.xyz; vN = normalize( mat3( modelMatrix ) * mat3( instanceMatrix ) * normal ); vTone = tone; vId = cid;
+  if ( abs( cid - hot.z ) < 0.5 ) { w.xyz += ( w.xyz - instanceMatrix[3].xyz ) * 0.055 * hot.w; w.y += 0.12 * hot.w; }
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
   // 码头：样式相同的共用一个模型，朝向与画格随实例走
@@ -461,7 +481,7 @@ void main() {
   vec3 o = pmFar( mix( own, paint * mix( 1.0, 0.86 + 0.2 * sun, 0.6 * ( 1.0 - pmK ) ), max( see, pmK ) ), vW );
   o = pmLamp( o, vUv, pmTint );
   float me = abs( vId - hot.x ) < 0.5 ? hot.y : abs( vId - hot.z ) < 0.5 ? hot.w : 0.0;
-  o = pmDrift( o, g ) * ( 1.0 + 0.10 * me ); if ( abs( vId - hot.x ) > 0.5 ) o = pmDim( o, g );
+  o = pmDrift( o, g ) * ( 1.0 + 0.10 * me + ( abs( vId - hot.z ) < 0.5 ? 0.12 * hot.w : 0.0 ) ); if ( abs( vId - hot.x ) > 0.5 ) o = pmDim( o, g );
   gl_FragColor = vec4( o, 1.0 );
 }`;
   // 每种城的模型各画一遍「画家看到的最前面」：三维时判断哪一面画得到
@@ -583,32 +603,73 @@ void main() {
     const m = new THREE.Mesh(g, mat); m.name = 'PmLife'; m.frustumCulled = false; m.renderOrder = 6; m.userData.ib = ib;
     return m;
   }
-  // 军旗：旗杆 + 随风的旗面（势力色），朝着镜头
-  function bannerMesh(col) {
-    const g = new THREE.PlaneGeometry(1, 1, 10, 1);
-    const m = new THREE.Mesh(g, shader(`
-uniform float pmT; varying vec2 q;
+  // 旗：旗杆 + 随风的旗面（势力色）+ 一个汉字（主君的姓），朝着镜头，哪个角度都看得清。城上与行军的旗同一种画法
+  // 姓取一个字：复姓取其中响亮的一字；外国之君用史书里的姓，没有就取国名里最有辨识的一字
+  const LORD = { goguryeo: '高', buyeo: '夫', baekje: '百', silla: '昔', gaya: '金', yamatai: '弥', kuna: '弓', xianbei: '鲜', dongxianbei: '素', wuhuan: '乌', xiongnu: '栾', kroraina: '鄯', khotan: '阗', kashgar: '疏', jushi: '车', linyi: '区', funan: '扶',
+    kushan: '贵', kshatrapa: '鲁', parthia: '安', persis: '波', iberia: '伊', hatra: '哈', osroene: '奥', saba: '萨', himyar: '希', hadramawt: '毛', aksum: '阿', roma: '罗', caledonia: '喀', marcomanni: '曼', iazyges: '雅', goths: '哥', bosporus: '博', baquates: '巴', vandals: '汪', eriu: '爱',
+    adiabene: '迪', characene: '卡', elymais: '埃', kinda: '达', kush: '库', satavahana: '乘', chola: '注', pandya: '潘', chera: '哲', lanka: '师', paratarajas: '帕', tuoba: '拓' };
+  const TWO = { 诸葛: '葛', 夏侯: '夏', 司马: '司', 太史: '史', 皇甫: '皇', 欧阳: '欧', 上官: '上', 令狐: '令', 淳于: '淳', 尉迟: '尉', 呼延: '呼', 慕容: '慕', 宇文: '宇', 东方: '东', 西门: '西', 独孤: '独' };
+  function charOf(f, G) {
+    if (!f) return ''; if (LORD[f.key]) return LORD[f.key];
+    const r = G && G.generals && G.generals[f.ruler], n = String((r && r.name) || f.name || ''), two = n.slice(0, 2);
+    return two === '公孙' ? n.charAt(2) || '公' : TWO[two] || n.charAt(0);
+  }
+  // 字帖：用到一个写一个（8 × 8 格）
+  const GN = 8, GP = 96; let glyphs = null;
+  function glyph(ch) {
+    if (!glyphs) {
+      const cv = document.createElement('canvas'); cv.width = cv.height = GN * GP;
+      const t = new THREE.CanvasTexture(cv); t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4;
+      glyphs = { cv, t, at: new Map(), x: cv.getContext('2d') };
+      const F = document.fonts; if (F && F.load) F.load('700 80px "SG Kai"', '刘曹孙').then(() => { const L = [...glyphs.at.entries()]; glyphs.x.clearRect(0, 0, cv.width, cv.height); for (const [c, i] of L) ink(c, i); }, () => {});
+    }
+    if (!ch) return 63;
+    let i = glyphs.at.get(ch); if (i == null) { i = glyphs.at.size % 63; glyphs.at.set(ch, i); ink(ch, i); }
+    return i;
+  }
+  function ink(ch, i) {
+    const x = glyphs.x, u = (i % GN) * GP, v = Math.floor(i / GN) * GP;
+    x.save(); x.beginPath(); x.rect(u, v, GP, GP); x.clip(); x.clearRect(u, v, GP, GP); x.font = '700 ' + (GP * 0.84) + 'px "SG Kai", "KaiTi", "STKaiti", serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = x.strokeStyle = '#fff'; x.lineWidth = GP * 0.035; x.lineJoin = 'round'; x.fillText(ch, u + GP / 2, v + GP * 0.53); x.strokeText(ch, u + GP / 2, v + GP * 0.53); x.restore();
+    glyphs.t.needsUpdate = true;
+  }
+  const FLAG_VS = `
+uniform float pmT; attribute vec4 at, tint; attribute float cell; varying vec2 q; varying vec4 vT; varying float vC, vP; varying vec3 vW;
 void main() {
-  q = uv; vec3 R = vec3( viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0] ), V = vec3( viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1] );
-  vec3 w = modelMatrix[3].xyz + R * ( uv.x * 1.7 - 0.06 ) + V * ( uv.y * 3.0 + sin( uv.x * 7.0 - pmT * 9.0 ) * 0.10 * uv.x );
-  gl_Position = projectionMatrix * viewMatrix * vec4( w, 1.0 ); gl_Position.z -= 0.004 * gl_Position.w;
-}`, `
-uniform vec3 col; uniform float a; varying vec2 q;
+  q = uv; vT = tint; vC = cell; vP = at.x * 1.7 + at.z;
+  vec3 R = vec3( viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0] ), V = vec3( viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1] );
+  vW = at.xyz + at.w * ( R * ( uv.x * 1.7 - 0.06 ) + V * ( uv.y * 3.0 + sin( uv.x * 6.0 - pmT * 5.0 + vP ) * 0.07 * uv.x ) );
+  gl_Position = projectionMatrix * viewMatrix * vec4( vW, 1.0 ); gl_Position.z -= 0.004 * gl_Position.w;
+}`, FLAG_FS = `
+uniform float a; uniform sampler2D tG; varying vec2 q; varying vec4 vT; varying float vC, vP; varying vec3 vW;
 void main() {
-  vec2 p = vec2( q.x * 1.7 - 0.06, q.y * 3.0 ); float s = 0.0; vec3 c = vec3( 0.0 );
-  float sw = sin( q.x * 7.0 - pmT * 9.0 );
+  if ( vT.a < 0.01 ) discard;
+  vec2 p = vec2( q.x * 1.7 - 0.06, q.y * 3.0 ); float s = 0.0; vec3 c = vec3( 0.0 ); float sw = sin( q.x * 6.0 - pmT * 5.0 + vP );
   if ( abs( p.x ) < 0.045 ) { s = 1.0; c = vec3( 0.36, 0.22, 0.12 ) * ( 1.0 - p.x * 8.0 ); if ( p.y > 2.86 ) c = vec3( 0.95, 0.76, 0.32 ); }
-  else if ( p.x > 0.0 && p.y > 1.55 + 0.30 * max( 0.0, 0.5 - abs( p.x - 1.62 ) ) && p.y < 2.75 && p.x < 1.58 - 0.38 * ( 1.0 - abs( ( p.y - 2.15 ) / 0.6 ) ) ) {
-    s = 1.0; float e = min( min( p.y - 1.55, 2.75 - p.y ), p.x );
-    c = col * ( 0.86 + 0.22 * sw ); if ( e < 0.09 ) c = mix( c, vec3( 0.96, 0.82, 0.46 ), 0.75 );
-    float r = length( p - vec2( 0.62, 2.15 ) ); if ( r < 0.30 && r > 0.21 ) c = mix( c, vec3( 0.99, 0.92, 0.72 ), 0.8 );
+  else if ( p.x > 0.0 && p.y > 1.40 && p.y < 2.76 && p.x < 1.58 - 0.26 * ( 1.0 - abs( ( p.y - 2.08 ) / 0.68 ) ) ) {
+    s = 1.0; float e = min( min( p.y - 1.40, 2.76 - p.y ), p.x ), l = dot( vT.rgb, vec3( 0.3, 0.59, 0.11 ) );
+    c = vT.rgb * ( 0.90 + 0.16 * sw ) * ( 0.94 + 0.10 * ( p.y - 1.4 ) );
+    if ( e < 0.07 ) c = mix( c, l > 0.62 ? vec3( 0.42, 0.30, 0.16 ) : vec3( 0.96, 0.84, 0.52 ), 0.6 );
+    vec2 g = ( p - vec2( 0.09, 1.47 ) ) / 1.22; g.y = 1.0 - g.y;
+    if ( g.x > 0.0 && g.x < 1.0 && g.y > 0.0 && g.y < 1.0 ) {
+      float m = texture2D( tG, ( vec2( mod( floor( vC + 0.5 ), 8.0 ), floor( floor( vC + 0.5 ) / 8.0 ) ) + g ) / 8.0 ).a;
+      c = mix( c, l > 0.62 ? vec3( 0.13, 0.09, 0.07 ) : vec3( 1.0, 0.96, 0.86 ), m );
+    }
   }
   if ( s < 0.5 ) discard;
-  gl_FragColor = vec4( c * pmTint, 1.0 ) * a;
-}`, { transparent: true, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthWrite: false, side: THREE.DoubleSide }, { col: { value: new THREE.Vector3(col.r, col.g, col.b) }, a: { value: 0 } }));
-    m.frustumCulled = false; m.renderOrder = 7;
-    return m;
+  gl_FragColor = vec4( pmDim( c * mix( vec3( 1.0 ), pmTint, 0.7 ), pmG( vW ) ), 1.0 ) * a;
+}`;
+  // list：[{ x, y, z, s }]，每面旗一个实例
+  function flagMesh(list) {
+    const b = new THREE.PlaneGeometry(1, 1, 10, 1), g = new THREE.InstancedBufferGeometry(), n = list.length; g.index = b.index; g.attributes.position = b.attributes.position; g.attributes.uv = b.attributes.uv; g.instanceCount = n;
+    const at = new Float32Array(n * 4); list.forEach((f, i) => at.set([f.x, f.y, f.z, f.s], i * 4));
+    for (const [k, a] of [['at', at], ['tint', new Float32Array(n * 4)], ['cell', new Float32Array(n)]]) g.setAttribute(k, new THREE.InstancedBufferAttribute(a, k === 'cell' ? 1 : 4));
+    glyph('');
+    const m = new THREE.Mesh(g, shader(FLAG_VS, FLAG_FS, { transparent: true, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthWrite: false, side: THREE.DoubleSide }, { a: { value: 1 }, tG: { value: glyphs.t } }));
+    m.frustumCulled = false; m.renderOrder = 7; m.name = 'PmFlags'; return m;
   }
+  function dye(m, i, col, ch) { const g = m.geometry.attributes; g.tint.array.set(col ? [col.r, col.g, col.b, 1] : [0, 0, 0, 0], i * 4); g.cell.array[i] = col ? glyph(ch) : 63; g.tint.needsUpdate = g.cell.needsUpdate = true; }
+  function bannerMesh(col, ch) { const m = flagMesh([{ x: 0, y: 0, z: 0, s: 1 }]); dye(m, 0, col, ch); m.material.uniforms.a.value = 0; return m; }
   function plan(map) {
     seed = 11;
     const roads = (map._roadLines || []).map(L => (Array.isArray(L) ? L : L.pts || L.xy || [])).map(L => (typeof L[0] === 'number' ? L.reduce((o, v, i) => (i & 1 ? o[o.length - 1].push(v) : o.push([v]), o), []) : L.map(p => [p[0] !== undefined ? p[0] : p.x, p[1] !== undefined ? p[1] : p.z]))).filter(L => L.length > 1);
@@ -695,13 +756,13 @@ void main() {
       this._map = map; map._painted = true;
       const hid = this._hid = new THREE.Group(); hid.name = 'PmHidden'; hid.visible = false;
       const only3 = this._only3 = [];
-      const wm = this._wm = waterMaterial(), pm3 = propMaterial(true), pmB = propMaterial('look'), pmF = propMaterial(false); pmF.transparent = true;
+      const wm = this._wm = waterMaterial(), pmB = propMaterial('look');
       for (const c of root.children.slice()) {
-        if (/^(Trees|TreeSprites|Rocks|RocksFar|Shrubs|ShrubsFar|Villages|VillagesFar|Roads|Grass|Flowers|Cities|CitiesFar|SelectRing|Cloud|CityGlow)$/.test(c.name)) { hid.add(c); continue; }
-        if (/^(Terrain|SeaBed|Water|WaterFar|Bridges|Passes)$|^LPProp/.test(c.name)) only3.push(c);
+        if (/^(Trees|TreeSprites|Rocks|RocksFar|Shrubs|ShrubsFar|Villages|VillagesFar|Roads|Grass|Flowers|Cities|CitiesFar|SelectRing|Cloud|CityGlow|Passes)$|^LPProp/.test(c.name)) { hid.add(c); continue; }
+        if (/^(Terrain|SeaBed|Water|WaterFar|Bridges)$/.test(c.name)) only3.push(c);
         if (c.name === 'SeaLanes') { c.material.uniforms.uOpacity.value = 0.34; c.material.uniforms.uW.value = 0.1; }      // 航线：淡淡的虚线
         if (/^Water/.test(c.name)) c.traverse(o => { if (o.isMesh) o.material = wm; });
-        if (/^(Bridges|Passes)$|^LPProp/.test(c.name)) c.traverse(o => { if (!o.isMesh) return; if (isInk(o)) o.visible = false; else if (o.geometry.attributes.color) o.material = c.name === 'Bridges' ? pmB : pm3; });
+        if (c.name === 'Bridges') c.traverse(o => { if (!o.isMesh) return; if (isInk(o)) o.visible = false; else if (o.geometry.attributes.color) o.material = pmB; });
       }
       root.add(hid);
       patchTerrain(map._lod && map._lod.mat);
@@ -761,7 +822,9 @@ void main() {
         gr.addColorStop(0, 'rgba(255,255,255,.1)'); gr.addColorStop(0.5, 'rgba(255,255,255,.2)'); gr.addColorStop(0.72, 'rgba(255,255,255,.95)'); gr.addColorStop(0.84, 'rgba(255,255,255,.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
         const rm = this._ringMat = map._rings.material = map._rings.material.clone(); rm.map = new THREE.CanvasTexture(cv);
       }
-      for (const ch of root.children) if (ch.name === 'Flags') ch.traverse(o => { if (!o.isMesh || !o.material) return; if (isInk(o)) o.visible = false; else { o.material = pmF; o.renderOrder = 4; o.castShadow = false; } });
+      // 旗：立在城的右后角
+      this.flags = flagMesh(this._order.map(id => { const t = this._towns.get(id); return { x: t.x + t.size * 0.78, y: t.y, z: t.z - t.size * 0.62, s: t.size * 0.62 }; })); g.add(this.flags); if (map._flags) map._flags.visible = false;
+      if (SG.G) this.owners(SG.G);
       root.add(g);
       this.ready = true; this.m = this.want = this._pref3() ? 1 : 0; this._turn = null; this._tone(0); this._show();
       return true;
@@ -772,7 +835,7 @@ void main() {
       if (this._depth) { this._depth.dispose(); this._depth = null; } if (this._portDepth) { this._portDepth.dispose(); this._portDepth = null; }
       if (this.group) { if (this.group.parent) this.group.parent.remove(this.group); this.group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.dispose) o.material.dispose(); } }); this.group = null; }
     },
-    look: lookOf,
+    look: lookOf, charOf,
     _pref3() { try { return localStorage.getItem('sg2.map3d') === '1'; } catch (e) { return false; } },
     onMode(fn) { this._cbs.push(fn); },
     toggle() { this.go(!(this.want > 0.5)); },
@@ -833,7 +896,7 @@ void main() {
         if (f || g) { L = []; for (let k = 0; k < q.length; k += 2) L.push([q[k], q[k + 1]]); if (g) L.reverse(); break; }
       }
       if (!L) L = [[a.mapX, a.mapY], [b.mapX, b.mapY]];
-      const D = len(L), sea = !!lane, w = { L, D, sea, t: 0, a: 0, flag: bannerMesh(SG.Gfx.color(color)) };
+      const D = len(L), sea = !!lane, w = { L, D, sea, t: 0, a: 0, flag: bannerMesh(SG.Gfx.color(color), charOf(SG.G && (SG.G.factions[a.city.owner] && SG.G.factions[a.city.owner].color === color ? SG.G.factions[a.city.owner] : SG.G.factions.find(f => f.color === color)), SG.G)) };
       this.group.add(w.flag); this._armies.add(w);
       const token = { cancelled: false }; map._marchers.add(token);
       let last = performance.now(); sec = Math.max(sec, 1.6);
@@ -853,7 +916,7 @@ void main() {
       if (!p.new) return;
       p.new = false;
       const id = p.on && !rig._dragging && rig.inputEnabled ? this._map.pick(p.x, p.y) : -1;
-      if (id !== this._hov) { this._hov = id; SG.Gfx.renderer.domElement.style.cursor = id >= 0 ? 'pointer' : ''; }
+      if (id !== this._hov) { this._hov = id; this._mouse = id; SG.Gfx.renderer.domElement.style.cursor = id >= 0 ? 'pointer' : ''; }
     },
     // 城的实体：画面外的不画，远的用简模
     _lod(rig) {
@@ -883,7 +946,8 @@ void main() {
     owners(state) {
       if (!this.sprites) return;
       const a = this.sprites.geometry.attributes.own;
-      this._order.forEach((id, i) => { const c = state.cities[id], v = c && c.owner === state.player ? 1 : 0; for (let k = 0; k < 4; k++) a.array[i * 4 + k] = v; });
+      this._order.forEach((id, i) => { const c = state.cities[id], v = c && c.owner === state.player ? 1 : 0; for (let k = 0; k < 4; k++) a.array[i * 4 + k] = v;
+        if (this.flags) { const f = c && c.owner >= 0 ? state.factions[c.owner] : null; dye(this.flags, i, f && SG.Gfx.color(f.color), charOf(f, state)); } });
       a.needsUpdate = true;
     },
     // 城脚下紧挨着别的城、上方却空着：城名改写在城的上方
@@ -929,6 +993,11 @@ void main() {
       }
       for (const id of ids) { const t = this._towns && this._towns.get(id); if (t && P.has(t.cell)) out.set(id, P.get(t.cell)); }
       return out;
+    },
+    // 城在哪里、画出来有多宽（像素，半宽）
+    townOf(id) {
+      const t = this._towns && this._towns.get(id), rig = SG.Game && SG.Game.rig; if (!t || !rig) return null;
+      return { pos: _tp.set(t.x, t.y + 0.5 * t.size, t.z), px: 1.15 * t.size * innerHeight / (2 * Math.tan(17 * M.deg2rad) * rig.distance) };
     },
     // 选中的城的下沿离城心多少像素（城名牌放在它下面）
     footPx(id) {
@@ -991,9 +1060,10 @@ void main() {
       const sel = this._towns.has(this._sel) ? this._sel : -1, hov = this._hov !== sel && this._towns.has(this._hov) ? this._hov : -1, H = townU.hot.value;
       if (sel >= 0 && H.x !== sel) { H.x = sel; this._glow = Math.min(this._glow, 0.25); }
       if (hov >= 0 && H.z !== hov) { H.z = hov; this._hg = 0; }
-      this._glow += ((sel >= 0 ? 1 : 0) - this._glow) * (1 - Math.exp(-dt * 6)); this._hg += ((hov >= 0 ? 0.6 : 0) - this._hg) * (1 - Math.exp(-dt * 9));
+      this._glow += ((sel >= 0 ? 1 : 0) - this._glow) * (1 - Math.exp(-dt * 6)); this._hg += ((hov >= 0 ? 1 : 0) - this._hg) * (1 - Math.exp(-dt * 10));
       if (sel < 0 && this._glow < 0.004) { this._glow = 0; H.x = -1; } if (hov < 0 && this._hg < 0.004) { this._hg = 0; H.z = -1; }
       H.y = this._glow; H.w = this._hg;
+      if (SG.CityCard) SG.CityCard.at(this._ptr && this._ptr.on && hov >= 0 && hov === this._mouse ? hov : -1, dt);
       const S = this._towns.get(H.x); if (S) U.pmSel.value.set(S.x, -S.z + (S.y - 1) * CT, 3.4 * S.size, this._glow); else U.pmSel.value.w = 0;
       // 雾：按镜头在三维视图里该在的位置算（画里镜头其实退到很远）
       const s = ease(this.m), eye = SG.Gfx.eye; if (eye) U.pmEye.value.copy(eye);
@@ -1037,7 +1107,7 @@ void main() {
         for (let i = 0; i < n; i++) {
           const d = clamp(k * (T + gap * (n - 1)) - i * gap, 0, T), [x, z, u, v] = along(w.L, w.D, Math.min(d, T - 0.01)), y = Math.max(w.sea ? 0 : 0.2, map.surfaceY(x, z)) + 0.03, fr = (t * 6 + i * 0.7) % 2 < 1 ? 0 : 1;
           put1(x, y, z, w.sea ? 2.3 : i ? 1.75 : 1.7, w.sea ? 'ship' : i ? 'foot' + fr : 'horse' + fr, vis, dir(u, v), 0.06, 0.002);
-          if (!i) { w.flag.position.set(x, y, -z); w.flag.material.uniforms.a.value = vis; }
+          if (!i) { w.flag.geometry.attributes.at.array.set([x, y, -z, 1]); w.flag.geometry.attributes.at.needsUpdate = true; w.flag.material.uniforms.a.value = vis; }
         }
       }
       if (sm > 0) for (const b of P.river) { const [x, z, u, v] = along(b.L, b.D, b.s + t * b.v); put1(x, 0.02 + Math.sin(t * 1.7 + b.s) * 0.02, z, b.w, b.n, town(x, z) * sm, dir(u, v)); }

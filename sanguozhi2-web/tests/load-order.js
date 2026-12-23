@@ -74,6 +74,7 @@ const DEPS = {
   'js/paint-map.js': ['js/core.js', 'js/map-view.js', 'js/ports.js', 'js/world-geo.js'],
   'js/paint-city.js': ['js/core.js'],
   'js/city-list.js': ['js/shell.js'],
+  'js/city-card.js': ['js/shell.js'],
   'js/paint-city-view.js': ['js/paint-city.js', 'js/city-layout.js', 'js/city-view.js'],
   'js/city-view.js': ['js/city-layout.js', 'js/city-kit.js', 'js/city-life.js', 'js/camera.js'],
   'js/specials.js': ['js/specials-data.js'],
