@@ -61,7 +61,7 @@
       this._dom(); this._input();
       PC.dress({ night: nightAt(this._hour()), mirror: (CL.hash(String(this.keyName)) >>> 3) & 1, grade: DUSTY[this.keyName] ? [1.05, 1.0, 0.92] : GRADE[ctx.skin] || [1, 1, 1], reveal: 0 });
       PC.start().then(() => { if (this.closed) return; this._layout(); PC.home(true); return this._show(); })
-        .then(ok => { if (this.closed || ok === false) return; PC.still(); this.ready = true; this.root.classList.add('is-in'); if (calm()) this.rev = 1; if (PC.pref3d != null ? PC.pref3d : SG.PaintMap && SG.PaintMap.want > 0.5) { PC.solid(true); this._viewFace(); } })
+        .then(ok => { if (this.closed || ok === false) return; PC.still(); this.ready = true; this.root.classList.add('is-in'); if (calm()) this.rev = 1; if (SG.City3D && (PC.pref3d != null ? PC.pref3d : SG.PaintMap && SG.PaintMap.want > 0.5)) { PC.solid(true); this._viewFace(); } })
         .catch(e => { console.warn('PaintCity: ' + e.message); if (!this.closed && o.onFail) o.onFail(); });
     }
     _hour() { return this.o.clockOf ? this.o.clockOf() : 10; }
@@ -96,8 +96,8 @@
       this._fill();
     }
     /** 画 ⇄ 立体：同一座城，镜头绕开或转正，中间没有任何跳变。 */
-    turn3d(v) { if (this.act || !this.ready) return; const on = v != null ? v : !PC.is3d; if (this.zone) this.leave(); PC.solid(on); PC.pref3d = on; sfx('ui-press-paper', 0.6); this._viewFace(); }
-    _viewFace() { const b = this.viewBtn, on = PC.is3d; if (!b) return; b.classList.toggle('is-3d', on); b.lastChild.textContent = on ? '画卷' : '立体'; b.setAttribute('aria-label', on ? '画卷' : '立体'); b.dataset.key = 'L'; }
+    turn3d(v) { if (this.act || !this.ready || !SG.City3D) return; const on = v != null ? v : !PC.is3d; if (this.zone) this.leave(); PC.solid(on); PC.pref3d = on; sfx('ui-press-paper', 0.6); this._viewFace(); }
+    _viewFace() { const b = this.viewBtn, on = PC.is3d; if (!b) return; b.hidden = !SG.City3D; b.style.display = SG.City3D ? '' : 'none'; b.classList.toggle('is-3d', on); b.lastChild.textContent = on ? '画卷' : '立体'; b.setAttribute('aria-label', on ? '画卷' : '立体'); b.dataset.key = 'L'; }
     /** 牌上的名字与阶、城名下的进度、四项民政。 */
     _fill() {
       const c = this.ctx.c, B = SG.Balance;

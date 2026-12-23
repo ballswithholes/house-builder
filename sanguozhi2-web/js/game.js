@@ -210,7 +210,7 @@
       const want = 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no';
       if (m.getAttribute('content') !== want) m.setAttribute('content', want);
     } catch (e) { /* 忽略 */ }
-    let ioRect = null, applied = '', timer = 0;
+    let ioRect = null, io = null, probe = null, applied = '', timer = 0;
     const apply = () => {
       timer = 0;
       const W = innerWidth, H = innerHeight;
@@ -249,14 +249,21 @@
         s.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;opacity:0;z-index:-1';
         document.body.appendChild(s);
         const th = []; for (let i = 0; i <= 50; i++) th.push(i / 50);
-        new IntersectionObserver(es => {
+        probe = s;
+        io = new IntersectionObserver(es => {
           const e = es[es.length - 1];
-          ioRect = e && e.isIntersecting ? e.intersectionRect : null;
+          ioRect = e && e.isIntersecting && e.intersectionRatio < 0.995 ? e.intersectionRect : null;   // 全看得见就不裁
           later();
-        }, { threshold: th }).observe(s);
+        }, { threshold: th });
+        io.observe(s);
       }
     } catch (e) { /* 忽略 */ }
-    addEventListener('resize', () => { if (!timer) timer = setTimeout(apply, 160); });
+    // 窗口一变，先前量到的可见范围就作废：比例没变时观察者不会再报，要重新量一次
+    let vw = innerWidth, vh = innerHeight;
+    addEventListener('resize', () => {
+      if (innerWidth !== vw || innerHeight !== vh) { vw = innerWidth; vh = innerHeight; ioRect = null; if (io) { io.unobserve(probe); io.observe(probe); } }
+      if (!timer) timer = setTimeout(apply, 160);
+    });
     apply();
   }
   // 镜头设置（UI-V4 §7 第 28–33 行）施加到这一台 CameraRig 上：camera.js 不改，只在实例上包一层

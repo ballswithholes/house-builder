@@ -304,10 +304,10 @@ varying vec3 vW, vL; varying float vK; uniform sampler2D A, B, Ab, Bb, Am, Bm, H
   }
   const PIV = [0.12, 0, -2.45], _m = new THREE.Matrix4(), _e = new THREE.Euler(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _w = new THREE.Vector3(), _p = new THREE.Vector4();
   function aimCamera() {
-    const [vw, vh] = FIT(), w = vw * view.u, h = vh * view.u, k = par[2] * 0.008, n = 0.12, f = 90;
+    const [vw, vh] = FIT(), w = vw * view.u, h = vh * view.u, k = 0, n = 0.12, f = 90;
     win = [view.x + par[0] * k, view.y + par[1] * k, w, h];
-    // 平日里指针一动，城也跟着微微转一点：画有了前后
-    const tilt = par[2] * Math.min(1, view.u) * (0.4 + 0.6 * smooth(0, 0.08, Math.abs(pose.yaw))), yaw = pose.yaw + par[0] * tilt * 0.030, pit = pose.pit + par[1] * tilt * 0.016;
+    // 画就是画：镜头永远站在画家站的地方，一丝不弯（要绕着看用 js/city3d.js 的真模型）
+    const yaw = pose.yaw, pit = pose.pit;
     _q.setFromEuler(_e.set(-pit, -yaw, 0, 'YXZ')); _v.set(-PIV[0], CH - PIV[1], -PIV[2]).applyQuaternion(_q).multiplyScalar(pose.d); cam.position.set(PIV[0] + _v.x, PIV[1] + _v.y, PIV[2] + _v.z); if (cam.position.y < 0.12) cam.position.y = 0.12;
     cam.quaternion.copy(_q).multiply(new THREE.Quaternion().setFromAxisAngle(_v.set(1, 0, 0), -TL)); cam.updateMatrix(); cam.updateMatrixWorld(true);
     const l = (win[0] - w / 2 - 0.5) * AS / F * n, r = (win[0] + w / 2 - 0.5) * AS / F * n, tp = (0.5 - win[1] + h / 2) / F * n, b = (0.5 - win[1] - h / 2) / F * n;
@@ -390,7 +390,7 @@ void main() {
   function home(now) { goal = { x: 0.5, y: 0.47, u: 1 }; hold(goal); rate = 4.2; if (now) { view = { ...goal }; pose = { yaw: 0, pit: 0, d: 1 }; aim = { ...pose }; solid = false; } }
   // 以屏幕上的一点为心放缩：那一点始终钉在指针下
   function zoom(f, sx, sy) {
-    if (S.mir < 0) sx = 1 - sx; const [vw, vh] = FIT(), u = clamp(goal.u * f, 1 / 3, OUT()), X = goal.x + (sx - 0.5) * vw * goal.u, Y = goal.y + (sy - 0.5) * vh * goal.u;
+    if (S.mir < 0) sx = 1 - sx; const [vw, vh] = FIT(), u = clamp(goal.u * f, 1 / 2, OUT()), X = goal.x + (sx - 0.5) * vw * goal.u, Y = goal.y + (sy - 0.5) * vh * goal.u;
     goal = { x: X - (sx - 0.5) * vw * u, y: Y - (sy - 0.5) * vh * u, u }; rate = 9; hold(goal);
   }
   function pan(dx, dy) { const [vw, vh] = FIT(); goal.x -= dx * S.mir * vw * goal.u; goal.y -= dy * vh * goal.u; rate = 18; hold(goal); }

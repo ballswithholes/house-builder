@@ -591,7 +591,6 @@ void main() {
         this.resize();
         return true;
       }
-      if (this.maxPixelRatio > 0.75) { this.maxPixelRatio = Math.max(0.72, Math.min(1, this.maxPixelRatio) - 0.14); this.resize(); return true; }
       const sh = this.sun.shadow;
       if (sh.mapSize.x > 1024) {
         sh.mapSize.set(1024, 1024);
