@@ -39,7 +39,8 @@
   // ---------------------------------------------------------------- 取图 --
   function put(k, v) { store[k] = v; if (wait[k]) { for (const f of wait[k]) f(v); delete wait[k]; } }
   function file(name, dir) {
-    const p = (dir || 'art/map/') + name;
+    let p = (dir || 'art/map/') + name;
+    p = (SG.BUNDLE && SG.BUNDLE[p]) || p;                                // 有的发布方式限制文件数：几块并成一份（SG.BUNDLE = { 原路径: 合并后的路径 }）
     if (!files[p]) files[p] = new Promise((ok, no) => {
       const s = document.createElement('script');
       s.src = p + '.js'; s.async = true;
@@ -499,7 +500,9 @@ void main() {
   async function tileLoad(k) {
     const g = TL.gen; TL.busy.set(k, 1);
     try {
-      await file(k, SHEET.dir); const d = store[k]; delete store[k]; delete files[SHEET.dir + k];
+      const p = SHEET.dir + k, real = (SG.BUNDLE && SG.BUNDLE[p]) || p;
+      await file(k, SHEET.dir); if (!store[k]) { delete files[real]; await file(k, SHEET.dir); }      // 几块同一份时，用过的那块要再取
+      const d = store[k]; delete store[k]; if (real === p) delete files[p];
       const io = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }; if (TL.px < 1028) { io.resizeWidth = io.resizeHeight = TL.px; io.resizeQuality = 'high'; }
       const bm = await createImageBitmap(new Blob([bytes(d.slice(d.indexOf(',') + 1))], { type: 'image/webp' }), io);
       if (g !== TL.gen) { if (bm.close) bm.close(); return; }

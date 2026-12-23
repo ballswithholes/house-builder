@@ -353,7 +353,8 @@
     return new Promise(res => {
       if (typeof document === 'undefined') { res(false); return; }
       const el = document.createElement('script');
-      el.src = src; el.async = true;
+      const b = SG.BUNDLE && SG.BUNDLE[src.slice(base.length)];          // SG.BUNDLE 见 paint-map.js 的 file()
+      el.src = b ? base + b : src; el.async = true;
       el.onload = () => res(true); el.onerror = () => res(false);
       (document.head || document.documentElement).appendChild(el);
     });
