@@ -331,8 +331,8 @@
     canvasPatched = true;
     const P = CanvasRenderingContext2D.prototype;
     for (const fn of ['fillText', 'strokeText', 'measureText']) {
-      const orig = P[fn];   // canvas._han = true：这张画布上的汉字就是图案（旗上的姓），不译
-      P[fn] = function (text, ...rest) { return orig.call(this, lang === 'en' && typeof text === 'string' && HAN.test(text) && !(this.canvas && this.canvas._han) ? tr(text, 0, true) || text : text, ...rest); };
+      const orig = P[fn];
+      P[fn] = function (text, ...rest) { return orig.call(this, lang === 'en' && typeof text === 'string' && HAN.test(text) ? tr(text, 0, true) || text : text, ...rest); };
     }
   }
   function applyDom() {

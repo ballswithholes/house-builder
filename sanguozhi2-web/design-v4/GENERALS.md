@@ -144,7 +144,7 @@ Dong Zhuo has set a boy on the throne. The lords east of the passes rise against
 | 刘繇 Liu Yao | 2: Jianye, Wu | 5 |
 | 陆康 Lu Kang | 1: Lujiang | 2 |
 | 孟获 Meng Huo | 2: Jianning, Yunnan | 5 |
-| free | 10: Puyang, Xuchang, Shouchun, Guangling, Huiji, Wuling, Lingling, Guiyang, Yuzhang, Yong'an | |
+| free | 10: Puyang, Xuchang, Shouchun, Guangling, Kuaiji, Wuling, Lingling, Guiyang, Yuzhang, Yong'an | |
 
 ### 200 · 官渡之战 Guandu
 
@@ -155,7 +155,7 @@ Cao Cao holds the emperor at Xu, Yuan Shao looks south across the Yellow River, 
 | 曹操 Cao Cao | 9: Puyang, Chenliu, Xuchang, Luoyang, Chang'an, Wan, Runan, Shouchun, Guangling | 54 |
 | 袁绍 Yuan Shao | 6: Beiping, Nanpi, Jinyang, Ye, Pingyuan, Beihai | 28 |
 | 刘备 Liu Bei | 2: Xiaopei, Xiapi | 10 |
-| 孙策 Sun Ce | 5: Lujiang, Jianye, Wu, Huiji, Yuzhang | 33 |
+| 孙策 Sun Ce | 5: Lujiang, Jianye, Wu, Kuaiji, Yuzhang | 33 |
 | 刘表 Liu Biao | 3: Xiangyang, Jiangxia, Jiangling | 20 |
 | 张羡 Zhang Xian | 4: Changsha, Wuling, Lingling, Guiyang | 5 |
 | 刘璋 Liu Zhang | 5: Zitong, Chengdu, Jiangzhou, Jianning, Yunnan | 21 |
@@ -173,7 +173,7 @@ Cao Cao has taken Jing Province and sails down the Yangtze. Sun Quan weighs war,
 | Ruler | Cities | Officers |
 | --- | --- | --- |
 | 曹操 Cao Cao | 19: Beiping, Nanpi, Jinyang, Ye, Pingyuan, Beihai, Puyang, Chenliu, Xiaopei, Xiapi, Xuchang, Luoyang, Chang'an, Wan, Runan, Shouchun, Guangling, Xiangyang, Jiangling | 98 |
-| 孙权 Sun Quan | 5: Lujiang, Jianye, Wu, Huiji, Yuzhang | 43 |
+| 孙权 Sun Quan | 5: Lujiang, Jianye, Wu, Kuaiji, Yuzhang | 43 |
 | 刘备 Liu Bei | 1: Jiangxia | 21 |
 | 韩玄 Han Xuan | 1: Changsha | 3 |
 | 金旋 Jin Xuan | 1: Wuling | 2 |
@@ -196,7 +196,7 @@ Cao Pi has ended the Han and Liu Bei takes the throne at Chengdu. The army that 
 | --- | --- | --- |
 | 曹丕 Cao Pi | 19: Beiping, Nanpi, Jinyang, Ye, Pingyuan, Beihai, Puyang, Chenliu, Xiaopei, Xiapi, Xuchang, Luoyang, Chang'an, Tianshui, Wan, Runan, Shouchun, Guangling, Xiangyang | 84 |
 | 治元多 Zhi Yuanduo | 1: Wuwei | 2 |
-| 孙权 Sun Quan | 11: Lujiang, Jianye, Wu, Huiji, Jiangxia, Jiangling, Changsha, Wuling, Lingling, Guiyang, Yuzhang | 42 |
+| 孙权 Sun Quan | 11: Lujiang, Jianye, Wu, Kuaiji, Jiangxia, Jiangling, Changsha, Wuling, Lingling, Guiyang, Yuzhang | 42 |
 | 刘备 Liu Bei | 6: Hanzhong, Zitong, Chengdu, Jiangzhou, Yong'an, Jianning | 58 |
 | 高定 Gao Ding | 1: Yunnan | 6 |
 
@@ -211,7 +211,7 @@ Zhuge Dan holds Shouchun against Sima Zhao and Wu marches to his aid. Jiang Wei 
 | 司马昭 Sima Zhao | 19: Beiping, Nanpi, Jinyang, Ye, Pingyuan, Beihai, Puyang, Chenliu, Xiaopei, Xiapi, Xuchang, Luoyang, Chang'an, Tianshui, Wuwei, Wan, Runan, Guangling, Xiangyang | 48 |
 | 诸葛诞 Zhuge Dan | 1: Shouchun | 7 |
 | 刘禅 Liu Shan | 7: Hanzhong, Zitong, Chengdu, Jiangzhou, Yong'an, Jianning, Yunnan | 28 |
-| 孙亮 Sun Liang | 11: Lujiang, Jianye, Wu, Huiji, Jiangxia, Jiangling, Changsha, Wuling, Lingling, Guiyang, Yuzhang | 21 |
+| 孙亮 Sun Liang | 11: Lujiang, Jianye, Wu, Kuaiji, Jiangxia, Jiangling, Changsha, Wuling, Lingling, Guiyang, Yuzhang | 21 |
 
 Allied at the start: Liu Shan and Sun Liang (24 months), Zhuge Dan and Sun Liang (18 months).
 
@@ -659,14 +659,14 @@ Officers join their list in order; “Enters” is the year and city.
 | 诸葛恪 Zhuge Ke | 203–253 | 66 / 84 / 64 | 222 Jianye | Regent of Wu, son of Zhuge Jin | SGZ 64 |
 | 顾雍 Gu Yong | 168–243 | 20 / 84 / 94 | 195 Wu | Chancellor of Wu | SGZ 52 |
 | 顾谭 Gu Tan | c. 205–c. 246 | 22 / 78 / 80 | 228 Wu | Minister of Wu, grandson of Gu Yong | SGZ 52 |
-| 阚泽 Kan Ze | ?–243 | 20 / 84 / 80 | 200 Huiji | Grand Tutor to the crown prince | SGZ 53 |
+| 阚泽 Kan Ze | ?–243 | 20 / 84 / 80 | 200 Kuaiji | Grand Tutor to the crown prince | SGZ 53 |
 | 张温 Zhang Wen | 193–230 | 26 / 76 / 74 | 220 Wu | Tutor to the crown prince of Wu | SGZ 57 |
 | 张承 Zhang Cheng | 178–244 | 64 / 70 / 74 | 208 Guangling | Son of Zhang Zhao, commander at Ruxu | SGZ 52 |
-| 董袭 Dong Xi | ?–? | 86 / 42 / 38 | 196 Huiji | Lieutenant General | SGZ 55 |
+| 董袭 Dong Xi | ?–? | 86 / 42 / 38 | 196 Kuaiji | Lieutenant General | SGZ 55 |
 | 陈武 Chen Wu | ?–215 | 86 / 46 / 44 | 195 Lujiang | Lieutenant General | SGZ 55 |
 | 陈表 Chen Biao | c. 204–c. 237 | 68 / 70 / 68 | 224 Wu | Son of Chen Wu, general of Wu | SGZ 55 |
 | 凌操 Ling Cao | ?–203 | 80 / 38 / 36 | 195 Wu | Father of Ling Tong | SGZ 55 |
-| 贺齐 He Qi | ?–227 | 86 / 76 / 70 | 196 Huiji | General of the Rear of Wu | SGZ 60 |
+| 贺齐 He Qi | ?–227 | 86 / 76 / 70 | 196 Kuaiji | General of the Rear of Wu | SGZ 60 |
 | 吕范 Lü Fan | ?–228 | 64 / 72 / 82 | 194 Runan | Grand Marshal of Wu | SGZ 56 |
 | 全琮 Quan Cong | c. 198–c. 249 | 76 / 74 / 74 | 217 Wu | Grand Marshal of the Right of Wu | SGZ 60 |
 | 全怿 Quan Yi | ?–? | 62 / 46 / 48 | 245 Jianye | Son of Quan Cong, general of Wu | SGZ 60 |
@@ -678,14 +678,14 @@ Officers join their list in order; “Enters” is the year and city.
 | 朱异 Zhu Yi | ?–257 | 80 / 62 / 50 | 236 Wu | Son of Zhu Huan, general of Wu | SGZ 56 |
 | 朱绩 Zhu Ji | ?–270 | 76 / 74 / 66 | 228 Wu | Son of Zhu Ran, also called Shi Ji | SGZ 56 |
 | 吕据 Lü Ju | ?–256 | 72 / 58 / 52 | 235 Jianye | Son of Lü Fan, general of Wu | SGZ 56 |
-| 骆统 Luo Tong | 193–228 | 60 / 76 / 80 | 212 Huiji | Commander at Ruxu | SGZ 57 |
+| 骆统 Luo Tong | 193–228 | 60 / 76 / 80 | 212 Kuaiji | Commander at Ruxu | SGZ 57 |
 | 朱据 Zhu Ju | c. 194–c. 250 | 70 / 68 / 72 | 221 Wu | General of Agile Cavalry of Wu | SGZ 57 |
 | 潘濬 Pan Jun | ?–239 | 64 / 78 / 84 | 208 Wuling | Minister of Ceremonies of Wu | SGZ 61 |
-| 钟离牧 Zhongli Mu | ?–? | 72 / 74 / 74 | 240 Huiji | General Who Pacifies Wei | SGZ 60 |
+| 钟离牧 Zhongli Mu | ?–? | 72 / 74 / 74 | 240 Kuaiji | General Who Pacifies Wei | SGZ 60 |
 | 陆抗 Lu Kang (Youjie) | 226–274 | 78 / 93 / 84 | 245 Wu | Grand Marshal of Wu, son of Lu Xun | SGZ 58 |
 | 是仪 Shi Yi (Ziyu) | ?–? | 28 / 72 / 84 | 204 Beihai | Vice Director of the Secretariat of Wu | SGZ 62 |
 | 胡综 Hu Zong | 183–243 | 42 / 76 / 72 | 204 Runan | Palace Attendant of Wu | SGZ 62 |
-| 留赞 Liu Zan | 183–255 | 80 / 50 / 44 | 212 Huiji | General of the Left of Wu | SGZ 64 |
+| 留赞 Liu Zan | 183–255 | 80 / 50 / 44 | 212 Kuaiji | General of the Left of Wu | SGZ 64 |
 | 唐咨 Tang Zi | ?–? | 68 / 58 / 54 | 225 Guangling | General of the Left of Wu, born in Wei | SGZ 28 |
 | 卫温 Wei Wen | ?–231 | 66 / 54 / 56 | 224 Jianye | General and navigator of Wu | SGZ 47 |
 | 周鲂 Zhou Fang | ?–? | 66 / 86 / 76 | 224 Wu | Governor of Poyang | SGZ 60 |
@@ -694,7 +694,7 @@ Officers join their list in order; “Enters” is the year and city.
 | 张悌 Zhang Ti | c. 236–280 | 60 / 76 / 76 | 260 Xiangyang | Last chancellor of Wu | SGZ 48 |
 | 步阐 Bu Chan | ?–272 | 68 / 54 / 54 | 247 Jiangling | Commander of Xiling, son of Bu Zhi | SGZ 52 |
 | 陶璜 Tao Huang | ?–? | 76 / 80 / 80 | 256 Guiyang | Governor of Jiao Province | JS 57 |
-| 赵达 Zhao Da | ?–? | 10 / 84 / 52 | 205 Huiji | Mathematician and diviner of Wu | SGZ 63 |
+| 赵达 Zhao Da | ?–? | 10 / 84 / 52 | 205 Kuaiji | Mathematician and diviner of Wu | SGZ 63 |
 | 葛玄 Ge Xuan | 164–244 | 20 / 76 / 46 | 200 Jianye | Taoist, called Immortal Duke Ge | 抱朴子 |
 | 祖郎 Zu Lang | ?–? | 76 / 40 / 34 | 192 Jianye | Clan chief of the Danyang hills | SGZ 46 |
 | 费栈 Fei Zhan | ?–? | 66 / 44 / 38 | 212 Jianye | Chief of the Danyang hill people | SGZ 58 |
@@ -702,7 +702,7 @@ Officers join their list in order; “Enters” is the year and city.
 | 濮阳兴 Puyang Xing | ?–264 | 34 / 64 / 70 | 246 Chenliu | Chancellor of Wu | SGZ 64 |
 | 张布 Zhang Bu | ?–264 | 66 / 56 / 50 | 252 Jianye | General of the Left of Wu | SGZ 64 |
 | 华覈 Hua He | 219–278 | 14 / 72 / 78 | 246 Wu | Director of the Eastern Library of Wu | SGZ 65 |
-| 沈莹 Shen Ying | ?–280 | 76 / 56 / 60 | 256 Huiji | Governor of Danyang | SGZ 48 |
+| 沈莹 Shen Ying | ?–280 | 76 / 56 / 60 | 256 Kuaiji | Governor of Danyang | SGZ 48 |
 | 吾彦 Wu Yan | ?–? | 82 / 70 / 68 | 252 Wu | Governor of Jianping | JS 57 |
 | 孙邵 Sun Shao (Changxu) | 163–225 | 40 / 74 / 82 | 196 Beihai | First chancellor of Wu | SGZ 47 |
 | 薛莹 Xue Ying | ?–282 | 14 / 76 / 70 | 248 Jianye | Historian of Wu, son of Xue Zong | SGZ 53 |
