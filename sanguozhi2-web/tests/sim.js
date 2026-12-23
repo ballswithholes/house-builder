@@ -249,14 +249,14 @@ console.log(`tactical battles: attacker won ${bw}, defender won ${bl}, avg days 
 console.log('  end reasons: ' + Object.keys(reasons).map(k => k + ' ×' + reasons[k]).join('  '));
 
 // (1c) 必杀技平衡：同一批种子与城池组合，关闭 / 开启必杀技各打一遍
-console.log('== (1c) specials balance: 200 battles with specials off vs on ==');
+console.log('== (1c) specials balance: 400 battles with specials off vs on ==');
 try {
   const pairs2 = pairs.concat([['xiapi', 'xiaopei'], ['changan', 'tianshui'], ['chengdu', 'jiangzhou'], ['ye', 'jinyang'], ['shouchun', 'lujiang']]);
   const runs = {};
   for (const on of [false, true]) {
     BattleModel.specialsEnabled = on;
     const r = runs[on] = { w: 0, n: 0, days: 0, timeout: 0, st: { specials: 0, spDmg: [], atkDmg: [], ratio: [], ratio1: [], byKind: {}, byKind1: {}, kinds: {}, assassin: [] }, reasons: {} };
-    for (let seed = 1; seed <= 200; seed++) {
+    for (let seed = 1; seed <= 400; seed++) {
       const pr = pairs2[seed % pairs2.length];
       const { Mdl } = runBattle(1000 + seed, pr, r.st);
       r.n++; r.days += Mdl.day; if (Mdl.result === 1) r.w++;
@@ -284,11 +284,11 @@ try {
   if (on.st.specials < on.n * 0.5) throw new Error('AI almost never uses specials: ' + on.st.specials);
   if (!(ratio >= 1.6 && ratio <= 2.6)) throw new Error('special/attack damage ratio out of range: ' + ratio.toFixed(2));
   if (!(ratio1 >= 1.0 && ratio1 <= 2.4)) throw new Error('special/attack per-unit ratio out of range: ' + ratio1.toFixed(2));
-  // 各机制的实战中位数（样本 ≥ 25 才判定；实战里常有补刀、残兵，单项波动大，故区间比设计目标宽）
+  // 各机制的实战中位数（样本 ≥ 50 才判定：25 个样本时中位数会差 ±0.3；实战里常有补刀、残兵，单项波动大，故区间比设计目标宽）
   // 第五版：战场 AI 会把范围技（水、火、雷）瞄准扎堆的敌军（多是城内三队，而城内的普通攻击本来就打折），
   // 总伤害随命中队数成倍增加。所以下限看总伤害（这一手要值得用），上限看每队所受（哪一队都不该一手吃掉 3 倍普通攻击）。
   // 只打一队的机制两个数相同，判定与以前一样；范围技在固定局面下的总量仍由 (5b) 把关。
-  for (const k of Object.keys(on.st.byKind)) if (on.st.byKind[k].length >= 25) {
+  for (const k of Object.keys(on.st.byKind)) if (on.st.byKind[k].length >= 50) {
     const m = median(on.st.byKind[k]), m1 = median(on.st.byKind1[k]);
     if (!(m >= 1.3 && m1 <= 3.0)) throw new Error('in-battle median for ' + k + ' out of range: total ' + m.toFixed(2) + ', per unit hit ' + m1.toFixed(2));
   }

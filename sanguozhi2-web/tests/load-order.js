@@ -42,6 +42,8 @@ const DEPS = {
   'js/traits.js': ['js/econ.js', 'js/data.js', 'js/world-data.js'],
   'js/tension.js': ['js/econ.js', 'js/model.js', 'js/strategy-ai.js'],
   'js/arms.js': ['js/econ.js', 'js/data.js', 'js/strategy-ai.js'],
+  'js/debuts.js': ['js/people-data.js', 'js/periods-data.js', 'js/strategy-ai.js'],   // 后起之秀：到了年份出仕（月末 news 相）
+  'js/difficulty.js': ['js/data.js', 'js/model.js'],                              // 君主难度
   'js/migrate-v4.js': ['js/model.js', 'js/items.js', 'js/titles.js', 'js/engage.js', 'js/tourney.js', 'js/combos.js'],
   'js/strategy-ai.js': ['js/model.js', 'js/econ.js', 'js/migrate-v4.js'],
   'js/battle-math.js': ['js/econ.js', 'js/strategy-ai.js'],

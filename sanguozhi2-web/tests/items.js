@@ -822,7 +822,7 @@ section('§4 battle: full set exchange ratio by rarity (ITEMS §0, §17.3) and �
 // 攻方胜率差 ≤ 3 pp、平均天数差 ≤ 1（INTEGRATION §9.2 原型：−0.2 pp）。另报第 3 年局面（含电脑买的装备）作参考。
 section('§4b tactical battles, items off vs on with AI kits only, paired seeds (ITEMS §17.3)', () => {
   // 夜间档 720 场：300 场的配对差噪声约 ±3 pp（实测 300 场 +4.0、720 场 +1.8），门槛 ±3 pp 要更多场才有意义
-  const nSeeds = argN('--battle-seeds', FULL ? 12 : 3), perSeed = argN('--per-seed', FULL ? 60 : 40);
+  const nSeeds = argN('--battle-seeds', FULL ? 12 : 8), perSeed = argN('--per-seed', FULL ? 60 : 40);
   function fight(Mdl) {
     let guard = 0;
     while (Mdl.result === 0 && guard++ < 2000) {
@@ -901,7 +901,7 @@ section('§4b tactical battles, items off vs on with AI kits only, paired seeds 
     info(`${label}: rulers slain in battle ${slain} of ${rulerBattles} ruler-battles (${rulerBattles ? (100 * slain / rulerBattles).toFixed(1) : 0} %)` + (wired ? '' : ' — battle-model.js does not roll 阵斩 yet (INTEGRATION request)'));
     if (wired && rulerBattles >= 100) ok(slain / rulerBattles >= 0.005 && slain / rulerBattles <= 0.08, `${label}: 阵斩 rate ${(100 * slain / rulerBattles).toFixed(1)} % near 2–6 % (sample noise: 0.5–8 %)`);
     if (gate) {
-      const tol = FULL ? 3 : 5;   // 快速档 120 场，噪声大些（±5 pp）
+      const tol = FULL ? 3 : 5;   // 快速档 320 场，噪声大些（±5 pp；120 场时标准误约 4 pp，常误报）
       ok(Math.abs(dw) <= tol, `attacker win rate items off → on within ±${tol} pp (${dw.toFixed(1)})`);
       const core = st.core, ddCore = core.days / core.n - off.days / off.n;
       const mobWired = String(SG.BattleModel.prototype.attack).indexOf('attackCtx') >= 0;

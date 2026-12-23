@@ -519,7 +519,7 @@ function campaign(scen, seeds, years, seed0, variant) {
   return { runs: out, aib: JSON.parse(JSON.stringify(AIBudget.stats)), est: JSON.parse(JSON.stringify(E.stats)) };
 }
 section(4, '战役平衡（全电脑，第四版全关 / 全开）', () => {
-  const sets = FULL ? [['classic', 48, 25, 0], ['classic', 48, 25, 1000], ['world', 24, 15, 0]] : QUICK ? [['classic', 12, 6, 0], ['world', 4, 6, 0]] : [['classic', 24, 10, 0], ['world', 8, 10, 0]];
+  const sets = FULL ? [['classic', 48, 25, 0], ['classic', 48, 25, 1000], ['world', 24, 15, 0]] : QUICK ? [['classic', 36, 6, 0], ['world', 4, 6, 0]] : [['classic', 24, 10, 0], ['world', 8, 10, 0]];
   for (const [scen, seeds, years, s0] of sets) {
     const t0 = Date.now();
     const off = campaign(scen, seeds, years, s0, 'off'), all = campaign(scen, seeds, years, s0, 'all');

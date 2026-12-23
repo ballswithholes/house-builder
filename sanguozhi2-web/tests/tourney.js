@@ -98,7 +98,7 @@ section('3 eligibility and AI entry', () => {
     eq(bad, 0, sc + ': ≤ 5 per faction, all eligible, threshold / courtesy rule'); eq(rulers, 0, sc + ': no AI ruler under ' + TD.AI_RULER_WAR);
     info(sc + ' field at ' + g.year + ': ' + total + ' entrants from ' + facs + ' / ' + g.factions.filter(f => f.alive).length + ' factions');
     if (sc === 'classic') ok(total >= 35 && total <= 60 && facs >= 15, 'classic field 35–60 from ≥ 15 factions (' + total + ', ' + facs + ')');
-    else ok(total >= 55 && total <= 110 && facs >= 35, 'world field 55–110 from ≥ 35 factions (' + total + ', ' + facs + ')');
+    else ok(total >= 55 && total <= 120 && facs >= 35, 'world field 55–120 (the bracket holds 128) from ≥ 35 factions (' + total + ', ' + facs + ')');
   }
   const g = january(game('classic', 3));
   const x = by(g, '关羽');

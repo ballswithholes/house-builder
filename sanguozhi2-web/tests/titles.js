@@ -175,8 +175,8 @@ section(3, 'eligibility (families on base attributes, level and attribute edges,
   // classic counts (TITLES §2.3)
   const cnt = (fn) => g.generals.filter(fn).length;
   const top = (x, f) => T.families(x)[0] === f;
-  eq([cnt(x => top(x, 'war')), cnt(x => top(x, 'intel')), cnt(x => top(x, 'pol'))].join('/'), '98/40/24', 'classic highest attribute war / intel / pol = 98 / 41 / 23');
-  eq([cnt(x => T.families(x).some(f => f === 'war' && x.war > 90)), cnt(x => T.families(x).some(f => f === 'intel' && x.intel > 90)), cnt(x => T.families(x).some(f => f === 'pol' && x.pol > 90))].join('/'), '20/15/3', 'T5-eligible by attribute 20 / 15 / 3');
+  eq([cnt(x => top(x, 'war')), cnt(x => top(x, 'intel')), cnt(x => top(x, 'pol'))].join('/'), '98/39/25', 'classic highest attribute war / intel / pol = 98 / 39 / 25');
+  eq([cnt(x => T.families(x).some(f => f === 'war' && x.war > 90)), cnt(x => T.families(x).some(f => f === 'intel' && x.intel > 90)), cnt(x => T.families(x).some(f => f === 'pol' && x.pol > 90))].join('/'), '17/15/4', 'T5-eligible by attribute 17 / 15 / 4');
   const f = g.player, city = g.ruler(f).city;
   const a80 = mkGen(g, f, city, 80, 40, 40, 3), a81 = mkGen(g, f, city, 81, 40, 40, 3), a90 = mkGen(g, f, city, 90, 40, 40, 7), a91 = mkGen(g, f, city, 91, 40, 40, 7);
   ok(!T.eligible(a80, 'w3a') && T.eligible(a81, 'w3a'), 'T3 needs attribute > 80 (80 no, 81 yes)');
@@ -730,10 +730,10 @@ function campaign(scen, seed, years, variant) {
 }
 section(9, 'campaign balance (TITLES §12.1 targets; titles alone vs off, the real v4 month pipeline and SG.AIBudget)', () => {
   const sets = [];
-  const cS = +argv('--seeds', QUICK ? 12 : 48), cY = +argv('--years', QUICK ? 10 : 25);
+  const cS = +argv('--seeds', QUICK ? 36 : 48), cY = +argv('--years', QUICK ? 10 : 25);
   sets.push(['classic', 1, cS, cY]);
   if (NIGHTLY) sets.push(['classic', 1001, cS, cY]);
-  sets.push(['world', 1, QUICK ? 4 : 24, QUICK ? 6 : 15]);
+  sets.push(['world', 1, +argv('--wseeds', QUICK ? 16 : 24), QUICK ? 6 : 15]);
   if (NIGHTLY) sets.push(['world', 101, 7, 15]);   // INTEGRATION §13: nightly 「+ 100 world years」 (7 more seeds × 15 y, seeds 101–107)
   const all = {};
   for (const [scen, s0, seeds, years] of sets) {

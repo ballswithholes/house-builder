@@ -281,6 +281,7 @@ function hashState(g) {
 }
 
 // design-v4/domestic/tiers.js's scripted domestic player, on the real v4 commands (records read from Commands.lastResult)
+const TIER_AT = new Map();   // 记录 → 下令那一刻的分级（事后重算要用当时的那一局：后来登场的武将不在新开的局里）
 function simulate(S, sc, key, seed, months, tally, opts) {
   opts = opts || {};
   const M = S.M, B = S.Balance, C = S.Commands, K = S.DevKind;
@@ -290,7 +291,7 @@ function simulate(S, sc, key, seed, months, tally, opts) {
   const pick = S.SeededRandom(seed * 7919 + key.length);
   const rnd = () => pick.nextDouble();
   const recs = [];
-  const off = C.onCommand((cmd, res) => recs.push(res));
+  const off = C.onCommand((cmd, res) => { recs.push(res); if (S.DomesticTiers && res) TIER_AT.set(res, S.DomesticTiers.tier(res).tier); });
   const rec = (id, res) => {
     const o = S.DomesticTiers ? S.DomesticTiers.tier(res) : { tier: res.tier };
     if (opts.check && res.tier !== undefined && o.tier !== res.tier && res.cmd !== 'move') opts.check(id, res, o);
@@ -481,7 +482,7 @@ console.log('== 3. Commands.lastResult records (§3.2, INTEGRATION §4.7)');
         if (!good) { schemaBad++; if (schemaBad < 6) console.log('    ' + res.cmd + '.' + k + ' = ' + JSON.stringify(v)); }
       }
     }
-    const t = S.DomesticTiers.tier(res).tier;
+    const t = TIER_AT.has(res) ? TIER_AT.get(res) : S.DomesticTiers.tier(res).tier;
     // ENGAGEMENT 的记录自己带分级（res.tier 预先填好，model.js 不再算）：只比 model.js / ITEMS / 出征的记录
     if (SCHEMA[res.cmd] && res.tier !== t) { tierBad++; if (tierBad < 4) console.log('    res.tier ' + res.tier + ' vs tier() ' + t + ' for ' + JSON.stringify(res).slice(0, 160)); }
     if (res.cmd === 'develop' && !res.reason && S.Econ && S.Econ.tierDevelop(res) !== t) econBad++;
