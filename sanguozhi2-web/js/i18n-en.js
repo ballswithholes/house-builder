@@ -1,7 +1,7 @@
 'use strict';
 /* ==========================================================================
    js/i18n-en.js — 生成文件，请勿手改（node tools/i18n-build.js；源文件在 i18n/en/，说明见 i18n/GLOSSARY.md）
-   英文界面的词典：12214 条整句、1420 个模板、1118 个名字。由 js/i18n.js 使用。
+   英文界面的词典：12246 条整句、1420 个模板、1118 个名字。由 js/i18n.js 使用。
    ========================================================================== */
 (function () {
   const W = typeof window !== 'undefined' ? window : globalThis;
@@ -2177,7 +2177,7 @@
 "日有食之，天下震恐。":"The sun is eclipsed; the realm trembles in fear.",
 "日食":"Solar Eclipse",
 "旱灾":"Drought",
-"昆仑":"Kunlun",
+"昆仑":"Mount Kunlun",
 "春会":"Spring Assembly",
 "春分新年，燃火迎春。":"At the spring equinox new year, fires are lit to welcome spring.",
 "春月尼散，城中举行贝勒神的大祭与游行。":"In the month of Nisan, the city holds the great rite and procession of Bel.",
@@ -12194,6 +12194,38 @@
 "斯里兰卡北部的僧伽罗王国，以阿努拉德普勒为都，王统见于《岛史》《大史》。187—189年在位的库达那伽被王后之兄、统兵大将室利那伽推翻；室利那伽之后由其子执法帝须、无畏那伽相继为王。法显《佛国记》称此岛为师子国。":"The Sinhalese kingdom of Anuradhapura, where General Sirinaga has just overthrown his brother-in-law.",
 "俾路支（今巴基斯坦西部）的帕提亚系王朝，约125—300年，只见于钱币，出土集中在洛拉莱一带；钱币自称“帕拉塔王”，早期用婆罗米文，科扎纳以后改用佉卢文。262年沙普尔一世的卡巴·扎尔多什特铭文所列诸省有“帕拉丹”，常被比定为其地（坦登认为帕拉丹应在马克兰与印度之间）。塔巴里记阿尔达希尔一世时贵霜、图兰、马克兰诸王遣使称臣。":"A little-known Parthian line in Baluchistan, remembered only through its coins.",
 "《魏书·序纪》追述的拓跋先世：献帝邻（“第二推寅”）因神人之言“以位授子”，圣武帝诘汾奉命率部继续南迁，“山谷高深，九难八阻”，由“形似马、声类牛”的神兽导引，“历年乃出，始居匈奴之故地”（一般认为在阴山—河套以北）。诘汾与“天女”生力微（174年），力微220年继立，依附没鹿回部窦宾后壮大，258年会诸部于盛乐，被北魏尊为始祖。诘汾及以前的世系是北魏官方的祖先传说。":"The Tuoba tell of a long march south, led out of the mountains by a beast that looked like a horse and lowed like an ox.",
+"海上仙山，不死药生于此。":"A mountain of the immortals in the sea, where the herb of deathlessness grows.",
+"方丈":"Fangzhang",
+"群龙所聚，铜门千年未开。":"Where the dragons gather. Its bronze gate has stayed shut for a thousand years.",
+"瀛洲":"Yingzhou",
+"玉泉如酒，饮者忘忧。":"Its jade springs taste of wine; whoever drinks forgets all sorrow.",
+"扶桑":"Fusang",
+"日出之处，金乌栖于神木。":"Where the sun rises. Birds of golden fire roost in the giant tree.",
+"归墟":"Guixu",
+"众水所归，无底之谷。":"The bottomless valley into which all waters flow.",
+"炎洲":"Isle of Fire",
+"山火不灭，古兵铸于其中。":"The mountain never stops burning. Ancient weapons were forged inside it.",
+"鲛人宫":"Palace of the Sea Folk",
+"鲛人泣泪成珠，夜织水绡。":"Their tears turn to pearls, and by night they weave silk from water.",
+"玄龟":"The Dark Turtle",
+"背负灵山，漂流四海。":"It carries a holy hill on its back and drifts across the seas.",
+"亚特兰蒂斯":"Atlantis",
+"一日一夜之间，沉于西海。":"Swallowed by the western sea in a single day and night.",
+"金苹果园":"Garden of the Hesperides",
+"巨蟒盘树而眠，守着金苹果。":"A great serpent sleeps around the tree and guards its golden apples.",
+"图勒":"Thule",
+"极北之地，半年为昼，半年为夜。":"The last land of the north: half a year of day, half a year of night.",
+"烛龙":"The Torch Dragon",
+"睁眼为昼，闭眼为夜。":"When it opens its eyes it is day; when it shuts them, night falls.",
+"大鹏巢":"Nest of the Roc",
+"翼若垂天之云，一卵大如屋。":"Its wings are clouds that fill the sky, and one egg is as large as a house.",
+"罗刹国":"Land of the Rakshasas",
+"夜叉所居，商船莫近。":"Demons live here. Merchant ships, keep away.",
+"沉船墓场":"Graveyard of Ships",
+"一盏鬼灯，引船触礁。":"A single ghostly lantern lures ships onto the rocks.",
+"西王母之国，仙桃三千年一熟。":"Realm of the Queen Mother of the West. Her peaches ripen once in three thousand years.",
+"传说之地 · 尚未开启":"Place of legend · not open yet",
+"传说之地":"Place of legend",
 "语言 Language":"Language",
 "界面文字的语言 · Interface language":"Interface language",
 "中文":"中文 (Chinese)",

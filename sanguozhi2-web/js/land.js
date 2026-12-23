@@ -174,7 +174,7 @@ vec3 pmFar( vec3 c, vec3 w ) { return mix( c, pmMist, clamp( ( distance( w, pmEy
   const SEAS = [['wood', 'wood-1', 'field', 'field-1'], ['wood-1', 'wood-1', 'field-1', 'field-1'], ['wood-2', 'wood-1', 'field-2', 'field'], ['wood-3', 'wood-1', 'field-3', 'field']];   // 寒处的林、暖处的林、寒处的田、暖处的田
   const need = q => [...new Set(SEAS[q].map(n => 'm' + (+(n.split('-')[1] || 0))))];
   const MT = { tex: null, px: 0, q: -1, side: 0, raw: null };
-  U.lT = { value: null }; U.lS = { value: 0 };
+  U.lT = { value: null }; U.lS = { value: 0 }; U.lPx = { value: 1024 }; U.lQ = { value: 0 };
   const stub = new THREE.DataArrayTexture(new Uint8Array([120, 130, 90, 255]), 1, 1, 1); stub.needsUpdate = true; U.lT.value = stub;
   async function layer(name, i) {
     const bm = await bitmap('m-' + name), gl = SG.Gfx.renderer.getContext(), S = SG.Gfx.renderer.state;
@@ -188,7 +188,7 @@ vec3 pmFar( vec3 c, vec3 w ) { return mix( c, pmMist, clamp( ( distance( w, pmEy
     const dir = 'art/land/' + (lean() ? 'lo/' : 'hi/');
     if (!MT.tex) {
       await Promise.all([file('m', dir)].concat(need(q).map(n => file(n, dir))));
-      const R = SG.Gfx.renderer, gl = R.getContext(), px = MT.px = lean() ? 512 : 1024, h = MT.raw = gl.createTexture(), t = MT.tex = new THREE.DataArrayTexture(null, 1, 1, 1);
+      const R = SG.Gfx.renderer, gl = R.getContext(), px = U.lPx.value = MT.px = lean() ? 512 : 1024, h = MT.raw = gl.createTexture(), t = MT.tex = new THREE.DataArrayTexture(null, 1, 1, 1);
       R.state.activeTexture(gl.TEXTURE0); R.state.bindTexture(gl.TEXTURE_2D_ARRAY, h);
       gl.texStorage3D(gl.TEXTURE_2D_ARRAY, Math.log2(px) + 1, gl.RGBA8, px, px, N0 + 8);
       for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.REPEAT]]) gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, v);
@@ -225,12 +225,15 @@ void main() {
 #ifndef LSC
 #define LSC 1.0
 #endif
-uniform highp sampler2DArray lT; uniform float lS;
-vec2 tP, tX, tY; float tV;
+uniform highp sampler2DArray lT; uniform float lS, lPx, lQ;
+vec2 tP, tX, tY; float tV, tB = 99.0, tG = 0.0;
+// 迎面看去（画里、近乎正对的地方）层级一次算好；只有斜得厉害的才按方向取样（慢几倍）；慢的机器一律从简
+vec3 smp( vec2 q, float i, float l, float s ) { return tG < 0.5 ? textureLod( lT, vec3( q, i ), tB - l ).rgb : textureGrad( lT, vec3( q, i ), vec2( tX.x, - tX.y ) * 0.66 / s, vec2( tY.x, - tY.y ) * 0.66 / s ).rgb; }
 vec3 take( float i, float s ) {
-  s *= LSC; vec2 q = vec2( tP.x, - tP.y ) / s, a = vec2( tX.x, - tX.y ) * 0.66 / s, b = vec2( tY.x, - tY.y ) * 0.66 / s; float k = tV * 7.0, f = fract( k ), n = floor( k );
-  if ( f < 0.81 ) { vec3 c = textureGrad( lT, vec3( q + fract( sin( vec2( 3.1, 7.7 ) * n ) * 43.5 ), i ), a, b ).rgb; if ( f < 0.33 ) return c; vec3 d = textureGrad( lT, vec3( q + fract( sin( vec2( 3.1, 7.7 ) * ( n + 1.0 ) ) * 43.5 ), i ), a, b ).rgb; return mix( c, d, smoothstep( 0.52, 0.62, f + dot( d - c, vec3( 0.25 ) ) ) ); }
-  return textureGrad( lT, vec3( q + fract( sin( vec2( 3.1, 7.7 ) * ( n + 1.0 ) ) * 43.5 ), i ), a, b ).rgb;
+  s *= LSC; if ( tB > 98.0 ) { float a = dot( tX, tX ), b = dot( tY, tY ), h = max( a, b ), r = log2( h / max( min( a, b ), h / 64.0 ) ); tB = 0.5 * log2( max( h, 1e-12 ) ) + log2( 0.66 * lPx ) - 0.25 * r; tG = lQ > 0.5 || r < 1.4 ? 0.0 : 1.0; }
+  vec2 q = vec2( tP.x, - tP.y ) / s; float l = log2( s ), k = tV * 7.0, f = fract( k ), n = floor( k );
+  if ( f < 0.81 ) { vec3 c = smp( q + fract( sin( vec2( 3.1, 7.7 ) * n ) * 43.5 ), i, l, s ); if ( f < 0.33 ) return c; vec3 d = smp( q + fract( sin( vec2( 3.1, 7.7 ) * ( n + 1.0 ) ) * 43.5 ), i, l, s ); return mix( c, d, smoothstep( 0.52, 0.62, f + dot( d - c, vec3( 0.25 ) ) ) ); }
+  return smp( q + fract( sin( vec2( 3.1, 7.7 ) * ( n + 1.0 ) ) * 43.5 ), i, l, s );
 }
 vec3 two( float i, float s ) { return lS <= 0.0 ? take( i, s ) : lS >= 1.0 ? take( i + 4.0, s ) : mix( take( i, s ), take( i + 4.0, s ), lS ); }
 `;
@@ -257,18 +260,20 @@ void main() {
 #else
   vec2 g = vec2( vW.x, - vW.z ), u = lU( g );
 #endif
-  vec3 A = cub( u ), B = texture2D( lB, u ).rgb, C = texture2D( lC, u ).rgb, E = texture2D( lN, u ).rgb;
+  vec3 A = vec3( 0.0 ), B = texture2D( lB, u ).rgb, C = texture2D( lC, u ).rgb, E = texture2D( lN, u ).rgb;
   vec3 N = vec3( E.r * 2.0 - 1.0, 0.0, 1.0 - E.g * 2.0 ); N.y = sqrt( max( 0.05, 1.0 - dot( N, N ) ) );
   // 背着画家的山坡（朝北）用镜像的投影，纹理才不会拉长；两种投影在平地上重合，接缝落在山脊
   vec2 pA = vec2( vW.x, vW.y * ${CP.toFixed(5)} - vW.z * ${SP.toFixed(5)} ), pB = vec2( vW.x, - vW.y * ${CP.toFixed(5)} - vW.z * ${SP.toFixed(5)} ), aX = dFdx( pA ), aY = dFdy( pA ), bX = dFdx( pB ), bY = dFdy( pB );
   bool back = N.z < -0.16; tP = back ? pB : pA; tX = back ? bX : aX; tY = back ? bY : aY;
   float px = length( fwidth( g ) );
+  if ( px < 0.75 ) A = cub( u ); if ( px > 0.4 ) A = mix( A, texture2D( lA, u ).rgb, smoothstep( 0.4, 0.75, px ) );
 #ifdef CITY
   vec4 z = texture2D( lZ, sc * ${(ZK * 3).toFixed(6)} ), zz = texture2D( lZ, sc * 0.021 + 0.37 );
 #else
   vec4 z = texture2D( lZ, g * ${ZK.toFixed(6)} ), zz = texture2D( lZ, g * 0.0061 + 0.37 );
 #endif
-  float n = z.r * 0.45 + z.g * 0.35 + z.b * 0.2 - 0.5; tV = zz.g * 0.6 + z.r * 0.4;
+  float afar = smoothstep( 0.28, 0.95, px ); zz = mix( zz, vec4( 0.5 ), 0.72 * afar );   // 拉得很远时斑驳淡去，不成一格一格
+  float n = ( z.r * 0.45 + z.g * 0.35 + z.b * 0.2 - 0.5 ) * ( 1.0 - 0.7 * afar ); tV = zz.g * 0.6 + z.r * 0.4;
   float sd = ( A.r - 0.5 ) * 8.0; sd += ( ( z.b - 0.5 ) * 0.14 + ( z.a - 0.5 ) * 0.07 + ( z.g - 0.5 ) * 0.10 ) * SHORE;
   float deep = pow( A.b, 1.6667 ) * 16.0, wet = 1.0 - smoothstep( - max( px, 0.03 ), max( px, 0.03 ), sd );
   float cold = min( 1.0, C.b * 2.0 ), ever = max( 0.0, C.b * 2.0 - 1.0 ), d = C.r + n * 0.18, ty = C.g + n * 0.12;
@@ -291,7 +296,7 @@ void main() {
     float far = smoothstep( 0.35, 0.62, B.g + n * 0.55 );
     if ( far > 0.01 ) { float k = smoothstep( 0.2, 0.5, cold + n * 0.3 ); vec3 f = vec3( 0.0 ); if ( k > 0.01 ) f += two( ${N0 + 2}.0, 7.5 ) * k; if ( k < 0.99 ) f += two( ${N0 + 3}.0, 7.5 ) * ( 1.0 - k ); c = mix( c, f, far ); }
     // 林：寒处松杉，热处雨林
-    float wd = B.r + n * 0.7, wo = smoothstep( 0.42, 0.54, wd );
+    float wd = B.r + n * 0.7, wo = smoothstep( 0.42 - 0.16 * afar, 0.54 + 0.22 * afar, wd );
     c *= 1.0 - 0.30 * smoothstep( 0.26, 0.44, wd ) * ( 1.0 - wo );
     if ( wo > 0.01 ) {
       float p = smoothstep( 0.36, 0.26, ty ), j = smoothstep( 0.62, 0.74, ty ), r = 1.0 - p - j, k = smoothstep( 0.2, 0.5, cold + n * 0.3 ); vec3 f = vec3( 0.0 );
@@ -315,7 +320,7 @@ void main() {
   }
   if ( wet > 0.001 ) {
     // 水：两层波纹相错流动，浅处透出沙色，岸边一道一道细浪
-    float s = -sd; vec2 kp = tP; tP = kp + vec2( pmT * 0.10, pmT * 0.05 ); vec3 a = take( 8.0, 10.0 ); tP = vec2( kp.y, - kp.x ) * 0.0 + kp * 1.27 - vec2( pmT * 0.09, - pmT * 0.07 ); vec3 b = take( 8.0, 10.0 ); tP = kp;
+    float s = max( - sd, 0.0 ); vec2 kp = tP; tP = kp + vec2( pmT * 0.10, pmT * 0.05 ); vec3 a = take( 8.0, 10.0 ); tP = vec2( kp.y, - kp.x ) * 0.0 + kp * 1.27 - vec2( pmT * 0.09, - pmT * 0.07 ); vec3 b = take( 8.0, 10.0 ); tP = kp;
     w = mix( a, b, 0.5 ); w = mix( w, vec3( 0.30, 0.53, 0.64 ), 0.30 ); 
     w *= mix( vec3( 1.14, 1.08, 1.00 ), vec3( 0.70, 0.80, 0.90 ), smoothstep( 0.2, 7.0, deep + zz.r * 1.5 - 0.7 ) );
     w = mix( w, vec3( 0.66, 0.74, 0.62 ) * ( 0.7 + 0.5 * dot( a, Y3 ) ), 0.62 * exp( - s * 3.2 ) );
@@ -328,10 +333,17 @@ void main() {
 #ifdef CITY
   c = cityTone( c, sc ); c = pmFar( pmDrift( c, sc * 11.0 ) * pmTint, vW );
 #else
-  c = pmDim( pmFar( pmDrift( c, pmG( vW ) ) * pmTint, vW ), pmG( vW ) );
+  c = pmDim( pmFar( mix( pmDrift( c, pmG( vW ) ), c * 0.98, 0.85 * afar ) * pmTint, vW ), pmG( vW ) );
 #endif
   // 图的尽头隐在雾里
-  vec2 q = min( u, 1.0 - u ) / lR.zw; float ed = smoothstep( 0.0, 9.0, min( q.x, q.y ) + n * 6.0 ); if ( ed <= 0.0 ) discard; c = mix( pmMist, c, ed );
+  vec2 q = min( u, 1.0 - u ) / lR.zw; float ed = min( q.x, q.y );
+#ifdef CITY
+  ed = smoothstep( 0.0, 9.0, ed + n * 6.0 );
+#else
+  vec2 cr = max( 70.0 - q, 0.0 ); ed = min( ed, 70.0 - length( cr ) );
+  if ( ed < 46.0 ) { vec4 y = texture2D( lZ, g * 0.0047 + 0.11 ); ed = smoothstep( 0.0, 24.0, ed - ( y.r * 0.5 + y.g * 0.3 + z.r * 0.2 ) * 21.0 ); } else ed = 1.0;
+#endif
+  if ( ed <= 0.0 ) discard; c = mix( pmMist, c, ed );
   gl_FragColor = vec4( c, 1.0 );
 }`;
 
@@ -555,7 +567,7 @@ void main() { vec3 n = normalize( vN ); n *= n.y < 0.0 ? -1.0 : 1.0; vec2 g = pm
       // 换季：新的一季已在 materials(q) 里画好
       turn(q, instant) { if (q === q1) return; q0 = q1; q1 = q; mixT = instant ? 1 : 0; if (instant) q0 = q; tone(); },
       snow(tex) { trees.mat.uniforms.tB.value = tex; },
-      update(dt, eye) { t += dt; if (mixT < 1) { mixT = Math.min(1, mixT + dt / 3); if (mixT >= 1) q0 = q1; tone(); } ground.update(eye); trees.update(eye, t); },
+      update(dt, eye) { t += dt; if (mixT < 1) { mixT = Math.min(1, mixT + dt / 3); if (mixT >= 1) q0 = q1; tone(); } U.lQ.value = lean() || SG.Gfx.renderer.getPixelRatio() < 0.99 ? 1 : 0; ground.update(eye); trees.update(eye, t); },
       dispose() { ground.dispose(); trees.dispose(); group.traverse(m => { if (m.isMesh) { m.geometry.dispose(); if (m.material.dispose) m.material.dispose(); } }); },
     };
   }

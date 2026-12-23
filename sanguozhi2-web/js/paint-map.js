@@ -17,7 +17,7 @@
 (function () {
   const SG = window.SG, M = SG.M, { U, PARS, BLEND, shader, store, file, bytes, picture, SP, CP, CT } = SG.Land;
   // town = 城画得多大，min / max3 = 最近、立体时最远，many = 行旅云鸟的多少
-  const REG = { china: { many: 1.7, town: 1.42, min: 33 }, world: { many: 5, town: 1.42, min: 36, big: true } };
+  const REG = { china: { many: 1.7, town: 1.42, min: 33 }, world: { many: 8, town: 1.42, min: 36, big: true } };
   let SHEET = null;
   // 画面的范围取自控制图（四边留一条隐在雾里）
   function frame(R, L) { const e = 5; return Object.assign(R, { x0: L.x0 + e, x1: L.x1 - e, z0: L.z0 + e, z1: L.z1 - e, w: L.x1 - L.x0 - 2 * e, h: (L.z1 - L.z0 - 2 * e) * SP, cx: (L.x0 + L.x1) / 2, zc: (L.z0 + L.z1) / 2 }); }
@@ -229,7 +229,7 @@ void main() {
   }
 
   // ---------------------------------------------------------------- 行旅、舟船、飞鸟、云 --
-  const MAXS = 560, sbuf = new Float32Array(MAXS * 12);
+  const MAXS = 760, sbuf = new Float32Array(MAXS * 12);
   let list = [];
   const len = L => { const o = [0]; for (let i = 1; i < L.length; i++) o.push(o[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1])); return o; };
   function along(L, D, s) {
@@ -340,10 +340,13 @@ void main() { float r = length( q ), w = fwidth( r ), o = 1.0 - smoothstep( 1.0 
     const m = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), shader('varying vec3 vW; void main() { vW = ( modelMatrix * vec4( position, 1.0 ) ).xyz; gl_Position = projectionMatrix * viewMatrix * vec4( vW, 1.0 ); }', `
 varying vec3 vW;
 float nb( vec2 p ) { return texture2D( lZ, p ).r; }
+// 云海：几层起伏，向光的一面亮，低处微青
+float sea( vec2 g ) { vec2 d = vec2( pmT * 0.0007, 0.0 ); mat2 r = mat2( 0.8, 0.6, -0.6, 0.8 ); return nb( g * 0.00037 + d ) * 0.34 + nb( r * g * 0.00081 - d ) * 0.28 + nb( r * r * g * 0.0017 + d.yx ) * 0.21 + nb( r * r * r * g * 0.0036 ) * 0.12 + nb( g * 0.0081 + d * 2.0 ) * 0.05; }
 void main() {
-  vec2 g = vW.xz, d = vec2( pmT * 0.0007, 0.0 ); mat2 r = mat2( 0.8, 0.6, -0.6, 0.8 ); float n = nb( g * 0.00037 + d ) * 0.42 + nb( r * g * 0.00081 - d ) * 0.30 + nb( r * r * g * 0.0017 + d.yx ) * 0.18 + nb( r * r * r * g * 0.0036 ) * 0.10;
+  vec2 g = vW.xz; float n = sea( g ), l = clamp( 0.5 + ( n - sea( g + vec2( 9.0, 11.0 ) ) ) * 7.0, 0.0, 1.0 );
   float e = length( vec2( max( max( lR.x - g.x, g.x - lR.x - 1.0 / lR.z ), 0.0 ), max( max( - lR.y - g.y, g.y + lR.y - 1.0 / lR.w ), 0.0 ) ) );
-  vec3 c = pmMist * mix( 0.80, 1.10, smoothstep( 0.36, 0.64, n ) ); c = mix( pmMist, c, smoothstep( 0.0, 12.0, e ) ); gl_FragColor = vec4( c * mix( 1.0, 0.66, smoothstep( 30.0, 420.0, e ) ), 1.0 ); }`, { side: THREE.DoubleSide }));
+  vec3 c = pmMist * mix( vec3( 0.80, 0.88, 0.94 ), vec3( 1.24, 1.17, 1.13 ), smoothstep( 0.36, 0.64, n ) * 0.55 + l * 0.45 );
+  c = mix( pmMist, c, smoothstep( 0.0, 10.0, e ) ); gl_FragColor = vec4( min( c, vec3( 0.97 ) ) * mix( 1.0, 0.80, smoothstep( 80.0, 700.0, e ) ), 1.0 ); }`, { side: THREE.DoubleSide }));
     m.rotation.x = -Math.PI / 2; m.position.y = -0.6; m.renderOrder = -11; m.frustumCulled = false; m.name = 'PmBeyond'; return m;
   }
   function plan(map) {
@@ -376,15 +379,16 @@ void main() {
     const flock = Array.from({ length: many(7) }, () => [rr(X0 + 19, X1 - 15), rr(SHEET.z0 + 20, SHEET.z1 - 18), rr(5, 9), rr(4, 6.5), rr(2.2, 3.1)]);
     const mist = [];
     for (let i = 0; i < many(500) && mist.length < many(10); i++) { const x = rr(X0 + 7, X1 - 11), z = rr(SHEET.z0 + 8, SHEET.z1 - 10); if (map.surfaceY(x, z) > 3.4 && !mist.some(m => Math.hypot(m[0] - x, m[1] - z) < 14)) mist.push([x, z, map.surfaceY(x, z) * 0.7 + 0.6, rr(8, 14)]); }
+    const veil = []; for (const p of (SG.Isles ? SG.Isles.list : [])) for (let i = 0; i < 3; i++) veil.push([p, i / 3 * 6.28 + p.x, rr(4.6, 6.4), rr(6.5, 9.5), i & 1 ? 4 : 0]);
     const smoke = [];
     for (const c of map.cities.values()) smoke.push([c.mapX - 0.7 * c.size, c.pos.y + 0.9, c.mapY - 0.1, c.mapX % 7], [c.mapX + 0.6 * c.size, c.pos.y + 0.9, c.mapY - 0.35, c.mapY % 5]);
     // 三维时画的四边隐在云里
-    const edge = Array.from({ length: big ? 170 : 74 }, (_, i, _n) => {
-      const W = SHEET.w, H = SHEET.z1 - SHEET.z0, p = i / (big ? 170 : 74) * 2 * (W + H), o = rr(-4, 12), q = p % (W + H), f = p >= W + H;
+    const edge = Array.from({ length: big ? 230 : 100 }, (_, i, _n) => {
+      const W = SHEET.w, H = SHEET.z1 - SHEET.z0, p = i / (big ? 230 : 100) * 2 * (W + H), o = rr(-4, 12) + Math.pow(rnd(), 1.6) * 62, q = p % (W + H), f = p >= W + H;
       const x = q < W ? (f ? X1 - q : X0 + q) : f ? X0 - o : X1 + o, z = q < W ? (f ? SHEET.z1 + o : SHEET.z0 - o) : f ? SHEET.z1 - (q - W) : SHEET.z0 + (q - W);
-      return [x, z, rr(1, 5), rr(26, 42), [0, 4, 3, 4][i % 4]];
+      return [x + rr(-6, 6), z + rr(-6, 6), rr(1, 5), rr(22, 46), i % 5];
     });
-    return { road, river, ships, farm, cloud, flock, mist, smoke, edge };
+    return { road, river, ships, farm, cloud, flock, mist, smoke, edge, veil };
   }
 
   // ================================================================ 主体 ==
@@ -395,7 +399,7 @@ void main() {
     async prepare(region, month) {
       this.ready = false;
       const q = seasonOf(month), T = this._tx || (this._tx = {});
-      await Promise.all([SG.Land.materials(q), file('things')].concat(T.towns ? [] : [file('towns0')], T.towns || !DOCKS ? [] : [file('ports0')]));
+      await Promise.all([SG.Land.materials(q), file('things'), SG.Isles && SG.Isles.load()].concat(T.towns ? [] : [file('towns0')], T.towns || !DOCKS ? [] : [file('ports0')]));
       SHEET = REG[region];
       if (!T.towns) {
         [T.life, T.trees, T.towns] = await Promise.all([picture('life', { alpha: true }), picture('wtrees', { alpha: true }), picture('towns0', { alpha: true })]); townU.tC.value = townU.tC2.value = T.towns;
@@ -433,6 +437,7 @@ void main() {
       this._docks = []; this._ports = []; this.portSprites = null; if (this._portDepth) { this._portDepth.dispose(); this._portDepth = null; }
       if (DOCKS) for (const cv of map.cities.values()) { const p = SG.Ports.of(cv.city); if (p) this._docks.push({ id: cv.city.id, x: p.x, y: 0.02, z: -p.y, size: p.sea ? 1.75 : 1.4, dir: p.dir, sea: p.sea, kind: p.kind, cell: p.kind * DOCKS.nx + p.dir }); }
       if (this._docks.length) { this._docks.sort((p, q) => p.z - q.z); this.portSprites = townSprites(this._docks, DOCKS); g.add(this.portSprites); }
+      this.isles = SG.Isles && SG.Isles.ready() ? SG.Isles.mesh(L) : null; if (this.isles) g.add(this.isles);
       this._order = towns.map(t => t.id); if (SG.G) this.owners(SG.G);
       const solid = this.solid = new THREE.Group(); solid.name = 'PmSolid'; g.add(solid);
       const seen = [], mt = new THREE.Matrix4(), qt = new THREE.Quaternion();
@@ -512,13 +517,13 @@ void main() {
       const p3 = clamp(mix(27, 50, smooth(14, 105, D)) + (rig.tilt || 0) + this._rise, 18, 68);
       return { s, pitch: mix(52, p3, s), yaw: rig.yaw * s, inv: mix(1 / (D * 46), 1 / D, s) };
     },
-    // 画里能看多远、多近；最远能看全整片天下；镜头中心不出画
+    // 画里能看多远、多近；最远能看全整片天下还有余
     limit(rig) {
       if (!this.active) return null;
       const cam = SG.Gfx.camera, k = 2 * Math.tan(17 * M.deg2rad), asp = cam.aspect || 1.78, s = ease(this.m);
-      const max = Math.max(SHEET.h, SHEET.w / asp) * 1.03 / k, min = mix(SHEET.min, 15, s);
-      const H = Math.min(rig.distance, max) * k, mx = Math.max(0, (SHEET.w - H * asp) / 2), mz = Math.max(0, (SHEET.h - H) / 2 / SP);
-      return { min, max, x0: SHEET.cx - mx, x1: SHEET.cx + mx, z0: SHEET.zc - mz, z1: SHEET.zc + mz };
+      // 近看时哪座城、哪处仙山都能摆到正中；越拉远越往整片天下的中心收，拉到底时四周是云海
+      const fit = Math.max(SHEET.h, SHEET.w / asp) / k, max = fit * 1.42, min = mix(SHEET.min, 15, s), b = this._map.bounds, t = smooth(0.42, 1.12, rig.distance / fit);
+      return { min, max, x0: mix(b.xMin, SHEET.cx, t), x1: mix(b.xMax, SHEET.cx, t), z0: mix(b.yMin, SHEET.zc, t), z1: mix(b.yMax, SHEET.zc, t) };
     },
     _rise: 0, _afar: 0,
     // 拉得很远：城化成点，旗隐去
@@ -710,6 +715,7 @@ void main() {
 { const w = (this.snowAt(rig.target.x, -rig.target.z) + this.snowAt(rig.target.x, -rig.target.z + rig.distance * 0.2)) / 2; this.balmy = w < (this.balmy ? 0.4 : 0.2); }
       this._distant(rig);
       this._feet(rig, s);
+      if (SG.Isles) { const p = this._ptr; SG.Isles.update(dt, rig, p && { x: p.x, y: p.y, on: p.on, move: true }, this._hov); }
       this._life(rig, s);
     },
     // 冬天这里下不下雪（0 … 1）
@@ -726,8 +732,9 @@ void main() {
       // 云、雾、鸟先占位，炊烟最后：位子不够时少的是烟，云不会一闪一闪
       P.flock.forEach(([x, z, r, h, w], i) => { const a = t * 0.16 * (i & 1 ? -1 : 1) + x, g = i & 1 ? -1 : 1, u = -Math.sin(a) * g, v = Math.cos(a) * g; put1(x + Math.cos(a) * r, h + Math.sin(t * 0.7 + i) * 0.3, z + Math.sin(a) * r, w, 'flock' + ((t * 2.1 + i * 0.3) % 1 < 0.5 ? 0 : 1), 0.96 * sm2, dir(u, v), 0.4, 0.004); });
       P.mist.forEach(([x, z, y, w], i) => put1(x + Math.sin(t * 0.05 + i) * 2, y, z, w, 'cloud' + (i & 1 ? 4 : 0), (0.26 + 0.14 * Math.sin(t * 0.21 + i * 2)) * (1 - 0.5 * glow), i & 1 ? 1 : -1, 0.35, 0.002));
+      for (const [p, a, r, w, n] of P.veil) { const q = a + t * 0.035; put1(p.x + Math.cos(q) * r, 0.7 + p.y, -p.z + Math.sin(q) * r * 0.72, w * wide, 'cloud' + n, 0.50 + 0.12 * Math.sin(t * 0.3 + a), Math.cos(a) > 0 ? 1 : -1, 0.3, 0.004); }
       for (const [x, z, y, w, v, n] of P.cloud) { const X = (x + t * v) % (SHEET.w + 40) + SHEET.x0 - 20; put1(X, y, z, w * wide, 'cloud' + n, mix(0.05, 0.62, near) * (1 - glow * 0.85) * Math.min(1, (SHEET.x1 + 20 - X) / 18, (X - SHEET.x0 + 20) / 18), n & 1 ? 1 : -1, 0.3, 0); }
-      if (s > 0) for (const [x, z, y, w, n] of P.edge) put1(x + Math.sin(t * 0.1 + x) * 2, y, z, w, 'cloud' + n, s * 0.9, x > SHEET.cx ? 1 : -1, 0.3, 0);
+      for (const [x, z, y, w, n] of P.edge) put1(x + Math.sin(t * 0.1 + x) * 2, y, z, w, 'cloud' + n, mix(0.62 * (1 - 0.7 * smooth(260, 620, D)), 0.9, s), x > SHEET.cx ? 1 : -1, 0.3, 0);
       if (sm > 0) for (const c of P.road) { const [x, z, u, v] = along(c.L, c.D, c.s + t * c.v), fr = (t * (c.v > 0.7 ? 5.2 : 2.6) + c.s) % 2 < 1 ? 0 : 1, one = c.n === 'cart0'; put1(x, Math.max(0.2, map.surfaceY(x, z)) + 0.02 + (one && fr ? 0.015 : 0), z, c.w, one ? 'cart0' : c.n + fr, town(x, z) * sm, dir(u, v)); }
       for (const w of this._armies) {
         const T = w.D[w.D.length - 1], k = w.t * w.t * (3 - 2 * w.t), n = w.sea ? 3 : 4, gap = w.sea ? 1.5 : 1.15, vis = Math.min(1, w.t / 0.08, (1 - w.t) / 0.06);

@@ -461,6 +461,7 @@
       if (this.hud && this.hud.style.display === 'none') return;   // 战斗中（地图隐藏）
       const id = SG.Game.map.pick(x, y);
       this.selectCity(id);
+      if (SG.Isles && (id === null || id === undefined || id < 0)) SG.Isles.tap(x, y);
     }
 
     // ---------------------------------------------------------- 界面 --

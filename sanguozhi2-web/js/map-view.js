@@ -52,6 +52,7 @@
         this.cities.set(c.id, { city: c, size, mapX: p.x, mapY: p.y, pos: SG.U(p.x, y, p.y), labelPos: SG.U(p.x, y + size * 1.6 + 0.6, p.y) });
         b.xMin = Math.min(b.xMin, p.x - 9); b.xMax = Math.max(b.xMax, p.x + 9); b.yMin = Math.min(b.yMin, p.y - 9); b.yMax = Math.max(b.yMax, p.y + 9);
       }
+      for (const k in L.meta.isles || {}) { const [x, y] = L.meta.isles[k]; b.xMin = Math.min(b.xMin, x); b.xMax = Math.max(b.xMax, x); b.yMin = Math.min(b.yMin, y); b.yMax = Math.max(b.yMax, y); }
       this.bounds = b;
       SG.PaintMap.attach(this); this.refresh(state);
       this._moodVis = undefined; this.buildStats = { totalMs: now() - t0 }; say(1, '');

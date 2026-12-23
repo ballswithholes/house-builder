@@ -52,7 +52,7 @@
       this._pointers = new Map();     // pointerId → { x, y, button, type }
       this._pressing = false; this._dragging = false;
       this._pressId = -1; this._pressX = 0; this._pressY = 0;
-      this._lastGround = null;
+      this._hand = null;              // 手上的地图（见 _stepHand）
       this._lastPinch = -1; this._lastMid = null;
       this._keys = new Set();
       this._handlers = [];
@@ -63,7 +63,7 @@
     // ------------------------------------------------------------ 公共接口 --
     focusMap(mapX, mapY, dist, instant) { this.focusWorld(SG.U(mapX, 0, mapY), dist, instant); }
     focusWorld(p, dist, instant) {
-      this._glide = null;
+      this._glide = this._hand = null;
       if (dist === undefined) dist = -1;
       // 世界模式：远距离对焦改为平滑飞行
       if (!instant && this.autoFly) {
@@ -121,7 +121,7 @@
     }
     // 平滑飞行到地图坐标（远距离时先拉高再降落）。返回 Promise（到达或被中止时完成）
     flyTo(mapX, mapY, dist, opts) {
-      this._glide = null;
+      this._glide = this._hand = null;
       opts = opts || {};
       this._endFly();
       const b = this.bounds;
@@ -189,9 +189,11 @@
       }
       const k = 1 - Math.exp(-dt * 10);
       this._readLimit();
-      this._clampDesired();
       this.desiredDistance = M.clamp(this.desiredDistance, this._min, this._max);
-      if (this._glide) this._stepGlide(dt);
+      if (this._hand && !this._glide) { this._stepHand(dt); this.distance = M.lerp(this.distance, this.desiredDistance, k); }
+      else this._clampDesired();
+      if (this._hand && !this._glide) { /* 手里拖着，或刚松手还在滑 */ }
+      else if (this._glide) this._stepGlide(dt);
       else {
         this.target.lerp(this.desired, k);
         this.distance = M.lerp(this.distance, this.desiredDistance, k);
@@ -221,12 +223,16 @@
       const L = this._lim = SG.PaintMap && SG.PaintMap.active ? SG.PaintMap.limit(this) : null;
       this._min = L ? L.min : this.minDist; this._max = L ? L.max : this.maxDist;
     }
-    _clampDesired() {
+    _box() {
       const b = this.bounds, L = this._lim;
       let x0 = b.xMin, x1 = b.xMax, y0 = b.yMin, y1 = b.yMax;
       if (L) { x0 = Math.min(Math.max(x0, L.x0), L.x1); x1 = Math.max(Math.min(x1, L.x1), L.x0); y0 = Math.min(Math.max(y0, L.z0), L.z1); y1 = Math.max(Math.min(y1, L.z1), L.z0); }
-      this.desired.x = M.clamp(this.desired.x, x0, x1);
-      this.desired.z = -M.clamp(-this.desired.z, y0, y1);
+      return [x0, x1, -y1, -y0];
+    }
+    _clampDesired() {
+      const b = this._box();
+      this.desired.x = M.clamp(this.desired.x, b[0], b[1]);
+      this.desired.z = M.clamp(this.desired.z, b[2], b[3]);
     }
     _currentPitch() {
       // 世界模式：pitchRefDist（130）以内与旧版（maxDist 130）完全相同，更远时每 10 单位再抬高约 0.8°（最多 6°）
@@ -293,9 +299,9 @@
         this._lastMid = this.groundPoint(mid.x, mid.y);
         return;
       }
-      this._pressing = true; this._dragging = false;
+      this._pressing = true; this._dragging = false; this._to = null; this._hx = undefined;
+      if (this._hand) this._hand.vx = this._hand.vz = 0;                          // 滑行中按住：立刻停
       this._pressId = e.pointerId; this._pressX = e.clientX; this._pressY = e.clientY; this._rx = this._ry = undefined;
-      this._lastGround = this.groundPoint(e.clientX, e.clientY);
       if (e.pointerType === 'mouse') e.preventDefault();
     }
 
@@ -322,7 +328,11 @@
           const dx = e.clientX - (this._rx === undefined ? this._pressX : this._rx), dy = e.clientY - (this._ry === undefined ? this._pressY : this._ry);
           this._dragging = true; this._rx = e.clientX; this._ry = e.clientY;
           this.desiredYaw += dx * 0.28; this.tilt = M.clamp(this.tilt + dy * 0.16, -14, 26);
-        } else this._drag(e.clientX, e.clientY);
+        } else {
+          if (!this._dragging && Math.hypot(e.clientX - this._pressX, e.clientY - this._pressY) > DRAG_THRESHOLD) { this._dragging = true; this._hx = e.clientX; this._hy = e.clientY; }
+          if (this._dragging) { this._grab(); this._to = { x: e.clientX, y: e.clientY };          // 一帧里来几次都只记最后一处，由 update 挪一次
+          }
+        }
       }
     }
 
@@ -342,8 +352,7 @@
         // 双指变单指：剩下的手指继续拖动（不触发点击）
         const [id, q] = this._pointers.entries().next().value;
         this._pressing = true; this._dragging = true;
-        this._pressId = id; this._pressX = q.x; this._pressY = q.y;
-        this._lastGround = this.groundPoint(q.x, q.y);
+        this._pressId = id; this._pressX = this._hx = q.x; this._pressY = this._hy = q.y; this._to = null;
         this._lastPinch = -1; this._lastMid = null;
         return;
       }
@@ -359,21 +368,38 @@
       }
     }
 
-    _drag(x, y) {
-      if (!this._dragging && Math.hypot(x - this._pressX, y - this._pressY) > DRAG_THRESHOLD) this._dragging = true;
-      if (!this._dragging) return;
-      const g = this.groundPoint(x, y);
-      if (!g) return;
-      if (!this._lastGround) { this._lastGround = g; return; }
-      this._pan(this._lastGround.x - g.x, this._lastGround.z - g.z);
-      // 相机移动后，同一屏幕点对应的地面
-      this._lastGround = this.groundPoint(x, y);
+    // 手上的地图：指针走多少、地就走多少；拖过了边界越拖越沉，松手带着余势滑行，出了界便轻轻弹回来。
+    // _hand = { x, z：没有受阻的位置；vx, vz：速度 }
+    _grab() { this._glide = null; return this._hand || (this._hand = { x: this.target.x, z: this.target.z, vx: 0, vz: 0 }); }
+    _soft(v, lo, hi) { const c = M.clamp(v, lo, hi), e = v - c, K = this.distance * 0.16; return e ? c + e * K / (Math.abs(e) + K) : v; }
+    _hold() {
+      const h = this._hand, b = this._box();
+      this.target.x = this.desired.x = this._soft(h.x, b[0], b[1]); this.target.z = this.desired.z = this._soft(h.z, b[2], b[3]);
     }
-    _pan(dx, dz) {
-      this._glide = null;
-      this.desired.x += dx; this.desired.z += dz;
-      this.target.x += dx; this.target.z += dz;
-      this._applyPose();
+    _pan(dx, dz) { const h = this._grab(); h.x += dx; h.z += dz; h.vx = h.vz = 0; this._hold(); this._applyPose(); }
+    _stepHand(dt) {
+      const h = this._hand;
+      if (this._pressing && this._dragging || this._pointers.size >= 2 || this._to) {
+        const t = this._to; this._to = null;
+        if (t && this._hx !== undefined && dt > 0) {
+          const a = this.groundPoint(this._hx, this._hy), g = this.groundPoint(t.x, t.y);
+          if (a && g) {
+            const dx = a.x - g.x, dz = a.z - g.z, q = 1 - Math.exp(-dt * 22); h.x += dx; h.z += dz;
+            h.vx += (dx / dt - h.vx) * q; h.vz += (dz / dt - h.vz) * q;
+          }
+          this._hx = t.x; this._hy = t.y; h.still = 0;
+        } else if ((h.still = (h.still || 0) + dt) > 0.045) { const q = Math.exp(-dt * 14); h.vx *= q; h.vz *= q; }          // 停住不动再松手：不滑
+        this._hold(); return;
+      }
+      const b = this._box(), top = this.distance * 2.6, sp = Math.hypot(h.vx, h.vz); if (sp > top) { h.vx *= top / sp; h.vz *= top / sp; }
+      const n = Math.max(1, Math.ceil(dt / 0.008)), q = dt / n, w = 10; let out = 0;
+      for (let i = 0; i < n; i++) {
+        const ex = h.x - M.clamp(h.x, b[0], b[1]), ez = h.z - M.clamp(h.z, b[2], b[3]);
+        h.vx += (ex ? -w * w * ex - 2 * w * h.vx : -3.4 * h.vx) * q; h.vz += (ez ? -w * w * ez - 2 * w * h.vz : -3.4 * h.vz) * q;
+        h.x += h.vx * q; h.z += h.vz * q; out = Math.max(Math.abs(ex), Math.abs(ez));
+      }
+      this._hold();
+      if (Math.hypot(h.vx, h.vz) < this.distance * 0.006 && out < this.distance * 0.0006) { this._hand = null; this._clampDesired(); }
     }
     _pinchDist() {
       const it = this._pointers.values();
@@ -402,6 +428,7 @@
 
     // 滚轮 / 捏合缩放：距离走一根临界阻尼的弹簧（快慢都平滑），指针下的那一点不动
     _glideAt(x, y) {
+      this._hand = null;
       const g = this.groundPoint(x, y);
       this._glide = { x, y, g, v: this._glide ? this._glide.v : 0 };
     }
@@ -439,7 +466,7 @@
       if (K.has('KeyW') || K.has('ArrowUp') || K.has('w') || K.has('W')) v += 1;
       if (K.has('KeyS') || K.has('ArrowDown') || K.has('s') || K.has('S')) v -= 1;
       if (h !== 0 || v !== 0) {
-        this._endFly(); this._glide = null;
+        this._endFly(); this._glide = null; this._hand = null;
         // Quaternion.Euler(0, Yaw, 0) * (h, 0, v)，Unity → three（z 取反）
         const y = this.yaw * M.deg2rad, s = dt * this.distance * 0.9;
         const ux = h * Math.cos(y) + v * Math.sin(y), uz = -h * Math.sin(y) + v * Math.cos(y);
