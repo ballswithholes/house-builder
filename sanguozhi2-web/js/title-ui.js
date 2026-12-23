@@ -45,6 +45,7 @@
     try { if (S && typeof S.has === 'function' && S.has('ui.ceremony')) return S.get('ui.ceremony') === 'short'; } catch (e) { /* 无设置 */ }
     return false;
   };
+  const EN = () => !!(SG.I18n && SG.I18n.isEn());
   const isPhone = () => typeof innerHeight === 'number' && innerHeight <= 540;
   // 现有音效：click hit fire rock horn win lose coin duel magic march（js/audio.js；授官的专属音效由音频工作流登记）
   const sfx = (name, vol) => { try { if (SG.Sfx && name === 'click' && SG.Sfx.click) SG.Sfx.click(); else if (SG.Sfx && SG.Sfx.play) SG.Sfx.play(name, vol || 0.6); } catch (e) { /* 无音频 */ } };
@@ -294,7 +295,7 @@
     }
     const cy = t === 1 ? 33 : t === 5 ? 39 : t >= 4 ? 34 : 32;
     body += `<text x="32" y="${cy}" text-anchor="middle" font-size="${t === 1 ? 15 : 16}" font-family="SG Brush,SG Kai,STKaiti,KaiTi,serif" fill="#241a21">${esc(glyph)}</text>`;
-    if (post.branch) body += `<circle cx="53" cy="12" r="8" fill="${fc}" stroke="#241a21" stroke-width="1.2"/><text x="53" y="16" text-anchor="middle" font-size="10" font-family="SG Brush,SG Kai,STKaiti,KaiTi,serif" fill="#fff">${esc((post.role || '').slice(-1))}</text>`;
+    if (post.branch) body += `<circle cx="53" cy="12" r="8" fill="${fc}" stroke="#241a21" stroke-width="1.2"/><text x="53" y="16" text-anchor="middle" font-size="10" font-family="SG Brush,SG Kai,STKaiti,KaiTi,serif" fill="#fff">${EN() ? (SG.I18n.t(post.role || '').match(/[A-Za-z]/) || [''])[0].toUpperCase() : esc((post.role || '').slice(-1))}</text>`;
     const defs = t === 5 ? `<defs><radialGradient id="h${t}"><stop offset="0" stop-color="#fff2b0" stop-opacity=".9"/><stop offset="1" stop-color="#fff2b0" stop-opacity="0"/></radialGradient></defs>` : '';
     return `<svg width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true">${defs}${body}</svg>`;
   }
@@ -307,7 +308,7 @@
       try { const r = SG.TitleArt.icon(postId, cult, size); if (typeof r === 'string') return `<span class="sg-office-ins"><img alt="" width="${size}" height="${size}" src="${r}"></span>`; } catch (e) { /* 回到占位 */ }
     }
     const nm = Ti.postName(f, postId, 0) || FAM_GLYPH[post.family];
-    return `<span class="sg-office-ins" title="${esc(Ti.insignia(f, post.tier) || '')}">${insigniaSvg(post, nm.slice(0, 1), size)}</span>`;
+    return `<span class="sg-office-ins" title="${esc(Ti.insignia(f, post.tier) || '')}">${insigniaSvg(post, EN() ? (SG.I18n.t(nm).match(/[A-Za-z]/) || [''])[0].toUpperCase() : nm.slice(0, 1), size)}</span>`;
   }
 
   // ------------------------------------------------------------------ 小部件 --

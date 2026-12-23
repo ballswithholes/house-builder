@@ -479,7 +479,7 @@ html.sg-short .sg-eng-res { gap: 5px; }
         if (res.wenhui) { wenhuiResult(box, res.wenhui); }
         else {
           const T = TIER[tier] || TIER.normal;
-          const stamp = h('div', 'sg-eng-res-stamp' + (reduced() ? '' : ' is-in'), T[0].split('').map(ch => '<span>' + esc(ch) + '</span>').join(''), box); stamp.style.setProperty('--tc', T[1]);
+          const stamp = h('div', 'sg-eng-res-stamp' + (reduced() ? '' : ' is-in'), SG.I18n && SG.I18n.isEn() ? '<span class="is-word">' + esc(SG.I18n.t(T[0])) + '</span>' : Array.from(T[0]).map(ch => '<span>' + esc(ch) + '</span>').join(''), box); stamp.style.setProperty('--tc', T[1]);
           sfx(tier === 'miss' ? 'ui-deny' : 'ui-stamp');
           h('div', 'sg-eng-res-what', '「' + esc(op.label) + '」', box);
           const lines = [];

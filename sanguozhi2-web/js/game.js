@@ -32,6 +32,15 @@
     { id: 'world', name: '天下大势 · 世界', desc: '东起倭国、西至罗马：欧亚大陆各国群雄并起，先选地域再选君主。' },
   ];
   function scenarioName(id) { const s = SCENARIOS.find(x => x.id === id); return s ? s.name : id; }
+  // 英文题字上的印：朱漆圆印、金圈，偃月刀与戟交叉
+  const TITLE_CREST = '<svg class="sg-tl-crest" viewBox="0 0 120 120" aria-hidden="true"><defs>' +
+    '<radialGradient id="sgtl-r" cx=".4" cy=".32" r=".8"><stop offset="0" stop-color="#e2523a"/><stop offset=".55" stop-color="#a92717"/><stop offset="1" stop-color="#5a100a"/></radialGradient>' +
+    '<linearGradient id="sgtl-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c0"/><stop offset=".5" stop-color="#e3b45c"/><stop offset="1" stop-color="#94682a"/></linearGradient></defs>' +
+    '<circle cx="60" cy="60" r="55" fill="#1c0f08"/><circle cx="60" cy="60" r="52" fill="url(#sgtl-g)"/><circle cx="60" cy="60" r="47" fill="#3a1408"/><circle cx="60" cy="60" r="45" fill="url(#sgtl-r)"/>' +
+    '<circle cx="60" cy="60" r="38" fill="none" stroke="url(#sgtl-g)" stroke-width="1.6" stroke-dasharray="7 4"/>' +
+    '<g fill="url(#sgtl-g)" stroke="#2c0c06" stroke-width="1.4" stroke-linejoin="round">' +
+    '<g transform="rotate(38 60 60)"><rect x="58" y="36" width="4" height="60" rx="1.6"/><path d="M58 40 C 44 34 44 14 62 6 C 56 16 60 22 66 26 L 70 22 L 69 32 L 62 40Z"/><circle cx="60" cy="98" r="3.4"/></g>' +
+    '<g transform="rotate(-38 60 60)"><rect x="58" y="34" width="4" height="62" rx="1.6"/><path d="M60 5 L 65 20 L 62.4 36 H 57.6 L 55 20Z"/><path d="M64 22 H 69 V 15 C 78 22 78 32 69 39 V 32 H 64Z"/><circle cx="60" cy="98" r="3.4"/></g></g></svg>';
   function scenarioOf(id) { return SG.Scenarios && SG.Scenarios[id] ? SG.Scenarios[id] : SG.ScenarioData; }
   function portraitHtml(gen, size) {
     try { return SG.Portrait ? SG.Portrait.html(gen, { size }) : ''; } catch (e) { return ''; }
@@ -535,12 +544,17 @@
       const main = h('div', 'sg-title-main', '<span class="sg-title-ba" data-g="霸"><i class="sg-title-halo"></i>' + drops + '<span class="sg-title-ba-t">霸</span></span><span class="sg-title-wd">' + chars('王的世界', 'sg-tt-w') + '</span>', hero);
       main.setAttribute('aria-hidden', 'true');
       h('div', 'sg-title-seal', '霸', hero).setAttribute('aria-hidden', 'true');
-      // 第五版：英文界面里墨书标题照旧是书法（不译），其下加一行英文名
       for (const el of [top, main, hero.querySelector('.sg-title-seal')]) el.setAttribute('data-no-i18n', '');
-      h('div', 'sg-title-en', 'Three Kingdoms · World of the Overlord', hero).setAttribute('aria-hidden', 'true');
-      h('div', 'sg-title-sub', '群雄逐鹿　·　四海归一', hero).setAttribute('aria-hidden', 'true');
+      // 第八版（金彩）：英文界面自己的一幅题字——铸金大写的 THREE KINGDOMS、朱漆横带上的副题、一枚兵器印（没有汉字）
+      {
+        const cap = (t, k) => '<span class="sg-tl-row" data-t="' + t + '">' + Array.from(t).map((c, i) => '<b style="--i:' + (i + k) + '">' + c + '</b>').join('') + '</span>';
+        const logo = h('div', 'sg-title-logo', TITLE_CREST + '<span class="sg-tl-words">' + cap('THREE', 0) + cap('KINGDOMS', 5) + '</span><span class="sg-tl-band"><span>World of the Overlord</span></span>', hero);
+        logo.setAttribute('aria-hidden', 'true'); logo.setAttribute('data-no-i18n', '');
+      }
+      const sub = h('div', 'sg-title-sub', '群雄逐鹿　·　四海归一', hero);
+      sub.setAttribute('aria-hidden', 'true'); sub.setAttribute('data-no-i18n', '');   // 只在中文界面显示
       // 第六版菜单（UI-V6）：标题下一列墨书；悬停 / 方向键选中时朱墨一笔扫过，下方一行说明这一项做什么；
-      // ↑ ↓ 选择、Enter 确认、数字键 1–6 直达（不可用的项照样可选中，只在确认时说明原因）
+      // ↑ ↓ 选择、Enter 确认、数字键直达（不可用的项照样可选中，只在确认时说明原因）
       title.classList.add('v6');
       const menu = h('div', 'sg-tm', null, title);
       menu.setAttribute('role', 'menu');
@@ -617,7 +631,7 @@
         } else if (k === 'Enter' || k === ' ') {
           if (document.activeElement && items.includes(document.activeElement)) return;   // 按钮自己处理
           if (cur >= 0) { e.preventDefault(); items[cur].click(); }
-        } else if (/^[1-6]$/.test(k)) {
+        } else if (/^[1-9]$/.test(k)) {
           const i = +k - 1;
           if (items[i]) { e.preventDefault(); setCur(i); items[i].click(); }
         }
@@ -656,6 +670,7 @@
       if (bootSlot) choice = 6;
       const loadInto = async (loaded) => {
         title.style.display = 'none';
+        leaveTitle();
         SG.G = loaded;
         await this.ensureMap(loaded.scenario);
         preloadPortraits();
@@ -663,7 +678,18 @@
         UI().toast('读取进度：' + SG.esc(scenarioName(loaded.scenario)) + '　' + loaded.year + '年' + loaded.month + '月', 2.4);
         if (loaded.migratedFrom === 2) UI().toast('存档已升级：众将从 1 级起步，征战可获经验、习得新招', 3.2);
       };
+      // 标题的镜头：压低俯角，停在洛阳宫城前的田野上——宫阙在画面右侧，左侧的山坡给题字与菜单（离开标题时还原俯角）
+      const pitch0 = rig.pitch;
+      const view = (() => {
+        const c = SG.G && SG.G.cities && SG.G.cities.find(x => x.key === 'luoyang'), m = this.map;
+        const x = c && m && m._cityX ? m._cityX[c.id] : 58, y = c && m && m._cityZ ? m._cityZ[c.id] : 48;
+        const wide = innerWidth / Math.max(1, innerHeight);
+        return { x: x - (wide > 1.9 ? 4.6 : 3.7), y: y + 1.2, d: 17.5, yaw: -13, pitch: 34 };
+      })();
+      const lookTitle = instant => { rig.pitch = view.pitch; rig.desiredYaw = view.yaw; if (instant) rig.yaw = view.yaw; rig.focusMap(view.x, view.y, view.d, !!instant); };
+      const leaveTitle = () => { rig.pitch = pitch0; rig.desiredYaw = 0; rig.yaw = 0; };
       let ang = 0, last = performance.now();
+      if (!bootSlot) lookTitle(true);
       for (;;) {
         while (choice < 0) {
           const now = performance.now();
@@ -672,8 +698,9 @@
           // 空闲环绕（设置第 33 行；减少动态时也停）
           const orbit = !(SG.UISettings && (SG.UISettings.get('cam.idleOrbit') === false || SG.UISettings.reducedMotion()));
           ang += dt * (orbit ? 2.5 : 0);
-          rig.desiredYaw = Math.sin(ang * 0.05) * 25;
-          rig.focusMap(58 + Math.sin(ang * 0.03) * 18, 48 + Math.cos(ang * 0.04) * 12, 85);
+          rig.pitch = view.pitch;
+          rig.desiredYaw = view.yaw + Math.sin(ang * 0.05) * 3.2;
+          rig.focusMap(view.x + Math.sin(ang * 0.03) * 0.7, view.y + Math.cos(ang * 0.04) * 0.4, view.d + Math.sin(ang * 0.025) * 1.1);
           await SG.frame();
         }
         if (choice === 2) {
@@ -725,16 +752,15 @@
         const sid = await this.chooseScenario();
         if (sid) {
           title.style.display = 'none';
-          rig.desiredYaw = 0;
+          leaveTitle();
           if (await this.selectRuler(sid)) { unhookKeys(); title.remove(); break; }
           title.style.display = '';
-          rig.desiredYaw = 0;
-          rig.focusMap(58, 48, 85, true);
+          lookTitle(true);
         }
         choice = -1;
         last = performance.now();
       }
-      rig.desiredYaw = 0;
+      leaveTitle();
       rig.inputEnabled = true;
       try { if (this.map && this.map.setMood) this.map.setMood(null); } catch (e) { /* 地图无氛围 */ }
       this.map.refresh(SG.G);

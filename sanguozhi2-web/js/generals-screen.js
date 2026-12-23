@@ -19,6 +19,8 @@
   const G = () => SG.G;
   const icon = (id, size) => (SG.UIIcons ? SG.UIIcons.svg(id, size) : '');
   const n0 = v => Math.round(v || 0).toLocaleString('en-US');
+  const EN = () => !!(SG.I18n && SG.I18n.isEn());
+  const FN = (W, name) => (SG.I18n && SG.I18n.fullName ? SG.I18n.fullName(W, name) : W && W.full && W.full !== name ? W.full : '');
   function h(tag, cls, html, parent) {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -344,7 +346,7 @@
         try { const sp = SG.Specials && SG.Specials.known ? SG.Specials.known(x) : []; parts.push('必杀 ' + sp.length); } catch (e) { /* 忽略 */ }
         try { const tc = SG.Tactics && SG.Tactics.known ? SG.Tactics.known(x) : []; parts.push('计策 ' + tc.length); } catch (e) { /* 忽略 */ }
         try { if (SG.Combos) { const m = SG.Combos.mastery(gg, x.name); parts.push('连段 ' + ('★'.repeat(m.s) || '☆')); } } catch (e) { /* 忽略 */ }
-        st.sideInfo.innerHTML = '<div class="sg-gens-name"><b>' + esc(x.name) + '</b><small>' + (W && W.full && W.full !== x.name ? esc(W.full) + ' · ' : '') + esc(c ? c.name : '') + (x.born > 0 ? ' · 生年 ' + x.born : '') + '</small></div>' +
+        st.sideInfo.innerHTML = '<div class="sg-gens-name"><b>' + esc(x.name) + '</b><small>' + (FN(W, x.name) ? esc(FN(W, x.name)) + ' · ' : '') + esc(c ? c.name : '') + (x.born > 0 ? ' · 生年 ' + x.born : '') + '</small></div>' +
           '<div class="sg-gens-off">' + (off || (gg.isRuler(x) ? '君主' : '<span class="sg-muted">无官职</span>')) + '</div>' +
           '<div class="sg-gens-sum">' + parts.join(' · ') + '</div>' +
           '<div class="sg-gens-bars">' + [['war', '武', 'var(--war)'], ['intel', '智', 'var(--int)'], ['pol', '政', 'var(--pol)']].map(([k, zh, col]) => {

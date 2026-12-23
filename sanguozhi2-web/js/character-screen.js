@@ -23,6 +23,8 @@
   const G = () => SG.G;
   const icon = (id, size) => (SG.UIIcons ? SG.UIIcons.svg(id, size) : '');
   const n0 = v => Math.round(v || 0).toLocaleString('en-US');
+  const EN = () => !!(SG.I18n && SG.I18n.isEn());
+  const FN = (W, name) => (SG.I18n && SG.I18n.fullName ? SG.I18n.fullName(W, name) : W && W.full && W.full !== name ? W.full : '');
   const pct = (v, d) => (v >= 0 ? '+' : '−') + Math.abs(Math.round(v * 100 * (d ? 10 : 1)) / (d ? 10 : 1)) + '%';
   function h(tag, cls, html, parent) {
     const e = document.createElement(tag);
@@ -464,7 +466,7 @@
         win.title.innerHTML = UI().frame(x, { size: 52 }) +
           '<span class="sg-char-name">' + esc(x.name) + '</span>' +
           '<span class="sg-char-meta"><span>' + (f ? '<i class="sg-pennant" style="--fc:' + f.color + '"></i>' + esc(f.name) : '在野') + (role ? ' · ' + esc(role) : '') + (office ? ' · ' + office : '') + '</span>' +
-          '<span class="sg-muted">' + (W && W.full && W.full !== x.name ? esc(W.full) + ' · ' : '') + (W && W.role ? esc(W.role) + ' · ' : '') + esc(age) + '</span></span>';
+          '<span class="sg-muted">' + (FN(W, x.name) ? esc(FN(W, x.name)) + ' · ' : '') + (W && W.role ? esc(W.role) + ' · ' : '') + esc(age) + '</span></span>';
         if (e) {
           win.info.innerHTML = '<span class="sg-lvseal"><small>等级</small><b>' + e.level + '</b></span><span class="sg-char-exp"><span>经验 ' + (e.max ? '已满级' : n0(e.exp) + ' / ' + n0(e.next)) + '</span>' +
             UI().brushBar(e.max ? 1 : e.pct / 100, 'var(--gold)', { cls: 'is-exp' }) + (vk > 1.0001 ? '<span class="sg-muted">老练 +' + Math.round((vk - 1) * 100) + '%</span>' : '') + '</span>';
@@ -646,7 +648,7 @@
       }
       const W = (SG.WorldInfo || {})[x.name];
       sec(R, '生　平', W ? '<span class="sg-sealmark is-small">史</span>' : '');
-      if (W && (W.note || W.role)) h('div', 'sg-ov-bio', esc(W.note || W.role) + (W.liberty ? '<div class="sg-muted">游戏取舍：' + esc(W.liberty) + '</div>' : ''), R);
+      if (W && (W.note || W.role)) h('div', 'sg-ov-bio', esc(W.note || W.role) + (W.liberty && !EN() ? '<div class="sg-muted">游戏取舍：' + esc(W.liberty) + '</div>' : ''), R);
       else h('div', 'sg-ov-bio sg-muted', '（' + esc(x.name) + '的生平小传待补。）', R);
       sec(R, '忠诚 · 羁绊');
       const isR = g.isRuler(x);

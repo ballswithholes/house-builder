@@ -869,6 +869,7 @@ html.sg-short .dfx-skiphint, .dfx-root.is-phone .dfx-skiphint { display: none; }
   const inkSkin = () => hasDoc && !!document.documentElement && document.documentElement.classList.contains('sg-ink');
   let inkSeq = 0;
   function glyphFor(id, title) {
+    if (SG.I18n && SG.I18n.isEn && SG.I18n.isEn() && SG.UIIcons) { const b = String(id).split('.')[0]; return { ch: '', icon: SG.UIIcons.has(id) ? id : SG.UIIcons.has(b) ? b : 'chronicle' }; }   // 英文：画，不写字
     try { const ch = SG.UIIcons && SG.UIIcons.glyphOf ? SG.UIIcons.glyphOf(id) : null; if (ch) return { ch, icon: id }; } catch (e) { /* 忽略 */ }
     const base = String(id).split('.')[0];
     try { const ch = SG.UIIcons && SG.UIIcons.glyphOf ? SG.UIIcons.glyphOf(base) : null; if (ch) return { ch, icon: base }; } catch (e) { /* 忽略 */ }

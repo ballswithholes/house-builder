@@ -1519,10 +1519,10 @@
         if (W) {
           const bio = h('div', 'sg-geninfo-bio', null, main);
           const life = (W.born ? W.born : '?') + '—' + (W.died ? W.died : '?') + '年';
-          h('div', 'sg-geninfo-full', SG.esc(W.full || gen.name) + (W.orig ? `<span class="sg-geninfo-orig">${SG.esc(W.orig)}</span>` : ''), bio);
+          h('div', 'sg-geninfo-full', SG.esc((SG.I18n ? SG.I18n.fullName(W, gen.name) : W.full) || gen.name) + (W.orig ? `<span class="sg-geninfo-orig">${SG.esc(SG.I18n ? SG.I18n.origName(W) : W.orig)}</span>` : ''), bio);
           h('div', 'sg-geninfo-role', SG.esc(W.role || '') + (W.born || W.died ? `<span class="sg-muted">　${SG.esc(life)}</span>` : ''), bio);
           if (W.note) h('div', 'sg-geninfo-note', SG.esc(W.note), bio);
-          if (W.liberty) h('div', 'sg-geninfo-liberty', '<b>游戏取舍</b>' + SG.esc(W.liberty), bio);
+          if (W.liberty && !(SG.I18n && SG.I18n.isEn())) h('div', 'sg-geninfo-liberty', '<b>游戏取舍</b>' + SG.esc(W.liberty), bio);
         }
         try { close.focus({ preventScroll: true }); } catch (e) { /* 忽略 */ }
       });

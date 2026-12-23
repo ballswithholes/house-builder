@@ -2329,7 +2329,8 @@ void main() {
    */
   LP.boardTexture = function (text, opts) {
     opts = opts || {};
-    const key = text + '|' + JSON.stringify(opts);
+    const latin = SG.I18n && SG.I18n.isEn && SG.I18n.isEn() ? SG.I18n.t(text) : '';   // 英文界面：匾上写译名（整字横写，不逐字译）
+    const key = text + '|' + latin + '|' + JSON.stringify(opts);
     if (TEXT_TEX.has(key)) return TEXT_TEX.get(key);
     const W = opts.w || 448, Hh = opts.h || 128;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = Hh;
@@ -2340,7 +2341,13 @@ void main() {
     const chars = Array.from(text), n = chars.length;
     const font = s => `bold ${s}px "SG Brush", "SG Kai", "KaiTi", "STKaiti", "Kaiti SC", "Kaiti TC", "BiauKai", "AR PL UKai CN", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", "Songti SC", "WenQuanYi Zen Hei", serif`;
     x.fillStyle = opts.ink || '#F0C25A'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    if (opts.vertical) {
+    if (latin && !/[㐀-鿿]/.test(latin)) {
+      const L = opts.vertical ? Hh : W, T = opts.vertical ? W : Hh;
+      let s = Math.round(T * 0.56);
+      const f = () => { x.font = `700 ${s}px "SG Title", "SG Name", "SG Latin", Georgia, serif`; };
+      f(); const mw = x.measureText(latin).width; if (mw > L * 0.86) { s = Math.max(8, Math.floor(s * L * 0.86 / mw)); f(); }
+      if (opts.vertical) { x.save(); x.translate(W / 2, Hh / 2); x.rotate(Math.PI / 2); x.fillText(latin, 0, s * 0.04); x.restore(); } else x.fillText(latin, W / 2, Hh / 2 + s * 0.04);
+    } else if (opts.vertical) {
       const cell = Hh / (n + 0.4), s = Math.min(W * 0.72, cell * 0.86);
       x.font = font(Math.round(s));
       chars.forEach((c, i) => x.fillText(c, W / 2, cell * (i + 0.7)));

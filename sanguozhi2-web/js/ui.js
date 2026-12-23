@@ -530,7 +530,8 @@
     const fc = ok ? ((pf && pf.color) || '#a8331f') : '#6f6862';
     let pic = '';
     try { if (SG.Portrait) pic = SG.Portrait.html(gen, { size: 150, className: 'sg-rfx-face', mood: ok ? 'win' : 'angry' }); } catch (e) { pic = ''; }
-    const big = (ok ? opts.title || '登用成功' : opts.title || '登用未成').split('').map((ch, i) => '<span style="--i:' + i + '">' + ch + '</span>').join('');
+    const word = SG.I18n && SG.I18n.isEn() ? SG.I18n.t(ok ? opts.title || '登用成功' : opts.title || '登用未成') : ok ? opts.title || '登用成功' : opts.title || '登用未成';   // 先整句译好再逐字落笔
+    const big = Array.from(word).map((ch, i) => '<span style="--i:' + i + '">' + (ch === ' ' ? '&nbsp;' : SG.esc(ch)) + '</span>').join('');
     const line = ok ? SG.esc(gen.name) + '<small>加入' + SG.esc(pf ? pf.name : '我') + '军</small>' : SG.esc(gen.name) + '<small>另有志向</small>';
     const st = gen.war !== undefined ? '<span class="sg-rfx-st"><i>武</i>' + gen.war + '</span><span class="sg-rfx-st"><i>智</i>' + gen.intel + '</span><span class="sg-rfx-st"><i>政</i>' + gen.pol + '</span>' : '';
     // 金墨放射（成功）/ 墨滴（失败）

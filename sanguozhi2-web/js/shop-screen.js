@@ -34,6 +34,10 @@
     milbook: '兵', civbook: '书', seal: '印', tool: '器', banner: '旗', drum: '鼓', music: '琴', jewel: '珍', medicine: '药', amulet: '符', relic: '圣',
   };
   const SLOT_GLYPH = { weapon: '兵', offhand: '副', armour: '甲', helmet: '盔', mount: '骑', treasure: '宝' };
+  // 英文界面：空格子与市集印用小画（不用单个汉字）
+  const EN = () => !!(SG.I18n && SG.I18n.isEn());
+  const SLOT_ICON = { weapon: 'guandao', offhand: 'shield', armour: 'armour', helmet: 'helmet', mount: 'horse', treasure: 'book' };
+  const pictIcon = (id, px) => (SG.UIIcons ? SG.UIIcons.svg(id, px, { pict: true }) : '');
   const TABS = [['buy', '购买'], ['sell', '出售'], ['armoury', '府库'], ['book', '图鉴']];
   const TIER_NAME = ['', '村市', '市集', '大市', '都会'];
   const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -222,7 +226,7 @@
     if (it.ability) h += '<div class="sg-shop-ability"><b>「' + esc(it.ability.name) + '」</b>' + esc(it.ability.desc) + '</div>';
     const pend = I().pendingEffects ? I().pendingEffects(it) : [];
     if (pend.length) h += '<div class="sg-shop-pending">注：' + esc(pend.join('、')) + (pend.length > 1 ? '这几项' : '一项') + '本版尚未接入，暂不生效。</div>';
-    if (it.source) h += '<div class="sg-shop-lore">' + (SRC[it.source.kind] ? '【' + SRC[it.source.kind] + '】' : '') + esc(it.source.note || '') + (it.source.refs && it.source.refs.length ? '（' + esc(it.source.refs.slice(0, 2).join('；')) + '）' : '') + '</div>';
+    if (it.source) h += '<div class="sg-shop-lore">' + (SRC[it.source.kind] ? '<i class="sg-lore-k">【' + SRC[it.source.kind] + '】</i>' : '') + esc(it.source.note || '') + (!EN() && it.source.refs && it.source.refs.length ? '（' + esc(it.source.refs.slice(0, 2).join('；')) + '）' : '') + '</div>';
     if (opts.extra) h += opts.extra;
     h += '</div>';
     return h;
@@ -315,7 +319,7 @@
     el.appendChild(body);
     // 左：店主
     const keeper = UI().el('div', 'sg-shop-keeper');
-    keeper.innerHTML = '<div class="sg-shop-seal">' + (st.tab === 'book' ? '鉴' : st.tab === 'armoury' ? '库' : '市') + '</div>' +
+    keeper.innerHTML = '<div class="sg-shop-seal">' + (EN() ? pictIcon(st.tab === 'book' ? 'book' : st.tab === 'armoury' ? 'guandao' : 'market', 54) : st.tab === 'book' ? '鉴' : st.tab === 'armoury' ? '库' : '市') + '</div>' +
       '<div class="sg-shop-banner">' + (c ? TIER_NAME[tier] : '府库') + '</div>' +
       '<div class="sg-shop-line">' + esc(keeperLine(st)) + '</div>';
     body.appendChild(keeper);
@@ -438,7 +442,7 @@
         const b = UI().el('button', 'sg-shop-slot' + (st.slotFilter === sl ? ' is-sel' : '') + (locks.has(sl) ? ' is-lock' : ''));
         b.type = 'button';
         if (v) b.style.setProperty('--rc', rarityColor(v.item.rarity));
-        b.innerHTML = (v ? icon(v.id, 34) : '<span class="sg-shop-icon is-unseen" style="--sz:34px">' + SLOT_GLYPH[sl] + '</span>') + '<span class="sg-shop-sname">' + (v ? esc(Iv.displayName(v.item)) : Iv.SLOT_NAME[sl] + ' · 空') + '</span>';
+        b.innerHTML = (v ? icon(v.id, 34) : '<span class="sg-shop-icon is-unseen" style="--sz:34px">' + (EN() ? pictIcon(SLOT_ICON[sl], 22) : SLOT_GLYPH[sl]) + '</span>') + '<span class="sg-shop-sname">' + (v ? esc(Iv.displayName(v.item)) : Iv.SLOT_NAME[sl] + ' · 空') + '</span>';
         b.addEventListener('click', () => {
           if (v) { st.sel = { kind: 'inst', uid: v.uid, id: v.id, equipped: true }; }
           st.slotFilter = st.slotFilter === sl ? null : sl;
