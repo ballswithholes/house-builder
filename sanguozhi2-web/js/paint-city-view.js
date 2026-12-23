@@ -60,14 +60,16 @@
       this.ptr = new Map(); this.timers = new Set();
       this._dom(); this._input();
       PC.dress({ night: nightAt(this._hour()), mirror: (CL.hash(String(this.keyName)) >>> 3) & 1, grade: DUSTY[this.keyName] ? [1.05, 1.0, 0.92] : GRADE[ctx.skin] || [1, 1, 1], reveal: 0 });
-      PC.start().then(() => { if (this.closed) return; this.gl = PC.canvas; this.root.insertBefore(this.gl, this.root.firstChild); this._layout(); PC.home(true); return this._show(); })
-        .then(ok => { if (this.closed || ok === false) return; this.ready = true; this.root.classList.add('is-in'); if (calm()) this.rev = 1; })
+      PC.start().then(() => { if (this.closed) return; this._layout(); PC.home(true); return this._show(); })
+        .then(ok => { if (this.closed || ok === false) return; PC.still(); this.ready = true; this.root.classList.add('is-in'); if (calm()) this.rev = 1; if (PC.pref3d != null ? PC.pref3d : SG.PaintMap && SG.PaintMap.want > 0.5) { PC.solid(true); this._viewFace(); } })
         .catch(e => { console.warn('PaintCity: ' + e.message); if (!this.closed && o.onFail) o.onFail(); });
     }
     _hour() { return this.o.clockOf ? this.o.clockOf() : 10; }
     _later(ms, f) { const t = setTimeout(() => { this.timers.delete(t); if (!this.closed) f(); }, ms); this.timers.add(t); return t; }
     /** 现在该画哪一幅；比整城先长成的建筑从下一幅里取。 */
-    _show() { this.shown = pic(this.level); return PC.show(this.shown, this.season, KEYS.filter(k => pic(this.stages[ZONES[k].b]) > this.shown), this.set); }
+    _show() { this.shown = pic(this.level); return PC.show(this.shown, this.season, KEYS.filter(k => pic(this.stages[ZONES[k].b]) > this.shown), this.set, this._where()); }
+    /** 这座城在天下图上的位置（城外的山川由此而来）。 */
+    _where() { const c = this.city || this.ctx.c, m = SG.Game && SG.Game.map; if (!c || !SG.mapPos) return null; let p; try { p = SG.mapPos(c); } catch (e) { return null; } return p && isFinite(p.x) ? { region: this.o.region || (m && m.region) || (SG.G && SG.G.scenario === 'world' ? 'world' : 'china'), x: p.x, y: p.y, key: String(this.keyName), dock: SG.Ports && SG.Ports.of ? SG.Ports.of(c) : null } : null; }
 
     // ---------------------------------------------------------------- 界面 --
     _dom() {
@@ -85,6 +87,7 @@
       this.exitBtn = round('sg-cv-exit', 'explore', '地图', () => this.close());
       this.plate = el('div', 'sg-pc-plate', '<b class="sg-pc-name">' + esc(o.name || this.ctx.c.name) + '</b><span class="sg-pc-rank"></span>', bar);
       if (!o.standalone) this.offBtn = round('sg-pc-off', 'generals', '驻将', () => this.toggleDock());
+      const vb = this.viewBtn = el('button', 'sg-pc-round sg-pc-view', '<img class="ico v3" src="art/v3d.webp" alt=""><img class="ico v2" src="art/v2d.webp" alt=""><span></span>', bar); vb.type = 'button'; vb.addEventListener('click', e => { if (e.detail > 0) vb.blur(); this.turn3d(); }); this._viewFace();
       this.gauges = el('div', 'sg-pc-gauges sg-dv', null, bar);
       this.fest = el('div', 'sg-pc-fest', null, root);
       this.cry = el('div', 'sg-pc-cry', null, root);
@@ -92,6 +95,9 @@
       if (o.standalone) host.appendChild(root); else host.insertBefore(root, host.firstChild);
       this._fill();
     }
+    /** 画 ⇄ 立体：同一座城，镜头绕开或转正，中间没有任何跳变。 */
+    turn3d(v) { if (this.act || !this.ready) return; const on = v != null ? v : !PC.is3d; if (this.zone) this.leave(); PC.solid(on); PC.pref3d = on; sfx('ui-press-paper', 0.6); this._viewFace(); }
+    _viewFace() { const b = this.viewBtn, on = PC.is3d; if (!b) return; b.classList.toggle('is-3d', on); b.lastChild.textContent = on ? '画卷' : '立体'; b.setAttribute('aria-label', on ? '画卷' : '立体'); b.dataset.key = 'L'; }
     /** 牌上的名字与阶、城名下的进度、四项民政。 */
     _fill() {
       const c = this.ctx.c, B = SG.Balance;
@@ -177,7 +183,7 @@
         if (!q) { if (e.pointerType !== 'touch' && !this.zone && this.ready && !this.act) this._over(root.contains(e.target) && !ui(e) ? sign(e) || at(x, y) : null); return; }
         const dx = x - q.x, dy = y - q.y; q.x = x; q.y = y; moved += Math.abs(dx) + Math.abs(dy);
         if (moved < 6 || this.act) return;
-        if (P.size === 1) { if (!this.zone) PC.pan(dx / this.w, dy / this.h); root.classList.add('is-drag'); }
+        if (P.size === 1) { if (!this.zone) { if (PC.is3d && !(e.buttons & 2) && !e.shiftKey) PC.orbit(-dx / this.w, dy / this.h); else PC.pan(dx / this.w, dy / this.h); } root.classList.add('is-drag'); }
         else if (P.size === 2 && !this.zone) { const a = [...P.values()], d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); if (d > 8 && pinch > 8) PC.zoom(pinch / d, (a[0].x + a[1].x) / 2 / this.w, (a[0].y + a[1].y) / 2 / this.h); PC.pan(dx / 2 / this.w, dy / 2 / this.h); pinch = d; }
       });
       const up = e => {
@@ -198,7 +204,8 @@
         if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); if (this.zone) this.leave(); else this.close(); return; }
         if (this.zone || this.act) return;
         const m = { ArrowLeft: [1, 0], a: [1, 0], ArrowRight: [-1, 0], d: [-1, 0], ArrowUp: [0, 1], w: [0, 1], ArrowDown: [0, -1], s: [0, -1] }[k.length === 1 ? k.toLowerCase() : k];
-        if (m) { e.preventDefault(); PC.pan(m[0] * 0.09, m[1] * 0.12); } else if (k === '+' || k === '=') PC.zoom(0.8, 0.5, 0.5); else if (k === '-') PC.zoom(1.25, 0.5, 0.5); else if (k === 'Home') PC.home();
+        if (k === 'l' || k === 'L') { this.turn3d(); return; }
+        if (m) { e.preventDefault(); if (PC.is3d) PC.orbit(-m[0] * 0.05, m[1] * 0.05); else PC.pan(m[0] * 0.09, m[1] * 0.12); } else if (k === '+' || k === '=') PC.zoom(0.8, 0.5, 0.5); else if (k === '-') PC.zoom(1.25, 0.5, 0.5); else if (k === 'Home') PC.home();
       });
     }
     _covered() { return !!((SG.UI && SG.UI.anyModal && SG.UI.anyModal()) || (!this.o.standalone && SG.Gfx && SG.Gfx.topScreen && SG.Gfx.topScreen() !== this)); }
@@ -207,25 +214,20 @@
     _layout() { this.resize(innerWidth, innerHeight); }
     resize(w, h) {
       this.w = w; this.h = h; PC.size(w, h);
-      const k = Math.min(window.devicePixelRatio || 1, (lean() ? 1280 : 1920) / w) * this.scale;
-      if (this.gl) { this.gl.width = Math.max(2, Math.round(w * k)); this.gl.height = Math.max(2, Math.round(h * k)); }
       const f = Math.min(1.5, window.devicePixelRatio || 1); this.fx.width = w * f | 0; this.fx.height = h * f | 0; this.fk = f;
     }
 
     // ---------------------------------------------------------------- 每帧 --
-    render() { /* 三维画布不动：城画在自己的画布上 */ }
+    render(R) { PC.render(R); }
     update(dt) {
       if (this.closed || !this.ready) return;
       this.t += dt; const e = 1 - Math.exp(-dt * 3), C = calm();
       for (const i of [0, 1]) this.par[i] += (this.parG[i] - this.par[i]) * e;
       PC.parallax(this.par[0], this.par[1], C || PC.zoomed ? 0 : 1);
-      if (this.ebb) { this.rev = Math.max(0, this.rev - dt / 0.8); if (this.rev <= 0) { this.ebb = 0; this.hold = 1; } }
-      else if (this.rev < 1 && !this.hold) this.rev = Math.min(1, this.rev + dt / 1.25);
+      if (this.rev < 1) this.rev = Math.min(1, this.rev + dt / 1.25);
       const n = nightAt(this._hour()); this.night = this.night === undefined ? n : this.night + (n - this.night) * (1 - Math.exp(-dt * 1.2));
       PC.dress({ night: this.night, reveal: this.rev });
-      if (!PC.draw(C ? 3 : this.t, C ? 1 : Math.min(dt, 0.3)) && !PC.ok) { if (this.o.onFail) this.o.onFail(); return; }
-      // 带不动就把画布缩一档（画还是那幅画）
-      this.slow = dt > 0.034 ? this.slow + 1 : Math.max(0, this.slow - 0.5); if (this.slow > 45 && this.scale > 0.6) { this.scale *= 0.8; this.slow = 0; this._layout(); }
+      if (!PC.step(C ? 3 : this.t, C ? 1 : Math.min(dt, 0.3)) && !PC.ok) { if (this.o.onFail) this.o.onFail(); return; }
       this._place(); this._particles(Math.min(dt, 0.05));
       this.pollT -= dt; if (this.pollT <= 0) { this.pollT = 0.4; this._poll(); }
     }
@@ -290,7 +292,7 @@
     /** 换季：旧景化进纸里，新景从墨里长出来（新画先备好，不空等）。 */
     async _turn(season) {
       this.act = 1; this.season = season;
-      try { await PC.load(this.shown, season, this.set); if (this.closed) return; if (!calm()) { this.ebb = 1; while (this.ebb && !this.closed) await SG.frame(); } if (!this.closed) await this._show(); } catch (e) { /* 仍用旧画 */ } finally { this.ebb = this.hold = 0; this.act = 0; }
+      try { await PC.load(this.shown, season, this.set); if (this.closed) return; if (!calm()) PC.still(); await this._show(); this.rev = calm() ? 1 : 0; } catch (e) { /* 仍用旧画 */ } finally { this.act = 0; }
     }
     async _celebrate(ups, lvUp, lv) {
       this.act = 1; this.leave(); this.toggleDock(false); this.root.classList.add('is-show');
@@ -351,7 +353,7 @@
       if (this.closed) return; this.closed = true;
       if (this.o.remember !== false && SG.CityView) SG.CityView.SEEN.set(this.keyName, { family: this.family, stages: Object.assign({}, this.stages) });
       for (const f of this._offs) f(); for (const t of this.timers) clearTimeout(t); this.timers.clear();
-      PC.hide(); this.root.remove(); if (this.gl && this.gl.parentNode) this.gl.remove();
+      PC.hide(); this.root.remove();
       if (this.o.onClose) this.o.onClose(this);
     }
   }

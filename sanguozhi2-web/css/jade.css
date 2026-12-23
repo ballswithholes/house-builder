@@ -951,6 +951,7 @@ html.sg-cv-paint .sg-nav, html.sg-cityview.sg-cv-nodock .sg-citypanel { display:
 .sg-pc-round .ico { position: absolute; left: 12%; top: 10%; width: 76%; height: 76%; transition: transform .2s; }
 .sg-pc-round span { position: absolute; left: 50%; bottom: -1.3rem; translate: -50% 0; white-space: nowrap; font: 400 1.05rem/1.2 var(--f-brush); color: #fff3d6; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, .8); }
 .sg-pc-round:active { transform: scale(.95); }
+.sg-pc-view .ico { object-fit: contain; transition: opacity .35s, transform .2s; } .sg-pc-view .v2, .sg-pc-view.is-3d .v3 { opacity: 0; } .sg-pc-view.is-3d .v2 { opacity: 1; }
 .sg-pc-plate { display: grid; justify-items: center; align-content: center; min-width: 15rem; padding: .5rem 1.8rem .7rem; background: url("../art/k1.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 5px 9px rgba(0, 0, 0, .55)); }
 .sg-pc-name { font: 400 2.1rem/1.15 var(--f-brush); color: var(--jd-hi); text-shadow: 0 2px 5px #000; white-space: nowrap; }
 .sg-pc-rank { display: flex; align-items: center; gap: .85rem; font: 400 .95rem/1.2 var(--f-display); color: #f3e6c8; white-space: nowrap; }
