@@ -532,7 +532,7 @@ void main() {
         x: r.left + (_v2.x * 0.5 + 0.5) * r.width,
         y: r.top + (-_v2.y * 0.5 + 0.5) * r.height,
         visible: inFront && _v.z > -cam.far,
-        dist: cam.position.distanceTo(p),
+        dist: (this.eye || cam.position).distanceTo(p),
       };
     },
     // 视口 CSS 像素 → 世界射线
@@ -559,8 +559,12 @@ void main() {
           if (typeof top.render === 'function') top.render(this.renderer);
           else this.renderer.render(top.scene, top.camera);
         } else {
+          // 画着的地图没有要投的影：阴影图不重画
+          const pm = SG.PaintMap && SG.PaintMap.active ? SG.PaintMap : null, sm = this.renderer.shadowMap;
+          if (pm) { this.sky.visible = false; sm.autoUpdate = !pm.flat; } else this.sky.visible = true;
           this.sky.position.copy(this.camera.position);
           this.renderer.render(this.scene, this.camera);
+          sm.autoUpdate = true;
         }
       } finally {
         if (ink) ink.end(this.renderer, top && top.camera ? top.camera : this.camera, top);

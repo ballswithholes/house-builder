@@ -298,6 +298,7 @@ void main() {
     begin(renderer, screen) {
       if (!this.enabled || dead || active || typeof THREE === 'undefined') return false;
       if (screen && screen.inkPost === false) return false;
+      if (!screen && !wipeT0 && SG.PaintMap && SG.PaintMap.active) return false;   // 画中的天下本来就是画：只在墨色转场时经过这里
       if (!ensure(renderer)) return false;
       prevRT = renderer.getRenderTarget();
       renderer.setRenderTarget(rt);
@@ -309,6 +310,7 @@ void main() {
       active = false;
       renderer.setRenderTarget(prevRT);
       const U = mat.uniforms, P = Object.assign({}, params, screen ? screen.inkParams : sceneParams());
+      if (!screen && SG.PaintMap && SG.PaintMap.active) P.amount = 0;
       for (const k in DEFAULTS) U['u' + k.charAt(0).toUpperCase() + k.slice(1)].value = P[k];
       U.tColor.value = rt.texture; U.tDepth.value = rt.depthTexture;
       // 墨色转场的进度：先全盖住一小会儿，再缓缓化开

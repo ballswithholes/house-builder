@@ -638,13 +638,17 @@
       SG.Game.map.select(id);
       if (id >= 0 && id !== was) {
         SG.UI.sfx('ui-press-paper', 0.6);
-        // 镜头滑到这座城：指令环围着它展开
-        if (was !== undefined && this._labelsOn) { const p = SG.mapPos(G().cities[id]); SG.Game.rig.focusMap(p.x, p.y); }
       }
       for (const [cid, l] of this.labels) { l.el.classList.toggle('is-selected', cid === id); if (l.hidden !== undefined) this.renderLabel(cid, l); }
       if (this._ringHandle) this._ringHandle.alpha = id >= 0 ? 1 : 0;
       this.refreshCityPanel();
       this._occDirty = true;
+      // 镜头滑到这座城：指令环围着它展开（面板占去右边时，城落在余下的空处正中）
+      if (id >= 0 && id !== was && was !== undefined && this._labelsOn) {
+        const p = SG.mapPos(G().cities[id]), rig = SG.Game.rig, s = SG.Shell.ringShift ? SG.Shell.ringShift() : [0, 0], u = 2 * Math.tan(17 * Math.PI / 180) * rig.distance / innerHeight;
+        const y = rig.yaw * Math.PI / 180, dx = s[0] * u, dz = s[1] * u / 0.78;
+        rig.focusMap(p.x - dx * Math.cos(y) + dz * Math.sin(y), p.y + dx * Math.sin(y) + dz * Math.cos(y));
+      }
     }
 
     refreshCityPanel() {

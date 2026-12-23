@@ -24,10 +24,10 @@
   // 每月的天气概率 { kind: 权重 }（余下为无天气）
   const WEATHER = [
     null,
-    { petals: 0.35, snow: 0.3 }, { petals: 0.7, rain: 0.15 }, { petals: 0.45, rain: 0.3 },
+    { petals: 0.6 }, { petals: 0.7, rain: 0.15 }, { petals: 0.45, rain: 0.3 },
     { rain: 0.45, petals: 0.15 }, { rain: 0.55 }, { rain: 0.5 },
-    { rain: 0.25, leaves: 0.25 }, { leaves: 0.6, rain: 0.15 }, { leaves: 0.7 },
-    { snow: 0.35, leaves: 0.35 }, { snow: 0.7 }, { snow: 0.8 },
+    { rain: 0.2, leaves: 0.45 }, { leaves: 0.6, rain: 0.15 }, { leaves: 0.7 },
+    { snow: 0.6 }, { snow: 0.7 }, { snow: 0.8 },
   ];
   const COUNT = { petals: 48, rain: 150, leaves: 36, snow: 140 };
 
@@ -173,6 +173,7 @@
     },
     force(kind) { _force = kind || null; _key = -1; },
     forceMonth(m) { _forceMonth = m || null; _key = -1; },
+    month: () => monthNow(),
     get current() { return { weather: _want, season: _cur.slice(), shown: _shown }; },
     tick(dt, game) {
       const S = SG.Gfx && SG.Gfx.season;

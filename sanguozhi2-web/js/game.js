@@ -388,7 +388,9 @@
         await SG.frame(); await SG.frame();
         if (SG.Fonts) await SG.Fonts.ready(2500);
         const t0 = performance.now();
-        await this.map.buildAsync(SG.G, { onProgress: (p, label) => setLoading(loading, p, label) });
+        const painted = SG.PaintMap ? await SG.PaintMap.prepare('china', SG.G.month) : false;
+        await this.map.buildAsync(SG.G, { painted, onProgress: (p, label) => setLoading(loading, p, label) });
+        if (painted) SG.PaintMap.attach(this.map);
         this.lastBuildMs = performance.now() - t0;
         this.rig.useMap(this.map);
         this.strategy = new SG.StrategyScreen();
@@ -423,7 +425,10 @@
       try {
         await SG.frame(); await SG.frame();
         const t0 = performance.now();
-        await this.map.buildAsync(SG.G, { region, onProgress: (p, label) => setLoading(el, p, label) });
+        if (SG.PaintMap) SG.PaintMap.detach();
+        const painted = SG.PaintMap ? await SG.PaintMap.prepare(region, SG.G && SG.G.month) : false;
+        await this.map.buildAsync(SG.G, { region, painted, onProgress: (p, label) => setLoading(el, p, label) });
+        if (painted) SG.PaintMap.attach(this.map);
         this.lastBuildMs = performance.now() - t0;
         this.rig.useMap(this.map);
       } finally {
@@ -462,6 +467,7 @@
         // 标题的画盖住整个画面时，后面的三维地图不必画（省电、不抢按钮的反应）
         if (this._title && this._title.isConnected && this._title.offsetParent !== null && !(SG.Gfx.topScreen && SG.Gfx.topScreen()) && this._titleN++ > 20) return;
         if (rig.edgePan) rig.edgePan(dt);
+        if (SG.PaintMap) SG.PaintMap.update(dt, this);
         rig.update(dt);
         if (this.map) this.map.update(dt);
         if (this.battleView) this.battleView.update(dt);

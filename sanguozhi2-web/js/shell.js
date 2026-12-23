@@ -151,6 +151,13 @@
       E.endBtn.setAttribute('aria-label', '结束本月');
       E.endBtn.addEventListener('pointerdown', () => sfx('ui-press-wood'));
       E.endBtn.addEventListener('click', e => { if (this.ss.busy || this.ss.endMonth) { SG.UI.deny(E.endBtn, this.ss.busy ? '指令执行中，请稍候。' : null); return; } if (e.detail > 0) E.endBtn.blur(); this.ss.do(() => this.ss.confirmEnd()); });
+      // ---- 画 / 立体 ----
+      const vb = E.viewBtn = h('button', 'sg-view', '<img class="is-3d" src="art/v3d.webp" alt=""><img class="is-2d" src="art/v2d.webp" alt=""><span></span>', hud);
+      vb.type = 'button';
+      vb.addEventListener('pointerdown', () => sfx('ui-press-wood'));
+      vb.addEventListener('click', e => { if (e.detail > 0) vb.blur(); this.toggleView(); });
+      this.refreshView();
+      if (SG.PaintMap && !this._viewHook) { this._viewHook = true; SG.PaintMap.onMode(() => this.refreshView()); }
       // 让城名避让知道这些遮挡物
       this._installKeys();
       // 手机「返回」：关掉最上层的窗口；空地图上打开菜单（UI-V4 §6）
@@ -545,7 +552,7 @@
       const E = this.el, R = E.ring;
       if (!R || R.style.display === 'none') return;
       const W = innerWidth, H = innerHeight, top = this._short() ? 50 : 72;
-      const k = Math.max(.6, Math.min(1.7, (H - 40) / 680)), ns = 98 * k;
+      const k = Math.max(.68, Math.min(1.7, (H - 40) / 680)), ns = 98 * k;
       const pl = !E.panel.classList.contains('is-folded') && E.panel.offsetWidth ? E.panel.offsetLeft : W;
       const rx = Math.max(ns * 1.28, Math.min(206 * k, W / 2 - ns / 2 - 12, pl - W / 2 - ns / 2 - 6 > ns * 1.28 ? pl - W / 2 - ns / 2 - 6 : 9999)), ry = Math.min(172 * k, (H - top - 26) / 2 - ns / 2 - 6);
       this._rg = { rx: rx + ns / 2 + 4, ry: ry + ns / 2, top, pl, bot: 22 * k };
@@ -575,6 +582,24 @@
       if (this.ss) this.ss._occDirty = true;
     },
     openGroup(gn) { this._grp = gn || ''; this.layoutRing(); },
+    // 地图：画 ⇄ 立体（js/paint-map.js）
+    toggleView() { if (!SG.PaintMap || !SG.PaintMap.active) return; sfx('ui-press-paper', 0.6); SG.PaintMap.toggle(); },
+    refreshView() {
+      const b = this.el.viewBtn, P = SG.PaintMap;
+      if (!b) return;
+      b.style.display = P && P.ready ? '' : 'none';
+      const on = !!(P && P.want > 0.5);
+      b.classList.toggle('is-on', on);
+      b.lastChild.textContent = on ? '画卷' : '立体';
+      b.setAttribute('aria-label', on ? '画卷' : '立体'); b.dataset.key = 'L';
+    },
+    // 环能待的地方的中心离屏幕中心多少像素（城滑到那里，环就正好围着它）
+    ringShift() {
+      const q = this._rg, R = this.el.ring;
+      if (!q || !R || R.style.display === 'none') return [0, 0];
+      const W = innerWidth, H = innerHeight, c = (v, a, b) => (a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v)));
+      return [c(W / 2, q.rx + 4, q.pl - q.rx - 4) - W / 2, c(H / 2, q.top + q.ry, H - q.ry - q.bot) - H / 2];
+    },
     // 每帧：环跟着城走，整个环留在屏幕里；城出了画面就淡去
     placeRing() {
       const E = this.el, R = E.ring;
@@ -584,6 +609,11 @@
       const on = !!(s && isFinite(s.x) && s.x > -30 && s.x < W + 30 && s.y > 0 && s.y < H + 30);
       if (on !== this._ringOn) { this._ringOn = on; R.classList.toggle('is-far', !on); }
       if (!on) return;
+      if (this.el.viewBtn && !this._viewSeen && SG.PaintMap && SG.PaintMap.ready) { this._viewSeen = true; this.refreshView(); }
+      // 城名牌放在城门下面，不遮住城
+      const low = SG.PaintMap && SG.PaintMap.active ? SG.PaintMap.footPx(this._city) : 0, k0 = parseFloat(R.style.getPropertyValue('--k')) || 1;
+      const pt = Math.round(Math.min(74, Math.max(52, low / k0 + 21)));
+      if (pt !== this._pt) { this._pt = pt; R.style.setProperty('--pt', pt); }
       const c = (v, a, b) => (a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v)));
       const x = c(s.x, q.rx + 4, q.pl - q.rx - 4), y = c(s.y, q.top + q.ry, H - q.ry - q.bot);
       if (Math.abs(x - (this._rx || 0)) + Math.abs(y - (this._ry || 0)) > .2) { this._rx = x; this._ry = y; R.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)'; }
@@ -884,6 +914,7 @@
         if (up === 'P') { e.preventDefault(); this.ss.do(() => this.ss.factionInfo()); return; }
         if (up === 'H') { e.preventDefault(); this.ss.do(() => this.ss.chronicle()); return; }
         if (up === 'O') { e.preventDefault(); this.openSettings(); return; }
+        if (up === 'L') { e.preventDefault(); this.toggleView(); return; }
         if (k === 'Escape') {
           e.preventDefault();
           if (this._grp) this.openGroup(''); else if (this._city >= 0) this.ss.selectCity(-1); else this.openMenu();

@@ -1,7 +1,7 @@
 'use strict';
 /* ==========================================================================
    js/i18n-en.js — 生成文件，请勿手改（node tools/i18n-build.js；源文件在 i18n/en/，说明见 i18n/GLOSSARY.md）
-   英文界面的词典：11527 条整句、1419 个模板、1094 个名字。由 js/i18n.js 使用。
+   英文界面的词典：11529 条整句、1419 个模板、1094 个名字。由 js/i18n.js 使用。
    ========================================================================== */
 (function () {
   const W = typeof window !== 'undefined' ? window : globalThis;
@@ -11507,6 +11507,8 @@
 "德：越高越易登用人才":"Virtue: the higher, the easier it is to recruit talent",
 "人望：决定战场上的行动力":"Fame: decides mobility on the battlefield",
 "出　阵":"Begin",
+"立体":"3D View",
+"画卷":"Painting",
 "语言 Language":"Language",
 "界面文字的语言 · Interface language":"Interface language",
 "中文":"中文 (Chinese)",

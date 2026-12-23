@@ -2718,6 +2718,9 @@ void main() {
       const spec = this._spec(state, opts);
       this.spec = spec;
       this.region = spec.key;
+      // 画中的天下（js/paint-map.js）接管时：树、石、村、路面、云、城体都由画来表现，不必建
+      const lite = this._lite = !!(opts && opts.painted) && spec.key !== 'world';
+      this._painted = false;
       this.bounds = Object.assign({}, spec.bounds);
       const Gfx = SG.Gfx;
       this.root = new THREE.Group();
@@ -2752,19 +2755,19 @@ void main() {
       this._geo = out.geo;
       yield* run(this, stages[1], this._genTerrain(state));
       yield* run(this, stages[2], this._genWater());
-      yield* run(this, stages[3], this._genTrees());
-      yield* run(this, stages[4], this._genScatter(state));
+      if (!lite) yield* run(this, stages[3], this._genTrees());
+      if (!lite) yield* run(this, stages[4], this._genScatter(state));
       yield* run(this, stages[5], this._genRoads(state));
       yield* run(this, stages[6], this._genCities(state));
       const self = this;
       yield* run(this, stages[7], (function* () {
-        yield* self._buildClouds();
+        if (!lite) yield* self._buildClouds();
         self._buildSelectRing(); self.refresh(state); yield;
         // 第四版：地图的时刻（缺省为温暖的午后；重建地图时沿用之前设定的时刻 / 跟随时钟）
         self._moodVis = undefined;
         gateLampPool(SG.Gfx.mood);
         self._applyMood(self._follow && SG.Clock && SG.Clock.hour ? SG.Clock.hour() : self._moodWant != null ? self._moodWant : defaultHour());
-        self._initGrass(); yield;
+        if (!lite) self._initGrass(); yield;
         // 按当前镜头预先补齐近处的细地形块（之后每帧按需补建）
         const cam = SG.Gfx.camera;
         for (let k = 0; k < 40 && self._lod.update(cam, 6) > 0; k++) { self._sub(0.3 + k / 60); yield; }
@@ -3963,6 +3966,7 @@ void main() {
         g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2));
         g.setAttribute('color', new THREE.Float32BufferAttribute(CO, CW));
         g.computeBoundingSphere();
+        if (self._lite) { P = []; N = []; UV = []; CO = []; return; }
         const m = SG.Gfx.mesh(g, roadMat, { castShadow: false, receiveShadow: true });
         m.name = 'Roads';
         self.root.add(m);
@@ -3970,6 +3974,7 @@ void main() {
       };
       const HW = 0.27, STEP = 0.42, LIFT = 0.055;
       const emit = (a, b) => {
+        if (self._lite) return;
         // a, b：{ x, z, y, nx, nz, v }（地图坐标；n = 路面左向单位向量）
         const ay = a.vy !== undefined ? a.vy : a.y, by = b.vy !== undefined ? b.vy : b.y;
         const p = [[a.x + a.nx * HW, ay, a.z + a.nz * HW, 0, a.v], [a.x - a.nx * HW, ay, a.z - a.nz * HW, 1, a.v],
@@ -4471,7 +4476,7 @@ void main() {
         if (lpCities) {
           // 第四版：城池交给 SG.CultureArt.scatter（实例化 + 墨线 + 远近景）；这里只预先生成模型（每城一步，免得一次卡住）
           SG.CultureArt.model(culture, capital, c, { size });
-          SG.CultureArt.model(culture, capital, c, { size, lod: 'far' });
+          if (!this._lite) SG.CultureArt.model(culture, capital, c, { size, lod: 'far' });
           cityList.push({ x: mx, y, z: -mz, yaw: SG.yawToThree(yaw), size, culture, capital, city: c });
         } else {
         const ti = Math.floor((mx - T.x0) / tileSize), tj = Math.floor((mz - T.z0) / tileSize), tk = ti + ',' + tj;
@@ -4540,7 +4545,7 @@ void main() {
         yield;
       }
       for (const tile of bodies.values()) { yield* flushBody(tile, 'near'); yield; yield* flushBody(tile, 'far'); yield; }
-      if (lpCities) {
+      if (lpCities && !this._lite) {
         this._traceTag = 'cities.scatter';
         const sc = this._cityScatter = SG.CultureArt.scatter(cityList, { chunk: this._cityChunk || 60, lodDist: CITY_LOD, outline: false, inkDist: 0, midDist: CITY_MID, name: 'Cities' });
         this._cityOv = { list: cityList, bins: null, keys: null, k: 0, group: null, on: false };
@@ -4686,7 +4691,7 @@ void main() {
       }
     }
     _viewCenter() {
-      const cam = SG.Gfx && SG.Gfx.camera;
+      const cam = SG.Gfx && (this._painted && SG.Gfx.eyeCam || SG.Gfx.camera);
       const b = this.bounds;
       const fallback = { x: (b.xMin + b.xMax) / 2, z: (b.yMin + b.yMax) / 2 };
       if (!cam) return fallback;
@@ -4858,6 +4863,7 @@ void main() {
 
     select(cityId) {
       this._selected = cityId;
+      if (this._painted) { SG.PaintMap.select(cityId); return; }
       const ring = this._selectRing;
       if (!ring) return;
       const cv = cityId >= 0 ? this.cities.get(cityId) : null;
@@ -4876,7 +4882,8 @@ void main() {
         _sphere.center.set(cv.pos.x, cv.pos.y + 1, cv.pos.z);
         _sphere.radius = 2.6;
         if (ray.intersectSphere(_sphere, _hit)) {
-          const d = _hit.distanceTo(ray.origin);
+          // 画里是极远处的长镜头：按离射线的远近挑
+          const d = this._painted ? ray.distanceSqToPoint(_sphere.center) : _hit.distanceTo(ray.origin);
           if (d < bestD && d < 1000) { bestD = d; best = cv.city.id; }
         }
       }
@@ -4905,7 +4912,8 @@ void main() {
         map.repeat.set(1 / s, 1 / s);
         map.rotation = -this._selectAngle * M.deg2rad;
       }
-      const cam = SG.Gfx && SG.Gfx.camera;
+      // 画的镜头其实退得极远：距离远近一律按三维视图里镜头该在的位置算（SG.Gfx.eyeCam，见 camera.js）
+      const cam = SG.Gfx && (this._painted && SG.Gfx.eyeCam || SG.Gfx.camera);
       const box = this._cloudBox;
       const vc = box && this._clouds.length ? this._viewCenter() : null;
       // 镜头高度低于约 95（战略视角）时云整体淡出
@@ -4936,7 +4944,7 @@ void main() {
         // 地形分块：选择可见块、补建细块（每帧最多 3 ms；大量缺块时——如镜头瞬移——放宽到 8 ms）
         if (this._lod) this._lod.update(cam, this._lod.queue.length > 24 ? 8 : 3);
         this._updateInstLOD(cam);
-        this._updateGrass(cam);
+        if (!this._painted) this._updateGrass(cam);
       }
       // 世界地图：镜头拉远时雾随之推远（地图隐藏时——如战斗——恢复原值）
       if (this.region === 'world' && cam && SG.Gfx.scene && SG.Gfx.scene.fog) {
@@ -5025,7 +5033,7 @@ void main() {
     _updateGlow(st) {
       // （第四轮：明确要了时刻（跟随时钟 / setMood）时不用光晕：真灯在夜色 0.45 时才建，之前若先建光晕，黄昏会先冒出一团加色光晕
       // 再换成真灯，还多编译一次光晕材质）
-      const want = !(this._lamps && this._lamps.length) && !(this._follow || this._moodWant != null) && !!st && st.night > 0.2;
+      const want = !this._painted && !(this._lamps && this._lamps.length) && !(this._follow || this._moodWant != null) && !!st && st.night > 0.2;
       if (!this._glow) {
         if (!want || !this._lampSpecs || !this._lampSpecs.length || !SG.LP || !SG.LP.HaloBatch) return;
         const specs = this._lampSpecs.slice(), b = new SG.LP.HaloBatch(specs.length * 2);
@@ -5325,6 +5333,7 @@ void main() {
       const a = this.cities.get(typeof from === 'number' ? from : from.id);
       const b = this.cities.get(typeof to === 'number' ? to : to.id);
       if (!a || !b || !this.root) return;
+      if (this._painted) return SG.PaintMap.march(this, a, b, colorHex, seconds);
       const team = SG.Gfx.color(colorHex);
       const mb = new SG.MeshBuilder();
       SG.Models.commander(mb, V(0, 0, 0), team, 2.4);
