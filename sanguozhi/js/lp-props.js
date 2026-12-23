@@ -225,10 +225,20 @@
     }
   }
   /** Soft-lump crown: big masses (always) and silhouette lumps (near only); far = detail 0. list entries [c, r]. */
+  let leafyKind = 0.5;
   function crown(M, o, blobs, lumps, ramp, salt, lumpy = 0.12, jitterPos = 0.3) {
-    const det = o.far ? 0 : 1, b = o.bucket;
-    blobs.forEach(([c, r], i) => M.softLump([c[0] + (M.random01() - 0.5) * jitterPos, c[1] + (M.random01() - 0.5) * jitterPos, c[2]], r, det, i * 47 + b * 13 + salt, ramp, lumpy));
-    if (!o.far && lumps) lumps.forEach(([c, r], i) => M.softLump(c, r, 1, i * 61 + b * 17 + salt, ramp, lumpy + 0.02));
+    const b = o.bucket;
+    leafy(M, o, () => {
+      blobs.forEach(([c, r], i) => M.softLump([c[0] + (M.random01() - 0.5) * jitterPos, c[1] + (M.random01() - 0.5) * jitterPos, c[2]], r, 0, i * 47 + b * 13 + salt, ramp, lumpy));
+      if (!o.far && lumps) lumps.forEach(([c, r], i) => M.softLump(c, r, 0, i * 61 + b * 17 + salt, ramp, lumpy + 0.02));
+    }, 1, leafyKind);
+  }
+  /** Soft lumps drawn by fn get a coat of leaf tufts (LP softLump's leafy shell): natural leafy silhouettes instead of balls. */
+  function leafy(M, o, fn, k = 1, kind = 0.5) {
+    const keep = [M.leafy, M.leafMax, M.leafKind];
+    M.leafKind = kind;
+    M.leafy = (o.far ? 0.5 : 1) * k; M.leafMax = o.far ? 8 : 22;
+    try { fn(); } finally { M.leafy = keep[0]; M.leafMax = keep[1]; M.leafKind = keep[2]; }
   }
   /** A tapered rib through points (stilt roots, gnarled limbs). */
   function rib(M, pts, r0, r1, sides = 5) {
@@ -430,7 +440,7 @@
       const f = LP.foliage(b, H('#55843A'), 8, { topVal: 0.95, warmMix: 0.06 });
       const ramp = LP.canopyRamp(f.top, f.side, f.bottom, 1.4, 7.6);
       M.windGradient = true; M.windY0 = 3.5; M.windY1 = 7.5; M.wind = 1.4;
-      const dome = [[[0, 6.2, 0.2], [2.3, 1.2, 1.9]], [[-1.4, 5.7, 0.1], [1.35, 0.95, 1.3]], [[1.5, 5.85, 0.25], [1.35, 0.95, 1.3]], [[0.2, 7.0, 0.2], [1.4, 0.75, 1.2]]];
+      const dome = [[[0, 6.3, 0.15], [1.8, 1.0, 1.5]], [[-1.1, 5.95, 0.1], [1.0, 0.75, 1.0]], [[1.2, 6.05, 0.2], [1.0, 0.75, 1.0]], [[0.2, 6.95, 0.15], [1.15, 0.62, 1.0]]];
       crown(M, o, dome, null, ramp, 7, 0.12, 0);
       // weeping curtains
       M.windGradient = true; M.windY0 = 6.0; M.windY1 = 1.5; M.wind = 2.3;
@@ -515,14 +525,23 @@
   });
 
   // 松 (pine, the pilot's / Lanternvale BuildPine): faceted trunk, six soft skirts with a canopy-wide ramp.
+  // Each tier: a dark inner skirt (gives the ink its silhouette and closes the gaps) under a ring of drooping needle sprays.
   function pineTiers(M, o, f, ramp, tiers, y0, dy, r0, dr, h0, dh, sides, salt, k = 1, capFn) {
     for (let i = 0; i < tiers; i++) {
       const y = (y0 + i * dy) * k, r = (r0 - i * dr + (i % 2) * 0.08), h = (h0 - i * dh) * k;
       M.push().translate(0, y, 0).rotate((M.random01() - 0.5) * 6, 0, (M.random01() - 0.5) * 6);
-      const under = P.shade(ramp(y - 0.3), 0.78);
+      const under = P.shade(ramp(y - 0.3), 0.72), core = P.shade(ramp(y), 0.8);
       M.color = f.side;
-      M.lathe([[r * 0.8, -0.42], [r * 0.97, -0.24], [r, -0.12], [r * 0.55, h * 0.36], [0, h]], o.far ? 6 : sides, true, true, false,
-        [under, P.mix(under, ramp(y), 0.6), ramp(y), ramp(y + h * 0.36), ramp(y + h)], i * 19 + o.bucket * 11 + salt);
+      M.lathe([[r * 0.62, -0.3], [r * 0.8, -0.1], [r * 0.5, h * 0.34], [0, h * 0.96]], o.far ? 5 : 6, true, true, false,
+        [under, core, P.shade(ramp(y + h * 0.36), 0.86), ramp(y + h)], i * 19 + o.bucket * 11 + salt);
+      const n = o.far ? 5 : Math.max(6, sides - Math.floor(i / 2)), S = r * (o.far ? 0.72 : 0.56);
+      const drop = V.norm([1, -0.42 - 0.05 * i, 0]);
+      for (let q = 0; q < n; q++) {
+        const a = (q + (i % 2) * 0.5) / n * Math.PI * 2 + salt + (M.random01() - 0.5) * 0.35, ca = Math.cos(a), sa = Math.sin(a), rr = r * (0.52 + 0.1 * M.random01());
+        const out = [ca * drop[0], drop[1], sa * drop[0]], side = [-sa, 0, ca], nn = V.norm([ca * 0.55, 1, sa * 0.55]);
+        const kk = 0.86 + 0.3 * M.random01(), yy = h * 0.1 + 0.04;
+        M.leafCard([ca * rr, yy, sa * rr], out, side, nn, S, ly => P.shade(ramp(y + ly + 0.35 * h * (ly > yy ? 1 : 0)), kk), 1, a * 3, true, S * 0.82);
+      }
       if (capFn) capFn(i, r, h);
       M.pop();
     }
@@ -576,16 +595,16 @@
       const limbs = [[2.2, [-2.6 * s, 2.6, 0.3], 1.0], [3.4, [2.7 * s, 3.9, -0.2], 1.0], [4.6, [-2.1 * s, 5.0, 0.4], 0.85], [5.6, [1.8 * s, 6.0, 0.2], 0.75], [6.3, [0.4 * s, 6.9, 0], 0.7]];
       const f = LP.foliage(b, H('#3E6A44'), 5, { coolMix: 0.5 });
       const ramp = LP.canopyRamp(f.top, f.side, f.bottom, 2.2, 7.6, { coolMix: 0.5 });
-      limbs.forEach(([y, tip, k], i) => {
+      leafy(M, o, () => limbs.forEach(([y, tip, k], i) => {
         const from = [path[Math.min(5, Math.round(y / 1.3))][0], y, 0];
         M.color = bark;
         if (!o.far || i < 3) M.curve(from, [lerp(from[0], tip[0], 0.55), y - 0.15, tip[2] * 0.5], tip, 0.14 * k, 0.06, 3, 5);
         // a flat cloud pad: a broad, low soft mass with smaller pads around its rim
-        const det = o.far ? 0 : 1;
+        const det = 0;
         M.softLump([tip[0], tip[1] + 0.25, tip[2]], [1.45 * k, 0.42 * k, 1.1 * k], det, i * 31 + b * 7, ramp, 0.1);
-        if (!o.far && i < 4) M.softLump([tip[0] + 0.85 * k * Math.sign(tip[0] || 1), tip[1] + 0.12, tip[2] + 0.3], [0.75 * k, 0.32 * k, 0.6 * k], 1, i * 43 + 5, ramp, 0.12);
-        if (!o.far && i < 2) M.softLump([tip[0] - 0.7 * k * Math.sign(tip[0] || 1), tip[1] + 0.38, tip[2] - 0.25], [0.7 * k, 0.3 * k, 0.6 * k], 1, i * 53 + 9, ramp, 0.12);
-      });
+        if (!o.far && i < 4) M.softLump([tip[0] + 0.85 * k * Math.sign(tip[0] || 1), tip[1] + 0.12, tip[2] + 0.3], [0.75 * k, 0.32 * k, 0.6 * k], 0, i * 43 + 5, ramp, 0.12);
+        if (!o.far && i < 2) M.softLump([tip[0] - 0.7 * k * Math.sign(tip[0] || 1), tip[1] + 0.38, tip[2] - 0.25], [0.7 * k, 0.3 * k, 0.6 * k], 0, i * 53 + 9, ramp, 0.12);
+      }), 1.2, 1);
       return M;
     },
   });
@@ -602,7 +621,7 @@
       const col = [[0, 1.7, 0, 0.95, 1.3], [0, 3.2, 0, 1.02, 1.5], [0, 4.8, 0, 0.92, 1.5], [0, 6.3, 0, 0.74, 1.4], [0, 7.6, 0, 0.52, 1.15], [0, 8.6, 0, 0.3, 0.8]];
       const blobs = col.map(([x, y, z, r, h]) => [[x, y * k, z], [r, h * k, r * 0.95]]);
       const lumps = [[[0.55, 2.4 * k, 0.3], [0.5, 0.8, 0.45]], [[-0.5, 3.9 * k, 0.25], [0.5, 0.85, 0.45]], [[0.45, 5.5 * k, -0.2], [0.45, 0.8, 0.4]], [[-0.38, 6.8 * k, 0.2], [0.36, 0.7, 0.34]], [[0.15, 9.3 * k, 0.05], [0.16, 0.5, 0.16]]];
-      crown(M, o, blobs, lumps, ramp, 13, 0.1, 0.1);
+      leafyKind = 1; crown(M, o, blobs, lumps, ramp, 13, 0.1, 0.1); leafyKind = 0.5;
       return M;
     },
   });
@@ -620,14 +639,14 @@
       const ramp = LP.canopyRamp(f.top, f.side, f.bottom, 2.0, 9.5, { coolMix: 0.45 });
       // flat tiers with clear gaps between them; each tier a broad pad pushed off-centre plus side pads
       const tiers = [[2.7, 3.1, 0.6], [4.5, 2.6, -0.5], [6.0, 2.0, 0.45], [7.3, 1.4, -0.3], [8.3, 0.8, 0.1]];
-      tiers.forEach(([y, r, off], i) => {
-        const det = o.far ? 0 : 1;
+      leafy(M, o, () => tiers.forEach(([y, r, off], i) => {
+        const det = 0;
         const a = (i * 67 + b * 31) * D2R, ox = off * Math.cos(a), oz = off * 0.6 * Math.sin(a);
         M.color = bark;
         if (!o.far && i < 3) for (const s of [-1, 1]) M.segment([0, y - 0.25, 0], [s * r * 0.75 * Math.cos(a) + ox, y + 0.02, s * r * 0.5 * Math.sin(a) + oz], 0.1, 0.04, 4);
         M.softLump([ox, y, oz], [r, 0.3 + 0.02 * i, r * 0.78], det, i * 29 + b * 5, ramp, 0.1);
-        if (!o.far && r > 1.2) for (const s of [-1, 1]) M.softLump([ox + s * r * 0.66 * Math.cos(a + 0.9), y + 0.1, oz + s * r * 0.55 * Math.sin(a + 0.9)], [r * 0.46, 0.26, r * 0.4], 1, i * 37 + s * 11, ramp, 0.12);
-      });
+        if (!o.far && r > 1.2) for (const s of [-1, 1]) M.softLump([ox + s * r * 0.66 * Math.cos(a + 0.9), y + 0.1, oz + s * r * 0.55 * Math.sin(a + 0.9)], [r * 0.46, 0.26, r * 0.4], 0, i * 37 + s * 11, ramp, 0.12);
+      }), 1.2, 1);
       M.color = ramp(9.5);
       M.cone([0, 8.6, 0], 0.3, 1.0, 5);
       return M;
@@ -830,8 +849,10 @@
       }
       const f = LP.foliage(b, H('#6E8E3E'), 8);
       const ramp = LP.canopyRamp(f.top, f.side, f.bottom, 6.4, 8.4);
-      tips.forEach((t, i) => M.softLump(V.add(t, [0, 0.3, 0]), [1.15, 0.48, 0.95], o.far ? 0 : 1, i * 23 + b, ramp, 0.14));
-      if (!o.far) M.softLump([0, 7.6, 0], [1.3, 0.55, 1.1], 1, 77 + b, ramp, 0.12);
+      leafy(M, o, () => {
+        tips.forEach((t, i) => M.softLump(V.add(t, [0, 0.3, 0]), [1.15, 0.48, 0.95], 0, i * 23 + b, ramp, 0.14));
+        if (!o.far) M.softLump([0, 7.6, 0], [1.3, 0.55, 1.1], 0, 77 + b, ramp, 0.12);
+      });
       return M;
     },
   });
@@ -1236,7 +1257,7 @@
       F.windGradient = true; F.windY0 = 0.2; F.windY1 = 1.3; F.wind = pilot ? 0.7 : 0.8;
       if (o.variant === 'pilot') {
         const f = LP.foliage(b, H('#6A9A4A'), 8), ramp = LP.canopyRamp(f.top, f.side, f.bottom, 0.0, 1.2);
-        BUSH3.forEach(([c, r, yaw], i) => M.softLump(c, r, o.far ? 0 : 1, yaw, ramp, i ? 0.14 : 0.12));
+        leafy(M, o, () => BUSH3.forEach(([c, r, yaw], i) => M.softLump(c, r, 0, yaw, ramp, i ? 0.14 : 0.12)), 1.15);
         if (b & 1 && !o.far) {
           const col = (b >> 1) & 1 ? H('#F5F0E6') : H('#F2B8C6'), n = 4 + (b % 3);
           for (let i = 0; i < n; i++) {
@@ -1252,7 +1273,7 @@
       }
       const flowering = o.variant === 'flowering';
       const f = LP.foliage(b, flowering ? H('#5F8F4A') : H('#729E4E'), 8), ramp = LP.canopyRamp(f.top, f.side, f.bottom, 0.15, 1.35);
-      BUSH7.forEach(([c, r], i) => { if (!o.far || i < 4) M.softLump(c, r, i < 4 && !o.far ? 1 : 0, i * 41 + b * 23, ramp, 0.12); });
+      leafy(M, o, () => BUSH7.forEach(([c, r], i) => { if (!o.far || i < 4) M.softLump(c, r, 0, i * 41 + b * 23, ramp, 0.12); }), 0.9);
       if (flowering && !o.far) {
         const petals = H6('#F6A9C0', '#FFD3E0', '#F07FA0');
         for (let i = 0; i < 14; i++) {
@@ -1396,8 +1417,10 @@
         M.color = bark;
         M.segment([dir[0] * 0.08, 0, dir[2] * 0.08], mid, 0.05, 0.035, 4, false, false);
         if (!o.far) M.segment(mid, tip, 0.035, 0.015, 4, false, false);
-        M.softLump(V.lerp(mid, tip, 0.35), [0.42, 0.5, 0.38], !o.far && i < 2 ? 1 : 0, i * 37 + b * 11, ramp, 0.16);
-        M.softLump(V.add(tip, [dir[0] * 0.08, 0.05, dir[2] * 0.08]), [0.26, 0.4, 0.24], 0, i * 53 + b * 7, pink, 0.18);
+        leafy(M, o, () => {
+          M.softLump(V.lerp(mid, tip, 0.35), [0.42, 0.5, 0.38], 0, i * 37 + b * 11, ramp, 0.16);
+          M.softLump(V.add(tip, [dir[0] * 0.08, 0.05, dir[2] * 0.08]), [0.26, 0.4, 0.24], 0, i * 53 + b * 7, pink, 0.18);
+        }, 0.8, 1);
       }
       M.softLump([0, 0.55, 0], [0.6, 0.5, 0.5], 0, b * 19, ramp, 0.14);
       M.wind = 0; M.windGradient = false;

@@ -47,12 +47,12 @@
     const st = document.createElement('style');
     st.textContent = `
 .sg-tny-montage{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:60;min-width:280px;max-width:86vw;padding:18px 26px;text-align:center;
-  background:rgba(250,240,214,.96);border:2px solid #241a21;border-radius:6px;box-shadow:0 8px 30px rgba(0,0,0,.45);color:#241a21;font-size:18px;pointer-events:none}
+  background:rgba(16, 41, 38, .96);border:2px solid #081d1b;border-radius:6px;box-shadow:0 8px 30px rgba(0,0,0,.45);color:#f6ecd6;font-size:18px;pointer-events:none}
 .sg-tny-montage b{display:block;font-size:24px;letter-spacing:.2em;margin-bottom:6px;color:#7a1e2c}
-.sg-tny-montage i{display:block;height:6px;margin-top:10px;background:rgba(36,26,33,.15);border-radius:3px;overflow:hidden;font-style:normal}
+.sg-tny-montage i{display:block;height:6px;margin-top:10px;background:rgba(150, 180, 160, .09);border-radius:3px;overflow:hidden;font-style:normal}
 .sg-tny-montage i u{display:block;height:100%;width:0;background:#b8322a;text-decoration:none;transition:width .12s linear}
 .sg-tny-duellabel{position:fixed;left:50%;top:15.5vh;transform:translateX(-50%);z-index:45;padding:3px 14px;border-radius:14px;white-space:nowrap;
-  background:rgba(24,16,20,.62);color:#f3e7cc;font-size:14px;letter-spacing:.08em;pointer-events:none;text-shadow:0 1px 2px #000}
+  background:rgba(9, 25, 24, .62);color:#f3e7cc;font-size:14px;letter-spacing:.08em;pointer-events:none;text-shadow:0 1px 2px #000}
 .sg-tny-duellabel b{color:#f0c85a;font-weight:600;margin:0 .4em}
 .sg-tny-sum{line-height:1.75;font-size:16px}
 .sg-tny-sum h4{margin:.5em 0 .15em;font-size:17px;color:#e8c45a;letter-spacing:.1em}

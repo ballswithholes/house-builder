@@ -532,7 +532,7 @@ void main() {
         x: r.left + (_v2.x * 0.5 + 0.5) * r.width,
         y: r.top + (-_v2.y * 0.5 + 0.5) * r.height,
         visible: inFront && _v.z > -cam.far,
-        dist: cam.position.distanceTo(p),
+        dist: (this.eye || cam.position).distanceTo(p),
       };
     },
     // 视口 CSS 像素 → 世界射线
@@ -559,8 +559,12 @@ void main() {
           if (typeof top.render === 'function') top.render(this.renderer);
           else this.renderer.render(top.scene, top.camera);
         } else {
+          // 画着的地图没有要投的影：阴影图不重画
+          const pm = SG.PaintMap && SG.PaintMap.active ? SG.PaintMap : null, sm = this.renderer.shadowMap;
+          if (pm) { this.sky.visible = false; sm.autoUpdate = !pm.flat; } else this.sky.visible = true;
           this.sky.position.copy(this.camera.position);
           this.renderer.render(this.scene, this.camera);
+          sm.autoUpdate = true;
         }
       } finally {
         if (ink) ink.end(this.renderer, top && top.camera ? top.camera : this.camera, top);
@@ -1883,6 +1887,20 @@ vec3 sgCropLV( float id ) {
 		float sgLat = clamp( ( sgP.y - sgInner.y ) / max( sgInner.w - sgInner.y, 1.0 ), 0.0, 1.0 );
 		float sgWs = sgSeason.y * ( 0.3 + sgLat * 0.88 + sgH * 0.07 ) + ( sgPL.g - 0.5 ) * 0.45 + ( sgPM.r - 0.5 ) * 0.25 - sgSlopeS * 0.6;
 		sgSnowW = max( sgSnowW, smoothstep( 0.68, 0.9, sgWs ) * smoothstep( 0.02, 0.15, sgH ) * ( 1.0 - sgBeach ) * step( 0.001, sgSeason.y ) );
+	}
+	// 青绿山水（第五版）：山脚赭金 → 山腰石绿 → 山顶石青。只按坡度与高度罩色（不看像素颜色），明暗仍由光照给；
+	// 干旱、荒芜的地方（安息、西域）少罩：那里的山是赭石色
+	{
+		float jn = ( sgPL.r - 0.5 ) * 1.2 + ( sgPM.r - 0.5 ) * 0.4;
+		float jw = smoothstep( 0.012, 0.13, sgSlopeS ) * smoothstep( 0.55, 1.7, sgH + jn * 0.4 ) * 0.8;
+		jw = max( jw, smoothstep( 1.5, 3.4, sgH + jn * 0.5 ) * 0.9 );
+		jw *= ( 1.0 - sgFw ) * ( 1.0 - sgX.a ) * ( 1.0 - smoothstep( 0.15, 0.6, sgX.g ) );
+		float jd = clamp( sgMat.r * 1.2 + sgMat.g * 0.7, 0.0, 1.0 );
+		vec3 jc = mix( vec3( 0.47, 0.69, 0.40 ), vec3( 0.27, 0.63, 0.50 ), smoothstep( 1.0, 3.0, sgH + jn ) );
+		jc = mix( jc, vec3( 0.30, 0.53, 0.66 ), smoothstep( 2.8, 6.6, sgH + jn ) );
+		vec3 jo = mix( vec3( 0.80, 0.62, 0.40 ), vec3( 0.66, 0.50, 0.44 ), smoothstep( 2.0, 6.0, sgH + jn ) );   // 赭石
+		jc = mix( jc, jo, smoothstep( 0.25, 0.8, jd ) );
+		sgCol = mix( sgCol, jc * ( 0.6 + 0.75 * dot( sgCol, vec3( 0.3, 0.55, 0.15 ) ) ), jw * 0.78 );
 	}
 	sgCol = mix( sgCol, sgSnow, sgSnowW );
 	// 水下的沙底

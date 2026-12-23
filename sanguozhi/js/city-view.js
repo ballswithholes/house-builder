@@ -525,7 +525,20 @@
     }
     ray(px, py) { _ndc.set(px / this.w * 2 - 1, -(py / this.h) * 2 + 1); _ray.setFromCamera(_ndc, this.cam); return _ray.ray; }
     ground(px, py) { const r = this.ray(px, py); return r.intersectPlane(_pl, _v) ? [_v.x, _v.z] : null; }
-    touch() { this.idle = 0; this.goal = null; }
+    touch() { this.idle = 0; this.goal = null; this.glide = null; }
+    // 滚轮缩放：弹簧推着距离走，指针下的那一点不动
+    wheel(f, px, py) {
+      const z = this.glide, to = clamp((z ? z.to : this.dist) * f, this.minD, this.maxD), g = this.ground(px, py);
+      this.goal = null; this.idle = 0; this.vx = this.vz = 0; this.glide = { to, px, py, g, v: z ? z.v : 0 };
+    }
+    _glideStep(dt) {
+      const z = this.glide, w = 11, L = Math.log(z.to), n = Math.max(1, Math.ceil(dt / 0.008)), q = dt / n;
+      let l = Math.log(this.dist);
+      for (let i = 0; i < n; i++) { z.v += (w * w * (L - l) - 2 * w * z.v) * q; l += z.v * q; }
+      this.dist = clamp(Math.exp(l), this.minD, this.maxD); this.apply();
+      const b = z.g && this.ground(z.px, z.py); if (b) { this.tx += z.g[0] - b[0]; this.tz += z.g[1] - b[1]; this._clamp(); }
+      if (Math.abs(L - l) < 4e-4 && Math.abs(z.v) < 2e-3) this.glide = null;
+    }
     pan(dx, dy, dt) {            // 屏幕上拖了 (dx, dy) 像素：地面跟着手指走
       const k = 2 * this.dist * Math.tan(17 * D2R) / this.h, sp = Math.max(0.35, Math.sin(this.pitch())), cy = Math.cos(this.yaw), sy = Math.sin(this.yaw);
       const mx = (-cy * dx - sy * dy / sp) * k, mz = (sy * dx - cy * dy / sp) * k;
@@ -540,8 +553,8 @@
       this.touch();
     }
     rotate(dyaw, dtilt) { this.yaw += dyaw; if (dtilt) this.tilt = clamp(this.tilt + dtilt, -10, 10); this.touch(); }
-    focus(x, z, dist) { this.goal = { tx: clamp(x, -this.bound, this.bound), tz: clamp(z, -this.bound, this.bound), dist: dist != null ? clamp(dist, this.minD, this.maxD) : this.dist, yaw: this.yaw }; this.idle = 0; this.vx = this.vz = 0; }
-    reset() { this.goal = Object.assign({}, this.home); this.tilt = 0; this.idle = 0; this.vx = this.vz = 0; }
+    focus(x, z, dist) { this.glide = null; this.goal = { tx: clamp(x, -this.bound, this.bound), tz: clamp(z, -this.bound, this.bound), dist: dist != null ? clamp(dist, this.minD, this.maxD) : this.dist, yaw: this.yaw }; this.idle = 0; this.vx = this.vz = 0; }
+    reset() { this.glide = null; this.goal = Object.assign({}, this.home); this.tilt = 0; this.idle = 0; this.vx = this.vz = 0; }
     _clamp() { this.tx = clamp(this.tx, -this.bound, this.bound); this.tz = clamp(this.tz, -this.bound, this.bound); }
     update(dt, dragging) {
       const K = this.keys;
@@ -554,6 +567,7 @@
         if (K.has('r')) this.rotate(0, 24 * dt); if (K.has('f')) this.rotate(0, -24 * dt);
         if (K.has('=') || K.has('+')) this.zoom(Math.pow(0.4, dt)); if (K.has('-')) this.zoom(Math.pow(2.5, dt));
       }
+      if (this.glide) this._glideStep(dt);
       if (this.goal) {
         const g = this.goal, a = 1 - Math.exp(-dt / 0.22);
         this.tx = lerp(this.tx, g.tx, a); this.tz = lerp(this.tz, g.tz, a); this.dist = lerp(this.dist, g.dist, a);
@@ -590,42 +604,42 @@
 .sg-cv.is-drag { cursor: grabbing; }
 .sg-cv-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .sg-cv-label { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer; white-space: nowrap; padding: .12rem .5rem .16rem; border-radius: .3rem;
-  background: rgba(38, 26, 20, .78); color: #f3e6c8; font-family: var(--f-display, serif); font-size: .82rem; line-height: 1.15; border: 1px solid rgba(214, 170, 90, .55); box-shadow: 0 2px 6px rgba(0,0,0,.35); text-align: center; will-change: transform; }
+  background: rgba(13, 36, 35, .78); color: #f3e6c8; font-family: var(--f-display, serif); font-size: .82rem; line-height: 1.15; border: 1px solid rgba(124, 116, 80, .396); box-shadow: 0 2px 6px rgba(0,0,0,.35); text-align: center; will-change: transform; }
 .sg-cv-label small { display: block; font-size: .64rem; opacity: .78; font-family: inherit; letter-spacing: .04em; }
 .sg-cv-label::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: .5rem; background: rgba(214, 170, 90, .7); }
-.sg-cv-label.is-sel { background: rgba(120, 34, 24, .92); border-color: #f0c860; color: #fff3d0; z-index: 3; }
-.sg-cv-label.is-near { border-color: #f0c860; }
+.sg-cv-label.is-sel { background: rgba(120, 34, 24, .92); border-color: rgba(124, 116, 80, .72); color: #fff3d0; z-index: 3; }
+.sg-cv-label.is-near { border-color: rgba(124, 116, 80, .72); }
 .sg-cv-label.is-near b { color: #ffd870; font-weight: normal; margin-left: .3em; font-size: .7rem; }
 .sg-cv-label.is-up { animation: sg-cv-pop .9s ease-out; }
 .sg-cv-label.is-minor { font-size: .7rem; opacity: .9; }
-@keyframes sg-cv-pop { 0% { box-shadow: 0 0 0 0 rgba(255, 210, 100, .95); } 100% { box-shadow: 0 0 0 1.4rem rgba(255, 210, 100, 0); } }
+@keyframes sg-cv-pop { 0% { box-shadow: 0 0 0 0 rgba(124, 116, 80, .684); } 100% { box-shadow: 0 0 0 1.4rem rgba(124, 116, 80, 0); } }
 .sg-cv-head { position: absolute; left: var(--sg-edge, .6rem); top: 4.9rem; display: flex; align-items: center; gap: .6rem; padding: .4rem .7rem .45rem .8rem; border-radius: .5rem; pointer-events: auto; cursor: default; max-width: calc(100% - 2 * var(--sg-edge, .6rem)); }
 .sg-cv-title { font-family: var(--f-display, serif); font-size: 1.25rem; color: var(--gold-hi, #f0d9a0); line-height: 1.1; white-space: nowrap; }
 .sg-cv-title small { display: block; font-size: .72rem; opacity: .8; color: #e8dcc0; margin-top: .1rem; }
 .sg-cv-clock { font-size: .78rem; color: #e8dcc0; opacity: .85; white-space: nowrap; }
 .sg-cv-tools { position: absolute; left: var(--sg-edge, .6rem); top: 8.6rem; display: flex; flex-direction: column; gap: .35rem; pointer-events: auto; }
-.sg-cv-chip { position: absolute; left: var(--sg-edge, .6rem); bottom: var(--sg-edge, .6rem); width: min(21rem, calc(100% - 2 * var(--sg-edge, .6rem))); padding: .7rem .85rem .75rem; border-radius: .5rem; pointer-events: auto; cursor: default; color: #3a2a20; box-shadow: 0 6px 18px rgba(0,0,0,.4); animation: sg-cv-in .18s ease-out; }
+.sg-cv-chip { position: absolute; left: var(--sg-edge, .6rem); bottom: var(--sg-edge, .6rem); width: min(21rem, calc(100% - 2 * var(--sg-edge, .6rem))); padding: .7rem .85rem .75rem; border-radius: .5rem; pointer-events: auto; cursor: default; color: #ded2b6; box-shadow: 0 6px 18px rgba(0,0,0,.4); animation: sg-cv-in .18s ease-out; }
 @keyframes sg-cv-in { from { opacity: 0; transform: translateY(.6rem); } to { opacity: 1; transform: none; } }
 .sg-cv-chip.is-same { animation: none; }
-.sg-cv-chip h4 { margin: 0 1.6rem .25rem 0; font-family: var(--f-display, serif); font-size: 1.12rem; font-weight: normal; color: #5a1c14; display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
-.sg-cv-chip h4 em { font-style: normal; font-size: .8rem; color: #7a5a3a; }
+.sg-cv-chip h4 { margin: 0 1.6rem .25rem 0; font-family: var(--f-display, serif); font-size: 1.12rem; font-weight: normal; color: #e38d82; display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
+.sg-cv-chip h4 em { font-style: normal; font-size: .8rem; color: #ceb297; }
 .sg-cv-pips { display: inline-flex; gap: .16rem; margin-left: auto; }
-.sg-cv-pips i { width: .5rem; height: .5rem; border-radius: 50%; border: 1px solid #8a5a2a; background: transparent; }
+.sg-cv-pips i { width: .5rem; height: .5rem; border-radius: 50%; border: 1px solid rgba(124, 116, 80, .72); background: transparent; }
 .sg-cv-pips i.on { background: #b8452f; border-color: #7a2a1a; }
 .sg-cv-drv { font-size: .82rem; display: flex; justify-content: space-between; gap: .6rem; margin: .1rem 0 .2rem; }
-.sg-cv-bar { height: .42rem; border-radius: .3rem; background: rgba(90, 60, 30, .22); overflow: hidden; margin-bottom: .4rem; }
+.sg-cv-bar { height: .42rem; border-radius: .3rem; background: rgba(150, 180, 160, .132); overflow: hidden; margin-bottom: .4rem; }
 .sg-cv-bar i { display: block; height: 100%; background: linear-gradient(90deg, #b8452f, #d8a838); border-radius: .3rem; transition: width .5s ease; }
 .sg-cv-bar.is-near i { background: linear-gradient(90deg, #d8a838, #ffe08a); }
-.sg-cv-txt { font-size: .74rem; line-height: 1.4; color: #5a4634; margin: 0 0 .5rem; }
+.sg-cv-txt { font-size: .74rem; line-height: 1.4; color: #ded2b6; margin: 0 0 .5rem; }
 .sg-cv-cmds { display: flex; flex-wrap: wrap; gap: .4rem; }
 .sg-cv-cmds .sg-btn.is-off { opacity: .55; }
-.sg-cv-x { position: absolute; right: .45rem; top: .4rem; width: 1.5rem; height: 1.5rem; border: 0; background: transparent; color: #7a5a3a; font-size: 1.1rem; line-height: 1; cursor: pointer; }
-.sg-cv-hint { position: absolute; left: 34%; bottom: .5rem; transform: translateX(-50%); font-size: .72rem; color: #f3e6c8; background: rgba(30, 20, 16, .55); padding: .2rem .7rem; border-radius: 1rem; pointer-events: none; transition: opacity .8s; white-space: nowrap; }
-.sg-cv-veil { position: absolute; inset: 0; background: #1c1512; display: flex; align-items: center; justify-content: center; color: #f0d9a0; font-family: var(--f-display, serif); font-size: 1.6rem; letter-spacing: .4em; transition: opacity .5s ease; pointer-events: none; }
+.sg-cv-x { position: absolute; right: .45rem; top: .4rem; width: 1.5rem; height: 1.5rem; border: 0; background: transparent; color: #ceb297; font-size: 1.1rem; line-height: 1; cursor: pointer; }
+.sg-cv-hint { position: absolute; left: 34%; bottom: .5rem; transform: translateX(-50%); font-size: .72rem; color: #f3e6c8; background: rgba(11, 29, 28, .55); padding: .2rem .7rem; border-radius: 1rem; pointer-events: none; transition: opacity .8s; white-space: nowrap; }
+.sg-cv-veil { position: absolute; inset: 0; background: #0b1d1c; display: flex; align-items: center; justify-content: center; color: #f0d9a0; font-family: var(--f-display, serif); font-size: 1.6rem; letter-spacing: .4em; transition: opacity .5s ease; pointer-events: none; }
 .sg-cv-veil.is-off { opacity: 0; }
 html.sg-cityview .sg-agenda, html.sg-cityview .sg-lantern, html.sg-cityview .sg-missions { display: none !important; }
 html.sg-cityview.sg-cv-nodock .sg-citypanel { display: none !important; }
-html.sg-cityview .sg-citypanel .sg-cp-enter { outline: 2px solid #f0c860; }
+html.sg-cityview .sg-citypanel .sg-cp-enter { outline: 2px solid rgba(124, 116, 80, .72); }
 @media (max-height: 480px) {
   .sg-cv-head { top: 3.9rem; left: calc(var(--sg-edge, .6rem) + 4.3rem); padding: .25rem .5rem .3rem .6rem; gap: .4rem; }
   .sg-cv-title { font-size: 1rem; } #ui .sg-cv-title small { font-size: max(var(--fs-min, 13px), .62rem); }
@@ -651,6 +665,7 @@ html.sg-short.sg-cityview .sg-endseal { display: none !important; }
    */
   class CityScreen {
     constructor(o) {
+      this.inkParams = { sat: 0.8, gain: 0.9, contrast: 0.4, toneS: 0.45, glow: 0.1, line: 0.7, stroke: 0.06, cline: 0.32, vignette: 0.42 };   // 与画里的城同一个调子
       ensureCss();
       this.o = o; this.tier = o.tier || (isPhone() ? 'phone' : 'desktop'); this.phone = this.tier === 'phone';
       const ctx = o.ctxOf();
@@ -758,7 +773,7 @@ html.sg-short.sg-cityview .sg-endseal { display: none !important; }
         this.select(id || null);
       };
       this._on(root, 'pointerup', up); this._on(root, 'pointercancel', up);
-      this._on(root, 'wheel', e => { e.preventDefault(); if (e.target.closest && e.target.closest('.sg-cv-chip')) return; const p = pos(e); this.rig.zoom(Math.exp(clamp(e.deltaY, -240, 240) * 0.0016), p[0], p[1]); }, { passive: false });
+      this._on(root, 'wheel', e => { e.preventDefault(); if (e.target.closest && e.target.closest('.sg-cv-chip')) return; const p = pos(e); this.rig.wheel(Math.exp(clamp(e.deltaY * (e.deltaMode ? 30 : 1), -140, 140) * (e.ctrlKey ? 0.008 : 0.0018)), p[0], p[1]); }, { passive: false });
       const typing = e => { const t = e.target; return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable); };
       const blocked = () => this.closed || (!this.o.standalone && ((SG.UI && SG.UI.anyModal && SG.UI.anyModal()) || (SG.Gfx && SG.Gfx.topScreen && SG.Gfx.topScreen() !== this)));
       this._on(window, 'keydown', e => {
@@ -920,8 +935,12 @@ html.sg-short.sg-cityview .sg-endseal { display: none !important; }
       let first; try { first = CL.ctxFor(g, city); } catch (e) { console.warn('CityView: ' + e.message); return Promise.resolve(false); }
       const fixed = { coastal: first.coastal, river: first.river, waterSide: first.waterSide };
       const tile = name => (shell && shell.tile ? shell.tile(name) : null);
-      const scr = new CityScreen({
+      const PV = SG.PaintCityView, painted = !!(PV && PV.can(first)), Cls = painted ? PV.Screen : CityScreen;      // 有画的进画里；取不到画才用三维
+      const scr = new Cls({
         name: city.name, mine,
+        develop: kind => { if (ss && ss.do) ss.do(() => ss.cmdDevelop(city, kind)); },
+        busy: () => !!(ss && ss.busy),
+        onFail: () => { PV.dead = true; View.close(); View.open(city); },
         ctxOf: () => CL.ctxFor(g, city, fixed),
         clockOf: () => (SG.Clock && SG.Clock.hour ? SG.Clock.hour() : 10),      // 题头写的是游戏里的时辰
         // 游戏里的一天从 07:00 走到 20:00（令牌用完入暮）：清晨那段压到 09:20 以后，免得一进城总是灰蒙蒙的晨色
@@ -940,7 +959,7 @@ html.sg-short.sg-cityview .sg-endseal { display: none !important; }
       // 画面被别的全屏场景盖住时收不到 update：另设一只看门的钟，月末 / 换了城 / 被盖住都照样出城
       scr._watch = setInterval(() => { if (scr.closed) { clearInterval(scr._watch); return; } try { if (scr.o.shouldClose()) scr.close(); } catch (e) { scr.close(); } }, 300);
       const html = document.documentElement;
-      html.classList.add('sg-cityview'); html.classList.toggle('sg-cv-nodock', !!scr.phone);
+      html.classList.add('sg-cityview'); html.classList.toggle('sg-cv-nodock', painted || !!scr.phone); html.classList.toggle('sg-cv-paint', painted);
       SG.Gfx.pushScreen(scr);
       scr._layout();
       const rig = SG.Game && SG.Game.rig; if (rig) { scr._rigWas = rig.inputEnabled; rig.inputEnabled = false; }
@@ -955,7 +974,7 @@ html.sg-short.sg-cityview .sg-endseal { display: none !important; }
       if (live === scr) live = null;
       if (scr._watch) { clearInterval(scr._watch); scr._watch = 0; }
       try { SG.Gfx.popScreen(scr); } catch (e) { /* 已出栈 */ }
-      const html = document.documentElement; html.classList.remove('sg-cityview', 'sg-cv-nodock');
+      const html = document.documentElement; html.classList.remove('sg-cityview', 'sg-cv-nodock', 'sg-cv-paint');
       const rig = SG.Game && SG.Game.rig; if (rig && scr._rigWas != null) rig.inputEnabled = scr._rigWas;
       try { const ss = SG.Game && SG.Game.strategy; if (ss && ss.refreshAll && !ss.busy) ss.refreshAll(); } catch (e) { /* 界面未就绪 */ }
     },

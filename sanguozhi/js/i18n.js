@@ -118,6 +118,52 @@
     }
     return null;
   }
+  // 有结构的短句：「甲 · 乙 +8；丙」——按分隔号逐层拆开，每一小段都查得到才算数（不记缺失）
+  const SEPS = [/(\s*[·›‹→|]\s*|　+)/, /([；。！]\s*)/, /([，、：]\s*)/, /(\s+)/];
+  const TAGGED = /^【([^】]+)】([\s\S]+)$/;
+  const cnDigits = t => t.replace(/[〇零一二两三四五六七八九十百千万]{2,}/g, s => cnNum(s) || s);
+  function unit(p, depth) {
+    if (!HAN.test(p)) return p;
+    const s = p.trim();
+    let r = lookup(s, depth + 1);
+    if (r !== null) return r;
+    const s2 = cnDigits(s);
+    if (s2 !== s && (r = lookup(s2, depth + 1)) !== null) return r;
+    let m = /^([（「『])([\s\S]+)([）」』])$/.exec(s);
+    if (m && !/[（）「」『』]/.test(m[2]) && (r = unit(m[2], depth + 1)) !== null) return m[1] === '（' ? '(' + r + ')' : '"' + r + '"';
+    // 词 + 数字 / 记号：「武力 +8」「攻 ×1.1」「智76」
+    m = /^([\s\S]*?[㐀-鿿）])\s*([+\-−×÷≥≤]?\s*\d[\d.,%×k+\-−/ ]*)$/.exec(s);
+    if (m && (r = lookup(m[1], depth + 1)) !== null) return r + ' ' + m[2].trim();
+    // 句中的括号：「步速 +2%（暂未生效）」
+    m = /^([^（）]+)（([^（）]+)）$/.exec(s);
+    if (m) { const x = unit(m[1], depth + 1), y = x === null ? null : unit(m[2], depth + 1); if (y !== null) return x + ' (' + y + ')'; }
+    return null;
+  }
+  function structured(t, depth) {
+    if (depth > 2 || t.length > 400) return null;
+    const g = TAGGED.exec(t);
+    if (g) { const a = lookup(g[1], depth + 1), b = a === null ? null : lookup(g[2], depth + 1) ?? structured(g[2], depth + 1); return b === null ? null : '[' + a + '] ' + b; }
+    return split(t, 0, depth);
+  }
+  function split(t, k, depth) {
+    const u = unit(t, depth);
+    if (u !== null) return u;
+    for (; k < SEPS.length; k++) {
+      const parts = t.split(SEPS[k]);
+      if (parts.length < 2) continue;
+      let out = '';
+      for (let i = 0; i < parts.length; i++) {
+        const p = parts[i];
+        if (!p) continue;
+        if (i % 2) { out += /^\s*[·›‹→|]/.test(p) ? p.replace(/\s*([·›‹→|])\s*/, ' $1 ') : p; continue; }
+        const r = split(p.trim(), k + 1, depth);
+        if (r === null) return null;
+        out += r;
+      }
+      return punct(out);
+    }
+    return null;
+  }
   // 兜底：先按句（。！？）分开逐句查；再数字、逐段、段内最长匹配
   function fallback(t, depth) {
     const sents = t.match(/[^。！？]+[。！？]+|[^。！？]+$/g);
@@ -171,6 +217,7 @@
       return out;
     }
     let r = lookup(core, depth || 0);
+    if (r === null) r = structured(core, depth || 0);
     if (r === null) {
       if (inner && depth > 1) return null;
       r = fallback(core, depth || 0);
@@ -190,7 +237,7 @@
   const SKIP_TAG = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, NOSCRIPT: 1 };
   const skipEl = el => !el || SKIP_TAG[el.nodeName] || (el.closest && el.closest('[data-no-i18n]'));
   // 印章、徽章里的单个汉字：换成英文词的首字母（整词放不进小圆章）
-  const SEAL_SEL = '.sg-tag, .sg-newtag, .sg-medal, .sg-medallion, .sg-cseal, .sg-eng-glyph, .sg-eng-pseal, .sg-eng-feat-seal, .sg-sealmark, .sg-toast-seal, .sg-frame-glyph, .sg-win-seal, .sg-toggle-seal, .sg-shop-seal, .sg-office-cseal, .sg-clash-seal, .sg-badge, .sg-lvseal';
+  const SEAL_SEL = '.sg-tag, .sg-newtag, .sg-medal, .sg-medallion, .sg-cseal, .sg-eng-glyph, .sg-eng-pseal, .sg-eng-feat-seal, .sg-sealmark, .sg-toast-seal, .sg-frame-glyph, .sg-win-seal, .sg-toggle-seal, .sg-shop-seal, .sg-office-cseal, .sg-clash-seal, .sg-badge, .sg-lvseal, .sg-eng-illo-cat, .sg-shop-icon';
   const SEAL_FIX = { 君: 'R', 守: 'G', 新: 'N' };   // 君主 Ruler、太守 Governor、新招式 New
   function sealText(v) {
     if (SEAL_FIX[v.trim()]) return v.replace(v.trim(), SEAL_FIX[v.trim()]);
@@ -198,15 +245,36 @@
     const m = /[A-Za-z0-9]/.exec(e);
     return m ? v.replace(v.trim(), m[0].toUpperCase()) : null;
   }
+  // 句子被行内元素（<b>、<i>……）切开时，中文不用空格而英文要：与相邻的字母、数字贴在一起就补一个空格
+  const INLINE = { B: 1, I: 1, EM: 1, STRONG: 1, SPAN: 1, SMALL: 1, A: 1, KBD: 1, U: 1, MARK: 1 };
+  const WORDY = /[A-Za-z0-9À-ɏ㐀-鿿%)"’]/;
+  function edge(n, dir) {
+    const x = dir < 0 ? n.previousSibling : n.nextSibling;
+    if (!x) return '';
+    if (x.nodeType === 1 && !INLINE[x.nodeName]) return '';
+    const s = x.textContent || '';
+    return dir < 0 ? s.slice(-1) : s.charAt(0);
+  }
+  function glue(n, r) {
+    if (!r) return r;
+    if (/^[A-Za-z0-9À-ɏ("]/.test(r) && WORDY.test(edge(n, -1) || ' ')) r = ' ' + r;
+    if (/[A-Za-z0-9À-ɏ%),.;:!?"]$/.test(r) && /[A-Za-z0-9À-ɏ㐀-鿿+("「『]/.test(edge(n, 1) || ' ')) r += ' ';
+    return r;
+  }
+  const PUNCT_ONLY = /[，。；：！？、（）「」『』《》【】]/;
   function doText(n) {
     const v = n.nodeValue;
-    if (!v || wroteText.get(n) === v || !HAN.test(v)) return;
+    if (!v || wroteText.get(n) === v) return;
+    const han = HAN.test(v);
+    if (!han && !PUNCT_ONLY.test(v)) return;
     if (skipEl(n.parentNode)) return;
     origText.set(n, v);
     let r = null;
     const pe = n.parentNode;
-    if (/^\s*[㐀-鿿]\s*$/.test(v) && pe && pe.closest && pe.closest(SEAL_SEL)) r = sealText(v);
+    if (!han) r = punct(v.replace(/^\s+|\s+$/g, ''));   // 只剩标点的小段：「。」「）」
+    else if (/^\s*[㐀-鿿]\s*$/.test(v) && pe && pe.closest && pe.closest(SEAL_SEL)) r = sealText(v);
     if (r === null) r = tr(v, 0, false);
+    r = glue(n, r);
     if (r !== v) { wroteText.set(n, r); n.nodeValue = r; }
   }
   function doAttrs(el) {
@@ -361,7 +429,20 @@
     }, true);
   }
 
+  // 人物的全名与原名：英文界面里没有译名的「（字某某）」不显示，原名只留拉丁字母一段
+  function fullName(w, name) {
+    const f = w && w.full;
+    if (!f || f === name) return '';
+    if (lang !== 'en' || !HAN.test(f)) return f;
+    const e = lookup(f, 0);
+    return e && !HAN.test(e) && e !== tr(String(name || ''), 0, true) ? e : '';
+  }
+  function origName(w) {
+    const o = (w && w.orig) || '';
+    return lang === 'en' ? o.replace(/[㐀-鿿぀-ヿ]+/g, ' ').replace(/[（）「」]/g, ' ').replace(/\s{2,}/g, ' ').replace(/^[\s·,;\/]+|[\s·,;\/]+$/g, '') : o;
+  }
   SG.I18n = {
+    fullName, origName,
     langSwitch, flipButton, toggle, choose,
     get lang() { return lang; },
     isEn: () => lang === 'en',

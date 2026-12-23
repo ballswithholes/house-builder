@@ -379,7 +379,7 @@
         return rank <= 8 ? '★★★' : rank <= 16 ? '★★' : rank <= 32 ? '★' : '—';
       };
       // 左：名单（行一次建好，之后只改状态：焦点不丢）
-      h('div', 'sg-tny-h', '选派出战者（至多 ' + MAX + ' 人）<small>按种子分排序；单挑按武力（装备武力计三分之一）；同势力首轮尽量不相遇</small>', win.page);
+      h('div', 'sg-tny-h', '选派出战者（至多 ' + MAX + ' 人）', win.page);
       const list = h('div', 'sg-tny-cands', null, win.page);
       const rows = [];
       for (const e of mineAll) {
@@ -401,6 +401,7 @@
         const seg = UI().segmented(wrap, MODE_ZH, modeOf(e), v => { saved[e.name] = v; writeModes(saved); paint(); });
         seg.classList.add('sg-tny-mode');
         seg.setAttribute('aria-label', e.name + ' 出战方式');
+        UI().tip(seg, () => '亲自：你来操作 · 观战：电脑出战、播放比赛 · 自动：只看结果。');
         rows.push({ e, r, seg, star: r.querySelector('.sg-tny-star') });
       }
       if (!mineAll.length) h('div', 'sg-empty', '麾下无人可派', list);
@@ -417,7 +418,7 @@
           x.r.setAttribute('aria-pressed', on ? 'true' : 'false');
           x.seg.classList.toggle('is-idle', !on);
           if (on) x.seg.set(modeOf(x.e));
-          x.star.textContent = elig(x.e) ? '' : stars(x.e);
+          { const st = elig(x.e) ? '' : stars(x.e); x.star.textContent = st.length > 1 && st[0] === '★' ? st.length + ' ★' : st; }
         }
         bn.innerHTML = '';
         for (let i = 0; i < MAX; i++) {
@@ -433,13 +434,12 @@
         const field = vm.entrants.filter(x => !x.mine).concat(picked);
         const seeds = picked.map(e => e.name + ' ' + (field.filter(x => x !== e && seedScore(x) > seedScore(e)).length + 1) + ' 号');
         const R = RN(), P = td('PREDICT') || {}, SP = td('SPONSOR') || [];
-        info.innerHTML = '<p>预计种子：' + (seeds.length ? esc(seeds.join(' · ')) : '—') + '</p><p>奖：' + esc(prizeLine()) + '</p>' +
-          (vm.reigning ? '<p class="sg-muted">上届冠军：' + esc(vm.reigning.name) + '（' + cnNum(vm.reigning.titles) + '冠）· ' + cnNum(DEMO.relicAt) + '冠者得「' + DEMO.relic + '」</p>' : '') +
-          '<p class="sg-muted">亲自：你来操作 · 观战：电脑出战、播放比赛 · 自动：只看结果。亲自出战不受「单挑速度」设置影响（一律 100 %）。</p>' +
-          '<p class="sg-muted">不上擂台也能参与：竞猜（' + esc(R[P.opensAt] || '十六强') + '时开放）· 赞助 ' + SP.map(x => x.gold).join(' / ') + ' 金</p>';
+        info.innerHTML = '<p>' + icon('prestige', 26) + '<span>预计种子：' + (seeds.length ? esc(seeds.join(' · ')) : '—') + '</span></p><p>' + icon('trophy', 26) + '<span>奖：' + esc(prizeLine()) + '</span></p>' +
+          (vm.reigning ? '<p>' + icon('tourney', 26) + '<span>上届冠军：' + esc(vm.reigning.name) + '（' + cnNum(vm.reigning.titles) + '冠）· ' + cnNum(DEMO.relicAt) + '冠者得「' + DEMO.relic + '」</span></p>' : '') +
+          '<p>' + icon('gold', 26) + '<span>不上擂台也能参与：竞猜（' + esc(R[P.opensAt] || '十六强') + '时开放）· 赞助 ' + SP.map(x => x.gold).join(' / ') + ' 金</span></p>';
       };
       paint();
-      h('div', 'sg-note', '「★」为推荐（预计名次）；不合资格者灰显并写明原因。参赛不耗令牌。', win.foot);
+      h('div', 'sg-note', '参赛不耗令牌', win.foot);
       h('div', 'sg-spacer', null, win.foot);
       UI().button(win.foot, '一键推荐', () => { picked = defaultPick(); sfx('ui-press-paper'); paint(); }, { kind: 'paper' });
       UI().button(win.foot, '不参加', () => { out = null; win.close(); }, { kind: 'ghost' });
@@ -500,10 +500,11 @@
       const pl = (m, e) => {
         if (!e) return '<div class="sg-tny-p is-tbd">' + (m.bye && (m.a || m.b) ? '轮空' : '待定') + '</div>';
         const rs = resultTxt(m, e);
-        return '<div class="sg-tny-p ' + rs + (e.mine ? ' mine' : '') + '" style="--fc:' + esc(e.fc) + '"><i></i>' + frame(e.gen, ph ? 18 : 22) + '<span class="sg-tny-pn">' + esc(e.name) + '</span><b class="sg-num">' + e.war + '</b></div>';
+        return '<div class="sg-tny-p ' + rs + (e.mine ? ' mine' : '') + '" style="--fc:' + esc(e.fc) + '"><i></i>' + frame(e.gen, ph ? 18 : 22) + '<span class="sg-tny-pn">' + esc(e.name) + '</span></div>';
       };
       const box = (m, x, y) => {
         const el = h('div', 'sg-tny-m' + (m.now ? ' is-now' : ''), pl(m, m.a) + pl(m, m.b), canvas);
+        [m.a, m.b].forEach((e, i) => { if (e && UI().tip) UI().tip(el.children[i], () => '<b>' + esc(e.name) + '</b><br>单挑 ' + e.war + ' · Lv ' + e.level); });
         el.style.left = x + 'px'; el.style.top = y + 'px';
         return el;
       };
@@ -518,9 +519,13 @@
         if (mirrored) {
           // 左右对称：左半区从左往右、右半区从右往左；两场四强在中线的高度，决赛的签框夹在它们中间，奖杯与「决赛」在上、奖品台在下
           const cols = last - r0 + 1;
-          const fw = ph ? 104 : 140, gapX = ph ? 10 : 16;
-          const bw = Math.max(ph ? 92 : 104, Math.min(B.w, Math.floor((W / 2 - fw / 2 - gapX - 8 - (cols - 1) * gapX) / cols)));
-          canvas.style.setProperty('--bw', bw + 'px');
+          const fw = ph ? 104 : 136, gapX = ph ? 10 : 14;
+          // 最外一列（名字都在）宽一些，里面几列窄一些
+          const avail = W / 2 - fw / 2 - gapX - 8 - (cols - 1) * gapX;
+          const bIn = Math.max(ph ? 86 : 96, Math.min(B.w, Math.floor(avail / (cols + 0.45))));
+          const bOut = cols > 1 ? Math.max(bIn, Math.min(170, Math.floor(avail - (cols - 1) * bIn))) : Math.min(B.w, Math.floor(avail));
+          const bwOf = c => (c === 0 ? bOut : bIn), xOf = c => (c === 0 ? 0 : bOut + gapX + (c - 1) * (bIn + gapX));
+          canvas.style.setProperty('--bw', bIn + 'px');
           const pos = {};
           const unit = Math.max(B.h + 8, (H - 24) / Math.max(1, vm.rounds[r0].matches.length / 2));
           for (let side = 0; side < 2; side++) {
@@ -532,12 +537,12 @@
                 let y;
                 if (c === 0) y = 12 + j * unit + (unit - B.h) / 2;
                 else { const a = pos[(c - 1) + ':' + side + ':' + (2 * j)], b = pos[(c - 1) + ':' + side + ':' + (2 * j + 1)]; y = (a.y + b.y) / 2; }
-                const x = side === 0 ? 8 + c * (bw + gapX) : W - 8 - bw - c * (bw + gapX);
+                const bw = bwOf(c), pw = bwOf(c - 1), x = side === 0 ? 8 + xOf(c) : W - 8 - bw - xOf(c);
                 pos[c + ':' + side + ':' + j] = { x, y };
-                box(m, x, y);
+                box(m, x, y).style.width = bw + 'px';
                 if (c > 0) {
                   const a = pos[(c - 1) + ':' + side + ':' + (2 * j)], b = pos[(c - 1) + ':' + side + ':' + (2 * j + 1)];
-                  const ex = side === 0 ? a.x + bw : a.x, mx = side === 0 ? x - gapX / 2 : x + bw + gapX / 2, tx = side === 0 ? x : x + bw;
+                  const ex = side === 0 ? a.x + pw : a.x, mx = side === 0 ? x - gapX / 2 : x + bw + gapX / 2, tx = side === 0 ? x : x + bw;
                   lines += '<path d="M' + ex + ' ' + (a.y + B.h / 2) + ' H' + mx + ' V' + (b.y + B.h / 2) + ' M' + ex + ' ' + (b.y + B.h / 2) + ' H' + mx + ' M' + mx + ' ' + (y + B.h / 2) + ' H' + tx + '"/>';
                 }
               });
@@ -550,7 +555,7 @@
           const fy = sL ? sL.y : H / 2 - B.h / 2, fx = W / 2 - fw / 2;
           const fb = box(fm, fx, fy);
           fb.classList.add('sg-tny-fm'); fb.style.width = fw + 'px';
-          if (sL) lines += '<path d="M' + (sL.x + bw) + ' ' + (fy + B.h / 2) + ' H' + fx + '"/>';
+          if (sL) lines += '<path d="M' + (sL.x + bwOf(cols - 1)) + ' ' + (fy + B.h / 2) + ' H' + fx + '"/>';
           if (sR) lines += '<path d="M' + sR.x + ' ' + (fy + B.h / 2) + ' H' + (fx + fw) + '"/>';
           const top = h('div', 'sg-tny-final', icon('trophy', ph ? 34 : 58) + '<div class="sg-tny-fl">决　赛</div><div class="sg-tny-fs">三局两胜 · 另有季军战</div>', canvas);
           top.style.bottom = (H - fy + 8) + 'px';
@@ -583,7 +588,7 @@
         }
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('class', 'sg-tny-lines'); svg.setAttribute('aria-hidden', 'true');
-        svg.innerHTML = '<g fill="none" stroke="#7a685d" stroke-width="2" stroke-linecap="round">' + lines + '</g>';
+        svg.innerHTML = '<g fill="none" stroke="#4f7d6c" stroke-width="2" stroke-linecap="round">' + lines + '</g>';
         svg.style.height = Math.max(canvas.scrollHeight, canvas.clientHeight) + 'px';
         canvas.insertBefore(svg, canvas.firstChild);
         const now = canvas.querySelector('.is-now');
@@ -594,7 +599,7 @@
         if (ph || !mini) return;
         mini.style.display = '';
         const R = vm.rounds.length, w = 120, hh = 120;
-        let s = '<svg viewBox="0 0 ' + w + ' ' + hh + '" width="' + w + '" height="' + hh + '" aria-hidden="true"><g stroke="#7a685d" stroke-width="1" fill="none">';
+        let s = '<svg viewBox="0 0 ' + w + ' ' + hh + '" width="' + w + '" height="' + hh + '" aria-hidden="true"><g stroke="#4f7d6c" stroke-width="1" fill="none">';
         for (let ri = 0; ri < R - 1; ri++) {
           const per = vm.rounds[ri].matches.length / 2;
           for (let side = 0; side < 2; side++) for (let j = 0; j < per; j++) {

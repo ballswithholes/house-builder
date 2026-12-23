@@ -105,18 +105,21 @@
       this.counters.gold = SG.UI.counter(h('span', 'sg-res-c is-gold', null, res), { icon: 'gold', value: 0, sound: 'ui-coins', format: resFmt });
       this.counters.food = SG.UI.counter(h('span', 'sg-res-c is-food', null, res), { icon: 'food', value: 0, sound: 'ui-grain', soundOut: 'ui-grain', format: resFmt });
       this.counters.city = SG.UI.counter(h('span', 'sg-res-c is-city', null, res), { icon: 'city', value: 0, sound: false });
-      E.missions = h('div', 'sg-missions sg-hidden', null, center);
       const acts = E.acts = h('div', 'sg-beam-acts sg-topbar-actions', null, beam);
-      const ib = (ic, label, key, fn) => SG.UI.button(acts, '', fn, { kind: 'icon', icon: ic, label, hotkey: key });
-      E.bGenerals = ib('generals', '武将', 'G', () => this.openGenerals());
+      // 左下角四枚圆牌（带名字）：武将、官制、势力、大事；右上角只留语言、设置、菜单
+      const nav = E.nav = h('div', 'sg-nav', null, hud);
+      const ib = (ic, label, key, fn) => SG.UI.button(nav, '', fn, { kind: 'icon', icon: ic, label, hotkey: key });
+      const ia = (ic, label, key, fn) => SG.UI.button(acts, '', fn, { kind: 'icon', icon: ic, label, hotkey: key });
+      if (SG.CityList) E.bCities = ib('city', '城池', 'B', () => SG.CityList.toggle());
+      E.bGenerals = ib('generals', '众将', 'G', () => this.openGenerals());
       E.bTitles = ib('titles', '官制', 'T', () => this.openTitles());
-      E.bFactions = ib('factions', '势力', 'P', () => this.ss.do(() => this.ss.factionInfo()));
-      E.bChron = ib('chronicle', '大事', 'H', () => this.ss.do(() => this.ss.chronicle()));
-      h('i', 'sg-beam-sep', null, acts);
+      E.bFactions = ib('factions', '群雄', 'P', () => this.ss.do(() => this.ss.factionInfo()));
+      E.bChron = ib('chronicle', '史事', 'H', () => this.ss.do(() => this.ss.chronicle()));
+      E.missions = h('div', 'sg-missions sg-hidden', null, nav);
       // 第七版：中 / EN 一键切换（Alt+L 在任何画面都可用）
       if (SG.I18n && SG.I18n.flipButton) E.bLang = SG.I18n.flipButton(acts, 'sg-beam-lang');
-      E.bSettings = ib('settings', '设置', 'O', () => this.openSettings());
-      E.bMenu = ib('menu', '菜单', 'Esc', () => this.openMenu());
+      E.bSettings = ia('settings', '设置', 'O', () => this.openSettings());
+      E.bMenu = ia('menu', '菜单', 'Esc', () => this.openMenu());
       // ---- 挂灯 ----
       E.lan1 = h('div', 'sg-lantern', '<i class="sg-lantern-glow"></i>' + SG.UIArt.lantern(46, false), hud);
       E.lan2 = h('div', 'sg-lantern is-b', '<i class="sg-lantern-glow"></i>' + SG.UIArt.lantern(46, false), hud);
@@ -130,12 +133,18 @@
       E.cpName = h('div', 'sg-cp-name sg-goldleaf', '', head);
       E.cpOwn = h('div', 'sg-cp-own', '', head);
       h('div', 'sg-cp-sp', null, head);
-      E.cpEnter = SG.UI.button(head, '入城', () => this.enterCity(), { icon: 'gate', size: 'small', className: 'sg-cp-enter' });
-      E.cpClose = SG.UI.button(head, '', () => this.ss.selectCity(-1), { className: 'sg-close', ariaLabel: '收起城池面板' });
+      E.cpClose = SG.UI.button(head, '', () => { if (this._short()) this.fold(true); else this.ss.selectCity(-1); }, { className: 'sg-close', ariaLabel: '收起城池面板' });
       const body = E.cpBody = h('div', 'sg-cp-body', null, cp);
       E.ledger = h('div', 'sg-cp-ledger sg-paper is-paper', null, body);
-      E.dock = h('div', 'sg-dock sg-cmdgrid', null, body);
-      E.strip = h('div', 'sg-cp-strip sg-hidden', null, body);
+      // ---- 指令环：围着选中的城 ----
+      const ring = E.ring = h('div', 'sg-ring', '<i class="sg-ring-halo"></i>', hud);
+      ring.style.display = 'none';
+      E.dock = h('div', 'sg-dock sg-cmdgrid', null, ring);
+      E.strip = h('div', 'sg-cp-strip sg-hidden', null, ring);
+      E.plate = h('button', 'sg-ring-plate', null, ring);
+      E.plate.type = 'button';
+      E.plate.addEventListener('click', () => this.fold());
+      E.cpEnter = SG.UI.button(ring, '入城', () => this.enterCity(), { kind: 'seal', size: 'small', className: 'sg-cp-enter' });
       // ---- 结束本月 ----
       const es = E.endseal = h('div', 'sg-endseal', null, hud);
       E.endBtn = h('button', 'sg-btn k-endseal', '<span class="sg-es-disc">' + icon('endMonth') + '</span><span class="sg-es-rib">结束本月<small class="sg-es-left"></small></span>', es);
@@ -143,6 +152,21 @@
       E.endBtn.setAttribute('aria-label', '结束本月');
       E.endBtn.addEventListener('pointerdown', () => sfx('ui-press-wood'));
       E.endBtn.addEventListener('click', e => { if (this.ss.busy || this.ss.endMonth) { SG.UI.deny(E.endBtn, this.ss.busy ? '指令执行中，请稍候。' : null); return; } if (e.detail > 0) E.endBtn.blur(); this.ss.do(() => this.ss.confirmEnd()); });
+      // ---- 画 / 立体 ----
+      const vb = E.viewBtn = h('button', 'sg-view', '<img class="is-3d" src="art/v3d.webp" alt=""><img class="is-2d" src="art/v2d.webp" alt=""><span></span>', hud);
+      vb.type = 'button';
+      vb.addEventListener('pointerdown', () => sfx('ui-press-wood'));
+      vb.addEventListener('click', e => { if (e.detail > 0) vb.blur(); this.toggleView(); });
+      // ---- 君主小像：点一下飞到君主所在的城 ----
+      if (SG.CityList) {
+        const hb = E.homeBtn = h('button', 'sg-home', '<i class="sg-home-f"></i><span>君主</span>', hud);
+        hb.type = 'button'; hb.setAttribute('aria-label', '到君主所在的城'); hb.dataset.key = 'R';
+        hb.addEventListener('pointerdown', () => sfx('ui-press-wood'));
+        hb.addEventListener('click', e => { if (e.detail > 0) hb.blur(); SG.CityList.home(); });
+        SG.UI.tip(hb, () => { const c = SG.CityList.seat(); return '<b>到君主所在的城</b>' + (c ? '<br>' + esc(c.name) : ''); });
+      }
+      this.refreshView();
+      if (SG.PaintMap && !this._viewHook) { this._viewHook = true; SG.PaintMap.onMode(() => this.refreshView()); }
       // 让城名避让知道这些遮挡物
       this._installKeys();
       // 手机「返回」：关掉最上层的窗口；空地图上打开菜单（UI-V4 §6）
@@ -162,7 +186,7 @@
       this.refresh(g, true);
       if (!this._fitHooked) {
         this._fitHooked = true;
-        const later = () => { clearTimeout(this._fitT); this._fitT = setTimeout(() => { this.fitBeam(); }, 120); };
+        const later = () => { clearTimeout(this._fitT); this._fitT = setTimeout(() => { this.fitBeam(); this.layoutRing(); }, 120); };
         addEventListener('resize', later);
         // 「界面字号」（设置第 43 行）改变根字号 → 重量顶梁
         try { if (SG.Settings && SG.Settings.on) SG.Settings.on('ui.textScale', later); } catch (e) { /* 忽略 */ }
@@ -202,7 +226,10 @@
     },
     occluders() {
       const E = this.el;
-      return [E.beam, E.agenda, E.panel, E.endseal].filter(Boolean);
+      const a = [E.beam, E.agenda, E.panel, E.endseal, E.nav, E.viewBtn, E.homeBtn];
+      if (SG.CityList && SG.CityList.open) a.push(SG.CityList.el);
+      if (E.ring && E.ring.style.display !== 'none') for (const n of E.ring.querySelectorAll('.is-vis, .sg-ring-plate, .sg-cp-enter')) a.push(n);
+      return a.filter(Boolean);
     },
     playMs() { return this._playMs0 + Math.max(0, performance.now() - this._t0); },
     syncPlayMs() { const g = G(); if (g) { g.playMs = Math.round(this.playMs()); } },
@@ -213,16 +240,19 @@
       if (!this._built || !g || !g.playerFaction) return;
       const E = this.el;
       const f = g.playerFaction, ru = g.ruler(g.player);
+      if (this.el.homeBtn && ru && this._homeOf !== ru) { this._homeOf = ru; this.el.homeBtn.firstChild.innerHTML = SG.UI.frame(ru, { size: 60, round: true }); }
+      if (SG.CityList) SG.CityList.refresh();
       // ---- 君主章 + 声望 ----
       const prestige = typeof f.prestige === 'number' ? f.prestige : null;
       const fameV = SG.Mods && SG.Mods.fame ? SG.Mods.fame(f.id) : f.fame;
+      E.medal.style.setProperty('--fc', f.color);
       const medKey = (ru ? ru.name : '') + '|' + (SG.UI.rankOf(ru)) + '|' + (prestige === null ? 'f' + fameV : prestige);
       if (E.medal._key !== medKey) {
         E.medal._key = medKey;
-        E.medal.innerHTML = (ru ? SG.UI.frame(ru, { size: E.medal.offsetWidth > 60 || !this._short() ? 72 : 46, round: true, mood: 'win' }) : '') +
+        E.medal.innerHTML = (ru ? SG.UI.frame(ru, { size: this._short() ? 46 : 96, round: true, mood: 'win' }) : '') +
           '<span class="sg-medallion-pres">' + icon('prestige') + '<b class="sg-num">' + (prestige === null ? fameV : n0(prestige)) + '</b></span>';
         E.medal.setAttribute('aria-label', (ru ? ru.name : '') + ' · 人物');
-        SG.UI.tip(E.medal, () => '<b>' + esc(ru ? ru.name : '') + '</b> · ' + (f.rank ? esc(f.rank.name || '') : '君主') + '<br>德 ' + f.virtue + ' · 人望 ' + fameV + (prestige !== null ? ' · 声望 ' + n0(prestige) : '') + '<br><span class="sg-muted">点按：君主的人物菜单</span>');
+        SG.UI.tip(E.medal, () => '<b>' + esc(ru ? ru.name : '') + '</b> · ' + esc(ru && f.name === ru.name ? f.name + '军' : f.name) + '<br>' + (f.rank ? esc(f.rank.name || '') : '君主') + '<br>德 ' + f.virtue + ' · 人望 ' + fameV + (prestige !== null ? ' · 声望 ' + n0(prestige) : '') + '<br><span class="sg-muted">点按：君主的人物菜单</span>');
       }
       // ---- 势力匾 ----
       const fname = ru && f.name === ru.name ? f.name + '军' : f.name;
@@ -244,7 +274,7 @@
       if (E.quiver._key !== qKey) {
         const was = E.quiver._key;
         E.quiver._key = qKey;
-        E.quiver.innerHTML = SG.UIArt.quiver(Math.min(10, total), Math.min(10, total) - Math.min(10, left)) + '<span class="sg-quiver-n sg-num">' + left + '<small>/' + total + '</small></span>';
+        E.quiver.innerHTML = '<span class="sg-pearls">' + Array.from({ length: Math.min(10, total) }, (_, i) => '<i class="arrow' + (i < left ? '' : ' spent') + '"></i>').join('') + '</span><span class="sg-quiver-n sg-num">' + left + '<small>/' + total + '</small></span>';
         E.quiver.classList.toggle('is-empty', left <= 0);
         const nCities = g.cityCount(g.player);
         SG.UI.tip(E.quiver, '<b>本月令牌 ' + left + ' / ' + total + '</b><br>城 ' + nCities + ' → 每 2 城 +1 枚（上限 10）');
@@ -316,14 +346,13 @@
       const flip = !!E.cal._key && E.cal._key.split('|')[1] !== String(g.month);
       E.cal._key = key;
       const draw = () => {
-        E.cal.innerHTML = icon(SEASON[g.month] || 'calendar') + '<div class="sg-cal-d"><div class="sg-cal-yr sg-num">' + g.year + ' 年</div><div class="sg-cal-mo">' + monthZh(g.month) + '</div></div>' +
-          '<div class="sg-cal-next">' + icon(nx.icon) + '<span>' + nx.html + '</span></div>';
+        E.cal.innerHTML = '<span class="sg-cal-mo">' + monthZh(g.month) + '</span><span class="sg-cal-yr">' + g.year + ' 年</span>' + icon(SEASON[g.month] || 'calendar') + '<span class="sg-cal-next">' + icon(nx.icon) + '</span>';
       };
       if (flip && !reduced() && E.cal.animate) {
         sfx('ui-page');
-        SG.Motion.play(E.cal, [{ transform: 'rotate(-1deg) rotateX(0deg)' }, { transform: 'rotate(-1deg) rotateX(-90deg)' }], { dur: 160, fill: 'none' }).then(() => {
+        SG.Motion.play(E.cal, [{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(-90deg)' }], { dur: 160, fill: 'none' }).then(() => {
           draw();
-          SG.Motion.play(E.cal, [{ transform: 'rotate(-1deg) rotateX(90deg)' }, { transform: 'rotate(-1deg) rotateX(0deg)' }], { dur: 160, fill: 'none' });
+          SG.Motion.play(E.cal, [{ transform: 'rotateX(90deg)' }, { transform: 'rotateX(0deg)' }], { dur: 160, fill: 'none' });
         });
       } else draw();
       SG.UI.tip(E.cal, () => this._yearStrip(g));
@@ -346,6 +375,8 @@
     },
     _yearStrip(g) {
       let s = '<b>' + g.year + ' 年 · ' + monthZh(g.month) + '</b>　' + SEASON_ZH[g.month] + ' · ' + TERM[g.month] + '<br>';
+      const nx = this._nextThing(g);
+      if (nx.html) s += '<span class="sg-goldc">' + nx.html.replace('<br>', ' · ') + '</span><br>';
       for (let m = 1; m <= 12; m++) s += '<span class="' + (m === g.month ? 'sg-goldc' : 'sg-muted') + '">' + monthZh(m).replace('月', '') + '</span>' + (m === 7 ? '<small>（秋收）</small>' : m === 1 && SG.Tourney ? '<small>（武林大会）</small>' : '') + (m < 12 ? '·' : '');
       // 第五版：开局保护还剩几个月、受谁庇护
       try {
@@ -479,6 +510,7 @@
       }
       const switched = this._city !== c.id;
       this._city = c.id;
+      if (switched) this._grp = '';
       const mine = c.owner === g.player;
       const owner = c.owner >= 0 ? g.factions[c.owner] : null;
       const oru = owner ? g.ruler(owner.id) : null;
@@ -501,12 +533,108 @@
       E.dock.classList.toggle('sg-hidden', !mine);
       E.strip.classList.toggle('sg-hidden', mine);
       if (!mine) this._strip(c);
+      this._plate(c, owner, oru);
+      const wasOff = E.ring.style.display === 'none';
+      E.ring.style.display = '';
+      E.ring.classList.toggle('is-busy', !!this.ss.busy);
+      this.fold(this._fold === undefined ? this._short() : this._fold);
+      if (mine && !E.dock._tiles) { /* 指令随后由 endDock 摆好 */ } else this.layoutRing();
+      if ((switched || wasOff) && !reduced()) { E.ring.classList.remove('is-open'); void E.ring.offsetWidth; }
+      E.ring.classList.add('is-open');
       this._occDirty = true;
+    },
+    // 城名牌：君主小像、城名、我方兵力；点按收起 / 展开右边的账册
+    _plate(c, owner, oru) {
+      const g = G(), P = this.el.plate, mine = c.owner === g.player;
+      const key = c.id + '|' + c.owner + '|' + (mine ? g.troopsIn(c) : '') + '|' + (oru ? oru.id : '');
+      P.style.setProperty('--fc', owner ? owner.color : '#b3b3b3');
+      if (P._key === key) return;
+      P._key = key;
+      P.innerHTML = (oru ? SG.UI.frame(oru, { size: 40, round: true }) : '<i class="sg-flag" style="--fc:#b3b3b3"></i>') + '<b>' + esc(c.name) + '</b>' + (mine ? '<small>' + icon('troops') + n0(g.troopsIn(c)) + '</small>' : '');
+      P.setAttribute('aria-label', c.name);
+    },
+    fold(on) {
+      const p = this.el.panel;
+      if (on === undefined) { on = !p.classList.contains('is-folded'); this._fold = on; sfx('ui-page', .6); }
+      p.classList.toggle('is-folded', !!on);
+      if (this.ss) this.ss._occDirty = true;
+    },
+    // 环上的位置（以城为心的椭圆，随窗口大小缩放）；is-vis = 此刻露着的圆牌
+    layoutRing() {
+      const E = this.el, R = E.ring;
+      if (!R || R.style.display === 'none') return;
+      const W = innerWidth, H = innerHeight, top = this._short() ? 50 : 72;
+      const k = Math.max(.68, Math.min(1.7, (H - 40) / 680)), ns = 98 * k;
+      const pl = !E.panel.classList.contains('is-folded') && E.panel.offsetWidth ? E.panel.offsetLeft : W;
+      const rx = Math.max(ns * 1.28, Math.min(206 * k, W / 2 - ns / 2 - 12, pl - W / 2 - ns / 2 - 6 > ns * 1.28 ? pl - W / 2 - ns / 2 - 6 : 9999)), ry = Math.min(172 * k, (H - top - 26) / 2 - ns / 2 - 6);
+      this._rg = { rx: rx + ns / 2 + 4, ry: ry + ns / 2, top, pl, bot: 22 * k };
+      R.style.setProperty('--k', k.toFixed(3)); R.style.setProperty('--ns', ns.toFixed(1) + 'px');
+      R.style.setProperty('--rx', rx.toFixed(0) + 'px'); R.style.setProperty('--ry', ry.toFixed(0) + 'px');
+      const at = (b, deg, vis) => {
+        const a = deg * Math.PI / 180;
+        if (deg !== null) { b.style.setProperty('--x', (Math.cos(a) * rx).toFixed(1) + 'px'); b.style.setProperty('--y', (Math.sin(a) * ry).toFixed(1) + 'px'); }
+        b.classList.toggle('is-vis', !!vis);
+      };
+      const D = E.dock;
+      if (D._tiles && !D.classList.contains('sg-hidden')) {
+        const open = this._grp || '';
+        const ANG = { 开发: -135, 营建: 180, 征兵: -45, 训练: 0, 出征: -90 };
+        const GA = { 人: 135, 运: 90, 策: 45 };
+        for (const [gn, , cmds] of DOCK) {
+          const own = cmds.filter(c => !(c[0] in ANG)), n = own.length;
+          own.forEach(([name], i) => { const b = D._tiles.get(name), on = open === gn; at(b, on ? -90 + (i - (n - 1) / 2) * (n > 3 ? 58 : 66) : GA[gn], on); b.style.setProperty('--n', i); });
+          if (D._grps[gn]) at(D._grps[gn], GA[gn], !open);
+        }
+        for (const name in ANG) at(D._tiles.get(name), ANG[name], !open);
+        at(D._back, 90, !!open);
+        R.classList.toggle('is-group', !!open);
+      }
+      const st = E.strip.classList.contains('sg-hidden') ? [] : Array.from(E.strip.querySelectorAll('.sg-btn'));
+      st.forEach((b, i) => at(b, -90 + (i - (st.length - 1) / 2) * 62, true));
+      if (this.ss) this.ss._occDirty = true;
+    },
+    openGroup(gn) { this._grp = gn || ''; this.layoutRing(); },
+    // 地图：画 ⇄ 立体（js/paint-map.js）
+    toggleView() { if (!SG.PaintMap || !SG.PaintMap.active) return; sfx('ui-press-paper', 0.6); SG.PaintMap.toggle(); },
+    refreshView() {
+      const b = this.el.viewBtn, P = SG.PaintMap;
+      if (!b) return;
+      b.style.display = P && P.ready ? '' : 'none';
+      const on = !!(P && P.want > 0.5);
+      b.classList.toggle('is-on', on);
+      b.lastChild.textContent = on ? '画卷' : '立体';
+      b.setAttribute('aria-label', on ? '画卷' : '立体'); b.dataset.key = 'L';
+    },
+    // 环能待的地方的中心离屏幕中心多少像素（城滑到那里，环就正好围着它）
+    ringShift() {
+      const q = this._rg, R = this.el.ring;
+      if (!q || !R || R.style.display === 'none') return [0, 0];
+      const W = innerWidth, H = innerHeight, c = (v, a, b) => (a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v)));
+      return [c(W / 2, q.rx + 4, q.pl - q.rx - 4) - W / 2, c(H / 2, q.top + q.ry, H - q.ry - q.bot) - H / 2];
+    },
+    // 每帧：环跟着城走，整个环留在屏幕里；城出了画面就淡去
+    placeRing() {
+      const E = this.el, R = E.ring;
+      if (!R || R.style.display === 'none' || !this._rg) return;
+      const cv = SG.Game.map && SG.Game.map.cities.get(this._city), s = cv && SG.Gfx.worldToScreen(cv.pos || cv.labelPos);
+      const W = innerWidth, H = innerHeight, q = this._rg;
+      const on = !!(s && isFinite(s.x) && s.x > -30 && s.x < W + 30 && s.y > 0 && s.y < H + 30);
+      if (on !== this._ringOn) { this._ringOn = on; R.classList.toggle('is-far', !on); }
+      if (!on) return;
+      if (this.el.viewBtn && !this._viewSeen && SG.PaintMap && SG.PaintMap.ready) { this._viewSeen = true; this.refreshView(); }
+      // 城名牌放在城门下面，不遮住城
+      const low = SG.PaintMap && SG.PaintMap.active ? SG.PaintMap.footPx(this._city) : 0, k0 = parseFloat(R.style.getPropertyValue('--k')) || 1;
+      const pt = Math.round(Math.min(74, Math.max(52, low / k0 + 21)));
+      if (pt !== this._pt) { this._pt = pt; R.style.setProperty('--pt', pt); }
+      const c = (v, a, b) => (a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v)));
+      const x = c(s.x, q.rx + 4, q.pl - q.rx - 4), y = c(s.y, q.top + q.ry, H - q.ry - q.bot);
+      if (Math.abs(x - (this._rx || 0)) + Math.abs(y - (this._ry || 0)) > .2) { this._rx = x; this._ry = y; R.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)'; }
     },
     closePanel() {
       const E = this.el;
       if (!E.panel || E.panel.style.display === 'none') return;
       E.panel.style.display = 'none';
+      E.ring.style.display = 'none'; E.ring.classList.remove('is-open'); this._grp = '';
       this._city = -1;
     },
     enterCity() {
@@ -517,10 +645,11 @@
       const g = G();
       const L = this.el.ledger;
       const scroll = L.querySelector('.sg-gl') ? L.querySelector('.sg-gl').scrollTop : 0;
-      const bar = (k, v, max, col, cls) => '<span class="sg-dv-k">' + k + '</span><span class="sg-dv-v sg-num">' + v + '<small>/' + max + '</small></span>' + SG.UI.brushBar(v / max, col, { cls });
+      // 四项民政：圆环 + 百分制数字（按高低分色），确数在提示里
+      const ringOf = (k, v, max, ic) => { const p = Math.round(v / max * 100); return '<span class="sg-dv-i" data-k="' + k + '" data-v="' + v + '" data-m="' + max + '" style="--v:' + (v / max).toFixed(3) + ';--tc:' + SG.UI.quality(p) + '"><i class="sg-dv-ring">' + icon(ic) + '</i><b class="sg-num">' + p + '</b></span>'; };
       const B = SG.Balance;
-      let dev = bar('土地', c.land, B.StatMax || 999, 'var(--jade)', 'pol') + bar('产业', c.industry, B.StatMax || 999, 'var(--ember)') + bar('町', c.town, B.StatMax || 999, 'var(--amber)');
-      if (typeof c.order === 'number') dev += bar('民心', c.order, 100, 'var(--zhu)', 'war');
+      let dev = ringOf('土地', c.land, B.StatMax || 999, 'develop.land') + ringOf('产业', c.industry, B.StatMax || 999, 'develop.industry') + ringOf('町', c.town, B.StatMax || 999, 'develop.town');
+      if (typeof c.order === 'number') dev += ringOf('民心', c.order, 100, 'loyalty');
       const troops = g.troopsIn(c), def = SG.cityDefense ? SG.cityDefense(c) : 0;
       const chips = '<span class="sg-chip-i" data-tip="金">' + icon('gold') + '<b class="sg-num">' + n0(c.gold) + '</b></span><span class="sg-chip-i" data-tip="粮">' + icon('food') + '<b class="sg-num">' + n0(c.food) + '</b></span>' +
         '<span class="sg-chip-i" data-tip="兵">' + icon('troops') + '<b class="sg-num">' + n0(troops) + '</b></span><span class="sg-chip-i" data-tip="防">' + icon('shield') + '<b class="sg-num">' + def + '</b></span>';
@@ -533,9 +662,11 @@
       let eng = '';
       try { eng = SG.EngageScreen && SG.EngageScreen.ledgerLine ? SG.EngageScreen.ledgerLine(c, mine) : ''; } catch (e) { eng = ''; }
       L.innerHTML = '<div class="sg-dv">' + dev + '</div><div class="sg-chips">' + chips + '</div>' + eng +
-        '<div class="sg-gh">武将 ' + offs.length + (free.length ? '<span class="sg-gh-free">在野 ' + free.length + '</span>' : '') + (adm ? '<span class="sg-gh-free sg-cp-admin">' + adm + '</span>' : '') + '<i class="sg-brushline"></i><small>兵 / 训</small></div><div class="sg-gl"></div>';
+        '<div class="sg-gh">武将 ' + offs.length + (free.length ? '<span class="sg-gh-free">在野 ' + free.length + '</span>' : '') + (adm ? '<span class="sg-gh-free sg-cp-admin">' + adm + '</span>' : '') + '<i class="sg-brushline"></i><span class="sg-gr-st is-head">' + icon('war') + icon('intel') + icon('pol') + '</span></div><div class="sg-gl"></div>';
       // 金粮兵防的说明
       const tips = { 金: () => '<b>金 ' + n0(c.gold) + '</b>' + (SG.Econ && SG.Econ.cityGold ? '<br>每月约 +' + n0(SG.Econ.cityGold(c).gold) : ''), 粮: () => '<b>粮 ' + n0(c.food) + '</b><br>七月秋收', 兵: () => '<b>兵 ' + n0(troops) + '</b><br>城中武将的兵力合计', 防: () => '<b>城防 ' + def + '</b><br>町越大城防越高' };
+      const DD = { 土地: '七月秋收的多少，看这一项。', 产业: '工坊与矿冶：兵甲、器械。', 町: '每月的金，看这一项。', 民心: '民心高则人口增、少变乱。' };
+      L.querySelectorAll('.sg-dv-i').forEach(x => SG.UI.tip(x, '<b>' + x.dataset.k + '</b>　' + x.dataset.v + ' / ' + x.dataset.m + '<br><span class="sg-muted">' + DD[x.dataset.k] + '</span>'));
       L.querySelectorAll('.sg-chip-i').forEach(x => SG.UI.tip(x, tips[x.dataset.tip]));
       // 「武将 n」= 武将录（只看这座城）
       const gh = L.querySelector('.sg-gh');
@@ -554,12 +685,13 @@
         const nw = mine && this._canLearn(gen) ? '<span class="sg-newtag">新</span>' : '';
         let off = '';
         try { off = SG.TitleUI && SG.TitleUI.officeTag ? SG.TitleUI.officeTag(gen) : ''; } catch (e) { off = ''; }
-        if (!off) off = isR ? '君主 · 德 ' + g.playerFaction.virtue : gen.id === c.governor ? '太守' : '无官职';
-        row.innerHTML = SG.UI.frame(gen, { size: short ? 34 : 40 }) +
-          '<div class="sg-gr-nm"><b>' + tag + '<span class="sg-gr-name">' + esc(gen.name) + '</span>' + lv + nw + '</b><span class="sg-gr-off">' + off + '</span></div>' +
-          '<div class="sg-gr-st"><span class="w"><i>武</i>' + gen.war + '</span><span class="i"><i>智</i>' + gen.intel + '</span><span class="p"><i>政</i>' + gen.pol + '</span></div>' +
-          '<div class="sg-gr-tr sg-num">' + n0(gen.troops) + '<small>训 ' + gen.training + '</small></div>' +
+        const q = v => '<span style="color:' + SG.UI.quality(v) + '">' + v + '</span>';
+        row.innerHTML = SG.UI.frame(gen, { size: short ? 34 : 42 }) +
+          '<div class="sg-gr-nm"><b>' + tag + '<span class="sg-gr-name">' + esc(gen.name) + '</span>' + lv + nw + '</b><span class="sg-gr-tr sg-num">' + icon('troops') + n0(gen.troops) + '</span></div>' +
+          '<div class="sg-gr-st sg-num">' + q(gen.war) + q(gen.intel) + q(gen.pol) + '</div>' +
           (gen.moved ? '<span class="sg-stamp sg-gr-moved">已行动</span>' : '');
+        SG.UI.tip(row, () => '<b>' + esc(gen.name) + '</b>　' + (isR ? '君主 · 德 ' + g.playerFaction.virtue : gen.id === c.governor ? '太守' : '') + (off ? (isR || gen.id === c.governor ? '<br>' : '') + off : '') +
+          '<br>武 ' + gen.war + '　智 ' + gen.intel + '　政 ' + gen.pol + '<br>兵 ' + n0(gen.troops) + '　训 ' + gen.training + (isR ? '' : '　忠 ' + gen.loyalty));
         const open = () => this.ss.showGeneral(gen, offs);
         row.addEventListener('click', open);
         row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
@@ -582,15 +714,14 @@
       S.innerHTML = '';
       const ownAdj = c.links.map(i => g.cities[i]).filter(x => x.owner === g.player);
       const allied = c.owner >= 0 && g.allied(c.owner, g.player);
-      h('div', 'sg-strip-note', c.owner >= 0 ? (allied ? '同盟势力的城池' : '他国城池 · 只能观看') : '无主空城', S);
       const row = h('div', 'sg-strip-row', null, S);
       if (ownAdj.length && !allied) {
         const from = ownAdj.slice().sort((a, b) => g.troopsIn(b) - g.troopsIn(a))[0];
-        SG.UI.button(row, '出征', () => { this.ss.selectCity(from.id); this.ss.do(() => this.ss.cmdAttack(from, c)); }, { kind: 'seal', icon: 'attack', why: g.tokens > 0 ? null : '本月令牌已用完。' });
+        SG.UI.button(row, '出征', () => { this.ss.selectCity(from.id); this.ss.do(() => this.ss.cmdAttack(from, c)); }, { kind: 'tile', icon: 'attack', why: g.tokens > 0 ? null : '本月令牌已用完。' });
       }
       const cap = g.cities[g.ruler(g.player).city];
-      SG.UI.button(row, '外交', () => this.ss.do(() => this.ss.cmdDiplomacy(cap)), { icon: 'diplomacy', why: g.tokens > 0 ? null : '本月令牌已用完。' });
-      if (SG.ShopScreen && SG.Items && SG.Items.enabled !== false && g.items) SG.UI.button(row, allied && ownAdj.length ? '市场 ×1.15' : '市场', () => this.openMarket(c), { icon: 'market', kind: 'paper' });
+      SG.UI.button(row, '外交', () => this.ss.do(() => this.ss.cmdDiplomacy(cap)), { kind: 'tile', icon: 'diplomacy', why: g.tokens > 0 ? null : '本月令牌已用完。' });
+      if (SG.ShopScreen && SG.Items && SG.Items.enabled !== false && g.items) SG.UI.button(row, allied && ownAdj.length ? '市场 ×1.15' : '市场', () => this.openMarket(c), { icon: 'market', kind: 'tile' });
     },
 
     // ---- 指令坞：16 格固定位置 ----
@@ -610,11 +741,15 @@
         D.innerHTML = '';
         D._tiles = new Map();
         let k = 0;
+        D._grps = {};
         for (const [gname, gcol, cmds] of DOCK) {
-          const grp = h('span', 'sg-dock-grp', gname, D);
-          grp.style.background = gcol;
-          grp.style.setProperty('--gc', gcol);
-          grp.setAttribute('aria-hidden', 'true');
+          const GN = { 人: ['人事', 'generals'], 运: ['后勤', 'transport'], 策: ['谋划', 'explore'] }[gname];
+          if (GN) {
+            const grp = D._grps[gname] = SG.UI.button(D, GN[0], () => this.openGroup(gname), { kind: 'tile', icon: GN[1], sound: 'ui-page' });
+            grp.classList.add('sg-dock-grp');
+            grp.style.setProperty('--gc', gcol);
+            SG.UI.tip(grp, () => '<b>' + GN[0] + '</b><br>' + cmds.filter(x => x[0] !== '出征').map(x => x[0]).join(' · '));
+          }
           for (const [name, ic, tok] of cmds) {
             const hot = DOCK_KEYS[k++];
             const b = SG.UI.button(D, name, e => this._runTile(b, e), { kind: 'tile', icon: ic, token: !!tok, hotkey: hot, sound: 'none' });
@@ -630,8 +765,12 @@
             D._tiles.set(name, b);
           }
         }
+        D._back = SG.UI.button(D, '返回', () => this.openGroup(''), { kind: 'tile', icon: 'x', sound: 'ui-page' });
+        D._back.classList.add('sg-dock-grp', 'sg-dock-back');
+        { const i0 = D._back.querySelector('.ico'); if (i0) i0.outerHTML = '<svg class="ico" viewBox="0 0 64 64"><path d="M52 46 Q50 24 26 24 M36 11 L22 24 L36 37" fill="none" stroke="#ffe08a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
         D._built = true;
       }
+      this.layoutRing();
       if (prevKey === key && !this.ss.busy) return;
       D._key = key;
       const noTok = g.tokens <= 0;
@@ -667,6 +806,7 @@
       if (b._why) { this.ss.explainCmd(b); return; }
       if (b._action) b._action(e);
     },
+    groupOf(name) { if (name === '出征') return ''; const d = DOCK.find(x => x[2].some(c => c[0] === name)); return d && d[0] !== '治' ? d[0] : ''; },
     tile(name) { return this.el.dock && this.el.dock._tiles ? this.el.dock._tiles.get(name) || null : null; },
     // 指令执行完的结果回响：大成时指令印角上留 4 秒小印（DOMESTIC-FX §7.2）
     echo(name, tier) {
@@ -681,7 +821,7 @@
       const from = this.el.quiver, to = this.lastTile && this.lastTile.isConnected ? this.lastTile : null;
       sfx('ui-token');
       if (!from || !to || reduced() || !document.body.animate) return;
-      const a = from.querySelector('.arrow:not(.spent):last-of-type') || from;
+      const a = Array.from(from.querySelectorAll('.arrow:not(.spent)')).pop() || from;
       const r0 = a.getBoundingClientRect(), r1 = to.getBoundingClientRect();
       const fly = h('div', 'sg-token-fly', icon('token'), SG.UI.layer('toasts'));
       const x0 = r0.left + r0.width / 2, y0 = r0.top + r0.height / 2, x1 = r1.left + r1.width / 2, y1 = r1.top + r1.height / 2;
@@ -786,9 +926,12 @@
         if (up === 'P') { e.preventDefault(); this.ss.do(() => this.ss.factionInfo()); return; }
         if (up === 'H') { e.preventDefault(); this.ss.do(() => this.ss.chronicle()); return; }
         if (up === 'O') { e.preventDefault(); this.openSettings(); return; }
+        if (up === 'L') { e.preventDefault(); this.toggleView(); return; }
+        if (up === 'B' && SG.CityList) { e.preventDefault(); SG.CityList.toggle(); return; }
+        if (up === 'R' && SG.CityList) { e.preventDefault(); SG.CityList.home(); return; }
         if (k === 'Escape') {
           e.preventDefault();
-          if (this._city >= 0) this.ss.selectCity(-1); else this.openMenu();
+          if (SG.CityList && SG.CityList.open) SG.CityList.toggle(false); else if (this._grp) this.openGroup(''); else if (this._city >= 0) this.ss.selectCity(-1); else this.openMenu();
           return;
         }
         // Enter / 长按 Space = 结束本月，只在「空地图」上：焦点在按钮、指令印、案头纸签、武将行上时交给它自己（按下它）
@@ -798,6 +941,7 @@
         if (k === ' ' && !e.repeat) { spaceAt = performance.now(); return; }
         if (k === ' ' && e.repeat && spaceAt && performance.now() - spaceAt > 400) { spaceAt = 0; this.ss.do(() => this.ss.confirmEnd()); return; }
         // 指令坞快捷键（城池面板打开、本方城时）
+        if (this._grp && k === 'Backspace') { e.preventDefault(); this.openGroup(''); return; }
         const i = DOCK_KEYS.indexOf(up);
         if (i >= 0 && this._city >= 0 && !this.el.dock.classList.contains('sg-hidden')) {
           const name = DOCK.map(d => d[2]).flat()[i][0];
@@ -866,6 +1010,7 @@
       switch (screen) {
         case 'strategy': if (ss) ss.selectCity(-1); break;
         case 'city': if (ss) ss.selectCity(UITest.capital().id); break;
+        case 'cities': if (!SG.CityList) return false; if (ss) ss.selectCity(-1); SG.CityList.toggle(true); if (opts.pick !== false) SG.CityList.go(UITest.capital().id); await UITest.sleep(900); return true;
         case 'dock':
           if (opts.noTokens && g) { g.tokens = 0; }
           if (ss) { ss.selectCity(UITest.capital().id); ss.refreshAll(); }
@@ -954,6 +1099,9 @@
             const q = c.getBoundingClientRect();
             if (q.left < insL - 1 || q.right > W - insR + 1 || q.top < -1 || q.bottom > H + 1) problems.push('scene content outside the safe viewport: ' + (c.textContent || c.className).trim().slice(0, 10) + ' ' + JSON.stringify([Math.round(q.left), Math.round(q.top), Math.round(q.width), Math.round(q.height)]));
           }
+        } else if (Math.abs(r.left) < 1 && Math.abs(r.top) < 1 && Math.abs(r.right - W) < 1 && Math.abs(r.bottom - H) < 1) { // 铺满全屏的画面：底图可以到边，钮不行
+          const out = [...modal.querySelectorAll('button')].filter(b => { const q = b.getBoundingClientRect(); return q.width && q.height && (q.left < insL - 1 || q.right > W - insR + 1) && q.right > 0 && q.left < W; });
+          if (out.length) problems.push(out.length + ' buttons under the safe area: ' + out.slice(0, 4).map(b => (b.getAttribute('aria-label') || b.textContent || '').trim().slice(0, 12)).join(', '));
         } else if (r.left < insL - 1 || r.right > W - insR + 1 || r.top < -1 || r.bottom > H + 1) problems.push('window outside the safe viewport ' + JSON.stringify(boxes.window));
       }
       const scrollW = (document.scrollingElement || de).scrollWidth;
@@ -972,7 +1120,12 @@
         const visK = c.w * c.h / Math.max(1, c.full.width * c.full.height);
         if ((c.full.width - c.w > 2 || c.full.height - c.h > 2) && !c.scroll) cut.push(lbl() + ' ' + Math.round(visK * 100) + '%');
         if (visK < 0.5 || c.w < 2 || c.h < 2) continue;   // 滚出视野（或截掉大半，已记为 cut）
-        const w = c.full.width, h = c.full.height;
+        let w = c.full.width, h = c.full.height;
+        if (w < minT - 0.5 || h < minT - 0.5) {   // 画得小、点得大的（::after 撑开的可点范围）：量真正点得着的一段
+          const cx = c.full.left + w / 2, cy = c.full.top + h / 2, on = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && b.contains(e); };
+          const run = (dx, dy) => { let n = 0; while (n < 60 && on(cx + dx * (n + 1), cy + dy * (n + 1))) n++; return n; };
+          if (on(cx, cy)) { h = Math.max(h, run(0, -1) + run(0, 1) + 1); w = Math.max(w, run(-1, 0) + run(1, 0) + 1); }
+        }
         if (w < minT - 0.5 || h < minT - 0.5) small.push(lbl() + ' ' + Math.round(w) + '×' + Math.round(h));
       }
       if (cut.length) problems.push(cut.length + ' targets cut off (no scrollable ancestor): ' + cut.slice(0, 8).join(', '));

@@ -128,7 +128,7 @@
       if (!fromTitle && ss && (ss.busy || ss.endMonth) && page !== 'help') { UI().deny(null, '指令或月末处理进行中，请稍候再打开菜单。'); return Promise.resolve(null); }
       let resolveP;
       const promise = new Promise(r => { resolveP = r; });
-      const win = UI().window('menu', { title: '菜　单', seal: '菜', info: fromTitle ? '' : 'Esc 返回游戏', width: 980, height: 600, side: true, foot: true, className: 'sg-menu', onClose: () => { removeEventListener('resize', moreHint); cur = null; resolveP(st.result || null); } });
+      const win = UI().window('menu', { title: '菜　单', seal: '菜', info: fromTitle ? '' : 'Esc 返回游戏', width: 1020, height: 650, side: true, foot: true, className: 'sg-menu', onClose: () => { removeEventListener('resize', moreHint); cur = null; resolveP(st.result || null); } });
       const st = cur = { win, page: null, sel: null, result: null, promise, fromTitle };
       const nav = h('nav', 'sg-menu-nav', null, win.side);
       const navBtns = {};
@@ -145,9 +145,8 @@
       h('div', 'sg-menu-navsp', null, nav);
       if (!fromTitle) {
         // 第七版：单挑模式（四名武将的格斗；与本局无关，打完回到这里）
-        if (SG.FightMode) UI().button(nav, '单挑模式', () => { win.close(); setTimeout(() => SG.FightMode.open(), 60); }, { kind: 'ghost', icon: 'duel', className: 'sg-menu-item', sound: 'paper' });
+        if (SG.FightMode) UI().button(nav, '单挑模式', () => { win.close(); setTimeout(() => SG.FightMode.open(), 60); }, { kind: 'ghost', icon: 'attack', className: 'sg-menu-item', sound: 'paper' });
         UI().button(nav, '返回标题', () => MenuScreen.toTitle(), { kind: 'ghost', icon: 'gate', className: 'sg-menu-item is-exit', sound: 'paper' });
-        h('div', 'sg-menu-dossier-note', '卷宗：图鉴 · 功业录 · 天下榜 · 大事记 · 国策 · 营建总览 · 商队探索 · 外交', nav);
       }
       // 矮屏的侧栏放不下七个书签时可上下滑动：没滑到底时底边淡出（「返回标题」在下面）
       function moreHint() { const sd = win.side; if (sd) sd.classList.toggle('can-more', sd.scrollHeight - sd.scrollTop - sd.clientHeight > 4); }
@@ -250,7 +249,7 @@
         }, { kind: 'ghost' });
         if (!c || c.empty || (mode === 'save' && c.slot === 'auto')) del.setEnabled(false);
         if (mode === 'save') {
-          st.primary = UI().button(F, c ? '记录于「' + c.label + '」' : '记录', () => MenuScreen._doSave(st, c), { kind: 'seal' });
+          st.primary = UI().button(F, '保存', () => MenuScreen._doSave(st, c), { kind: 'seal' });
           if (!c || c.slot === 'auto' || c.slot === 'legacy' || !G() || (SG.Game.strategy && SG.Game.strategy.busy)) st.primary.setEnabled(c ? (c.slot === 'auto' ? '「自动」档在每月初自动写入。' : '指令执行中，请稍候。') : false);
         } else {
           st.primary = UI().button(F, '读　取', () => MenuScreen._doLoad(st, c), { kind: 'seal' });
@@ -343,7 +342,7 @@
       ];
       for (const [name, ic, status, fn] of T) {
         const on = status !== null && status !== undefined && fn;
-        const t = h('button', 'sg-dtile' + (on ? '' : ' is-off'), icon(ic, 48) + '<b class="sg-kai">' + esc(name) + '</b><span>' + esc(on ? status : '尚未开放') + '</span>', grid);
+        const t = h('button', 'sg-dtile' + (on ? '' : ' is-off'), icon(ic, 84) + '<b class="sg-kai">' + esc(name) + '</b><span>' + esc(on ? status : '尚未开放') + '</span>', grid);
         t.type = 'button';
         t.addEventListener('click', () => {
           if (!on) { UI().deny(t, '「' + name + '」本局未开启。'); return; }
@@ -362,7 +361,7 @@
       const show = id => {
         for (const b of nav.children) b.classList.toggle('is-on', b.dataset.ch === id);
         const c = HELP.find(x => x[0] === id) || HELP[0];
-        body.innerHTML = '<div class="sg-help-h"><span class="sg-sealmark">' + esc(c[1].charAt(0)) + '</span><span class="sg-h2">' + esc(c[1]) + '</span></div>' + (typeof c[2] === 'function' ? c[2]() : c[2]);
+        body.innerHTML = '<div class="sg-help-h"><span class="sg-h2">' + esc(c[1]) + '</span></div>' + (typeof c[2] === 'function' ? c[2]() : c[2]);
         body.scrollTop = 0;
       };
       for (const c of HELP) {
@@ -405,12 +404,12 @@
         P('每名武将有自己的五式连段：四式连打，第五式是有名字的终结技；从第三式起，对手可在受击中格开打断。会心一击伤害 ×1.5。');
   }
   const HELP = [
-    ['intro', '入门', P('你是一方君主。每月有若干枚<b>令牌</b>（城池越多越多），每下达一条指令用掉一枚；用完了就点右下的朱印<b>「结束本月」</b>，诸侯行动，进入下个月。') +
-      P('顶梁上：左边是君主章与势力匾，中间是年历、令箭筒（剩余令牌）与金 · 粮 · 城，右边是铜钮 <b>武将 · 官制 · 势力 · 大事 · 设置 · 菜单</b>。') +
-      P('左侧的<b>案头</b>列出本月值得做的事，点一下就到。灰色的按钮点一下会说明为什么不能用。')],
-    ['map', '地图与城池', P('拖动平移地图，滚轮或双指缩放，' + kbd('Q') + ' ' + kbd('E') + ' 旋转。点城池打开<b>城池面板</b>：城名、城级、开发度（土地 · 产业 · 町）、金粮兵防、城中武将与指令坞。') +
+    ['intro', '入门', P('你是一方君主。每月有若干枚<b>令牌</b>（城池越多越多），每下达一条指令用掉一枚；用完了就点右下的凤凰<b>「结束本月」</b>，诸侯行动，进入下个月。') +
+      P('左上是君主、年月与剩余的令牌，上方正中是金 · 粮 · 城，左下是 <b>武将 · 官制 · 势力 · 大事 · 国策</b>，右上是设置与菜单。') +
+      P('左侧的小签列出本月值得做的事，点一下就到。灰色的按钮点一下会说明为什么不能用。')],
+    ['map', '地图与城池', P('拖动平移地图，滚轮或双指缩放，' + kbd('Q') + ' ' + kbd('E') + ' 旋转。点城池：城被点亮，指令环围着它展开；右侧的<b>城池面板</b>列出城级、开发度（土地 · 产业 · 町）、金粮兵防与城中武将。') +
       P('他国城池只能观看；与我方城池相邻时可从这里出征或外交。')],
-    ['cmds', '指令', P('指令坞四行十六个指令：<b>治</b> 开发 营建 征兵 训练 · <b>人</b> 搜索 登用 赏赐 任命 · <b>运</b> 移动 输送 交易 市场 · <b>策</b> 通商 探索 外交 出征。右上角有金点的指令用一枚令牌。') +
+    ['cmds', '指令', P('城池四周是指令环：<b>出征</b> · <b>开发</b> · <b>营建</b> · <b>征兵</b> · <b>训练</b>，以及三个小盘：<b>人事</b>、<b>后勤</b>、<b>谋划</b>。') +
       P('<b>移动 / 输送</b>：经由己方城池相连的城都可前往，不必相邻。<b>出征</b>：攻打相邻的敌城或空城，可亲自指挥或委任。')],
     ['gens', '武将与成长', P('武将参战获得经验、升级；武力越高可学越多、越强的<b>必杀</b>，智力越高可学越多、越强的<b>计策</b>。升级后从三个候选中选择，也可在人物菜单里「习得新招」。') +
       P('点城池面板里的武将行，或顶梁的「武将」，打开<b>人物菜单</b>：总览 · 装备 · 武艺 · 计略 · 部队 · 官爵 · 关系 · 履历。')],

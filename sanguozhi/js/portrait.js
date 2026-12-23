@@ -4372,6 +4372,8 @@
   }
 
   let htmlSeq = 0;
+  // 画里有这个人（js/paint-char.js）：直接用画
+  const drawn = (gen, size, scale) => { const P = SG.PaintChar; return P && P.has(gen) ? P.face(gen, size * (scale || DPR())) : null; };
   const Portrait = {
     url(gen, opts) {
       const r = prep(gen, opts);
@@ -4399,6 +4401,8 @@
       img.draggable = false;
       img.decoding = 'async';
       img.width = img.height = size;
+      const pic = drawn(gen, size, opts.scale);
+      if (pic) { img.src = pic; d.classList.add('is-drawn'); if (opts.frame !== false) d.classList.add('has-ring'); d.style.setProperty('--fc', normColor(opts.color || factionColorOf(gen), '#8a8a92')); if (opts.flip) img.style.transform = 'scaleX(-1)'; d.appendChild(img); return d; }
       const r = prep(gen, opts);
       const u = urlCache.get(r.key);
       if (u) img.src = u;
@@ -4411,7 +4415,7 @@
       return d;
     },
     preload(gens, opts) {
-      const list = (gens || []).map(g => enqueue(g, opts));
+      const list = (gens || []).filter(g => !drawn(g, 40, 1)).map(g => enqueue(g, opts));
       return Promise.all(list).then(() => undefined);
     },
     spec(gen) { return resolveSpec(gen); },
@@ -4453,12 +4457,12 @@
       injectCss();
       const size = Math.round(opts.size || 32);
       const o = Object.assign({ size }, opts);
-      const r = prep(gen, o);
-      const url = urlCache.get(r.key) || Portrait.url(gen, o);
+      const pic = drawn(gen, size, o.scale), r = pic ? null : prep(gen, o);
+      const url = pic || urlCache.get(r.key) || Portrait.url(gen, o);
       const alt = SG.esc ? SG.esc((typeof gen === 'string' ? gen : gen && gen.name) || '') : '';
       // 还只是矢量的占位图时：做个记号，栅格化完成后把文档里这张图换掉（HTML 字符串没有元素可持有）
       let mark = '';
-      if (!isRaster(url) && typeof document !== 'undefined' && canRaster()) {
+      if (!pic && !isRaster(url) && typeof document !== 'undefined' && canRaster()) {
         const id = 'p' + (++htmlSeq);
         mark = ` data-sgp="${id}"`;
         enqueue(gen, o, true).then(u => { if (u && isRaster(u)) for (const im of document.querySelectorAll('img[data-sgp="' + id + '"]')) im.src = u; });
@@ -4470,7 +4474,7 @@
     preloadState(state, sizes) {
       state = state || SG.G;
       if (!state || !state.generals) return Promise.resolve();
-      const gens = state.generals.filter(g => !g.dead);
+      const gens = state.generals.filter(g => !g.dead && !drawn(g, 40, 1));
       const jobs = [];
       // 人在外层：同一人的几种尺寸连着做（三维胸像只渲染一次，各尺寸共用）
       for (const g of gens) for (const size of sizes || [44, 96]) jobs.push(enqueue(g, { size, color: factionColorOf(g) }));

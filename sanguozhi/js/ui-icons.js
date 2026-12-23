@@ -139,6 +139,8 @@
     generals: '将', factions: '势', chronicle: '史', settings: '设', menu: '卷',
     spring: '春', summer: '夏', autumn: '秋', winter: '冬',
   };
+  // 英文界面不用毛笔字：一律用小画（否则同一个按钮上会并排出现两个图标）
+  const EN = () => !!(SG.I18n && SG.I18n.isEn && SG.I18n.isEn());
   const INK = '#1e1a19';
   const inkOn = () => typeof document !== 'undefined' && !!document.documentElement && document.documentElement.classList.contains('sg-ink');
   const hex3 = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
@@ -238,7 +240,7 @@
     },
     has(id) { return !!realId(id); },
     // 水墨皮肤下用毛笔字的图标（旁边可配一个小画：svg(id, size, { pict: true })）
-    glyphOf(id) { const r = realId(id); return r && inkOn() ? GLYPH[r] || null : null; },
+    glyphOf(id) { const r = realId(id); return r && inkOn() && !EN() ? GLYPH[r] || null : null; },
     accent(id) { const r = realId(id); const a = r ? DEFS[r].a : null; return (a && (PAL[a] || (/^#[0-9a-f]{6}$/i.test(a) ? a : null))) || '#8a8279'; },
     alias(id) { return realId(id); },
     get(id) { const r = realId(id); return r ? DEFS[r] : null; },
@@ -249,20 +251,30 @@
     svg(id, size, opts) {
       opts = opts || {};
       const rid = realId(id) || 'help';
+      // 手绘图标（art/icons.webp）优先；只有收 / 勾这类记号还用线条
+      if (!opts.plain && SG.JadeArt && SG.JadeArt.has(rid)) {
+        const k2 = 'pt|' + rid + '|' + (size || '') + '|' + (opts.cls || '') + '|' + (opts.title || ''), h2 = cache.get(k2);
+        if (h2) return h2;
+        const s2 = '<svg class="ico ico-pt ico-' + rid.replace(/\./g, '-') + (opts.cls ? ' ' + opts.cls : '') + '" viewBox="0 0 64 64"' + (size ? ' width="' + size + '" height="' + size + '"' : '') + ' xmlns="http://www.w3.org/2000/svg"' +
+          (opts.title ? ' role="img" aria-label="' + escText(opts.title) + '"' : ' aria-hidden="true" focusable="false"') + '>' + SG.JadeArt.inner(rid) + '</svg>';
+        if (cache.size > 2000) cache.clear();
+        cache.set(k2, s2);
+        return s2;
+      }
       const ink = !opts.plain && inkOn();
-      const key = rid + '|' + (size || '') + '|' + (opts.cls || '') + '|' + (opts.fc || '') + '|' + (opts.title || '') + (ink ? '|ink' : '') + (opts.pict ? '|p' : '');
+      const key = rid + '|' + (size || '') + '|' + (opts.cls || '') + '|' + (opts.fc || '') + '|' + (opts.title || '') + (ink ? '|ink' : '') + (opts.pict ? '|p' : EN() ? '|en' : '');
       const hit = cache.get(key);
       if (hit) return hit;
       const d = DEFS[rid];
       let body = '';
-      const glyph = ink && !opts.pict && GLYPH[rid];
+      const glyph = ink && !opts.pict && !EN() && GLYPH[rid];
       if (glyph) body = glyphBody(rid, d);
       else {
         inkCtx = ink ? { a: d.a } : null;
         try { for (const p of d.p) body += prim(p, opts.fc); } finally { inkCtx = null; }
       }
       const sz = size ? ' width="' + size + '" height="' + size + '"' : '';
-      const s = '<svg class="ico ico-' + rid.replace(/\./g, '-') + (d.h ? ' ico-h-' + d.h : '') + (glyph ? ' ico-glyph' : ink ? ' ico-inkwash' : '') + (opts.cls ? ' ' + opts.cls : '') + '" viewBox="0 0 64 64"' + sz + (glyph ? ' data-no-i18n=""' : '') +
+      const s = '<svg class="ico ico-' + rid.replace(/\./g, '-') + (d.h ? ' ico-h-' + d.h : '') + (glyph ? ' ico-glyph' : ink ? ' ico-inkwash' : '') + (opts.cls ? ' ' + opts.cls : '') + '" viewBox="0 0 64 64"' + sz + (ink && !opts.pict && GLYPH[rid] ? ' data-gi="' + rid + '"' : '') + (glyph ? ' data-no-i18n=""' : '') +
         ' xmlns="http://www.w3.org/2000/svg" overflow="visible" stroke-linejoin="round" stroke-linecap="round"' +
         (opts.title ? ' role="img" aria-label="' + escText(opts.title) + '"' : ' aria-hidden="true" focusable="false"') + '>' + body + '</svg>';
       if (cache.size > 2000) cache.clear();
@@ -280,4 +292,15 @@
   };
   try { if (SG.Reg && SG.Reg.icons) for (const k of Object.keys(DEFS)) if (!SG.Reg.icons.has(k)) SG.Reg.icons.def(k, DEFS[k]); } catch (e) { /* 忽略 */ }
   SG.UIIcons = UIIcons;
+  // 随时切换语言：把页面上已有的毛笔字图标 / 小画就地换过来
+  try {
+    if (SG.Events && SG.Events.on && typeof document !== 'undefined') SG.Events.on('lang', () => {
+      for (const e of document.querySelectorAll('svg.ico[data-gi]')) {
+        const n = UIIcons.el(e.getAttribute('data-gi'), +e.getAttribute('width') || null);
+        if (!n) continue;
+        for (const c of e.classList) if (!/^ico(-|$)/.test(c)) n.classList.add(c);
+        e.replaceWith(n);
+      }
+    });
+  } catch (e) { /* 忽略 */ }
 })();

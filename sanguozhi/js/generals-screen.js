@@ -27,7 +27,7 @@
     return e;
   }
   // 行高随字号变（设置里的「字号」与窗口大小都会改根字号）；虚拟滚动按 st.rowH 定位
-  function rowHeight(short) { const fs = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16; return Math.max(short ? 46 : 50, Math.round(fs * 2.55 + 6)) + 2; }
+  function rowHeight(short) { const fs = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16; return Math.max(short ? 46 : 52, Math.round(fs * 3 + 10)) + 4; }
   const SORTS = [['war', '武力'], ['intel', '智力'], ['pol', '政治'], ['level', '等级'], ['troops', '兵力'], ['loyalty', '忠诚'], ['office', '官品'], ['name', '姓名']];
   const STATUS = [['ready', '可行动'], ['learn', '可习得'], ['nooffice', '无官'], ['lowloy', '低忠'], ['away', '外出']];
   // 会话内保留的筛选与排序
@@ -66,7 +66,7 @@
       const win = st.win = UI().window('generals', { title: '武将录', seal: '将', width: 'calc(100vw - 16px)', height: 'calc(100vh - 16px)', className: 'sg-gens', side: !short, foot: true,
         onClose: () => { removeEventListener('resize', onResize); if (st.stage) st.stage.dispose(); cur = null; resolveP(); } });
       // 页签：我方 · 他国 · 在野
-      st.ftabs = UI().tabs(win.tools, [{ id: 'mine', label: '我方' }, { id: 'other', label: '他国' }, { id: 'free', label: '在野' }], id => { session.tab = id; st.sel = null; st.multi.clear(); refresh(); }, { value: session.tab, className: 'sg-gens-ftabs' });
+      st.ftabs = UI().tabs(win.tools, [{ id: 'mine', label: '我方' }, { id: 'other', label: '他国' }, { id: 'free', label: '在野武将' }], id => { session.tab = id; st.sel = null; st.multi.clear(); refresh(); }, { value: session.tab, className: 'sg-gens-ftabs' });
       win.tools.insertBefore(st.ftabs.el, win.tools.firstChild);
       // 筛选条
       const bar = h('div', 'sg-gens-bar', null, win.page);
@@ -81,6 +81,7 @@
       const filt = h('div', 'sg-gens-filters', null, bar);
       const famSeg = UI().segmented(filt, [['all', '全部'], ['war', '武'], ['intel', '谋'], ['pol', '文']], session.fam, v => { session.fam = v; refresh(); });
       famSeg.classList.add('sg-gens-fam');
+      Array.from(famSeg.querySelectorAll('.sg-seg-o')).forEach((b, i) => { const t = ['全部', '武官', '谋臣', '文官'][i]; if (i) b.innerHTML = icon(['', 'war', 'intel', 'pol'][i], 26); b.setAttribute('aria-label', t); UI().tip(b, () => t); });
       const chips = h('div', 'sg-seg sg-gens-status', null, filt);
       for (const [id, lb] of STATUS) {
         const b = h('button', 'sg-seg-o' + (session.status[id] ? ' is-on' : ''), esc(lb), chips);
@@ -130,7 +131,7 @@
       st.scroll.addEventListener('scroll', () => drawRows());
       // 右栏
       if (win.side) {
-        st.sideStage = h('div', 'sg-gens-stage', null, win.side);
+        st.sideStage = h('div', 'sg-gens-stage', null, win.side); h('div', 'sg-char-wash', '<i class="p"></i><i class="b"></i>', st.sideStage);
         st.sideInfo = h('div', 'sg-gens-info', null, win.side);
         st.sideActs = h('div', 'sg-gens-acts', null, win.side);
       }
@@ -199,9 +200,8 @@
           const mine = gg.generalsOf(gg.player);
           const ready = mine.filter(x => !x.moved && !gg.absent(x)).length;
           const learn = mine.filter(canLearn).length;
-          const noOff = mine.filter(x => !gg.isRuler(x) && officeTier(x) === 0).length;
-          win.setInfo('麾下 <b>' + mine.length + '</b> 人 · 本月可行动 ' + ready + ' · 可习得 ' + learn + (SG.Titles && SG.Titles.enabled !== false ? ' · 无官 ' + noOff : ''));
-        } else win.setInfo((session.tab === 'other' ? '他国武将' : '已寻访到的在野人才') + ' ' + L.length + ' 人 · 只能查看');
+          win.setInfo('<span class="sg-pill">' + icon('generals', 22) + '<b>' + mine.length + '</b></span><span class="sg-pill">' + icon('token', 22) + '可行动 <b>' + ready + '</b></span>' + (learn ? '<span class="sg-pill is-hot">' + icon('special', 22) + '可习得 <b>' + learn + '</b></span>' : ''));
+        } else win.setInfo('<span class="sg-pill">' + icon('generals', 22) + '<b>' + L.length + '</b></span>');
         if (!st.sel || L.indexOf(st.sel) < 0) st.sel = L[0] || null;
         st.scroll.classList.toggle('is-cards', session.view === 'cards' && !short);
         st.head.style.display = session.view === 'cards' && !short ? 'none' : '';
@@ -251,27 +251,26 @@
         const isR = gg.isRuler(x), gov = c && c.governor === x.id;
         let off = '';
         try { off = SG.TitleUI && SG.TitleUI.officeTag ? SG.TitleUI.officeTag(x) || '' : ''; } catch (e) { off = ''; }
-        const tags = (isR ? '<span class="sg-tag sg-tag-ruler">君</span>' : '') + (gov && !isR ? '<span class="sg-tag sg-tag-gov">守</span>' : '') + (canLearn(x) && x.faction === gg.player ? '<span class="sg-newtag">新</span>' : '');
+        const tags = (isR ? '<span class="sg-gl-tag is-ruler">' + icon('titles', 18) + '</span>' : '') + (gov && !isR ? '<span class="sg-gl-tag">' + icon('city', 18) + '</span>' : '') + (canLearn(x) && x.faction === gg.player ? '<span class="sg-newtag">新</span>' : '');
         const stat = k => {
           const b = x[k] | 0, e = effStat(x, k), d = e - b;
-          const col = k === 'war' ? 'var(--war)' : k === 'intel' ? 'var(--int)' : 'var(--pol)';
-          return '<span class="sg-gl-st"><b class="sg-num">' + e + (d ? '<sup>' + (d > 0 ? '+' : '') + d + '</sup>' : '') + '</b>' + UI().brushBar(Math.min(1, b / 110), col, { gear: d > 0 ? Math.min(1, d / 110) : 0 }) + '</span>';
+          return '<span class="sg-gl-st" style="--v:' + Math.min(100, b) + '%;--tc:' + UI().quality(b) + '"><b class="sg-num">' + b + (d ? '<sup>' + (d > 0 ? '+' : '') + d + '</sup>' : '') + '</b><i></i></span>';
         };
         const away = gg.absent(x) ? '<small class="sg-muted">外出</small>' : gov ? '<small class="sg-muted">太守</small>' : '';
         let gear = '';
         if (!short) {
           if (gearOn()) {
             const known = x.faction === gg.player || x.faction >= 0;
-            for (const sl of SG.Items.SLOTS) gear += known ? UI().slot(SG.Gear.item(x, sl), { size: 26, slot: sl }) : UI().slot(null, { size: 26 });
+            for (const sl of SG.Items.SLOTS) gear += known ? UI().slot(SG.Gear.item(x, sl), { size: 34, slot: sl }) : UI().slot(null, { size: 34 });
           } else gear = '<span class="sg-muted">—</span>';
         }
         const loy = isR ? 100 : x.loyalty;
-        r.innerHTML = '<span class="sg-gl-face">' + UI().frame(x, { size: 42 }) + (x.moved ? '<i class="sg-stamp-moved">已行动</i>' : '') + '</span>' +
-          '<span class="sg-gl-name"><span class="sg-gl-nm"><b title="' + esc(x.name) + '">' + esc(x.name) + '</b>' + tags + '</span><small>' + (off || (isR ? '君主' : '<span class="sg-muted">—</span>')) + '</small></span>' +
+        r.innerHTML = '<span class="sg-gl-face">' + UI().frame(x, { size: 46, round: true }) + (x.moved ? '<i class="sg-stamp-moved">✓</i>' : '') + '</span>' +
+          '<span class="sg-gl-name"><span class="sg-gl-nm"><b title="' + esc(x.name) + '">' + esc(x.name) + '</b>' + tags + '</span><small>' + (isR ? '君主' : off) + '</small></span>' +
           (short ? '' : '<span class="sg-gl-lv"><b>Lv ' + lv.level + '</b>' + UI().brushBar((lv.pct || 0) / 100, 'var(--gold)', { cls: 'is-exp' }) + '</span>') +
           '<span class="sg-gl-stats">' + stat('war') + stat('intel') + stat('pol') + '</span>' +
-          '<span class="sg-gl-tr"><b class="sg-num">' + n0(x.troops) + '</b><small>训 ' + (x.training | 0) + '</small></span>' +
-          '<span class="sg-gl-loy' + (!isR && loy < 60 ? ' is-low' : '') + '">' + icon('loyalty', 16) + '<b class="sg-num">' + (x.faction >= 0 ? loy : '—') + '</b></span>' +
+          '<span class="sg-gl-tr"><b class="sg-num">' + n0(x.troops) + '</b></span>' +
+          '<span class="sg-gl-loy' + (!isR && loy < 60 ? ' is-low' : '') + '">' + icon('loyalty', 20) + '<b class="sg-num" style="color:' + (x.faction >= 0 ? UI().quality(loy) : 'inherit') + '">' + (x.faction >= 0 ? loy : '—') + '</b></span>' +
           (short ? '' : '<span class="sg-gl-city"><b>' + esc(c ? c.name : '—') + '</b>' + away + '</span><span class="sg-gl-gear">' + gear + '</span>');
         r.addEventListener('click', e => {
           if (short && !(e.shiftKey || e.ctrlKey || e.metaKey) && !st.multi.size) { openChar(x); return; }
@@ -289,9 +288,9 @@
         b.className = 'sg-gcard' + (x === st.sel ? ' is-sel' : '') + (x.moved ? ' is-moved' : '');
         let off = '';
         try { off = SG.TitleUI && SG.TitleUI.officeTag ? SG.TitleUI.officeTag(x) || '' : ''; } catch (e) { off = ''; }
-        const pip = (k, col) => '<i style="--v:' + Math.min(1, effStat(x, k) / 110).toFixed(3) + ';--c:' + col + '"></i>';
-        b.innerHTML = UI().frame(x, { size: 96 }) + '<span class="sg-lvseal is-small"><b>' + lv.level + '</b></span><b class="sg-gcard-n">' + esc(x.name) + '</b><small>' + (off || (gg.isRuler(x) ? '君主' : '—')) + '</small>' +
-          '<span class="sg-gcard-pips">' + pip('war', 'var(--war)') + pip('intel', 'var(--int)') + pip('pol', 'var(--pol)') + '</span>';
+        const pip = k => '<b style="color:' + UI().quality(x[k] | 0) + '">' + icon(k, 20) + (x[k] | 0) + '</b>';
+        b.innerHTML = UI().frame(x, { size: 96 }) + '<span class="sg-lvseal is-small"><b>' + lv.level + '</b></span><b class="sg-gcard-n">' + esc(x.name) + '</b><small>' + (gg.isRuler(x) ? '君主' : off) + '</small>' +
+          '<span class="sg-gcard-pips">' + pip('war') + pip('intel') + pip('pol') + '</span>';
         b.addEventListener('click', () => select(x));
         b.addEventListener('dblclick', () => openChar(x));
         return b;
@@ -338,33 +337,26 @@
         const c = gg.cities[x.city];
         let off = '';
         try { off = SG.TitleUI && SG.TitleUI.officeTag ? SG.TitleUI.officeTag(x) || '' : ''; } catch (e) { off = ''; }
-        const W = (SG.WorldInfo || {})[x.name];
-        const parts = [];
-        try { const w = gearOn() ? SG.Gear.item(x, 'weapon') : null; if (w) parts.push(esc(SG.Items.displayName ? SG.Items.displayName(w) : w.name)); } catch (e) { /* 忽略 */ }
-        try { const sp = SG.Specials && SG.Specials.known ? SG.Specials.known(x) : []; parts.push('必杀 ' + sp.length); } catch (e) { /* 忽略 */ }
-        try { const tc = SG.Tactics && SG.Tactics.known ? SG.Tactics.known(x) : []; parts.push('计策 ' + tc.length); } catch (e) { /* 忽略 */ }
-        try { if (SG.Combos) { const m = SG.Combos.mastery(gg, x.name); parts.push('连段 ' + ('★'.repeat(m.s) || '☆')); } } catch (e) { /* 忽略 */ }
-        st.sideInfo.innerHTML = '<div class="sg-gens-name"><b>' + esc(x.name) + '</b><small>' + (W && W.full && W.full !== x.name ? esc(W.full) + ' · ' : '') + esc(c ? c.name : '') + (x.born > 0 ? ' · 生年 ' + x.born : '') + '</small></div>' +
-          '<div class="sg-gens-off">' + (off || (gg.isRuler(x) ? '君主' : '<span class="sg-muted">无官职</span>')) + '</div>' +
-          '<div class="sg-gens-sum">' + parts.join(' · ') + '</div>' +
-          '<div class="sg-gens-bars">' + [['war', '武', 'var(--war)'], ['intel', '智', 'var(--int)'], ['pol', '政', 'var(--pol)']].map(([k, zh, col]) => {
-            const b = x[k] | 0, e = effStat(x, k), d = e - b;
-            return '<span>' + zh + '</span><b class="sg-num">' + e + (d ? '<sup>+' + d + '</sup>' : '') + '</b>' + UI().brushBar(Math.min(1, b / 110), col, { gear: d > 0 ? Math.min(1, d / 110) : 0 });
+        st.sideInfo.innerHTML = '<div class="sg-gens-name"><b>' + esc(x.name) + '</b><small>' + (gg.isRuler(x) ? '君主' : off || esc(c ? c.name : '')) + '</small></div>' +
+          '<div class="sg-gens-med">' + [['war', '武力'], ['intel', '智力'], ['pol', '政治']].map(([k, zh]) => {
+            const b = x[k] | 0, d = effStat(x, k) - b;
+            return '<span class="sg-hp-st is-mini" style="--v:' + Math.min(1, b / 100) + ';--tc:' + UI().quality(b) + '"><span class="sg-hp-ring">' + icon(k) + '</span><b>' + b + (d ? '<sup>' + (d > 0 ? '+' : '') + d + '</sup>' : '') + '</b><em>' + zh + '</em></span>';
           }).join('') + '</div>' +
-          '<div class="sg-gens-sum">兵 ' + n0(x.troops) + ' · 训 ' + (x.training | 0) + (x.faction >= 0 ? ' · 忠 ' + (gg.isRuler(x) ? 100 : x.loyalty) : '') + (x.moved ? ' · <span class="sg-gens-moved">本月已行动</span>' : '') + '</div>' +
+          (gearOn() ? '<div class="sg-gens-gear">' + SG.Items.SLOTS.map(sl => UI().slot(SG.Gear.item(x, sl), { size: 40, slot: sl })).join('') + '</div>' : '') +
           (SG.Traits && SG.Traits.enabled !== false ? '<div class="sg-gens-sum">' + SG.Traits.chips(x) + (SG.Arms ? ' ' + SG.Arms.chip(x) : '') + '</div>' : '');
+        if (x.moved) { const m = h('div', 'sg-gens-moved', '本月已行动', st.sideInfo); m.title = ''; }
         const A = st.sideActs;
         A.innerHTML = '';
-        UI().button(A, '详情', () => openChar(x), { kind: 'seal', icon: 'dossier' });
+        UI().button(A, '', () => openChar(x), { kind: 'icon', label: '详情', icon: 'dossier' });
         const mine = x.faction === gg.player;
         const ss = SG.Game && SG.Game.strategy;
         const busy = !ss || !ss.hud ? '战斗中只能查看。' : ss.busy || ss.endMonth ? '指令执行中，请稍候。' : null;
         const run = async fn => { try { if (ss && ss._wrap) await ss._wrap(fn); else await fn(); } catch (e) { console.error(e); } if (!st.win.closed) refresh(); };
         if (mine) {
           const isR = gg.isRuler(x);
-          UI().button(A, '赏赐', () => run(() => ss.cmdReward(c, x)), { kind: 'plaque', icon: 'reward', why: busy || (isR ? '君主无需赏赐。' : x.loyalty >= 100 ? '忠诚已满。' : null) });
-          UI().button(A, '装备', () => SG.CharacterScreen.open(x, { list: st.list.slice(), tab: 'gear' }).then(() => { if (!st.win.closed) refresh(); }), { kind: 'plaque', icon: 'armour', why: gearOn() ? null : '装备系统未开启。' });
-          UI().button(A, '移动', () => run(() => ss.cmdMove(c, x)), { kind: 'plaque', icon: 'move', why: busy || (x.moved ? '本月已行动。' : gg.tokens > 0 ? null : '本月令牌已用完。') });
+          UI().button(A, '', () => run(() => ss.cmdReward(c, x)), { kind: 'icon', label: '赏赐', icon: 'reward', why: busy || (isR ? '君主无需赏赐。' : x.loyalty >= 100 ? '忠诚已满。' : null) });
+          UI().button(A, '', () => SG.CharacterScreen.open(x, { list: st.list.slice(), tab: 'gear' }).then(() => { if (!st.win.closed) refresh(); }), { kind: 'icon', label: '装备', icon: 'armour', why: gearOn() ? null : '装备系统未开启。' });
+          UI().button(A, '', () => run(() => ss.cmdMove(c, x)), { kind: 'icon', label: '移动', icon: 'move', why: busy || (x.moved ? '本月已行动。' : gg.tokens > 0 ? null : '本月令牌已用完。') });
         }
       }
       function renderBatch() {

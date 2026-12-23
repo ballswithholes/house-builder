@@ -35,6 +35,7 @@
   const LABEL_HIDE_BEYOND = 170;                // C# WorldFollow.hideBeyond = 170
   const LABEL_HIDE_BEYOND_WORLD = 420;          // 世界地图可拉远到 340：远景也显示（避让后剩下的）城名
   const LABEL_FAR_COMPACT = 175;                // 世界地图镜头距离超过约 175 时城名改为紧凑样式
+  const TAG_AT = [' translate(-50%,0)', ' translate(-50%,-100%)', ' translate(-100%,-50%)', ' translate(0,-50%)'];   // 城名在画里的城的下、上、左、右
   const LABEL_FADE = 0.18;                      // 城名标签避让时的淡入淡出时长（秒）
 
   // 屏幕矩形 { l, t, r, b } 是否相交
@@ -251,15 +252,15 @@
   box-shadow: none;
   transform: none;
 }
-.sg-cmdgrid .sg-btn[aria-disabled="true"]:hover { border-color: rgba(243, 201, 105, .34); }
-.sg-cmdgrid .sg-btn.primary[aria-disabled="true"]:hover { border-color: rgba(243, 201, 105, .9); }
+.sg-cmdgrid .sg-btn[aria-disabled="true"]:hover { border-color: rgba(124, 116, 80, .245); }
+.sg-cmdgrid .sg-btn.primary[aria-disabled="true"]:hover { border-color: rgba(124, 116, 80, .648); }
 .sg-cmdgrid .sg-btn.sg-cmd-deny { animation: sg-cmd-deny .38s ease; }
 @keyframes sg-cmd-deny { 0%, 100% { translate: 0 0; } 20% { translate: -5px 0; } 40% { translate: 5px 0; } 60% { translate: -3px 0; } 80% { translate: 2px 0; } }
 .sg-cmdgrid .sg-btn.sg-cmd-hint { animation: sg-cmd-hint 1.1s ease-in-out 4; }
 .sg-cmdgrid .sg-btn.sg-cmd-hint.sg-cmd-deny { animation: sg-cmd-deny .38s ease; }
 @keyframes sg-cmd-hint {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(243, 201, 105, 0); }
-  50% { border-color: #f3c969; box-shadow: 0 0 0 2px rgba(243, 201, 105, .95), 0 0 1.4rem rgba(243, 201, 105, .65); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(124, 116, 80, 0); }
+  50% { border-color: rgba(124, 116, 80, .72); box-shadow: 0 0 0 2px rgba(124, 116, 80, .684), 0 0 1.4rem rgba(124, 116, 80, .468); }
 }
 .sg-toast .sg-cmd-name { color: #f3c969; font-weight: 700; margin-right: .5em; }`;
     document.head.appendChild(st);
@@ -510,6 +511,7 @@
       this._declutterOn = true;
       const step = now => {
         requestAnimationFrame(step);
+        SG.Shell.placeRing();
         try { this.declutterLabels(now, false); } catch (e) { if ((this._declutterErr = (this._declutterErr || 0) + 1) <= 3) console.error(e); }
       };
       requestAnimationFrame(step);
@@ -573,11 +575,14 @@
 
       const placed = [];
       const k = dt / LABEL_FADE;
+      const under = !!(SG.PaintMap && SG.PaintMap.active);      // 画里的城名写在城脚下，不遮住城
+      for (const l of this.labels.values()) { const at = under ? TAG_AT[l.cv.tagAt | 0] : ' translate(-50%,-50%)'; if (l.handle && l.handle.alignT !== at) { l.handle.alignT = at; l.handle._x = NaN; } }
       for (const o of cand) {
         const l = o.l;
         // 滞后：已显示的标签真正压住才隐藏；已隐藏的要留出几像素空隙才重新出现，镜头移动时不闪烁
         const pad = l.on ? -1 : 4;
         const hw = l.w / 2, hh = l.h / 2;
+        if (under) { const k = l.cv.tagAt | 0; if (k < 2) o.y += k ? -hh : hh; else o.x += k === 2 ? -hw : hw; }
         const test = { l: o.x - hw - pad, t: o.y - hh - pad, r: o.x + hw + pad, b: o.y + hh + pad };
         let ok = true;
         for (const q of this._occ) if (overlaps(test, q)) { ok = false; break; }
@@ -615,10 +620,11 @@
       const mine = c.owner === g.player;
       const atWar = c.owner >= 0 && !mine && !g.allied(c.owner, g.player) && c.links.some(i => g.cities[i].owner === g.player);
       const allied = c.owner >= 0 && !mine && g.allied(c.owner, g.player);
-      const key = col + '|' + c.name + '|' + (mine && !this._compact ? g.troopsIn(c) : '') + '|' + atWar + allied + this._compact;
+      const ru = mine ? g.ruler(g.player) : null, seat = !!(ru && ru.city === c.id);      // 君主坐镇的城
+      const key = seat + col + '|' + c.name + '|' + (mine && !this._compact ? g.troopsIn(c) : '') + '|' + atWar + allied + this._compact;
       if (l._key !== key) {
         l._key = key;
-        l.el.innerHTML = '<i class="sg-cl-flag" style="--fc:' + col + '"></i>' + SG.esc(c.name) +
+        l.el.innerHTML = (seat ? '<i class="sg-cl-seat">' + SG.UI.icon('prestige') + '</i>' : '<i class="sg-cl-flag" style="--fc:' + col + '"></i>') + SG.esc(c.name) +
           (mine && !this._compact ? '<small>' + g.troopsIn(c).toLocaleString('en-US') + '</small>' : '') +
           (atWar ? '<i class="sg-cl-war" title="交战">⚔</i>' : allied ? '<i class="sg-cl-ally" title="同盟">∞</i>' : '');
       }
@@ -628,18 +634,28 @@
       let show = true;
       if (mode === 'sel') show = id === this.selected;
       else if (mode === 'near') show = mine || id === this.selected || c.links.some(i => g.cities[i].owner === g.player);
-      l.hidden = !show;
+      l.hidden = !show || id === this.selected;      // 选中的城：名字在指令环的城名牌上
     }
 
     selectCity(id) {
       const was = this.selected;
       this.selected = id;
       SG.Game.map.select(id);
-      if (id >= 0 && id !== was) SG.UI.sfx('ui-press-paper', 0.6);
+      if (id >= 0 && SG.CityList) SG.CityList.toggle(false);
+      if (id >= 0 && id !== was) {
+        SG.UI.sfx('ui-press-paper', 0.6);
+      }
       for (const [cid, l] of this.labels) { l.el.classList.toggle('is-selected', cid === id); if (l.hidden !== undefined) this.renderLabel(cid, l); }
       if (this._ringHandle) this._ringHandle.alpha = id >= 0 ? 1 : 0;
       this.refreshCityPanel();
       this._occDirty = true;
+      if (id >= 0 && SG.PaintCityView) SG.PaintCityView.warm(G().cities[id]);   // 空闲时先备好城中之画
+      // 镜头滑到这座城：指令环围着它展开（面板占去右边时，城落在余下的空处正中）
+      if (id >= 0 && id !== was && was !== undefined && this._labelsOn) {
+        const p = SG.mapPos(G().cities[id]), rig = SG.Game.rig, s = SG.Shell.ringShift ? SG.Shell.ringShift() : [0, 0], u = 2 * Math.tan(17 * Math.PI / 180) * rig.distance / innerHeight;
+        const y = rig.yaw * Math.PI / 180, dx = s[0] * u, dz = s[1] * u / 0.78;
+        rig.focusMap(p.x - dx * Math.cos(y) + dz * Math.sin(y), p.y + dx * Math.sin(y) + dz * Math.cos(y));
+      }
     }
 
     refreshCityPanel() {
@@ -707,6 +723,7 @@
     // 让某个指令按钮闪烁数次以引起注意（提示用）
     hintCmd(name) {
       this._hint = { name, until: performance.now() + 4400 };   // 面板重建时继续闪烁，直到时间到
+      SG.Shell.openGroup(SG.Shell.groupOf(name));
       const b = SG.Shell.tile(name);
       if (b && !b._why) SG.UI.pulse(b, 'sg-cmd-hint');
     }
@@ -816,12 +833,13 @@
     }
 
     // ---------------------------------------------------------- 内政 --
-    async cmdDevelop(c) {
+    // kind：城中点了某处建筑来开发（田 → 土地、铁匠铺 → 产业、民居 → 町），不必再选
+    async cmdDevelop(c, kind) {
       const B = SG.Balance, K = SG.DevKind, C = SG.Commands;
       const kinds = [K.Land, K.Industry, K.Town];
       const desc = ['增加秋收的粮食', '增加每月的金收入', '增加人口与城防'];
       const vals = [c.land, c.industry, c.town];
-      const r = await UI().choose('开发（花费 ' + B.DevelopCost + ' 金）',
+      const r = kind !== undefined && kinds.indexOf(kind) >= 0 && c.gold >= B.DevelopCost ? kinds.indexOf(kind) : await UI().choose('开发（花费 ' + B.DevelopCost + ' 金）',
         kinds.map((k, i) => item(C.devName(k), vals[i] + ' / ' + B.StatMax, c.gold >= B.DevelopCost, desc[i])), '金 ' + c.gold);
       if (r < 0) return;
       const who = await this.pickGeneral('由谁主持？', G().officersIn(c), g => '政治 ' + g.pol);
@@ -1519,10 +1537,10 @@
         if (W) {
           const bio = h('div', 'sg-geninfo-bio', null, main);
           const life = (W.born ? W.born : '?') + '—' + (W.died ? W.died : '?') + '年';
-          h('div', 'sg-geninfo-full', SG.esc(W.full || gen.name) + (W.orig ? `<span class="sg-geninfo-orig">${SG.esc(W.orig)}</span>` : ''), bio);
+          h('div', 'sg-geninfo-full', SG.esc((SG.I18n ? SG.I18n.fullName(W, gen.name) : W.full) || gen.name) + (W.orig ? `<span class="sg-geninfo-orig">${SG.esc(SG.I18n ? SG.I18n.origName(W) : W.orig)}</span>` : ''), bio);
           h('div', 'sg-geninfo-role', SG.esc(W.role || '') + (W.born || W.died ? `<span class="sg-muted">　${SG.esc(life)}</span>` : ''), bio);
           if (W.note) h('div', 'sg-geninfo-note', SG.esc(W.note), bio);
-          if (W.liberty) h('div', 'sg-geninfo-liberty', '<b>游戏取舍</b>' + SG.esc(W.liberty), bio);
+          if (W.liberty && !(SG.I18n && SG.I18n.isEn())) h('div', 'sg-geninfo-liberty', '<b>游戏取舍</b>' + SG.esc(W.liberty), bio);
         }
         try { close.focus({ preventScroll: true }); } catch (e) { /* 忽略 */ }
       });
