@@ -393,6 +393,19 @@
     ctx.fillStyle = rgba(ink, 0.78);
     ctx.font = size + 'px "SG Brush", "SG Kai", "STKaiti", "KaiTi", serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const en = !!(SG.I18n && SG.I18n.isEn && SG.I18n.isEn());
+    if (en) {   // 英文界面：译好的诗句横写两三行，印上刻首字母
+      const words = SG.I18n.t(text).split(' '), lines = [''];
+      for (const w of words) { const L = lines[lines.length - 1]; if (L && (L + ' ' + w).length > 14) lines.push(w); else lines[lines.length - 1] = L ? L + ' ' + w : w; }
+      ctx.font = 'italic 600 ' + size * 0.62 + 'px "SG Name", "SG Latin", Georgia, serif';
+      lines.forEach((l, i) => ctx.fillText(l, x - size * 0.6, y + i * size * 0.72));
+      const q = size * 0.62, qx = x - size * 0.6 - q / 2, qy = y + lines.length * size * 0.72 + size * 0.2;
+      ctx.fillStyle = accent; ctx.globalAlpha = 0.85; ctx.fillRect(qx, qy, q, q); ctx.globalAlpha = 1;
+      ctx.fillStyle = 'rgba(245,236,220,0.92)'; ctx.font = '700 ' + q * 0.5 + 'px "SG Title", Georgia, serif';
+      ctx.fillText('TK', qx + q / 2, qy + q * 0.26);
+      ctx.restore();
+      return;
+    }
     const chars = Array.from(text), col = Math.ceil(chars.length / 2);
     chars.forEach((c, i) => { const cI = Math.floor(i / col), rI = i % col; ctx.fillText(c, x - cI * size * 1.15, y + rI * size * 1.08); });
     // 朱印：方印白文

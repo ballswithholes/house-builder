@@ -67,19 +67,19 @@
 .sg-eng-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 12px; }
 .sg-eng-list { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; padding: 2px 4px 4px 2px; scrollbar-width: thin; scrollbar-color: rgba(110, 93, 83, .5) transparent; }
 .sg-eng-detail { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 6px;
-  background: rgba(255, 250, 238, .55); box-shadow: inset 0 0 0 1.5px rgba(160, 120, 70, .5); scrollbar-width: thin; }
+  background: rgba(14, 35, 32, .9); box-shadow: inset 0 0 0 1.5px rgba(124, 116, 80, .36); scrollbar-width: thin; }
 .sg-eng-row { flex: none; position: relative; display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 6px 10px; border: 0; border-radius: 6px; cursor: pointer; text-align: left; font: inherit; color: var(--ink);
-  background: rgba(255, 250, 238, .62); box-shadow: inset 0 0 0 1.5px rgba(160, 120, 70, .5), 0 2px 0 rgba(90, 60, 30, .2); transition: transform var(--t-quick) var(--e-out), box-shadow var(--t-quick); }
+  background: rgba(14, 35, 32, .9); box-shadow: inset 0 0 0 1.5px rgba(124, 116, 80, .36), 0 2px 0 rgba(14, 47, 45, .2); transition: transform var(--t-quick) var(--e-out), box-shadow var(--t-quick); }
 @media (hover: hover) { .sg-eng-row:hover { transform: translateX(2px); } }
 .sg-eng-row:focus-visible { outline: 2px solid var(--zhu); outline-offset: 1px; }
-.sg-eng-row.is-sel { background: rgba(255, 244, 220, .96); box-shadow: inset 0 0 0 2px var(--zhu), 0 2px 0 rgba(90, 60, 30, .3); }
+.sg-eng-row.is-sel { background: rgba(15, 39, 36, .96); box-shadow: inset 0 0 0 2px var(--zhu), 0 2px 0 rgba(14, 47, 45, .3); }
 .sg-eng-row.is-off > :not(.sg-eng-row-right) { opacity: .6; }
 .sg-eng-row.is-static { cursor: default; }
 .sg-eng-row.is-static:hover { transform: none; }
 .sg-eng-glyph { flex: none; width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; font-family: var(--f-display); font-size: 1.3rem; line-height: 1; color: #fff3e2;
-  background: var(--gc, var(--ochre)); border: 1.5px solid var(--ink); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .25); text-shadow: 0 1px 0 rgba(0, 0, 0, .35); }
+  background: var(--gc, var(--ochre)); border: 1.5px solid var(--jd-rim); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .25); text-shadow: 0 1px 0 rgba(0, 0, 0, .35); }
 .sg-eng-glyph.is-done { background: var(--jade); }
-.sg-eng-glyph.is-lock { background: #8d8478; }
+.sg-eng-glyph.is-lock { background: #29706b; }
 .sg-eng-glyph .ico { width: 28px; height: 28px; }
 .sg-eng-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .sg-eng-row-main > b { font-family: var(--f-display); font-size: 1.1rem; font-weight: 400; letter-spacing: .04em; line-height: 1.25; }
@@ -89,10 +89,10 @@
 .sg-eng-num { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
 .sg-eng-good { color: var(--good); } .sg-eng-bad { color: var(--bad); } .sg-eng-mut { color: var(--ink-3); }
 .sg-eng-chips { display: flex; flex-wrap: wrap; gap: 5px 6px; align-items: center; }
-.sg-eng-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 99px; font-size: max(var(--fs-min), .82rem); line-height: 1.5; background: rgba(36, 26, 33, .08); color: var(--ink-2); white-space: nowrap; }
+.sg-eng-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 99px; font-size: max(var(--fs-min), .82rem); line-height: 1.5; background: rgba(150, 180, 160, .048); color: var(--ink-2); white-space: nowrap; }
 .sg-eng-chip.is-cost { background: rgba(178, 59, 42, .13); color: var(--zhu-lo); }
 .sg-eng-chip.is-gain { background: rgba(46, 110, 58, .15); color: var(--good); }
-.sg-eng-chip.is-gold { background: rgba(232, 181, 74, .3); color: #6b4a12; }
+.sg-eng-chip.is-gold { background: rgba(232, 181, 74, .3); color: #e9c17c; }
 .sg-eng-chip .ico { width: 16px; height: 16px; flex: none; }
 .sg-eng-chip b { font-family: var(--f-num); font-variant-numeric: tabular-nums; font-weight: 600; }
 .sg-eng-h { display: flex; align-items: baseline; gap: 8px; font-family: var(--f-display); font-size: 1.3rem; letter-spacing: .05em; line-height: 1.25; }
@@ -104,26 +104,26 @@
 .sg-eng-acts { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; padding-top: 4px; }
 .sg-eng-acts .sg-btn { min-height: 44px; }
 /* 详情栏内容长过一屏时（手机），落款的按钮钉在栏底，不必先滚到底 */
-.sg-eng-detail > .sg-eng-acts { position: sticky; bottom: -10px; z-index: 2; margin-bottom: -10px; padding: 8px 0 10px; background: linear-gradient(180deg, rgba(244, 236, 218, 0), rgba(244, 236, 218, .97) 7px); }
+.sg-eng-detail > .sg-eng-acts { position: sticky; bottom: -10px; z-index: 2; margin-bottom: -10px; padding: 8px 0 10px; background: linear-gradient(180deg, rgba(150, 190, 170, 0), rgba(16, 42, 39, .97) 7px); }
 .sg-eng-why { flex: 1; min-width: 8em; font-size: max(var(--fs-min), .85rem); color: var(--bad); }
-.sg-eng-strip { flex: none; display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-radius: 6px; background: rgba(36, 26, 33, .06); box-shadow: inset 0 0 0 1px rgba(160, 120, 70, .4); font-size: max(var(--fs-min), .9rem); min-height: 44px; }
+.sg-eng-strip { flex: none; display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-radius: 6px; background: rgba(150, 180, 160, .036); box-shadow: inset 0 0 0 1px rgba(124, 116, 80, .288); font-size: max(var(--fs-min), .9rem); min-height: 44px; }
 .sg-eng-strip > b { font-family: var(--f-display); font-weight: 400; font-size: 1.08rem; white-space: nowrap; }
 .sg-eng-strip .sg-bbar { flex: 1; min-width: 60px; width: auto; height: 8px; }
 .sg-eng-strip .sg-eng-sub { white-space: nowrap; }
-.sg-eng-bar { position: relative; display: block; height: 8px; border-radius: 99px; background: rgba(36, 26, 33, .14); overflow: hidden; }
+.sg-eng-bar { position: relative; display: block; height: 8px; border-radius: 99px; background: rgba(150, 180, 160, .084); overflow: hidden; }
 .sg-eng-bar > i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--v, 0) * 100%); border-radius: 99px; background: var(--c, var(--jade)); }
 .sg-eng-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 1.4rem 1rem; text-align: center; font-family: var(--f-display); font-size: 1.1rem; color: var(--ink-3); }
 .sg-eng-empty small { font-family: var(--f-body); font-size: max(var(--fs-min), .85rem); max-width: 30em; line-height: 1.5; }
 .sg-eng-pick { display: flex; flex-wrap: wrap; gap: 6px; }
 .sg-eng-pick .sg-eng-who { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 2px 10px 2px 3px; border: 0; border-radius: 22px; cursor: pointer; font: inherit; color: var(--ink);
-  background: rgba(255, 250, 238, .7); box-shadow: inset 0 0 0 1.5px rgba(160, 120, 70, .55); }
-.sg-eng-pick .sg-eng-who.is-on { background: #fff2d2; box-shadow: inset 0 0 0 2px var(--zhu); }
+  background: rgba(14, 35, 32, .9); box-shadow: inset 0 0 0 1.5px rgba(124, 116, 80, .396); }
+.sg-eng-pick .sg-eng-who.is-on { background: #102926; box-shadow: inset 0 0 0 2px var(--zhu); }
 .sg-eng-pick .sg-eng-who.is-off { opacity: .5; cursor: not-allowed; }
 .sg-eng-who small { font-size: max(var(--fs-min), .78rem); color: var(--ink-3); }
 .sg-eng-who b { font-weight: 600; font-size: max(var(--fs-min), .92rem); }
-.sg-eng-tag { display: inline-block; padding: 0 5px; border-radius: 4px; font-family: var(--f-display); font-size: max(var(--fs-min), .78rem); line-height: 1.45; color: #fff3e2; background: var(--tc, var(--zhu)); border: 1px solid var(--ink); vertical-align: .08em; white-space: nowrap; }
+.sg-eng-tag { display: inline-block; padding: 0 5px; border-radius: 4px; font-family: var(--f-display); font-size: max(var(--fs-min), .78rem); line-height: 1.45; color: #fff3e2; background: var(--tc, var(--zhu)); border: 1px solid var(--jd-rim); vertical-align: .08em; white-space: nowrap; }
 .sg-eng-seals { display: inline-flex; gap: 3px; }
-.sg-eng-pseal { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 4px; font-family: var(--f-display); font-size: max(var(--fs-min), .8rem); line-height: 1; color: #fff3e2; background: var(--tc, var(--zhu)); border: 1.5px solid var(--ink); }
+.sg-eng-pseal { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 4px; font-family: var(--f-display); font-size: max(var(--fs-min), .8rem); line-height: 1; color: #fff3e2; background: var(--tc, var(--zhu)); border: 1.5px solid var(--jd-rim); }
 html.sg-short .sg-eng .sg-page { gap: 6px; }
 html.sg-short .sg-eng-cols { gap: 8px; }
 html.sg-short .sg-eng-row { min-height: 48px; padding: 4px 8px; gap: 8px; }
@@ -228,33 +228,26 @@ html.sg-short .sg-eng-strip { padding: 3px 8px; }
     return icon(id, size || 64);
   }
   // 小景：400 × 150 的水墨底（.c1 类别色 · .c2 淡色 · .ik 墨 · .pp 纸），按类别换一幅
-  const SCENES = {
-    hills: '<circle class="c2" cx="318" cy="38" r="20" opacity=".8"/><path class="c2" d="M0 104 L48 62 L86 92 L132 44 L190 100 L236 70 L300 110 L352 78 L400 104 V150 H0Z" opacity=".55"/><path class="c1" d="M0 122 L60 90 L112 116 L168 84 L226 124 L290 96 L346 122 L400 100 V150 H0Z" opacity=".55"/><path class="pp" d="M0 118 Q100 104 200 118 T400 112 V128 Q300 120 200 130 T0 128Z" opacity=".7"/><path class="ik" d="M250 34 q5 -5 10 0 q5 -5 10 0 M276 46 q4 -4 8 0 q4 -4 8 0" fill="none" stroke-width="1.6"/>',
-    town: '<circle class="c2" cx="70" cy="36" r="18" opacity=".7"/><path class="c2" d="M0 96 L30 96 L46 80 L62 96 L96 96 L96 84 L120 68 L144 84 L144 96 L190 96 L206 82 L222 96 L262 96 L262 80 L292 60 L322 80 L322 96 L360 96 L374 84 L388 96 L400 96 V150 H0Z" opacity=".6"/><path class="c1" d="M0 114 H400 V150 H0Z" opacity=".5"/><path class="c1" d="M0 114 H20 V106 H40 V114 H60 V106 H80 V114 H100 V106 H120 V114 H140 V106 H160 V114 H180 V106 H200 V114 H220 V106 H240 V114 H260 V106 H280 V114 H300 V106 H320 V114 H340 V106 H360 V114 H380 V106 H400 V114Z" opacity=".75"/><path class="ik" d="M300 56 q-6 -10 2 -18 q8 -8 0 -18" fill="none" stroke-width="1.6" opacity=".5"/>',
-    court: '<path class="c2" d="M40 70 Q200 6 360 70 L340 80 H60Z" opacity=".75"/><path class="c1" d="M70 80 H330 V86 H70Z" opacity=".7"/><path class="c1" d="M92 86 V128 M152 86 V128 M248 86 V128 M308 86 V128" fill="none" stroke-width="9" opacity=".6"/><path class="c2" d="M30 128 H370 V136 H14 Z M0 136 H400 V150 H0Z" opacity=".7"/><path class="ik" d="M200 30 V14 M200 14 q14 -2 22 4 q-8 4 -4 10 q-10 -3 -18 -2" fill="none" stroke-width="1.6" opacity=".6"/>',
-    yard: '<path class="c2" d="M0 60 H400 V150 H0Z" opacity=".35"/><path class="c1" d="M0 52 H400 V62 H0Z" opacity=".6"/><circle class="pp" cx="290" cy="100" r="40" opacity=".85"/><circle class="c1" cx="290" cy="100" r="40" fill="none" opacity=".6" style="fill:none;stroke-width:5"/><path class="ik" d="M0 20 Q50 30 86 18 Q110 40 150 30" fill="none" stroke-width="3" opacity=".55"/><path class="c1" d="M60 22 q10 -12 22 -2 q-10 8 -22 2 M96 30 q12 -10 22 2 q-12 6 -22 -2 M30 22 q8 -10 18 0 q-8 6 -18 0" opacity=".7"/><path class="c2" d="M0 130 H400 V150 H0Z" opacity=".6"/>',
-    night: '<rect class="c1" x="0" y="0" width="400" height="150" opacity=".82"/><path class="pp" d="M40 30 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z M330 24 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5 -4 l-4 -1.5 l4 -1.5z M250 60 l1 3 l3 1 l-3 1 l-1 3 l-1 -3 l-3 -1 l3 -1z M110 70 l1 3 l3 1 l-3 1 l-1 3 l-1 -3 l-3 -1 l3 -1z M370 80 l1 3 l3 1 l-3 1 l-1 3 l-1 -3 l-3 -1 l3 -1z" opacity=".9"/><path class="ik" d="M0 120 L70 86 L130 116 L200 78 L270 120 L340 92 L400 118 V150 H0Z" opacity=".75"/>',
-    fest: '<path class="c2" d="M0 96 L60 96 L60 80 L96 58 L132 80 L132 96 L250 96 L250 76 L296 50 L342 76 L342 96 L400 96 V150 H0Z" opacity=".55"/><path class="ik" d="M0 18 Q100 44 200 22 T400 20" fill="none" stroke-width="1.6" opacity=".6"/><g class="c1"><ellipse cx="50" cy="38" rx="9" ry="11"/><ellipse cx="120" cy="45" rx="9" ry="11"/><ellipse cx="270" cy="32" rx="9" ry="11"/><ellipse cx="350" cy="30" rx="9" ry="11"/></g><g class="c2" opacity=".9"><ellipse cx="190" cy="38" rx="8" ry="10"/><ellipse cx="312" cy="27" rx="7" ry="9"/></g><path class="c1" d="M0 126 H400 V150 H0Z" opacity=".45"/>',
-    hall: '<path class="c2" d="M100 64 Q200 10 300 64 L288 74 H112Z" opacity=".75"/><path class="c1" d="M124 74 V124 M276 74 V124" fill="none" stroke-width="9" opacity=".6"/><path class="c2" d="M150 86 H250 V118 H150Z" opacity=".5"/><path class="ik" d="M162 96 H238 M162 104 H226 M162 112 H232" fill="none" stroke-width="1.6" opacity=".5"/><path class="c1" d="M60 124 H340 V132 H44Z M0 132 H400 V150 H0Z" opacity=".55"/><path class="c2" d="M20 110 q10 -30 0 -60 M34 114 q14 -34 4 -70 M380 110 q-10 -30 0 -60 M366 114 q-14 -34 -4 -70" fill="none" style="fill:none;stroke-width:3" opacity=".7"/>',
-    gate: '<path class="c2" d="M0 78 H400 V150 H0Z" opacity=".4"/><path class="c1" d="M0 78 H20 V68 H44 V78 H68 V68 H92 V78 H116 V68 H140 V78 H260 V68 H284 V78 H308 V68 H332 V78 H356 V68 H380 V78 H400 V88 H0Z" opacity=".7"/><path class="c2" d="M130 78 Q200 30 270 78 L258 86 H142Z" opacity=".85"/><path class="pp" d="M176 150 V112 Q200 92 224 112 V150Z" opacity=".85"/><path class="ik" d="M70 68 V34 M70 34 q16 -4 26 4 q-10 4 -6 12 q-10 -4 -20 -2 M330 68 V34 M330 34 q-16 -4 -26 4 q10 4 6 12 q10 -4 20 -2" fill="none" stroke-width="1.8" opacity=".6"/>',
-  };
   CSS.push(`
 /* ---- 小画 ---- */
-.sg-eng-illo { position: relative; overflow: hidden; border-radius: 5px; background: linear-gradient(180deg, #f8efd9, #ecdcb8); box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px rgba(255, 246, 226, .6), 0 2px 0 rgba(90, 60, 30, .3); }
+.sg-eng-illo { position: relative; overflow: hidden; border-radius: 5px; background: linear-gradient(180deg, #102926, #14332f); box-shadow: inset 0 0 0 2px var(--jd-0), inset 0 0 0 4px rgba(124, 116, 80, .432), 0 2px 0 rgba(14, 47, 45, .3); }
 .sg-eng-illo > svg.sg-eng-scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.sg-eng-scene .c1 { fill: var(--cc, #b23b2a); } .sg-eng-scene .c2 { fill: var(--cc2, #e8927c); } .sg-eng-scene .ik { fill: var(--ink); stroke: var(--ink); } .sg-eng-scene .pp { fill: #fbf3df; }
+.sg-eng-scene .c1 { fill: var(--cc, #e28f83); } .sg-eng-scene .c2 { fill: var(--cc2, #e8927c); } .sg-eng-scene .ik { fill: var(--ink); stroke: var(--ink); } .sg-eng-scene .pp { fill: #fbf3df; }
 .sg-eng-scene path[fill="none"] { fill: none; stroke: var(--ink); }
 .sg-eng-scene path.c1[fill="none"], .sg-eng-scene path.c2[fill="none"] { stroke: var(--cc, #b23b2a); }
 .sg-eng-illo-ic { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: var(--is, 96px); height: var(--is, 96px); display: grid; place-items: center; border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #fffaf0, #f3e3c0 70%); box-shadow: 0 0 0 2px var(--ink), 0 0 0 5px rgba(255, 246, 226, .75), 0 0 0 6.5px var(--cc, #b23b2a), 0 6px 14px rgba(40, 18, 8, .35); }
+  background: radial-gradient(circle at 40% 35%, #0d2220, #122f2c 70%); box-shadow: 0 0 0 2px var(--jd-0), 0 0 0 5px rgba(124, 116, 80, .54), 0 0 0 6.5px var(--cc, #b23b2a), 0 6px 14px rgba(6, 22, 21, .35); }
 .sg-eng-illo-ic .ico { width: 72%; height: 72%; }
-.sg-eng-illo-cap { position: absolute; left: 8px; bottom: 6px; padding: 0 8px; border-radius: 3px; font-family: var(--f-display); font-size: max(var(--fs-min), .85rem); letter-spacing: .08em; color: #fff3e2; background: rgba(36, 26, 33, .72); }
-.sg-eng-illo-cat { position: absolute; right: 8px; top: 8px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 5px; font-family: var(--f-display); font-size: 1.1rem; line-height: 1; color: #fff3e2; background: var(--cc, #b23b2a); border: 1.5px solid var(--ink); transform: rotate(4deg); box-shadow: 0 2px 0 rgba(40, 18, 8, .35); }
+.sg-eng-illo-cap { position: absolute; left: 8px; bottom: 6px; padding: 0 8px; border-radius: 3px; font-family: var(--f-display); font-size: max(var(--fs-min), .85rem); letter-spacing: .08em; color: #fff3e2; background: rgba(14, 39, 37, .72); }
+.sg-eng-illo-cat { position: absolute; right: 8px; top: 8px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 5px; font-family: var(--f-display); font-size: 1.1rem; line-height: 1; color: #fff3e2; background: var(--cc, #b23b2a); border: 1.5px solid var(--jd-rim); transform: rotate(4deg); box-shadow: 0 2px 0 rgba(6, 22, 21, .35); }
 `);
+  // 小画：当季的城景（art/scene0–3.webp）染上这类事的颜色，前面是画出来的大图标
+  const ACH_ICO = { cityStat999: 'develop.land', cityLevel: 'stageUp', cityPop: 'develop.town', allOrder: 'loyalty', cityOrder: 'loyalty', harvestTotal: 'harvest', projects: 'build', wonder: 'stageUp', reliefs: 'food', goldTotal: 'gold', caravans: 'caravan', caravanFamilies: 'caravan', tradeProfit: 'trade', pacts: 'ally', marriages: 'marriage', tributaries: 'tribute', relAll: 'diplomacy', truces: 'truce', farRel: 'x-foreign', wenhuiWin: 'ev-wen-hall', grandFestivals: 'ev-lantern', sages: 'book', event: 'chronicle', itemsOwned: 'guandao', rareOwned: 'guandao', epicOwned: 'special', codexPct: 'book', item: 'special', sworn: 'bonds', mentors: 'book', gens: 'generals', level: 'level', titleTier: 'title', hiddenFound: 'search', tourneyWin: 'trophy', defenses: 'shield', cities: 'city', expeditions: 'explore', sitesVisited: 'ev-scroll-map', mythSites: 'ev-qilin', clueFound: 'ev-scroll-map' };
+  const CAT_ICO = { dom: 'develop', eco: 'gold', dip: 'diplomacy', cul: 'book', col: 'guandao', ppl: 'generals', mil: 'war', exp: 'explore' };
   function illoHtml(o) {
-    const C = o.C || CAT.court;
-    return '<div class="sg-eng-illo" style="--cc:' + C.c + ';--cc2:' + C.c2 + (o.size ? ';--is:' + o.size + 'px' : '') + '"><svg class="sg-eng-scene" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + (SCENES[C.scene] || SCENES.hills) + '</svg>' +
-      '<span class="sg-eng-illo-ic">' + evIcon(o.icon) + '</span><span class="sg-eng-illo-cat" aria-hidden="true">' + esc(C.seal) + '</span>' + (o.cap ? '<span class="sg-eng-illo-cap">' + esc(o.cap) + '</span>' : '') + '</div>';
+    const C = o.C || CAT.court, g = G(), sn = g ? Math.floor((g.month - 1) / 3) : 0;
+    return '<div class="sg-eng-illo" style="--cc:' + C.c + ';--cc2:' + C.c2 + (o.size ? ';--is:' + o.size + 'px' : '') + '"><i class="sg-eng-scn" style="background-image:url(art/scene' + sn + '.webp)"></i>' +
+      '<span class="sg-eng-illo-ic">' + evIcon(o.icon) + '</span>' + (o.cap ? '<span class="sg-eng-illo-cap">' + esc(o.cap) + '</span>' : '') + '</div>';
   }
 
   // ================================================================ 卡（§5、§6.5）==
@@ -309,7 +302,7 @@ html.sg-short .sg-eng-strip { padding: 3px 8px; }
   function ring(p, size) {
     const s = size || 44, r = 16, c = 2 * Math.PI * r, v = clamp(p, 0, 1);
     const col = v >= 0.66 ? 'var(--good)' : v >= 0.4 ? 'var(--ochre)' : 'var(--bad)';
-    return '<span class="sg-eng-ring" style="--s:' + s + 'px" title="成算"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="' + r + '" fill="rgba(255,250,238,.8)" stroke="rgba(36,26,33,.18)" stroke-width="4"/>' +
+    return '<span class="sg-eng-ring" style="--s:' + s + 'px" title="成算"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="' + r + '" fill="rgba(8,30,28,.8)" stroke="rgba(36,26,33,.18)" stroke-width="4"/>' +
       '<circle cx="20" cy="20" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (c * v).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 20 20)"/></svg><b>' + Math.round(v * 100) + '<small>%</small></b></span>';
   }
   const costChips = cost => {
@@ -326,7 +319,7 @@ html.sg-short .sg-eng-strip { padding: 3px 8px; }
 .sg-eng-card-story { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; scrollbar-width: thin; }
 .sg-eng-card-where { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: max(var(--fs-min), .85rem); color: var(--ink-3); }
 .sg-eng-card-text { font-size: 1.02rem; line-height: 1.7; color: var(--ink); text-indent: 2em; }
-.sg-eng-card-hist { font-size: max(var(--fs-min), .82rem); line-height: 1.5; color: var(--ink-3); padding: 4px 8px; border-left: 3px solid var(--cc, var(--zhu)); background: rgba(36, 26, 33, .05); border-radius: 0 4px 4px 0; }
+.sg-eng-card-hist { font-size: max(var(--fs-min), .82rem); line-height: 1.5; color: var(--ink-3); padding: 4px 8px; border-left: 3px solid var(--cc, var(--zhu)); background: rgba(150, 180, 160, .03); border-radius: 0 4px 4px 0; }
 .sg-eng-card-ppl { display: flex; flex-wrap: wrap; gap: 8px; }
 .sg-eng-card-ppl > span { display: inline-flex; align-items: center; gap: 5px; font-size: max(var(--fs-min), .85rem); }
 .sg-eng-card-ppl small { display: block; font-size: max(var(--fs-min), .76rem); color: var(--ink-3); }
@@ -334,14 +327,14 @@ html.sg-short .sg-eng-strip { padding: 3px 8px; }
 .sg-eng-card-q { flex: none; font-family: var(--f-display); font-size: 1.05rem; letter-spacing: .1em; color: var(--ink-2); display: flex; align-items: baseline; gap: 8px; }
 .sg-eng-card-q small { font-family: var(--f-body); font-size: max(var(--fs-min), .78rem); color: var(--ink-3); letter-spacing: 0; }
 .sg-eng-opt { flex: none; position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; min-height: 64px; padding: 8px 10px; border: 0; border-radius: 8px; cursor: pointer; text-align: left; font: inherit; color: var(--ink);
-  background: linear-gradient(180deg, #fffaf0, #f6ead0); box-shadow: inset 0 0 0 1.5px var(--ink), 0 3px 0 rgba(90, 60, 30, .35); transition: transform var(--t-quick) var(--e-out), box-shadow var(--t-quick); }
-@media (hover: hover) { .sg-eng-opt:not(.is-off):hover { transform: translateY(-2px); box-shadow: inset 0 0 0 2px var(--zhu), 0 5px 0 rgba(90, 60, 30, .35); } }
-.sg-eng-opt:active:not(.is-off) { transform: translateY(2px); box-shadow: inset 0 0 0 2px var(--zhu), 0 1px 0 rgba(90, 60, 30, .35); }
+  background: linear-gradient(180deg, #0d2220, #112b28); box-shadow: inset 0 0 0 1.5px var(--jd-0), 0 3px 0 rgba(14, 47, 45, .35); transition: transform var(--t-quick) var(--e-out), box-shadow var(--t-quick); }
+@media (hover: hover) { .sg-eng-opt:not(.is-off):hover { transform: translateY(-2px); box-shadow: inset 0 0 0 2px var(--zhu), 0 5px 0 rgba(14, 47, 45, .35); } }
+.sg-eng-opt:active:not(.is-off) { transform: translateY(2px); box-shadow: inset 0 0 0 2px var(--zhu), 0 1px 0 rgba(14, 47, 45, .35); }
 .sg-eng-opt:focus-visible { outline: 3px solid var(--zhu); outline-offset: 1px; }
-.sg-eng-opt.is-rec { background: linear-gradient(180deg, #fff6dc, #f8e2ae); }
-.sg-eng-opt.is-off { cursor: not-allowed; background: #e9dfca; box-shadow: inset 0 0 0 1.5px rgba(36, 26, 33, .4); }
+.sg-eng-opt.is-rec { background: linear-gradient(180deg, #0f2724, #14322f); }
+.sg-eng-opt.is-off { cursor: not-allowed; background: #122f2c; box-shadow: inset 0 0 0 1.5px rgba(8, 29, 27, .4); }
 .sg-eng-opt.is-off > :not(.sg-eng-opt-why) { opacity: .55; }
-.sg-eng-opt-key { grid-row: 1 / span 2; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 6px; font-family: var(--f-display); font-size: 1.1rem; color: #fff3e2; background: var(--cc, var(--zhu)); border: 1.5px solid var(--ink); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .25); }
+.sg-eng-opt-key { grid-row: 1 / span 2; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 6px; font-family: var(--f-display); font-size: 1.1rem; color: #fff3e2; background: var(--cc, var(--zhu)); border: 1.5px solid var(--jd-rim); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .25); }
 .sg-eng-opt-main { min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
 .sg-eng-opt-main > b { font-family: var(--f-display); font-weight: 400; font-size: 1.14rem; letter-spacing: .04em; line-height: 1.25; }
 .sg-eng-opt-rec { display: inline-flex; align-items: center; padding: 0 6px; border-radius: 4px; font-size: max(var(--fs-min), .76rem); line-height: 1.5; color: #6b4a12; background: var(--gold); border: 1px solid var(--gold-lo); white-space: nowrap; }
@@ -356,7 +349,7 @@ html.sg-short .sg-eng-strip { padding: 3px 8px; }
 /* 结果 */
 .sg-eng-res { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 4px 2px; }
 .sg-eng-res-stamp { flex: none; position: relative; width: 92px; height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 12px; font-family: var(--f-display); font-size: 2.1rem; line-height: 1.05; letter-spacing: .04em; color: var(--tc, var(--zhu)); border: 4px solid var(--tc, var(--zhu)); transform: rotate(-6deg);
-  background: rgba(255, 250, 238, .5); box-shadow: inset 0 0 0 2px rgba(255, 250, 238, .7), inset 0 0 0 4px var(--tc, var(--zhu)); }
+  background: rgba(14, 35, 32, .9); box-shadow: inset 0 0 0 2px rgba(255, 250, 238, .7), inset 0 0 0 4px var(--tc, var(--zhu)); }
 .sg-eng-res-stamp > span { display: block; }
 .sg-eng-res-stamp.is-in { animation: sgEngStamp .42s var(--e-spring) both; }
 @keyframes sgEngStamp { from { opacity: 0; transform: rotate(-16deg) scale(1.9); } to { opacity: 1; transform: rotate(-6deg) scale(1); } }
@@ -431,7 +424,7 @@ html.sg-short .sg-eng-res { gap: 5px; }
       const where = cityOf(card.city);
       let step = 'ask', result = null, remember = false, finished = false;
       const win = UI().window('engage-card', {
-        title: esc(card.name), seal: C.seal, info: esc(C.zh + (where && card.kind === 'event' ? ' · ' + where.name : '') + ' · ' + g.year + '年' + g.month + '月'),
+        title: esc(card.name), seal: C.seal, info: esc((where && card.kind === 'event' ? where.name : C.zh) + ' · ' + g.year + '年' + g.month + '月'),
         width: 'min(820px, calc(100vw - 16px))', height: 'min(520px, calc(100vh - 16px))', className: 'sg-eng sg-eng-card',
         onClose: () => { if (finished) return; finished = true; if (step === 'ask' && !card.done && !o.demo) { const r = E().dismiss(card); toastSafe(card, r); resolve(r); } else resolve(result); after(); },
       });
@@ -479,7 +472,7 @@ html.sg-short .sg-eng-res { gap: 5px; }
         if (res.wenhui) { wenhuiResult(box, res.wenhui); }
         else {
           const T = TIER[tier] || TIER.normal;
-          const stamp = h('div', 'sg-eng-res-stamp' + (reduced() ? '' : ' is-in'), T[0].split('').map(ch => '<span>' + esc(ch) + '</span>').join(''), box); stamp.style.setProperty('--tc', T[1]);
+          const stamp = h('div', 'sg-eng-res-stamp' + (reduced() ? '' : ' is-in'), SG.I18n && SG.I18n.isEn() ? '<span class="is-word">' + esc(SG.I18n.t(T[0])) + '</span>' : Array.from(T[0]).map(ch => '<span>' + esc(ch) + '</span>').join(''), box); stamp.style.setProperty('--tc', T[1]);
           sfx(tier === 'miss' ? 'ui-deny' : 'ui-stamp');
           h('div', 'sg-eng-res-what', '「' + esc(op.label) + '」', box);
           const lines = [];
@@ -598,24 +591,24 @@ html.sg-short .sg-eng-res { gap: 5px; }
   CSS.push(`
 /* ---- 投壶 ---- */
 .sg-eng-touhu .sg-page { display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
-.sg-eng-th-stage { flex: 1; min-height: 110px; aspect-ratio: 400 / 170; max-width: 100%; align-self: center; position: relative; overflow: hidden; border-radius: 6px; cursor: pointer; background: linear-gradient(180deg, #5a1f1a 0%, #7a2a20 58%, #3a2418 58%, #4a3020 100%); box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 40px rgba(0, 0, 0, .45); touch-action: manipulation; }
+.sg-eng-th-stage { flex: 1; min-height: 110px; aspect-ratio: 400 / 170; max-width: 100%; align-self: center; position: relative; overflow: hidden; border-radius: 6px; cursor: pointer; background: linear-gradient(180deg, #5a1f1a 0%, #7a2a20 58%, #133331 58%, #194340 100%); box-shadow: inset 0 0 0 2px var(--jd-0), inset 0 0 40px rgba(0, 0, 0, .45); touch-action: manipulation; }
 .sg-eng-th-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .sg-eng-th-arrow { position: absolute; left: 0; top: 0; width: 64px; height: 12px; margin: -6px 0 0 -32px; pointer-events: none; will-change: transform; }
-.sg-eng-th-call { position: absolute; left: 50%; top: 16%; transform: translateX(-50%); padding: 2px 16px; border-radius: 6px; font-family: var(--f-display); font-size: 1.5rem; letter-spacing: .2em; color: #fff3e2; background: rgba(36, 26, 33, .78); border: 1.5px solid var(--gold); pointer-events: none; opacity: 0; transition: opacity .2s; white-space: nowrap; }
+.sg-eng-th-call { position: absolute; left: 50%; top: 16%; transform: translateX(-50%); padding: 2px 16px; border-radius: 6px; font-family: var(--f-display); font-size: 1.5rem; letter-spacing: .2em; color: #fff3e2; background: rgba(14, 39, 37, .78); border: 1.5px solid var(--gold); pointer-events: none; opacity: 0; transition: opacity .2s; white-space: nowrap; }
 .sg-eng-th-call.is-on { opacity: 1; }
 .sg-eng-th-meters { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; align-items: center; font-size: max(var(--fs-min), .88rem); color: var(--ink-2); }
-.sg-eng-th-meter { position: relative; height: 18px; border-radius: 9px; background: rgba(36, 26, 33, .16); box-shadow: inset 0 1px 2px rgba(36, 26, 33, .4); overflow: hidden; }
+.sg-eng-th-meter { position: relative; height: 18px; border-radius: 9px; background: rgba(150, 180, 160, .096); box-shadow: inset 0 1px 2px rgba(8, 29, 27, .4); overflow: hidden; }
 .sg-eng-th-meter::before { content: ""; position: absolute; top: 0; bottom: 0; left: 34.5%; width: 31%; background: rgba(232, 181, 74, .55); }
 .sg-eng-th-meter::after { content: ""; position: absolute; top: 0; bottom: 0; left: 43.5%; width: 13%; background: var(--jade); }
-.sg-eng-th-meter > i { position: absolute; top: -2px; bottom: -2px; left: calc(var(--p, .5) * 100%); width: 5px; margin-left: -2.5px; border-radius: 3px; background: var(--ink); box-shadow: 0 0 0 1.5px #fff3e2; z-index: 1; }
-.sg-eng-th-meter.is-live { box-shadow: inset 0 1px 2px rgba(36, 26, 33, .4), 0 0 0 2px var(--zhu); }
+.sg-eng-th-meter > i { position: absolute; top: -2px; bottom: -2px; left: calc(var(--p, .5) * 100%); width: 5px; margin-left: -2.5px; border-radius: 3px; background: var(--jd-0); box-shadow: 0 0 0 1.5px rgba(124, 116, 80, .72); z-index: 1; }
+.sg-eng-th-meter.is-live { box-shadow: inset 0 1px 2px rgba(8, 29, 27, .4), 0 0 0 2px var(--zhu); }
 .sg-eng-th-meter.is-lock > i { background: var(--zhu); }
 .sg-eng-th-foot { flex: none; display: flex; align-items: center; gap: 10px; min-height: 48px; }
 .sg-eng-th-foot .sg-btn { min-height: 44px; }
 .sg-eng-th-score { flex: 1; display: flex; align-items: center; gap: 8px; font-size: max(var(--fs-min), .95rem); }
 .sg-eng-th-score b { font-family: var(--f-num); font-size: 1.3rem; }
 .sg-eng-th-pips { display: inline-flex; gap: 4px; }
-.sg-eng-th-pips i { width: 26px; height: 8px; border-radius: 2px; background: rgba(36, 26, 33, .18); box-shadow: inset 0 0 0 1px rgba(36, 26, 33, .35); }
+.sg-eng-th-pips i { width: 26px; height: 8px; border-radius: 2px; background: rgba(150, 180, 160, .108); box-shadow: inset 0 0 0 1px rgba(8, 29, 27, .35); }
 .sg-eng-th-pips i.is-left { background: var(--zhu); }
 `);
   const TH_ZH = ['不中', '依竿', '中壶', '贯耳'];
@@ -713,13 +706,13 @@ html.sg-short .sg-eng-res { gap: 5px; }
 .sg-eng-db-score { text-align: center; font-family: var(--f-num); font-size: 1.7rem; font-weight: 700; line-height: 1.1; white-space: nowrap; }
 .sg-eng-db-score small { display: block; font-family: var(--f-body); font-size: max(var(--fs-min), .78rem); font-weight: 400; color: var(--ink-3); }
 .sg-eng-db-mid { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-.sg-eng-db-tell { flex: none; position: relative; align-self: flex-end; max-width: 84%; padding: 6px 12px; border-radius: 10px 10px 2px 10px; font-size: max(var(--fs-min), .95rem); line-height: 1.5; background: #fffaf0; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.sg-eng-db-tell { flex: none; position: relative; align-self: flex-end; max-width: 84%; padding: 6px 12px; border-radius: 10px 10px 2px 10px; font-size: max(var(--fs-min), .95rem); line-height: 1.5; background: #0d2220; box-shadow: inset 0 0 0 1.5px var(--jd-0); }
 .sg-eng-db-log { display: flex; flex-direction: column; gap: 3px; font-size: max(var(--fs-min), .86rem); color: var(--ink-2); }
 .sg-eng-db-log > div { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .sg-eng-db-boost { flex: none; align-self: flex-start; padding: 1px 10px; border-radius: 99px; font-size: max(var(--fs-min), .84rem); color: #6b4a12; background: var(--gold); border: 1px solid var(--gold-lo); }
 .sg-eng-db-stances { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.sg-eng-db-st { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 60px; padding: 4px 6px; border: 0; border-radius: 8px; cursor: pointer; font: inherit; color: var(--ink); background: linear-gradient(180deg, #fffaf0, #f6ead0); box-shadow: inset 0 0 0 1.5px var(--ink), 0 3px 0 rgba(90, 60, 30, .35); }
-.sg-eng-db-st:active { transform: translateY(2px); box-shadow: inset 0 0 0 2px var(--zhu), 0 1px 0 rgba(90, 60, 30, .35); }
+.sg-eng-db-st { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 60px; padding: 4px 6px; border: 0; border-radius: 8px; cursor: pointer; font: inherit; color: var(--ink); background: linear-gradient(180deg, #0d2220, #112b28); box-shadow: inset 0 0 0 1.5px var(--jd-0), 0 3px 0 rgba(14, 47, 45, .35); }
+.sg-eng-db-st:active { transform: translateY(2px); box-shadow: inset 0 0 0 2px var(--zhu), 0 1px 0 rgba(14, 47, 45, .35); }
 .sg-eng-db-st:focus-visible { outline: 3px solid var(--zhu); outline-offset: 1px; }
 .sg-eng-db-st b { font-family: var(--f-display); font-weight: 400; font-size: 1.25rem; letter-spacing: .1em; }
 .sg-eng-db-st small { font-size: max(var(--fs-min), .78rem); color: var(--ink-3); }
@@ -778,6 +771,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
   const noTokWhy = () => (G().tokens > 0 ? null : '本月令牌已用完——点「结束本月」进入下个月。');
   function spendToken(ss) { const s = strat(ss); if (s && typeof s.useToken === 'function') s.useToken(); else G().tokens = Math.max(0, G().tokens - 1); }
   function refreshAll(ss) { const s = strat(ss); try { if (s && s.refreshAll) s.refreshAll(); else if (SG.Shell && SG.Shell.refresh) SG.Shell.refresh(); } catch (e) { /* 忽略 */ } }
+  const PROJ_ICO = { irrigation: 'ev-wave-breach', tuntian: 'harvest', market: 'market', roads: 'caravan', academy: 'book', drill: 'train', walls: 'gate', temple: 'ev-lantern', granary: 'food', forge: 'develop.industry', harbour: 'transport', beacons: 'ev-roof-flame', wonder: 'stageUp' };
   const PROJ_COL = { farms: 'var(--jade)', market: 'var(--ochre)', walls: 'var(--bronze)', academy: 'var(--indigo)', drill: 'var(--zhu)', temple: 'var(--plum)', granary: 'var(--amber)', workshop: 'var(--ember)', harbour: 'var(--teal)', palace: 'var(--gold-lo)' };
   const projDef = id => D().projects.find(p => p.id === id) || null;
   function projFxLines(p) {
@@ -866,7 +860,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
     return new Promise(resolve => {
       const g = G(), EE = E();
       let did = false, sel = null, sup = null;
-      const win = UI().window('engage-build', { title: '营建', seal: '营', info: '', width: 'min(960px, calc(100vw - 16px))', height: 'min(590px, calc(100vh - 16px))', className: 'sg-eng sg-eng-build', onClose: () => resolve(did) });
+      const win = UI().window('engage-build', { title: '营建', seal: '营', info: '', width: 'min(960px, calc(100vw - 16px))', height: 'min(664px, calc(100vh - 16px))', className: 'sg-eng sg-eng-build', onClose: () => resolve(did) });
       const setInfo = () => win.setInfo(esc(c.name) + ' · 金 ' + n0(c.gold) + ' · 已建 ' + EE.projects(c).length + ' / ' + D().projects.length + ' · 开工耗 1 枚令牌');
       const now = projNow(c);
       if (now) h('div', 'sg-eng-strip', '<b>营建中</b><span>' + esc(now.name) + '</span>' + UI().brushBar(now.v, 'var(--jade)') + '<span class="sg-eng-sub">' + Math.round(now.pr.work) + ' / ' + now.p.work + ' · 约 ' + now.months + ' 个月' + (now.sup ? ' · 监工 ' + esc(now.sup.name) : '') + '</span>', win.page);
@@ -881,7 +875,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
           const p = projDef(x.id), done = x.why === '已建成', cur = now && now.p.id === x.id;
           const b = h('button', 'sg-eng-row' + (sel && sel.id === x.id ? ' is-sel' : '') + (x.ok ? '' : ' is-off'), null, list);
           b.type = 'button';
-          b.innerHTML = '<span class="sg-eng-glyph' + (done ? ' is-done' : '') + '" style="--gc:' + (PROJ_COL[p.anchor] || 'var(--ochre)') + '">' + (done ? icon('check', 24) : esc(SG.I18n && SG.I18n.isEn && SG.I18n.isEn() ? glyph(x.name) : p.name.charAt(p.name.length > 2 ? 2 : 0))) + '</span>' +
+          b.innerHTML = '<span class="sg-eng-med' + (done ? ' is-done' : '') + '">' + icon(PROJ_ICO[p.id] || 'build', 44) + '</span>' +
             '<span class="sg-eng-row-main"><b>' + esc(x.name) + '</b><small>' + esc(projFxLines(p).slice(0, 2).join('、')) + '</small></span>' +
             '<span class="sg-eng-row-right">' + (done ? '<span class="sg-eng-good">已建成</span>' : cur ? '<span>营建中</span>' : '<b>' + icon('gold', 16) + ' ' + n0(x.cost) + '</b><span>约 ' + x.months + ' 个月</span>') + '</span>';
           b.addEventListener('click', () => { sel = x; sfx('ui-press-paper'); drawList(); drawDet(); });
@@ -891,7 +885,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
         det.innerHTML = '';
         if (!sel) { h('div', 'sg-eng-empty', '选一项工程<small>工程完工后长期有效；一城同时只能营建一项。监工的政治越高，工期越短。</small>', det); return; }
         const p = projDef(sel.id), done = sel.why === '已建成';
-        h('div', 'sg-eng-h', esc(sel.name) + (sel.name !== p.name ? '<small>' + esc(p.name) + '</small>' : ''), det);
+        h('div', 'sg-eng-hero', '<span class="sg-eng-med is-big">' + icon(PROJ_ICO[p.id] || 'build', 92) + '</span><span><b>' + esc(sel.name) + '</b><small>' + (sel.name !== p.name ? esc(p.name) : '') + '</small></span>', det);
         h('div', 'sg-eng-chips', projFxLines(p).map(t => '<span class="sg-eng-chip is-gain">' + esc(t) + '</span>').join(''), det);
         const months = sup ? projMonths(p, sup, c, 0) : sel.months;
         h('div', 'sg-eng-kv', '<i>花费</i><span>' + icon('gold', 16) + ' <b class="sg-eng-num">' + n0(sel.cost) + '</b>' + (sel.cost < p.cost ? ' <span class="sg-eng-good">（献策减免，原价 ' + n0(p.cost) + '）</span>' : '') + '</span>' +
@@ -940,7 +934,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
       let did = false, sel = null, invest = 0;
       const leaders = leadersIn(c).sort((a, b) => b.pol - a.pol || a.id - b.id);
       let leader = leaders[0] || null;
-      const win = UI().window('engage-caravan', { title: '通商', seal: '商', info: '', width: 'min(960px, calc(100vw - 16px))', height: 'min(590px, calc(100vh - 16px))', className: 'sg-eng sg-eng-caravan', onClose: () => resolve(did) });
+      const win = UI().window('engage-caravan', { title: '通商', seal: '商', info: '', width: 'min(960px, calc(100vw - 16px))', height: 'min(664px, calc(100vh - 16px))', className: 'sg-eng sg-eng-caravan', onClose: () => resolve(did) });
       win.setInfo(esc(c.name) + ' · 金 ' + n0(c.gold) + ' · 商队 ' + EE.caravans(f).length + ' / ' + EE.caravanLimit(f) + ' · 发队耗 1 枚令牌');
       const way = EE.caravans(f), pacts = EE.pacts(f).filter(p => p.kind === 'trade');
       underWayStrip(win.page, '在途', way.map(caravanChip).concat(pacts.map(p => '<span class="sg-eng-chip is-gold">' + icon('tradepact', 16) + '通商协定：' + esc(facName(p.a === f ? p.b : p.a)) + '（余 ' + (p.until - g.monthIndex) + ' 月，利润 +' + pc(C.pact) + '）</span>')));
@@ -956,7 +950,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
           const tc = cityOf(t.city);
           const b = h('button', 'sg-eng-row' + (sel && sel.city === t.city ? ' is-sel' : ''), null, list);
           b.type = 'button';
-          b.innerHTML = '<span class="sg-eng-glyph" style="--gc:' + (fac(t.owner) ? fac(t.owner).color : 'var(--ochre)') + '">' + esc(glyph(tc.name)) + '</span>' +
+          b.innerHTML = '<span class="sg-eng-med is-town" style="--gc:' + (fac(t.owner) ? fac(t.owner).color : 'var(--ochre)') + '">' + icon('city', 44) + '</span>' +
             '<span class="sg-eng-row-main"><b>' + esc(tc.name) + (t.foreign ? ' <span class="sg-eng-tag" style="--tc:var(--teal)">异域</span>' : '') + (t.own ? ' <span class="sg-eng-tag" style="--tc:var(--jade)">己城</span>' : '') + '</b><small>' + esc(facName(t.owner)) + ' · ' + t.hops + ' 程' + (t.sea ? ' · 海路' : '') + ' · 利 ' + pc(t.margin) + ' · 险 ' + pc(t.risk) + '</small></span>' +
             '<span class="sg-eng-row-right"><b class="' + (t.expected >= 0 ? 'sg-eng-good' : 'sg-eng-bad') + '">' + sgn(expect(t, Math.min(t.invest, invMax()))) + '</b><span>' + t.months + ' 个月</span></span>';
           b.addEventListener('click', () => { sel = t; sfx('ui-press-paper'); drawList(); drawDet(); });
@@ -1004,6 +998,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
   }
 
   // ---- 探索 ----
+  const SITE_ICO = { mountain: 'develop.land', ruin: 'gate', wild: 'explore', sea: 'transport', holy: 'ev-lantern', mine: 'develop.industry' };
   const SITE_T = { mountain: ['名山', '山', 'var(--jade)'], ruin: ['古迹', '墟', 'var(--bronze)'], wild: ['荒野', '野', 'var(--ochre)'], sea: ['海岛', '海', 'var(--teal)'], holy: ['圣地', '圣', 'var(--plum)'], mine: ['矿山', '矿', 'var(--ember)'] };
   const POOL_ZH = { medicine: '药石', amulet: '护符', music: '乐器', relic: '古器', milbook: '兵书', civbook: '典籍', seal: '印玺', weapon: '兵器', mount: '良马', jewel: '珠玉', armour: '甲胄' };
   const STAT_ZH = { war: '武力', intel: '智力', pol: '政治' };
@@ -1027,7 +1022,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
       let did = false, sel = null;
       const leaders = leadersIn(c).sort((a, b) => (b.intel + b.war) - (a.intel + a.war) || a.id - b.id);
       let leader = leaders[0] || null;
-      const win = UI().window('engage-explore', { title: '探索', seal: '探', info: '', width: 'min(960px, calc(100vw - 16px))', height: 'min(590px, calc(100vh - 16px))', className: 'sg-eng sg-eng-explore', onClose: () => resolve(did) });
+      const win = UI().window('engage-explore', { title: '探索', seal: '探', info: '', width: 'min(960px, calc(100vw - 16px))', height: 'min(664px, calc(100vh - 16px))', className: 'sg-eng sg-eng-explore', onClose: () => resolve(did) });
       win.setInfo(esc(c.name) + ' · 金 ' + n0(c.gold) + ' · 探索队 ' + EE.expeditions(f).length + ' / ' + EE.expedLimit(f) + ' · 已访 ' + (g.engage.visited || []).length + ' / ' + D().sites.filter(s => g.cityByKey(s.near)).length + ' · 出发耗 1 枚令牌');
       underWayStrip(win.page, '在途', EE.expeditions(f).map(expedChip));
       const cols = h('div', 'sg-eng-cols', null, win.page), list = h('div', 'sg-eng-list', null, cols), det = h('div', 'sg-eng-detail', null, cols);
@@ -1039,7 +1034,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
           const T = SITE_T[x.site.type] || SITE_T.wild, nc = g.cityByKey(x.site.near);
           const b = h('button', 'sg-eng-row' + (sel && sel.site.id === x.site.id ? ' is-sel' : '') + (x.ok ? '' : ' is-off'), null, list);
           b.type = 'button';
-          b.innerHTML = '<span class="sg-eng-glyph" style="--gc:' + T[2] + '">' + T[1] + '</span>' +
+          b.innerHTML = '<span class="sg-eng-med">' + icon(SITE_ICO[x.site.type] || 'explore', 44) + '</span>' +
             '<span class="sg-eng-row-main"><b>' + esc(x.site.name) + (x.site.myth ? ' <span class="sg-eng-tag" style="--tc:var(--plum)">仙</span>' : '') + (x.visited ? ' <span class="sg-eng-tag" style="--tc:var(--ink-3)">已访</span>' : '') + '</b><small>' + T[0] + ' · ' + esc(nc ? nc.name : '') + '附近 · ' + x.hops + ' 程' + (x.why ? ' · <span class="sg-eng-bad">' + esc(x.why) + '</span>' : '') + '</small></span>' +
             '<span class="sg-eng-row-right"><b>' + icon('gold', 16) + ' ' + n0(x.cost) + '</b><span>' + x.months + ' 个月</span></span>';
           b.addEventListener('click', () => { sel = x; sfx('ui-press-paper'); drawList(); drawDet(); });
@@ -1084,7 +1079,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
     ensureCss();
     return new Promise(resolve => {
       const g = G(), EE = E(), f = g.player;
-      const win = UI().window('engage-overview', { title: '营建 · 商旅', seal: '览', info: esc(g.playerFaction.name) + ' · ' + g.year + '年' + g.month + '月', width: 'min(900px, calc(100vw - 16px))', height: 'min(580px, calc(100vh - 16px))', className: 'sg-eng sg-eng-over',
+      const win = UI().window('engage-overview', { title: '营建 · 商旅', seal: '览', info: esc(g.playerFaction.name) + ' · ' + g.year + '年' + g.month + '月', width: 'min(900px, calc(100vw - 16px))', height: 'min(620px, calc(100vh - 16px))', className: 'sg-eng sg-eng-over',
         tabs: [{ id: 'projects', label: '营建', icon: 'build' }, { id: 'caravans', label: '商队', icon: 'caravan' }, { id: 'expeditions', label: '探索', icon: 'explore' }], tabValue: tab || 'projects', onTab: t => draw(t), onClose: () => resolve() });
       function draw(t) {
         const P = win.page; P.innerHTML = '';
@@ -1092,20 +1087,20 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
         if (t === 'projects') {
           for (const c of g.citiesOf(f)) {
             const now = projNow(c), done = EE.projects(c);
-            h('div', 'sg-eng-row is-static', '<span class="sg-eng-glyph" style="--gc:var(--jade)">' + esc(glyph(c.name)) + '</span><span class="sg-eng-row-main"><b>' + esc(c.name) + '</b><small>' +
+            h('div', 'sg-eng-row is-static', '<span class="sg-eng-med">' + icon('city', 44) + '</span><span class="sg-eng-row-main"><b>' + esc(c.name) + '</b><small>' +
               (now ? '营建中：' + esc(now.name) + '（' + Math.round(now.v * 100) + '%，约 ' + now.months + ' 个月' + (now.sup ? '，监工 ' + esc(now.sup.name) : '') + '）' : '眼下没有工程') + '</small>' +
               (now ? '<span class="sg-eng-bar" style="--v:' + now.v.toFixed(3) + '"><i></i></span>' : '') + '</span>' +
-              '<span class="sg-eng-row-right"><span class="sg-eng-seals">' + done.map(id => { const p = projDef(id); return '<span class="sg-eng-pseal" title="' + esc(EE.projectName(id, famOf(c))) + '" style="--tc:' + (PROJ_COL[p.anchor] || 'var(--ochre)') + '">' + esc(SG.I18n && SG.I18n.isEn && SG.I18n.isEn() ? glyph(x.name) : p.name.charAt(p.name.length > 2 ? 2 : 0)) + '</span>'; }).join('') + '</span><span>已建 ' + done.length + ' 项</span></span>', list);
+              '<span class="sg-eng-row-right"><span class="sg-eng-seals">' + done.map(id => { const p = projDef(id); return '<span class="sg-eng-pseal" title="' + esc(EE.projectName(id, famOf(c))) + '" style="--tc:' + (PROJ_COL[p.anchor] || 'var(--ochre)') + '">' + icon(PROJ_ICO[id] || 'build', 30) + '</span>'; }).join('') + '</span><span>已建 ' + done.length + ' 项</span></span>', list);
           }
         } else if (t === 'caravans') {
           const way = EE.caravans(f), back = g.engage.caravans.filter(x => x.back && x.f === f).slice(-10).reverse();
           if (!way.length && !back.length) h('div', 'sg-eng-empty', '还没有派出过商队<small>在自己的城里用「通商」指令，派一员部将带本金去远方的城——路越远、文化越异，利越厚。</small>', list);
-          for (const cv of way) { const L = gen(cv.leader); h('div', 'sg-eng-row is-static', '<span class="sg-eng-glyph" style="--gc:var(--ochre)">' + icon('caravan', 26) + '</span><span class="sg-eng-row-main"><b>' + esc((cityOf(cv.from) || {}).name) + ' → ' + esc((cityOf(cv.to) || {}).name) + '</b><small>' + (L ? '领队 ' + esc(L.name) + ' · ' : '') + '本金 ' + n0(cv.inv) + ' · 利 ' + pc(cv.m) + ' · 险 ' + pc(cv.risk) + '</small></span><span class="sg-eng-row-right"><b>' + leftText(cv.until) + '</b><span>' + ymText(cv.until) + '</span></span>', list); }
+          for (const cv of way) { const L = gen(cv.leader); h('div', 'sg-eng-row is-static', '<span class="sg-eng-med">' + icon('caravan', 44) + '</span><span class="sg-eng-row-main"><b>' + esc((cityOf(cv.from) || {}).name) + ' → ' + esc((cityOf(cv.to) || {}).name) + '</b><small>' + (L ? '领队 ' + esc(L.name) + ' · ' : '') + '本金 ' + n0(cv.inv) + ' · 利 ' + pc(cv.m) + ' · 险 ' + pc(cv.risk) + '</small></span><span class="sg-eng-row-right"><b>' + leftText(cv.until) + '</b><span>' + ymText(cv.until) + '</span></span>', list); }
           for (const cv of back) { const it = cv.item && SG.Items && SG.Items.get ? SG.Items.get(cv.item) : null; h('div', 'sg-eng-row is-static', '<span class="sg-eng-glyph ' + (cv.lost ? 'is-lock' : 'is-done') + '">' + (cv.lost ? '险' : '归') + '</span><span class="sg-eng-row-main"><b>' + esc((cityOf(cv.to) || {}).name) + '</b><small>' + ymText(cv.until) + '归 · 本金 ' + n0(cv.inv) + (it ? ' · 带回' + esc(it.name) : '') + '</small></span><span class="sg-eng-row-right"><b class="' + (cv.ret - cv.inv >= 0 ? 'sg-eng-good' : 'sg-eng-bad') + '">' + sgn(cv.ret - cv.inv) + '</b><span>收回 ' + n0(cv.ret) + '</span></span>', list); }
         } else {
           const way = EE.expeditions(f), back = g.engage.exped.filter(x => x.back && x.f === f && x.res).slice(-10).reverse();
           if (!way.length && !back.length) h('div', 'sg-eng-empty', '还没有派出过探索队<small>用「探索」指令，派一员部将去探访名山、古迹、海岛——带回金、宝物、藏宝图与声望。</small>', list);
-          for (const ex of way) { const L = gen(ex.leader), s = D().sites.find(x => x.id === ex.site), T = SITE_T[s.type] || SITE_T.wild; h('div', 'sg-eng-row is-static', '<span class="sg-eng-glyph" style="--gc:' + T[2] + '">' + T[1] + '</span><span class="sg-eng-row-main"><b>' + esc(s.name) + '</b><small>' + (L ? '领队 ' + esc(L.name) + ' · ' : '') + '自' + esc((cityOf(ex.from) || {}).name) + '出发</small></span><span class="sg-eng-row-right"><b>' + leftText(ex.until) + '</b><span>' + ymText(ex.until) + '</span></span>', list); }
+          for (const ex of way) { const L = gen(ex.leader), s = D().sites.find(x => x.id === ex.site), T = SITE_T[s.type] || SITE_T.wild; h('div', 'sg-eng-row is-static', '<span class="sg-eng-med">' + icon(SITE_ICO[s.type] || 'explore', 44) + '</span><span class="sg-eng-row-main"><b>' + esc(s.name) + '</b><small>' + (L ? '领队 ' + esc(L.name) + ' · ' : '') + '自' + esc((cityOf(ex.from) || {}).name) + '出发</small></span><span class="sg-eng-row-right"><b>' + leftText(ex.until) + '</b><span>' + ymText(ex.until) + '</span></span>', list); }
           for (const ex of back) { const s = D().sites.find(x => x.id === ex.site), r = ex.res, it = r.item && SG.Items && SG.Items.get ? SG.Items.get(r.item) : null; h('div', 'sg-eng-row is-static', '<span class="sg-eng-glyph ' + (r.mishap ? 'is-lock' : 'is-done') + '">' + (r.mishap ? '伤' : '归') + '</span><span class="sg-eng-row-main"><b>' + esc(s ? s.name : '') + '</b><small>' + ymText(ex.until) + '归 · ' + (r.mishap ? '途中受伤，无功而返' : '金 +' + n0(r.gold) + (it ? ' · 得' + esc(it.name) : '') + (r.clue ? ' · 得藏宝图（' + esc((cityOf(r.clue.city) || {}).name || '') + '）' : '') + (r.prestige ? ' · 声望 +' + r.prestige : '')) + '</small></span>', list); }
         }
       }
@@ -1116,7 +1111,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
   // ================================================================ 国策（§7）==
   CSS.push(`
 /* ---- 国策 ---- */
-.sg-eng-slip { flex: none; position: relative; display: flex; flex-direction: column; gap: 5px; padding: 8px 12px 8px 16px; border-radius: 6px; background: linear-gradient(90deg, #efe0b6, #f7ecd0 12%, #f7ecd0); box-shadow: inset 0 0 0 1.5px rgba(120, 90, 40, .6), inset 5px 0 0 var(--tc, var(--jade)), 0 2px 0 rgba(90, 60, 30, .25); }
+.sg-eng-slip { flex: none; position: relative; display: flex; flex-direction: column; gap: 5px; padding: 8px 12px 8px 16px; border-radius: 6px; background: linear-gradient(90deg, #14322f, #112b28 12%, #112b28); box-shadow: inset 0 0 0 1.5px rgba(124, 116, 80, .432), inset 5px 0 0 var(--tc, var(--jade)), 0 2px 0 rgba(14, 47, 45, .25); }
 .sg-eng-slip-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .sg-eng-slip-h > b { font-family: var(--f-display); font-weight: 400; font-size: 1.18rem; letter-spacing: .06em; }
 .sg-eng-slip-h > span:last-child { margin-left: auto; font-size: max(var(--fs-min), .84rem); color: var(--ink-3); white-space: nowrap; }
@@ -1125,21 +1120,18 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
 .sg-eng-slip-p .sg-eng-bar { flex: 1; }
 .sg-eng-slip-f { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .sg-eng-slip-f .sg-btn { margin-left: auto; min-height: 44px; }
-.sg-eng-slip.is-done { background: linear-gradient(90deg, #dfe9c8, #eef2d8 12%, #eef2d8); }
+.sg-eng-slip.is-done { background: linear-gradient(90deg, #1f6f55, #15493d 30%, #113a34); }
 .sg-eng-slip.is-done::after { content: "功成"; position: absolute; right: 10px; top: 6px; padding: 1px 5px; border-radius: 4px; font-family: var(--f-display); font-size: max(var(--fs-min), .9rem); color: var(--zhu); border: 2px solid var(--zhu); transform: rotate(6deg); }
 .sg-eng-colh { flex: none; display: flex; align-items: baseline; gap: 8px; font-family: var(--f-display); font-size: 1.1rem; letter-spacing: .12em; color: var(--ink-2); padding: 0 2px; }
 .sg-eng-colh small { font-family: var(--f-body); font-size: max(var(--fs-min), .78rem); letter-spacing: 0; color: var(--ink-3); }
 .sg-eng-col { min-height: 0; display: flex; flex-direction: column; gap: 6px; }
 /* 顶梁的三枚竹签 */
-.sg-eng-mpips { display: inline-flex; align-items: center; gap: 3px; min-height: 36px; padding: 0 6px; border: 0; border-radius: 6px; background: transparent; cursor: pointer; position: relative; }
-.sg-eng-mpips:focus-visible { outline: 2px solid var(--gold-hi); }
-.sg-eng-mpips > i { width: 9px; height: 26px; border-radius: 2px; background: linear-gradient(180deg, var(--c, #6b5a48) calc(var(--v, 0) * 100%), #3b2f2a calc(var(--v, 0) * 100%)); box-shadow: inset 0 0 0 1px rgba(232, 181, 74, .5); }
-.sg-eng-mpips > i.is-on { --c: #7fc98f; }
-.sg-eng-mpips > i.is-done { background: var(--zhu); }
-.sg-eng-mpips > b { position: absolute; right: -6px; top: -1px; min-width: 18px; height: 18px; padding: 0 3px; border-radius: 9px; font: 700 13px/18px var(--f-num); color: #fff; background: var(--zhu); text-align: center; }
-html.sg-short .sg-missions { display: none; }
-.sg-beam.fit-4 .sg-missions { display: none; }
+.sg-eng-mp { position: absolute; left: 50%; bottom: -.1rem; translate: -50% 0; display: flex; gap: .4rem; z-index: 2; }
+.sg-eng-mp > i { width: .6rem; height: .6rem; rotate: 45deg; background: linear-gradient(0deg, #5ff0c0 calc(var(--v, 0) * 100%), #0a2628 0); box-shadow: 0 0 0 1.5px #6b6446; }
+.sg-eng-mp > i.is-on { box-shadow: 0 0 0 1.5px #6b6446, 0 0 8px rgba(95, 240, 192, .7); }
 `);
+  const GOAL_ICO = { cityStatGain: 'develop', foodMonths: 'food', hires: 'hire', drilled: 'train', minOrder: 'loyalty', caravans: 'caravan', relation: 'diplomacy', project: 'build', expeditions: 'explore', wenhuiPlace: 'ev-wen-hall', tourneyPlace: 'trophy', items: 'guandao', titled: 'title', levels: 'level', cityLevel: 'stageUp', defense: 'shield', conquer: 'attack' };
+  const misIcon = id => { const t = (D().missions || []).find(x => x.id === id); return '<span class="sg-eng-med">' + icon((t && GOAL_ICO[t.goal]) || 'missions', 60) + '</span>'; };
   const TIER_ZH = ['', '易', '中', '难'], TIER_C = ['', 'var(--jade)', 'var(--ochre)', 'var(--zhu)'];
   function rewardChips(R) {
     const out = [];
@@ -1154,30 +1146,30 @@ html.sg-short .sg-missions { display: none; }
     ensureCss();
     return new Promise(resolve => {
       const g = G(), EE = E(), f = g.player, slots = EE.CFG.missions.slots;
-      const win = UI().window('engage-missions', { title: '国策', seal: '策', info: '', width: 'min(940px, calc(100vw - 16px))', height: 'min(580px, calc(100vh - 16px))', className: 'sg-eng sg-eng-missions', onClose: () => { resolve(); refreshAll(); } });
+      const win = UI().window('engage-missions', { title: '国策', seal: '策', info: '', width: 'min(940px, calc(100vw - 16px))', height: 'min(620px, calc(100vh - 16px))', className: 'sg-eng sg-eng-missions', onClose: () => { resolve(); refreshAll(); } });
       const cols = h('div', 'sg-eng-cols', null, win.page);
       const colA = h('div', 'sg-eng-col', null, cols), colB = h('div', 'sg-eng-col', null, cols);
       function draw() {
         const act = EE.missions(f), offers = EE.missionOffers(f), done = (g.engage.missions || []).filter(m => m.done).slice(-3).reverse();
         win.setInfo('受命 ' + act.length + ' / ' + slots + ' · 朝议 ' + offers.length + ' 项 · 受命不耗令牌');
         colA.innerHTML = ''; colB.innerHTML = '';
-        h('div', 'sg-eng-colh', '受命在身<small>办成即有赏；逾期只是作罢，没有惩罚</small>', colA);
+        h('div', 'sg-eng-colh', '受命在身', colA);
         const la = h('div', 'sg-eng-list', null, colA); la.style.flex = '1';
         if (!act.length && !done.length) h('div', 'sg-eng-empty', '眼下没有国策<small>朝廷每三个月提两项建议，取其一（或都不取）。同时至多 ' + slots + ' 项。</small>', la);
         for (const m of act) {
           const p = m.progress || { cur: 0, need: 1 }, v = clamp(p.need ? p.cur / p.need : 0, 0, 1);
           const s = h('div', 'sg-eng-slip', null, la); s.style.setProperty('--tc', TIER_C[m.tier]);
-          s.innerHTML = '<div class="sg-eng-slip-h"><b>' + esc(m.name) + '</b><span class="sg-eng-tag" style="--tc:' + TIER_C[m.tier] + '">' + TIER_ZH[m.tier] + '</span><span>' + (m.left <= 2 ? '<b class="sg-eng-bad">余 ' + m.left + ' 个月</b>' : '余 ' + m.left + ' 个月') + '</span></div>' +
+          s.innerHTML = misIcon(m.id) + '<div class="sg-eng-slip-h"><b>' + esc(m.name) + '</b><span class="sg-eng-tag" style="--tc:' + TIER_C[m.tier] + '">' + TIER_ZH[m.tier] + '</span><span>' + (m.left <= 2 ? '<b class="sg-eng-bad">余 ' + m.left + ' 个月</b>' : '余 ' + m.left + ' 个月') + '</span></div>' +
             '<div class="sg-eng-slip-t">' + esc(m.text) + '</div>' +
             '<div class="sg-eng-slip-p"><span class="sg-eng-bar" style="--v:' + v.toFixed(3) + ';--c:' + (v >= 1 ? 'var(--good)' : 'var(--ochre)') + '"><i></i></span><span class="sg-eng-num">' + n0(Math.max(0, p.cur)) + ' / ' + n0(p.need) + '</span>' + (p.fail ? '<span class="sg-eng-bad">已不可成</span>' : v >= 1 ? '<span class="sg-eng-good">月末结算</span>' : '') + '</div>';
           const ft = h('div', 'sg-eng-slip-f', rewardChips(m.reward), s);
-          UI().button(ft, '作罢', async () => { if (await UI().confirm('放弃「' + m.name + '」？', '作　罢', '再想想')) { EE.cancelMission(f, m.mid); draw(); } }, { kind: 'paper', size: 'small' });
+          UI().button(ft, '作罢', async () => { if (await UI().confirm('放弃「' + m.name + '」？', '作　罢', '再想想')) { EE.cancelMission(f, m.mid); draw(); } }, { kind: 'ghost', size: 'small' });
         }
         for (const m of done) {
           const s = h('div', 'sg-eng-slip is-done', null, la); s.style.setProperty('--tc', 'var(--good)');
           let name = m.id, text = '';
           try { name = (D().missions.find(x => x.id === m.id) || {}).name || m.id; text = EE.missionText(m); } catch (e) { /* 忽略 */ }
-          s.innerHTML = '<div class="sg-eng-slip-h"><b>' + esc(name) + '</b><span class="sg-eng-tag" style="--tc:' + TIER_C[m.tier] + '">' + TIER_ZH[m.tier] + '</span><span>' + ymText(m.doneAt) + '</span></div><div class="sg-eng-slip-t">' + esc(text) + '</div>';
+          s.innerHTML = misIcon(m.id) + '<div class="sg-eng-slip-h"><b>' + esc(name) + '</b><span class="sg-eng-tag" style="--tc:' + TIER_C[m.tier] + '">' + TIER_ZH[m.tier] + '</span><span>' + ymText(m.doneAt) + '</span></div><div class="sg-eng-slip-t">' + esc(text) + '</div>';
         }
         h('div', 'sg-eng-colh', '朝议<small>取其一，另一项撤回</small>', colB);
         const lb = h('div', 'sg-eng-list', null, colB); lb.style.flex = '1';
@@ -1186,9 +1178,10 @@ html.sg-short .sg-missions { display: none; }
         for (const of of offers) {
           const by = gen(of.by);
           const s = h('div', 'sg-eng-slip', null, lb); s.style.setProperty('--tc', TIER_C[of.tier]);
-          s.innerHTML = '<div class="sg-eng-slip-h">' + (by ? frame(by, 34, { round: true }) : '') + '<b>' + esc(of.name) + '</b><span class="sg-eng-tag" style="--tc:' + TIER_C[of.tier] + '">' + TIER_ZH[of.tier] + '</span><span>期限 ' + of.months + ' 个月</span></div>' +
-            '<div class="sg-eng-slip-t">' + (by ? esc(by.name) + '进言：' : '') + '「' + esc(of.text) + '」</div>';
-          const ft = h('div', 'sg-eng-slip-f', rewardChips(of.reward) + '<span class="sg-eng-sub">此议留至 ' + ymOf(of.until).m + ' 月</span>', s);
+          s.innerHTML = misIcon(of.id) + '<div class="sg-eng-slip-h"><b>' + esc(of.name) + '</b><span class="sg-eng-tag" style="--tc:' + TIER_C[of.tier] + '">' + TIER_ZH[of.tier] + '</span><span>期限 ' + of.months + ' 个月</span></div>' +
+            '<div class="sg-eng-slip-t">' + esc(of.text) + '</div>';
+          const ft = h('div', 'sg-eng-slip-f', rewardChips(of.reward), s);
+          if (by) { const w = h('span', 'sg-eng-by', frame(by, 34, { round: true }), s.querySelector('.sg-eng-slip-h')); s.querySelector('.sg-eng-slip-h').insertBefore(w, s.querySelector('.sg-eng-slip-h').lastChild === w ? s.querySelector('.sg-eng-slip-h').children[2] : null); UI().tip(w, () => '<b>' + esc(by.name) + '</b><br>此议留至 ' + ymOf(of.until).m + ' 月'); }
           const b = UI().button(ft, '受　命', () => { const r = EE.acceptMission(f, of.oid); if (!r.ok) { UI().deny(b, esc(r.why)); return; } sfx('ui-stamp'); UI().toast('受命：<b>' + esc(of.name) + '</b>——' + esc(of.text), { seal: '策', seconds: 3 }); draw(); }, { kind: 'seal', size: 'small' });
           if (full) b.setEnabled('国策已满 ' + slots + ' 项——办成或放弃一项再受命。');
         }
@@ -1200,16 +1193,16 @@ html.sg-short .sg-missions { display: none; }
   function drawPips() {
     if (typeof document === 'undefined') return;
     const slot = document.querySelector('.sg-missions'); if (!slot) return;
-    if (!live() || isShort()) { if (slot.firstChild) { slot.innerHTML = ''; slot.classList.add('sg-hidden'); } return; }
+    if (!live()) { if (slot.firstChild) { slot.innerHTML = ''; slot.classList.add('sg-hidden'); } return; }
     const EE = E(), act = EE.missions(), offers = EE.missionOffers().length;
     const key = act.map(m => m.mid + ':' + Math.round(clamp(m.progress.need ? m.progress.cur / m.progress.need : 0, 0, 1) * 10)).join(',') + '|' + offers;
     if (slot._k === key) return;
     const first = slot._k === undefined;
     slot._k = key;
     slot.innerHTML = '';
-    const b = h('button', 'sg-eng-mpips', null, slot); b.type = 'button'; b.setAttribute('aria-label', '国策');
-    for (let i = 0; i < EE.CFG.missions.slots; i++) { const m = act[i]; const p = h('i', m ? 'is-on' : '', null, b); if (m) p.style.setProperty('--v', clamp(m.progress.need ? m.progress.cur / m.progress.need : 0, 0.12, 1).toFixed(2)); }
-    if (offers) h('b', null, String(offers), b);
+    const b = h('button', 'sg-btn k-icon sg-eng-mpips', '<span class="sg-ib-face">' + SG.UIIcons.svg('missions') + '</span><span class="sg-ib-lbl">国策</span><span class="sg-eng-mp"></span>', slot); b.type = 'button'; b.setAttribute('aria-label', '国策');
+    for (let i = 0; i < EE.CFG.missions.slots; i++) { const m = act[i]; const p = h('i', m ? 'is-on' : '', null, b.lastChild); if (m) p.style.setProperty('--v', clamp(m.progress.need ? m.progress.cur / m.progress.need : 0, 0.12, 1).toFixed(2)); }
+    if (offers) h('span', 'sg-badge', String(offers), b);
     b.addEventListener('click', () => { const s = strat(); if (s && s.busy) return; if (s && s.do) s.do(() => missions()); else missions(); });
     try { UI().tip(b, () => '<b>国策</b>　受命 ' + act.length + ' / ' + EE.CFG.missions.slots + (offers ? '<br>朝议有 ' + offers + ' 项建议' : '') + act.map(m => '<br>' + esc(m.name) + '：' + esc(m.text) + '（余 ' + m.left + ' 月）').join('')); } catch (e) { /* 忽略 */ }
     slot.classList.remove('sg-hidden');
@@ -1224,8 +1217,8 @@ html.sg-short .sg-missions { display: none; }
 .sg-eng-dip-l .sg-seg { align-self: flex-start; }
 .sg-eng-dip-l .sg-eng-list { flex: 1; }
 .sg-eng-rel { display: inline-flex; align-items: center; gap: 6px; }
-.sg-eng-relbar { position: relative; display: inline-block; width: 64px; height: 8px; border-radius: 4px; background: rgba(36, 26, 33, .16); }
-.sg-eng-relbar::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1.5px; background: var(--ink-2); }
+.sg-eng-relbar { position: relative; display: inline-block; width: 64px; height: 8px; border-radius: 4px; background: rgba(150, 180, 160, .096); }
+.sg-eng-relbar::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1.5px; background: var(--jd-0); }
 .sg-eng-relbar > i { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--c); left: var(--l); width: var(--w); }
 .sg-eng-dip-head { display: flex; align-items: center; gap: 10px; }
 .sg-eng-dip-head > span:nth-child(2) { flex: 1; min-width: 0; }
@@ -1235,16 +1228,16 @@ html.sg-short .sg-missions { display: none; }
 .sg-eng-dip-rel small { display: block; font-family: var(--f-body); font-size: max(var(--fs-min), .8rem); font-weight: 400; margin-top: 2px; }
 .sg-eng-mood { font-size: max(var(--fs-min), .92rem); color: var(--ink-2); font-style: italic; }
 .sg-eng-acts-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.sg-eng-act { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 56px; padding: 3px 4px; border: 0; border-radius: 8px; cursor: pointer; font: inherit; color: var(--ink); background: linear-gradient(180deg, #fffaf0, #f6ead0); box-shadow: inset 0 0 0 1.5px rgba(36, 26, 33, .7), 0 2px 0 rgba(90, 60, 30, .3); }
+.sg-eng-act { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 56px; padding: 3px 4px; border: 0; border-radius: 8px; cursor: pointer; font: inherit; color: var(--ink); background: linear-gradient(180deg, #0d2220, #112b28); box-shadow: inset 0 0 0 1.5px rgba(8, 29, 27, .7), 0 2px 0 rgba(14, 47, 45, .3); }
 .sg-eng-act b { font-family: var(--f-display); font-weight: 400; font-size: 1.05rem; letter-spacing: .04em; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .sg-eng-act b .ico { width: 20px; height: 20px; }
 html.sg-en .sg-eng-act b { font-size: .92rem; white-space: normal; text-align: center; line-height: 1.1; }
 html.sg-en .sg-eng-act b .ico { flex: none; }
 .sg-eng-act small { font-size: max(var(--fs-min), .76rem); color: var(--ink-3); white-space: nowrap; }
-.sg-eng-act.is-on { background: #fff2d2; box-shadow: inset 0 0 0 2.5px var(--zhu), 0 2px 0 rgba(90, 60, 30, .3); }
+.sg-eng-act.is-on { background: #102926; box-shadow: inset 0 0 0 2.5px var(--zhu), 0 2px 0 rgba(14, 47, 45, .3); }
 .sg-eng-act.is-off b, .sg-eng-act.is-off small { opacity: .55; }
 .sg-eng-act:focus-visible { outline: 3px solid var(--zhu); outline-offset: 1px; }
-.sg-eng-cfg { display: flex; flex-direction: column; gap: 5px; padding: 6px 8px; border-radius: 6px; background: rgba(36, 26, 33, .05); }
+.sg-eng-cfg { display: flex; flex-direction: column; gap: 5px; padding: 6px 8px; border-radius: 6px; background: rgba(150, 180, 160, .03); }
 .sg-eng-cfg .sg-eng-remember { min-height: 40px; }
 .sg-eng-cfg .sg-slider { flex: 1; }
 .sg-eng-dip-res { padding: 5px 10px; border-radius: 6px; font-size: max(var(--fs-min), .95rem); line-height: 1.5; background: rgba(46, 110, 58, .14); box-shadow: inset 3px 0 0 var(--good); }
@@ -1396,14 +1389,14 @@ html.sg-short .sg-eng-dip-rel { font-size: 1.3rem; }
   CSS.push(`
 /* ---- 关系 ---- */
 .sg-eng-bonds { display: flex; flex-direction: column; gap: 8px; }
-.sg-eng-bond { display: grid; grid-template-columns: 54px auto minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; min-height: 56px; padding: 6px 10px; border-radius: 6px; background: rgba(255, 250, 238, .62); box-shadow: inset 0 0 0 1.5px rgba(160, 120, 70, .5), 0 2px 0 rgba(90, 60, 30, .2); }
+.sg-eng-bond { display: grid; grid-template-columns: 54px auto minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; min-height: 56px; padding: 6px 10px; border-radius: 6px; background: rgba(14, 35, 32, .9); box-shadow: inset 0 0 0 1.5px rgba(124, 116, 80, .36), 0 2px 0 rgba(14, 47, 45, .2); }
 .sg-eng-bond svg.ln { width: 54px; height: 22px; display: block; }
 .sg-eng-bond-main { min-width: 0; }
 .sg-eng-bond-main b { font-family: var(--f-display); font-weight: 400; font-size: 1.12rem; }
 .sg-eng-bond-main small { display: block; font-size: max(var(--fs-min), .82rem); color: var(--ink-3); line-height: 1.4; }
 .sg-eng-bond-aff { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: max(var(--fs-min), .8rem); color: var(--ink-3); white-space: nowrap; }
 .sg-eng-bond-aff .sg-eng-relbar { width: 72px; }
-.sg-eng-bondkey { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 12px; padding-top: 8px; border-top: 1px dashed rgba(160, 120, 70, .45); font-size: max(var(--fs-min), .8rem); color: var(--ink-3); }
+.sg-eng-bondkey { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 12px; padding-top: 8px; border-top: 1px dashed rgba(124, 116, 80, .324); font-size: max(var(--fs-min), .8rem); color: var(--ink-3); }
 .sg-eng-bondkey span { display: inline-flex; align-items: center; gap: 4px; }
 .sg-eng-bondkey svg { width: 30px; height: 12px; }
 `);
@@ -1464,34 +1457,34 @@ html.sg-short .sg-eng-dip-rel { font-size: 1.3rem; }
 /* ---- 功业堂 ---- */
 .sg-eng-hall .sg-page { display: flex; flex-direction: column; gap: 8px; }
 .sg-eng-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; }
-.sg-eng-feat { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; align-items: center; padding: 6px 8px; border-radius: 6px; background: rgba(255, 250, 238, .5); box-shadow: inset 0 0 0 1.5px rgba(160, 120, 70, .4); }
-.sg-eng-feat.is-done { background: rgba(255, 244, 220, .95); box-shadow: inset 0 0 0 1.5px var(--zhu), 0 2px 0 rgba(90, 60, 30, .2); }
-.sg-eng-feat-seal { grid-row: 1 / span 2; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 7px; font-family: var(--f-display); font-size: 1.25rem; line-height: 1; color: rgba(36, 26, 33, .35); border: 2px dashed rgba(36, 26, 33, .3); }
-.sg-eng-feat.is-done .sg-eng-feat-seal { color: #fff3e2; background: var(--zhu); border: 2px solid var(--zhu-lo); transform: rotate(-4deg); box-shadow: inset 0 0 0 1.5px rgba(255, 240, 220, .5); }
+.sg-eng-feat { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; align-items: center; padding: 6px 8px; border-radius: 6px; background: rgba(14, 35, 32, .9); box-shadow: inset 0 0 0 1.5px rgba(124, 116, 80, .288); }
+.sg-eng-feat.is-done { background: rgba(15, 39, 36, .95); box-shadow: inset 0 0 0 1.5px var(--zhu), 0 2px 0 rgba(14, 47, 45, .2); }
+.sg-eng-feat-seal { grid-row: 1 / span 2; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 7px; font-family: var(--f-display); font-size: 1.25rem; line-height: 1; color: rgba(246, 236, 214, .75); border: 2px dashed rgba(8, 29, 27, .3); }
+.sg-eng-feat.is-done .sg-eng-feat-seal { color: #fff3e2; background: var(--zhu); border: 2px solid var(--zhu-lo); transform: rotate(-4deg); box-shadow: inset 0 0 0 1.5px rgba(124, 116, 80, .36); }
 .sg-eng-feat.is-medal:not(.is-done) .sg-eng-feat-seal { color: var(--gold-lo); border: 2px solid var(--gold-lo); }
 .sg-eng-feat b { font-family: var(--f-display); font-weight: 400; font-size: 1.06rem; letter-spacing: .04em; line-height: 1.2; }
 .sg-eng-feat small { grid-column: 2; font-size: max(var(--fs-min), .78rem); color: var(--ink-3); line-height: 1.35; }
-.sg-eng-sech { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; font-family: var(--f-display); font-size: 1.12rem; letter-spacing: .14em; color: var(--ink-2); border-bottom: 1.5px solid rgba(160, 120, 70, .45); padding-bottom: 2px; }
+.sg-eng-sech { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; font-family: var(--f-display); font-size: 1.12rem; letter-spacing: .14em; color: var(--ink-2); border-bottom: 1.5px solid rgba(124, 116, 80, .324); padding-bottom: 2px; }
 .sg-eng-sech small { font-family: var(--f-body); font-size: max(var(--fs-min), .8rem); letter-spacing: 0; color: var(--ink-3); }
-.sg-eng-rank { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font-family: var(--f-num); font-size: 1.05rem; font-weight: 700; color: var(--ink); background: rgba(36, 26, 33, .1); }
-.sg-eng-rank.r1 { background: var(--gold); box-shadow: inset 0 0 0 2px var(--gold-lo); } .sg-eng-rank.r2 { background: #cfd6dd; } .sg-eng-rank.r3 { background: #d9a36a; }
+.sg-eng-rank { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font-family: var(--f-num); font-size: 1.05rem; font-weight: 700; color: var(--ink); background: rgba(150, 180, 160, .06); }
+.sg-eng-rank.r1 { background: var(--gold); box-shadow: inset 0 0 0 2px var(--gold-lo); } .sg-eng-rank.r2 { background: #13312d; } .sg-eng-rank.r3 { background: #d9a36a; }
 .sg-eng-spark { width: 72px; height: 26px; flex: none; }
 .sg-eng-tiles { display: flex; flex-wrap: wrap; gap: 6px; }
-.sg-eng-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 74px; padding: 5px 2px 3px; border-radius: 6px; background: rgba(255, 250, 238, .6); box-shadow: inset 0 0 0 1.5px rgba(160, 120, 70, .45); font-size: max(var(--fs-min), .78rem); text-align: center; line-height: 1.25; }
+.sg-eng-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 74px; padding: 5px 2px 3px; border-radius: 6px; background: rgba(14, 35, 32, .9); box-shadow: inset 0 0 0 1.5px rgba(124, 116, 80, .324); font-size: max(var(--fs-min), .78rem); text-align: center; line-height: 1.25; }
 .sg-eng-tile .ico, .sg-eng-tile .sg-frame { width: 40px; height: 40px; }
 .sg-eng-tile.is-unk { opacity: .5; }
 .sg-eng-tile.is-unk .ico { filter: grayscale(1) brightness(.6); }
 .sg-eng-nums { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.sg-eng-nums > div { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 4px; border-radius: 6px; background: rgba(255, 250, 238, .6); box-shadow: inset 0 0 0 1.5px rgba(160, 120, 70, .45); font-size: max(var(--fs-min), .8rem); color: var(--ink-3); }
+.sg-eng-nums > div { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 4px; border-radius: 6px; background: rgba(14, 35, 32, .9); box-shadow: inset 0 0 0 1.5px rgba(124, 116, 80, .324); font-size: max(var(--fs-min), .8rem); color: var(--ink-3); }
 .sg-eng-nums b { font-family: var(--f-num); font-size: 1.35rem; color: var(--ink); line-height: 1.1; }
 .sg-eng-cal { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; }
-.sg-eng-cal > span { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 1px; min-height: 44px; padding: 3px 1px; border-radius: 5px; background: rgba(36, 26, 33, .06); font-size: max(var(--fs-min), .74rem); color: var(--ink-3); text-align: center; line-height: 1.2; }
+.sg-eng-cal > span { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 1px; min-height: 44px; padding: 3px 1px; border-radius: 5px; background: rgba(150, 180, 160, .036); font-size: max(var(--fs-min), .74rem); color: var(--ink-3); text-align: center; line-height: 1.2; }
 .sg-eng-cal > span.is-on { background: rgba(232, 181, 74, .35); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--gold-lo); }
 .sg-eng-cal > span.is-now { box-shadow: inset 0 0 0 2px var(--zhu); }
 .sg-eng-cal b { font-family: var(--f-num); font-size: max(var(--fs-min), .85rem); }
 .sg-eng-conds { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px; }
-.sg-eng-cond { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 6px; background: rgba(255, 250, 238, .55); box-shadow: inset 0 0 0 1.5px rgba(160, 120, 70, .45); font-size: max(var(--fs-min), .88rem); line-height: 1.35; }
-.sg-eng-cond i { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 6px; font-style: normal; font-family: var(--f-display); color: rgba(36, 26, 33, .4); border: 2px dashed rgba(36, 26, 33, .3); }
+.sg-eng-cond { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 6px; background: rgba(14, 35, 32, .9); box-shadow: inset 0 0 0 1.5px rgba(124, 116, 80, .324); font-size: max(var(--fs-min), .88rem); line-height: 1.35; }
+.sg-eng-cond i { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 6px; font-style: normal; font-family: var(--f-display); color: rgba(246, 236, 214, .75); border: 2px dashed rgba(8, 29, 27, .3); }
 .sg-eng-cond.is-ok i { color: #fff3e2; background: var(--good); border: 2px solid var(--good); }
 .sg-eng-cond small { display: block; color: var(--ink-3); font-size: max(var(--fs-min), .78rem); }
 html.sg-short .sg-eng-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
@@ -1662,7 +1655,7 @@ html.sg-short .sg-eng-vic-t { font-size: 1.6rem; }
           const grid = h('div', 'sg-eng-grid', null, P);
           for (const a of xs) {
             const def = d.achievements.find(x => x.id === a.id) || {}, m = md[a.id];
-            h('div', 'sg-eng-feat' + (a.done ? ' is-done' : '') + (m ? ' is-medal' : ''), '<span class="sg-eng-feat-seal">' + esc(glyph(a.name)) + '</span><b>' + esc(a.name) + '</b>' +
+            h('div', 'sg-eng-feat' + (a.done ? ' is-done' : '') + (m ? ' is-medal' : ''), '<span class="sg-eng-med">' + icon(ACH_ICO[String(def.cond || '').split(':')[0]] || CAT_ICO[a.cat] || 'trophy', 52) + '</span><b>' + esc(a.name) + '</b>' +
               '<small>' + esc(achDesc(def)) + ' · 声望 +' + a.prestige + (a.done && a.month ? ' · ' + ymText(a.month) : '') + (m ? ' · <span style="color:var(--gold-lo)" class="sg-keepc">勋章 ×' + (m.n | 0) + '</span>' : '') + '</small>', grid);
           }
         }
@@ -1710,7 +1703,7 @@ html.sg-short .sg-eng-vic-t { font-size: 1.6rem; }
           for (const ev of d.events) { const seen = evs.has(ev.id); h('span', 'sg-eng-tile' + (seen ? '' : ' is-unk'), evIcon(ev.icon, 40) + '<span>' + (seen ? esc(ev.name) : '？？') + '</span>', te); }
           sech('名胜', L('sites').length + ' / ' + d.sites.length, P);
           const ts = h('div', 'sg-eng-tiles', null, P), sts = new Set(L('sites'));
-          for (const s of d.sites) { const seen = sts.has(s.id), T = SITE_T[s.type] || SITE_T.wild; h('span', 'sg-eng-tile' + (seen ? '' : ' is-unk'), '<span class="sg-eng-glyph" style="--gc:' + T[2] + '">' + T[1] + '</span><span>' + (seen ? esc(s.name) : '？？') + '</span>', ts); }
+          for (const s of d.sites) { const seen = sts.has(s.id), T = SITE_T[s.type] || SITE_T.wild; h('span', 'sg-eng-tile' + (seen ? '' : ' is-unk'), '<span class="sg-eng-med">' + icon(SITE_ICO[s.type] || 'explore', 44) + '</span><span>' + (seen ? esc(s.name) : '？？') + '</span>', ts); }
           if (L('items').length && SG.Items && SG.Items.get) {
             sech('宝物', '见过 ' + L('items').length + ' 件', P);
             const ti = h('div', 'sg-eng-tiles', null, P);
@@ -1731,7 +1724,7 @@ html.sg-short .sg-eng-vic-t { font-size: 1.6rem; }
         for (const ev of d.events) { const seen = evSeen[ev.id] !== undefined; h('span', 'sg-eng-tile' + (seen ? '' : ' is-unk'), evIcon(ev.icon, 40) + '<span>' + (seen ? esc(ev.name) : '？？') + '</span>', te); }
         sech('名胜', g.engage.visited.length + ' / ' + sitesHere.length, P);
         const ts = h('div', 'sg-eng-tiles', null, P);
-        for (const s of sitesHere) { const seen = g.engage.visited.indexOf(s.id) >= 0, T = SITE_T[s.type] || SITE_T.wild; h('span', 'sg-eng-tile' + (seen ? '' : ' is-unk'), '<span class="sg-eng-glyph" style="--gc:' + T[2] + '">' + T[1] + '</span><span>' + esc(s.name) + '</span>', ts); }
+        for (const s of sitesHere) { const seen = g.engage.visited.indexOf(s.id) >= 0, T = SITE_T[s.type] || SITE_T.wild; h('span', 'sg-eng-tile' + (seen ? '' : ' is-unk'), '<span class="sg-eng-med">' + icon(SITE_ICO[s.type] || 'explore', 44) + '</span><span>' + esc(s.name) + '</span>', ts); }
         if (col) {
           sech('宝物', col.seen + ' / ' + col.total + ' · 已有 ' + col.owned, P);
           const ti = h('div', 'sg-eng-tiles', null, P);
@@ -1751,12 +1744,12 @@ html.sg-short .sg-eng-vic-t { font-size: 1.6rem; }
         const v = EE.victory(f);
         win.setInfo('统一天下之外的几条路 · 条件齐备并保持 ' + v.hold + ' 个月即成');
         sech('霸业', '据有天下所有城池', P);
-        h('div', 'sg-eng-conds', '<div class="sg-eng-cond' + (g.cityCount(f) === g.cities.length ? ' is-ok' : '') + '"><i>' + (g.cityCount(f) === g.cities.length ? '✓' : '') + '</i><span>城池 ' + g.cityCount(f) + ' / ' + g.cities.length + '</span></div>', P);
+        h('div', 'sg-eng-conds', '<div class="sg-eng-cond' + (g.cityCount(f) === g.cities.length ? ' is-ok' : '') + '"><i>' + (g.cityCount(f) === g.cities.length ? '✓' : '○') + '</i><span>城池 ' + g.cityCount(f) + ' / ' + g.cities.length + '</span></div>', P);
         for (const kind of ['wangdao', 'tianming', 'wanguo']) {
           const x = v[kind]; if (!x) continue;
           const rows = condRows(kind, x), ok = rows.filter(r => r[0]).length;
           sech(VIC[kind].name, x.done !== null ? '已成（' + ymText(x.done) + '）' : ok + ' / ' + rows.length + (x.run ? ' · 已保持 ' + x.run + ' / ' + v.hold + ' 个月' : ''), P);
-          h('div', 'sg-eng-conds', rows.map(r => '<div class="sg-eng-cond' + (r[0] ? ' is-ok' : '') + '"><i>' + (r[0] ? '✓' : '') + '</i><span>' + esc(r[1]) + (r[2] ? '<small>' + esc(r[2]) + '</small>' : '') + '</span></div>').join(''), P);
+          h('div', 'sg-eng-conds', rows.map(r => '<div class="sg-eng-cond' + (r[0] ? ' is-ok' : '') + '"><i>' + (r[0] ? '✓' : '○') + '</i><span>' + esc(r[1]) + (r[2] ? '<small>' + esc(r[2]) + '</small>' : '') + '</span></div>').join(''), P);
         }
       }
       draw(tab);
@@ -1882,7 +1875,7 @@ html.sg-short .sg-eng-ledger .sg-bbar { min-width: 20px; }
     const now = mine ? projNow(c) : null;
     if (now) parts.push('<b>营建</b><span class="t">' + esc(now.name) + '</span>' + UI().brushBar(now.v, 'var(--jade)') + '<span>' + now.months + ' 月</span>');
     const done = EE.projects(c);
-    if (done.length) parts.push((now ? '' : '<b>营建</b>') + '<span class="sg-eng-seals">' + done.slice(0, now ? 4 : 9).map(id => { const p = projDef(id); return p ? '<span class="sg-eng-pseal" title="' + esc(EE.projectName(id, famOf(c))) + '" style="--tc:' + (PROJ_COL[p.anchor] || 'var(--ochre)') + '">' + esc(SG.I18n && SG.I18n.isEn && SG.I18n.isEn() ? glyph(x.name) : p.name.charAt(p.name.length > 2 ? 2 : 0)) + '</span>' : ''; }).join('') + '</span>');
+    if (done.length) parts.push((now ? '' : '<b>营建</b>') + '<span class="sg-eng-seals">' + done.slice(0, now ? 4 : 9).map(id => { const p = projDef(id); return p ? '<span class="sg-eng-pseal" title="' + esc(EE.projectName(id, famOf(c))) + '" style="--tc:' + (PROJ_COL[p.anchor] || 'var(--ochre)') + '">' + icon(PROJ_ICO[id] || 'build', 30) + '</span>' : ''; }).join('') + '</span>');
     if (mine) {
       const cv = EE.caravans(c.owner).filter(x => x.from === c.id && !x.back).length, ex = EE.expeditions(c.owner).filter(x => x.from === c.id && !x.back).length;
       if (cv) parts.push(icon('caravan', 18) + '<span title="在途的商队"><span class="w">商队 </span>' + cv + '</span>');

@@ -7,7 +7,7 @@
  *
  * 游戏的季节：正月–三月春，四–六月夏，七–九月秋，十–十二月冬（shell.js SEASON）。
  * 天气层是 #app 里 3D 画布之上的一张 2D 画布（不接收指针），水墨笔意：花瓣带淡红描边、雨是斜的淡墨线、
- * 落叶是赤 / 金的叶形带叶脉、雪是带灰边的白点。设置「季节粒子」关、界面动效「精简 / 关」或减少动态时不画。
+ * 落叶是赤 / 金的叶形带叶脉、雪是柔边的白点（近的大而虚，远的小而淡）。设置「季节粒子」关、界面动效「精简 / 关」或减少动态时不画。
  */
 (function () {
   'use strict';
@@ -24,10 +24,10 @@
   // 每月的天气概率 { kind: 权重 }（余下为无天气）
   const WEATHER = [
     null,
-    { petals: 0.35, snow: 0.3 }, { petals: 0.7, rain: 0.15 }, { petals: 0.45, rain: 0.3 },
+    { petals: 0.6 }, { petals: 0.7, rain: 0.15 }, { petals: 0.45, rain: 0.3 },
     { rain: 0.45, petals: 0.15 }, { rain: 0.55 }, { rain: 0.5 },
-    { rain: 0.25, leaves: 0.25 }, { leaves: 0.6, rain: 0.15 }, { leaves: 0.7 },
-    { snow: 0.35, leaves: 0.35 }, { snow: 0.7 }, { snow: 0.8 },
+    { rain: 0.2, leaves: 0.45 }, { leaves: 0.6, rain: 0.15 }, { leaves: 0.7 },
+    { snow: 0.6 }, { snow: 0.7 }, { snow: 0.8 },
   ];
   const COUNT = { petals: 48, rain: 150, leaves: 36, snow: 140 };
 
@@ -91,11 +91,11 @@
       return;
     }
     if (kind === 'snow') {
-      const r = 2.3 * p.s * k;
-      cx.fillStyle = 'rgba(255, 255, 255, .96)';
-      cx.strokeStyle = 'rgba(52, 58, 74, .5)';
-      cx.lineWidth = 1 * k;
-      cx.beginPath(); cx.arc(p.x, p.y, r, 0, Math.PI * 2); cx.fill(); cx.stroke();
+      // 柔边的雪：远（小）的淡而小，近（大）的大而虚；不描边（描边的白点像撒了一地珠子）
+      const near = Math.max(0, p.s - 1.25) / 0.55, r = (1.0 + p.s * 0.75 + near * 1.8) * k, a0 = 0.34 + p.s * 0.26 - near * 0.28;
+      const g = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 1.7);
+      g.addColorStop(0, 'rgba(255, 255, 255, ' + a0.toFixed(2) + ')'); g.addColorStop(0.45, 'rgba(255, 255, 255, ' + (a0 * 0.8).toFixed(2) + ')'); g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      cx.fillStyle = g; cx.beginPath(); cx.arc(p.x, p.y, r * 1.7, 0, Math.PI * 2); cx.fill();
       return;
     }
     cx.save();
@@ -123,7 +123,7 @@
 
   function step(dt, visible) {
     const cv = canvas(); if (!cv) return;
-    const on = visible && _want !== 'none' && allowed();
+    const on = visible && _want !== 'none' && allowed() && !(_want === 'snow' && SG.PaintMap && SG.PaintMap.active && SG.PaintMap.balmy);
     if (on !== _shown) { _shown = on; cv.style.opacity = on ? '1' : '0'; _offT = 0; }
     if (!on) {
       // 关掉后再画 0.7 秒（CSS 淡出），然后清空、停画
@@ -173,6 +173,7 @@
     },
     force(kind) { _force = kind || null; _key = -1; },
     forceMonth(m) { _forceMonth = m || null; _key = -1; },
+    month: () => monthNow(),
     get current() { return { weather: _want, season: _cur.slice(), shown: _shown }; },
     tick(dt, game) {
       const S = SG.Gfx && SG.Gfx.season;

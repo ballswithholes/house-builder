@@ -633,8 +633,8 @@
     const sig = list[0];
     // 第八版：招式名悬停 / 长按显示说明
     const tipA = sp => sp.desc && SG.UI && SG.UI.tipAttr ? SG.UI.tipAttr('<b>「' + esc(sp.name) + '」</b><br>' + esc(sp.desc)) : '';
-    const head = '<div>必杀 <span style="color:' + uiColor(sig) + '"' + tipA(sig) + '>「' + esc(sig.name) + '」</span>' +
-      (usedIn(u, sig) ? '<span class="sg-muted">　已施展</span>' : '<span class="sg-good">　未施展</span>') + '</div>';
+    const head = '<div class="sg-bc-sp"><span style="color:' + uiColor(sig) + '"' + tipA(sig) + '>「' + esc(sig.name) + '」</span>' +
+      (usedIn(u, sig) ? '<span class="sg-muted">已施展</span>' : '<span class="sg-good">未施展</span>') + '</div>';
     if (list.length === 1) return head;
     // 习得的招式压成一行：可用的着色，已施展的灰显划线（情报卡在横屏手机上也不至过长）；宝具另起一行
     const line = arr => arr.map(sp => usedIn(u, sp)
@@ -840,7 +840,7 @@
 .sg-spcut-dim{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.1),rgba(0,0,0,.6));opacity:0;animation:sg-spcut-dim var(--dur) ease forwards;}
 .sg-spcut-band{position:absolute;left:-12%;right:-12%;top:50%;height:clamp(92px,30vh,230px);margin-top:calc(clamp(92px,30vh,230px) / -2);
   transform:skewY(-6deg) scaleY(0);transform-origin:50% 50%;
-  background:linear-gradient(90deg,rgba(8,8,14,0) 0%,rgba(8,8,14,.93) 14%,rgba(14,12,20,.95) 50%,rgba(8,8,14,.93) 86%,rgba(8,8,14,0) 100%);
+  background:linear-gradient(90deg,rgba(150, 180, 160, 0) 0%,rgba(5, 14, 13, .93) 14%,rgba(7, 20, 19, .95) 50%,rgba(5, 14, 13, .93) 86%,rgba(150, 180, 160, 0) 100%);
   border-top:3px solid var(--c);border-bottom:3px solid var(--c);box-shadow:0 0 36px var(--cg),inset 0 0 60px rgba(0,0,0,.6);
   animation:sg-spcut-band var(--dur) cubic-bezier(.2,.9,.25,1) forwards;}
 .sg-spcut-band::before{content:"";position:absolute;inset:0;opacity:.35;
@@ -851,14 +851,14 @@
 .sg-spcut-row{position:absolute;left:0;right:0;top:50%;transform:translate(-40vw,-50%) skewY(-6deg);opacity:0;display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,40px);
   animation:sg-spcut-row var(--dur) cubic-bezier(.15,.85,.3,1) forwards;}
 .sg-spcut-face{flex:none;width:clamp(64px,20vh,150px);height:clamp(64px,20vh,150px);border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;
-  border:3px solid var(--c);box-shadow:0 0 22px var(--cg);background:radial-gradient(circle at 40% 35%,#3a3444,#14121a);
+  border:3px solid var(--c);box-shadow:0 0 22px var(--cg);background:radial-gradient(circle at 40% 35%,#3a3444,#0a1c1a);
   font:700 clamp(34px,11vh,84px)/1 "SG Brush","SG Kai","STKaiti","Kaiti SC","KaiTi","Songti SC","Noto Serif SC",serif,"WenQuanYi Zen Hei";color:#f5eddb;text-shadow:0 2px 6px rgba(0,0,0,.8);}
 .sg-spcut-face img,.sg-spcut-face .sg-portrait{width:100%;height:100%;display:block;object-fit:cover;}
 .sg-spcut-text{display:flex;flex-direction:column;align-items:flex-start;min-width:0;}
 .sg-spcut-who{font:600 clamp(13px,3.2vh,22px)/1.2 "SG Latin","SG Kai","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif,"WenQuanYi Zen Hei";color:#f5eddb;letter-spacing:.2em;opacity:.9;}
 .sg-spcut-name{font:700 clamp(34px,11vh,96px)/1.08 "SG Brush","SG Kai","STKaiti","Kaiti SC","KaiTi","Songti SC","Noto Serif SC",serif,"WenQuanYi Zen Hei";
   color:var(--c);letter-spacing:.08em;white-space:nowrap;
-  text-shadow:0 0 18px var(--cg),0 3px 0 rgba(0,0,0,.85),0 0 2px #fff;}
+  text-shadow:0 0 18px var(--cg),0 3px 0 rgba(0,0,0,.85),0 0 2px rgba(2, 16, 16, .85);}
 .sg-spcut-cry{font:500 clamp(12px,2.8vh,20px)/1.3 "SG Kai","STKaiti","Kaiti SC","KaiTi","Songti SC","Noto Serif SC",serif,"WenQuanYi Zen Hei";color:#e8dcc0;margin-top:.25em;max-width:62vw;}
 @keyframes sg-spcut-dim{0%{opacity:0}12%{opacity:1}80%{opacity:1}100%{opacity:0}}
 @keyframes sg-spcut-band{0%{transform:skewY(-6deg) scaleY(0)}12%{transform:skewY(-6deg) scaleY(1.08)}20%{transform:skewY(-6deg) scaleY(1)}80%{transform:skewY(-6deg) scaleY(1);opacity:1}100%{transform:skewY(-6deg) scaleY(0);opacity:0}}

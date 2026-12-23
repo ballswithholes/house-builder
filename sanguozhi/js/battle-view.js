@@ -513,12 +513,12 @@
 .sg-uinfo{position:absolute;left:0;bottom:.35em;transform:translateX(-50%);box-sizing:border-box;
   font:600 clamp(11px,calc(1.0vmin + .45vmax),16px)/1.2 "SG Latin","SG Kai","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif,"WenQuanYi Zen Hei";
   color:#f5eddb;white-space:nowrap;min-width:6.6em;padding:.3em .6em .45em 1.0em;text-align:center;
-  background:linear-gradient(180deg,rgba(34,31,42,.88),rgba(10,10,16,.82));
-  border:1px solid rgba(243,201,105,.42);border-radius:.55em;
+  background:linear-gradient(180deg,rgba(17, 46, 44, .88),rgba(6, 16, 16, .82));
+  border:1px solid rgba(124, 116, 80, .302);border-radius:.55em;
   box-shadow:0 .3em .9em rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.09);
   -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);text-shadow:0 1px 2px rgba(0,0,0,.7);
   transition:opacity .2s ease;}
-.sg-uinfo.cmd{border-color:rgba(243,201,105,.85);}
+.sg-uinfo.cmd{border-color:rgba(124, 116, 80, .612);}
 .sg-uinfo .sg-stripe{position:absolute;left:.25em;top:.25em;bottom:.25em;width:.34em;border-radius:.2em;
   box-shadow:0 0 .4em rgba(255,255,255,.18);}
 .sg-uinfo .sg-star{color:#f3c969;margin-right:.18em;}
@@ -526,27 +526,27 @@
 .sg-uinfo .sg-bar{height:.36em;margin-top:.26em;background:rgba(0,0,0,.5);border-radius:.2em;overflow:hidden;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);}
 .sg-uinfo .sg-bar>i{display:block;height:100%;border-radius:.2em;transition:width .35s ease;}
-.sg-uinfo.sel{border-color:rgba(255,226,140,.95);box-shadow:0 .3em .9em rgba(0,0,0,.38),0 0 0 1px rgba(243,201,105,.35),inset 0 1px 0 rgba(255,255,255,.09);}
+.sg-uinfo.sel{border-color:rgba(124, 116, 80, .684);box-shadow:0 .3em .9em rgba(0,0,0,.38),0 0 0 1px rgba(124, 116, 80, .252),inset 0 1px 0 rgba(255,255,255,.09);}
 /* 第六版：第三方（贼寇 / 隐士 / 商队）与伏兵的名牌、地图标记 */
 .sg-uinfo .sg-utag{display:inline-block;font-size:.72em;line-height:1.25;padding:0 .28em;margin-right:.3em;border-radius:.25em;vertical-align:.08em;
   color:#1b130a;background:#e0a040;box-shadow:0 0 0 1px rgba(0,0,0,.35);font-family:var(--f-brush,inherit);}
 .sg-uinfo .sg-utag.hid{background:#5e7a5a;color:#eef3e4;}
-.sg-uinfo.side2{border-color:rgba(224,160,64,.6);}
+.sg-uinfo.side2{border-color:rgba(124, 116, 80, .432);}
 .sg-uinfo.hid{opacity:.78;border-style:dashed;}
 .sg-bmark{position:absolute;left:0;top:0;transform:translate(-50%,-100%);pointer-events:none;z-index:-25;display:flex;align-items:center;gap:.3em;
   font:600 clamp(11px,calc(.9vmin + .4vmax),15px)/1.1 "SG Kai","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;color:#f5eddb;white-space:nowrap;
   text-shadow:0 1px 2px rgba(0,0,0,.8);}
 .sg-bmark b{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:.3em;font-family:var(--f-brush,inherit);font-size:1.15em;
-  color:#fff7e6;background:var(--c);border:1px solid rgba(255,240,200,.7);box-shadow:0 .2em .6em rgba(0,0,0,.45),inset 0 0 .4em rgba(0,0,0,.35);
+  color:#fff7e6;background:var(--c);border:1px solid rgba(124, 116, 80, .504);box-shadow:0 .2em .6em rgba(0,0,0,.45),inset 0 0 .4em rgba(0,0,0,.35);
   animation:sgBmark 1.6s ease-in-out infinite;}
-.sg-bmark span{padding:.12em .4em;border-radius:.3em;background:rgba(12,10,8,.72);border:1px solid rgba(243,201,105,.35);}
+.sg-bmark span{padding:.12em .4em;border-radius:.3em;background:rgba(5, 13, 12, .72);border:1px solid rgba(124, 116, 80, .252);}
 @keyframes sgBmark{0%,100%{transform:translateY(0)}50%{transform:translateY(-.18em)}}
 .sg-side2{color:#e0a040;}
 .sg-postag{color:#e8c25a;}
 .sg-scout{display:flex;flex-direction:column;gap:.5em;text-align:left;}
 .sg-scout-row{display:flex;gap:.65em;align-items:flex-start;line-height:1.45;}
 .sg-scout-row>b{flex:none;display:inline-grid;place-items:center;width:1.75em;height:1.75em;margin-top:-.1em;border-radius:.3em;
-  font-family:var(--f-brush,inherit);font-weight:400;color:#fff3dc;background:var(--v6-zhu,#a3301e);box-shadow:inset 0 0 0 1px rgba(255,230,180,.35),0 .1em .3em rgba(0,0,0,.4);}
+  font-family:var(--f-brush,inherit);font-weight:400;color:#fff3dc;background:var(--v6-zhu,#a3301e);box-shadow:inset 0 0 0 1px rgba(124, 116, 80, .252),0 .1em .3em rgba(0,0,0,.4);}
 .sg-scout-row.k-band>b{background:#8a5a2b;}
 .sg-scout-row.k-enc>b{background:var(--v6-gold,#d6b26a);color:#1b130a;}
 .sg-scout-row.k-hint>b{background:#5e7a5a;}
@@ -4881,7 +4881,7 @@ void main() {
 .sg-spfx-flash{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;}
 .sg-uinfo .sg-spbs{position:absolute;right:-.45em;top:-.62em;display:flex;gap:.12em;pointer-events:none;}
 .sg-uinfo .sg-spb{display:block;padding:0 .26em;border-radius:.3em;font-size:.7em;line-height:1.35;font-weight:700;
-  color:#14121a;text-shadow:none;box-shadow:0 0 .35em rgba(0,0,0,.55);}
+  color:#f6ecd6;text-shadow:none;box-shadow:0 0 .35em rgba(0,0,0,.55);}
 `;
     (document.head || document.documentElement).appendChild(s);
   }

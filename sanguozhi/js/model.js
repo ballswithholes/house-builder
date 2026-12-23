@@ -124,7 +124,11 @@
 
   // C# 属性的替代
   // 第二版：经纬度 → 地图坐标与地形生成共用 SG.project（js/world-geo.js；中国本部与旧版公式完全相同）
-  SG.mapPos = function (c) { return SG.project ? SG.project(c.lon, c.lat) : { x: (c.lon - 100) * 5, y: (c.lat - 23) * 5.6 }; };
+  // 临水的城另有小小的位移，让城立在岸上而不骑在河上（SG.WorldGeo.shift；只影响画面，不影响经纬度与规则）
+  SG.mapPos = function (c) {
+    const p = SG.project ? SG.project(c.lon, c.lat) : { x: (c.lon - 100) * 5, y: (c.lat - 23) * 5.6 }, d = SG.WorldGeo && SG.WorldGeo.shift && c.key && SG.WorldGeo.shift[c.key];
+    return d ? { x: p.x + d[0], y: p.y + d[1] } : p;
+  };
   // 两城之间是否为海路（剧本 SeaLinks；地图据此画航线、行军沿航线前进）
   SG.linkIsSea = function (a, b) { const g = SG.G; return !!(g && g.seaLinks && g.seaLinks.has(Math.min(a, b) + '-' + Math.max(a, b))); };
   // 第四版：+ 提供者 cityDef（TITLES 驻军 garrison、ENGAGEMENT 城墙 / 地震；无提供者时为 0）
@@ -159,6 +163,17 @@
   }
 
   // ================================================================ GameState --
+  // 剧本里的一行城池 → 开局时的城（第五版：开局金粮见 Balance.Start；空城同样，攻下后是战利品）
+  function cityOfLine(line, id) {
+    const p = line.split('|'), St = Balance.Start;
+    const c = newCity({
+      id, key: p[0], name: p[1], lon: parseFloat(p[2]), lat: parseFloat(p[3]),
+      land: parseInt(p[4], 10), industry: parseInt(p[5], 10), town: parseInt(p[6], 10), population: parseInt(p[7], 10),
+      gold: parseInt(p[8], 10), food: parseInt(p[9], 10),
+    });
+    if (St) { c.gold = Math.max(Math.round(c.gold * St.GoldK), St.GoldMin); c.food = Math.max(Math.round(c.food * St.FoodK), St.FoodMin); }
+    return c;
+  }
   class GameState {
     constructor() {
       this.year = 0; this.month = 0;
@@ -182,18 +197,7 @@
       const g = new GameState();
       g.year = ScenarioData.StartYear; g.month = ScenarioData.StartMonth; g.seed = SG.Random.rangeInt(1, 999999);
       for (const line of ScenarioData.Cities) {
-        const p = line.split('|');
-        g.cities.push(newCity({
-          id: g.cities.length, key: p[0], name: p[1], lon: parseFloat(p[2]), lat: parseFloat(p[3]),
-          land: parseInt(p[4], 10), industry: parseInt(p[5], 10), town: parseInt(p[6], 10), population: parseInt(p[7], 10),
-          gold: parseInt(p[8], 10), food: parseInt(p[9], 10),
-        }));
-        // 第五版：开局金粮（Balance.Start；空城同样，攻下后是战利品）
-        if (Balance.Start) {
-          const c = g.cities[g.cities.length - 1], St = Balance.Start;
-          c.gold = Math.max(Math.round(c.gold * St.GoldK), St.GoldMin);
-          c.food = Math.max(Math.round(c.food * St.FoodK), St.FoodMin);
-        }
+        g.cities.push(cityOfLine(line, g.cities.length));
       }
       for (const line of ScenarioData.Factions) {
         const p = line.split('|');
@@ -549,13 +553,16 @@
       if (!scen) throw new Error('存档所用的剧本（' + sid + '）不存在，无法读取。');
       // 城池必须与剧本一致（连线、海路、文化都按剧本重建）
       const keys = new Set(scen.Cities.map(l => l.slice(0, l.indexOf('|'))));
-      if (d.cities.length !== keys.size || d.cities.some(c => !c || !keys.has(c.key))) throw new Error('存档与当前版本的剧本数据不符，无法读取。');
+      // 剧本后来在末尾加的城（第八版：世界剧本 196 → 220 城）：旧存档读入时补成空城，原有的编号不变
+      const have = new Set(d.cities.map(c => c && c.key));
+      if (have.size !== d.cities.length || d.cities.some((c, i) => !c || !keys.has(c.key) || c.id !== i)) throw new Error('存档与当前版本的剧本数据不符，无法读取。');
+      const added = scen.Cities.filter(l => !have.has(l.slice(0, l.indexOf('|')))).map((l, i) => cityOfLine(l, d.cities.length + i));
       SG.ScenarioData = scen;
       const g = new GameState();
       g.scenario = sid;
       g.year = d.year | 0; g.month = d.month | 0; g.player = d.player == null ? -1 : d.player | 0;
       g.tokens = d.tokens | 0; g.seed = d.seed | 0;
-      g.cities = d.cities.map(c => newCity(Object.assign({}, c, { links: [] })));
+      g.cities = d.cities.map(c => newCity(Object.assign({}, c, { links: [] }))).concat(added);
       g.generals = d.generals.map(x => newGeneral(x));
       g.factions = d.factions.map(x => newFaction(x));
       g.alliance = Array.isArray(d.alliance) ? d.alliance.slice() : [];

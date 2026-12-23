@@ -45,6 +45,9 @@
       this.autoFly = false;
       this.autoFlyMin = 60;
       this._fly = null;
+      this._glide = null;             // 平滑缩放（见 _stepGlide）
+      this.tilt = 0;                  // 立体地图里手动抬 / 压的俯角（度）
+      this._min = this.minDist; this._max = this.maxDist; this._lim = null; this._lens = null;
 
       this._pointers = new Map();     // pointerId → { x, y, button, type }
       this._pressing = false; this._dragging = false;
@@ -60,6 +63,7 @@
     // ------------------------------------------------------------ 公共接口 --
     focusMap(mapX, mapY, dist, instant) { this.focusWorld(SG.U(mapX, 0, mapY), dist, instant); }
     focusWorld(p, dist, instant) {
+      this._glide = null;
       if (dist === undefined) dist = -1;
       // 世界模式：远距离对焦改为平滑飞行
       if (!instant && this.autoFly) {
@@ -70,9 +74,11 @@
       this.desired.set(p.x, p.y || 0, p.z);
       if (dist > 0) this.desiredDistance = dist;
       if (instant) {
+        this._readLimit();
+        this.distance = this.desiredDistance = M.clamp(this.desiredDistance, this._min, this._max);
+        this._readLimit();
         this._clampDesired();
         this.target.copy(this.desired);
-        this.distance = this.desiredDistance = M.clamp(this.desiredDistance, this.minDist, this.maxDist);
         this._applyPose();
       }
     }
@@ -102,7 +108,8 @@
       const cam = this.camera;
       if (cam && cam.isPerspectiveCamera) {
         const far = on ? 1500 : 700;
-        if (cam.far !== far) { cam.far = far; cam.updateProjectionMatrix(); }
+        if (this._lens) this._lens.far = far;
+        else if (cam.far !== far) { cam.far = far; cam.updateProjectionMatrix(); }
       }
       this.desiredDistance = M.clamp(this.desiredDistance, this.minDist, this.maxDist);
     }
@@ -114,6 +121,7 @@
     }
     // 平滑飞行到地图坐标（远距离时先拉高再降落）。返回 Promise（到达或被中止时完成）
     flyTo(mapX, mapY, dist, opts) {
+      this._glide = null;
       opts = opts || {};
       this._endFly();
       const b = this.bounds;
@@ -161,27 +169,33 @@
       if (this.inputEnabled) this._keyboard(dt);
       const f = this._fly;
       if (f) {
+        this._readLimit();
         // 飞行：目标点按缓动曲线移动，距离 = 起止距离插值 + 中途抬高
         f.t = Math.min(1, f.t + dt / f.dur);
         const t = f.t, k = t * t * t * (t * (t * 6 - 15) + 10);
         this.target.lerpVectors(f.from, f.to, k);
-        this.distance = M.lerp(f.d0, f.d1, k) + f.arc * Math.sin(Math.PI * k);
+        this.distance = M.clamp(M.lerp(f.d0, f.d1, k) + f.arc * Math.sin(Math.PI * k), this._min, this._max);
         this.desired.copy(this.target);
-        this.desiredDistance = M.clamp(this.distance, this.minDist, this.maxDist);
+        this._clampDesired(); this.target.copy(this.desired);
+        this.desiredDistance = this.distance;
         this.yaw = M.lerpAngle(this.yaw, this.desiredYaw, 1 - Math.exp(-dt * 10));
         if (t >= 1) {
           this._fly = null;
-          this.distance = this.desiredDistance = f.d1;
+          this.distance = this.desiredDistance = M.clamp(f.d1, this._min, this._max);
           try { f.resolve(); } catch (e) { /* 忽略 */ }
         }
         this._applyPose();
         return;
       }
       const k = 1 - Math.exp(-dt * 10);
+      this._readLimit();
       this._clampDesired();
-      this.desiredDistance = M.clamp(this.desiredDistance, this.minDist, this.maxDist);
-      this.target.lerp(this.desired, k);
-      this.distance = M.lerp(this.distance, this.desiredDistance, k);
+      this.desiredDistance = M.clamp(this.desiredDistance, this._min, this._max);
+      if (this._glide) this._stepGlide(dt);
+      else {
+        this.target.lerp(this.desired, k);
+        this.distance = M.lerp(this.distance, this.desiredDistance, k);
+      }
       this.yaw = M.lerpAngle(this.yaw, this.desiredYaw, k);
       this._applyPose();
     }
@@ -202,10 +216,17 @@
     }
 
     // ------------------------------------------------------------ 内部 --
+    // 画中的天下（js/paint-map.js）：画里能看多近、多远，镜头不出画
+    _readLimit() {
+      const L = this._lim = SG.PaintMap && SG.PaintMap.active ? SG.PaintMap.limit(this) : null;
+      this._min = L ? L.min : this.minDist; this._max = L ? L.max : this.maxDist;
+    }
     _clampDesired() {
-      const b = this.bounds;
-      this.desired.x = M.clamp(this.desired.x, b.xMin, b.xMax);
-      this.desired.z = -M.clamp(-this.desired.z, b.yMin, b.yMax);
+      const b = this.bounds, L = this._lim;
+      let x0 = b.xMin, x1 = b.xMax, y0 = b.yMin, y1 = b.yMax;
+      if (L) { x0 = Math.min(Math.max(x0, L.x0), L.x1); x1 = Math.max(Math.min(x1, L.x1), L.x0); y0 = Math.min(Math.max(y0, L.z0), L.z1); y1 = Math.max(Math.min(y1, L.z1), L.z0); }
+      this.desired.x = M.clamp(this.desired.x, x0, x1);
+      this.desired.z = -M.clamp(-this.desired.z, y0, y1);
     }
     _currentPitch() {
       // 世界模式：pitchRefDist（130）以内与旧版（maxDist 130）完全相同，更远时每 10 单位再抬高约 0.8°（最多 6°）
@@ -216,12 +237,28 @@
     }
     // Quaternion.Euler(pitch, yaw, 0)：位置 = 目标 - 前方 × 距离
     _applyPose() {
-      const p = this._currentPitch() * M.deg2rad, y = this.yaw * M.deg2rad;
+      const P = SG.PaintMap && SG.PaintMap.active ? SG.PaintMap.pose(this) : null;
+      const p = (P ? P.pitch : this._currentPitch()) * M.deg2rad, y = (P ? P.yaw : this.yaw) * M.deg2rad;
       const fx = Math.sin(y) * Math.cos(p), fy = -Math.sin(p), fz = -Math.cos(y) * Math.cos(p); // three 坐标
-      const cam = this.camera;
-      cam.position.set(this.target.x - fx * this.distance, this.target.y - fy * this.distance, this.target.z - fz * this.distance);
+      const cam = this.camera, d = this.distance, D = P ? 1 / P.inv : d;
+      cam.position.set(this.target.x - fx * D, this.target.y - fy * D, this.target.z - fz * D);
       cam.up.set(0, 1, 0);
       cam.lookAt(this.target);
+      if (P || this._lens) {
+        // 长镜头：退得越远、视角越窄，对准的平面大小不变（退到极远就是画的平行投影）
+        const G = SG.Gfx, e = G.eyeCam || (G.eyeCam = new THREE.PerspectiveCamera(34, 1.78, 0.5, 700));
+        if (!this._lens) this._lens = { fov: cam.fov, near: cam.near, far: cam.far };
+        const L = this._lens;
+        cam.fov = P ? 2 * Math.atan(Math.tan(L.fov * M.deg2rad / 2) * d / D) / M.deg2rad : L.fov;
+        cam.near = P ? Math.max(L.near, D - 260) : L.near; cam.far = P ? D + 420 : L.far;
+        cam.updateProjectionMatrix();
+        e.position.set(this.target.x - fx * d, this.target.y - fy * d, this.target.z - fz * d); e.quaternion.copy(cam.quaternion);
+        e.fov = L.fov; e.aspect = cam.aspect; e.near = L.near; e.far = L.far; e.updateProjectionMatrix(); e.updateMatrixWorld();
+        G.eye = e.position;
+        const fog = G.scene && G.scene.fog;
+        if (fog) { if (!this._fog0) this._fog0 = [fog.near, fog.far]; fog.near = this._fog0[0] + D - d; fog.far = this._fog0[1] + D - d; if (!P) this._fog0 = null; }
+        if (!P) { this._lens = null; G.eyeCam = null; G.eye = null; }
+      }
       cam.updateMatrixWorld();
     }
 
@@ -257,7 +294,7 @@
         return;
       }
       this._pressing = true; this._dragging = false;
-      this._pressId = e.pointerId; this._pressX = e.clientX; this._pressY = e.clientY;
+      this._pressId = e.pointerId; this._pressX = e.clientX; this._pressY = e.clientY; this._rx = this._ry = undefined;
       this._lastGround = this.groundPoint(e.clientX, e.clientY);
       if (e.pointerType === 'mouse') e.preventDefault();
     }
@@ -279,7 +316,14 @@
         } else this._lastMid = g;
         return;
       }
-      if (this._pressing && e.pointerId === this._pressId) this._drag(e.clientX, e.clientY);
+      if (this._pressing && e.pointerId === this._pressId) {
+        // 立体地图：右键拖动 = 转动、俯仰
+        if (p.button === 2 && SG.PaintMap && SG.PaintMap.active && SG.PaintMap.want > 0.5) {
+          const dx = e.clientX - (this._rx === undefined ? this._pressX : this._rx), dy = e.clientY - (this._ry === undefined ? this._pressY : this._ry);
+          this._dragging = true; this._rx = e.clientX; this._ry = e.clientY;
+          this.desiredYaw += dx * 0.28; this.tilt = M.clamp(this.tilt + dy * 0.16, -14, 26);
+        } else this._drag(e.clientX, e.clientY);
+      }
     }
 
     _up(e, cancelled) {
@@ -326,6 +370,7 @@
       this._lastGround = this.groundPoint(x, y);
     }
     _pan(dx, dz) {
+      this._glide = null;
       this.desired.x += dx; this.desired.z += dz;
       this.target.x += dx; this.target.z += dz;
       this._applyPose();
@@ -348,9 +393,32 @@
       if (e.deltaMode === 1) steps = -e.deltaY / 3;          // 行
       else if (e.deltaMode === 2) steps = -e.deltaY * 3;     // 页
       else steps = -e.deltaY * (e.ctrlKey ? 0.03 : 0.01);    // 像素（ctrlKey = 触控板捏合）
-      steps = M.clamp(steps, -4, 4);
+      steps = M.clamp(steps, -2, 2);
       this._endFly();
-      this.desiredDistance *= Math.pow(0.88, steps);
+      this._readLimit();
+      this.desiredDistance = M.clamp(this.desiredDistance * Math.pow(0.84, steps), this._min, this._max);
+      this._glideAt(e.clientX, e.clientY);
+    }
+
+    // 滚轮 / 捏合缩放：距离走一根临界阻尼的弹簧（快慢都平滑），指针下的那一点不动
+    _glideAt(x, y) {
+      const g = this.groundPoint(x, y);
+      this._glide = { x, y, g, v: this._glide ? this._glide.v : 0 };
+    }
+    _stepGlide(dt) {
+      const z = this._glide, w = 11, to = Math.log(this.desiredDistance), n = Math.max(1, Math.ceil(dt / 0.008)), q = dt / n;
+      let l = Math.log(this.distance);
+      for (let i = 0; i < n; i++) { z.v += (w * w * (to - l) - 2 * w * z.v) * q; l += z.v * q; }
+      this.distance = M.clamp(Math.exp(l), this._min, this._max);
+      this._readLimit();
+      this._applyPose();
+      const b = z.g && this.groundPoint(z.x, z.y);
+      if (b) {
+        this.desired.x += z.g.x - b.x; this.desired.z += z.g.z - b.z;
+        this._clampDesired();
+        this.target.x = this.desired.x; this.target.z = this.desired.z;
+      }
+      if (Math.abs(to - l) < 4e-4 && Math.abs(z.v) < 2e-3) { this.distance = this.desiredDistance; this._glide = null; }
     }
 
     _key(e, down) {
@@ -371,12 +439,14 @@
       if (K.has('KeyW') || K.has('ArrowUp') || K.has('w') || K.has('W')) v += 1;
       if (K.has('KeyS') || K.has('ArrowDown') || K.has('s') || K.has('S')) v -= 1;
       if (h !== 0 || v !== 0) {
-        this._endFly();
+        this._endFly(); this._glide = null;
         // Quaternion.Euler(0, Yaw, 0) * (h, 0, v)，Unity → three（z 取反）
         const y = this.yaw * M.deg2rad, s = dt * this.distance * 0.9;
         const ux = h * Math.cos(y) + v * Math.sin(y), uz = -h * Math.sin(y) + v * Math.cos(y);
         this.desired.x += ux * s; this.desired.z -= uz * s;
       }
+      const pm = SG.PaintMap && SG.PaintMap.active ? SG.PaintMap : null;
+      if (pm && pm.want < 0.5) return;      // 画里不能转
       if (K.has('KeyQ') || K.has('q') || K.has('Q')) this.desiredYaw -= 60 * dt;
       if (K.has('KeyE') || K.has('e') || K.has('E')) this.desiredYaw += 60 * dt;
     }

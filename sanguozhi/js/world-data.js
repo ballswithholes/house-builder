@@ -196,6 +196,31 @@
     "halin|汉林|95.82|22.47|380|300|300|200000|500|9000|seasia",
     "beikthano|毗湿奴城|95.38|20|400|320|320|220000|500|10000|seasia",
     "srikshetra|室利差呾罗|95.29|18.8|380|320|300|200000|500|9000|seasia",
+    // ---- 第八版：西亚、非洲、黑海北岸与欧洲（190 年前后确有其城；新城只能加在末尾，旧存档的城池编号才不变）----
+    "cyrene|昔兰尼|21.86|32.51|400|420|400|260000|900|9000|roman",
+    "garama|加拉马|13.06|26.54|300|340|320|120000|800|6000|moor",
+    "berenice|贝勒尼基|34.84|23.77|200|420|320|90000|1100|4000|roman",
+    "malao|马劳|45.03|10.13|240|380|320|100000|1000|4500|africa",
+    "opone|奥波内|50.85|10.43|220|400|320|90000|1100|4000|africa",
+    "damascus|大马士革|36.3|33.51|480|480|480|360000|1200|11000|arab",
+    "petra|佩特拉|35.44|30.33|240|440|400|160000|1300|4500|arab",
+    "dura|杜拉|41.37|34.83|320|360|340|130000|800|7000|arab",
+    "trapezus|特拉佩祖斯|39.67|40.75|380|420|380|220000|900|8000|roman",
+    "salamis|萨拉米斯|33.4|34.87|400|400|380|200000|900|8000|roman",
+    "hegra|黑格拉|37.95|26.79|220|340|300|80000|900|4000|arab",
+    "gerrha|格尔哈|48.72|26.87|260|420|360|120000|1300|4500|arab",
+    "tanais|塔奈斯|39.33|47.46|340|380|360|110000|800|6500|sarmatian",
+    "derbent|杰尔宾特|48.08|41.81|300|300|280|90000|600|6000|persia",
+    "olbia|奥尔比亚|31.72|46.77|420|360|340|140000|700|9000|roman",
+    "chersonesus|克森尼索|33.72|44.78|360|380|360|120000|800|7000|roman",
+    "athens|雅典|23.43|37.92|400|520|540|280000|1300|8000|roman",
+    "thessalonica|塞萨洛尼基|22.94|40.64|440|460|440|300000|1100|10000|roman",
+    "syracuse|叙拉古|14.99|36.99|520|440|440|300000|1100|13000|roman",
+    "mediolanum|梅迪奥兰|9.19|45.46|520|460|440|320000|1100|13000|roman",
+    "lutetia|卢泰西亚|2.7|49.04|420|340|320|160000|600|10000|roman",
+    "burdigala|布尔迪加拉|-0.38|45.12|440|420|380|220000|900|10000|roman",
+    "olisipo|奥利西波|-9.19|39.07|400|420|380|180000|900|9000|roman",
+    "uppakra|乌普奥克拉|13.17|55.67|340|280|260|90000|500|7000|german",
   ];
 
   // ------------------------------------------------------------ 新增连线 --
@@ -244,6 +269,17 @@
     "halin-beikthano", "beikthano-srikshetra", "srikshetra-jinlin", "thebes-adulis", "mazaca-artaxata", "mazaca-edessa",
     "nisibis-edessa", "nisibis-hatra", "nisibis-arbela", "karanog-thebes", "kabalaka-yancai", "puhar-dunxun",
     "tamralipti-dunxun", "muziris-shabwa", "kandahar-zarang", "halin-yunnan", "srikshetra-tamralipti", "tara-eboracum",
+    // ---- 第八版 ----
+    "garama-lepcis", "garama-cyrene", "berenice-thebes", "berenice-karanog", "malao-opone", "damascus-emesa",
+    "damascus-bostra", "damascus-palmyra", "petra-bostra", "petra-caesarea", "petra-hegra", "dura-palmyra",
+    "dura-hatra", "dura-ctesiphon", "trapezus-artaxata", "trapezus-mazaca", "hegra-qaryat", "gerrha-charax",
+    "gerrha-qaryat", "tanais-yancai", "derbent-kabalaka", "derbent-yancai", "olbia-costoboci", "olbia-novae",
+    "chersonesus-panticapaeum", "thessalonica-philippopolis", "thessalonica-byzantium", "thessalonica-viminacium", "mediolanum-aquileia", "mediolanum-lugdunum",
+    "lutetia-lugdunum", "lutetia-colonia", "lutetia-burdigala", "burdigala-narbo", "olisipo-emerita", "olisipo-corduba",
+    "mediolanum-narbo", "cyrene-athens", "berenice-hegra", "malao-adulis", "malao-zafar", "opone-shabwa",
+    "salamis-antioch", "salamis-ephesus", "salamis-caesarea", "chersonesus-olbia", "chersonesus-trapezus", "athens-ephesus",
+    "athens-syracuse", "syracuse-roma", "syracuse-carthago", "lutetia-londinium", "burdigala-olisipo", "olisipo-tingis",
+    "uppakra-colonia", "uppakra-gothia", "cyrene-alexandria", "cyrene-lepcis", "tanais-panticapaeum", "athens-thessalonica",
   ];
   const SEA = [
     "seorabeol-ito", "ito-touma", "xiangping-beihai", "lelang-beihai", "taiwan-kuaiji", "panyu-hepu",
@@ -254,6 +290,11 @@
     "corduba-tingis", "tara-caledonia", "adulis-zafar", "madurai-anuradhapura", "puhar-anuradhapura", "tamralipti-anuradhapura",
     "barbaricum-junagadh", "geumgwan-tsushima", "tsushima-ito", "thebes-adulis", "puhar-dunxun", "tamralipti-dunxun",
     "muziris-shabwa", "srikshetra-tamralipti", "tara-eboracum",
+    // ---- 第八版 ----
+    "cyrene-athens", "berenice-hegra", "malao-adulis", "malao-zafar", "opone-shabwa", "salamis-antioch",
+    "salamis-ephesus", "salamis-caesarea", "chersonesus-olbia", "chersonesus-trapezus", "athens-ephesus", "athens-syracuse",
+    "syracuse-roma", "syracuse-carthago", "lutetia-londinium", "burdigala-olisipo", "olisipo-tingis", "uppakra-colonia",
+    "uppakra-gothia", "cyrene-alexandria", "cyrene-lepcis", "tanais-panticapaeum", "athens-thessalonica",
   ];
 
   // ------------------------------------------------------------ 新增势力 --
@@ -1972,5 +2013,29 @@
     "yilou":{"full":"挹娄（古肃慎氏之国）","orig":"挹婁 Yilou","modern":"俄罗斯滨海边疆区（乌苏里斯克一带）","note":"《三国志·挹娄传》：在夫余东北千余里，滨大海，南与北沃沮接，“古之肃慎氏之国也”；人形似夫余而言语不同，处山林间，常穴居，好养猪；善射，“矢用楛，长尺八寸，青石为镞”，“施毒，人中皆死”。“自汉已来，臣属夫余，夫余责其租赋重，以黄初中叛之。夫余数伐之，其人众虽少，所在山险，邻国人畏其弓矢，卒不能服也。”","culture":"korea","liberty":"无具名人物，设为空城。"},
     "halin":{"full":"汉林（骠人古城，“骠国古城”世界遗产之一）","orig":"Halin / Halingyi","modern":"缅甸实皆省瑞冒附近","note":"伊洛瓦底江流域骠人城邦中最北的一座砖城，城址与墓葬自公元前后延续到9世纪；2014年与毗湿奴城、室利差呾罗一同列为“骠国古城”世界遗产。中国史书中，《魏略·西戎传》的“盘越国”（“一名汉越王……与益部相近……蜀人贾似至焉”）与《华阳国志》永昌郡下的“僄越”，可能指骠人或其邻近诸族，经永昌道与云南相通（比定有争议）。","culture":"seasia","liberty":"190年无具名统治者，设为空城。"},
     "beikthano":{"full":"毗湿奴城（骠人古城）","orig":"Beikthano（Viṣṇu City）","modern":"缅甸马圭省东敦枝附近","note":"骠人最早的大城之一，城址、佛教建筑与瓮棺葬的测年约在公元前2世纪至公元5世纪，以砖砌城墙与灌溉稻作为特色，正处于本剧本的年代。缅甸传说中的女王班陀据此城抗御室利差呾罗的杜塔般王（传说人物，年代无从确定，未收）。","culture":"seasia","liberty":"190年无具名统治者，设为空城。"},
-    "srikshetra":{"full":"室利差呾罗（骠国都城，见玄奘《大唐西域记》）","orig":"Sri Ksetra（Śrī Kṣetra）","modern":"缅甸勃固省卑谬（和摩沙）","note":"骠人城邦中面积最大的一座，后来成为骠国的都城，玄奘《大唐西域记》卷十记为“室利差呾罗国”。","culture":"seasia","liberty":"主要繁荣期在5—9世纪，3世纪时的规模尚不确定。按通行译名保留5个字（同卢格杜努姆）。"}};
+    "srikshetra":{"full":"室利差呾罗（骠国都城，见玄奘《大唐西域记》）","orig":"Sri Ksetra（Śrī Kṣetra）","modern":"缅甸勃固省卑谬（和摩沙）","note":"骠人城邦中面积最大的一座，后来成为骠国的都城，玄奘《大唐西域记》卷十记为“室利差呾罗国”。","culture":"seasia","liberty":"主要繁荣期在5—9世纪，3世纪时的规模尚不确定。按通行译名保留5个字（同卢格杜努姆）。"},
+    "cyrene":{"full":"昔兰尼（克里特与昔兰尼加行省）","orig":"Cyrene (Κυρήνη)","modern":"利比亚沙哈特","note":"希腊移民公元前七世纪所建的大城，以阿波罗圣泉与宏大的主神神庙闻名。115年犹太人起义时城毁大半，哈德良出资重修，称“诸城之母”。","culture":"roman"},
+    "garama":{"full":"加拉马（加拉曼特人的都城）","orig":"Garama (Germa)","modern":"利比亚费赞杰尔马","note":"撒哈拉深处的石砌都城，靠地下暗渠引水种麦与椰枣，转运黄金、象牙与盐。约203年塞维鲁曾远征至此。","culture":"moor"},
+    "berenice":{"full":"特罗格洛迪提卡的贝勒尼基","orig":"Berenike Troglodytica","modern":"埃及红海南岸巴拉尼斯附近","note":"托勒密二世所建的红海大港，印度胡椒、宝石与象牙在此卸船，由骆驼队穿过沙漠运往尼罗河。遗址出土过帕尔米拉弓箭手的铭文与佛像。","culture":"roman"},
+    "malao":{"full":"马劳（柏培拉一带）","orig":"Malao (Μαλάω)","modern":"索马里兰柏培拉","note":"《红海航行记》所记的市镇，有海角遮蔽的泊地，输出没药、乳香与桂皮，比邻近各港和气。","culture":"africa"},
+    "opone":{"full":"奥波内（香料之角的大港）","orig":"Opone (Ὀπώνη)","modern":"索马里哈丰半岛","note":"香料之角的贸易港，阿拉伯、印度与罗马商船往来其间，遗址出土埃及、罗马与波斯湾的陶器。","culture":"africa"},
+    "damascus":{"full":"大马士革（叙利亚）","orig":"Damascus (Δαμασκός)","modern":"叙利亚大马士革","note":"巴拉达河绿洲上的古城，朱庇特大神庙是叙利亚最大的圣所之一。哈德良时得“母城”称号，城中有供养边军的兵器作坊。","culture":"arab"},
+    "petra":{"full":"佩特拉（纳巴泰故都，阿拉比亚行省）","orig":"Petra (Raqmu)","modern":"约旦瓦迪穆萨","note":"凿在玫红色山崖里的纳巴泰故都，凭水渠与蓄水池在荒漠中养活数万人。106年并入罗马，商路虽渐北移，仍有“母城”之号。","culture":"arab"},
+    "dura":{"full":"杜拉欧罗普斯（幼发拉底河上的要塞）","orig":"Dura-Europos","modern":"叙利亚萨利希耶","note":"幼发拉底河高崖上的要塞城，希腊人所建，安息人经营近三百年，约165年归罗马。希腊、安息、帕尔米拉诸神的庙宇同在一城。","culture":"arab"},
+    "trapezus":{"full":"特拉佩祖斯（本都海岸）","orig":"Trapezus (Τραπεζοῦς)","modern":"土耳其特拉布宗","note":"黑海南岸的希腊古城，哈德良亲临后修筑新港，供应上幼发拉底河的边军，也是舰队的停泊地。","culture":"roman"},
+    "salamis":{"full":"塞浦路斯的萨拉米斯","orig":"Salamis (Cyprus)","modern":"塞浦路斯法马古斯塔以北","note":"塞浦路斯第一大城，以主神神庙、体育场和剧场著称，铜与木材由此运往东方各港。","liberty":"省治在西南的帕福斯，此处取岛上人口最多的一城；坐标略向岛内挪动。","culture":"roman"},
+    "hegra":{"full":"黑格拉（纳巴泰南境重镇）","orig":"Hegra (al-Ḥijr)","modern":"沙特阿拉伯玛甸沙勒","note":"香料之路上的绿洲城，百余座凿在砂岩上的大墓至今犹存。并入罗马后有军团分队驻守，175—177年间立有重修城墙的铭文。","culture":"arab"},
+    "gerrha":{"full":"格尔哈（波斯湾西岸的商城）","orig":"Gerrha (Γέρρα)","modern":"沙特阿拉伯东部省（一说塔吉遗址）","note":"以转运香料致富的阿拉伯商城，古人说其民的家具与器用尽是金银。","liberty":"确切位置至今未定，此处取有石墙的塔吉遗址一带。","culture":"arab"},
+    "tanais":{"full":"塔奈斯（顿河口的商埠）","orig":"Tanais (Τάναϊς)","modern":"俄罗斯罗斯托夫州涅德维戈夫卡","note":"博斯普鲁斯王国最北的城，希腊人与草原诸部在此互市奴隶、皮毛、鱼与酒。193年的铭文记有索罗马特斯二世在此的功业。","culture":"sarmatian"},
+    "derbent":{"full":"杰尔宾特（里海门户）","orig":"Derbent","modern":"俄罗斯达吉斯坦杰尔宾特","note":"高加索山与里海之间的窄道，草原骑兵南下必经之地。山上的石堡公元前八世纪已有人据守，此时属高加索阿尔巴尼亚。","liberty":"著名的长墙是六世纪萨珊所筑，此时只是一座设防的小城。","culture":"persia"},
+    "olbia":{"full":"奥尔比亚（博里斯特尼斯河口）","orig":"Olbia Pontica (Ὀλβία)","modern":"乌克兰尼古拉耶夫州帕鲁季涅","note":"布格河口的希腊古城，以粮食与咸鱼供应爱琴海。安敦尼在位时驻有罗马守军，塞维鲁时划入下默西亚行省。","culture":"roman"},
+    "chersonesus":{"full":"陶里斯的克森尼索","orig":"Chersonesos Taurica (Χερσόνησος)","modern":"克里米亚塞瓦斯托波尔","note":"克里米亚西南角的希腊城邦，以葡萄园和城外整齐划分的田庄闻名，得罗马承认“自由”，驻有舰队与军团分队。","culture":"roman"},
+    "athens":{"full":"雅典（亚该亚行省）","orig":"Athens (Ἀθῆναι)","modern":"希腊雅典","note":"哲学与修辞之都。176年马可·奥勒留在此设立四派哲学与修辞学的讲席；希罗德·阿提库斯新修的剧场与大理石体育场仍是新筑。","culture":"roman"},
+    "thessalonica":{"full":"塞萨洛尼基（马其顿行省首府）","orig":"Thessalonica (Θεσσαλονίκη)","modern":"希腊塞萨洛尼基","note":"马其顿总督的驻地，厄纳提亚大道穿城而过，联结亚得里亚海与拜占庭。","culture":"roman"},
+    "syracuse":{"full":"叙拉古（西西里行省首府）","orig":"Syracusae (Συράκουσαι)","modern":"意大利西西里岛锡拉库萨","note":"阿基米德的故乡，西西里总督的驻地。全岛的麦子大半由此装船运往罗马。","culture":"roman"},
+    "mediolanum":{"full":"梅迪奥兰（山南高卢）","orig":"Mediolanum","modern":"意大利米兰","note":"波河平原上最大的城市，北通阿尔卑斯诸隘口。未来的皇帝狄第乌斯·尤利安努斯的家族出自此城。","culture":"roman"},
+    "lutetia":{"full":"帕里西人的卢泰西亚","orig":"Lutetia Parisiorum","modern":"法国巴黎","note":"塞纳河小岛与左岸山坡上的高卢罗马城，有广场、浴场和可容万人的竞技场；船夫行会势力很大。","culture":"roman"},
+    "burdigala":{"full":"布尔迪加拉（阿基坦尼亚行省首府）","orig":"Burdigala","modern":"法国波尔多","note":"加龙河畔的港城，酒与不列颠的锡由此转运，葡萄园当时已遍布城外。","culture":"roman"},
+    "olisipo":{"full":"奥利西波（卢西塔尼亚）","orig":"Felicitas Iulia Olisipo","modern":"葡萄牙里斯本","note":"塔霍河口的良港，以咸鱼作坊与快马闻名，相传为奥德修斯所建。","culture":"roman"},
+    "uppakra":{"full":"乌普奥克拉（斯堪尼亚的中心聚落）","orig":"Uppåkra","modern":"瑞典斯科讷省隆德以南","note":"瑞典铁器时代最大、最久的聚落，自公元前一世纪起延续约千年，有反复重建的木构神殿与金工作坊。","liberty":"当时北欧尚无城市，此处取规模最大的中心聚落。","culture":"german"}};
 })();

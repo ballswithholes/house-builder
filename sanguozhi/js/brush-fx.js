@@ -125,7 +125,6 @@
   };
   SG.Brush = Brush;
   if (hasDom) {
-    try { document.documentElement.classList.add('sg-ink'); } catch (e) { /* 忽略 */ }
-    auto(true);
+    try { document.documentElement.classList.add('sg-jade'); } catch (e) { /* 忽略 */ }
   }
 })();

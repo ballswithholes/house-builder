@@ -51,7 +51,7 @@
       key.position.set(-6, 10, 9); rim.position.set(5, 5, -9); rim.target.position.set(0, 1, 0);
       scene.add(hemi, key, key.target, rim, rim.target);
       const camera = new THREE.PerspectiveCamera(15, 1, 0.05, 60);
-      st = { cv, renderer, scene, camera, v: new THREE.Vector3(), up: new THREE.Vector3(), q: new THREE.Quaternion() };
+      st = { cv, renderer, scene, camera, own: new WeakMap(), v: new THREE.Vector3(), up: new THREE.Vector3(), q: new THREE.Quaternion() };
     } catch (e) {
       dead = true; st = null;            // 没有 WebGL：静静地退回二维头像
     }
@@ -81,6 +81,7 @@
       const hb = fig.bones.head;
       hb.rotateY(HEAD_BACK + (mood === 'hurt' ? -0.1 : 0));
       if (mood === 'angry') hb.rotateX(0.07); else if (mood === 'win') hb.rotateX(-0.06); else if (mood === 'hurt') { hb.rotateX(0.12); hb.rotateZ(0.1); }
+      if (LP.ownMaterials) LP.ownMaterials(fig.root, s.own);
       s.scene.add(fig.root);
       fig.root.updateMatrixWorld(true);
       // 取景：头占画面高的一多半，下缘到肩；戴高冠的略放远、上方多留一点

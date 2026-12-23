@@ -4,7 +4,7 @@
 
    （玩家：喜欢单挑场地那种水墨 / 毛笔 / 书法的画风——整个游戏都要是这个风格。）
    三维画面（战略地图、战场、合战、城景、赛场）先照常画进一张离屏的图，再用一遍全屏着色器「画」到屏幕上：
-     · 设色：颜色降到淡彩，当作颜料罩在宣纸上（亮处透出纸色，暗处沉成墨色）——浅绛山水的调子；
+     · 设色：青绿山水的调子——山坡石绿、峰顶石青、平野赭金，暗部偏黛、亮部偏金；
      · 勾线：按深度的突变（轮廓、转折）勾墨线，线的浓淡粗细带一点飞白；
      · 晕染：色块略微化开，远处化入纸色的烟云（留白）；
      · 天：不画蓝天——天是留白的宣纸，地平线上是三层远山的淡墨剪影（随镜头转动）与一轮朱日；
@@ -25,32 +25,43 @@
 (function () {
   const SG = (window.SG = window.SG || {});
   const PAPER = '#EFE6D2', PAPER2 = '#E2D5B8', INK = '#1E1A19', ZHU = '#B8392A';
+  // 第八版（青绿山水）：不再把画面罩成一层旧纸 + 满坡的竖墨纹（玩家：地图要好看、要更像游戏）。
+  // 现在是「金彩青绿」的调子：石绿的山腰、石青的峰顶、赭金的平野，暗部偏黛、亮部偏金；墨线只勾轮廓，细而淡。
   const DEFAULTS = {
-    amount: 1,          // 0 = 原画面，1 = 全水墨
-    sat: 0.88,          // 设色：保留多少彩度（第七版由 0.5 提到 0.88：画面不再灰淡）
-    wash: 0.92,         // 颜料罩在纸上的浓度（1 = 颜色 × 纸色）
-    lift: 0.4,          // 调子提亮的程度（中间调留给纸；第七版减半，颜色更实）
-    cun: 0.75,          // 陡坡上的山石的墨纹（山石的竖向墨纹；第八版 0.5 → 0.75）
-    slope: 0.26,        // 陡坡整体罩一层淡墨（山是墨色的，平地是淡彩）
-    inkDark: 0.33,      // 暗处沉成墨色的门槛（亮度）
-    line: 1,            // 墨线的浓度
-    lineW: 1.6,         // 墨线的粗细（1080p 下的像素；第八版 1.15 → 1.6，笔线更像毛笔勾的）
-    edge0: 0.009, edge1: 0.04,    // 深度突变的门槛（相对深度）
-    cline: 0.55,        // 色块边缘的积色（水色画的边）
-    wobble: 1.3,        // 墨线手绘的抖动（像素）
-    stroke: 0.08,       // 色块里顺着一个方向的笔触（刷痕）
-    mist: 0.6,          // 远处化入纸色的程度
-    mist0: 0.42, mist1: 0.97,     // 烟云起止（相对远裁面的线性深度）
-    sky: 1,             // 天：留白 + 远山（0 = 保留原来的天）
+    amount: 1,          // 0 = 原画面，1 = 全部效果
+    sat: 1.1,           // 彩度（1 = 原画面）
+    contrast: 0.34,     // S 形反差
+    gain: 1.03,         // 总亮度
+    leaf: 0.6,          // 把偏黄的草地往青绿里拉
+    toneS: 0.3,         // 暗部偏黛的程度
+    toneH: 0.16,        // 亮部偏金的程度
+    glow: 0.22,         // 亮处的柔光
+    cun: 0,             // 陡坡上的竖向墨纹（旧画法，保留开关）
+    slope: 0.1,         // 陡坡略沉
+    line: 0.5,          // 墨线的浓度
+    lineW: 1.05,        // 墨线的粗细（1080p 下的像素）
+    edge0: 0.012, edge1: 0.05,    // 深度突变的门槛（相对深度）
+    cline: 0.22,        // 色块边缘的积色
+    wobble: 0.6,        // 墨线手绘的抖动（像素）
+    stroke: 0.025,      // 色块里顺着一个方向的笔触
+    mist: 0.62,         // 远处化入烟云的程度
+    mist0: 0.4, mist1: 0.97,      // 烟云起止（相对远裁面的线性深度）
+    sky: 1,             // 天：青金渐层 + 远山（0 = 保留原来的天）
     hills: 1,           // 远山剪影的浓度
-    sun: 0.75,          // 朱日
+    sun: 0.8,           // 朱日
     sunAz: -0.9, sunEl: 0.2,
-    grain: 0.1,         // 纸纹
-    blotch: 0.08,       // 水痕的浓淡
-    vignette: 0.12,     // 四边略沉（旧纸）
-    soften: 0.75,       // 色块化开
+    grain: 0.022,       // 绢纹
+    blotch: 0.035,      // 浓淡
+    vignette: 0.34,     // 四边略沉
+    soften: 0.2,        // 色块化开
   };
   const params = Object.assign({}, DEFAULTS);
+  // 主场景（没有压上别的画面时）：战略地图用缺省；战场共用主场景，四边少压一点。
+  // （青绿的山色画在地形着色器里——js/art.js「青绿山水」；在这里按像素颜色挑山坡会把枯草、裸土切得斑斑驳驳）
+  const MAP = {}, FIELD = { sat: 0.76, gain: 0.88, contrast: 0.42, leaf: 0.42, toneS: 0.5, toneH: 0.12, glow: 0.1, line: 0.7, stroke: 0.06, cline: 0.34, vignette: 0.36, soften: 0.28 };
+  // 华夏之外还没有画：把三维的山河压成同一卷旧绢的调子——彩度收、笔触重，免得比画里的中原还鲜亮
+  const FAR = { sat: 0.66, gain: 0.82, contrast: 0.42, leaf: 0.35, toneS: 0.55, toneH: 0.1, glow: 0.08, line: 0.8, lineW: 1.2, stroke: 0.07, cline: 0.4, grain: 0.035, blotch: 0.07, vignette: 0.4, soften: 0.35 };
+  const sceneParams = () => { const g = SG.Game; return g && g.battleView ? FIELD : g && g.map && g.map.region === 'world' ? FAR : MAP; };
   let wipeT0 = 0, wipeMs = 700;
   let rt = null, mat = null, quadScene = null, quadCam = null, grainTex = null, W = 0, H = 0, dead = false, active = false, prevRT = null;
   const _sz = (typeof THREE !== 'undefined') ? new THREE.Vector2() : null;
@@ -66,7 +77,7 @@ uniform vec2 uRes; uniform vec3 uPaper; uniform vec3 uPaper2; uniform vec3 uInk;
 uniform float uNear; uniform float uFar; uniform float uOrtho;
 uniform mat4 uProjInv; uniform mat4 uCamWorld;
 uniform float uWipe;
-uniform float uAmount, uSat, uWash, uLift, uCun, uSlope, uInkDark, uLine, uLineW, uEdge0, uEdge1, uCline, uMist, uMist0, uMist1, uSky, uHills, uSun, uSunAz, uSunEl, uGrain, uBlotch, uVignette, uSoften, uWobble, uStroke;
+uniform float uAmount, uSat, uContrast, uGain, uLeaf, uToneS, uToneH, uGlow, uCun, uSlope, uLine, uLineW, uEdge0, uEdge1, uCline, uMist, uMist0, uMist1, uSky, uHills, uSun, uSunAz, uSunEl, uGrain, uBlotch, uVignette, uSoften, uWobble, uStroke;
 const vec3 LUMA = vec3( 0.3, 0.59, 0.11 );
 float hash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
 float vnoise( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
@@ -74,20 +85,20 @@ float vnoise( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 
 float fbm( vec2 p ) { float a = 0.5, s = 0.0; for ( int i = 0; i < 4; i ++ ) { s += a * vnoise( p ); p = p * 2.03 + 17.1; a *= 0.5; } return s; }
 vec3 viewPos( vec2 uv, float d ) { vec4 p = uProjInv * vec4( uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0 ); return p.xyz / p.w; }
 float linZ( float d ) { return uOrtho > 0.5 ? mix( uNear, uFar, d ) : ( uNear * uFar ) / ( uFar - d * ( uFar - uNear ) ); }
-// 颜色 → 罩在纸上的淡彩
-vec3 washOf( vec3 c ) {
+// 设色：反差、彩度、草色往青绿里拉、暗部偏黛 / 亮部偏金
+vec3 gradeOf( vec3 c ) {
+  c = clamp( c * uGain, 0.0, 1.0 );
   float l = dot( c, LUMA );
-  // 点景的重彩（朱红、桃红的花、旗）保留得多些：水墨画里设色只落在少数几处
-  float chroma = max( max( c.r, c.g ), c.b ) - min( min( c.r, c.g ), c.b );
-  float warm = smoothstep( 0.05, 0.2, c.r - max( c.g, c.b ) ) * ( 1.0 - smoothstep( 0.04, 0.14, c.g - c.b ) );   // 只要朱红、桃红一路（不含土黄的路、沙）
-  vec3 w = mix( vec3( l ), c, mix( uSat, 0.92, smoothstep( 0.22, 0.45, chroma ) * warm ) );
-  // 调子提亮：中间调多半留给纸（留白），只有暗处才着色、着墨
-  float l2 = pow( smoothstep( 0.03, 0.78, l ), 0.72 );
-  w *= mix( 1.0, l2 / max( l, 1e-3 ), uLift );
-  vec3 onPaper = uPaper * mix( vec3( 1.0 ), min( w, vec3( 1.0 ) ), uWash );
-  // 暗处沉成墨色（墨里仍留一点本色）
-  float k = 1.0 - smoothstep( 0.0, uInkDark, l );
-  return mix( onPaper, mix( uInk, onPaper, 0.35 ), k * 0.85 );
+  c = mix( vec3( l ), c, uSat );
+  // 草色：红与绿接近、蓝少的（枯黄、橄榄黄）→ 减红加青；赭红的田、路（红明显多于绿）不动
+  float yel = smoothstep( 0.02, 0.26, min( c.r, c.g ) - c.b ) * ( 1.0 - smoothstep( 0.0, 0.17, c.r - c.g ) );
+  c = mix( c, c * vec3( 0.76, 0.97, 1.02 ) + vec3( 0.0, 0.0, 0.03 ), yel * uLeaf );
+  c = clamp( c, 0.0, 1.0 );
+  c = mix( c, c * c * ( 3.0 - 2.0 * c ), uContrast );
+  l = dot( c, LUMA );
+  c = mix( c, c * vec3( 0.7, 0.95, 1.16 ) + vec3( 0.0, 0.012, 0.03 ), ( 1.0 - smoothstep( 0.05, 0.5, l ) ) * uToneS );
+  c = mix( c, c * vec3( 1.08, 1.02, 0.86 ), smoothstep( 0.5, 0.95, l ) * uToneH );
+  return max( c, vec3( 0.0 ) );
 }
 // 远山：一层山脊（az 方位、t = 仰角的正切）；返回 (浓度, 这层是否盖住)
 float ridge( vec2 dir, float freq, float seed ) {
@@ -107,7 +118,7 @@ void main() {
   vec2 o = px * 1.6 * sc;
   vec3 cb = 0.25 * ( texture2D( tColor, vUv + o ).rgb + texture2D( tColor, vUv - o ).rgb + texture2D( tColor, vUv + vec2( o.x, - o.y ) ).rgb + texture2D( tColor, vUv + vec2( - o.x, o.y ) ).rgb );
   vec3 c = mix( c0, cb, uSoften * 0.6 );
-  vec3 col = washOf( c );
+  vec3 col = gradeOf( c );
   bool isSky = d >= 0.99999;
   // 世界坐标与法线（由深度还原）：山石的墨纹、水痕都画在世界里（镜头移动时不在画面上滑）
   vec3 P0 = viewPos( vUv, d );
@@ -143,7 +154,7 @@ void main() {
     float steep = 1.0 - smoothstep( 0.5, 0.92, abs( nW.y ) );
     float st1 = vnoise( vec2( ( wp.x * 0.83 + wp.z * 0.56 ) * 2.4, wp.y * 0.5 ) ), st2 = vnoise( vec2( ( wp.x * 0.5 - wp.z * 0.87 ) * 5.5, wp.y * 1.1 ) + 7.3 );
     float cun = smoothstep( 0.5, 0.8, st1 ) * 0.7 + smoothstep( 0.55, 0.85, st2 ) * 0.5;
-    col = mix( col, mix( col, uInk, 0.55 ), steep * uSlope );
+    col = mix( col, col * vec3( 0.62, 0.72, 0.8 ), steep * uSlope );
     col = mix( col, uInk, clamp( cun, 0.0, 1.0 ) * steep * uCun );
   }
   float zn = linZ( min( d, dmin ) );
@@ -159,10 +170,17 @@ void main() {
   float dry = 0.55 + 0.6 * vnoise( vUv * uRes / ( 2.6 * sc ) ) ;
   float nearK = 1.0 - smoothstep( uMist0, uMist1, zn / uFar ) * 0.75;          // 远处的线淡
   col = mix( col, col * 0.78, cedge * nearK );
-  col = mix( col, uInk, clamp( edge * dry, 0.0, 1.0 ) * uLine * nearK );
+  vec3 lineC = mix( vec3( 0.07, 0.11, 0.13 ), col * 0.32, 0.45 );                 // 线：黛墨里带一点本色
+  col = mix( col, lineC, clamp( edge * dry, 0.0, 1.0 ) * uLine * nearK );
+  // 柔光：亮处向外化一点
+  if ( uGlow > 0.001 ) {
+    vec3 gsum = vec3( 0.0 );
+    for ( int i = 0; i < 8; i ++ ) { float a = float( i ) * 0.785398; float rr = ( mod( float( i ), 2.0 ) < 0.5 ? 7.0 : 13.0 ) * sc; gsum += max( texture2D( tColor, vUv + vec2( cos( a ), sin( a ) ) * px * rr ).rgb - 0.58, 0.0 ); }
+    col += gsum / 8.0 * vec3( 1.1, 1.0, 0.8 ) * uGlow;
+  }
   // ---- 天与烟云
   float mistK = smoothstep( uMist0, uMist1, z / uFar ) * uMist;
-  vec3 paper = mix( uPaper, uPaper2, 0.25 * fbm( vUv * 3.0 + 4.0 ) );
+  vec3 paper = mix( vec3( 0.90, 0.91, 0.85 ), vec3( 0.80, 0.87, 0.86 ), 0.35 * fbm( vUv * 3.0 + 4.0 ) );   // 烟云：暖白里透一点青
   if ( isSky && uSky > 0.0 ) {
     vec2 ndc = vUv * 2.0 - 1.0;
     vec4 pv = uProjInv * vec4( ndc, 1.0, 1.0 );
@@ -174,11 +192,12 @@ void main() {
     float gl = ( dot( texture2D( tColor, vec2( 0.15, 0.14 ) ).rgb, LUMA ) + dot( texture2D( tColor, vec2( 0.5, 0.14 ) ).rgb, LUMA ) + dot( texture2D( tColor, vec2( 0.85, 0.14 ) ).rgb, LUMA )
                + dot( texture2D( tColor, vec2( 0.3, 0.3 ) ).rgb, LUMA ) + dot( texture2D( tColor, vec2( 0.7, 0.3 ) ).rgb, LUMA ) ) / 5.0;
     float nightK = 1.0 - smoothstep( 0.1, 0.3, gl );
-    vec3 sky = mix( paper, paper * vec3( 0.3, 0.32, 0.38 ), nightK );
+    vec3 daySky = mix( vec3( 0.98, 0.90, 0.72 ), vec3( 0.50, 0.72, 0.76 ), smoothstep( 0.0, 0.62, t ) );   // 地平泛金 → 天青
+    vec3 sky = mix( daySky, vec3( 0.10, 0.15, 0.25 ) + 0.10 * ( 1.0 - smoothstep( 0.0, 0.5, t ) ), nightK );
     // 朱日 / 素月（在最远的山后）
     vec3 sd = vec3( sin( uSunAz ) * cos( uSunEl ), sin( uSunEl ), cos( uSunAz ) * cos( uSunEl ) );
     float sa = acos( clamp( dot( dirW, sd ), - 1.0, 1.0 ) );
-    vec3 orb = mix( mix( paper, uZhu, 0.78 ), vec3( 0.95, 0.94, 0.88 ), nightK );
+    vec3 orb = mix( mix( paper, vec3( 0.86, 0.27, 0.16 ), 0.86 ), vec3( 0.95, 0.94, 0.88 ), nightK );
     sky = mix( sky, orb, ( 1.0 - smoothstep( 0.05, 0.058, sa ) ) * uSun );
     sky = mix( sky, mix( sky, orb, 0.6 ), ( 1.0 - smoothstep( 0.05, 0.16, sa ) ) * 0.14 * uSun );
     // 三层远山：远的淡而高，近的浓而低；每层自山脊向下化入烟云
@@ -190,10 +209,10 @@ void main() {
       float tone = ( 0.16 + 0.17 * fi ) * mix( 0.25, 1.0, body );
       // 山体上几笔竖向的淡墨纹
       tone *= 0.85 + 0.3 * vnoise( vec2( atan( hd.x, hd.y ) * ( 60.0 + 30.0 * fi ), t * 40.0 ) );
-      sky = mix( sky, mix( paper, uInk, 0.82 ) * mix( 1.0, 0.45, nightK ), under * tone * uHills * mix( 1.0, 1.6, nightK ) );
+      sky = mix( sky, mix( vec3( 0.10, 0.36, 0.44 ), vec3( 0.12, 0.34, 0.30 ), fi * 0.5 ) * mix( 1.0, 0.4, nightK ), under * tone * 1.5 * uHills * mix( 1.0, 1.5, nightK ) );   // 远山：石青在远、石绿在近
     }
     // 地平线上的一带烟云
-    sky = mix( sky, mix( paper, paper * vec3( 0.42, 0.44, 0.5 ), nightK ), ( 1.0 - smoothstep( 0.0, 0.07, abs( t ) ) ) * 0.6 );
+    sky = mix( sky, mix( vec3( 0.97, 0.92, 0.80 ), vec3( 0.26, 0.31, 0.40 ), nightK ), ( 1.0 - smoothstep( 0.0, 0.07, abs( t ) ) ) * 0.6 );
     col = mix( col, sky, uSky );
   } else {
     col = mix( col, paper, mistK );
@@ -203,7 +222,7 @@ void main() {
   float g = texture2D( tGrain, vUv * uRes / ( 256.0 * max( sc, 0.75 ) ) ).r;
   col *= 1.0 - uGrain * ( g - 0.5 ) * 2.0;
   vec2 vg = vUv - 0.5;
-  col = mix( col, col * ( uPaper2 / uPaper ) * 0.9, smoothstep( 0.35, 0.95, dot( vg, vg ) * 2.2 ) * uVignette );
+  col *= mix( vec3( 1.0 ), vec3( 0.42, 0.5, 0.56 ), smoothstep( 0.3, 1.05, dot( vg, vg ) * 2.2 ) * uVignette );
   // ---- 墨色转场：一片墨盖住画面，再自一侧化开（uWipe：1 全盖住 → 0 化尽）；边缘是化开的淡墨
   if ( uWipe > 0.001 ) {
     float n = fbm( vUv * vec2( 3.2, 2.2 ) + 9.0 ) * 0.58 + fbm( vUv * vec2( 15.0, 7.0 ) + 2.0 ) * 0.14 + ( 1.0 - vUv.x ) * 0.28;
@@ -275,12 +294,13 @@ void main() {
   }
 
   const InkPost = {
-    PAPER, PAPER2, INK, ZHU, DEFAULTS, params,
+    PAPER, PAPER2, INK, ZHU, DEFAULTS, MAP, FIELD, params,
     enabled: true,
     get active() { return active; },
     begin(renderer, screen) {
       if (!this.enabled || dead || active || typeof THREE === 'undefined') return false;
       if (screen && screen.inkPost === false) return false;
+      if (!screen && !wipeT0 && SG.PaintMap && SG.PaintMap.active) return false;   // 画中的天下本来就是画：只在墨色转场时经过这里
       if (!ensure(renderer)) return false;
       prevRT = renderer.getRenderTarget();
       renderer.setRenderTarget(rt);
@@ -291,7 +311,8 @@ void main() {
       if (!active) return;
       active = false;
       renderer.setRenderTarget(prevRT);
-      const U = mat.uniforms, P = screen && screen.inkParams ? Object.assign({}, params, screen.inkParams) : params;
+      const U = mat.uniforms, P = Object.assign({}, params, screen ? screen.inkParams : sceneParams());
+      if (!screen && SG.PaintMap && SG.PaintMap.active) P.amount = 0;
       for (const k in DEFAULTS) U['u' + k.charAt(0).toUpperCase() + k.slice(1)].value = P[k];
       U.tColor.value = rt.texture; U.tDepth.value = rt.depthTexture;
       // 墨色转场的进度：先全盖住一小会儿，再缓缓化开

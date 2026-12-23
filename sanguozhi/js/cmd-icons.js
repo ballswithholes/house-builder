@@ -159,7 +159,7 @@
 .ci-card > .ico { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 0 rgba(36,26,33,.35)); }
 .ci-card .ci-a { transform-box: fill-box; transform-origin: 50% 70%; }
 .ci-card.is-cue > .ico { animation: ci-k-cue .2s cubic-bezier(.34,1.56,.64,1) both; }
-.ci-card.is-cue::before { content: ""; position: absolute; inset: 8%; border-radius: 50%; border: 6px solid rgba(36,26,33,.55); animation: ci-k-ring .45s ease-out both; pointer-events: none; }
+.ci-card.is-cue::before { content: ""; position: absolute; inset: 8%; border-radius: 50%; border: 6px solid rgba(8, 29, 27, .55); animation: ci-k-ring .45s ease-out both; pointer-events: none; }
 .ci-card.is-action .ci-a { animation: var(--ci-k, ci-k-pop) var(--ci-beat, .5s) ease-in-out var(--ci-n, 3); }
 .ci-card.is-reveal > .ico { animation: ci-k-reveal .3s cubic-bezier(.34,1.56,.64,1) both; }
 .ci-card.is-great::after { content: ""; position: absolute; inset: -12%; border-radius: 50%; background: radial-gradient(closest-side, var(--ci-accent, #e8b54a), transparent); opacity: 0; animation: ci-k-flood 1.2s ease-out both; pointer-events: none; z-index: -1; }
@@ -179,7 +179,7 @@
 @keyframes ci-k-unroll { 0% { transform: scaleY(.6); } 60% { transform: scaleY(1.06); } }
 .sg-btn.sg-cmdbtn.is-echo::before { content: attr(data-echo); position: absolute; inset: auto; top: -6px; left: -6px; right: auto; bottom: auto; width: auto; height: auto; z-index: 3; opacity: 1;
   transform: rotate(-10deg); animation: none; padding: 1px 3px; border-radius: 3px; background: #c8382c; color: #fff4e0; font: 700 11px/1.1 "SG Kai","STKaiti","KaiTi",serif;
-  letter-spacing: 0; border: 1.5px solid #241a21; box-shadow: none; mask: none; -webkit-mask: none; }
+  letter-spacing: 0; border: 1.5px solid #081d1b; box-shadow: none; mask: none; -webkit-mask: none; }
 html.sg-reduced .ci-card *, html.sg-motion-off .ci-card *, html.sg-reduced .ci-card, html.sg-motion-off .ci-card { animation: none !important; }
 html.sg-reduced .ci-card::before, html.sg-reduced .ci-card::after, html.sg-motion-off .ci-card::before, html.sg-motion-off .ci-card::after { display: none; }
 `;

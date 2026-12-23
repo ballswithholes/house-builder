@@ -43,7 +43,7 @@
     italy: '意大利', east: '东方', frontier: '边省', africa: '阿非利加', celt: '凯尔特', german: '日耳曼', funan: '扶南·林邑', yi: '夷洲',
   };
   // 个别城不随文化代号（CITY-VIEW §3.1、§5.4）
-  const CITY_FAMILY = { panticapaeum: 'roman', liucheng: 'hua' };
+  const CITY_FAMILY = { panticapaeum: 'roman', tanais: 'roman', liucheng: 'hua' };
   const GOGURYEO = ['guonei', 'okjeo', 'fuyu', 'dongye', 'bukokjeo', 'yilou'];
   const YEMEN = ['marib', 'zafar', 'shabwa'];
   const KUSH = ['meroe', 'napata', 'karanog'];

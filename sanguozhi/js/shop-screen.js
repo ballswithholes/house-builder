@@ -34,125 +34,24 @@
     milbook: '兵', civbook: '书', seal: '印', tool: '器', banner: '旗', drum: '鼓', music: '琴', jewel: '珍', medicine: '药', amulet: '符', relic: '圣',
   };
   const SLOT_GLYPH = { weapon: '兵', offhand: '副', armour: '甲', helmet: '盔', mount: '骑', treasure: '宝' };
+  // 英文界面：空格子与市集印用小画（不用单个汉字）
+  const EN = () => !!(SG.I18n && SG.I18n.isEn());
+  const SLOT_ICON = { weapon: 'guandao', offhand: 'shield', armour: 'armour', helmet: 'helmet', mount: 'horse', treasure: 'book' };
   const TABS = [['buy', '购买'], ['sell', '出售'], ['armoury', '府库'], ['book', '图鉴']];
   const TIER_NAME = ['', '村市', '市集', '大市', '都会'];
   const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ------------------------------------------------------------------ 样式（只注入一次）--
   const CSS = `
-.sg-dialog.sg-shop { --w: 66rem; width: min(var(--w), 100%); height: min(44rem, 100%); max-height: 100%; padding: .8rem 1rem .9rem; gap: .5rem; }
-.sg-shop-head { display: flex; align-items: center; gap: .7rem; padding-bottom: .4rem; border-bottom: 1px solid var(--sg-gold-dim, rgba(243,201,105,.35)); }
-.sg-shop-title { font-family: var(--sg-font-title); font-size: 1.7rem; color: var(--sg-gold, #f3c969); white-space: nowrap; }
-.sg-shop-tier { font-size: .95rem; color: var(--sg-muted, #ada392); white-space: nowrap; }
-.sg-shop-tier b { color: var(--sg-text, #f5eddb); font-weight: 600; }
-.sg-shop-head .sg-spacer { flex: 1; }
-.sg-shop-gold { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.sg-shop-tabs { display: flex; gap: .4rem; flex-wrap: wrap; }
-.sg-shop-tabs .sg-btn { min-height: 44px; min-width: 5.2rem; }
-.sg-shop-tabs .sg-btn.is-on { box-shadow: 0 0 0 2px var(--sg-gold, #f3c969) inset, 0 0 12px rgba(243,201,105,.35); color: var(--sg-gold-hi, #fff1c8); }
-.sg-shop-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 11rem 1fr 19rem; gap: .7rem; }
-.sg-shop-keeper { display: flex; flex-direction: column; align-items: center; gap: .5rem; padding: .6rem .4rem; border-radius: .7rem; background: rgba(255,240,210,.05); text-align: center; overflow: hidden; }
-.sg-shop-keeper .sg-shop-seal { width: 5.2rem; height: 5.2rem; border-radius: 1rem; display: flex; align-items: center; justify-content: center; font-family: var(--sg-font-title);
-  font-size: 3.2rem; color: #fff2e0; background: radial-gradient(circle at 35% 30%, #d9583f, #8e2419); box-shadow: 0 6px 18px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,220,170,.25); }
-.sg-shop-keeper .sg-shop-line { font-size: .92rem; color: var(--sg-muted, #ada392); line-height: 1.45; }
-.sg-shop-keeper .sg-shop-banner { font-family: var(--sg-font-title); font-size: 1.25rem; color: var(--sg-gold, #f3c969); }
-.sg-shop-main { min-height: 0; display: flex; flex-direction: column; gap: .4rem; }
-.sg-shop-note { font-size: .95rem; color: var(--sg-muted, #ada392); }
-.sg-shop-note b { color: var(--c-strong, var(--sg-text, inherit)); }
-.sg-shop-grid { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.6rem, 1fr)); gap: .5rem; align-content: start; padding: .15rem; }
-.sg-shop-tile { position: relative; display: flex; align-items: center; gap: .5rem; min-height: 56px; padding: .4rem .5rem; border-radius: .6rem; cursor: pointer; text-align: left;
-  background: rgba(255,240,210,.06); border: 1px solid rgba(255,240,210,.12); color: var(--sg-text, #f5eddb); font: inherit; transition: transform .12s, box-shadow .12s, background .12s; }
-.sg-shop-tile:hover { background: rgba(255,240,210,.11); }
-.sg-shop-tile.is-sel { box-shadow: 0 0 0 2px var(--rc, #f3c969), 0 0 14px color-mix(in srgb, var(--rc, #f3c969) 50%, transparent); background: rgba(255,240,210,.13); }
-.sg-shop-tile.is-off { opacity: .5; }
-.sg-shop-tile .sg-shop-tname { font-size: .98rem; line-height: 1.2; color: var(--rc, #f5eddb); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.sg-shop-tile .sg-shop-tsub { display: block; font-size: .8rem; color: var(--sg-muted, #ada392); white-space: normal; line-height: 1.35; }
-.sg-shop-tile .sg-shop-tag { display: inline-block; white-space: nowrap; margin-left: .35rem; padding: 0 .25rem; border-radius: .25rem; font-size: .72rem; color: #2b2622; background: #e8c88a; }
-.sg-shop-icon { --sz: 44px; flex: none; position: relative; width: var(--sz); height: var(--sz); border-radius: 22%; display: inline-flex; align-items: center; justify-content: center;
-  background: linear-gradient(145deg, var(--c1, #8e939c), var(--c2, #3a3a44)); box-shadow: 0 0 0 2px var(--rc, #9aa3ad), inset 0 0 0 1px rgba(0,0,0,.45), inset 0 -.4em .8em rgba(0,0,0,.28);
-  font-family: var(--sg-font-title); font-size: calc(var(--sz) * .55); color: #fff7e8; text-shadow: 0 1px 0 #2b2622, 0 0 3px #2b2622; overflow: hidden; }
-.sg-shop-icon.r-rare { box-shadow: 0 0 0 2px var(--rc), 0 0 10px var(--glow, #4a8fdc), inset 0 0 0 1px rgba(0,0,0,.45); }
-.sg-shop-icon.r-epic, .sg-shop-icon.r-legendary { box-shadow: 0 0 0 2px var(--rc), 0 0 16px var(--glow, #a464d8), inset 0 0 0 1px rgba(0,0,0,.45); }
-.sg-shop-icon.r-epic::after, .sg-shop-icon.r-legendary::after { content: ''; position: absolute; inset: -40%; background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,.35) 50%, transparent 60%);
-  animation: sg-shop-shimmer 3.2s ease-in-out infinite; }
-.sg-shop-icon.is-unseen { background: rgba(0,0,0,.35); color: rgba(255,255,255,.25); box-shadow: 0 0 0 1px rgba(255,255,255,.12); text-shadow: none; }
-@keyframes sg-shop-shimmer { 0% { transform: translateX(-60%); } 60%, 100% { transform: translateX(60%); } }
-.sg-shop-side { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: .5rem; padding-right: .2rem; }
-.sg-shop-gens { display: flex; gap: .3rem; flex-wrap: wrap; }
-.sg-shop-gens .sg-btn { min-height: 44px; padding: .2rem .55rem; font-size: .95rem; }
-.sg-shop-gens .sg-btn.is-on { box-shadow: 0 0 0 2px var(--sg-gold, #f3c969) inset; color: var(--sg-gold-hi, #fff1c8); }
-.sg-shop-who { display: flex; align-items: center; gap: .55rem; }
-.sg-shop-who .sg-portrait { flex: none; border-radius: .5rem; overflow: hidden; }
-.sg-shop-who .sg-shop-whoname { font-family: var(--sg-font-title); font-size: 1.25rem; color: var(--sg-gold, #f3c969); }
-.sg-shop-who .sg-shop-whostats { font-size: .88rem; color: var(--sg-muted, #ada392); line-height: 1.35; }
-.sg-shop-slots { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; }
-.sg-shop-slot { display: flex; align-items: center; gap: .4rem; min-height: 48px; padding: .25rem .35rem; border-radius: .5rem; background: rgba(0,0,0,.22); border: 1px dashed rgba(255,240,210,.15);
-  cursor: pointer; color: var(--sg-text, #f5eddb); font: inherit; text-align: left; }
-.sg-shop-slot.is-sel { border-style: solid; border-color: var(--sg-gold, #f3c969); }
-.sg-shop-slot .sg-shop-sname { font-size: .82rem; line-height: 1.15; color: var(--rc, var(--sg-muted, #ada392)); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.sg-shop-slot .sg-shop-icon { --sz: 34px; }
-.sg-shop-slot.is-lock .sg-shop-sname::after { content: ' 🔒'; }
-.sg-shop-card { padding: .55rem .65rem; border-radius: .6rem; background: rgba(255,240,210,.07); border: 1px solid color-mix(in srgb, var(--rc, #f3c969) 55%, transparent); }
-.sg-shop-card.is-bought { animation: sg-shop-flip .55s var(--sg-ease, ease) both; }
-.sg-shop-card.is-bought.r-rare, .sg-shop-card.is-bought.r-epic, .sg-shop-card.is-bought.r-legendary { animation: sg-shop-flip .55s var(--sg-ease, ease) both, sg-shop-pillar 1.2s ease-out both; }
-@keyframes sg-shop-flip { 0% { transform: perspective(600px) rotateY(90deg); filter: brightness(2); } 100% { transform: none; filter: none; } }
-@keyframes sg-shop-pillar { 0% { box-shadow: 0 0 0 0 var(--rc); } 30% { box-shadow: 0 0 30px 8px var(--rc); } 100% { box-shadow: 0 0 0 0 transparent; } }
-.sg-shop-chead { display: flex; gap: .55rem; align-items: center; }
-.sg-shop-chead .sg-shop-icon { --sz: 56px; }
-.sg-shop-cname { font-family: var(--sg-font-title); font-size: 1.3rem; color: var(--rc, #f5eddb); line-height: 1.15; }
-.sg-shop-csub { font-size: .82rem; color: var(--sg-muted, #ada392); }
-.sg-shop-stats { margin: .35rem 0 .2rem; font-size: .92rem; line-height: 1.45; }
-.sg-shop-ability { font-size: .88rem; line-height: 1.45; color: #e9dcc0; margin-top: .25rem; }
-.sg-shop-ability b { color: var(--rc, #f3c969); }
-.sg-shop-lore { font-size: .82rem; color: var(--sg-muted, #ada392); margin-top: .3rem; line-height: 1.4; }
-.sg-shop-pending { font-size: .84rem; line-height: 1.4; margin-top: .3rem; padding-left: .45rem; border-left: 3px solid currentColor; color: var(--sg-bad, #ff9a7a); }
-.sg-shop-req { font-size: .88rem; margin-top: .25rem; }
-.sg-shop-delta { font-size: .88rem; margin-top: .3rem; line-height: 1.5; }
-.sg-shop-delta .up { color: var(--sg-good, #73d98c); } .sg-shop-delta .down { color: var(--sg-bad, #ff7361); }
-/* 操作钮一行并排，钉在详情栏的下缘（长卡也不必滚动就看得到；ITEMS §6.7） */
-.sg-shop-actions { display: flex; gap: .4rem; flex-wrap: nowrap; margin: .45rem -.4rem -.3rem; padding: .35rem .4rem .3rem; position: sticky; bottom: -.1rem; z-index: 2;
-  background: var(--paper, #f3e7cc); box-shadow: 0 -6px 10px -6px rgba(60, 40, 20, .35); border-radius: 0 0 .5rem .5rem; }
-.sg-shop-actions .sg-btn { min-height: 44px; flex: 1 1 0; min-width: 0; padding: .2rem .45rem; font-size: .92rem; line-height: 1.15; white-space: normal; }
-.sg-shop-price { font-variant-numeric: tabular-nums; color: var(--sg-gold, #f3c969); }
-.sg-shop-book { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: .7rem; }
-.sg-shop-page h4 { margin: 0 0 .3rem; font-family: var(--sg-font-title); font-weight: normal; font-size: 1.15rem; color: var(--sg-gold, #f3c969); }
-.sg-shop-page h4 small { font-family: var(--sg-font-body); font-size: .8rem; color: var(--sg-muted, #ada392); margin-left: .5rem; }
-.sg-shop-page .sg-shop-pgrid { display: flex; flex-wrap: wrap; gap: .3rem; }
-.sg-shop-page .sg-shop-icon { --sz: 34px; cursor: pointer; }
-.sg-shop-reveal { position: fixed; inset: 0; z-index: 1500; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; pointer-events: auto;
-  background: radial-gradient(ellipse at 50% 45%, rgba(40,34,30,.92), rgba(10,9,12,.97)); color: var(--sg-text, #f5eddb); animation: sg-shop-ink .5s ease-out both; }
-.sg-shop-reveal .sg-shop-icon { --sz: 150px; }
-.sg-shop-reveal .sg-shop-rname { font-family: var(--sg-font-title); font-size: 2.6rem; color: var(--rc, #f3c969); text-shadow: 0 0 18px var(--rc); }
-.sg-shop-reveal .sg-shop-rstamp { position: absolute; right: 12%; top: 18%; padding: .2rem .6rem; border: 3px solid #c8382c; color: #c8382c; font-family: var(--sg-font-title); font-size: 2.2rem;
-  transform: rotate(-12deg); animation: sg-shop-stamp .4s .7s cubic-bezier(.2,.8,.2,1.2) both; }
-.sg-shop-reveal .sg-shop-rline { font-size: 1.05rem; color: #e9dcc0; max-width: 40rem; text-align: center; padding: 0 1rem; }
+.sg-shop-icon { --sz: 44px; flex: none; position: relative; width: var(--sz); height: var(--sz); border-radius: 14%; display: inline-grid; place-items: center; background: radial-gradient(circle at 50% 40%, #16413e, #061a1b); box-shadow: 0 0 0 1.5px var(--rc, #5b5740); font: 400 calc(var(--sz) * .5)/1 var(--f-display); color: #fff7e8; }
+.sg-shop-icon.is-unseen { background: rgba(4, 16, 16, .7); color: rgba(255,255,255,.22); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+.sg-shop-reveal { position: fixed; inset: 0; z-index: 1500; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; pointer-events: auto; background: radial-gradient(ellipse at 50% 45%, rgba(16, 44, 42, .92), rgba(5, 13, 13, .97)); color: #f5eddb; animation: sg-shop-ink .5s ease-out both; }
+.sg-shop-reveal .sg-shop-rname { font: 700 2.6rem/1.15 var(--f-item); color: var(--rc); text-shadow: 0 0 22px var(--rc), 0 3px 6px #000; text-align: center; padding: 0 1rem; }
+.sg-shop-reveal .sg-shop-rstamp { position: absolute; right: 12%; top: 18%; padding: .2rem .6rem; border: 3px solid var(--rc); border-radius: 6px; color: var(--rc); font: 400 1.9rem/1.2 var(--f-brush); transform: rotate(-12deg); animation: sg-shop-stamp .4s .7s cubic-bezier(.2,.8,.2,1.2) both; }
+.sg-shop-reveal .sg-shop-rline { font: 700 1.15rem/1.45 var(--f-item); color: #4be36b; max-width: 40rem; text-align: center; padding: 0 1rem; } .sg-shop-reveal .sg-shop-rline.sg-muted { color: #ffd45a; font-weight: 400; }
 @keyframes sg-shop-ink { from { opacity: 0; filter: blur(8px); } to { opacity: 1; filter: none; } }
 @keyframes sg-shop-stamp { from { opacity: 0; transform: rotate(-12deg) scale(2.4); } to { opacity: 1; transform: rotate(-12deg) scale(1); } }
-@media (max-height: 540px) {
-  .sg-dialog.sg-shop { padding: .45rem .6rem .5rem; gap: .3rem; }
-  .sg-shop-title { font-size: 1.3rem; }
-  .sg-shop-body { grid-template-columns: 1fr 15.5rem; gap: .45rem; }
-  .sg-shop-keeper { display: none; }
-  .sg-shop-grid { grid-template-columns: repeat(auto-fill, minmax(7.4rem, 1fr)); gap: .35rem; }
-  .sg-shop-tile { min-height: 48px; padding: .25rem .35rem; }
-  .sg-shop-tile .sg-shop-tname { -webkit-line-clamp: 1; }
-  .sg-shop-icon { --sz: 36px; }
-  .sg-shop-who .sg-portrait { display: none; }
-  .sg-shop-tabs .sg-btn { min-width: 4rem; }
-  /* 手机横屏：选中的货（详情卡与「购买」）排在武将条下面、装备位之上，不必往下滚才看到 */
-  .sg-shop-side > .sg-shop-who, .sg-shop-side > .sg-shop-slots { order: 2; }
-  .sg-shop-side > .sg-shop-card, .sg-shop-side > .sg-shop-note { order: 1; }
-  .sg-shop-gens { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; flex: none; }
-  .sg-shop-gens .sg-btn { flex: none; }
-  .sg-shop-chead .sg-shop-icon { --sz: 44px; }
-  .sg-shop-cname { font-size: 1.1rem; }
-  .sg-shop-actions { margin: .35rem -.35rem -.2rem; padding: .3rem .35rem .25rem; }
-  .sg-shop-actions .sg-btn { padding: .15rem .35rem; font-size: .85rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sg-shop-icon.r-epic::after, .sg-shop-icon.r-legendary::after { animation: none; display: none; }
-  .sg-shop-card.is-bought, .sg-shop-reveal, .sg-shop-reveal .sg-shop-rstamp { animation: none !important; }
-}`;
+@media (prefers-reduced-motion: reduce) { .sg-shop-card.is-bought, .sg-shop-reveal, .sg-shop-reveal .sg-shop-rstamp { animation: none !important; } }`;
   function injectCss() {
     if (typeof document === 'undefined' || document.getElementById('sg-shop-style')) return;
     const st = document.createElement('style');
@@ -162,9 +61,7 @@
   }
 
   // ------------------------------------------------------------------ 图标与文字 --
-  // 第八版：纸面主题（sg-ink）上用深一档的品级色（字与图标框都在纸上）
-  const RT_INK = { common: '#555c64', uncommon: '#2f6e3e', rare: '#2a62a3', epic: '#7a3bb0', legendary: '#8f5208' };
-  const rarityColor = r => { if (document.documentElement.classList.contains('sg-ink') && RT_INK[r]) return RT_INK[r]; const R = D() && D().rarities[r]; return R ? R.color : '#9aa3ad'; };
+  const rarityColor = r => 'var(--rt-' + (r === 'legendary' ? 'legend' : r || 'common') + ')';
   function icon(id, size, opts) {
     opts = opts || {};
     const it = I() && I().get(id);
@@ -222,7 +119,7 @@
     if (it.ability) h += '<div class="sg-shop-ability"><b>「' + esc(it.ability.name) + '」</b>' + esc(it.ability.desc) + '</div>';
     const pend = I().pendingEffects ? I().pendingEffects(it) : [];
     if (pend.length) h += '<div class="sg-shop-pending">注：' + esc(pend.join('、')) + (pend.length > 1 ? '这几项' : '一项') + '本版尚未接入，暂不生效。</div>';
-    if (it.source) h += '<div class="sg-shop-lore">' + (SRC[it.source.kind] ? '【' + SRC[it.source.kind] + '】' : '') + esc(it.source.note || '') + (it.source.refs && it.source.refs.length ? '（' + esc(it.source.refs.slice(0, 2).join('；')) + '）' : '') + '</div>';
+    if (it.source) h += '<div class="sg-shop-lore">' + (SRC[it.source.kind] ? '<i class="sg-lore-k">【' + SRC[it.source.kind] + '】</i>' : '') + esc(it.source.note || '') + (!EN() && it.source.refs && it.source.refs.length ? '（' + esc(it.source.refs.slice(0, 2).join('；')) + '）' : '') + '</div>';
     if (opts.extra) h += opts.extra;
     h += '</div>';
     return h;
@@ -250,15 +147,15 @@
       const bad = k === 'fireWeak' ? v > 0 : v < 0;
       rows.push('<span><i>' + esc(sk ? sk.name : k) + '</i><b class="' + (bad ? 'is-bad' : 'is-good') + '">' + esc(val + u) + '</b></span>');
     }
-    let h = '<div class="sg-itip r-' + rar + '" style="--rc:' + (RT_INK[rar] || '#555c64') + ';--rg:' + RT_GLOW[rar] + '">';
-    h += '<div class="sg-itip-band"><b>' + esc(R.name || '') + '</b><em>' + esc(R.alias || '') + '</em></div>';
+    let h = '<div class="sg-itip r-' + rar + '" style="--rc:' + rarityColor(rar) + ';--rg:' + RT_GLOW[rar] + '">';
     h += '<div class="sg-itip-main"><div class="sg-itip-ic">' + icon(id, 68) + '</div><div class="sg-itip-body">' +
       '<div class="sg-itip-name">' + esc(I().displayName ? I().displayName(it) : def.name) + '</div>' +
-      (def.orig ? '<div class="sg-itip-orig">' + esc(def.orig) + '</div>' : '') +
+      '<div class="sg-itip-rar">' + esc(R.name || '') + '</div>' +
       '<div class="sg-itip-sub">' + esc(sub) + '</div></div></div>';
     if (rows.length) h += '<div class="sg-itip-stats">' + rows.join('') + '</div>';
     if (def.ability) h += '<div class="sg-itip-ab"><b>「' + esc(def.ability.name) + '」</b>' + esc(def.ability.desc) + '</div>';
     const rq = reqText(opts.gen, def); if (rq) h += '<div class="sg-itip-req">' + rq + '</div>';
+    if (opts.gen && Gr()) { try { const c0 = Gr().item(opts.gen, def.slot); if (!c0 || c0.id !== def.id) h += compareHtml(opts.gen, it); } catch (e) { /* 不比 */ } }
     if (opts.note) h += '<div class="sg-itip-note">' + opts.note + '</div>';
     if (def.source && def.source.note) { const n = String(def.source.note); h += '<div class="sg-itip-lore">' + (SRC[def.source.kind] ? '【' + SRC[def.source.kind] + '】' : '') + esc(n.length > 64 ? n.slice(0, 63) + '…' : n) + '</div>'; }
     return h + '</div>';
@@ -278,9 +175,7 @@
       const sk = K[k] || {}, u = sk.unit === '%' ? '%' : '';
       out.push('<span class="' + (good ? 'up' : 'down') + '">' + esc(sk.name || k) + (d > 0 ? ' +' : ' ') + d + u + '</span>');
     }
-    const sc = SG.Items.score(gen, it.id) - (cur ? SG.Items.score(gen, cur.id) : 0);
-    return '<div class="sg-shop-delta">对比' + esc(gen.name) + '的' + (cur ? '「' + esc(I().displayName(cur)) + '」' : '空位') + '：' + (out.length ? out.join(' · ') : '<span class="sg-muted">数值相同</span>') +
-      ' <span class="sg-muted">（估值 ' + (sc >= 0 ? '+' : '') + Math.round(sc) + '）</span></div>';
+    return '<div class="sg-shop-delta"><span class="sg-shop-vs">对比 ' + (cur ? esc(I().displayName(cur)) : '空位') + '</span>' + (out.length ? out.join('') : '<span class="sg-muted">数值相同</span>') + '</div>';
   }
 
   // ------------------------------------------------------------------ 画面 --
@@ -293,42 +188,63 @@
   }
   function genOk(st) { const g = SG.G; if (!st.gen || st.gen.faction !== st.f || st.gen.dead) { const l = officersOf(st); st.gen = l.length ? l.find(x => x.id === (st.city ? st.city.governor : -1)) || l[0] : null; } }
   function goldOf(st) { const pay = st.city ? SG.Items.payCityFor(st.f, st.city) : null; return pay ? pay.gold : 0; }
+  const TAB_ICON = { buy: 'market', sell: 'gold', armoury: 'guandao', book: 'book' };
+  const pic = (id, px) => (SG.UIIcons ? SG.UIIcons.svg(id, px) : '');
   function render(st) {
     const g = SG.G, el = st.el, Iv = I();
     genOk(st);
+    const keep = el.querySelector('.sg-shop-grid, .sg-shop-book'), top = keep && st.shown === st.tab ? keep.scrollTop : 0;
+    const fresh = st.shown !== st.tab; st.shown = st.tab;
     el.innerHTML = '';
+    el.classList.toggle('is-fresh', fresh);
     const c = st.city;
     const tier = c ? Iv.shopTier(c) : 0;
-    // 头
+    // 头：城名 · 四块页签 · 钱与府库
     const head = UI().el('div', 'sg-shop-head');
-    head.innerHTML = '<span class="sg-shop-title">' + (c ? esc(c.name) + ' · 市场' : '府库') + '</span>' +
-      (c ? '<span class="sg-shop-tier">' + TIER_NAME[tier] + ' · <b>' + Iv.slots(c) + '</b> 格 · 城价 ×' + Iv.cityK(c).toFixed(2) + (g.month === 3 ? ' · <span class="sg-goldc">庙会</span>' : '') + '</span>' : '') +
-      '<span class="sg-spacer"></span><span class="sg-chip sg-shop-gold"><i>金</i><b>' + goldOf(st) + '</b></span>' +
-      '<span class="sg-chip"><i>府库</i><b>' + Iv.armoury(st.f, { vault: false }).length + '/' + Iv.CFG.armouryCap + '</b></span>';
+    head.innerHTML = '<span class="sg-shop-title">' + (c ? esc(c.name) : '府库') + '</span>' + (g.month === 3 && c ? '<span class="sg-pill">' + pic('x-fireworks', 22) + '庙会</span>' : '');
+    if (c) UI().tip(head.firstChild, () => '<b>' + esc(c.name) + ' · ' + TIER_NAME[tier] + '</b><br><b>' + Iv.slots(c) + '</b> 格 · 城价 ×' + Iv.cityK(c).toFixed(2) + '<br><span class="sg-muted">' + esc(keeperLine(st)) + '</span>');
+    const tabs = UI().el('div', 'sg-shop-tabs');
+    for (const [k, name] of TABS) { const b = UI().button(tabs, name, () => { st.tab = k; st.sel = null; st.msg = ''; render(st); }, { icon: TAB_ICON[k], className: st.tab === k ? 'is-on' : '' }); b.dataset.tab = k; }
+    head.appendChild(tabs);
+    head.appendChild(UI().el('span', 'sg-spacer'));
+    const purse = UI().el('div', 'sg-shop-purse', '<span class="sg-chip sg-shop-gold">' + pic('gold', 30) + '<b>' + goldOf(st).toLocaleString('en-US') + '</b></span><span class="sg-chip">' + pic('save', 30) + '<b>' + Iv.armoury(st.f, { vault: false }).length + '<small>/' + Iv.CFG.armouryCap + '</small></b></span>');
+    UI().tip(purse.lastChild, () => '府库');
+    head.appendChild(purse);
     const close = UI().button(head, '×', () => ShopScreen.close(), { className: 'sg-close', ariaLabel: '关闭' });
     close.style.minWidth = '44px'; close.style.minHeight = '44px';
     el.appendChild(head);
-    const tabs = UI().el('div', 'sg-shop-tabs');
-    for (const [k, name] of TABS) { const b = UI().button(tabs, name, () => { st.tab = k; st.sel = null; st.msg = ''; render(st); }, { small: true, className: st.tab === k ? 'is-on' : '' }); b.dataset.tab = k; }
-    el.appendChild(tabs);
     const body = UI().el('div', 'sg-shop-body');
     el.appendChild(body);
-    // 左：店主
-    const keeper = UI().el('div', 'sg-shop-keeper');
-    keeper.innerHTML = '<div class="sg-shop-seal">' + (st.tab === 'book' ? '鉴' : st.tab === 'armoury' ? '库' : '市') + '</div>' +
-      '<div class="sg-shop-banner">' + (c ? TIER_NAME[tier] : '府库') + '</div>' +
-      '<div class="sg-shop-line">' + esc(keeperLine(st)) + '</div>';
-    body.appendChild(keeper);
-    // 货架与详情两栏是纸面（W8 的皮肤）：is-paper 把语义色（正文、<b>、金色字）换成墨色系，保证 ≥ 4.5 : 1（UI-V4）
-    const main = UI().el('div', 'sg-shop-main is-paper');
-    body.appendChild(main);
-    const side = UI().el('div', 'sg-shop-side is-paper');
+    const side = UI().el('div', 'sg-shop-side');
     body.appendChild(side);
+    const main = UI().el('div', 'sg-shop-main');
+    body.appendChild(main);
+    if (!st.sel) st.sel = firstOf(st);
+    const why = st.tab === 'buy' && c ? Iv.canTrade(st.f, c) : '';
+    if (st.msg || why) main.appendChild(UI().el('div', 'sg-shop-note' + (why && !st.msg ? ' is-no' : ''), st.msg ? '<b class="sg-goldc">' + st.msg + '</b>' : esc(why)));
     if (st.tab === 'buy') renderBuy(st, main);
     else if (st.tab === 'sell') renderSell(st, main);
     else if (st.tab === 'armoury') renderArmoury(st, main);
     else renderBook(st, main);
     renderSide(st, side);
+    const gr = el.querySelector('.sg-shop-grid, .sg-shop-book'); if (gr && top) gr.scrollTop = top;
+  }
+  // 一进页就有一件摆在台上
+  function firstOf(st) {
+    const Iv = I(), g = SG.G, c = st.city;
+    try {
+      if (st.tab === 'buy') {
+        if (!c) return null;
+        const m = c.shop.merchant && c.shop.merchant.until > g.monthIndex ? c.shop.merchant.stock : [];
+        let b = null;
+        c.shop.stock.forEach((e, i) => { const t = Iv.tier(Iv.get(e.id)); if (!b || t > b.t) b = { t, s: { kind: 'stock', i, merch: false, id: e.id } }; });
+        m.forEach((e, i) => { const t = Iv.tier(Iv.get(e.id)); if (!b || t > b.t) b = { t, s: { kind: 'stock', i, merch: true, id: e.id } }; });
+        return b && b.s;
+      }
+      if (st.tab === 'book') return null;
+      const u = Iv.armoury(st.f, st.tab === 'sell' ? { vault: false } : undefined).filter(u => st.tab === 'sell' || !st.slotFilter || Iv.get(Iv.inst(u).id).slot === st.slotFilter)[0];
+      return u == null ? null : { kind: 'inst', uid: u, id: Iv.inst(u).id };
+    } catch (e) { return null; }
   }
   function keeperLine(st) {
     const c = st.city;
@@ -342,66 +258,69 @@
   }
   function tile(parent, id, sub, sel, onClick, extra) {
     const it = I().get(id);
-    const b = UI().el('button', 'sg-shop-tile' + (sel ? ' is-sel' : '') + (extra && extra.off ? ' is-off' : ''));
+    const b = UI().el('button', 'sg-shop-tile sg-gcell r-' + it.rarity + (sel ? ' is-sel' : '') + (extra && extra.off ? ' is-off' : ''));
     b.type = 'button';
-    b.style.setProperty('--rc', rarityColor(it.rarity));
-    b.innerHTML = icon(id, 44) + '<span><span class="sg-shop-tname">' + esc(I().displayName(it)) + '</span><span class="sg-shop-tsub">' + sub + (extra && extra.tag ? '<span class="sg-shop-tag">' + extra.tag + '</span>' : '') + '</span></span>';
+    b.style.setProperty('--n', Math.min(14, parent.childElementCount));
+    b.innerHTML = icon(id, 112) + '<span class="sg-gcell-n sg-shop-tname">' + esc(I().displayName(it)) + '</span><span class="sg-shop-tsub">' + sub + '</span>' + (extra && extra.tag ? '<span class="sg-shop-tag">' + extra.tag + '</span>' : '');
+    const st = ShopScreen.current;
+    UI().tip(b, () => tipCard(id, { gen: st && st.gen }));
     b.addEventListener('click', () => onClick());
     parent.appendChild(b);
     return b;
   }
+  const coin = n => '<span class="sg-shop-price">' + pic('gold', 20) + n.toLocaleString('en-US') + '<span class="sg-shop-u"> 金</span></span>';
+  const empty = (grid, ic, t) => grid.appendChild(UI().el('div', 'sg-shop-empty', pic(ic, 96) + '<b>' + t + '</b>'));
   function renderBuy(st, main) {
     const c = st.city, Iv = I(), g = SG.G;
     if (!c) { main.innerHTML = '<div class="sg-shop-note">没有市场。</div>'; return; }
     const why = Iv.canTrade(st.f, c);
-    const note = UI().el('div', 'sg-shop-note', why ? esc(why) + '（只能看，不能买）' : '金从' + esc((Iv.payCityFor(st.f, c) || c).name) + '出；买下的东西进府库，可以立即装备。' + (st.msg ? ' <b class="sg-goldc">' + st.msg + '</b>' : ''));
-    main.appendChild(note);
     const grid = UI().el('div', 'sg-shop-grid');
     main.appendChild(grid);
     const add = (list, merch) => list.forEach((e, i) => {
       Iv.markSeen && st.f === g.player && Iv.markSeen(e.id);
       const price = why ? e.price : Iv.entryPrice(c, merch ? Object.assign({ merchant: true }, e) : e, st.f);
       const sel = st.sel && st.sel.kind === 'stock' && st.sel.i === i && !!st.sel.merch === merch;
-      tile(grid, e.id, '<span class="sg-shop-price">' + price + ' 金</span>' + (e.qty > 1 ? ' ×' + e.qty : ''), sel, () => { st.sel = { kind: 'stock', i, merch, id: e.id }; st.msg = ''; render(st); },
+      tile(grid, e.id, coin(price) + (e.qty > 1 ? '<i>×' + e.qty + '</i>' : ''), sel, () => { st.sel = { kind: 'stock', i, merch, id: e.id }; st.msg = ''; render(st); },
         { tag: merch ? '胡商' : e.foreign ? '舶来' : '' });
     });
     add(c.shop.stock, false);
     if (c.shop.merchant && c.shop.merchant.until > g.monthIndex) add(c.shop.merchant.stock, true);
-    if (!c.shop.stock.length) grid.appendChild(UI().el('div', 'sg-shop-note', '货已卖空，下月再来。'));
+    if (!c.shop.stock.length) empty(grid, 'market', '货已卖空，下月再来。');
   }
   function renderSell(st, main) {
     const Iv = I(), c = st.city;
-    main.appendChild(UI().el('div', 'sg-shop-note', '出售府库中的装备' + (c && c.owner === st.f ? '（在' + esc(c.name) + '的市场，金入本城）' : '') + '。神品、天宝、专属与名将旧物不可变卖。' + (st.msg ? ' <b class="sg-goldc">' + st.msg + '</b>' : '')));
     const grid = UI().el('div', 'sg-shop-grid');
     main.appendChild(grid);
     const list = Iv.armoury(st.f, { vault: false });
-    if (!list.length) grid.appendChild(UI().el('div', 'sg-shop-note', '府库是空的。'));
+    if (!list.length) empty(grid, 'save', '府库是空的。');
     for (const u of list) {
       const r = Iv.inst(u), it = Iv.get(r.id);
       const ok = Iv.sellable(r.id, u).ok;
       const price = ok ? Iv.sellPrice(u, c && c.owner === st.f ? c : null) : 0;
-      tile(grid, r.id, ok ? '<span class="sg-shop-price">卖 ' + price + ' 金</span>' : '<span class="sg-muted">不可变卖</span>', st.sel && st.sel.uid === u, () => { st.sel = { kind: 'inst', uid: u, id: r.id }; st.msg = ''; render(st); }, { off: !ok });
+      tile(grid, r.id, ok ? coin(price) : '<span class="sg-muted">不可变卖</span>', st.sel && st.sel.uid === u, () => { st.sel = { kind: 'inst', uid: u, id: r.id }; st.msg = ''; render(st); }, { off: !ok });
     }
   }
   function renderArmoury(st, main) {
     const Iv = I();
-    main.appendChild(UI().el('div', 'sg-shop-note', '府库与本势力各城的镇城之宝。选一件，可装备或赏赐给右边选中的武将。' + (st.msg ? ' <b class="sg-goldc">' + st.msg + '</b>' : '')));
     const grid = UI().el('div', 'sg-shop-grid');
     main.appendChild(grid);
     const list = Iv.armoury(st.f);
-    if (!list.length) grid.appendChild(UI().el('div', 'sg-shop-note', '府库是空的。'));
+    if (!list.length) empty(grid, 'save', '府库是空的。');
     const slotF = st.slotFilter;
     for (const u of list) {
       const r = Iv.inst(u), it = Iv.get(r.id);
       if (slotF && it.slot !== slotF) continue;
       const tag = r.loc === 'city' ? '镇' : '';
       const ce = st.gen ? SG.Gear.canEquip(st.gen, u) : { ok: true };
-      tile(grid, r.id, Iv.SLOT_NAME[it.slot] + (ce.ok ? '' : ' · <span class="sg-bad">' + esc(ce.why || '') + '</span>'), st.sel && st.sel.uid === u, () => { st.sel = { kind: 'inst', uid: u, id: r.id }; st.msg = ''; render(st); }, { tag, off: !ce.ok });
+      tile(grid, r.id, ce.ok ? '' : '<span class="sg-bad">' + esc(ce.why || '') + '</span>', st.sel && st.sel.uid === u, () => { st.sel = { kind: 'inst', uid: u, id: r.id }; st.msg = ''; render(st); }, { tag, off: !ce.ok });
     }
   }
   function renderBook(st, main) {
     const col = I().collection(st.f);
-    main.appendChild(UI().el('div', 'sg-shop-note', '图鉴：见过 <b>' + col.seen + '</b> / ' + col.total + '，得过 <b>' + col.owned + '</b>；集齐一种文化的凡品与良品，君主人望 +1（至多 +' + I().CFG.collection.fameMax + '，现 +' + col.fame + '）。神品天宝见过 ' + col.epicSeen + ' / ' + col.epicTotal + '。'));
+    const meter = (ic, a, b, t) => '<span class="sg-pill" data-t="' + t + '">' + pic(ic, 24) + '<b>' + a + '</b>/' + b + '</span>';
+    const nb = UI().el('div', 'sg-shop-bookbar', meter('book', col.seen, col.total, '见过') + meter('trophy', col.owned, col.total, '得过') + meter('prestige', '+' + col.fame, I().CFG.collection.fameMax, '集齐一种文化的凡品与良品，君主人望 +1'));
+    nb.querySelectorAll('.sg-pill').forEach(p => UI().tip(p, () => p.dataset.t));
+    main.appendChild(nb);
     const book = UI().el('div', 'sg-shop-book');
     main.appendChild(book);
     for (const p of col.pages) {
@@ -409,62 +328,75 @@
       sec.innerHTML = '<h4>' + esc(p.name) + '<small>见过 ' + p.seen + ' / ' + p.total + (p.complete ? ' · 集齐' : '') + '</small></h4>';
       const pg = UI().el('div', 'sg-shop-pgrid');
       for (const x of p.items) {
-        const span = UI().el('span', '', icon(x.id, 34, { unseen: !x.seen }));
+        const span = UI().el('span', '', icon(x.id, 58, { unseen: !x.seen }));
         const ic = span.firstChild;
-        if (x.seen && ic) { ic.title = I().displayName(I().get(x.id)); ic.addEventListener('click', () => { st.sel = { kind: 'book', id: x.id }; render(st); }); }
+        if (x.seen && ic) { UI().tip(ic, () => tipCard(x.id, { gen: st.gen })); ic.addEventListener('click', () => { st.sel = { kind: 'book', id: x.id }; render(st); }); }
         pg.appendChild(ic || span);
       }
       sec.appendChild(pg);
       book.appendChild(sec);
     }
   }
+  // 左边：选中的那件摆在台上（光随品级），下面是操作与「给谁」
   function renderSide(st, side) {
-    const Iv = I(), Gv = Gr(), g = SG.G, gen = st.gen;
-    // 武将条
-    const gens = UI().el('div', 'sg-shop-gens');
-    for (const x of officersOf(st)) UI().button(gens, esc(x.name), () => { st.gen = x; render(st); }, { small: true, className: gen === x ? 'is-on' : '' });
-    side.appendChild(gens);
-    if (gen) {
-      const who = UI().el('div', 'sg-shop-who');
-      if (SG.Portrait && typeof SG.Portrait.el === 'function') { try { who.appendChild(SG.Portrait.el(gen, { size: 56 })); } catch (e) { /* 无头像 */ } }
-      const sm = Gv.summary(gen);
-      who.appendChild(UI().el('div', '', '<div class="sg-shop-whoname">' + esc(gen.name) + '</div><div class="sg-shop-whostats">武 ' + sm.eff.war + (sm.eff.war !== gen.war ? '<small>（' + gen.war + '）</small>' : '') +
-        ' 智 ' + sm.eff.intel + ' 政 ' + sm.eff.pol + ' · 忠 ' + gen.loyalty + '<br>攻 ×' + sm.army.atk.toFixed(2) + ' 防 ×' + sm.army.def.toFixed(2) + ' 会心 ' + Math.round(sm.army.crit * 100) + '%<br>单挑 武 ' + sm.duel.war + ' 体 ' + Math.round(sm.duel.hp) + '</div>'));
-      side.appendChild(who);
-      const slots = UI().el('div', 'sg-shop-slots');
-      const sv = Gv.slots(gen), locks = new Set(sm.locks.map(l => l.slot));
-      for (const sl of Iv.SLOTS) {
-        const v = sv[sl];
-        const b = UI().el('button', 'sg-shop-slot' + (st.slotFilter === sl ? ' is-sel' : '') + (locks.has(sl) ? ' is-lock' : ''));
-        b.type = 'button';
-        if (v) b.style.setProperty('--rc', rarityColor(v.item.rarity));
-        b.innerHTML = (v ? icon(v.id, 34) : '<span class="sg-shop-icon is-unseen" style="--sz:34px">' + SLOT_GLYPH[sl] + '</span>') + '<span class="sg-shop-sname">' + (v ? esc(Iv.displayName(v.item)) : Iv.SLOT_NAME[sl] + ' · 空') + '</span>';
-        b.addEventListener('click', () => {
-          if (v) { st.sel = { kind: 'inst', uid: v.uid, id: v.id, equipped: true }; }
-          st.slotFilter = st.slotFilter === sl ? null : sl;
-          if (st.tab !== 'armoury' && !v) st.tab = 'armoury';
-          render(st);
-        });
-        slots.appendChild(b);
-      }
-      side.appendChild(slots);
-    }
-    // 选中的装备：详情 + 操作
+    const Iv = I(), Gv = Gr(), gen = st.gen;
     if (st.sel) {
-      const id = st.sel.id;
+      const id = st.sel.id, it = Iv.get(id);
       const wrap = UI().el('div', '');
-      wrap.innerHTML = card(id, { gen, bought: st.justBought === st.sel.uid && st.sel.uid != null });
+      wrap.innerHTML = showcase(id, { gen, bought: st.justBought === st.sel.uid && st.sel.uid != null });
       const cardEl = wrap.firstChild;
+      UI().tip(cardEl.querySelector('.sg-shop-big'), () => tipCard(id, { gen }));
       const acts = UI().el('div', 'sg-shop-actions');
       actionsFor(st, acts);
-      if (cardEl) {
-        // 按钮放在属性与比较之后、能力说明与典据之前（长卡在短屏上不必滚到底才看到「购买」）
-        const after = cardEl.querySelector('.sg-shop-ability') || cardEl.querySelector('.sg-shop-lore');
-        if (after) cardEl.insertBefore(acts, after); else cardEl.appendChild(acts);
-        side.appendChild(cardEl);
-        if (st.justBought != null && st.sel.uid === st.justBought) st.justBought = null;   // 购买的翻牌只播一次
-      }
-    } else side.appendChild(UI().el('div', 'sg-shop-note', '点一件货看详情；点右上的武将切换比较对象；点装备位筛选府库。'));
+      cardEl.appendChild(acts);
+      side.appendChild(cardEl);
+      if (st.justBought != null && st.sel.uid === st.justBought) st.justBought = null;   // 购买的翻牌只播一次
+      side.style.setProperty('--rc', rarityColor(it.rarity));
+    } else side.appendChild(UI().el('div', 'sg-shop-empty', pic(TAB_ICON[st.tab], 120)));
+    if (!gen) return;
+    // 给谁：头像一排，点哪位就与哪位比较
+    const gens = UI().el('div', 'sg-shop-gens');
+    for (const x of officersOf(st)) {
+      const b = UI().el('button', 'sg-crew' + (gen === x ? ' is-on' : ''), UI().frame(x, { size: 46, round: true }));
+      b.type = 'button'; b.setAttribute('aria-label', x.name); b.dataset.gen = x.id;
+      UI().tip(b, () => '<b>' + esc(x.name) + '</b><br>武 ' + x.war + '　智 ' + x.intel + '　政 ' + x.pol);
+      b.addEventListener('click', () => { st.gen = x; UI().sfx && UI().sfx('ui-press-paper', .6); render(st); });
+      gens.appendChild(b);
+    }
+    side.appendChild(gens);
+    const sm = Gv.summary(gen), sv = Gv.slots(gen), locks = new Set(sm.locks.map(l => l.slot));
+    const slots = UI().el('div', 'sg-shop-slots');
+    slots.appendChild(UI().el('b', 'sg-shop-whoname', esc(gen.name)));
+    const line = UI().el('span', 'sg-shop-sl');
+    for (const sl of Iv.SLOTS) {
+      const v = sv[sl];
+      const b = UI().el('button', 'sg-shop-slot' + (st.slotFilter === sl ? ' is-sel' : '') + (locks.has(sl) ? ' is-lock' : ''));
+      b.type = 'button'; b.setAttribute('aria-label', v ? Iv.displayName(v.item) : Iv.SLOT_NAME[sl]);
+      b.innerHTML = v ? icon(v.id, 44) : '<span class="sg-ia is-ghost" style="--sz:44px">' + pic(SLOT_ICON[sl], 30) + '</span>';
+      UI().tip(b, () => v ? tipCard(v.item) : '<b>' + Iv.SLOT_NAME[sl] + '</b>');
+      b.addEventListener('click', () => {
+        if (v) { st.sel = { kind: 'inst', uid: v.uid, id: v.id, equipped: true }; } else st.sel = null;
+        st.slotFilter = st.slotFilter === sl ? null : sl;
+        if (st.tab !== 'armoury' && !v) st.tab = 'armoury';
+        render(st);
+      });
+      line.appendChild(b);
+    }
+    slots.appendChild(line);
+    side.appendChild(slots);
+  }
+  // 台上的那件：大图、名字、几行属性、与现有的差别
+  function showcase(id, opts) {
+    const it = I().get(id), R = D().rarities[it.rarity] || {}, T = D().types[it.type] || {};
+    const rq = reqText(opts.gen, it), pend = I().pendingEffects ? I().pendingEffects(it) : [];
+    return '<div class="sg-shop-card r-' + it.rarity + (opts.bought ? ' is-bought' : '') + '" style="--rc:' + rarityColor(it.rarity) + '">' +
+      '<div class="sg-shop-big"><i class="halo"></i><i class="floor"></i>' + icon(id, 230) + '</div>' +
+      '<div class="sg-shop-cname">' + esc(I().displayName(it)) + '</div><div class="sg-shop-csub">' + esc([R.name, T.name || it.type].filter(Boolean).join(' · ')) + '</div>' +
+      '<div class="sg-shop-stats">' + esc(statsText(it)) + '</div>' +
+      (it.ability ? '<div class="sg-shop-ability"><b>' + esc(it.ability.name) + '</b></div>' : '') +
+      (opts.gen ? compareHtml(opts.gen, it) : '') +
+      (rq && /sg-bad/.test(rq) ? '<div class="sg-shop-req">' + rq + '</div>' : '') +
+      (pend.length ? '<div class="sg-shop-pending">注：' + esc(pend.join('、')) + (pend.length > 1 ? '这几项' : '一项') + '本版尚未接入，暂不生效。</div>' : '') + '</div>';
   }
   // 赐宝物的结果：换装的代价与赏赐所得分开写（忠诚 100 → 99（替换「青龙偃月刀」−15，赏赐 +14））
   function giftMsg(gen, r, html) {
@@ -520,7 +452,7 @@
         if (SG.UI && SG.UI.toast) SG.UI.toast(esc(m));
         done(esc(m));
       };
-      UI().button(acts, '购买 <span class="sg-shop-price">' + price + ' 金</span>', () => buyAnd(null), { primary: true, disabled: !!why });
+      UI().button(acts, '购买 ' + coin(price), () => buyAnd(null), { primary: true, disabled: !!why });
       if (gen) UI().button(acts, '买下装备给' + esc(gen.name), () => buyAnd(gen), { disabled: !!why || !Gv.canEquipItem(gen, s.id).ok });
       return;
     }
@@ -546,7 +478,7 @@
       }
       if (!holder) {
         const ok = Iv.sellable(r.id, s.uid).ok && c && c.owner === st.f;
-        UI().button(acts, '变卖 ' + (ok ? Iv.sellPrice(s.uid, c) + ' 金' : ''), async () => {
+        UI().button(acts, '变卖 ' + (ok ? coin(Iv.sellPrice(s.uid, c)) : ''), async () => {
           const it = Iv.get(r.id);
           if (Iv.tier(it) >= 1 && SG.UI && SG.UI.confirm && !(await SG.UI.confirm('变卖「' + esc(Iv.displayName(it)) + '」，得 ' + Iv.sellPrice(s.uid, c) + ' 金？'))) return;
           const q = Iv.sell(st.f, s.uid, c);
@@ -565,7 +497,7 @@
     if (!g || !SG.Items || !SG.Items.enabled || !g.items) { if (SG.UI && SG.UI.toast) SG.UI.toast('装备系统未开启。'); return Promise.resolve(); }
     injectCss();
     if (ShopScreen.current) ShopScreen.close();
-    const m = UI().openModal('sg-shop', { width: 1056 });
+    const m = UI().openModal('sg-shop', { width: 1280 });
     const st = { city: opts.city || null, f: opts.f !== undefined ? opts.f : g.player, gen: opts.gen || null, tab: opts.tab || (opts.city ? 'buy' : 'armoury'), sel: null, msg: '', slotFilter: null, el: m.panel, modal: m };
     ShopScreen.current = st;
     m.onKey = k => { if (k === 'Escape') { ShopScreen.close(); return true; } return false; };
@@ -613,7 +545,7 @@
     const R = D().rarities[it.rarity];
     const root = document.createElement('div');
     root.className = 'sg-shop-reveal';
-    root.style.setProperty('--rc', R.color);
+    root.style.setProperty('--rc', rarityColor(it.rarity));
     root.innerHTML = icon(it.id, 150) + '<div class="sg-shop-rname">' + esc(I().displayName(it)) + '</div>' +
       '<div class="sg-shop-rline">' + esc(it.ability ? '「' + it.ability.name + '」' + it.ability.desc : statsText(it)) + (I().pendingEffects && I().pendingEffects(it).length ? '<span class="sg-muted">（部分暂未生效）</span>' : '') + '</div>' +
       (rv.from ? '<div class="sg-shop-rline sg-muted">' + esc(rv.from) + (rv.how === 'hidden' ? '寻得' : rv.how === 'executed' || rv.how === 'slain' ? '处得来' : '') + '</div>' : '') +
