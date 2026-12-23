@@ -1125,7 +1125,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
 .sg-eng-slip-p .sg-eng-bar { flex: 1; }
 .sg-eng-slip-f { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .sg-eng-slip-f .sg-btn { margin-left: auto; min-height: 44px; }
-.sg-eng-slip.is-done { background: linear-gradient(90deg, #dfe9c8, #eef2d8 12%, #eef2d8); }
+.sg-eng-slip.is-done { background: linear-gradient(90deg, #1f6f55, #15493d 30%, #113a34); }
 .sg-eng-slip.is-done::after { content: "功成"; position: absolute; right: 10px; top: 6px; padding: 1px 5px; border-radius: 4px; font-family: var(--f-display); font-size: max(var(--fs-min), .9rem); color: var(--zhu); border: 2px solid var(--zhu); transform: rotate(6deg); }
 .sg-eng-colh { flex: none; display: flex; align-items: baseline; gap: 8px; font-family: var(--f-display); font-size: 1.1rem; letter-spacing: .12em; color: var(--ink-2); padding: 0 2px; }
 .sg-eng-colh small { font-family: var(--f-body); font-size: max(var(--fs-min), .78rem); letter-spacing: 0; color: var(--ink-3); }

@@ -1132,6 +1132,24 @@
   LP.setWind = (strength, speed) => { G.lpMisc.value.y = strength; if (speed != null) G.lpMisc.value.z = speed; };
   /** Viewport in drawing-buffer pixels (ink width reference: refHeight px = full width; minPx: the thinnest ink line). */
   LP.setViewport = (w, h, refHeight = 1080, minPx) => { G.lpView.value.set(w, h, h / refHeight, minPx != null ? minPx : G.lpView.value.w); };
+  /** 另一块画布（头像、立绘台）用同一批受光材质时，各持一份自己的灯光参数：three 把灯光写进材质的 uniforms，
+      两个渲染器共用就会互相盖掉（光向错、取景错，灯数不同还会报错）。own 是该渲染器的 WeakMap（原材质 → 自己的那份）。 */
+  LP.ownMaterials = (root, own) => {
+    const lk = LP._lightKeys || (LP._lightKeys = Object.keys(THREE.UniformsLib.lights));
+    const mine = m => {
+      if (!m || !m.isShaderMaterial || !m.lights || m._ownLit) return m;
+      let c = own.get(m);
+      if (!c) {
+        c = m.clone();
+        c.uniforms = Object.assign({}, m.uniforms);
+        for (const k of lk) c.uniforms[k] = { value: THREE.UniformsUtils.clone({ k: THREE.UniformsLib.lights[k] }).k.value };
+        c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; c._ownLit = true;
+        own.set(m, c);
+      }
+      return c;
+    };
+    root.traverse(o => { if (o.material) o.material = Array.isArray(o.material) ? o.material.map(mine) : mine(o.material); });
+  };
   LP.setOutputEncoded = enc => { G.lpOut.value = enc === false ? 0 : 1; };
   LP.setShadowStrength = k => { G.lpShadow.value.x = k; };
   LP.lightColor = hex => { const c = P.lin(Array.isArray(hex) ? hex : P.hex(hex)); return new THREE.Color(c[0], c[1], c[2]); };

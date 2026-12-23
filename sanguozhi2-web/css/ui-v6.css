@@ -409,7 +409,7 @@ html.sg-en .sg-menu-nav .sg-btn.sg-menu-item { letter-spacing: .02em; font-size:
 /* 纸面上的普通按钮（漆面配色在纸上看不清）：墨字、淡墨线、选中时朱线 */
 .is-paper .sg-btn:not(.primary):not(.k-seal):not(.k-paper):not(.k-icon):not(.k-close),
 .sg-paper .sg-btn:not(.primary):not(.k-seal):not(.k-paper):not(.k-icon):not(.k-close) {
-  color: var(--ink-2); border-color: rgba(124, 116, 80, .302); background: rgba(255, 250, 236, .32); box-shadow: none;
+  color: var(--ink-2); border-color: rgba(124, 116, 80, .302); background: rgba(6, 28, 29, .55); box-shadow: none;
 }
 .is-paper .sg-btn:not(.primary):not(.k-seal):not(.k-paper):not(.k-icon):not(.k-close)::before,
 .sg-paper .sg-btn:not(.primary):not(.k-seal):not(.k-paper):not(.k-icon):not(.k-close)::before { background: linear-gradient(90deg, transparent, var(--v6-zhu), transparent); }

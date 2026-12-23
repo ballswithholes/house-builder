@@ -1,7 +1,7 @@
 'use strict';
 /* ==========================================================================
    js/i18n-en.js — 生成文件，请勿手改（node tools/i18n-build.js；源文件在 i18n/en/，说明见 i18n/GLOSSARY.md）
-   英文界面的词典：11502 条整句、1412 个模板、1094 个名字。由 js/i18n.js 使用。
+   英文界面的词典：11511 条整句、1412 个模板、1094 个名字。由 js/i18n.js 使用。
    ========================================================================== */
 (function () {
   const W = typeof window !== 'undefined' ? window : globalThis;
@@ -3863,7 +3863,7 @@
 "巾":"Scarf",
 "库":"Vault",
 "府库与本势力各城的镇城之宝。选一件，可装备或赏赐给右边选中的武将。":"The vault and each city's guardian treasures of this faction. Choose one to equip or give to the officer selected on the right.",
-"府库是空的。":"The vault is empty.",
+"府库是空的。":"The treasury is empty.",
 "府库里没有":"The vault has no gear that ",
 "府库里的东西，可以装备、赏赐，也可以变卖。":"Items in the vault can be equipped, given as rewards or sold.",
 "弩":"Crossbow",
@@ -3910,7 +3910,7 @@
 "装备上了":" equips ",
 "装备上了「":" equips \"",
 "装备给":"Equip to ",
-"货已卖空，下月再来。":"Sold out; come back next month.",
+"货已卖空，下月再来。":"Sold out. Come back next month.",
 "购买":"Buy",
 "购得「":"Bought \"",
 "赐出":"Give Away",
@@ -11482,6 +11482,15 @@
 "众将":"Officers",
 "群雄":"Rulers",
 "史事":"History",
+"战场与单挑的杀伤，也决定能带多少兵。":"Hits harder in battles and duels, and leads more troops.",
+"计策的成败与威力；搜索也更有收获。":"Stratagems land more often and hit harder; searches find more.",
+"开发、营建、征兵都更有成效。":"Farming, building and drafting all give more.",
+"部队越熟练，攻防与士气越高。":"A better drilled unit fights harder and holds longer.",
+"低了便可能被别家挖走；赏赐可以提高。":"If it drops, another ruler may lure them away. Rewards raise it.",
+"特技终身不变":"Traits never change",
+"空着：从府库或市场选一件":"Empty: pick one from the treasury or the market",
+"得过":"Owned",
+"集齐一种文化的凡品与良品，君主人望 +1":"Complete a culture's Common and Fine items: ruler fame +1",
 "语言 Language":"Language",
 "界面文字的语言 · Interface language":"Interface language",
 "中文":"中文 (Chinese)",

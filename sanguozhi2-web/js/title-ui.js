@@ -114,7 +114,7 @@
 .sg-office-seat.is-full { background: rgba(150, 180, 160, .048); box-shadow: inset 0 0 0 1px rgba(8, 29, 27, .2); color: #b8ae92; justify-content: center; font-size: .66rem; cursor: default; }
 .sg-office-seat.is-locked { background: repeating-linear-gradient(135deg, rgba(150, 180, 160, .054) 0 5px, transparent 5px 10px); box-shadow: inset 0 0 0 1px rgba(8, 29, 27, .25);
   justify-content: center; color: #b8ae92; font-size: .62rem; cursor: default; }
-.sg-office-seat.is-locked::before { content: '锁'; font-size: .8rem; color: #d2ac93; border: 1px solid rgba(124, 116, 80, .72); border-radius: .2rem; padding: 0 .15rem; margin-bottom: .1rem; }
+.sg-office-seat.is-locked::before { content: ''; display: none; font-size: .8rem; color: #d2ac93; border: 1px solid rgba(124, 116, 80, .72); border-radius: .2rem; padding: 0 .15rem; margin-bottom: .1rem; }
 .sg-office-seat.is-suspended::after { content: '虚衔'; position: absolute; inset: 0; display: grid; place-items: center; font-size: .78rem; color: #ded2b6; border-radius: inherit;
   background: repeating-linear-gradient(135deg, rgba(17, 45, 42, .9) 0 4px, rgba(31, 79, 74, .9) 4px 8px); }
 .sg-office-seat.is-captive::after { content: '被俘'; position: absolute; right: -.2rem; top: -.2rem; font-size: .6rem; color: #fff; background: #7a2a22; border-radius: .2rem; padding: 0 .15rem; }
@@ -132,7 +132,7 @@
 .sg-office-sheet h3 small { font-family: var(--sg-font-body); font-size: .78rem; color: #b8ae92; }
 .sg-office-sheet h3 .sg-spacer { flex: 1; }
 .sg-office-list { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: .25rem; }
-.sg-office-cand { display: flex; align-items: center; gap: .5rem; min-height: 3.4rem; padding: .2rem .4rem; border-radius: .4rem; background: rgba(255,255,255,.4); border: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.sg-office-cand { display: flex; align-items: center; gap: .5rem; min-height: 3.4rem; padding: .2rem .4rem; border-radius: .4rem; background: rgba(6, 28, 29, .55); border: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .sg-office-cand:hover { background: rgba(18, 45, 42, .95); }
 .sg-office-cand.is-no { opacity: .6; cursor: default; }
 .sg-office-cand .sg-portrait { flex: none; border-radius: .3rem; }
@@ -165,7 +165,7 @@
 /* 纸面上的粗体与次要按钮（#ui b 是浅色的）*/
 #ui .sg-office-board b, #ui .sg-office-sheet b, #ui .sg-office-edict b { color: inherit; }
 #ui .sg-office-edict .sg-office-cost b { color: #e8877d; }
-#ui .sg-office-edict .sg-btn.ghost { color: #ded2b6; background: rgba(255,255,255,.45); border-color: rgba(124, 116, 80, .72); }
+#ui .sg-office-edict .sg-btn.ghost { color: #ded2b6; background: rgba(6, 28, 29, .55); border-color: rgba(124, 116, 80, .72); }
 /* 仪式 */
 .sg-office-cer { position: fixed; inset: 0; z-index: 1600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; pointer-events: auto; overflow: hidden;
   color: #f6ecd6; background: rgba(7, 19, 18, .35); animation: sg-office-fade .25s ease-out both; cursor: pointer; }
@@ -219,7 +219,7 @@
 .sg-office-acts .sg-btn { min-height: 44px; }
 /* 人物菜单（第四版纸页，character-screen 给本页加 .is-v4）：纸上的深色字，现任官名用家族的深色 */
 .sg-office-tab.is-v4 { color: #f6ecd6; }
-.sg-office-tab.is-v4 .sg-office-card { background: rgba(255,255,255,.4); }
+.sg-office-tab.is-v4 .sg-office-card { background: rgba(6, 28, 29, .55); }
 .sg-office-tab.is-v4 .sg-office-card .sg-office-cn { color: var(--fcd, #e8877d); }
 .sg-office-tab.is-v4 .sg-office-cs, .sg-office-tab.is-v4 .sg-office-hist, .sg-office-tab.is-v4 .sg-office-rung .sg-office-rr { color: #ded2b6; }
 .sg-office-tab.is-v4 .sg-office-rung { background: rgba(150, 180, 160, .042); }
@@ -445,35 +445,38 @@
     const rl = rankLine(f);
     if (r) { const pe = portrait(r, isPhone() ? 32 : 52); pe.style.setProperty('--rk', RANK_RING[rl.rank] || '#8a6a3a'); head.appendChild(pe); }
     el('div', 'sg-office-title', '官制', head);
-    const rk = el('div', 'sg-office-rank', null, head);
-    el('div', '', rl.html, rk);
-    const bar = el('div', 'sg-office-bar', '<i></i>', rk); bar.style.setProperty('--v', rl.progress);
-    el('div', 'sg-office-status', esc(statusLine(f)), rk);
+    const ri = Ti.rankInfo(f), nFree = Ti.pending(f), nAct = Ti.holders(f).filter(q => !q.office.suspended).length, nCap = Ti.caps(f).reduce((a, b) => a + b, 0);
+    const pic = (id, px) => (SG.UIIcons ? SG.UIIcons.svg(id, px) : '');
+    const rk = el('div', 'sg-office-rank', `<b>${esc(ri.name)}</b><i class="sg-office-bar"></i><b class="sg-office-next">${esc(ri.nextName || '')}</b>`, head);
+    rk.querySelector('.sg-office-bar').style.setProperty('--v', rl.progress);
+    UI().tip(rk, () => rl.html + '<br><span class="sg-muted">' + esc(statusLine(f)) + '</span>');
+    el('div', 'sg-office-pills', `<span class="sg-pill">${pic('title', 24)}<b>${nAct}</b>/${nCap}</span>`, head);
     const tabs = el('div', 'sg-office-tabs', null, head);
     for (const fam of ['war', 'intel', 'pol']) {
-      const b = UI().button(tabs, FAM_GLYPH[fam], () => { cur.fam = fam; render(); }, { small: true });
+      const b = UI().button(tabs, '', () => { cur.fam = fam; render(); }, { kind: 'icon', icon: fam, ariaLabel: FAM_ZH[fam] });
       b.style.setProperty('--fc', famColor(fam));
       if (cur.fam === fam) b.classList.add('is-on');
     }
-    if (f === g.player) UI().button(head, '按功绩授官', () => meritFlow(), { small: true, title: '按电脑的规则为每个可授的空缺推荐人选（先列出方案，确认后才授）' });
+    if (f === g.player) UI().button(head, '按功绩授官' + (nFree ? ' <span class="sg-badge-n">' + nFree + '</span>' : ''), () => meritFlow(), { icon: 'appoint', className: 'sg-office-merit', title: '按电脑的规则为每个可授的空缺推荐人选（先列出方案，确认后才授）' });
     const x = UI().button(head, '×', () => close(), { className: 'sg-close', ariaLabel: '关闭' });
     void x;
     // 总表
     // 表格放在独立的滚动容器里：表格本身高度不定，各行按内容长高（定高的网格不会把 auto 行撑开）
     const board = el('div', 'sg-office-board', null, el('div', 'sg-office-scroll', null, P));
     el('div', 'sg-office-corner', '', board);
-    for (const fam of ['war', 'intel', 'pol']) { const fh = el('div', 'sg-office-fam', esc(FAM_ZH[fam]), board); fh.style.setProperty('--fc', famColor(fam)); }
+    for (const fam of ['war', 'intel', 'pol']) { const fh = el('div', 'sg-office-fam', pic(fam, 40) + '<span>' + esc(FAM_ZH[fam]) + '</span>', board); fh.style.setProperty('--fc', famColor(fam)); }
     const rows = Ti.board(f);
     for (const row of rows) {
-      const gr = el('div', 'sg-office-grade' + (row.locked ? ' is-locked' : ''), `<b>${esc(row.grade)}</b><span class="sg-office-cap">${row.used} / ${row.cap}</span><span class="sg-office-req">${esc(row.req)}</span>`, board);
-      gr.title = row.locked ? row.lockWhy : row.req;
+      const gr = el('div', 'sg-office-grade' + (row.locked ? ' is-locked' : ''), `<b>${esc(row.grade)}</b><span class="sg-office-cap">${row.locked ? pic('lock', 20) : row.used + ' / ' + row.cap}</span>`, board);
+      UI().tip(gr, () => '<b>' + esc(row.grade) + '</b><br>' + esc(row.locked ? row.lockWhy : row.req) + (row.locked ? '<br><span class="sg-muted">' + esc(row.req) + '</span>' : ''));
       for (const fam of ['war', 'intel', 'pol']) {
         const cell = el('div', 'sg-office-cell f-' + fam + (cur.fam === fam ? ' is-shown' : ''), null, board);
         cell.style.setProperty('--fc', famColor(fam));
         for (const ps of row.posts.filter(q => q.family === fam)) {
           const post = el('div', 'sg-office-post', null, cell);
-          el('div', 'sg-office-pn', icon(ps.post.id, f, 22) + esc(ps.name) + (ps.post.branch ? `<small>${esc(ps.post.role)}</small>` : ''), post);
           const chips = el('div', 'sg-office-chips', null, post);
+          el('div', 'sg-office-pn', esc(ps.name), post);
+          UI().tip(post, () => icon(ps.post.id, f, 34) + ' <b>' + esc(ps.name) + '</b>' + (ps.post.branch ? '　<span class="sg-muted">' + esc(ps.post.role) + '</span>' : '') + '<br>' + esc(fxText(ps.post.id)) + (row.locked ? '<br><span class="sg-bad">' + esc(row.lockWhy) + '</span>' : ''));
           for (const s of ps.seats) chips.appendChild(seatChip(ps.post, s));
         }
       }
@@ -487,19 +490,19 @@
     b.type = 'button';
     b.className = 'sg-office-seat is-' + s.state + (s.cand ? ' has-cand' : '');
     if (s.gen) {
-      b.appendChild(portrait(s.gen, isPhone() ? 26 : 34));
+      b.appendChild(portrait(s.gen, isPhone() ? 34 : 56));
       el('span', 'sg-office-sname', esc(s.gen.name), b);
       b.title = s.gen.name + ' · ' + s.name + (s.why ? '（' + s.why + '）' : '');
       b.setAttribute('aria-label', b.title);
       if (cur.lastSeat === s.gen.id) { b.classList.add('is-new'); cur.lastSeat = null; }
       b.addEventListener('click', () => { if (cur.f === g.player) manage(s.gen); else showGeneral(s.gen); });
     } else if (s.state === 'free') {
-      b.textContent = '＋';
+      b.innerHTML = icon(post.id, cur.f, 34) + '<i class="plus">+</i>';
       b.title = s.cand ? '空缺 · 有合格人选' : '空缺 · 暂无合格人选';
       b.setAttribute('aria-label', post.id + ' ' + b.title);
       b.addEventListener('click', () => { if (cur.f === g.player) openSheet(post.id); });
     } else {
-      b.textContent = s.state === 'locked' ? s.why : '名额满';
+      b.innerHTML = icon(post.id, cur.f, 34) + '<span class="sg-office-sname">' + (s.state === 'locked' ? '' : '名额满') + '</span>';
       b.title = s.why;
       b.disabled = false;
       b.setAttribute('aria-disabled', 'true');
@@ -615,7 +618,7 @@
         el('span', '', '越级者不悦：', w);
         for (const q of c.passedOver) { w.appendChild(portrait(q.gen, 22)); el('span', '', esc(q.gen.name) + ' −' + q.loss, w); }
       }
-      el('div', 'sg-office-warn', esc('授官之后本月不能再任免' + gen.name), ed);
+      el('div', 'sg-office-warn', '授官之后本月不能再任免', ed);
       if (!c.ok) el('div', 'sg-office-warn', esc(c.why), ed);
       const rr = Ti.rulerRankName(f);
       el('div', 'sg-office-stamp', esc((g.factions[f].name || '').slice(0, 1) + rr.slice(0, 2)), ed);
