@@ -55,7 +55,7 @@
   const BIOMES = ['temperate', 'steppe', 'desert', 'tropical', 'savanna', 'med', 'boreal', 'alpine'];
   const BIOME_IDX = {};
   BIOMES.forEach((b, i) => { BIOME_IDX[b] = i; });
-  const S_TILE = 0.5;          // 每格的地图单位
+  const S_TILE = 0.75;         // 每格的地图单位
   const MX = 16, MY = 14;      // 棋盘外的取样边距（格）：战场画面的远景（js/battle-view.js 的 EXT_X / EXT_Y）
   const STEP = 0.5;            // 取样间距（格）
   const RIV_T = 0.4;           // 河流中心线距离（按河宽归一）小于此值 → 河川

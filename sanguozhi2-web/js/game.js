@@ -378,7 +378,7 @@
         // CameraRig.Create + Focus(60, 0, 50), 95, instant
         this.rig = new SG.CameraRig(SG.Gfx.camera, SG.Gfx.renderer.domElement);
         installCamSettings(this.rig);
-        this.rig.focusMap(60, 50, 95, true);
+        this.rig.focusMap(90, 80, 95, true);
 
         // 先用一份临时的经典剧本生成地图，作为标题背景
         if (SG.Scenarios && SG.Scenarios.classic) SG.ScenarioData = SG.Scenarios.classic;
@@ -388,9 +388,7 @@
         await SG.frame(); await SG.frame();
         if (SG.Fonts) await SG.Fonts.ready(2500);
         const t0 = performance.now();
-        const painted = SG.PaintMap ? await SG.PaintMap.prepare('china', SG.G.month) : false;
-        await this.map.buildAsync(SG.G, { painted, onProgress: (p, label) => setLoading(loading, p, label) });
-        if (painted) SG.PaintMap.attach(this.map);
+        await this.map.buildAsync(SG.G, { region: 'china', onProgress: (p, label) => setLoading(loading, p, label) });
         this.lastBuildMs = performance.now() - t0;
         this.rig.useMap(this.map);
         this.strategy = new SG.StrategyScreen();
@@ -425,10 +423,7 @@
       try {
         await SG.frame(); await SG.frame();
         const t0 = performance.now();
-        if (SG.PaintMap) SG.PaintMap.detach();
-        const painted = SG.PaintMap ? await SG.PaintMap.prepare(region, SG.G && SG.G.month) : false;
-        await this.map.buildAsync(SG.G, { region, painted, onProgress: (p, label) => setLoading(el, p, label) });
-        if (painted) SG.PaintMap.attach(this.map);
+        await this.map.buildAsync(SG.G, { region, onProgress: (p, label) => setLoading(el, p, label) });
         this.lastBuildMs = performance.now() - t0;
         this.rig.useMap(this.map);
       } finally {
@@ -655,7 +650,7 @@
       const pitch0 = rig.pitch;
       const view = (() => {
         const c = SG.G && SG.G.cities && SG.G.cities.find(x => x.key === 'luoyang'), m = this.map;
-        const x = c && m && m._cityX ? m._cityX[c.id] : 58, y = c && m && m._cityZ ? m._cityZ[c.id] : 48;
+        const p = c ? SG.mapPos(c) : { x: 94, y: 98 }, x = p.x, y = p.y; void m;
         const wide = innerWidth / Math.max(1, innerHeight);
         return { x: x - (wide > 1.9 ? 4.6 : 3.7), y: y + 1.2, d: 17.5, yaw: -13, pitch: 34 };
       })();

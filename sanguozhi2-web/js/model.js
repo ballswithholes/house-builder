@@ -18,7 +18,7 @@
        在 init() 里写到对象上，不进存档（不可枚举，由剧本数据重建）：
        city.culture；faction.culture、faction.region；gen.culture、gen.born、gen.sex（'m' / 'f'）、gen.female
      G.seaLinks = Set('小编号-大编号')（剧本 SeaLinks）；SG.linkIsSea(aId, bId)
-     SG.mapPos(c) = SG.project(c.lon, c.lat)（中国本部与旧版公式相同）
+     SG.mapPos(c) = 城在地图上的位置（SG.Places，见 js/world-geo.js）
      SAVE_KEY = 'sanguozhi2_save_v2'；GameState.loadError：最近一次读档失败的原因（中文）；
        GameState.hasLegacySave()：只有旧版存档（键 'sanguozhi2_save'）
      GameState.saveInfo() → { scenario, year, month, faction } | null（标题画面显示用）
@@ -123,11 +123,11 @@
   }
 
   // C# 属性的替代
-  // 第二版：经纬度 → 地图坐标与地形生成共用 SG.project（js/world-geo.js；中国本部与旧版公式完全相同）
-  // 临水的城另有小小的位移，让城立在岸上而不骑在河上（SG.WorldGeo.shift；只影响画面，不影响经纬度与规则）
+  // 城在地图上的位置（js/world-geo.js 的 SG.Places；没有登记的按经纬度投影）
   SG.mapPos = function (c) {
-    const p = SG.project ? SG.project(c.lon, c.lat) : { x: (c.lon - 100) * 5, y: (c.lat - 23) * 5.6 }, d = SG.WorldGeo && SG.WorldGeo.shift && c.key && SG.WorldGeo.shift[c.key];
-    return d ? { x: p.x + d[0], y: p.y + d[1] } : p;
+    const p = SG.Places && c.key && SG.Places.pos[c.key];
+    if (p) return { x: p[0], y: p[1] };
+    return SG.project ? SG.project(c.lon, c.lat) : { x: (c.lon - 100) * 7.5, y: (c.lat - 23) * 8.4 };
   };
   // 两城之间是否为海路（剧本 SeaLinks；地图据此画航线、行军沿航线前进）
   SG.linkIsSea = function (a, b) { const g = SG.G; return !!(g && g.seaLinks && g.seaLinks.has(Math.min(a, b) + '-' + Math.max(a, b))); };

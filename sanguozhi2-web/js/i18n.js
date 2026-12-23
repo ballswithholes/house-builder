@@ -324,7 +324,7 @@
     });
     mo.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ATTRS });
   }
-  // 画布上的字
+  // 画布上的字（ctx.noI18n = true：这张画布不译，如旗上的姓）
   let canvasPatched = false;
   function patchCanvas() {
     if (canvasPatched || typeof CanvasRenderingContext2D === 'undefined') return;
@@ -332,7 +332,7 @@
     const P = CanvasRenderingContext2D.prototype;
     for (const fn of ['fillText', 'strokeText', 'measureText']) {
       const orig = P[fn];
-      P[fn] = function (text, ...rest) { return orig.call(this, lang === 'en' && typeof text === 'string' && HAN.test(text) ? tr(text, 0, true) || text : text, ...rest); };
+      P[fn] = function (text, ...rest) { return orig.call(this, lang === 'en' && !this.noI18n && typeof text === 'string' && HAN.test(text) ? tr(text, 0, true) || text : text, ...rest); };
     }
   }
   function applyDom() {

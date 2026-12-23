@@ -15243,7 +15243,7 @@
 "庐江":"Lujiang",
 "建业":"Jianye",
 "吴":"Wu",
-"会稽":"Huiji",
+"会稽":"Kuaiji",
 "襄阳":"Xiangyang",
 "江夏":"Jiangxia",
 "江陵":"Jiangling",

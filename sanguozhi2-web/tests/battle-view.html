@@ -36,7 +36,7 @@
   const optional = ['../js/world-geo.js', '../js/data.js', '../js/world-data.js', '../js/model.js', '../js/strategy-ai.js', '../js/arms.js', '../js/battle-model.js', '../js/battle-events.js', '../js/audio.js', '../js/ui.js',
     '../js/portrait-data.js', '../js/portrait.js', '../js/lowpoly.js', '../js/lp-props.js', '../js/ink-post.js', '../js/art.js', '../js/region-models.js', '../js/culture-art.js', '../js/camera.js'];
   if (Q.get('lp') === '0') { optional.splice(optional.indexOf('../js/lowpoly.js'), 2); }
-  if (Q.get('terrain')) optional.push('../js/map-view.js');
+  if (Q.get('terrain')) optional.push('../js/ports.js', '../js/land.js', '../js/paint-map.js', '../js/map-view.js');
   if (!Q.get('nofig')) optional.push('../js/figure.js');
   optional.push('../js/battle-terrain.js', '../js/battle-view.js');
   const loaded = {};
@@ -211,7 +211,7 @@
   }
 
   // ------------------------------------------------------------ 启动 --
-  function start() {
+  async function start() {
     stubs();
     SG.Gfx.init(document.getElementById('app'));
     if (SG.UI.init && !window.__uiStub) { try { SG.UI.init(); } catch (e) { console.error(e); } }
@@ -221,7 +221,7 @@
       const g0 = SG.G = SG.GameState.newGame('cao', Q.get('sc') || undefined);
       const map = window.__map = new SG.MapView();
       const t0 = performance.now();
-      map.build(g0);
+      await map.buildAsync(g0);
       window.__mapMs = performance.now() - t0;
       if (map.root) map.root.visible = false;
       SG.Game = SG.Game || {};

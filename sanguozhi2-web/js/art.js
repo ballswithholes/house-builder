@@ -559,9 +559,9 @@ void main() {
           if (typeof top.render === 'function') top.render(this.renderer);
           else this.renderer.render(top.scene, top.camera);
         } else {
-          // 画着的地图没有要投的影：阴影图不重画
+          // 地图自己画影子：阴影图不重画
           const pm = SG.PaintMap && SG.PaintMap.active ? SG.PaintMap : null, sm = this.renderer.shadowMap;
-          if (pm) { this.sky.visible = false; sm.autoUpdate = !pm.flat; } else this.sky.visible = true;
+          if (pm) { this.sky.visible = false; sm.autoUpdate = false; } else this.sky.visible = true;
           this.sky.position.copy(this.camera.position);
           this.renderer.render(this.scene, this.camera);
           sm.autoUpdate = true;

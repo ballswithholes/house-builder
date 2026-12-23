@@ -185,7 +185,7 @@
     model(k) { if (!cache[k]) { const M = Mesh(); BUILD[k](M); cache[k] = { pos: new Float32Array(M.pos), nor: new Float32Array(M.nor), col: new Float32Array(M.col) }; } return cache[k]; },
     kindOf(culture, sea) { const s = STYLE[String(culture || '').split(':')[0]]; return s === 0 ? (sea ? 3 : 0) : s === 2 ? (sea ? 5 : 2) : s === 3 ? (sea ? 5 : 1) : (sea ? 4 : 1); },
     of(c) {
-      const d = SG.WorldGeo && SG.WorldGeo.ports && c && SG.WorldGeo.ports[c.key]; if (!d) return null;
+      const d = SG.Places && c && SG.Places.ports[c.key]; if (!d) return null;
       return { x: d[0], y: d[1], dir: d[2], sea: !!d[3], kind: Ports.kindOf(SG.CultureArt ? SG.CultureArt.cultureOfCity(c) : 'han', !!d[3]) };
     },
   };

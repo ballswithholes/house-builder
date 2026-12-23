@@ -122,13 +122,13 @@ text on the page and on canvases using the dictionary in `js/i18n-en.js`.
   33 officers of Shu are done, everybody else still has the drawn portrait and the 3D figure.
   Their model sheets (four sides, parts, eight battle poses, colours and measures) are in
   `design-v4/characters/`. What comes next is in `design-v4/PLANNED.md`.
-- **Painted maps with a 3D switch** (v8, `js/paint-map.js`, `js/ink-post.js`): both scenarios
-  open on a painted map, one painting per season, with drifting clouds, boats, birds and
-  marching troops. The World painting comes in 12 × 5 tiles per season (`art/world/`), loaded
-  only where you look. Names sit beside the towns, never on them; your own towns have a golden
-  edge, and each town looks like its region. The switch turns it into live 3D and back without a cut: the
-  camera first turns the shortest way back to the painting's angle, then the two pictures
-  line up point for point. `?paint=0` starts without the paintings.
+- **One land, two views** (`js/land.js`, `js/paint-map.js`, `js/map-view.js`): coasts, rivers,
+  mountains and climate come from real geography, stored as small control pictures
+  (`art/land/china.js`, `world.js`). The ground is painted live from 19 hand-painted
+  materials, so shores stay smooth at any zoom and the seasons cross-fade. The painting view
+  and the 3D view are the same scene seen by two cameras: the switch first turns the shortest
+  way back to the painter's angle, then closes the lens; nothing jumps. Weak and touch devices
+  load a smaller set (`art/land/lo/`).
 - **City list and ruler button** (v8, `js/city-list.js`): the Cities button (B) opens your
   cities as painted cards; click one and the map flies there. The Ruler button (R) goes to
   the city your ruler is in.

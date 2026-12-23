@@ -552,15 +552,18 @@ Input on the renderer canvas only (so DOM UI naturally blocks it): pointer drag
 pans along the ground, wheel zoom, two-pointer pinch zoom, tap (no drag)
 fires `onTap`, WASD/arrows pan, Q/E rotate.
 
-## `map-view.js`
+## `land.js`, `paint-map.js`, `map-view.js`
 
-`SG.MapView` class:
+`SG.Land` loads the control pictures of a region (`load('china' | 'world')`) and the painted
+materials (`materials(quarter)`), and builds the ground, trees, roads, lanes and bridges.
+`SG.PaintMap` adds towns, docks, flags, travellers and clouds and moves between the painting
+(`m = 0`) and 3D (`m = 1`). `SG.MapView` is the shell the game talks to:
 
 ```
-build(state) refresh(state) select(cityId) pick(screenX, screenY) → cityId | -1
-height(mapX, mapY)  update(dt)  march(fromCity, toCity, colorHex, seconds = 1.6) → Promise
+buildAsync(state, { region, onProgress }) refresh(state) select(cityId) pick(sx, sy) → cityId | -1
+surfaceY(mapX, mapY)  terrainInfo(mapX, mapY)  update(dt)  march(from, to, colorHex, seconds = 1.6) → Promise
 root (THREE.Group, toggle root.visible for battles)
-cities: Map<cityId, { city, group, labelPos: THREE.Vector3 (world), pos: THREE.Vector3 (world) }>
+cities: Map<cityId, { city, size, mapX, mapY, labelPos: THREE.Vector3 (world), pos: THREE.Vector3 (world) }>
 ```
 
 ## `battle-view.js`
@@ -603,7 +606,7 @@ billboarded sprites or `THREE.Points` with additive material, updated in `update
 ## v4 art: the Lanternvale low-poly style (SG.LP, SG.LPProps, moods)
 
 Load order (fixed): `portrait.js → lowpoly.js → lp-props.js → figure.js → art.js → culture-art.js → camera.js →
-map-view.js → …`. Test pages that use the pilot recipes load `lp-pilot.js` **after** `lp-props.js` (its `Pilot.*`
+paint-map.js → map-view.js → …`. Test pages that use the pilot recipes load `lp-pilot.js` **after** `lp-props.js` (its `Pilot.*`
 wrappers build from SG.LPProps). The full API of each module is in its file header; the parts other modules rely on:
 
 - **SG.LP** (`js/lowpoly.js`, version `SG.LP.version` = '1.0'): `MeshBuilder` (transform stack, primitives, `softLump`
