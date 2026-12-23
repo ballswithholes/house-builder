@@ -123,10 +123,10 @@
     // 视口像素 → 城（离射线最近的；没有点中就取附近的一座）
     pick(sx, sy) {
       if (!this.root) return -1;
-      const ray = SG.Gfx.screenRay(sx, sy); let best = -1, bd = 1e9;
-      for (const cv of this.cities.values()) { _sphere.center.set(cv.pos.x, cv.pos.y + 0.8, cv.pos.z); _sphere.radius = 2.3; if (!ray.intersectSphere(_sphere, _hit)) continue; const d = ray.distanceSqToPoint(_sphere.center); if (d < bd) { bd = d; best = cv.city.id; } }
+      const ray = SG.Gfx.screenRay(sx, sy), px = SG.Game.rig ? 2 * Math.tan(17 * Math.PI / 180) * SG.Game.rig.distance / innerHeight : 0; let best = -1, bd = 1e9;      // 拉远时按像素放宽
+      for (const cv of this.cities.values()) { _sphere.center.set(cv.pos.x, cv.pos.y + 0.8, cv.pos.z); _sphere.radius = Math.max(2.3, px * 9); if (!ray.intersectSphere(_sphere, _hit)) continue; const d = ray.distanceSqToPoint(_sphere.center); if (d < bd) { bd = d; best = cv.city.id; } }
       if (best >= 0 || !ray.intersectPlane(_plane, _hit)) return best;
-      bd = 3.6; for (const cv of this.cities.values()) { const d = cv.pos.distanceTo(_hit); if (d < bd) { bd = d; best = cv.city.id; } }
+      bd = Math.max(3.6, px * 14); for (const cv of this.cities.values()) { const d = cv.pos.distanceTo(_hit); if (d < bd) { bd = d; best = cv.city.id; } }
       return best;
     }
     async march(from, to, color, seconds) {

@@ -222,17 +222,27 @@ void main() {
 }`;
   // 一种地面的取样：同一张画错开两处，沿画里的暗纹接起来，看不出重复
   const TAKE = `
+#ifndef LSC
+#define LSC 1.0
+#endif
 uniform highp sampler2DArray lT; uniform float lS;
 vec2 tP, tX, tY; float tV;
 vec3 take( float i, float s ) {
-  vec2 q = vec2( tP.x, - tP.y ) / s, a = vec2( tX.x, - tX.y ) * 0.66 / s, b = vec2( tY.x, - tY.y ) * 0.66 / s; float k = tV * 7.0, f = fract( k ), n = floor( k );
+  s *= LSC; vec2 q = vec2( tP.x, - tP.y ) / s, a = vec2( tX.x, - tX.y ) * 0.66 / s, b = vec2( tY.x, - tY.y ) * 0.66 / s; float k = tV * 7.0, f = fract( k ), n = floor( k );
   if ( f < 0.81 ) { vec3 c = textureGrad( lT, vec3( q + fract( sin( vec2( 3.1, 7.7 ) * n ) * 43.5 ), i ), a, b ).rgb; if ( f < 0.33 ) return c; vec3 d = textureGrad( lT, vec3( q + fract( sin( vec2( 3.1, 7.7 ) * ( n + 1.0 ) ) * 43.5 ), i ), a, b ).rgb; return mix( c, d, smoothstep( 0.52, 0.62, f + dot( d - c, vec3( 0.25 ) ) ) ); }
   return textureGrad( lT, vec3( q + fract( sin( vec2( 3.1, 7.7 ) * ( n + 1.0 ) ) * 43.5 ), i ), a, b ).rgb;
 }
 vec3 two( float i, float s ) { return lS <= 0.0 ? take( i, s ) : lS >= 1.0 ? take( i + 4.0, s ) : mix( take( i, s ), take( i + 4.0, s ), lS ); }
 `;
+  // 城里看出去的地（CITY：js/city-scene.js）用同一套画法：场景里的点先换算成地图坐标，纹理按城的大小缩小，再加细一层纹样
   const GROUND_FS = TAKE + `
+#ifndef SHORE
+#define SHORE 1.0
+#endif
 uniform sampler2D lA, lB, lN; uniform vec2 lP; varying vec3 vW;
+#ifdef CITY
+CITY_PARS
+#endif
 const vec3 Y3 = vec3( 0.30, 0.55, 0.15 );
 // 圆滑地读岸线（三次样条，四次取样）
 vec3 cub( vec2 u ) {
@@ -242,19 +252,30 @@ vec3 cub( vec2 u ) {
   return ( textureLod( lA, a, 0.0 ).rgb * g0.x + textureLod( lA, vec2( b.x, a.y ), 0.0 ).rgb * g1.x ) * g0.y + ( textureLod( lA, vec2( a.x, b.y ), 0.0 ).rgb * g0.x + textureLod( lA, b, 0.0 ).rgb * g1.x ) * g1.y;
 }
 void main() {
+#ifdef CITY
+  vec2 sc = vec2( vW.x, - vW.z ), g = toMap( sc ), u = lU( g );
+#else
   vec2 g = vec2( vW.x, - vW.z ), u = lU( g );
+#endif
   vec3 A = cub( u ), B = texture2D( lB, u ).rgb, C = texture2D( lC, u ).rgb, E = texture2D( lN, u ).rgb;
   vec3 N = vec3( E.r * 2.0 - 1.0, 0.0, 1.0 - E.g * 2.0 ); N.y = sqrt( max( 0.05, 1.0 - dot( N, N ) ) );
   // 背着画家的山坡（朝北）用镜像的投影，纹理才不会拉长；两种投影在平地上重合，接缝落在山脊
   vec2 pA = vec2( vW.x, vW.y * ${CP.toFixed(5)} - vW.z * ${SP.toFixed(5)} ), pB = vec2( vW.x, - vW.y * ${CP.toFixed(5)} - vW.z * ${SP.toFixed(5)} ), aX = dFdx( pA ), aY = dFdy( pA ), bX = dFdx( pB ), bY = dFdy( pB );
   bool back = N.z < -0.16; tP = back ? pB : pA; tX = back ? bX : aX; tY = back ? bY : aY;
   float px = length( fwidth( g ) );
+#ifdef CITY
+  vec4 z = texture2D( lZ, sc * ${(ZK * 3).toFixed(6)} ), zz = texture2D( lZ, sc * 0.021 + 0.37 );
+#else
   vec4 z = texture2D( lZ, g * ${ZK.toFixed(6)} ), zz = texture2D( lZ, g * 0.0061 + 0.37 );
+#endif
   float n = z.r * 0.45 + z.g * 0.35 + z.b * 0.2 - 0.5; tV = zz.g * 0.6 + z.r * 0.4;
-  float sd = ( A.r - 0.5 ) * 8.0; sd += ( z.b - 0.5 ) * 0.14 + ( z.a - 0.5 ) * 0.07 + ( z.g - 0.5 ) * 0.10;
+  float sd = ( A.r - 0.5 ) * 8.0; sd += ( ( z.b - 0.5 ) * 0.14 + ( z.a - 0.5 ) * 0.07 + ( z.g - 0.5 ) * 0.10 ) * SHORE;
   float deep = pow( A.b, 1.6667 ) * 16.0, wet = 1.0 - smoothstep( - max( px, 0.03 ), max( px, 0.03 ), sd );
   float cold = min( 1.0, C.b * 2.0 ), ever = max( 0.0, C.b * 2.0 - 1.0 ), d = C.r + n * 0.18, ty = C.g + n * 0.12;
   vec3 c = vec3( 0.0 ), w = vec3( 0.0 );
+#ifdef CITY
+  N = vec3( N.x * 0.35, 1.0, N.z * 0.35 ); N /= length( N ); E.b = mix( 0.5, E.b, 0.5 );
+#endif
   float lit = clamp( 0.40 + 0.60 * dot( N, vec3( -0.857, 1.0, -0.357 ) ), 0.42, 1.34 ) * ( 0.70 + 0.60 * E.b );
   if ( wet < 0.999 ) {
     // 底：草地 → 草原 / 灌丛 → 旱塬 → 沙漠
@@ -304,9 +325,13 @@ void main() {
     w = mix( w, pmMist * vec3( 0.92, 1.0, 1.06 ), fr * 0.5 ) + gl * ( 0.05 + 0.28 * fr );
     c = mix( c, w, wet );
   }
+#ifdef CITY
+  c = cityTone( c, sc ); c = pmFar( pmDrift( c, sc * 11.0 ) * pmTint, vW );
+#else
   c = pmDim( pmFar( pmDrift( c, pmG( vW ) ) * pmTint, vW ), pmG( vW ) );
+#endif
   // 图的尽头隐在雾里
-  vec2 q = min( u, 1.0 - u ) / lR.zw; c = mix( pmMist, c, smoothstep( 0.0, 9.0, min( q.x, q.y ) + n * 6.0 ) );
+  vec2 q = min( u, 1.0 - u ) / lR.zw; float ed = smoothstep( 0.0, 9.0, min( q.x, q.y ) + n * 6.0 ); if ( ed <= 0.0 ) discard; c = mix( pmMist, c, ed );
   gl_FragColor = vec4( c, 1.0 );
 }`;
 
@@ -389,6 +414,24 @@ void main() {
 varying vec2 q;
 void main() { q = position.xy * 2.0 - 1.0; vec3 w = at.xyz + vec3( q.x * 0.46 + 0.16, 0.05, q.y * 0.26 + 0.05 ) * at.w * grow(); gl_Position = projectionMatrix * viewMatrix * vec4( w, 1.0 ); vec4 d = projectionMatrix * viewMatrix * vec4( w + normalize( cameraPosition - w ) * 0.5, 1.0 ); gl_Position.z = d.z / d.w * gl_Position.w; }`,
     SHADE_FS = 'varying vec2 q; void main() { float a = 1.0 - smoothstep( 0.2, 1.0, length( q ) ); if ( a < 0.01 ) discard; gl_FragColor = vec4( 0.0, 0.0, 0.0, a * 0.34 ); }';
+  // 一处长什么树：[多密 0…1, 哪一种, 多高]（k = 0…1 的随机数）
+  function flora(L, x, y, k, sd) {
+    const m = nMix(x, y), wd = L.at('b', 0, x, y) + m * 0.7, farm = L.at('b', 1, x, y) + m * 0.55, rock = L.at('b', 2, x, y), dry = L.at('c', 0, x, y), typ = L.at('c', 1, x, y);
+    let p = wd > 0.62 ? 0.34 : wd > 0.40 ? 0.74 : wd > 0.28 ? 0.20 : 0.028;
+    if (farm > 0.5) p = 0.035; if (rock > 0.5) p *= 0.4; if (dry > 0.6) p = sd < 1.6 ? 0.16 : 0.012; else if (dry > 0.3 && wd < 0.4) p = typ > 0.55 ? 0.07 : 0.02;
+    const bank = sd < 1.5 && dry < 0.6; if (bank) p = Math.max(p, 0.13);
+    let kd, sz = 1.15;
+    if (dry > 0.6) { kd = sd < 1.8 ? 10 : 19; sz = kd === 10 ? 1.3 : 0.6; }
+    else if (dry > 0.27 && typ > 0.52) { kd = y < 40 ? (k < 0.62 ? 12 : k < 0.74 ? 13 : 19) : (k < 0.36 ? 15 : k < 0.58 ? 16 : k < 0.8 ? 7 : 8); sz = kd === 13 ? 1.5 : kd === 8 || kd === 19 ? 0.7 : 1.15; }
+    else if (dry > 0.27) { kd = k < 0.6 ? 19 : k < 0.8 ? 8 : 17; sz = kd === 17 ? 1.1 : 0.62; }
+    else if (typ > 0.66) { kd = L.coast(x, y) < 5 && k < 0.7 ? 11 : k < 0.62 ? 14 : k < 0.78 ? 5 : 11; sz = 1.32; }
+    else if (typ < 0.31) { kd = k < 0.45 ? 0 : k < 0.86 ? 18 : 17; sz = 1.25; }
+    else if (bank && k < 0.5) { kd = 2; sz = 1.25; }
+    else if (rock > 0.45) { kd = k < 0.6 ? 9 : 0; sz = 1.05; }
+    else if (typ > 0.52 && k < 0.34) { kd = 5; sz = 1.15; }
+    else { kd = k < 0.42 ? 1 : k < 0.54 ? 3 : k < 0.62 ? 6 : k < 0.68 ? 4 : k < 0.82 ? 14 : k < 0.92 ? 9 : 8; sz = kd === 14 ? 1.35 : kd === 8 ? 0.7 : 1.15; }
+    return [p, kd, sz];
+  }
   const CHUNK = 24, STEP = 1.05;
   class Trees {
     constructor(L, tA, tB, clear) {
@@ -406,22 +449,9 @@ void main() { q = position.xy * 2.0 - 1.0; vec3 w = at.xyz + vec3( q.x * 0.46 + 
         const x = X0 + (i + 0.1 + rnd() * 0.8) * CHUNK / n, y = Y0 + (j + 0.1 + rnd() * 0.8) * CHUNK / n, r = rnd(), k = rnd(), z = rnd();
         if (x < L.x0 + 3 || x > L.x1 - 3 || y < L.z0 + 3 || y > L.z1 - 3) continue;
         const sd = L.waterDist(x, y); if (sd < 0.42) continue;
-        const m = nMix(x, y), wd = L.at('b', 0, x, y) + m * 0.7, farm = L.at('b', 1, x, y) + m * 0.55, rock = L.at('b', 2, x, y), dry = L.at('c', 0, x, y), typ = L.at('c', 1, x, y);
-        let p = wd > 0.62 ? 0.34 : wd > 0.40 ? 0.74 : wd > 0.28 ? 0.20 : 0.028;
-        if (farm > 0.5) p = 0.035; if (rock > 0.5) p *= 0.4; if (dry > 0.6) p = sd < 1.6 ? 0.16 : 0.012; else if (dry > 0.3 && wd < 0.4) p = typ > 0.55 ? 0.07 : 0.02;
-        const bank = sd < 1.5 && dry < 0.6; if (bank) p = Math.max(p, 0.13);
-        if (r > p || this.clear(x, y) < 0.55) continue;
+        const f = flora(L, x, y, k, sd); if (r > f[0] || this.clear(x, y) < 0.55) continue;
         const h = L.surfaceY(x, y); if (h > 6.2) continue;
-        let kd, sz = 1.15;
-        if (dry > 0.6) { kd = sd < 1.8 ? 10 : 19; sz = kd === 10 ? 1.3 : 0.6; }
-        else if (dry > 0.27 && typ > 0.52) { kd = y < 40 ? (k < 0.62 ? 12 : k < 0.74 ? 13 : 19) : (k < 0.36 ? 15 : k < 0.58 ? 16 : k < 0.8 ? 7 : 8); sz = kd === 13 ? 1.5 : kd === 8 || kd === 19 ? 0.7 : 1.15; }
-        else if (dry > 0.27) { kd = k < 0.6 ? 19 : k < 0.8 ? 8 : 17; sz = kd === 17 ? 1.1 : 0.62; }
-        else if (typ > 0.66) { kd = L.coast(x, y) < 5 && k < 0.7 ? 11 : k < 0.62 ? 14 : k < 0.78 ? 5 : 11; sz = 1.32; }
-        else if (typ < 0.31) { kd = k < 0.45 ? 0 : k < 0.86 ? 18 : 17; sz = 1.25; }
-        else if (bank && k < 0.5) { kd = 2; sz = 1.25; }
-        else if (rock > 0.45) { kd = k < 0.6 ? 9 : 0; sz = 1.05; }
-        else if (typ > 0.52 && k < 0.34) { kd = 5; sz = 1.15; }
-        else { kd = k < 0.42 ? 1 : k < 0.54 ? 3 : k < 0.62 ? 6 : k < 0.68 ? 4 : k < 0.82 ? 14 : k < 0.92 ? 9 : 8; sz = kd === 14 ? 1.35 : kd === 8 ? 0.7 : 1.15; }
+        const kd = f[1], sz = f[2];
         A.push(x, h - 0.03, -y, sz * (0.78 + 0.44 * z)); K.push(kd); if (h < lo) lo = h; if (h > hi) hi = h;
       }
       if (!K.length) return { t: null };
@@ -530,5 +560,5 @@ void main() { vec3 n = normalize( vN ); n *= n.y < 0.0 ? -1.0 : 1.0; vec2 g = pm
     };
   }
 
-  SG.Land = { put, store, file, bytes, picture, load, materials, build, curve, U, PARS, BLEND, shader, lean, P0, SP, CP, CT, get season() { return MT.q; } };
+  SG.Land = { TAKE, GROUND_FS, flora, nMix, tint: tintU, noise: nTex, put, store, file, bytes, picture, load, materials, build, curve, U, PARS, BLEND, shader, lean, P0, SP, CP, CT, get season() { return MT.q; } };
 })();

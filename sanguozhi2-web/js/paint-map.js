@@ -17,7 +17,7 @@
 (function () {
   const SG = window.SG, M = SG.M, { U, PARS, BLEND, shader, store, file, bytes, picture, SP, CP, CT } = SG.Land;
   // town = 城画得多大，min / max3 = 最近、立体时最远，many = 行旅云鸟的多少
-  const REG = { china: { many: 1.7, town: 1.42, min: 33, max3: 130 }, world: { many: 5, town: 1.42, min: 36, max3: 165, big: true } };
+  const REG = { china: { many: 1.7, town: 1.42, min: 33 }, world: { many: 5, town: 1.42, min: 36, big: true } };
   let SHEET = null;
   // 画面的范围取自控制图（四边留一条隐在雾里）
   function frame(R, L) { const e = 5; return Object.assign(R, { x0: L.x0 + e, x1: L.x1 - e, z0: L.z0 + e, z1: L.z1 - e, w: L.x1 - L.x0 - 2 * e, h: (L.z1 - L.z0 - 2 * e) * SP, cx: (L.x0 + L.x1) / 2, zc: (L.z0 + L.z1) / 2 }); }
@@ -323,6 +323,29 @@ void main() {
   }
   function dye(m, i, col, ch) { const g = m.geometry.attributes; g.tint.array.set(col ? [col.r, col.g, col.b, 1] : [0, 0, 0, 0], i * 4); g.cell.array[i] = col ? glyph(ch) : 63; g.tint.needsUpdate = g.cell.needsUpdate = true; }
   function bannerMesh(col, ch) { const m = flagMesh([{ x: 0, y: 0, z: 0, s: 1 }]); dye(m, 0, col, ch); m.material.uniforms.a.value = 0; return m; }
+  // 拉到极远看整片天下时：城缩成一颗颗点，颜色是占着它的势力，自己的带金圈；大小按屏幕像素算
+  function dotMesh(list) {
+    const g = new THREE.InstancedBufferGeometry(), n = list.length; g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0], 3)); g.setIndex([0, 1, 2, 2, 1, 3]); g.instanceCount = n;
+    g.setAttribute('at', new THREE.InstancedBufferAttribute(Float32Array.from(list.flatMap(t => [t.x, t.y + 0.2, t.z])), 3)); g.setAttribute('tint', new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4));
+    const m = new THREE.Mesh(g, shader(`attribute vec3 at; attribute vec4 tint; uniform float px; varying vec2 q; varying vec4 c;
+void main() { q = position.xy * 1.15; c = tint; vec4 v = viewMatrix * vec4( at, 1.0 ); v.xy += q * px * ( tint.a > 1.5 ? 7.5 : tint.a > 0.5 ? 5.2 : 3.6 ); gl_Position = projectionMatrix * v; }`, `
+uniform float a; varying vec2 q; varying vec4 c;
+void main() { float r = length( q ), w = fwidth( r ), o = 1.0 - smoothstep( 1.0 - w, 1.0 + w, r ); if ( o < 0.01 ) discard; float own = step( 1.5, c.a );
+  vec3 k = c.rgb * ( 0.86 + 0.34 * smoothstep( 0.9, -0.6, q.y * -1.0 + q.x * 0.4 ) ); k = mix( k, own > 0.5 ? vec3( 1.0, 0.84, 0.42 ) : vec3( 0.05, 0.10, 0.10 ), smoothstep( 0.66 - w, 0.66 + w, r ) ); if ( own > 0.5 ) k = mix( k, vec3( 0.05, 0.10, 0.10 ), smoothstep( 0.86 - w, 0.86 + w, r ) );
+  gl_FragColor = vec4( k * o * a, o * a ); }`, Object.assign({}, BLEND, { depthTest: false }), { a: { value: 0 }, px: { value: 1 } }));
+    m.frustumCulled = false; m.renderOrder = 8; m.name = 'PmDots'; m.visible = false; return m;
+  }
+  // 天下之外：一片云雾
+  function beyond() {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), shader('varying vec3 vW; void main() { vW = ( modelMatrix * vec4( position, 1.0 ) ).xyz; gl_Position = projectionMatrix * viewMatrix * vec4( vW, 1.0 ); }', `
+varying vec3 vW;
+float nb( vec2 p ) { return texture2D( lZ, p ).r; }
+void main() {
+  vec2 g = vW.xz, d = vec2( pmT * 0.0007, 0.0 ); mat2 r = mat2( 0.8, 0.6, -0.6, 0.8 ); float n = nb( g * 0.00037 + d ) * 0.42 + nb( r * g * 0.00081 - d ) * 0.30 + nb( r * r * g * 0.0017 + d.yx ) * 0.18 + nb( r * r * r * g * 0.0036 ) * 0.10;
+  float e = length( vec2( max( max( lR.x - g.x, g.x - lR.x - 1.0 / lR.z ), 0.0 ), max( max( - lR.y - g.y, g.y + lR.y - 1.0 / lR.w ), 0.0 ) ) );
+  vec3 c = pmMist * mix( 0.80, 1.10, smoothstep( 0.36, 0.64, n ) ); c = mix( pmMist, c, smoothstep( 0.0, 12.0, e ) ); gl_FragColor = vec4( c * mix( 1.0, 0.66, smoothstep( 30.0, 420.0, e ) ), 1.0 ); }`, { side: THREE.DoubleSide }));
+    m.rotation.x = -Math.PI / 2; m.position.y = -0.6; m.renderOrder = -11; m.frustumCulled = false; m.name = 'PmBeyond'; return m;
+  }
   function plan(map) {
     seed = 11;
     const roads = Object.values(map.land.roads);
@@ -440,13 +463,14 @@ void main() {
       this._plan = plan(map); this.life = lifeMesh(this._tx.life); g.add(this.life);
       // 旗：立在城的右后角
       this.flags = flagMesh(this._order.map(id => { const t = this._towns.get(id); return { x: t.x + t.size * 0.78, y: t.y, z: t.z - t.size * 0.62, s: t.size * 0.62 }; })); g.add(this.flags);
+      this.dots = dotMesh(this._order.map(id => this._towns.get(id))); g.add(this.dots); g.add(beyond());
       if (SG.G) this.owners(SG.G);
       map.root.add(g); this._cells = null;
       this.ready = true; this.m = this.want = this._pref3() ? 1 : 0; this._turn = null; this._tone(0); this._show();
     },
     detach() {
       if (!this._map) return;
-      this.ready = false; this._map = null; this.flags = null; if (this.scene) { this.scene.dispose(); this.scene = null; }
+      this.ready = false; this._map = null; this.flags = this.dots = null; if (this.scene) { this.scene.dispose(); this.scene = null; }
       if (this._depth) { this._depth.dispose(); this._depth = null; } if (this._portDepth) { this._portDepth.dispose(); this._portDepth = null; }
       if (this.group) { if (this.group.parent) this.group.parent.remove(this.group); this.group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.dispose) o.material.dispose(); } }); this.group = null; }
     },
@@ -488,15 +512,20 @@ void main() {
       const p3 = clamp(mix(27, 50, smooth(14, 105, D)) + (rig.tilt || 0) + this._rise, 18, 68);
       return { s, pitch: mix(52, p3, s), yaw: rig.yaw * s, inv: mix(1 / (D * 46), 1 / D, s) };
     },
-    // 画里能看多远、多近；镜头中心不出画
+    // 画里能看多远、多近；最远能看全整片天下；镜头中心不出画
     limit(rig) {
       if (!this.active) return null;
       const cam = SG.Gfx.camera, k = 2 * Math.tan(17 * M.deg2rad), asp = cam.aspect || 1.78, s = ease(this.m);
-      const max = Math.min(SHEET.h * 0.99, SHEET.w * 0.99 / asp) / k, min = mix(SHEET.min, 15, s);
+      const max = Math.max(SHEET.h, SHEET.w / asp) * 1.03 / k, min = mix(SHEET.min, 15, s);
       const H = Math.min(rig.distance, max) * k, mx = Math.max(0, (SHEET.w - H * asp) / 2), mz = Math.max(0, (SHEET.h - H) / 2 / SP);
-      return { min, max: mix(max, Math.min(max, SHEET.max3), s), x0: SHEET.cx - mx, x1: SHEET.cx + mx, z0: SHEET.zc - mz, z1: SHEET.zc + mz };
+      return { min, max, x0: SHEET.cx - mx, x1: SHEET.cx + mx, z0: SHEET.zc - mz, z1: SHEET.zc + mz };
     },
-    _rise: 0,
+    _rise: 0, _afar: 0,
+    // 拉得很远：城化成点，旗隐去
+    _distant(rig) {
+      const k = smooth(150, 225, rig.distance), D = this.dots; D.visible = k > 0.01; D.material.uniforms.a.value = k; D.material.uniforms.px.value = 2 * Math.tan(17 * M.deg2rad) * rig.distance / innerHeight; if (this.flags) { this.flags.visible = k < 0.99; this.flags.material.uniforms.a.value = 1 - k; }
+      if ((k < 0.99) !== (this._afar < 0.99)) { this._afar = k; this._show(); } this._afar = k;
+    },
     _clear(rig, dt) {
       // 三维时镜头不钻进山里、山不挡住城：俯角抬到看得见为止
       let e = 0;
@@ -566,6 +595,7 @@ void main() {
       if (!this.sprites) return;
       const a = this.sprites.geometry.attributes.own;
       this._order.forEach((id, i) => { const c = state.cities[id], v = c && c.owner === state.player ? 1 : 0; for (let k = 0; k < 4; k++) a.array[i * 4 + k] = v;
+        if (this.dots) { const f = c && c.owner >= 0 ? SG.Gfx.color(state.factions[c.owner].color) : { r: 0.80, g: 0.78, b: 0.70 }, A = this.dots.geometry.attributes.tint; A.array.set([f.r, f.g, f.b, v ? 2 : c && c.owner >= 0 ? 1 : 0], i * 4); A.needsUpdate = true; }
         if (this.flags) { const f = c && c.owner >= 0 ? state.factions[c.owner] : null; dye(this.flags, i, f && SG.Gfx.color(f.color), charOf(f, state)); } });
       a.needsUpdate = true;
     },
@@ -624,9 +654,9 @@ void main() {
       return t && rig ? 0.92 * t.size * innerHeight / (2 * Math.tan(17 * M.deg2rad) * rig.distance) : 0;
     },
     _show() {
-      const flat = this.m === 0; this.solid.visible = !flat;
+      const flat = this.m === 0; this.solid.visible = !flat && this._afar < 0.99;
       const f = 1 - smooth(0.0, 0.10, this.m); for (const o of [this.sprites, this.portSprites]) if (o) { o.visible = f > 0.002; o.material.uniforms.fade.value = f; }
-      this.halo.visible = !flat; this.halo.material.uniforms.fade.value = 1 - f;
+      this.halo.visible = !flat && this._afar < 0.99; this.halo.material.uniforms.fade.value = 1 - f;
       U.pmK.value = 1 - smooth(0.05, 0.62, this.m);
     },
     season(month) {
@@ -678,6 +708,7 @@ void main() {
       const s = ease(this.m);
       U.pmFog.value.set(rig.distance * 1.5 + 14, rig.distance * 3.2 + 90, 0.85 * smooth(0.25, 1, s));
 { const w = (this.snowAt(rig.target.x, -rig.target.z) + this.snowAt(rig.target.x, -rig.target.z + rig.distance * 0.2)) / 2; this.balmy = w < (this.balmy ? 0.4 : 0.2); }
+      this._distant(rig);
       this._feet(rig, s);
       this._life(rig, s);
     },

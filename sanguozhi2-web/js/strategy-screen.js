@@ -32,8 +32,7 @@
 
   const CINNABAR = '#c8382c';
   const GREY_SPEAKER = '#666673';               // C# new Color(0.4, 0.4, 0.45)
-  const LABEL_HIDE_BEYOND = 170;                // C# WorldFollow.hideBeyond = 170
-  const LABEL_HIDE_BEYOND_WORLD = 420;          // 世界地图可拉远到 340：远景也显示（避让后剩下的）城名
+  const LABEL_HIDE_BEYOND = 1e5;                // 拉到看全天下也显示（避让后剩下的）城名
   const LABEL_FAR_COMPACT = 175;                // 世界地图镜头距离超过约 175 时城名改为紧凑样式
   const TAG_AT = [' translate(-50%,0)', ' translate(-50%,-100%)', ' translate(-100%,-50%)', ' translate(0,-50%)'];   // 城名在画里的城的下、上、左、右
   const LABEL_FADE = 0.18;                      // 城名标签避让时的淡入淡出时长（秒）
@@ -478,7 +477,7 @@
       window.addEventListener('resize', relayout);
 
       // 地图上的城名（纸签 + 墨线小柱；选中的城为黛匾，地上一圈灯光，UI-V4 §5.6）
-      this._hideBeyond = G().scenario === 'world' ? LABEL_HIDE_BEYOND_WORLD : LABEL_HIDE_BEYOND;
+      this._hideBeyond = LABEL_HIDE_BEYOND;
       for (const cv of SG.Game.map.cities.values()) {
         const el = h('div', 'sg-citylabel', SG.esc(cv.city.name), null);
         const handle = SG.UI.follow(el, () => cv.labelPos, { hideBeyond: this._hideBeyond });
@@ -549,6 +548,8 @@
       if (!g) return;
       // 紧凑模式：视口高度不足 540 且镜头距离超过约 90（带滞后，缩放时不来回切换）
       const dist = SG.Game && SG.Game.rig ? SG.Game.rig.distance : 0;
+      // 拉到看全天下：指令环收起来
+      if (dist > 190 && this.selected >= 0 && !this.busy && !SG.Game.rig.flying && SG.Game.rig.desiredDistance > 185 && !UI().anyModal()) this.selectCity(-1);
       const compact = (window.innerHeight < 540 && dist > (this._compact ? 86 : 92)) || dist > LABEL_FAR_COMPACT - (this._compact ? 8 : 0);
       if (compact !== !!this._compact) {
         this._compact = compact;
@@ -652,9 +653,9 @@
       if (id >= 0 && SG.PaintCityView) SG.PaintCityView.warm(G().cities[id]);   // 空闲时先备好城中之画
       // 镜头滑到这座城：指令环围着它展开（面板占去右边时，城落在余下的空处正中）
       if (id >= 0 && id !== was && was !== undefined && this._labelsOn) {
-        const p = SG.mapPos(G().cities[id]), rig = SG.Game.rig, s = SG.Shell.ringShift ? SG.Shell.ringShift() : [0, 0], u = 2 * Math.tan(17 * Math.PI / 180) * rig.distance / innerHeight;
+        const p = SG.mapPos(G().cities[id]), rig = SG.Game.rig, s = SG.Shell.ringShift ? SG.Shell.ringShift() : [0, 0], D = rig.distance > 150 ? 62 : rig.distance, u = 2 * Math.tan(17 * Math.PI / 180) * D / innerHeight;
         const y = rig.yaw * Math.PI / 180, dx = s[0] * u, dz = s[1] * u / 0.78;
-        rig.focusMap(p.x - dx * Math.cos(y) + dz * Math.sin(y), p.y + dx * Math.sin(y) + dz * Math.cos(y));
+        rig.focusMap(p.x - dx * Math.cos(y) + dz * Math.sin(y), p.y + dx * Math.sin(y) + dz * Math.cos(y), D === rig.distance ? undefined : D);
       }
     }
 

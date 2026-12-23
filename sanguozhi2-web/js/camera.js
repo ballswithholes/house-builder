@@ -250,7 +250,7 @@
         if (!this._lens) this._lens = { fov: cam.fov, near: cam.near, far: cam.far };
         const L = this._lens;
         cam.fov = P ? 2 * Math.atan(Math.tan(L.fov * M.deg2rad / 2) * d / D) / M.deg2rad : L.fov;
-        cam.near = P ? Math.max(L.near, D - 260) : L.near; cam.far = P ? D + 420 : L.far;
+        cam.near = P ? Math.max(L.near, D - Math.max(260, d * 0.9)) : L.near; cam.far = P ? D + Math.max(420, d * 1.6) : L.far;
         cam.updateProjectionMatrix();
         e.position.set(this.target.x - fx * d, this.target.y - fy * d, this.target.z - fz * d); e.quaternion.copy(cam.quaternion);
         e.fov = L.fov; e.aspect = cam.aspect; e.near = L.near; e.far = L.far; e.updateProjectionMatrix(); e.updateMatrixWorld();
