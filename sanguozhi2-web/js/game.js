@@ -32,57 +32,46 @@
     { id: 'world', name: '天下大势 · 世界', desc: '东起倭国、西至罗马：欧亚大陆各国群雄并起，先选地域再选君主。' },
   ];
   function scenarioName(id) { const s = SCENARIOS.find(x => x.id === id); return s ? s.name : id; }
-  // 英文题字上的印：朱漆圆印、金圈，偃月刀与戟交叉
-  const TITLE_CREST = '<svg class="sg-tl-crest" viewBox="0 0 120 120" aria-hidden="true"><defs>' +
-    '<radialGradient id="sgtl-r" cx=".4" cy=".32" r=".8"><stop offset="0" stop-color="#e2523a"/><stop offset=".55" stop-color="#a92717"/><stop offset="1" stop-color="#5a100a"/></radialGradient>' +
-    '<linearGradient id="sgtl-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c0"/><stop offset=".5" stop-color="#e3b45c"/><stop offset="1" stop-color="#94682a"/></linearGradient></defs>' +
-    '<circle cx="60" cy="60" r="55" fill="#1c0f08"/><circle cx="60" cy="60" r="52" fill="url(#sgtl-g)"/><circle cx="60" cy="60" r="47" fill="#3a1408"/><circle cx="60" cy="60" r="45" fill="url(#sgtl-r)"/>' +
-    '<circle cx="60" cy="60" r="38" fill="none" stroke="url(#sgtl-g)" stroke-width="1.6" stroke-dasharray="7 4"/>' +
-    '<g fill="url(#sgtl-g)" stroke="#2c0c06" stroke-width="1.4" stroke-linejoin="round">' +
-    '<g transform="rotate(38 60 60)"><rect x="58" y="36" width="4" height="60" rx="1.6"/><path d="M58 40 C 44 34 44 14 62 6 C 56 16 60 22 66 26 L 70 22 L 69 32 L 62 40Z"/><circle cx="60" cy="98" r="3.4"/></g>' +
-    '<g transform="rotate(-38 60 60)"><rect x="58" y="34" width="4" height="62" rx="1.6"/><path d="M60 5 L 65 20 L 62.4 36 H 57.6 L 55 20Z"/><path d="M64 22 H 69 V 15 C 78 22 78 32 69 39 V 32 H 64Z"/><circle cx="60" cy="98" r="3.4"/></g></g></svg>';
-  function scenarioOf(id) { return SG.Scenarios && SG.Scenarios[id] ? SG.Scenarios[id] : SG.ScenarioData; }
-  function portraitHtml(gen, size) {
-    try { return SG.Portrait ? SG.Portrait.html(gen, { size }) : ''; } catch (e) { return ''; }
-  }
-  function swatch(color) { return `<span class="sg-dot" style="color:${color}">■</span>`; }
-  // 最上层对话框里的列表行：悬停（鼠标）或获得焦点（键盘）时回调 onHover(index)，稍作去抖；
-  // initial（可选）：打开时先对该行回调一次
-  function hookListHover(onHover, initial) {
-    const ms = document.querySelectorAll('.sg-modals .sg-modal:not(.is-closing)');
-    const m = ms[ms.length - 1];
-    if (!m) return;
-    let timer = 0, last = -1;
-    const fire = i => {
-      if (i === last) return;
-      last = i;
-      clearTimeout(timer);
-      timer = setTimeout(() => { try { onHover(i); } catch (e) { console.warn(e); } }, 140);
+  // 标题画面的画：旌旗与披风（两小块裁出来的画）按竖条错位摆动；指针的远近错位
+  function titleArt(root) {
+    const fr = root.querySelector('.sg-ta-fr'), W = 1536, H = 1024;
+    const bits = [{ src: 'art/title-flag.webp', x: 746, y: 34, w: 416, h: 232, amp: 15, k: 0.021, sp: 2.6, pw: 1.25 }, { src: 'art/title-cloak.webp', x: 704, y: 349, w: 234, h: 333, amp: 9, k: 0.02, sp: 1.9, pw: 1.7 }];
+    for (const b of bits) {
+      b.cv = document.createElement('canvas'); b.cv.width = b.w; b.cv.height = b.h + 32;
+      b.cv.style.cssText = 'left:' + (b.x / W * 100) + '%;top:' + ((b.y - 16) / H * 100) + '%;width:' + (b.w / W * 100) + '%;height:' + ((b.h + 32) / H * 100) + '%';
+      fr.appendChild(b.cv); b.g = b.cv.getContext('2d');
+      b.im = new Image(); b.im.onload = () => { b.ok = true; draw(b, 0); }; b.im.src = b.src;
+    }
+    function draw(b, t) {
+      const g = b.g, st = 3; g.clearRect(0, 0, b.w, b.h + 32);
+      for (let x = 0; x < b.w; x += st) {
+        const d = (b.w - x) / b.w, a = b.amp * Math.pow(d, b.pw), p = (b.w - x) * b.k - t * b.sp;
+        g.drawImage(b.im, x, 0, st, b.h, x, 16 + (Math.sin(p) * 0.7 + Math.sin(p * 1.9 + 1.3) * 0.3) * a, st, b.h);
+      }
+    }
+    const still = () => !!(SG.UISettings && SG.UISettings.reducedMotion && SG.UISettings.reducedMotion()) || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let on = true, px = 0, py = 0, tx = 0, ty = 0, last = 0;
+    const move = e => { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; };
+    addEventListener('pointermove', move, { passive: true });
+    const tick = ts => {
+      if (!on) return;
+      requestAnimationFrame(tick);
+      if (ts - last < 30 || root.offsetParent === null || still()) return;
+      last = ts;
+      px += (tx - px) * 0.06; py += (ty - py) * 0.06;
+      root.style.setProperty('--px', px.toFixed(4)); root.style.setProperty('--py', py.toFixed(4));
+      for (const b of bits) if (b.ok) draw(b, ts / 1000);
     };
-    m.querySelectorAll('.sg-item').forEach((b, i) => {
-      b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') fire(i); });
-      b.addEventListener('focus', () => fire(i));
-    });
-    if (initial >= 0) fire(initial);
+    requestAnimationFrame(tick);
+    return () => { on = false; removeEventListener('pointermove', move); };
   }
-  // 最上层对话框靠左放（地图留在右侧可见，镜头飞行时看得到目的地）
-  function sideModal() {
-    const ms = document.querySelectorAll('.sg-modals .sg-modal:not(.is-closing)');
-    const m = ms[ms.length - 1];
-    if (m) m.classList.add('sg-side-modal');
-    return m;
-  }
-  // 对话框右侧的空白区：{ frac 空白占屏宽的比例, dxPx 空白区中心相对屏幕中心的偏移 }
-  function freeArea() {
-    const vw = window.innerWidth || 1;
-    const ms = document.querySelectorAll('.sg-modals .sg-modal.sg-side-modal:not(.is-closing) .sg-dialog');
-    const p = ms[ms.length - 1];
-    if (!p) return { frac: 1, dxPx: 0 };
-    const r = p.getBoundingClientRect();
-    const free = vw - r.right;
-    if (free < 160) return { frac: 1, dxPx: 0 };
-    return { frac: free / vw, dxPx: (r.right + vw) / 2 - vw / 2 };
-  }
+  // 难度：电脑各家的章法相同（不作弊），只调它们对玩家的手松手紧与扩张的快慢（StrategyAI：graceMonths、rest、sprawl、用计）
+  const DIFFS = [
+    { id: 'easy', name: '从容', sub: '开局两年无人来犯', desc: '诸侯扩张较慢，不对你用离间、拉拢之计，没有十足把握不来攻城；来攻一次之后半年内各家都不再犯。只有一座城时保护再延长一年。适合初次上手。' },
+    { id: 'normal', name: '寻常', sub: '开局一年无人来犯', desc: '诸侯各按性格用兵：会集结、合围、结盟、纳贡，也会离间拉拢你麾下忠诚不高的武将。这一年里邻国照样壮大——趁早征兵、结盟、扩张。只有一座城时保护再延长一年。' },
+    { id: 'hard', name: '争霸', sub: '开局三个月后即可能被攻', desc: '诸侯连战不休、扩张不设限，更敢于攻打你的城池，几家可以轮番来攻。只有一座城时保护延长半年。' },
+  ];
+  function scenarioOf(id) { return SG.Scenarios && SG.Scenarios[id] ? SG.Scenarios[id] : SG.ScenarioData; }
   // 载入画面：index.html 的 #loading；淡出移除后再次需要时按同样结构重建
   function loadingOverlay(title) {
     let el = document.getElementById('loading');
@@ -92,7 +81,7 @@
       el.id = 'loading';
       el.setAttribute('role', 'status');
       el.setAttribute('aria-live', 'polite');
-      el.innerHTML = '<div class="sg-loading-seal">霸</div><div class="sg-loading-title"></div>' +
+      el.innerHTML = '<div class="sg-loading-seal" data-no-i18n>霸</div><div class="sg-loading-title"></div>' +
         '<div class="sg-loading-text"></div><div class="sg-loading-bar"><i></i></div>';
       el.style.opacity = '0';
       document.body.appendChild(el);
@@ -149,10 +138,6 @@
     if (html != null) e.innerHTML = html;
     if (parent) parent.appendChild(e);
     return e;
-  }
-  function item(label, right, enabled, desc, opts) {
-    if (SG.UI && SG.UI.item) return SG.UI.item(label, right === undefined ? null : right, enabled === undefined ? true : enabled, desc === undefined ? null : desc, opts);
-    return { label, right: right === undefined ? null : right, enabled: enabled === undefined ? true : enabled, desc: desc === undefined ? null : desc, selected: false };
   }
   function layer(name) {
     const ui = SG.UI;
@@ -474,6 +459,8 @@
     frame(dt) {
       try {
         const rig = this.rig;
+        // 标题的画盖住整个画面时，后面的三维地图不必画（省电、不抢按钮的反应）
+        if (this._title && this._title.isConnected && this._title.offsetParent !== null && !(SG.Gfx.topScreen && SG.Gfx.topScreen()) && this._titleN++ > 20) return;
         if (rig.edgePan) rig.edgePan(dt);
         rig.update(dt);
         if (this.map) this.map.update(dt);
@@ -518,41 +505,22 @@
       // 第四版标题（UI-V4 §5.11）：左上墨书大字（「霸」放大为朱色）+ 朱印，右侧挂在横梁上的漆木牌；
       // 「继续征程」是一张纸卡（最近一份记录的君主立绘 + 剧本 · 势力 · 年月 · 城数）
       const title = h('div', 'sg-title v4', null, layer('screens'));
-      const wash = h('div', 'sg-title-wash', null, title);
-      wash.setAttribute('aria-hidden', 'true');
-      // 第三十版：标题的「气」——三层薄雾缓缓横移、几瓣梅花飘落、战火的火星往上飘、四角压一圈暖色暗角
-      {
-        let fx = '<i class="sg-tfx-mist m1"></i><i class="sg-tfx-mist m2"></i><i class="sg-tfx-mist m3"></i>';
-        for (let i = 0; i < 12; i++) fx += '<i class="sg-tfx-petal" style="--x:' + (52 + ((i * 37) % 46)) + '%;--d:' + (i * 1.35).toFixed(2) + 's;--t:' + (11 + (i * 7) % 8) + 's;--s:' + (0.7 + ((i * 5) % 6) / 10).toFixed(2) + ';--w:' + (((i * 13) % 9) - 4) + 'vw"></i>';
-        for (let i = 0; i < 14; i++) fx += '<i class="sg-tfx-ember" style="--x:' + ((i * 23) % 60 + 2) + '%;--d:' + (i * 0.9).toFixed(2) + 's;--t:' + (7 + (i * 3) % 6) + 's;--s:' + (0.6 + ((i * 7) % 5) / 10).toFixed(2) + ';--w:' + (((i * 11) % 7) - 3) + 'vw"></i>';
-        h('div', 'sg-title-fx', fx, title).setAttribute('aria-hidden', 'true');
-      }
+      this._title = title; this._titleN = 0;
+      // 背景是一幅画：远处的山河宫阙、近处崖上立马的将军（art/title-*.webp）；旌旗与披风在小画布上一格一格随风摆动，
+      // 云气横移，指针移动时远近两层错开一点（换成地图的 3D 场景由 hideArt 控制：选剧本、选君主时画收起、露出地图）
+      const art = h('div', 'sg-ta', '<div class="sg-ta-bg"></div><i class="sg-ta-glow"></i><i class="sg-tfx-mist m1"></i><i class="sg-tfx-mist m2"></i><div class="sg-ta-fg"><div class="sg-ta-fr"><img alt="" src="art/title-fg.webp"></div></div><i class="sg-ta-shade"></i>', title);
+      art.setAttribute('aria-hidden', 'true');
+      const stopArt = titleArt(art);
       const hero = h('div', 'sg-title-hero', null, title);
       hero.setAttribute('role', 'heading');
       hero.setAttribute('aria-level', '1');
       hero.setAttribute('aria-label', TITLE);
-      const chars = (t, cls) => Array.from(t).map((c, i) => '<b class="' + cls + '" style="--i:' + i + '">' + c + '</b>').join('');
-      const top = h('div', 'sg-title-sub0', '<i></i><span class="sg-title-sgz">' + chars('三国志', 'sg-tt-c') + '</span><i></i>', hero);
-      top.setAttribute('aria-hidden', 'true');
-      // 「霸」：一圈墨笔圆（落定后画出）、几点溅墨、身后一团会呼吸的金红光
-      const drops = '<svg class="sg-title-ink" viewBox="0 0 200 200" aria-hidden="true">' +
-        '<defs><filter id="sgtt-rough" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></defs>' +
-        '<path class="sg-title-enso" pathLength="100" d="M150 42 C 182 70 184 128 150 158 C 116 188 58 180 34 142 C 12 106 22 58 62 36 C 88 22 118 22 140 34" filter="url(#sgtt-rough)"/>' +
-        '<g class="sg-title-drops" filter="url(#sgtt-rough)">' +
-        '<circle cx="22" cy="40" r="5"/><circle cx="12" cy="56" r="2.6"/><circle cx="178" cy="30" r="4"/><circle cx="188" cy="44" r="2"/>' +
-        '<circle cx="182" cy="168" r="6"/><circle cx="168" cy="184" r="2.6"/><circle cx="30" cy="176" r="3.4"/><circle class="is-zhu" cx="44" cy="188" r="4.4"/></g></svg>';
-      const main = h('div', 'sg-title-main', '<span class="sg-title-ba" data-g="霸"><i class="sg-title-halo"></i>' + drops + '<span class="sg-title-ba-t">霸</span></span><span class="sg-title-wd">' + chars('王的世界', 'sg-tt-w') + '</span>', hero);
-      main.setAttribute('aria-hidden', 'true');
-      h('div', 'sg-title-seal', '霸', hero).setAttribute('aria-hidden', 'true');
-      for (const el of [top, main, hero.querySelector('.sg-title-seal')]) el.setAttribute('data-no-i18n', '');
-      // 第八版（金彩）：英文界面自己的一幅题字——铸金大写的 THREE KINGDOMS、朱漆横带上的副题、一枚兵器印（没有汉字）
       {
-        const cap = (t, k) => '<span class="sg-tl-row" data-t="' + t + '">' + Array.from(t).map((c, i) => '<b style="--i:' + (i + k) + '">' + c + '</b>').join('') + '</span>';
-        const logo = h('div', 'sg-title-logo', TITLE_CREST + '<span class="sg-tl-words">' + cap('THREE', 0) + cap('KINGDOMS', 5) + '</span><span class="sg-tl-band"><span>World of the Overlord</span></span>', hero);
+        const w = t => Array.from(t).map((c, i) => (c === ' ' ? '<b class="sp"> </b>' : '<b style="--i:' + i + '">' + c + '</b>')).join('');
+        const part = (cls, a, b) => '<span class="sg-tl-' + cls + '"><span class="sg-tl-big">' + w(a) + '</span><span class="sg-tl-sub"><span>' + b + '</span><em>霸</em></span></span>';
+        const logo = h('div', 'sg-title-logo', part('en', 'Three Kingdoms', 'World of the Overlord') + part('zh', '三国志', '霸王的世界'), hero);   // 中 / 英各一幅，按 html.sg-en 显示
         logo.setAttribute('aria-hidden', 'true'); logo.setAttribute('data-no-i18n', '');
       }
-      const sub = h('div', 'sg-title-sub', '群雄逐鹿　·　四海归一', hero);
-      sub.setAttribute('aria-hidden', 'true'); sub.setAttribute('data-no-i18n', '');   // 只在中文界面显示
       // 第六版菜单（UI-V6）：标题下一列墨书；悬停 / 方向键选中时朱墨一笔扫过，下方一行说明这一项做什么；
       // ↑ ↓ 选择、Enter 确认、数字键直达（不可用的项照样可选中，只在确认时说明原因）
       title.classList.add('v6');
@@ -573,9 +541,9 @@
         const b = SG.UI.button(menu, '', () => { choice = pick; b.classList.add('is-hit'); }, { kind: 'ghost', className: 'sg-tm-i' + (o.cls ? ' ' + o.cls : ''), why: o.why, sound: o.sound });
         b.setAttribute('role', 'menuitem');
         b.style.setProperty('--n', items.length);
-        const ico = !o.lead && o.icon && SG.UIIcons ? '<span class="sg-tm-ic" aria-hidden="true">' + SG.UIIcons.svg(o.icon, 30, { pict: true }) + '</span>' : '';
+        const ico = !o.lead && o.icon && SG.UIIcons ? '<span class="sg-tm-ic" aria-hidden="true">' + SG.UIIcons.svg(o.icon, 44) + '</span>' : '';
         b.innerHTML = (o.lead || '') + ico + '<span class="sg-tm-lb"><span class="sg-tm-t">' + label + '</span>' + (o.sub ? '<span class="sg-tm-sub">' + o.sub + '</span>' : '') + '</span>' +
-          '<span class="sg-tm-k" aria-hidden="true">' + (items.length + 1) + '</span>';
+          '';
         b._desc = o.desc || '';
         items.push(b);
         return b;
@@ -599,7 +567,7 @@
       item('设置', 5, { desc: '画面、声音、操作习惯与界面语言', icon: 'settings' });
       item('操作说明', 2, { desc: '镜头、指令、快捷键与一局的流程', icon: 'help' });
       menu.appendChild(desc);
-      if (SG.I18n && SG.I18n.langSwitch) SG.I18n.langSwitch(menu).classList.add('sg-title-lang');   // 第五版：界面语言
+      if (SG.I18n && SG.I18n.langSwitch) SG.I18n.langSwitch(title).classList.add('sg-title-lang');   // 第五版：界面语言
       let cur = -1;
       const setCur = (i, quiet) => {
         if (i === cur || !items[i]) return;
@@ -637,8 +605,7 @@
         }
       };
       window.addEventListener('keydown', onKey);
-      const unhookKeys = () => window.removeEventListener('keydown', onKey);
-      h('div', 'sg-title-foot', '<span>话说天下大势，分久必合，合久必分</span>', title).setAttribute('aria-hidden', 'true');
+      const unhookKeys = () => { window.removeEventListener('keydown', onKey); stopArt(); };
       // 入场：印落下时响一声（浏览器未许可声音时静默）；入场动画放完后去掉 is-intro
       title.classList.add('is-intro');
       setTimeout(() => { try { SG.Sfx && SG.Sfx.play && SG.Sfx.play('fx-seal'); } catch (e) { /* 忽略 */ } }, 1750);
@@ -772,13 +739,10 @@
     async chooseScenario() {
       const list = SCENARIOS.filter(s => s.id === 'classic' || (SG.Scenarios && SG.Scenarios[s.id]));
       if (list.length === 1) return list[0].id;
-      const items = list.map(s => {
-        const d = scenarioOf(s.id);
-        const alive = new Set(d.Generals.map(l => l.split('|')[4]).filter(k => k !== '-'));
-        return item(`<span class="sg-scen-name">${SG.esc(s.name)}</span>`,
-          `${d.StartYear}年　城 ${d.Cities.length}　势力 ${d.Factions.filter(l => alive.has(l.split('|')[0])).length}`, true, SG.esc(s.desc));
-      });
-      const r = await UI().choose('选择剧本', items, null, 760);
+      const r = await SG.StartScreen.scenario(list.map(s => {
+        const d = scenarioOf(s.id), alive = new Set(d.Generals.map(l => l.split('|')[4]).filter(k => k !== '-'));
+        return { name: s.name, desc: s.desc, art: 'art/scen-' + s.id + '.webp', year: d.StartYear + '年', cities: d.Cities.length, factions: d.Factions.filter(l => alive.has(l.split('|')[0])).length };
+      }));
       return r >= 0 ? list[r].id : null;
     },
 
@@ -789,191 +753,31 @@
       // 临时局面：供地图与列表显示（经典剧本沿用标题背景的那一份，随机数序列与旧版相同）
       if (!SG.G || SG.G.scenario !== sid) SG.G = SG.GameState.newGame(SG.ScenarioData.Factions[0].split('|')[0], sid);
       await this.ensureMap(sid);
-      // 剧本简介：提到的武将带行内小头像（临时局面已有这些武将）
-      await UI().say(SG.UI.faces(SG.esc(SG.ScenarioData.Intro), { factions: false, max: 8 }));
-      const f0 = sid === 'world' && SG.ScenarioData.Regions ? await this.pickRulerByRegion() : await this.pickRulerList();
+      const g = SG.G, bySize = (a, b) => (g.cityCount(b.id) - g.cityCount(a.id)) || (a.id - b.id);
+      const groups = sid === 'world' && SG.ScenarioData.Regions
+        ? SG.ScenarioData.Regions.map(r => ({ name: r.name, fs: r.factions.map(k => g.factionByKey(k)).filter(f => f && f.alive).sort(bySize) })).filter(o => o.fs.length)
+        : [{ name: '', fs: g.factions.filter(f => f.alive).sort(bySize) }];
+      try { if (SG.Voice && SG.Voice.warm) SG.Voice.warm(groups[0].fs.map(f => g.ruler(f.id))); } catch (e) { /* 只是预热 */ }
+      let last = 'normal';
+      try { const v = window.localStorage.getItem('sg2.difficulty'); if (v === 'easy' || v === 'hard') last = v; } catch (e) { /* 忽略 */ }
+      const r = await SG.StartScreen.ruler({ g, groups, diffs: DIFFS, diff: last });
+      if (!r) return false;
+      try { window.localStorage.setItem('sg2.difficulty', r.diff); } catch (e) { /* 忽略 */ }
+      SG.G = SG.GameState.newGame(r.f.key, sid);
+      SG.G.difficulty = r.diff;
+      this._focusCapital(SG.G, SG.G.factionByKey(r.f.key), 45);
       this.map.select(-1);
-      if (!f0) return false;
-      const diff = await this.chooseDifficulty();
-      if (!diff) return false;
-      SG.G = SG.GameState.newGame(f0.key, sid);
-      SG.G.difficulty = diff;
       preloadPortraits();
       return true;
-    },
-
-    // ---------------------------------------------------------- 选择难度 --
-    // 第五版：电脑各家的章法相同（不作弊），难度只调它们对玩家的手松手紧与扩张的快慢（StrategyAI：graceMonths、rest、sprawl、用计）。
-    // → 'easy' | 'normal' | 'hard' | null（取消）；记住上次的选择
-    async chooseDifficulty() {
-      const KEY = 'sg2.difficulty';
-      let last = 'normal';
-      try { const v = window.localStorage.getItem(KEY); if (v === 'easy' || v === 'hard') last = v; } catch (e) { /* 忽略 */ }
-      const list = [
-        { id: 'easy', name: '从容', sub: '开局两年无人来犯', desc: '诸侯扩张较慢，不对你用离间、拉拢之计，没有十足把握不来攻城；来攻一次之后半年内各家都不再犯。只有一座城时保护再延长一年。适合初次上手。' },
-        { id: 'normal', name: '寻常', sub: '开局一年无人来犯', desc: '诸侯各按性格用兵：会集结、合围、结盟、纳贡，也会离间拉拢你麾下忠诚不高的武将。这一年里邻国照样壮大——趁早征兵、结盟、扩张。只有一座城时保护再延长一年。' },
-        { id: 'hard', name: '争霸', sub: '开局三个月后即可能被攻', desc: '诸侯连战不休、扩张不设限，更敢于攻打你的城池，几家可以轮番来攻。只有一座城时保护延长半年。' },
-      ];
-      const items = list.map(d => item(`<span class="sg-scen-name">${d.name}</span>` + (d.id === last ? '　<small style="opacity:.6">上次所选</small>' : ''), d.sub, true, d.desc));
-      const r = await UI().choose('选择难度', items, '电脑与你用同样的令牌、指令与公式；难度只决定它们的手松手紧。', 760);
-      if (r < 0) return null;
-      try { window.localStorage.setItem(KEY, list[r].id); } catch (e) { /* 忽略 */ }
-      return list[r].id;
     },
 
     _focusCapital(g, f, dist) {
       const cap = g.cities[g.ruler(f.id).city] || g.citiesOf(f.id)[0];
       if (!cap) return null;
       const p = SG.mapPos(cap);
-      this._focusFree(p.x, p.y, dist);
+      this.rig.focusMap(p.x, p.y, dist);
       this.map.select(cap.id);
       return cap;
-    },
-    // 对准地图点，使其落在对话框右侧空白区的中央（镜头偏航为 0 时屏幕 x 即地图 x）
-    _focusFree(x, y, dist) {
-      const cam = SG.Gfx.camera, free = freeArea();
-      if (free.dxPx > 0 && cam && cam.fov) {
-        const visW = 2 * dist * Math.tan(cam.fov * Math.PI / 360) * cam.aspect;
-        x -= free.dxPx / (window.innerWidth || 1) * visW;
-      }
-      this.rig.focusMap(x, y, dist);
-    },
-
-    // 经典剧本：单一列表（与旧版相同）
-    async pickRulerList() {
-      const g = SG.G;
-      const factions = g.factions.filter(f => f.alive).map((f, i) => ({ f, n: g.cityCount(f.id), i }))
-        .sort((a, b) => (b.n - a.n) || (a.i - b.i)).map(o => o.f);
-      // 诸君主的名句先解码（包在标题画面已下载；此时已有声音许可），悬停试听立即开口
-      try { if (SG.Voice && SG.Voice.warm) SG.Voice.warm(factions.map(f => g.ruler(f.id))); } catch (e) { /* 只是预热 */ }
-      for (;;) {
-        const items = factions.map(f => item(
-          swatch(f.color) + ' ' + SG.esc(g.ruler(f.id).name),
-          `城 ${g.cityCount(f.id)}　将 ${g.generalsOf(f.id).length}　德 ${f.virtue}　人望 ${f.fame}`, true, null, { avatar: g.ruler(f.id) }));
-        const r = await UI().choose('选择君主　' + SG.ScenarioData.StartYear + '年 · ' + SG.ScenarioData.Title, items, '德越高越易登用人才；人望决定战场上的行动力。', 820);
-        if (r < 0) return null;
-        const f0 = factions[r];
-        this._focusCapital(g, f0, 45);
-        const ru = g.ruler(f0.id);
-        const ok = await UI().confirm('以' + SG.esc(ru.name) + '开始？', '出阵', '再想想', {
-          body: SG.UI.genCard(ru, { mood: 'win', sub: swatch(f0.color) + (f0.name !== ru.name ? SG.esc(f0.name) + '　' : '') + `城 ${g.cityCount(f0.id)}　将 ${g.generalsOf(f0.id).length}　德 ${f0.virtue}　人望 ${f0.fame}` }),
-        });
-        if (!ok) { this.map.select(-1); continue; }
-        return f0;
-      }
-    },
-
-    // 世界剧本第一步：选择地域（每行：地域名、几位君主的头像、势力数与城数）
-    async pickRulerByRegion() {
-      const g = SG.G;
-      const rows = SG.ScenarioData.Regions.map(r => ({
-        r, fs: r.factions.map(k => g.factionByKey(k)).filter(f => f && f.alive)
-          .sort((a, b) => (g.cityCount(b.id) - g.cityCount(a.id)) || (a.id - b.id)),
-      })).filter(o => o.fs.length > 0);
-      let sel = 0;
-      for (;;) {
-        const items = rows.map(o => {
-          const faces = o.fs.slice(0, 5).map(f => portraitHtml(g.ruler(f.id), 30)).join('');
-          const more = o.fs.length > 5 ? `<span class="sg-region-more">+${o.fs.length - 5}</span>` : '';
-          const it = item(`<span class="sg-region-name">${SG.esc(o.r.name)}</span><span class="sg-region-faces">${faces}${more}</span>`,
-            `势力 ${o.fs.length}　城 ${o.fs.reduce((s, f) => s + g.cityCount(f.id), 0)}`, true,
-            o.fs.slice(0, 6).map(f => SG.esc(f.name)).join('、') + (o.fs.length > 6 ? ' 等' : ''));
-          return it;
-        });
-        items[sel].selected = true;
-        const p = UI().choose('选择地域　' + SG.ScenarioData.StartYear + '年 · ' + SG.ScenarioData.Title, items, '先选地域，再选该地域的君主。', 760);
-        const bm = sideModal();
-        if (bm) { const panel = bm.querySelector('.sg-dialog'); if (panel) panel.classList.add('sg-region-pick'); }
-        hookListHover(i => this._flyToFactions(g, rows[i].fs), sel);
-        const r = await p;
-        if (r < 0) return null;
-        sel = r;
-        this._flyToFactions(g, rows[r].fs);
-        const f = await this.pickRulerIn(rows[r]);
-        if (f) return f;
-      }
-    },
-    // 镜头飞往一组势力的都城（看到全部）
-    _flyToFactions(g, fs) {
-      let xMin = Infinity, yMin = Infinity, xMax = -Infinity, yMax = -Infinity;
-      for (const f of fs) {
-        const cap = g.cities[g.ruler(f.id).city];
-        if (!cap) continue;
-        const p = SG.mapPos(cap);
-        xMin = Math.min(xMin, p.x); xMax = Math.max(xMax, p.x); yMin = Math.min(yMin, p.y); yMax = Math.max(yMax, p.y);
-      }
-      if (!(xMax >= xMin)) return;
-      const pad = 14;
-      xMin -= pad; yMin -= pad; xMax += pad; yMax += pad;
-      this.map.select(-1);
-      // 能在对话框右侧空白区看到整个范围的距离（按视口宽高比与俯角估算，同 CameraRig.fitRect）
-      const cam = SG.Gfx.camera, rig = this.rig, free = freeArea();
-      const t = Math.tan((cam && cam.fov ? cam.fov : 34) * Math.PI / 360);
-      const aspect = (cam && cam.aspect > 0 ? cam.aspect : 16 / 9) * free.frac;
-      const pitch = ((rig.pitch || 52) + 4) * Math.PI / 180;
-      const d = Math.max((yMax - yMin) * Math.sin(pitch) / (2 * t), (xMax - xMin) / (2 * t * aspect)) * 1.05;
-      this._focusFree((xMin + xMax) / 2, (yMin + yMax) / 2, Math.max(rig.minDist, Math.min(rig.maxDist, d)));
-    },
-
-    // 世界剧本第二步：该地域的君主（头像、势力名、城 / 将 / 德 / 人望）；悬停时镜头飞往都城
-    async pickRulerIn(row) {
-      const g = SG.G, FI = SG.FactionInfo || {};
-      const fs = row.fs;
-      try { if (SG.Voice && SG.Voice.warm) SG.Voice.warm(fs.map(f => g.ruler(f.id))); } catch (e) { /* 只是预热 */ }
-      for (;;) {
-        const items = fs.map(f => {
-          const ru = g.ruler(f.id);
-          const full = FI[f.key] && FI[f.key].full;
-          const fname = f.name !== ru.name && !full ? `<small class="sg-faction-name">${SG.esc(f.name)}</small>` : '';
-          return item(swatch(f.color) + ` <b>${SG.esc(ru.name)}</b>${fname}`,
-            `城 ${g.cityCount(f.id)}　将 ${g.generalsOf(f.id).length}　德 ${f.virtue}　人望 ${f.fame}`, true,
-            full ? SG.esc(full) : null, { avatar: ru });
-        });
-        const p = UI().choose('选择君主　' + row.r.name, items, '德越高越易登用人才；人望决定战场上的行动力。', 760);
-        sideModal();
-        hookListHover(i => this._focusCapital(g, fs[i], 58), 0);
-        const r = await p;
-        if (r < 0) { this.map.select(-1); return null; }
-        const f0 = fs[r];
-        const card = this.factionCard(f0);
-        this._focusCapital(g, f0, 45);
-        if (await card) return f0;
-        this.map.select(-1);
-      }
-    },
-
-    // 开局确认卡片：君主头像、势力全名、史实介绍、游戏取舍；「出阵」/「再想想」
-    factionCard(f) {
-      const g = SG.G, FI = (SG.FactionInfo || {})[f.key], ru = g.ruler(f.id);
-      return new Promise(resolve => {
-        const m = UI().openModal('sg-confirm sg-faction-card', { width: 700 });
-        m.blocker.classList.add('sg-side-modal');
-        let done = false;
-        const finish = v => { if (done) return; done = true; m.close(); resolve(v); };
-        const head = h('div', 'sg-dlg-head', null, m.panel);
-        h('div', 'sg-dlg-title', '以' + SG.esc(ru.name) + (f.name !== ru.name ? '（' + SG.esc(f.name) + '）' : '') + '开始？', head);
-        const close = SG.UI.button(head, '×', () => finish(false), { className: 'sg-close', ariaLabel: '关闭' });
-        const body = h('div', 'sg-fcard-body', null, m.panel);
-        if (SG.Portrait) { try { body.appendChild(SG.Portrait.el(ru, { size: 112 })); } catch (e) { /* 无头像 */ } }
-        const txt = h('div', 'sg-fcard-text', null, body);
-        h('div', 'sg-fcard-full', swatch(f.color) + SG.esc(FI && FI.full ? FI.full : f.name), txt);
-        h('div', 'sg-fcard-stats', `城 ${g.cityCount(f.id)}　将 ${g.generalsOf(f.id).length}　德 ${f.virtue}　人望 ${f.fame}`, txt);
-        if (FI && FI.note) h('div', 'sg-fcard-note', SG.esc(FI.note), txt);
-        if (FI && FI.liberty) h('div', 'sg-fcard-liberty', '<b>游戏取舍</b>' + SG.esc(FI.liberty), txt);
-        // 第五版：一城之主的开局提示（StrategyAI 的 smallGrace 与外交的「求庇护」）
-        if (g.cityCount(f.id) <= 1) h('div', 'sg-fcard-liberty', '<b>小国开局</b>只有一座城时，开局保护比常规多一年（争霸多半年），取下第二座城即按常规期限；外交里还可向兵力两倍于己的接壤强国「求庇护」。', txt);
-        const row = h('div', 'sg-confirm-btns', null, m.panel);
-        const bNo = SG.UI.button(row, '再想想', () => finish(false));
-        const bYes = SG.UI.button(row, '出阵', () => finish(true), { primary: true });
-        m.onKey = k => {
-          const a = document.activeElement;
-          if (k === 'Escape') { finish(false); return true; }
-          if (k === 'Enter' || k === 'Space') { finish(!(a === bNo || a === close)); return true; }
-          if (k === 'ArrowLeft' || k === 'ArrowRight') { try { (a === bYes ? bNo : bYes).focus({ preventScroll: true }); } catch (e) { /* 忽略 */ } return true; }
-          return false;
-        };
-        try { bYes.focus({ preventScroll: true }); } catch (e) { /* 忽略 */ }
-      });
     },
   };
 

@@ -1,7 +1,7 @@
 'use strict';
 /* ==========================================================================
    js/i18n-en.js — 生成文件，请勿手改（node tools/i18n-build.js；源文件在 i18n/en/，说明见 i18n/GLOSSARY.md）
-   英文界面的词典：11524 条整句、1417 个模板、1094 个名字。由 js/i18n.js 使用。
+   英文界面的词典：11527 条整句、1419 个模板、1094 个名字。由 js/i18n.js 使用。
    ========================================================================== */
 (function () {
   const W = typeof window !== 'undefined' ? window : globalThis;
@@ -3237,20 +3237,20 @@
 "三 国 志":"Three Kingdoms",
 "三国志-霸王的世界":"Three Kingdoms · World of the Overlord",
 "上次所选":"Last chosen",
-"东起倭国、西至罗马：欧亚大陆各国群雄并起，先选地域再选君主。":"From Wa in the east to Rome in the west: powers rise across Eurasia. Choose a region first, then a ruler.",
-"争霸":"Hegemony",
-"从容":"Relaxed",
+"东起倭国、西至罗马：欧亚大陆各国群雄并起，先选地域再选君主。":"From Wa in the east to Rome in the west, rulers across all of Eurasia rise at once.",
+"争霸":"Hard",
+"从容":"Easy",
 "以":"With",
 "先选地域，再选该地域的君主。":"Choose a region first, then a ruler of that region.",
 "准备":"Prepare",
 "出阵":"Sortie",
 "功业 · 图鉴":"Feats · Codex",
-"原作剧本：董卓专权，关东诸侯并起，逐鹿中原。规则与原作相同。":"Original scenario: Dong Zhuo seizes power, the lords east of the pass rise, and heroes contend for the Central Plains. Rules are the same as the original.",
-"天下大势":"Overview of the Realm",
-"天下大势 · 世界":"Overview of the Realm · World",
+"原作剧本：董卓专权，关东诸侯并起，逐鹿中原。规则与原作相同。":"Dong Zhuo has seized the throne. The lords of the east rise, and heroes fight for the Central Plains.",
+"天下大势":"The Whole World",
+"天下大势 · 世界":"The Whole World",
 "存档已升级：众将从 1 级起步，征战可获经验、习得新招":"Save upgraded: all officers start at level 1, gaining experience in battle and learning new moves",
 "存档无法读取。":"The save cannot be read.",
-"寻常":"Ordinary",
+"寻常":"Normal",
 "年 ·":"Year ·",
 "开始？":"Start?",
 "开局一年无人来犯":"No attacks in the first year",
@@ -3272,7 +3272,7 @@
 "第四版 · 程序生成的山河与人物":"Version 4 · Procedurally generated lands and people",
 "继续征程":"Continue Campaign",
 "群雄逐鹿　·　四海归一":"Heroes Contend · All Within the Seas United",
-"董卓专横 · 中原":"Dong Zhuo's Tyranny · Central Plains",
+"董卓专横 · 中原":"Dong Zhuo's Tyranny",
 "设　　置":"Settings",
 "诸侯各按性格用兵：会集结、合围、结盟、纳贡，也会离间拉拢你麾下忠诚不高的武将。这一年里邻国照样壮大——趁早征兵、结盟、扩张。":"Lords campaign each according to character: they muster, encircle, ally and demand tribute, and also sow discord and lure away your officers with low loyalty. Neighboring states keep growing this year — draft, ally and expand early.",
 "诸侯扩张较慢，不对你用离间、拉拢之计，没有十足把握不来攻城；来攻一次之后半年内各家都不再犯。适合初次上手。":"Lords expand slowly, do not use discord or lures on you, and do not attack a city without a sure thing; after one attack, none of them attack again for half a year. Suited to first-time players.",
@@ -11504,6 +11504,9 @@
 "参赛不耗令牌":"Entering costs no order token",
 "对方抚须，似欲引《春秋》……":"Your rival strokes their beard, as if about to cite the classics…",
 "对方冷笑，似欲驳难……":"Your rival sneers, as if about to rebut…",
+"德：越高越易登用人才":"Virtue: the higher, the easier it is to recruit talent",
+"人望：决定战场上的行动力":"Fame: decides mobility on the battlefield",
+"出　阵":"Begin",
 "语言 Language":"Language",
 "界面文字的语言 · Interface language":"Interface language",
 "中文":"中文 (Chinese)",
@@ -13417,6 +13420,10 @@
 "{0}'s troops charge out!"],
 ["克近敌 {0}",
 "beats {0} nearby"],
+["{0} 座城池",
+"{0} cities"],
+["{0} 家势力",
+"{0} realms"],
 ["{0}的目标",
 "{0}'s target"],
 ["与{0}结盟",

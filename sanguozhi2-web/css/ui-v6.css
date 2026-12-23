@@ -276,58 +276,10 @@ html.sg-en .sg-title.v6 .sg-title-en { color: var(--v6-gold); font-family: var(-
 .sg-title.v6 .sg-title-foot { color: rgba(239, 228, 204, .5); text-shadow: none; letter-spacing: .04em; }
 
 /* 菜单：一列墨书，悬停时朱墨一笔从左扫过，左侧小菱形印标出当前项 */
-.sg-tm { position: absolute; z-index: 2; left: max(6vw, var(--sg-sal, 0px) + 28px); top: 41vh; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: min(420px, 40vw); animation: sg-tm-in .8s .25s var(--e-out) both; }
-@keyframes sg-tm-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.sg-tm::before { content: ""; position: absolute; left: -18px; top: 8px; bottom: 8px; width: 1px; background: linear-gradient(180deg, transparent, var(--v6-line) 15%, var(--v6-line) 85%, transparent); }
-.sg-tm .sg-btn.sg-tm-i {
-  position: relative; width: 100%; min-height: 0; padding: .32rem .2rem .32rem .9rem; justify-content: flex-start; gap: .7rem;
-  border: 0; border-radius: 0; background: transparent; box-shadow: none;
-  font-family: var(--f-brush); font-size: clamp(1.3rem, 1.9vw, 1.75rem); line-height: 1.25; letter-spacing: .12em; color: rgba(239, 228, 204, .82);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, .6); overflow: visible;
-}
-.sg-tm .sg-btn.sg-tm-i::before { /* 朱墨一笔 */
-  content: ""; position: absolute; inset: 6% auto 6% -8px; right: auto; width: min(19rem, 100%); height: auto; z-index: -1; opacity: 1; border-radius: 0;
-  background: linear-gradient(90deg, rgba(163, 48, 30, .92), rgba(163, 48, 30, .75) 70%, rgba(163, 48, 30, 0));
-  -webkit-mask: var(--brush-mask, none) left center / 100% 100% no-repeat; mask: var(--brush-mask, none) left center / 100% 100% no-repeat;
-  transform: scaleX(0); transform-origin: left center; transition: transform 280ms var(--e-out);
-}
-.sg-tm .sg-btn.sg-tm-i::after { /* 小菱形印 */
-  content: ""; position: absolute; left: -22px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; background: var(--v6-zhu-hi);
-  transform: rotate(45deg) scale(0); transition: transform 220ms var(--e-spring); right: auto; bottom: auto; opacity: 1; border: 0;
-}
-.sg-tm .sg-btn.sg-tm-i.is-cur { color: #fff6e6; }
-.sg-tm .sg-btn.sg-tm-i.is-cur::before { transform: scaleX(1); }
-.sg-tm .sg-btn.sg-tm-i.is-cur::after { transform: rotate(45deg) scale(1); }
-.sg-tm .sg-btn.sg-tm-i:focus-visible { outline: none; }
-.sg-tm .sg-btn.sg-tm-i:active:not(:disabled) { transform: translateX(2px); background: transparent; box-shadow: none; }
-.sg-tm .sg-btn.sg-tm-i[aria-disabled="true"], .sg-tm .sg-btn.sg-tm-i.is-locked { color: rgba(239, 228, 204, .46); filter: none; text-shadow: 0 1px 3px rgba(0, 0, 0, .9); }
-.sg-tm .sg-btn.sg-tm-i[aria-disabled="true"]::after, .sg-tm .sg-btn.sg-tm-i.is-locked::after { background: var(--v6-muted); }
-.sg-tm .sg-btn.sg-tm-i.is-cur[aria-disabled="true"]::before { background: linear-gradient(90deg, rgba(41, 112, 107, .5), rgba(150, 180, 160, 0)); }
-.sg-tm-k { margin-left: auto; font: 500 max(var(--fs-min), .72rem)/1 var(--f-num); color: rgba(239, 228, 204, .35); letter-spacing: 0; border: 1px solid rgba(124, 116, 80, .144); padding: 2px 5px; border-radius: 2px; text-shadow: none; }
-html.sg-touch .sg-tm-k, html.sg-short .sg-tm-k { display: none; }
-.sg-tm-sub { display: block; font-family: var(--f-body); font-size: max(var(--fs-min), .78rem); letter-spacing: .02em; color: rgba(239, 228, 204, .55); margin-top: .1rem; text-shadow: none; line-height: 1.3; white-space: normal; }
-.sg-tm-i .sg-tm-lb { display: flex; flex-direction: column; align-items: flex-start; }
-.sg-tm-i.is-cur .sg-tm-sub { color: rgba(255, 240, 220, .85); }
-.sg-tm-i .sg-frame { --s: 40px; margin-left: -.2rem; }
-.sg-tm-desc { margin: .9rem 0 0 .9rem; min-height: 1.4em; font-family: var(--f-display); font-size: max(var(--fs-min), .95rem); color: rgba(239, 228, 204, .7); letter-spacing: .04em; text-shadow: 0 1px 2px rgba(0, 0, 0, .7); transition: opacity 200ms; }
-.sg-tm-desc.is-swap { opacity: 0; }
-.sg-tm .sg-lang-switch { position: static; margin: .6rem 0 0 .45rem; align-self: flex-start; transform: none; }
-/* 矮屏（手机横屏）：菜单移到右半边、垂直居中，每项 ≥ 44 px；右侧也压一层暗幕；说明行与键位提示收起 */
-html.sg-short .sg-title.v6::before { background: linear-gradient(90deg, rgba(5, 13, 13, .7) 0%, rgba(150, 180, 160, .15) 38%, rgba(150, 180, 160, .15) 55%, rgba(5, 13, 13, .78) 100%); }
-html.sg-short .sg-title.v6 .sg-title-hero { top: 6vh; }
-html.sg-short .sg-tm { left: auto; right: calc(var(--sg-sar, 0px) + 4vw); top: 50%; bottom: auto; transform: translateY(-50%); width: min(300px, 40vw); gap: 0; animation: none; }
-html.sg-short .sg-tm .sg-btn.sg-tm-i { min-height: 44px; font-size: 1.2rem; padding-top: 0; padding-bottom: 0; }
-html.sg-short .sg-tm-desc, html.sg-short .sg-tm-sub { display: none; }
-html.sg-short .sg-tm-i .sg-frame { --s: 32px; }
-html.sg-short .sg-tm .sg-lang-switch { margin: 0 0 0 .45rem; }
-@media (max-height: 640px) { .sg-tm-desc { display: none; } .sg-tm .sg-btn.sg-tm-i { font-size: clamp(1.15rem, 1.8vw, 1.5rem); padding-top: .2rem; padding-bottom: .2rem; } }
-
 /* ---------------------------------------------------------------- 减少动态 -- */
 @media (prefers-reduced-motion: reduce) {
-  .sg-btn::before, .sg-tab::after, .sg-tm .sg-btn.sg-tm-i::before { transition: none; }
-  .sg-tm { animation: none; }
+  .sg-btn::before, .sg-tab::after { transition: none; }
 }
-html.sg-reduce-motion .sg-tm { animation: none; }
 
 /* ---------------------------------------------------------------- 语言开关：两个字，当前的下面一道朱线 -- */
 .sg-lang-switch { border: 0; border-radius: 0; background: transparent; gap: .2rem; }
@@ -342,7 +294,6 @@ html.sg-reduce-motion .sg-tm { animation: none; }
 html.sg-short .sg-lang-switch button, html.sg-touch .sg-lang-switch button { min-height: 44px; min-width: 44px; font-size: max(var(--fs-min), .9rem); padding: .2rem .7rem; }
 .is-paper .sg-lang-switch button, .sg-paper .sg-lang-switch button { color: var(--ink-3); }
 .is-paper .sg-lang-switch button.is-on, .sg-paper .sg-lang-switch button.is-on { color: var(--v6-zhu); }
-.sg-tm-why { display: inline-block; margin-left: .6em; color: rgba(255, 170, 140, .8); font-size: .92em; }
 
 /* ---------------------------------------------------------------- 关闭钮：细金圈里一个 × -- */
 .sg-btn.k-close { border: 1px solid var(--v6-line); color: var(--v6-gold-hi); }
@@ -378,8 +329,6 @@ html.sg-short .sg-lang-switch button, html.sg-touch .sg-lang-switch button { min
 
 /* 英文界面：标题字体里的拉丁字母改用 Garamond（毛笔字体的拉丁字形太潦草），印文等汉字照旧是毛笔 */
 html.sg-en { --f-brush: "SG Latin", "SG Brush", "SG Kai", "STKaiti", "Kaiti SC", "KaiTi", serif; }
-html.sg-en:not(.sg-short) .sg-tm { top: 47vh; }
-html.sg-en .sg-tm .sg-btn.sg-tm-i { letter-spacing: .04em; font-weight: 500; }
 html.sg-en .sg-menu-nav .sg-btn.sg-menu-item { letter-spacing: .02em; font-size: 1.1rem; }
 
 /* ---------------------------------------------------------------- 按下的淡墨晕（js/ui.js washAt） -- */
