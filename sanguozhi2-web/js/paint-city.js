@@ -7,13 +7,13 @@
    一次画完（一张图、一次提交），画布以外不耗三维。
 
    SG.PaintCity.start() → Promise      建画布（整局只建一次）、载入小人；不支持 WebGL 时拒绝
-     .show(stage 1–3, season 0–3, [已长成下一幅的建筑]) → Promise<bool>
+     .show(stage 1–3, season 0–3, [已长成下一幅的建筑], 哪一套画) → Promise<bool>；画有十二套（SETS）：华夏 c、rome、persia、arab、silk、india、seasia、korea、wa、steppe、north、africa
      .draw(t, dt) · .size(w, h) · .canvas
      .look / .home / .zoom / .pan / .parallax    镜头（1/倍率 与位置一起走：放缩时指着的那一点不动）
      .pick(sx, sy) → 建筑 | null · .spot(x%, y%) → 屏幕 0–1 · .mark(key) · .hover(key)
      .grow(key, 秒, 完) · .rise(秒, 完) · .flash(v)
      .dress({ night, mirror, grade, reveal })
-   画稿：art/city/c<幅>-<季>.js 与 people.js（内嵌的图：file:// 下 WebGL 只能这样取），用到才载入。
+   画稿：art/city/<套><幅>-<季>.js 与 people.js（内嵌的图：file:// 下 WebGL 只能这样取），用到才载入。
    ========================================================================== */
 (function () {
   const SG = window.SG;
@@ -66,8 +66,8 @@
     if(sweep>0.){float d=length((v-vec2(.62,.42))*vec2(1.5,1.));float z=sweep*1.75-.1-d-r*.22,ms=max(max(max(m1.r,m1.g),max(m1.b,m1.a)),max(m2.r,m2.g));vec3 e=front(z);sc=smoothstep(-.44,-.32,z)*(1.-smoothstep(.10,.24,z))*smoothstep(.66,.9,ms)*smoothstep(0.,.07,sweep);if(e.x>f.x)f.y=e.y;f=vec3(max(f.x,e.x),min(f.y,max(e.y,1.-e.x)),max(f.z,e.z));}
     if(f.x>0.){vec3 b=texture2D(B,v+o).rgb;if(f.y>0.)b=mix(b,sketch(v),f.y);c=mix(c,b,f.x);}if(sc>.01)c=frame(v,c,sc);hot=f.z;}
    float sp=n(vec2(v.x*230.,v.y*300.)+t*vec2(.9,.3))*n(vec2(v.x*170.,v.y*240.)-t*vec2(.5,.7));c+=w*smoothstep(.5,.74,sp)*vec3(1.,.95,.8)*.5;
-   float m=smoothstep(.42,.75,c.r-c.b)*smoothstep(.10,.26,c.r-c.g)*smoothstep(.72,.95,c.r)*smoothstep(.2,.3,v.y);c*=1.+m*.6*(n(v*vec2(90.,64.)+t*vec2(1.7,2.3))-.35);
-   float cl=n(v*vec2(3.,4.)+vec2(t*.045,t*.012))*.65+n(v*7.+vec2(t*.07,0.))*.35;c*=mix(.90,1.07,smoothstep(.3,.62,cl));
+   float m=smoothstep(.42,.75,c.r-c.b)*smoothstep(.10,.26,c.r-c.g)*smoothstep(.72,.95,c.r)*smoothstep(.30,.36,v.y);c*=1.+m*.6*(n(v*vec2(90.,64.)+t*vec2(1.7,2.3))-.35);
+   float cl=n(v*vec2(3.,4.)+vec2(t*.045,t*.012))*.65+n(v*7.+vec2(t*.07,0.))*.35;c*=mix(1.,mix(.90,1.07,smoothstep(.3,.62,cl)),smoothstep(.18,.32,v.y));
    float any=clamp(dot(h0,vec4(1.))+dot(h1,vec4(1.))+dot(h2,vec4(1.)),0.,1.);rise=clamp(rise,0.,1.);float edge=smoothstep(.16,.42,rise)*(1.-smoothstep(.45,.8,rise));
    c*=1.-any*.10*(1.-smoothstep(.2,.6,rise));c*=1.+.07*smoothstep(.4,.8,rise);c+=edge*vec3(1.,.80,.36)*(duo>.5?.26:.46);
    c+=min(hot,1.)*vec3(1.,.72,.28)*.62;c*=1.+lift;c*=grade;
@@ -146,9 +146,21 @@
       b = new Blob([bytes(d.slice(d.indexOf(',') + 1))], { type: 'image/webp' });
     return createImageBitmap(b, o);
   };
-  const name = (s, q) => `c${s}-${q}`;
-  const load = (s, q) => {
-    const k = name(s, q);
+  // 哪一套画；没有雪的地方（沙漠、热带）冬天照常下田，热带的夏天是雨季
+  let set = 'c';
+  const BALMY = { arab: 1, india: 1, seasia: 1, africa: 1 }, MONSOON = { india: 1, seasia: 1, africa: 1 };
+  const SETS = ['c', 'rome', 'persia', 'arab', 'silk', 'india', 'seasia', 'korea', 'wa', 'steppe', 'north', 'africa'];
+  // 城里的人也换各地的打扮（华夏、三韩、倭用原来的一套）
+  const FOLK = { rome: 'rome', persia: 'east', arab: 'east', silk: 'east', india: 'south', seasia: 'south', steppe: 'north', north: 'north', africa: 'africa' }, folk = {};
+  const dressed = w => {
+    const k = FOLK[w];
+    if (!k) return Promise.resolve(tex.S0);
+    return folk[k] || (folk[k] = bmp('people-' + k, { premultiplyAlpha: 'premultiply' }).then(b => { const x = texture(b, true); if (b.close) b.close(); return x; }).catch(() => { delete folk[k]; return tex.S0; }));
+  };
+  const feel = () => (q === 3 && BALMY[set] ? 0 : q);
+  const name = (s, q, w) => `${w || set}${s}-${q}`;
+  const load = (s, q, w) => {
+    const k = name(s, q, w);
     return (
       cache[k] ||
       (cache[k] = bmp(k, { colorSpaceConversion: 'none' })
@@ -274,21 +286,24 @@
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     sbuf = gl.createBuffer();
     return (ready = bmp('people', { premultiplyAlpha: 'premultiply' }).then(b => {
-      tex.S = texture(b, true);
+      tex.S = tex.S0 = texture(b, true);
       if (b.close) b.close();
       return true;
     }));
   }
   let turn = 0;
-  async function show(stage, season, done) {
-    const my = ++turn;
+  async function show(stage, season, done, who) {
+    const my = ++turn, w = who && SETS.includes(who) ? who : 'c';
     await start();
-    const a = await load(stage, season);
+    const a = await load(stage, season, w);
     let b = null;
-    if (stage < 3) b = await load(stage + 1, season).catch(() => null);
+    if (stage < 3) b = await load(stage + 1, season, w).catch(() => null);
+    const who1 = await dressed(w);
     if (my !== turn) return false;
+    tex.S = who1;
     st = stage;
     q = season;
+    set = w;
     tex.A = a;
     tex.B = b;
     tex.m = outlines(stage);
@@ -304,7 +319,7 @@
     hov = -1;
     H.fill(0);
     for (const k in cache)
-      if (!k.endsWith('-' + season)) {
+      if (k !== name(stage, season) && k !== name(stage + 1, season)) {
         cache[k].then(
           x => gl.deleteTexture(x),
           () => {}
@@ -664,7 +679,7 @@
   [{s:[[38.2,57.8],[42.6,58.8],[33.2,56]],e:[[35.6,55.6,1]],f:[[37.7,51.6],[41.4,53]],c:[[28,38.5],[42.6,40]]},{s:[[41,57],[33.6,56.3],[44.9,57.6]],e:[[35.6,54.9,1]],f:[[37.3,50.9],[42.5,51.4]],c:[[38.7,40]]},{s:[[40.4,56.9],[44.7,58],[34.5,56.2]],e:[[42.8,55,-1]],f:[[40.2,51.3],[46.6,52.9]],c:[[40.7,40]]},{s:[[36,56.6],[41.6,57.8],[31.4,55.1]],e:[[34.2,54,-1]],f:[[32.1,50.6],[38,51.6]],c:[[32.6,41.9]]}],
   [{s:[[28.4,57.2],[36.2,60],[40.4,61.2]],e:[[32.9,58.2,-1]],f:[[30.3,53],[37.6,55.4]],c:[[30,40],[44.3,42.6]]},{s:[[32.4,57.2],[38.7,59.4],[27.4,55]],e:[[36,56.5,-1]],f:[[26.4,50.6],[34.2,52.5]],c:[[28.8,41.5],[35.8,42.8],[44.6,43.8]]},{s:[[28.4,56.4],[33.2,58.6],[43.4,61]],e:[[38.9,57.3,-1]],f:[[36.5,53.3],[46.2,55.5]],c:[[48.5,42.2],[29,39.4]]},{s:[[32.9,56.4],[41.6,58.7],[37.2,57.6]],e:[[30,54,-1]],f:[[27.2,50.1],[33.9,51.6],[42.7,54]],c:[[39.8,40.8],[48.7,44.6]]}]];
   function forge(o, l, t) {
-    const F = FORGE[l - 1][q];
+    const F = FORGE[l - 1][set === 'c' ? q : 0];
     F.c.forEach(([x, y], i) =>
       o.push([
         200,
@@ -776,7 +791,7 @@
     if (w) watch(o, w, t);
     if (z) forge(o, z, t);
     if (f) {
-      const W = WORK[q];
+      const W = WORK[feel()];
       if (W) for (let i = 0; i < 1 + f * 2; i++) farmer(o, ...FIELD[f > 1 ? 1 : 0][i], W[i], i, t);
     }
     if (a === 1) {
@@ -891,7 +906,7 @@
         y = (i < 4 ? 9 + i * 1.7 : 5 + (i - 4) * 1.5) + Math.sin(t * 0.7 + i) * 0.7;
       put(x, y, 2.5, (t * 2 + i * 0.3) % 1 < 0.5 ? 'crane0' : 'crane1', 1, 1, 0, 200);
     }
-    if (q < 3) {
+    if (feel() < 3) {
       const x = 37 + Math.sin(t * 0.45) * 1.6,
         y = 13 + Math.sin(t * 0.8) * 1.1;
       put(x, y, 5.2, 'kite', 1, 1, Math.sin(t * 1.7) * 0.7, 200);
@@ -1060,7 +1075,7 @@
     T('H2', 6, tex.m.H[2]);
     T('G2', 7, tex.m.G[2]);
     gl.uniform1f(u.t, t);
-    gl.uniform1f(u.q, q);
+    gl.uniform1f(u.q, feel());
     gl.uniform1f(u.nit, nit);
     gl.uniform1f(u.mir, mir);
     gl.uniform1f(u.rev, rev);
@@ -1095,7 +1110,7 @@
       );
       gl.uniform3fv(
         r.u.tone,
-        TONE[q].map((v, i) => v * grade[i] * (1 - nit * (1 - NIGHT[i])))
+        (q === 1 && MONSOON[set] ? [0.86, 0.92, 0.9] : TONE[feel()]).map((v, i) => v * grade[i] * (1 - nit * (1 - NIGHT[i])))
       );
       gl.uniform1f(r.u.mir, mir);
       gl.uniform1f(r.u.al, smooth(0.7, 1, rev));

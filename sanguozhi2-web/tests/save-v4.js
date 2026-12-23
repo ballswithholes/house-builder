@@ -345,6 +345,18 @@ section('9 landed modules switched on: v4 round trip, v3 migration order, v4 sav
   } finally { switchModules(false); }
 });
 
+section('old World save (196 cities) opens in the 220-city World', () => {
+  SG.ScenarioData = SG.Scenarios.world; SG.Random.seed(5);
+  const g = SG.G = GameState.newGame('roma', 'world'), d = JSON.parse(JSON.stringify(g));
+  const all = d.cities.length; d.cities.length = 196;
+  const h = GameState.fromJSON(JSON.stringify(d));
+  eq(h.cities.length, all, 'the added cities are there');
+  ok(d.cities.every((c, i) => h.cities[i].key === c.key && h.cities[i].id === i && h.cities[i].owner === c.owner && h.cities[i].gold === c.gold), 'the old cities keep their number, owner and gold');
+  ok(h.cities.slice(196).every(c => c.owner === -1 && c.gold > 0 && c.links.length > 0), 'the added ones start empty and are on the roads');
+  const t = JSON.stringify(h); eq(JSON.stringify(GameState.fromJSON(t)), t, 'and it saves again unchanged');
+  let bad = ''; d.cities[3].key = 'nowhere'; try { GameState.fromJSON(JSON.stringify(d)); } catch (e) { bad = e.message; } ok(/不符/.test(bad), 'a save with an unknown city is still refused');
+});
+
 console.log(`${checks} checks`);
 console.log(fails === 0 ? 'ALL OK' : 'FAILURES: ' + fails);
 process.exitCode = fails;

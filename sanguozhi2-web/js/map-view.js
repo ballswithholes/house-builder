@@ -2719,7 +2719,7 @@ void main() {
       this.spec = spec;
       this.region = spec.key;
       // 画中的天下（js/paint-map.js）接管时：树、石、村、路面、云、城体都由画来表现，不必建
-      const lite = this._lite = !!(opts && opts.painted) && spec.key !== 'world';
+      const lite = this._lite = !!(opts && opts.painted);
       this._painted = false;
       this.bounds = Object.assign({}, spec.bounds);
       const Gfx = SG.Gfx;
@@ -4475,7 +4475,7 @@ void main() {
         // 城体：烘焙到所在区块的合并网格中（Unity 坐标下的平移 × 绕 y 旋转）
         if (lpCities) {
           // 第四版：城池交给 SG.CultureArt.scatter（实例化 + 墨线 + 远近景）；这里只预先生成模型（每城一步，免得一次卡住）
-          SG.CultureArt.model(culture, capital, c, { size });
+          if (this._lite && SG.PaintMap && SG.PaintMap.look) { const w = SG.PaintMap.look(culture, capital, c, size); SG.CultureArt.model(culture, w.cap, c, w.opts); } else SG.CultureArt.model(culture, capital, c, { size });
           if (!this._lite) SG.CultureArt.model(culture, capital, c, { size, lod: 'far' });
           cityList.push({ x: mx, y, z: -mz, yaw: SG.yawToThree(yaw), size, culture, capital, city: c });
         } else {
@@ -4843,7 +4843,7 @@ void main() {
         cv.city = c;
         const owned = c.owner >= 0 && state.factions[c.owner];
         // 第三轮：无主城的光圈改为偏暗的暖灰（原来的浅灰白在近景里像一道竖直的雾带）
-        const col = owned ? SG.Gfx.color(state.factions[c.owner].color) : new THREE.Color(0.46, 0.43, 0.38);
+        const col = owned ? SG.Gfx.color(state.factions[c.owner].color) : new THREE.Color(0.46, 0.43, 0.38), own = this._painted && c.owner === state.player;
         // 旗帜
         const fi = this._flagInfo[c.id];
         fi.visible = !!owned;
@@ -4853,10 +4853,12 @@ void main() {
         const rr = this._ringRanges.get(c.id), land = this._ringLand;
         for (let k = 0; k < rr.count; k++) {
           const o = (rr.start + k) * 4;
-          arr[o] = col.r; arr[o + 1] = col.g; arr[o + 2] = col.b; arr[o + 3] = a * (land ? land[rr.start + k] : 1);
+          // 画里：自己的城脚下是一圈金光
+          arr[o] = own ? 1.0 : col.r; arr[o + 1] = own ? 0.76 : col.g; arr[o + 2] = own ? 0.28 : col.b; arr[o + 3] = (own ? 1 : this._painted ? a * 0.6 : a) * (land ? land[rr.start + k] : 1);
         }
       }
       colAttr.needsUpdate = true;
+      if (this._painted) SG.PaintMap.owners(state);
       if (this._flags.instanceColor) this._flags.instanceColor.needsUpdate = true;
       this._updateFlags();
     }

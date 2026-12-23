@@ -47,20 +47,20 @@
   },
   "distribution": {
    "world": {
-    "cities": 196,
+    "cities": 220,
     "common": {
      "items": 273,
      "minCities": 1,
-     "maxCities": 64,
-     "avgCities": 34.4,
-     "avgPctOfCities": 17.6
+     "maxCities": 71,
+     "avgCities": 38.4,
+     "avgPctOfCities": 17.5
     },
     "uncommon": {
      "items": 133,
      "minCities": 1,
-     "maxCities": 14,
-     "avgCities": 7.5,
-     "avgPctOfCities": 3.8
+     "maxCities": 17,
+     "avgCities": 7.9,
+     "avgPctOfCities": 3.6
     },
     "rare": {
      "items": 50,
@@ -3198,7 +3198,7 @@
   "ji": {
    "style": "pole",
    "reach": 2,
-   "pow": 1.09
+   "pow": 1.06
   },
   "spear": {
    "style": "pole",
@@ -34988,7 +34988,8 @@
       "kabalaka",
       "paradan",
       "kandahar",
-      "barbaricum"
+      "barbaricum",
+      "derbent"
      ],
      "neighbour": [
       "kangju",
@@ -35018,7 +35019,14 @@
       "muziris",
       "junagadh",
       "baghlan",
-      "kashmir"
+      "kashmir",
+      "damascus",
+      "petra",
+      "dura",
+      "trapezus",
+      "hegra",
+      "gerrha",
+      "tanais"
      ],
      "trade": []
     }
@@ -35104,11 +35112,11 @@
      "kind": "shop",
      "native": [
       "mtskheta",
+      "derbent",
       "kandahar",
       "ctesiphon",
       "hecatompylos",
-      "darabgerd",
-      "spahan"
+      "darabgerd"
      ],
      "neighbour": [
       "purushapura",
@@ -35221,7 +35229,8 @@
       "kabalaka",
       "paradan",
       "kandahar",
-      "barbaricum"
+      "barbaricum",
+      "derbent"
      ],
      "neighbour": [
       "kangju",
@@ -35251,7 +35260,14 @@
       "muziris",
       "junagadh",
       "baghlan",
-      "kashmir"
+      "kashmir",
+      "damascus",
+      "petra",
+      "dura",
+      "trapezus",
+      "hegra",
+      "gerrha",
+      "tanais"
      ],
      "trade": []
     }
@@ -35352,7 +35368,8 @@
       "kabalaka",
       "paradan",
       "kandahar",
-      "barbaricum"
+      "barbaricum",
+      "derbent"
      ],
      "neighbour": [
       "kangju",
@@ -35382,7 +35399,14 @@
       "muziris",
       "junagadh",
       "baghlan",
-      "kashmir"
+      "kashmir",
+      "damascus",
+      "petra",
+      "dura",
+      "trapezus",
+      "hegra",
+      "gerrha",
+      "tanais"
      ],
      "trade": []
     }
@@ -35475,7 +35499,8 @@
       "kabalaka",
       "paradan",
       "kandahar",
-      "barbaricum"
+      "barbaricum",
+      "derbent"
      ],
      "neighbour": [
       "kangju",
@@ -35505,7 +35530,14 @@
       "muziris",
       "junagadh",
       "baghlan",
-      "kashmir"
+      "kashmir",
+      "damascus",
+      "petra",
+      "dura",
+      "trapezus",
+      "hegra",
+      "gerrha",
+      "tanais"
      ],
      "trade": []
     }
@@ -35584,10 +35616,10 @@
      "native": [
       "spahan",
       "artaxata",
+      "derbent",
       "darabgerd",
       "zarang",
-      "mtskheta",
-      "nisa"
+      "mtskheta"
      ],
      "neighbour": [
       "purushapura",
@@ -35694,7 +35726,8 @@
       "kabalaka",
       "paradan",
       "kandahar",
-      "barbaricum"
+      "barbaricum",
+      "derbent"
      ],
      "neighbour": [
       "kangju",
@@ -35724,7 +35757,14 @@
       "muziris",
       "junagadh",
       "baghlan",
-      "kashmir"
+      "kashmir",
+      "damascus",
+      "petra",
+      "dura",
+      "trapezus",
+      "hegra",
+      "gerrha",
+      "tanais"
      ],
      "trade": []
     }
@@ -35912,7 +35952,8 @@
       "kabalaka",
       "paradan",
       "kandahar",
-      "barbaricum"
+      "barbaricum",
+      "derbent"
      ],
      "neighbour": [
       "kangju",
@@ -35942,7 +35983,14 @@
       "muziris",
       "junagadh",
       "baghlan",
-      "kashmir"
+      "kashmir",
+      "damascus",
+      "petra",
+      "dura",
+      "trapezus",
+      "hegra",
+      "gerrha",
+      "tanais"
      ],
      "trade": []
     }
@@ -36017,12 +36065,12 @@
     "world": {
      "kind": "shop",
      "native": [
+      "derbent",
       "arbela",
       "artaxata",
       "merv",
       "nisa",
-      "susa",
-      "kandahar"
+      "susa"
      ],
      "neighbour": [
       "bactra",
@@ -36126,7 +36174,8 @@
       "kabalaka",
       "paradan",
       "kandahar",
-      "barbaricum"
+      "barbaricum",
+      "derbent"
      ],
      "neighbour": [
       "kangju",
@@ -36156,7 +36205,14 @@
       "muziris",
       "junagadh",
       "baghlan",
-      "kashmir"
+      "kashmir",
+      "damascus",
+      "petra",
+      "dura",
+      "trapezus",
+      "hegra",
+      "gerrha",
+      "tanais"
      ],
      "trade": []
     }
@@ -36252,7 +36308,8 @@
       "kabalaka",
       "paradan",
       "kandahar",
-      "barbaricum"
+      "barbaricum",
+      "derbent"
      ],
      "neighbour": [
       "kangju",
@@ -36282,7 +36339,14 @@
       "muziris",
       "junagadh",
       "baghlan",
-      "kashmir"
+      "kashmir",
+      "damascus",
+      "petra",
+      "dura",
+      "trapezus",
+      "hegra",
+      "gerrha",
+      "tanais"
      ],
      "trade": []
     }
@@ -36379,7 +36443,8 @@
       "kabalaka",
       "paradan",
       "kandahar",
-      "barbaricum"
+      "barbaricum",
+      "derbent"
      ],
      "neighbour": [
       "kangju",
@@ -36409,7 +36474,14 @@
       "muziris",
       "junagadh",
       "baghlan",
-      "kashmir"
+      "kashmir",
+      "damascus",
+      "petra",
+      "dura",
+      "trapezus",
+      "hegra",
+      "gerrha",
+      "tanais"
      ],
      "trade": []
     }
@@ -36593,7 +36665,8 @@
       "kabalaka",
       "paradan",
       "kandahar",
-      "barbaricum"
+      "barbaricum",
+      "derbent"
      ],
      "neighbour": [
       "kangju",
@@ -36623,7 +36696,14 @@
       "muziris",
       "junagadh",
       "baghlan",
-      "kashmir"
+      "kashmir",
+      "damascus",
+      "petra",
+      "dura",
+      "trapezus",
+      "hegra",
+      "gerrha",
+      "tanais"
      ],
      "trade": []
     }
@@ -36811,7 +36891,8 @@
       "kabalaka",
       "paradan",
       "kandahar",
-      "barbaricum"
+      "barbaricum",
+      "derbent"
      ],
      "neighbour": [
       "kangju",
@@ -36841,7 +36922,14 @@
       "muziris",
       "junagadh",
       "baghlan",
-      "kashmir"
+      "kashmir",
+      "damascus",
+      "petra",
+      "dura",
+      "trapezus",
+      "hegra",
+      "gerrha",
+      "tanais"
      ],
      "trade": []
     }
@@ -36942,7 +37030,8 @@
       "kabalaka",
       "paradan",
       "kandahar",
-      "barbaricum"
+      "barbaricum",
+      "derbent"
      ],
      "neighbour": [
       "kangju",
@@ -36972,7 +37061,14 @@
       "muziris",
       "junagadh",
       "baghlan",
-      "kashmir"
+      "kashmir",
+      "damascus",
+      "petra",
+      "dura",
+      "trapezus",
+      "hegra",
+      "gerrha",
+      "tanais"
      ],
      "trade": []
     }
@@ -37063,9 +37159,15 @@
       "bostra",
       "emesa",
       "nisibis",
-      "qaryat"
+      "qaryat",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "gerrha"
      ],
      "neighbour": [
+      "barygaza",
       "ctesiphon",
       "ecbatana",
       "hecatompylos",
@@ -37087,7 +37189,14 @@
       "rhagae",
       "kerman",
       "spahan",
-      "adulis"
+      "adulis",
+      "berenice",
+      "malao",
+      "opone",
+      "trapezus",
+      "salamis",
+      "derbent",
+      "chersonesus"
      ],
      "trade": []
     }
@@ -37181,9 +37290,15 @@
       "bostra",
       "emesa",
       "nisibis",
-      "qaryat"
+      "qaryat",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "gerrha"
      ],
      "neighbour": [
+      "barygaza",
       "ctesiphon",
       "ecbatana",
       "hecatompylos",
@@ -37205,7 +37320,14 @@
       "rhagae",
       "kerman",
       "spahan",
-      "adulis"
+      "adulis",
+      "berenice",
+      "malao",
+      "opone",
+      "trapezus",
+      "salamis",
+      "derbent",
+      "chersonesus"
      ],
      "trade": []
     }
@@ -37289,9 +37411,15 @@
       "bostra",
       "emesa",
       "nisibis",
-      "qaryat"
+      "qaryat",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "gerrha"
      ],
      "neighbour": [
+      "barygaza",
       "ctesiphon",
       "ecbatana",
       "hecatompylos",
@@ -37313,7 +37441,14 @@
       "rhagae",
       "kerman",
       "spahan",
-      "adulis"
+      "adulis",
+      "berenice",
+      "malao",
+      "opone",
+      "trapezus",
+      "salamis",
+      "derbent",
+      "chersonesus"
      ],
      "trade": []
     }
@@ -37391,7 +37526,9 @@
       "emesa",
       "nisibis",
       "hatra",
-      "zafar"
+      "zafar",
+      "dura",
+      "marib"
      ],
      "neighbour": [
       "alexandria"
@@ -37484,9 +37621,15 @@
       "bostra",
       "emesa",
       "nisibis",
-      "qaryat"
+      "qaryat",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "gerrha"
      ],
      "neighbour": [
+      "barygaza",
       "ctesiphon",
       "ecbatana",
       "hecatompylos",
@@ -37508,7 +37651,14 @@
       "rhagae",
       "kerman",
       "spahan",
-      "adulis"
+      "adulis",
+      "berenice",
+      "malao",
+      "opone",
+      "trapezus",
+      "salamis",
+      "derbent",
+      "chersonesus"
      ],
      "trade": []
     }
@@ -37594,9 +37744,15 @@
       "bostra",
       "emesa",
       "nisibis",
-      "qaryat"
+      "qaryat",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "gerrha"
      ],
      "neighbour": [
+      "barygaza",
       "ctesiphon",
       "ecbatana",
       "hecatompylos",
@@ -37618,7 +37774,14 @@
       "rhagae",
       "kerman",
       "spahan",
-      "adulis"
+      "adulis",
+      "berenice",
+      "malao",
+      "opone",
+      "trapezus",
+      "salamis",
+      "derbent",
+      "chersonesus"
      ],
      "trade": []
     }
@@ -37697,11 +37860,14 @@
      "kind": "shop",
      "native": [
       "marib",
+      "gerrha",
       "edessa",
       "shabwa",
-      "nisibis"
+      "nisibis",
+      "qaryat"
      ],
      "neighbour": [
+      "barygaza",
       "ctesiphon"
      ],
      "trade": []
@@ -37791,9 +37957,15 @@
       "bostra",
       "emesa",
       "nisibis",
-      "qaryat"
+      "qaryat",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "gerrha"
      ],
      "neighbour": [
+      "barygaza",
       "ctesiphon",
       "ecbatana",
       "hecatompylos",
@@ -37815,7 +37987,14 @@
       "rhagae",
       "kerman",
       "spahan",
-      "adulis"
+      "adulis",
+      "berenice",
+      "malao",
+      "opone",
+      "trapezus",
+      "salamis",
+      "derbent",
+      "chersonesus"
      ],
      "trade": []
     }
@@ -37902,9 +38081,15 @@
       "bostra",
       "emesa",
       "nisibis",
-      "qaryat"
+      "qaryat",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "gerrha"
      ],
      "neighbour": [
+      "barygaza",
       "ctesiphon",
       "ecbatana",
       "hecatompylos",
@@ -37926,7 +38111,14 @@
       "rhagae",
       "kerman",
       "spahan",
-      "adulis"
+      "adulis",
+      "berenice",
+      "malao",
+      "opone",
+      "trapezus",
+      "salamis",
+      "derbent",
+      "chersonesus"
      ],
      "trade": []
     }
@@ -38005,8 +38197,10 @@
      "native": [
       "bostra",
       "zafar",
+      "dura",
       "marib",
-      "palmyra"
+      "palmyra",
+      "edessa"
      ],
      "neighbour": [
       "alexandria"
@@ -38096,6 +38290,8 @@
       "charax",
       "zafar",
       "edessa",
+      "gerrha",
+      "petra",
       "shabwa"
      ],
      "neighbour": [
@@ -38189,9 +38385,15 @@
       "bostra",
       "emesa",
       "nisibis",
-      "qaryat"
+      "qaryat",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "gerrha"
      ],
      "neighbour": [
+      "barygaza",
       "ctesiphon",
       "ecbatana",
       "hecatompylos",
@@ -38213,7 +38415,14 @@
       "rhagae",
       "kerman",
       "spahan",
-      "adulis"
+      "adulis",
+      "berenice",
+      "malao",
+      "opone",
+      "trapezus",
+      "salamis",
+      "derbent",
+      "chersonesus"
      ],
      "trade": []
     }
@@ -38299,9 +38508,15 @@
       "bostra",
       "emesa",
       "nisibis",
-      "qaryat"
+      "qaryat",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "gerrha"
      ],
      "neighbour": [
+      "barygaza",
       "ctesiphon",
       "ecbatana",
       "hecatompylos",
@@ -38323,7 +38538,14 @@
       "rhagae",
       "kerman",
       "spahan",
-      "adulis"
+      "adulis",
+      "berenice",
+      "malao",
+      "opone",
+      "trapezus",
+      "salamis",
+      "derbent",
+      "chersonesus"
      ],
      "trade": []
     }
@@ -38410,9 +38632,15 @@
       "bostra",
       "emesa",
       "nisibis",
-      "qaryat"
+      "qaryat",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "gerrha"
      ],
      "neighbour": [
+      "barygaza",
       "ctesiphon",
       "ecbatana",
       "hecatompylos",
@@ -38434,7 +38662,14 @@
       "rhagae",
       "kerman",
       "spahan",
-      "adulis"
+      "adulis",
+      "berenice",
+      "malao",
+      "opone",
+      "trapezus",
+      "salamis",
+      "derbent",
+      "chersonesus"
      ],
      "trade": []
     }
@@ -38526,9 +38761,15 @@
       "bostra",
       "emesa",
       "nisibis",
-      "qaryat"
+      "qaryat",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "gerrha"
      ],
      "neighbour": [
+      "barygaza",
       "ctesiphon",
       "ecbatana",
       "hecatompylos",
@@ -38550,7 +38791,14 @@
       "rhagae",
       "kerman",
       "spahan",
-      "adulis"
+      "adulis",
+      "berenice",
+      "malao",
+      "opone",
+      "trapezus",
+      "salamis",
+      "derbent",
+      "chersonesus"
      ],
      "trade": []
     }
@@ -38634,9 +38882,15 @@
       "bostra",
       "emesa",
       "nisibis",
-      "qaryat"
+      "qaryat",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "gerrha"
      ],
      "neighbour": [
+      "barygaza",
       "ctesiphon",
       "ecbatana",
       "hecatompylos",
@@ -38658,7 +38912,14 @@
       "rhagae",
       "kerman",
       "spahan",
-      "adulis"
+      "adulis",
+      "berenice",
+      "malao",
+      "opone",
+      "trapezus",
+      "salamis",
+      "derbent",
+      "chersonesus"
      ],
      "trade": []
     }
@@ -38744,7 +39005,9 @@
       "adulis",
       "meroe",
       "napata",
-      "karanog"
+      "karanog",
+      "malao",
+      "opone"
      ],
      "neighbour": [
       "charax",
@@ -38755,7 +39018,10 @@
       "palmyra",
       "alexandria",
       "thebes",
-      "qaryat"
+      "qaryat",
+      "berenice",
+      "petra",
+      "hegra"
      ],
      "trade": []
     }
@@ -38842,7 +39108,9 @@
       "adulis",
       "meroe",
       "napata",
-      "karanog"
+      "karanog",
+      "malao",
+      "opone"
      ],
      "neighbour": [
       "charax",
@@ -38853,7 +39121,10 @@
       "palmyra",
       "alexandria",
       "thebes",
-      "qaryat"
+      "qaryat",
+      "berenice",
+      "petra",
+      "hegra"
      ],
      "trade": []
     }
@@ -38935,7 +39206,9 @@
       "adulis",
       "meroe",
       "napata",
-      "karanog"
+      "karanog",
+      "malao",
+      "opone"
      ],
      "neighbour": [
       "charax",
@@ -38946,7 +39219,10 @@
       "palmyra",
       "alexandria",
       "thebes",
-      "qaryat"
+      "qaryat",
+      "berenice",
+      "petra",
+      "hegra"
      ],
      "trade": []
     }
@@ -39031,7 +39307,9 @@
       "adulis",
       "meroe",
       "napata",
-      "karanog"
+      "karanog",
+      "malao",
+      "opone"
      ],
      "neighbour": [
       "charax",
@@ -39042,7 +39320,10 @@
       "palmyra",
       "alexandria",
       "thebes",
-      "qaryat"
+      "qaryat",
+      "berenice",
+      "petra",
+      "hegra"
      ],
      "trade": []
     }
@@ -39124,7 +39405,9 @@
       "adulis",
       "meroe",
       "napata",
-      "karanog"
+      "karanog",
+      "malao",
+      "opone"
      ],
      "neighbour": [
       "charax",
@@ -39135,7 +39418,10 @@
       "palmyra",
       "alexandria",
       "thebes",
-      "qaryat"
+      "qaryat",
+      "berenice",
+      "petra",
+      "hegra"
      ],
      "trade": []
     }
@@ -39221,7 +39507,9 @@
       "adulis",
       "meroe",
       "napata",
-      "karanog"
+      "karanog",
+      "malao",
+      "opone"
      ],
      "neighbour": [
       "charax",
@@ -39232,7 +39520,10 @@
       "palmyra",
       "alexandria",
       "thebes",
-      "qaryat"
+      "qaryat",
+      "berenice",
+      "petra",
+      "hegra"
      ],
      "trade": []
     }
@@ -39307,7 +39598,8 @@
     "world": {
      "kind": "shop",
      "native": [
-      "meroe"
+      "malao",
+      "opone"
      ],
      "neighbour": [],
      "trade": []
@@ -39391,7 +39683,8 @@
     "world": {
      "kind": "shop",
      "native": [
-      "adulis"
+      "adulis",
+      "opone"
      ],
      "neighbour": [
       "charax"
@@ -39482,7 +39775,9 @@
       "adulis",
       "meroe",
       "napata",
-      "karanog"
+      "karanog",
+      "malao",
+      "opone"
      ],
      "neighbour": [
       "charax",
@@ -39493,7 +39788,10 @@
       "palmyra",
       "alexandria",
       "thebes",
-      "qaryat"
+      "qaryat",
+      "berenice",
+      "petra",
+      "hegra"
      ],
      "trade": []
     }
@@ -39573,7 +39871,9 @@
       "adulis",
       "meroe",
       "napata",
-      "karanog"
+      "karanog",
+      "malao",
+      "opone"
      ],
      "neighbour": [
       "charax",
@@ -39584,7 +39884,10 @@
       "palmyra",
       "alexandria",
       "thebes",
-      "qaryat"
+      "qaryat",
+      "berenice",
+      "petra",
+      "hegra"
      ],
      "trade": []
     }
@@ -39662,7 +39965,8 @@
     "world": {
      "kind": "shop",
      "native": [
-      "adulis"
+      "adulis",
+      "malao"
      ],
      "neighbour": [
       "antioch",
@@ -39747,7 +40051,8 @@
     "world": {
      "kind": "shop",
      "native": [
-      "napata"
+      "napata",
+      "aksum"
      ],
      "neighbour": [],
      "trade": []
@@ -39835,7 +40140,9 @@
       "adulis",
       "meroe",
       "napata",
-      "karanog"
+      "karanog",
+      "malao",
+      "opone"
      ],
      "neighbour": [
       "charax",
@@ -39846,7 +40153,10 @@
       "palmyra",
       "alexandria",
       "thebes",
-      "qaryat"
+      "qaryat",
+      "berenice",
+      "petra",
+      "hegra"
      ],
      "trade": []
     }
@@ -39929,7 +40239,8 @@
     "world": {
      "kind": "shop",
      "native": [
-      "meroe"
+      "meroe",
+      "malao"
      ],
      "neighbour": [
       "alexandria"
@@ -40016,7 +40327,9 @@
       "adulis",
       "meroe",
       "napata",
-      "karanog"
+      "karanog",
+      "malao",
+      "opone"
      ],
      "neighbour": [
       "charax",
@@ -40027,7 +40340,10 @@
       "palmyra",
       "alexandria",
       "thebes",
-      "qaryat"
+      "qaryat",
+      "berenice",
+      "petra",
+      "hegra"
      ],
      "trade": []
     }
@@ -40108,7 +40424,9 @@
       "adulis",
       "meroe",
       "napata",
-      "karanog"
+      "karanog",
+      "malao",
+      "opone"
      ],
      "neighbour": [
       "charax",
@@ -40119,7 +40437,10 @@
       "palmyra",
       "alexandria",
       "thebes",
-      "qaryat"
+      "qaryat",
+      "berenice",
+      "petra",
+      "hegra"
      ],
      "trade": []
     }
@@ -40231,7 +40552,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -40250,8 +40584,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -40336,9 +40679,13 @@
      "kind": "shop",
      "native": [
       "emerita",
+      "lutetia",
       "corduba",
+      "mediolanum",
       "viminacium",
       "colonia",
+      "chersonesus",
+      "burdigala",
       "carnuntum",
       "iol",
       "narbo",
@@ -40466,7 +40813,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -40485,8 +40845,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -40568,17 +40937,21 @@
     "world": {
      "kind": "shop",
      "native": [
+      "olisipo",
       "caesarea",
       "lepcis",
+      "salamis",
       "apulum",
+      "mediolanum",
+      "athens",
       "cirta",
       "aquincum",
       "byzantium",
       "ancyra",
       "aquileia",
       "lugdunum",
-      "carthago",
-      "emerita"
+      "thessalonica",
+      "trapezus"
      ],
      "neighbour": [],
      "trade": []
@@ -40695,7 +41068,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -40714,8 +41100,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -40827,7 +41222,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -40846,8 +41254,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -40951,7 +41368,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -40970,8 +41400,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -41050,15 +41489,19 @@
      "native": [
       "apulum",
       "tingis",
+      "olbia",
       "corduba",
       "londinium",
+      "mediolanum",
       "ancyra",
       "aquincum",
       "carthago",
       "cirta",
+      "burdigala",
       "narbo",
       "sirmium",
-      "philippopolis"
+      "philippopolis",
+      "olisipo"
      ],
      "neighbour": [],
      "trade": []
@@ -41166,7 +41609,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -41185,8 +41641,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -41296,7 +41761,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -41315,8 +41793,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -41428,7 +41915,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -41447,8 +41947,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -41557,7 +42066,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -41576,8 +42098,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -41684,7 +42215,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -41703,8 +42247,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -41813,7 +42366,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -41832,8 +42398,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -41911,17 +42486,21 @@
     "world": {
      "kind": "shop",
      "native": [
+      "cyrene",
+      "mediolanum",
+      "olisipo",
       "ephesus",
+      "thessalonica",
       "lugdunum",
+      "syracuse",
       "narbo",
+      "lutetia",
       "ancyra",
       "colonia",
       "aquileia",
       "byzantium",
       "aquincum",
-      "carnuntum",
-      "mazaca",
-      "londinium"
+      "trapezus"
      ],
      "neighbour": [
       "ctesiphon",
@@ -42005,17 +42584,21 @@
     "world": {
      "kind": "shop",
      "native": [
+      "olbia",
+      "salamis",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "lutetia",
       "iol",
+      "cyrene",
       "tarraco",
       "mazaca",
       "lepcis",
       "londinium",
+      "berenice",
       "emerita",
-      "alexandria",
-      "corduba",
-      "novae",
-      "cirta",
-      "lugdunum"
+      "alexandria"
      ],
      "neighbour": [],
      "trade": []
@@ -42127,7 +42710,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -42146,8 +42742,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -42226,14 +42831,18 @@
       "carnuntum",
       "viminacium",
       "mogontiacum",
+      "salamis",
+      "olbia",
+      "athens",
       "londinium",
       "antioch",
+      "chersonesus",
       "lugdunum",
+      "syracuse",
       "ephesus",
+      "thessalonica",
       "cirta",
-      "iol",
-      "aquincum",
-      "tarraco"
+      "iol"
      ],
      "neighbour": [
       "ctesiphon",
@@ -42318,6 +42927,9 @@
      "kind": "shop",
      "native": [
       "caesarea",
+      "cyrene",
+      "mediolanum",
+      "athens",
       "apulum",
       "philippopolis",
       "lepcis",
@@ -42327,6 +42939,7 @@
       "novae",
       "cirta",
       "colonia",
+      "burdigala",
       "tarraco"
      ],
      "neighbour": [
@@ -42439,7 +43052,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -42458,8 +43084,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -42536,6 +43171,9 @@
     "world": {
      "kind": "shop",
      "native": [
+      "olbia",
+      "olisipo",
+      "salamis",
       "cirta",
       "carthago",
       "narbo",
@@ -42546,7 +43184,8 @@
       "carnuntum",
       "mazaca",
       "mogontiacum",
-      "tarraco"
+      "tarraco",
+      "thessalonica"
      ],
      "neighbour": [
       "palmyra"
@@ -42661,7 +43300,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -42680,8 +43332,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -42763,13 +43424,17 @@
       "cirta",
       "carthago",
       "sirmium",
+      "mediolanum",
       "caesarea",
+      "athens",
+      "burdigala",
       "narbo",
       "aquincum",
       "viminacium",
+      "cyrene",
       "mazaca",
       "lepcis",
-      "antioch"
+      "trapezus"
      ],
      "neighbour": [],
      "trade": []
@@ -42880,7 +43545,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -42899,8 +43577,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -42977,6 +43664,7 @@
     "world": {
      "kind": "shop",
      "native": [
+      "mediolanum",
       "carthago",
       "tarraco",
       "ephesus",
@@ -42984,10 +43672,13 @@
       "aquincum",
       "byzantium",
       "apulum",
+      "athens",
+      "lutetia",
       "sirmium",
+      "burdigala",
       "mazaca",
-      "novae",
-      "caesarea"
+      "chersonesus",
+      "novae"
      ],
      "neighbour": [],
      "trade": []
@@ -43097,7 +43788,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -43116,8 +43820,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -43223,7 +43936,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -43242,8 +43968,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -43350,7 +44085,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -43369,8 +44117,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -43476,7 +44233,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -43495,8 +44265,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -43600,7 +44379,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -43619,8 +44411,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -43726,7 +44527,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -43745,8 +44559,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -43851,7 +44674,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -43870,8 +44706,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -43975,7 +44820,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -43994,8 +44852,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -44073,12 +44940,16 @@
       "lugdunum",
       "tingis",
       "corduba",
+      "thessalonica",
       "cirta",
       "lepcis",
       "emerita",
+      "olbia",
       "aquileia",
       "aquincum",
       "caesarea",
+      "lutetia",
+      "burdigala",
       "sirmium"
      ],
      "neighbour": [
@@ -44199,7 +45070,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -44218,8 +45102,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -44323,7 +45216,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -44342,8 +45248,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -44432,11 +45347,15 @@
       "tingis",
       "emerita",
       "lugdunum",
+      "lutetia",
+      "olbia",
       "corduba",
       "cirta",
+      "burdigala",
       "alexandria",
+      "athens",
       "colonia",
-      "ancyra"
+      "thessalonica"
      ],
      "neighbour": [
       "ctesiphon",
@@ -44555,7 +45474,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -44574,8 +45506,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -44681,7 +45622,20 @@
       "tingis",
       "thebes",
       "mazaca",
-      "caesarea"
+      "caesarea",
+      "cyrene",
+      "berenice",
+      "trapezus",
+      "salamis",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica",
+      "syracuse",
+      "mediolanum",
+      "lutetia",
+      "burdigala",
+      "olisipo"
      ],
      "neighbour": [
       "ctesiphon",
@@ -44700,8 +45654,17 @@
       "emesa",
       "nisibis",
       "tara",
+      "adulis",
       "meroe",
-      "napata"
+      "napata",
+      "garama",
+      "damascus",
+      "petra",
+      "dura",
+      "hegra",
+      "tanais",
+      "derbent",
+      "uppakra"
      ],
      "trade": []
     }
@@ -44778,15 +45741,19 @@
      "native": [
       "viminacium",
       "alexandria",
+      "thessalonica",
+      "athens",
+      "chersonesus",
       "corduba",
       "iol",
+      "trapezus",
       "ancyra",
       "emerita",
       "aquileia",
       "philippopolis",
       "apulum",
-      "tingis",
-      "cirta"
+      "berenice",
+      "tingis"
      ],
      "neighbour": [
       "palmyra"
@@ -44896,7 +45863,11 @@
       "viminacium",
       "apulum",
       "novae",
-      "philippopolis"
+      "philippopolis",
+      "olbia",
+      "chersonesus",
+      "thessalonica",
+      "lutetia"
      ],
      "trade": []
     }
@@ -44997,7 +45968,11 @@
       "viminacium",
       "apulum",
       "novae",
-      "philippopolis"
+      "philippopolis",
+      "olbia",
+      "chersonesus",
+      "thessalonica",
+      "lutetia"
      ],
      "trade": []
     }
@@ -45091,7 +46066,11 @@
       "viminacium",
       "apulum",
       "novae",
-      "philippopolis"
+      "philippopolis",
+      "olbia",
+      "chersonesus",
+      "thessalonica",
+      "lutetia"
      ],
      "trade": []
     }
@@ -45267,7 +46246,11 @@
       "viminacium",
       "apulum",
       "novae",
-      "philippopolis"
+      "philippopolis",
+      "olbia",
+      "chersonesus",
+      "thessalonica",
+      "lutetia"
      ],
      "trade": []
     }
@@ -45368,7 +46351,11 @@
       "viminacium",
       "apulum",
       "novae",
-      "philippopolis"
+      "philippopolis",
+      "olbia",
+      "chersonesus",
+      "thessalonica",
+      "lutetia"
      ],
      "trade": []
     }
@@ -45465,7 +46452,11 @@
       "viminacium",
       "apulum",
       "novae",
-      "philippopolis"
+      "philippopolis",
+      "olbia",
+      "chersonesus",
+      "thessalonica",
+      "lutetia"
      ],
      "trade": []
     }
@@ -45563,7 +46554,11 @@
       "viminacium",
       "apulum",
       "novae",
-      "philippopolis"
+      "philippopolis",
+      "olbia",
+      "chersonesus",
+      "thessalonica",
+      "lutetia"
      ],
      "trade": []
     }
@@ -45744,7 +46739,11 @@
       "viminacium",
       "apulum",
       "novae",
-      "philippopolis"
+      "philippopolis",
+      "olbia",
+      "chersonesus",
+      "thessalonica",
+      "lutetia"
      ],
      "trade": []
     }
@@ -45924,7 +46923,11 @@
       "viminacium",
       "apulum",
       "novae",
-      "philippopolis"
+      "philippopolis",
+      "olbia",
+      "chersonesus",
+      "thessalonica",
+      "lutetia"
      ],
      "trade": []
     }
@@ -46108,7 +47111,11 @@
       "viminacium",
       "apulum",
       "novae",
-      "philippopolis"
+      "philippopolis",
+      "olbia",
+      "chersonesus",
+      "thessalonica",
+      "lutetia"
      ],
      "trade": []
     }
@@ -46201,7 +47208,11 @@
       "viminacium",
       "apulum",
       "novae",
-      "philippopolis"
+      "philippopolis",
+      "olbia",
+      "chersonesus",
+      "thessalonica",
+      "lutetia"
      ],
      "trade": []
     }
@@ -46560,7 +47571,11 @@
       "viminacium",
       "apulum",
       "novae",
-      "philippopolis"
+      "philippopolis",
+      "olbia",
+      "chersonesus",
+      "thessalonica",
+      "lutetia"
      ],
      "trade": []
     }
@@ -46644,7 +47659,8 @@
       "marcomannia",
       "quadia",
       "gothia",
-      "vandalia"
+      "vandalia",
+      "uppakra"
      ],
      "neighbour": [
       "roma",
@@ -46660,7 +47676,10 @@
       "apulum",
       "novae",
       "philippopolis",
-      "aquileia"
+      "aquileia",
+      "olbia",
+      "thessalonica",
+      "mediolanum"
      ],
      "trade": []
     }
@@ -46747,7 +47766,8 @@
       "marcomannia",
       "quadia",
       "gothia",
-      "vandalia"
+      "vandalia",
+      "uppakra"
      ],
      "neighbour": [
       "roma",
@@ -46763,7 +47783,10 @@
       "apulum",
       "novae",
       "philippopolis",
-      "aquileia"
+      "aquileia",
+      "olbia",
+      "thessalonica",
+      "mediolanum"
      ],
      "trade": []
     }
@@ -46850,7 +47873,8 @@
       "marcomannia",
       "quadia",
       "gothia",
-      "vandalia"
+      "vandalia",
+      "uppakra"
      ],
      "neighbour": [
       "roma",
@@ -46866,7 +47890,10 @@
       "apulum",
       "novae",
       "philippopolis",
-      "aquileia"
+      "aquileia",
+      "olbia",
+      "thessalonica",
+      "mediolanum"
      ],
      "trade": []
     }
@@ -47035,7 +48062,8 @@
       "marcomannia",
       "quadia",
       "gothia",
-      "vandalia"
+      "vandalia",
+      "uppakra"
      ],
      "neighbour": [
       "roma",
@@ -47051,7 +48079,10 @@
       "apulum",
       "novae",
       "philippopolis",
-      "aquileia"
+      "aquileia",
+      "olbia",
+      "thessalonica",
+      "mediolanum"
      ],
      "trade": []
     }
@@ -47133,7 +48164,8 @@
       "marcomannia",
       "quadia",
       "gothia",
-      "vandalia"
+      "vandalia",
+      "uppakra"
      ],
      "neighbour": [
       "roma",
@@ -47149,7 +48181,10 @@
       "apulum",
       "novae",
       "philippopolis",
-      "aquileia"
+      "aquileia",
+      "olbia",
+      "thessalonica",
+      "mediolanum"
      ],
      "trade": []
     }
@@ -47316,7 +48351,8 @@
       "marcomannia",
       "quadia",
       "gothia",
-      "vandalia"
+      "vandalia",
+      "uppakra"
      ],
      "neighbour": [
       "roma",
@@ -47332,7 +48368,10 @@
       "apulum",
       "novae",
       "philippopolis",
-      "aquileia"
+      "aquileia",
+      "olbia",
+      "thessalonica",
+      "mediolanum"
      ],
      "trade": []
     }
@@ -47412,7 +48451,8 @@
       "marcomannia",
       "quadia",
       "gothia",
-      "vandalia"
+      "vandalia",
+      "uppakra"
      ],
      "neighbour": [
       "roma",
@@ -47428,7 +48468,10 @@
       "apulum",
       "novae",
       "philippopolis",
-      "aquileia"
+      "aquileia",
+      "olbia",
+      "thessalonica",
+      "mediolanum"
      ],
      "trade": []
     }
@@ -47506,7 +48549,7 @@
     "world": {
      "kind": "shop",
      "native": [
-      "gothia"
+      "quadia"
      ],
      "neighbour": [],
      "trade": []
@@ -47591,7 +48634,8 @@
       "marcomannia",
       "quadia",
       "gothia",
-      "vandalia"
+      "vandalia",
+      "uppakra"
      ],
      "neighbour": [
       "roma",
@@ -47607,7 +48651,10 @@
       "apulum",
       "novae",
       "philippopolis",
-      "aquileia"
+      "aquileia",
+      "olbia",
+      "thessalonica",
+      "mediolanum"
      ],
      "trade": []
     }
@@ -47687,7 +48734,8 @@
       "marcomannia",
       "quadia",
       "gothia",
-      "vandalia"
+      "vandalia",
+      "uppakra"
      ],
      "neighbour": [
       "roma",
@@ -47703,7 +48751,10 @@
       "apulum",
       "novae",
       "philippopolis",
-      "aquileia"
+      "aquileia",
+      "olbia",
+      "thessalonica",
+      "mediolanum"
      ],
      "trade": []
     }
@@ -47863,7 +48914,8 @@
       "marcomannia",
       "quadia",
       "gothia",
-      "vandalia"
+      "vandalia",
+      "uppakra"
      ],
      "neighbour": [
       "roma",
@@ -47879,7 +48931,10 @@
       "apulum",
       "novae",
       "philippopolis",
-      "aquileia"
+      "aquileia",
+      "olbia",
+      "thessalonica",
+      "mediolanum"
      ],
      "trade": []
     }
@@ -48050,7 +49105,8 @@
       "marcomannia",
       "quadia",
       "gothia",
-      "vandalia"
+      "vandalia",
+      "uppakra"
      ],
      "neighbour": [
       "roma",
@@ -48066,7 +49122,10 @@
       "apulum",
       "novae",
       "philippopolis",
-      "aquileia"
+      "aquileia",
+      "olbia",
+      "thessalonica",
+      "mediolanum"
      ],
      "trade": []
     }
@@ -48238,7 +49297,8 @@
      "native": [
       "iazyges",
       "panticapaeum",
-      "yancai"
+      "yancai",
+      "tanais"
      ],
      "neighbour": [
       "ctesiphon",
@@ -48260,7 +49320,13 @@
       "novae",
       "philippopolis",
       "aquileia",
-      "mazaca"
+      "mazaca",
+      "trapezus",
+      "derbent",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica"
      ],
      "trade": []
     }
@@ -48348,7 +49414,8 @@
      "native": [
       "iazyges",
       "panticapaeum",
-      "yancai"
+      "yancai",
+      "tanais"
      ],
      "neighbour": [
       "ctesiphon",
@@ -48370,7 +49437,13 @@
       "novae",
       "philippopolis",
       "aquileia",
-      "mazaca"
+      "mazaca",
+      "trapezus",
+      "derbent",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica"
      ],
      "trade": []
     }
@@ -48451,7 +49524,8 @@
      "native": [
       "iazyges",
       "panticapaeum",
-      "yancai"
+      "yancai",
+      "tanais"
      ],
      "neighbour": [
       "ctesiphon",
@@ -48473,7 +49547,13 @@
       "novae",
       "philippopolis",
       "aquileia",
-      "mazaca"
+      "mazaca",
+      "trapezus",
+      "derbent",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica"
      ],
      "trade": []
     }
@@ -48551,7 +49631,8 @@
      "native": [
       "iazyges",
       "panticapaeum",
-      "yancai"
+      "yancai",
+      "tanais"
      ],
      "neighbour": [
       "ctesiphon",
@@ -48573,7 +49654,13 @@
       "novae",
       "philippopolis",
       "aquileia",
-      "mazaca"
+      "mazaca",
+      "trapezus",
+      "derbent",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica"
      ],
      "trade": []
     }
@@ -48740,7 +49827,8 @@
      "native": [
       "iazyges",
       "panticapaeum",
-      "yancai"
+      "yancai",
+      "tanais"
      ],
      "neighbour": [
       "ctesiphon",
@@ -48762,7 +49850,13 @@
       "novae",
       "philippopolis",
       "aquileia",
-      "mazaca"
+      "mazaca",
+      "trapezus",
+      "derbent",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica"
      ],
      "trade": []
     }
@@ -48840,7 +49934,8 @@
      "native": [
       "iazyges",
       "panticapaeum",
-      "yancai"
+      "yancai",
+      "tanais"
      ],
      "neighbour": [
       "ctesiphon",
@@ -48862,7 +49957,13 @@
       "novae",
       "philippopolis",
       "aquileia",
-      "mazaca"
+      "mazaca",
+      "trapezus",
+      "derbent",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica"
      ],
      "trade": []
     }
@@ -48941,7 +50042,8 @@
      "native": [
       "iazyges",
       "panticapaeum",
-      "yancai"
+      "yancai",
+      "tanais"
      ],
      "neighbour": [
       "ctesiphon",
@@ -48963,7 +50065,13 @@
       "novae",
       "philippopolis",
       "aquileia",
-      "mazaca"
+      "mazaca",
+      "trapezus",
+      "derbent",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica"
      ],
      "trade": []
     }
@@ -49040,7 +50148,8 @@
      "native": [
       "iazyges",
       "panticapaeum",
-      "yancai"
+      "yancai",
+      "tanais"
      ],
      "neighbour": [
       "ctesiphon",
@@ -49062,7 +50171,13 @@
       "novae",
       "philippopolis",
       "aquileia",
-      "mazaca"
+      "mazaca",
+      "trapezus",
+      "derbent",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica"
      ],
      "trade": []
     }
@@ -49145,7 +50260,7 @@
     "world": {
      "kind": "shop",
      "native": [
-      "iazyges"
+      "tanais"
      ],
      "neighbour": [
       "ctesiphon",
@@ -49239,7 +50354,8 @@
      "native": [
       "iazyges",
       "panticapaeum",
-      "yancai"
+      "yancai",
+      "tanais"
      ],
      "neighbour": [
       "ctesiphon",
@@ -49261,7 +50377,13 @@
       "novae",
       "philippopolis",
       "aquileia",
-      "mazaca"
+      "mazaca",
+      "trapezus",
+      "derbent",
+      "olbia",
+      "chersonesus",
+      "athens",
+      "thessalonica"
      ],
      "trade": []
     }
@@ -49335,15 +50457,19 @@
     "world": {
      "kind": "shop",
      "native": [
-      "baquates"
+      "baquates",
+      "garama"
      ],
      "neighbour": [
       "roma",
+      "alexandria",
       "tarraco",
       "emerita",
       "corduba",
+      "lepcis",
       "iol",
-      "tingis"
+      "tingis",
+      "olisipo"
      ],
      "trade": []
     }
@@ -49426,15 +50552,19 @@
     "world": {
      "kind": "shop",
      "native": [
-      "baquates"
+      "baquates",
+      "garama"
      ],
      "neighbour": [
       "roma",
+      "alexandria",
       "tarraco",
       "emerita",
       "corduba",
+      "lepcis",
       "iol",
-      "tingis"
+      "tingis",
+      "olisipo"
      ],
      "trade": []
     }
@@ -49512,15 +50642,19 @@
     "world": {
      "kind": "shop",
      "native": [
-      "baquates"
+      "baquates",
+      "garama"
      ],
      "neighbour": [
       "roma",
+      "alexandria",
       "tarraco",
       "emerita",
       "corduba",
+      "lepcis",
       "iol",
-      "tingis"
+      "tingis",
+      "olisipo"
      ],
      "trade": []
     }
@@ -49599,15 +50733,19 @@
     "world": {
      "kind": "shop",
      "native": [
-      "baquates"
+      "baquates",
+      "garama"
      ],
      "neighbour": [
       "roma",
+      "alexandria",
       "tarraco",
       "emerita",
       "corduba",
+      "lepcis",
       "iol",
-      "tingis"
+      "tingis",
+      "olisipo"
      ],
      "trade": []
     }
@@ -49687,15 +50825,19 @@
     "world": {
      "kind": "shop",
      "native": [
-      "baquates"
+      "baquates",
+      "garama"
      ],
      "neighbour": [
       "roma",
+      "alexandria",
       "tarraco",
       "emerita",
       "corduba",
+      "lepcis",
       "iol",
-      "tingis"
+      "tingis",
+      "olisipo"
      ],
      "trade": []
     }
@@ -49771,15 +50913,19 @@
     "world": {
      "kind": "shop",
      "native": [
-      "baquates"
+      "baquates",
+      "garama"
      ],
      "neighbour": [
       "roma",
+      "alexandria",
       "tarraco",
       "emerita",
       "corduba",
+      "lepcis",
       "iol",
-      "tingis"
+      "tingis",
+      "olisipo"
      ],
      "trade": []
     }
@@ -49858,7 +51004,7 @@
     "world": {
      "kind": "shop",
      "native": [
-      "baquates"
+      "garama"
      ],
      "neighbour": [],
      "trade": []
@@ -49937,15 +51083,19 @@
     "world": {
      "kind": "shop",
      "native": [
-      "baquates"
+      "baquates",
+      "garama"
      ],
      "neighbour": [
       "roma",
+      "alexandria",
       "tarraco",
       "emerita",
       "corduba",
+      "lepcis",
       "iol",
-      "tingis"
+      "tingis",
+      "olisipo"
      ],
      "trade": []
     }
@@ -50020,7 +51170,7 @@
     "world": {
      "kind": "shop",
      "native": [
-      "baquates"
+      "garama"
      ],
      "neighbour": [],
      "trade": []
@@ -50106,15 +51256,19 @@
     "world": {
      "kind": "shop",
      "native": [
-      "baquates"
+      "baquates",
+      "garama"
      ],
      "neighbour": [
       "roma",
+      "alexandria",
       "tarraco",
       "emerita",
       "corduba",
+      "lepcis",
       "iol",
-      "tingis"
+      "tingis",
+      "olisipo"
      ],
      "trade": []
     }
@@ -50188,15 +51342,19 @@
     "world": {
      "kind": "shop",
      "native": [
-      "baquates"
+      "baquates",
+      "garama"
      ],
      "neighbour": [
       "roma",
+      "alexandria",
       "tarraco",
       "emerita",
       "corduba",
+      "lepcis",
       "iol",
-      "tingis"
+      "tingis",
+      "olisipo"
      ],
      "trade": []
     }
@@ -85290,13 +86448,26 @@
      "pe_anxixiang",
      "pe_barbat",
      "pe_tabar",
-     "pe_duanjian"
+     "pe_duanjian",
+     "ar_rumh",
+     "ar_sayf",
+     "ar_qaws",
+     "ar_pidun",
+     "ar_tuopi",
+     "ar_toujin",
+     "ar_tuo",
+     "ar_ruxiang",
+     "ar_moyao",
+     "ar_daff",
+     "ar_qimao",
+     "ar_biao"
     ],
     "uncommon": [
      "in_zhugong_u",
      "in_zhenzhu",
      "pe_huotan",
-     "pe_kariz"
+     "pe_kariz",
+     "ar_palmyra_cat"
     ],
     "rare": [
      "wootz"
@@ -86043,6 +87214,7 @@
     ],
     "uncommon": [
      "ar_palmyra_cat",
+     "ar_xuntuo",
      "ar_ma"
     ],
     "rare": [],
@@ -86159,6 +87331,7 @@
      "af_biao"
     ],
     "uncommon": [
+     "ar_bostra",
      "ar_palmyra_cat",
      "ar_xuntuo"
     ],
@@ -86279,7 +87452,9 @@
      "ar_qimao",
      "ar_biao"
     ],
-    "uncommon": [],
+    "uncommon": [
+     "af_shishen"
+    ],
     "rare": [],
     "epic": []
    },
@@ -86412,7 +87587,6 @@
     "uncommon": [
      "ro_spatha_u",
      "ro_squamata",
-     "ro_musculata",
      "ro_centurion",
      "ro_groma",
      "ro_praetorian"
@@ -86528,7 +87702,6 @@
     ],
     "uncommon": [
      "ro_funda",
-     "ro_squamata",
      "ro_musculata",
      "ro_centurion"
     ],
@@ -86650,7 +87823,6 @@
     ],
     "uncommon": [
      "ro_hispan",
-     "ro_squamata",
      "ro_centurion",
      "ro_guiguan",
      "ro_kapaduoxiya"
@@ -86892,7 +88064,6 @@
      "ro_spatha_u",
      "ro_funda",
      "ro_squamata",
-     "ro_praetorian",
      "ro_hamian"
     ],
     "rare": [],
@@ -87080,7 +88251,6 @@
      "ar_ma",
      "af_xijiao",
      "ro_centurion",
-     "ro_arrian",
      "ce_covinnus",
      "ge_jiaohuo",
      "ge_liujiao"
@@ -87280,7 +88450,16 @@
      "sm_ma",
      "sm_jinshi",
      "sm_tamga",
-     "sm_duanjian"
+     "sm_duanjian",
+     "mo_biao",
+     "mo_mao",
+     "mo_xiangpi",
+     "mo_baopi",
+     "mo_doupeng",
+     "mo_ma",
+     "mo_tuoniao",
+     "mo_jian",
+     "mo_gong"
     ],
     "uncommon": [
      "pe_tiara",
@@ -87338,7 +88517,6 @@
     "commonForeign": [],
     "uncommon": [
      "ro_hispan",
-     "ro_spatha_u",
      "ro_funda",
      "ro_kapaduoxiya",
      "ro_arrian",
@@ -87396,7 +88574,6 @@
     ],
     "uncommon": [
      "ro_musculata",
-     "ro_centurion",
      "ro_guiguan",
      "ro_kapaduoxiya",
      "ro_vitruvius",
@@ -87603,6 +88780,7 @@
     ],
     "uncommon": [
      "ge_liujiao",
+     "ge_tiekui",
      "ge_framea_u"
     ],
     "rare": [],
@@ -87627,8 +88805,7 @@
     ],
     "commonForeign": [],
     "uncommon": [
-     "sm_juzhuang",
-     "sm_kontos_u"
+     "sm_juzhuang"
     ],
     "rare": [
      "draco",
@@ -87657,9 +88834,7 @@
      "ge_gong"
     ],
     "commonForeign": [],
-    "uncommon": [
-     "ge_tiekui"
-    ],
+    "uncommon": [],
     "rare": [],
     "epic": []
    },
@@ -87827,7 +89002,6 @@
     ],
     "uncommon": [
      "ro_hispan",
-     "ro_spatha_u",
      "ro_musculata",
      "ro_guiguan",
      "ro_groma",
@@ -87888,7 +89062,6 @@
     "uncommon": [
      "ro_hispan",
      "ro_funda",
-     "ro_musculata",
      "ro_groma",
      "ro_praetorian",
      "ro_hamian"
@@ -88074,7 +89247,6 @@
      "ro_spatha_u",
      "ro_funda",
      "ro_squamata",
-     "ro_centurion",
      "ro_arrian",
      "ro_vitruvius",
      "ro_groma"
@@ -88311,7 +89483,6 @@
      "sm_duanjian"
     ],
     "uncommon": [
-     "ro_musculata",
      "ro_guiguan",
      "ro_arrian",
      "ro_vitruvius"
@@ -88498,7 +89669,17 @@
      "ro_securis",
      "ro_subarmalis"
     ],
-    "commonForeign": [],
+    "commonForeign": [
+     "mo_biao",
+     "mo_mao",
+     "mo_xiangpi",
+     "mo_baopi",
+     "mo_doupeng",
+     "mo_ma",
+     "mo_tuoniao",
+     "mo_jian",
+     "mo_gong"
+    ],
     "uncommon": [
      "ro_spatha_u",
      "ro_musculata",
@@ -88548,15 +89729,13 @@
     "uncommon": [
      "ro_spatha_u",
      "ro_funda",
-     "ro_musculata",
      "ro_centurion",
      "ro_guiguan",
      "ro_kapaduoxiya",
      "ro_arrian",
      "ro_vitruvius",
      "ro_groma",
-     "ro_praetorian",
-     "ro_hamian"
+     "ro_praetorian"
     ],
     "rare": [],
     "epic": []
@@ -88696,10 +89875,7 @@
      "mo_gong"
     ],
     "commonForeign": [],
-    "uncommon": [
-     "mo_numidia",
-     "mo_biao_u"
-    ],
+    "uncommon": [],
     "rare": [],
     "epic": []
    },
@@ -88840,7 +90016,6 @@
      "sm_duanjian"
     ],
     "uncommon": [
-     "ro_squamata",
      "ro_musculata",
      "ro_guiguan",
      "ro_kapaduoxiya",
@@ -88982,7 +90157,6 @@
      "ro_spatha_u",
      "ro_guiguan",
      "ro_arrian",
-     "ro_vitruvius",
      "ro_groma"
     ],
     "rare": [
@@ -89281,7 +90455,6 @@
      "ku_jinbi"
     ],
     "uncommon": [
-     "pe_huima",
      "pe_tiara"
     ],
     "rare": [
@@ -89365,7 +90538,6 @@
      "ar_biao"
     ],
     "uncommon": [
-     "pe_kontos_u",
      "pe_huima",
      "pe_huotan"
     ],
@@ -89446,7 +90618,9 @@
      "af_gong",
      "af_biao"
     ],
-    "uncommon": [],
+    "uncommon": [
+     "ar_palmyra_cat"
+    ],
     "rare": [],
     "epic": []
    },
@@ -89481,7 +90655,34 @@
      "ar_moyao",
      "ar_daff",
      "ar_qimao",
-     "ar_biao"
+     "ar_biao",
+     "ro_gladius",
+     "ro_spatha",
+     "ro_hasta",
+     "ro_contus",
+     "ro_pilum",
+     "ro_gong",
+     "ro_scutum",
+     "ro_clipeus",
+     "ro_parma",
+     "ro_segm",
+     "ro_hamata",
+     "ro_galea",
+     "ro_ma",
+     "ro_onasander",
+     "ro_columella",
+     "ro_signet",
+     "ro_vexillum",
+     "ro_cornu",
+     "ro_boli",
+     "ro_putaojiu",
+     "ro_yixiang",
+     "ro_bulla",
+     "ro_dolabra",
+     "ro_mainz",
+     "ro_lancea",
+     "ro_securis",
+     "ro_subarmalis"
     ],
     "uncommon": [
      "af_xiang",
@@ -89539,7 +90740,6 @@
      "ro_subarmalis"
     ],
     "uncommon": [
-     "af_jinguan",
      "af_mao_u"
     ],
     "rare": [
@@ -90165,8 +91365,7 @@
      "ku_jinbi"
     ],
     "uncommon": [
-     "pe_kontos_u",
-     "pe_tiara"
+     "pe_kontos_u"
     ],
     "rare": [],
     "epic": []
@@ -90831,6 +92030,1478 @@
      "sa_jinding",
      "sa_mao_u"
     ],
+    "rare": [],
+    "epic": []
+   },
+   "cyrene": {
+    "name": "昔兰尼",
+    "culture": "roman",
+    "tier": 3,
+    "slots": 8,
+    "priceK": 0.87,
+    "common": [
+     "ro_gladius",
+     "ro_spatha",
+     "ro_hasta",
+     "ro_contus",
+     "ro_pilum",
+     "ro_gong",
+     "ro_scutum",
+     "ro_clipeus",
+     "ro_parma",
+     "ro_segm",
+     "ro_hamata",
+     "ro_galea",
+     "ro_ma",
+     "ro_onasander",
+     "ro_columella",
+     "ro_signet",
+     "ro_vexillum",
+     "ro_cornu",
+     "ro_boli",
+     "ro_putaojiu",
+     "ro_yixiang",
+     "ro_bulla",
+     "ro_dolabra",
+     "ro_mainz",
+     "ro_lancea",
+     "ro_securis",
+     "ro_subarmalis"
+    ],
+    "commonForeign": [],
+    "uncommon": [
+     "ro_squamata",
+     "ro_musculata",
+     "ro_guiguan",
+     "ro_arrian"
+    ],
+    "rare": [],
+    "epic": []
+   },
+   "garama": {
+    "name": "加拉马",
+    "culture": "moor",
+    "tier": 2,
+    "slots": 6,
+    "priceK": 0.94,
+    "common": [
+     "mo_biao",
+     "mo_mao",
+     "mo_xiangpi",
+     "mo_baopi",
+     "mo_doupeng",
+     "mo_ma",
+     "mo_tuoniao",
+     "mo_jian",
+     "mo_gong"
+    ],
+    "commonForeign": [
+     "ro_gladius",
+     "ro_spatha",
+     "ro_hasta",
+     "ro_contus",
+     "ro_pilum",
+     "ro_gong",
+     "ro_scutum",
+     "ro_clipeus",
+     "ro_parma",
+     "ro_segm",
+     "ro_hamata",
+     "ro_galea",
+     "ro_ma",
+     "ro_onasander",
+     "ro_columella",
+     "ro_signet",
+     "ro_vexillum",
+     "ro_cornu",
+     "ro_boli",
+     "ro_putaojiu",
+     "ro_yixiang",
+     "ro_bulla",
+     "ro_dolabra",
+     "ro_mainz",
+     "ro_lancea",
+     "ro_securis",
+     "ro_subarmalis"
+    ],
+    "uncommon": [
+     "mo_numidia",
+     "mo_biao_u"
+    ],
+    "rare": [],
+    "epic": []
+   },
+   "berenice": {
+    "name": "贝勒尼基",
+    "culture": "roman",
+    "tier": 2,
+    "slots": 6,
+    "priceK": 0.9,
+    "common": [
+     "ro_gladius",
+     "ro_spatha",
+     "ro_hasta",
+     "ro_contus",
+     "ro_pilum",
+     "ro_gong",
+     "ro_scutum",
+     "ro_clipeus",
+     "ro_parma",
+     "ro_segm",
+     "ro_hamata",
+     "ro_galea",
+     "ro_ma",
+     "ro_onasander",
+     "ro_columella",
+     "ro_signet",
+     "ro_vexillum",
+     "ro_cornu",
+     "ro_boli",
+     "ro_putaojiu",
+     "ro_yixiang",
+     "ro_bulla",
+     "ro_dolabra",
+     "ro_mainz",
+     "ro_lancea",
+     "ro_securis",
+     "ro_subarmalis"
+    ],
+    "commonForeign": [
+     "ar_rumh",
+     "ar_sayf",
+     "ar_qaws",
+     "ar_pidun",
+     "ar_tuopi",
+     "ar_toujin",
+     "ar_tuo",
+     "ar_ruxiang",
+     "ar_moyao",
+     "ar_daff",
+     "ar_qimao",
+     "ar_biao",
+     "af_mao",
+     "af_tiejian",
+     "af_zonglv",
+     "af_pidun",
+     "af_baopi",
+     "af_baipao",
+     "af_tuo",
+     "af_xiangya",
+     "af_banzhi",
+     "af_gong",
+     "af_biao"
+    ],
+    "uncommon": [
+     "ro_musculata",
+     "ro_hamian"
+    ],
+    "rare": [],
+    "epic": []
+   },
+   "malao": {
+    "name": "马劳",
+    "culture": "africa",
+    "tier": 2,
+    "slots": 6,
+    "priceK": 0.92,
+    "common": [
+     "af_mao",
+     "af_tiejian",
+     "af_zonglv",
+     "af_pidun",
+     "af_baopi",
+     "af_baipao",
+     "af_tuo",
+     "af_xiangya",
+     "af_banzhi",
+     "af_gong",
+     "af_biao"
+    ],
+    "commonForeign": [
+     "ar_rumh",
+     "ar_sayf",
+     "ar_qaws",
+     "ar_pidun",
+     "ar_tuopi",
+     "ar_toujin",
+     "ar_tuo",
+     "ar_ruxiang",
+     "ar_moyao",
+     "ar_daff",
+     "ar_qimao",
+     "ar_biao"
+    ],
+    "uncommon": [
+     "af_jinguan",
+     "af_xijiao",
+     "af_mao_u"
+    ],
+    "rare": [],
+    "epic": []
+   },
+   "opone": {
+    "name": "奥波内",
+    "culture": "africa",
+    "tier": 2,
+    "slots": 6,
+    "priceK": 0.91,
+    "common": [
+     "af_mao",
+     "af_tiejian",
+     "af_zonglv",
+     "af_pidun",
+     "af_baopi",
+     "af_baipao",
+     "af_tuo",
+     "af_xiangya",
+     "af_banzhi",
+     "af_gong",
+     "af_biao"
+    ],
+    "commonForeign": [
+     "ar_rumh",
+     "ar_sayf",
+     "ar_qaws",
+     "ar_pidun",
+     "ar_tuopi",
+     "ar_toujin",
+     "ar_tuo",
+     "ar_ruxiang",
+     "ar_moyao",
+     "ar_daff",
+     "ar_qimao",
+     "ar_biao"
+    ],
+    "uncommon": [
+     "af_jinguan",
+     "af_xiang"
+    ],
+    "rare": [],
+    "epic": []
+   },
+   "damascus": {
+    "name": "大马士革",
+    "culture": "arab",
+    "tier": 3,
+    "slots": 8,
+    "priceK": 0.85,
+    "common": [
+     "ar_rumh",
+     "ar_sayf",
+     "ar_qaws",
+     "ar_pidun",
+     "ar_tuopi",
+     "ar_toujin",
+     "ar_tuo",
+     "ar_ruxiang",
+     "ar_moyao",
+     "ar_daff",
+     "ar_qimao",
+     "ar_biao"
+    ],
+    "commonForeign": [
+     "pe_kontos",
+     "pe_gurz",
+     "pe_jian",
+     "pe_gong",
+     "pe_linjia",
+     "pe_jiankui",
+     "pe_ma",
+     "pe_longqi",
+     "pe_anxixiang",
+     "pe_barbat",
+     "pe_tabar",
+     "pe_duanjian",
+     "ro_gladius",
+     "ro_spatha",
+     "ro_hasta",
+     "ro_contus",
+     "ro_pilum",
+     "ro_gong",
+     "ro_scutum",
+     "ro_clipeus",
+     "ro_parma",
+     "ro_segm",
+     "ro_hamata",
+     "ro_galea",
+     "ro_ma",
+     "ro_onasander",
+     "ro_columella",
+     "ro_signet",
+     "ro_vexillum",
+     "ro_cornu",
+     "ro_boli",
+     "ro_putaojiu",
+     "ro_yixiang",
+     "ro_bulla",
+     "ro_dolabra",
+     "ro_mainz",
+     "ro_lancea",
+     "ro_securis",
+     "ro_subarmalis"
+    ],
+    "uncommon": [],
+    "rare": [],
+    "epic": []
+   },
+   "petra": {
+    "name": "佩特拉",
+    "culture": "arab",
+    "tier": 3,
+    "slots": 8,
+    "priceK": 0.86,
+    "common": [
+     "ar_rumh",
+     "ar_sayf",
+     "ar_qaws",
+     "ar_pidun",
+     "ar_tuopi",
+     "ar_toujin",
+     "ar_tuo",
+     "ar_ruxiang",
+     "ar_moyao",
+     "ar_daff",
+     "ar_qimao",
+     "ar_biao"
+    ],
+    "commonForeign": [
+     "pe_kontos",
+     "pe_gurz",
+     "pe_jian",
+     "pe_gong",
+     "pe_linjia",
+     "pe_jiankui",
+     "pe_ma",
+     "pe_longqi",
+     "pe_anxixiang",
+     "pe_barbat",
+     "pe_tabar",
+     "pe_duanjian",
+     "af_mao",
+     "af_tiejian",
+     "af_zonglv",
+     "af_pidun",
+     "af_baopi",
+     "af_baipao",
+     "af_tuo",
+     "af_xiangya",
+     "af_banzhi",
+     "af_gong",
+     "af_biao",
+     "ro_gladius",
+     "ro_spatha",
+     "ro_hasta",
+     "ro_contus",
+     "ro_pilum",
+     "ro_gong",
+     "ro_scutum",
+     "ro_clipeus",
+     "ro_parma",
+     "ro_segm",
+     "ro_hamata",
+     "ro_galea",
+     "ro_ma",
+     "ro_onasander",
+     "ro_columella",
+     "ro_signet",
+     "ro_vexillum",
+     "ro_cornu",
+     "ro_boli",
+     "ro_putaojiu",
+     "ro_yixiang",
+     "ro_bulla",
+     "ro_dolabra",
+     "ro_mainz",
+     "ro_lancea",
+     "ro_securis",
+     "ro_subarmalis"
+    ],
+    "uncommon": [
+     "ar_ma"
+    ],
+    "rare": [],
+    "epic": []
+   },
+   "dura": {
+    "name": "杜拉",
+    "culture": "arab",
+    "tier": 2,
+    "slots": 6,
+    "priceK": 0.92,
+    "common": [
+     "ar_rumh",
+     "ar_sayf",
+     "ar_qaws",
+     "ar_pidun",
+     "ar_tuopi",
+     "ar_toujin",
+     "ar_tuo",
+     "ar_ruxiang",
+     "ar_moyao",
+     "ar_daff",
+     "ar_qimao",
+     "ar_biao"
+    ],
+    "commonForeign": [
+     "pe_kontos",
+     "pe_gurz",
+     "pe_jian",
+     "pe_gong",
+     "pe_linjia",
+     "pe_jiankui",
+     "pe_ma",
+     "pe_longqi",
+     "pe_anxixiang",
+     "pe_barbat",
+     "pe_tabar",
+     "pe_duanjian",
+     "ro_gladius",
+     "ro_spatha",
+     "ro_hasta",
+     "ro_contus",
+     "ro_pilum",
+     "ro_gong",
+     "ro_scutum",
+     "ro_clipeus",
+     "ro_parma",
+     "ro_segm",
+     "ro_hamata",
+     "ro_galea",
+     "ro_ma",
+     "ro_onasander",
+     "ro_columella",
+     "ro_signet",
+     "ro_vexillum",
+     "ro_cornu",
+     "ro_boli",
+     "ro_putaojiu",
+     "ro_yixiang",
+     "ro_bulla",
+     "ro_dolabra",
+     "ro_mainz",
+     "ro_lancea",
+     "ro_securis",
+     "ro_subarmalis"
+    ],
+    "uncommon": [
+     "ar_bostra",
+     "ar_xuntuo"
+    ],
+    "rare": [],
+    "epic": []
+   },
+   "trapezus": {
+    "name": "特拉佩祖斯",
+    "culture": "roman",
+    "tier": 3,
+    "slots": 8,
+    "priceK": 0.88,
+    "common": [
+     "ro_gladius",
+     "ro_spatha",
+     "ro_hasta",
+     "ro_contus",
+     "ro_pilum",
+     "ro_gong",
+     "ro_scutum",
+     "ro_clipeus",
+     "ro_parma",
+     "ro_segm",
+     "ro_hamata",
+     "ro_galea",
+     "ro_ma",
+     "ro_onasander",
+     "ro_columella",
+     "ro_signet",
+     "ro_vexillum",
+     "ro_cornu",
+     "ro_boli",
+     "ro_putaojiu",
+     "ro_yixiang",
+     "ro_bulla",
+     "ro_dolabra",
+     "ro_mainz",
+     "ro_lancea",
+     "ro_securis",
+     "ro_subarmalis"
+    ],
+    "commonForeign": [
+     "pe_kontos",
+     "pe_gurz",
+     "pe_jian",
+     "pe_gong",
+     "pe_linjia",
+     "pe_jiankui",
+     "pe_ma",
+     "pe_longqi",
+     "pe_anxixiang",
+     "pe_barbat",
+     "pe_tabar",
+     "pe_duanjian",
+     "ar_rumh",
+     "ar_sayf",
+     "ar_qaws",
+     "ar_pidun",
+     "ar_tuopi",
+     "ar_toujin",
+     "ar_tuo",
+     "ar_ruxiang",
+     "ar_moyao",
+     "ar_daff",
+     "ar_qimao",
+     "ar_biao",
+     "sm_kontos",
+     "sm_changjian",
+     "sm_gong",
+     "sm_tielin",
+     "sm_jiankui",
+     "sm_ma",
+     "sm_jinshi",
+     "sm_tamga",
+     "sm_duanjian"
+    ],
+    "uncommon": [
+     "ro_spatha_u",
+     "ro_squamata",
+     "ro_arrian",
+     "ro_hamian"
+    ],
+    "rare": [],
+    "epic": []
+   },
+   "salamis": {
+    "name": "萨拉米斯",
+    "culture": "roman",
+    "tier": 2,
+    "slots": 6,
+    "priceK": 0.89,
+    "common": [
+     "ro_gladius",
+     "ro_spatha",
+     "ro_hasta",
+     "ro_contus",
+     "ro_pilum",
+     "ro_gong",
+     "ro_scutum",
+     "ro_clipeus",
+     "ro_parma",
+     "ro_segm",
+     "ro_hamata",
+     "ro_galea",
+     "ro_ma",
+     "ro_onasander",
+     "ro_columella",
+     "ro_signet",
+     "ro_vexillum",
+     "ro_cornu",
+     "ro_boli",
+     "ro_putaojiu",
+     "ro_yixiang",
+     "ro_bulla",
+     "ro_dolabra",
+     "ro_mainz",
+     "ro_lancea",
+     "ro_securis",
+     "ro_subarmalis"
+    ],
+    "commonForeign": [
+     "ar_rumh",
+     "ar_sayf",
+     "ar_qaws",
+     "ar_pidun",
+     "ar_tuopi",
+     "ar_toujin",
+     "ar_tuo",
+     "ar_ruxiang",
+     "ar_moyao",
+     "ar_daff",
+     "ar_qimao",
+     "ar_biao"
+    ],
+    "uncommon": [
+     "ro_spatha_u",
+     "ro_musculata",
+     "ro_centurion",
+     "ro_kapaduoxiya"
+    ],
+    "rare": [],
+    "epic": []
+   },
+   "hegra": {
+    "name": "黑格拉",
+    "culture": "arab",
+    "tier": 2,
+    "slots": 6,
+    "priceK": 0.94,
+    "common": [
+     "ar_rumh",
+     "ar_sayf",
+     "ar_qaws",
+     "ar_pidun",
+     "ar_tuopi",
+     "ar_toujin",
+     "ar_tuo",
+     "ar_ruxiang",
+     "ar_moyao",
+     "ar_daff",
+     "ar_qimao",
+     "ar_biao"
+    ],
+    "commonForeign": [
+     "pe_kontos",
+     "pe_gurz",
+     "pe_jian",
+     "pe_gong",
+     "pe_linjia",
+     "pe_jiankui",
+     "pe_ma",
+     "pe_longqi",
+     "pe_anxixiang",
+     "pe_barbat",
+     "pe_tabar",
+     "pe_duanjian",
+     "af_mao",
+     "af_tiejian",
+     "af_zonglv",
+     "af_pidun",
+     "af_baopi",
+     "af_baipao",
+     "af_tuo",
+     "af_xiangya",
+     "af_banzhi",
+     "af_gong",
+     "af_biao",
+     "ro_gladius",
+     "ro_spatha",
+     "ro_hasta",
+     "ro_contus",
+     "ro_pilum",
+     "ro_gong",
+     "ro_scutum",
+     "ro_clipeus",
+     "ro_parma",
+     "ro_segm",
+     "ro_hamata",
+     "ro_galea",
+     "ro_ma",
+     "ro_onasander",
+     "ro_columella",
+     "ro_signet",
+     "ro_vexillum",
+     "ro_cornu",
+     "ro_boli",
+     "ro_putaojiu",
+     "ro_yixiang",
+     "ro_bulla",
+     "ro_dolabra",
+     "ro_mainz",
+     "ro_lancea",
+     "ro_securis",
+     "ro_subarmalis"
+    ],
+    "uncommon": [],
+    "rare": [],
+    "epic": []
+   },
+   "gerrha": {
+    "name": "格尔哈",
+    "culture": "arab",
+    "tier": 3,
+    "slots": 8,
+    "priceK": 0.89,
+    "common": [
+     "ar_rumh",
+     "ar_sayf",
+     "ar_qaws",
+     "ar_pidun",
+     "ar_tuopi",
+     "ar_toujin",
+     "ar_tuo",
+     "ar_ruxiang",
+     "ar_moyao",
+     "ar_daff",
+     "ar_qimao",
+     "ar_biao"
+    ],
+    "commonForeign": [
+     "pe_kontos",
+     "pe_gurz",
+     "pe_jian",
+     "pe_gong",
+     "pe_linjia",
+     "pe_jiankui",
+     "pe_ma",
+     "pe_longqi",
+     "pe_anxixiang",
+     "pe_barbat",
+     "pe_tabar",
+     "pe_duanjian"
+    ],
+    "uncommon": [
+     "ar_palmyra_cat",
+     "ar_ma"
+    ],
+    "rare": [],
+    "epic": []
+   },
+   "tanais": {
+    "name": "塔奈斯",
+    "culture": "sarmatian",
+    "tier": 2,
+    "slots": 6,
+    "priceK": 0.9,
+    "common": [
+     "sm_kontos",
+     "sm_changjian",
+     "sm_gong",
+     "sm_tielin",
+     "sm_jiankui",
+     "sm_ma",
+     "sm_jinshi",
+     "sm_tamga",
+     "sm_duanjian"
+    ],
+    "commonForeign": [
+     "pe_kontos",
+     "pe_gurz",
+     "pe_jian",
+     "pe_gong",
+     "pe_linjia",
+     "pe_jiankui",
+     "pe_ma",
+     "pe_longqi",
+     "pe_anxixiang",
+     "pe_barbat",
+     "pe_tabar",
+     "pe_duanjian",
+     "ro_gladius",
+     "ro_spatha",
+     "ro_hasta",
+     "ro_contus",
+     "ro_pilum",
+     "ro_gong",
+     "ro_scutum",
+     "ro_clipeus",
+     "ro_parma",
+     "ro_segm",
+     "ro_hamata",
+     "ro_galea",
+     "ro_ma",
+     "ro_onasander",
+     "ro_columella",
+     "ro_signet",
+     "ro_vexillum",
+     "ro_cornu",
+     "ro_boli",
+     "ro_putaojiu",
+     "ro_yixiang",
+     "ro_bulla",
+     "ro_dolabra",
+     "ro_mainz",
+     "ro_lancea",
+     "ro_securis",
+     "ro_subarmalis"
+    ],
+    "uncommon": [
+     "sm_kontos_u"
+    ],
+    "rare": [],
+    "epic": []
+   },
+   "derbent": {
+    "name": "杰尔宾特",
+    "culture": "persia",
+    "tier": 2,
+    "slots": 6,
+    "priceK": 0.97,
+    "common": [
+     "pe_kontos",
+     "pe_gurz",
+     "pe_jian",
+     "pe_gong",
+     "pe_linjia",
+     "pe_jiankui",
+     "pe_ma",
+     "pe_longqi",
+     "pe_anxixiang",
+     "pe_barbat",
+     "pe_tabar",
+     "pe_duanjian"
+    ],
+    "commonForeign": [
+     "ar_rumh",
+     "ar_sayf",
+     "ar_qaws",
+     "ar_pidun",
+     "ar_tuopi",
+     "ar_toujin",
+     "ar_tuo",
+     "ar_ruxiang",
+     "ar_moyao",
+     "ar_daff",
+     "ar_qimao",
+     "ar_biao",
+     "ro_gladius",
+     "ro_spatha",
+     "ro_hasta",
+     "ro_contus",
+     "ro_pilum",
+     "ro_gong",
+     "ro_scutum",
+     "ro_clipeus",
+     "ro_parma",
+     "ro_segm",
+     "ro_hamata",
+     "ro_galea",
+     "ro_ma",
+     "ro_onasander",
+     "ro_columella",
+     "ro_signet",
+     "ro_vexillum",
+     "ro_cornu",
+     "ro_boli",
+     "ro_putaojiu",
+     "ro_yixiang",
+     "ro_bulla",
+     "ro_dolabra",
+     "ro_mainz",
+     "ro_lancea",
+     "ro_securis",
+     "ro_subarmalis",
+     "sm_kontos",
+     "sm_changjian",
+     "sm_gong",
+     "sm_tielin",
+     "sm_jiankui",
+     "sm_ma",
+     "sm_jinshi",
+     "sm_tamga",
+     "sm_duanjian"
+    ],
+    "uncommon": [
+     "pe_kontos_u",
+     "pe_huima",
+     "pe_tiara"
+    ],
+    "rare": [],
+    "epic": []
+   },
+   "olbia": {
+    "name": "奥尔比亚",
+    "culture": "roman",
+    "tier": 2,
+    "slots": 6,
+    "priceK": 0.92,
+    "common": [
+     "ro_gladius",
+     "ro_spatha",
+     "ro_hasta",
+     "ro_contus",
+     "ro_pilum",
+     "ro_gong",
+     "ro_scutum",
+     "ro_clipeus",
+     "ro_parma",
+     "ro_segm",
+     "ro_hamata",
+     "ro_galea",
+     "ro_ma",
+     "ro_onasander",
+     "ro_columella",
+     "ro_signet",
+     "ro_vexillum",
+     "ro_cornu",
+     "ro_boli",
+     "ro_putaojiu",
+     "ro_yixiang",
+     "ro_bulla",
+     "ro_dolabra",
+     "ro_mainz",
+     "ro_lancea",
+     "ro_securis",
+     "ro_subarmalis"
+    ],
+    "commonForeign": [
+     "ce_changjian",
+     "ce_mao",
+     "ce_gaesum",
+     "ce_dun",
+     "ce_caetra",
+     "ce_woad",
+     "ce_gewen",
+     "ce_tongkui",
+     "ce_xiaoma",
+     "ce_haojiao",
+     "ce_torc",
+     "ce_fu",
+     "ge_framea",
+     "ge_fu",
+     "ge_mubang",
+     "ge_toqiang",
+     "ge_caihui",
+     "ge_langpi",
+     "ge_suebian",
+     "ge_ma",
+     "ge_hupo",
+     "ge_fuwenshu",
+     "ge_gong",
+     "sm_kontos",
+     "sm_changjian",
+     "sm_gong",
+     "sm_tielin",
+     "sm_jiankui",
+     "sm_ma",
+     "sm_jinshi",
+     "sm_tamga",
+     "sm_duanjian"
+    ],
+    "uncommon": [
+     "ro_funda",
+     "ro_musculata",
+     "ro_centurion",
+     "ro_kapaduoxiya",
+     "ro_groma",
+     "ro_praetorian"
+    ],
+    "rare": [],
+    "epic": []
+   },
+   "chersonesus": {
+    "name": "克森尼索",
+    "culture": "roman",
+    "tier": 2,
+    "slots": 6,
+    "priceK": 0.9,
+    "common": [
+     "ro_gladius",
+     "ro_spatha",
+     "ro_hasta",
+     "ro_contus",
+     "ro_pilum",
+     "ro_gong",
+     "ro_scutum",
+     "ro_clipeus",
+     "ro_parma",
+     "ro_segm",
+     "ro_hamata",
+     "ro_galea",
+     "ro_ma",
+     "ro_onasander",
+     "ro_columella",
+     "ro_signet",
+     "ro_vexillum",
+     "ro_cornu",
+     "ro_boli",
+     "ro_putaojiu",
+     "ro_yixiang",
+     "ro_bulla",
+     "ro_dolabra",
+     "ro_mainz",
+     "ro_lancea",
+     "ro_securis",
+     "ro_subarmalis"
+    ],
+    "commonForeign": [
+     "ar_rumh",
+     "ar_sayf",
+     "ar_qaws",
+     "ar_pidun",
+     "ar_tuopi",
+     "ar_toujin",
+     "ar_tuo",
+     "ar_ruxiang",
+     "ar_moyao",
+     "ar_daff",
+     "ar_qimao",
+     "ar_biao",
+     "ce_changjian",
+     "ce_mao",
+     "ce_gaesum",
+     "ce_dun",
+     "ce_caetra",
+     "ce_woad",
+     "ce_gewen",
+     "ce_tongkui",
+     "ce_xiaoma",
+     "ce_haojiao",
+     "ce_torc",
+     "ce_fu",
+     "sm_kontos",
+     "sm_changjian",
+     "sm_gong",
+     "sm_tielin",
+     "sm_jiankui",
+     "sm_ma",
+     "sm_jinshi",
+     "sm_tamga",
+     "sm_duanjian"
+    ],
+    "uncommon": [
+     "ro_hispan",
+     "ro_centurion",
+     "ro_vitruvius",
+     "ro_hamian"
+    ],
+    "rare": [],
+    "epic": []
+   },
+   "athens": {
+    "name": "雅典",
+    "culture": "roman",
+    "tier": 3,
+    "slots": 8,
+    "priceK": 0.85,
+    "common": [
+     "ro_gladius",
+     "ro_spatha",
+     "ro_hasta",
+     "ro_contus",
+     "ro_pilum",
+     "ro_gong",
+     "ro_scutum",
+     "ro_clipeus",
+     "ro_parma",
+     "ro_segm",
+     "ro_hamata",
+     "ro_galea",
+     "ro_ma",
+     "ro_onasander",
+     "ro_columella",
+     "ro_signet",
+     "ro_vexillum",
+     "ro_cornu",
+     "ro_boli",
+     "ro_putaojiu",
+     "ro_yixiang",
+     "ro_bulla",
+     "ro_dolabra",
+     "ro_mainz",
+     "ro_lancea",
+     "ro_securis",
+     "ro_subarmalis"
+    ],
+    "commonForeign": [
+     "sm_kontos",
+     "sm_changjian",
+     "sm_gong",
+     "sm_tielin",
+     "sm_jiankui",
+     "sm_ma",
+     "sm_jinshi",
+     "sm_tamga",
+     "sm_duanjian"
+    ],
+    "uncommon": [
+     "ro_spatha_u",
+     "ro_musculata",
+     "ro_centurion",
+     "ro_guiguan",
+     "ro_arrian",
+     "ro_vitruvius",
+     "ro_praetorian",
+     "ro_hamian"
+    ],
+    "rare": [],
+    "epic": []
+   },
+   "thessalonica": {
+    "name": "塞萨洛尼基",
+    "culture": "roman",
+    "tier": 3,
+    "slots": 8,
+    "priceK": 0.85,
+    "common": [
+     "ro_gladius",
+     "ro_spatha",
+     "ro_hasta",
+     "ro_contus",
+     "ro_pilum",
+     "ro_gong",
+     "ro_scutum",
+     "ro_clipeus",
+     "ro_parma",
+     "ro_segm",
+     "ro_hamata",
+     "ro_galea",
+     "ro_ma",
+     "ro_onasander",
+     "ro_columella",
+     "ro_signet",
+     "ro_vexillum",
+     "ro_cornu",
+     "ro_boli",
+     "ro_putaojiu",
+     "ro_yixiang",
+     "ro_bulla",
+     "ro_dolabra",
+     "ro_mainz",
+     "ro_lancea",
+     "ro_securis",
+     "ro_subarmalis"
+    ],
+    "commonForeign": [
+     "ce_changjian",
+     "ce_mao",
+     "ce_gaesum",
+     "ce_dun",
+     "ce_caetra",
+     "ce_woad",
+     "ce_gewen",
+     "ce_tongkui",
+     "ce_xiaoma",
+     "ce_haojiao",
+     "ce_torc",
+     "ce_fu",
+     "ge_framea",
+     "ge_fu",
+     "ge_mubang",
+     "ge_toqiang",
+     "ge_caihui",
+     "ge_langpi",
+     "ge_suebian",
+     "ge_ma",
+     "ge_hupo",
+     "ge_fuwenshu",
+     "ge_gong",
+     "sm_kontos",
+     "sm_changjian",
+     "sm_gong",
+     "sm_tielin",
+     "sm_jiankui",
+     "sm_ma",
+     "sm_jinshi",
+     "sm_tamga",
+     "sm_duanjian"
+    ],
+    "uncommon": [
+     "ro_spatha_u",
+     "ro_squamata",
+     "ro_musculata",
+     "ro_centurion",
+     "ro_kapaduoxiya",
+     "ro_groma",
+     "ro_praetorian",
+     "ro_hamian"
+    ],
+    "rare": [],
+    "epic": []
+   },
+   "syracuse": {
+    "name": "叙拉古",
+    "culture": "roman",
+    "tier": 3,
+    "slots": 8,
+    "priceK": 0.85,
+    "common": [
+     "ro_gladius",
+     "ro_spatha",
+     "ro_hasta",
+     "ro_contus",
+     "ro_pilum",
+     "ro_gong",
+     "ro_scutum",
+     "ro_clipeus",
+     "ro_parma",
+     "ro_segm",
+     "ro_hamata",
+     "ro_galea",
+     "ro_ma",
+     "ro_onasander",
+     "ro_columella",
+     "ro_signet",
+     "ro_vexillum",
+     "ro_cornu",
+     "ro_boli",
+     "ro_putaojiu",
+     "ro_yixiang",
+     "ro_bulla",
+     "ro_dolabra",
+     "ro_mainz",
+     "ro_lancea",
+     "ro_securis",
+     "ro_subarmalis"
+    ],
+    "commonForeign": [],
+    "uncommon": [
+     "ro_squamata",
+     "ro_musculata",
+     "ro_centurion"
+    ],
+    "rare": [],
+    "epic": []
+   },
+   "mediolanum": {
+    "name": "梅迪奥兰",
+    "culture": "roman",
+    "tier": 3,
+    "slots": 8,
+    "priceK": 0.85,
+    "common": [
+     "ro_gladius",
+     "ro_spatha",
+     "ro_hasta",
+     "ro_contus",
+     "ro_pilum",
+     "ro_gong",
+     "ro_scutum",
+     "ro_clipeus",
+     "ro_parma",
+     "ro_segm",
+     "ro_hamata",
+     "ro_galea",
+     "ro_ma",
+     "ro_onasander",
+     "ro_columella",
+     "ro_signet",
+     "ro_vexillum",
+     "ro_cornu",
+     "ro_boli",
+     "ro_putaojiu",
+     "ro_yixiang",
+     "ro_bulla",
+     "ro_dolabra",
+     "ro_mainz",
+     "ro_lancea",
+     "ro_securis",
+     "ro_subarmalis"
+    ],
+    "commonForeign": [
+     "ge_framea",
+     "ge_fu",
+     "ge_mubang",
+     "ge_toqiang",
+     "ge_caihui",
+     "ge_langpi",
+     "ge_suebian",
+     "ge_ma",
+     "ge_hupo",
+     "ge_fuwenshu",
+     "ge_gong"
+    ],
+    "uncommon": [
+     "ro_hispan",
+     "ro_spatha_u",
+     "ro_funda",
+     "ro_squamata",
+     "ro_guiguan",
+     "ro_arrian",
+     "ro_vitruvius"
+    ],
+    "rare": [],
+    "epic": []
+   },
+   "lutetia": {
+    "name": "卢泰西亚",
+    "culture": "roman",
+    "tier": 2,
+    "slots": 6,
+    "priceK": 0.94,
+    "common": [
+     "ro_gladius",
+     "ro_spatha",
+     "ro_hasta",
+     "ro_contus",
+     "ro_pilum",
+     "ro_gong",
+     "ro_scutum",
+     "ro_clipeus",
+     "ro_parma",
+     "ro_segm",
+     "ro_hamata",
+     "ro_galea",
+     "ro_ma",
+     "ro_onasander",
+     "ro_columella",
+     "ro_signet",
+     "ro_vexillum",
+     "ro_cornu",
+     "ro_boli",
+     "ro_putaojiu",
+     "ro_yixiang",
+     "ro_bulla",
+     "ro_dolabra",
+     "ro_mainz",
+     "ro_lancea",
+     "ro_securis",
+     "ro_subarmalis"
+    ],
+    "commonForeign": [
+     "ce_changjian",
+     "ce_mao",
+     "ce_gaesum",
+     "ce_dun",
+     "ce_caetra",
+     "ce_woad",
+     "ce_gewen",
+     "ce_tongkui",
+     "ce_xiaoma",
+     "ce_haojiao",
+     "ce_torc",
+     "ce_fu"
+    ],
+    "uncommon": [
+     "ro_hispan",
+     "ro_squamata",
+     "ro_musculata",
+     "ro_vitruvius",
+     "ro_groma",
+     "ro_praetorian"
+    ],
+    "rare": [],
+    "epic": []
+   },
+   "burdigala": {
+    "name": "布尔迪加拉",
+    "culture": "roman",
+    "tier": 3,
+    "slots": 8,
+    "priceK": 0.88,
+    "common": [
+     "ro_gladius",
+     "ro_spatha",
+     "ro_hasta",
+     "ro_contus",
+     "ro_pilum",
+     "ro_gong",
+     "ro_scutum",
+     "ro_clipeus",
+     "ro_parma",
+     "ro_segm",
+     "ro_hamata",
+     "ro_galea",
+     "ro_ma",
+     "ro_onasander",
+     "ro_columella",
+     "ro_signet",
+     "ro_vexillum",
+     "ro_cornu",
+     "ro_boli",
+     "ro_putaojiu",
+     "ro_yixiang",
+     "ro_bulla",
+     "ro_dolabra",
+     "ro_mainz",
+     "ro_lancea",
+     "ro_securis",
+     "ro_subarmalis"
+    ],
+    "commonForeign": [],
+    "uncommon": [
+     "ro_hispan",
+     "ro_funda",
+     "ro_guiguan",
+     "ro_arrian",
+     "ro_vitruvius",
+     "ro_groma",
+     "ro_praetorian"
+    ],
+    "rare": [],
+    "epic": []
+   },
+   "olisipo": {
+    "name": "奥利西波",
+    "culture": "roman",
+    "tier": 3,
+    "slots": 8,
+    "priceK": 0.88,
+    "common": [
+     "ro_gladius",
+     "ro_spatha",
+     "ro_hasta",
+     "ro_contus",
+     "ro_pilum",
+     "ro_gong",
+     "ro_scutum",
+     "ro_clipeus",
+     "ro_parma",
+     "ro_segm",
+     "ro_hamata",
+     "ro_galea",
+     "ro_ma",
+     "ro_onasander",
+     "ro_columella",
+     "ro_signet",
+     "ro_vexillum",
+     "ro_cornu",
+     "ro_boli",
+     "ro_putaojiu",
+     "ro_yixiang",
+     "ro_bulla",
+     "ro_dolabra",
+     "ro_mainz",
+     "ro_lancea",
+     "ro_securis",
+     "ro_subarmalis"
+    ],
+    "commonForeign": [
+     "mo_biao",
+     "mo_mao",
+     "mo_xiangpi",
+     "mo_baopi",
+     "mo_doupeng",
+     "mo_ma",
+     "mo_tuoniao",
+     "mo_jian",
+     "mo_gong"
+    ],
+    "uncommon": [
+     "ro_spatha_u",
+     "ro_funda",
+     "ro_squamata",
+     "ro_kapaduoxiya"
+    ],
+    "rare": [],
+    "epic": []
+   },
+   "uppakra": {
+    "name": "乌普奥克拉",
+    "culture": "german",
+    "tier": 2,
+    "slots": 6,
+    "priceK": 0.98,
+    "common": [
+     "ge_framea",
+     "ge_fu",
+     "ge_mubang",
+     "ge_toqiang",
+     "ge_caihui",
+     "ge_langpi",
+     "ge_suebian",
+     "ge_ma",
+     "ge_hupo",
+     "ge_fuwenshu",
+     "ge_gong"
+    ],
+    "commonForeign": [
+     "ro_gladius",
+     "ro_spatha",
+     "ro_hasta",
+     "ro_contus",
+     "ro_pilum",
+     "ro_gong",
+     "ro_scutum",
+     "ro_clipeus",
+     "ro_parma",
+     "ro_segm",
+     "ro_hamata",
+     "ro_galea",
+     "ro_ma",
+     "ro_onasander",
+     "ro_columella",
+     "ro_signet",
+     "ro_vexillum",
+     "ro_cornu",
+     "ro_boli",
+     "ro_putaojiu",
+     "ro_yixiang",
+     "ro_bulla",
+     "ro_dolabra",
+     "ro_mainz",
+     "ro_lancea",
+     "ro_securis",
+     "ro_subarmalis"
+    ],
+    "uncommon": [],
     "rare": [],
     "epic": []
    }

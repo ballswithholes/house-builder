@@ -35,6 +35,7 @@
   const LABEL_HIDE_BEYOND = 170;                // C# WorldFollow.hideBeyond = 170
   const LABEL_HIDE_BEYOND_WORLD = 420;          // 世界地图可拉远到 340：远景也显示（避让后剩下的）城名
   const LABEL_FAR_COMPACT = 175;                // 世界地图镜头距离超过约 175 时城名改为紧凑样式
+  const TAG_AT = [' translate(-50%,0)', ' translate(-50%,-100%)', ' translate(-100%,-50%)', ' translate(0,-50%)'];   // 城名在画里的城的下、上、左、右
   const LABEL_FADE = 0.18;                      // 城名标签避让时的淡入淡出时长（秒）
 
   // 屏幕矩形 { l, t, r, b } 是否相交
@@ -574,11 +575,14 @@
 
       const placed = [];
       const k = dt / LABEL_FADE;
+      const under = !!(SG.PaintMap && SG.PaintMap.active);      // 画里的城名写在城脚下，不遮住城
+      for (const l of this.labels.values()) { const at = under ? TAG_AT[l.cv.tagAt | 0] : ' translate(-50%,-50%)'; if (l.handle && l.handle.alignT !== at) { l.handle.alignT = at; l.handle._x = NaN; } }
       for (const o of cand) {
         const l = o.l;
         // 滞后：已显示的标签真正压住才隐藏；已隐藏的要留出几像素空隙才重新出现，镜头移动时不闪烁
         const pad = l.on ? -1 : 4;
         const hw = l.w / 2, hh = l.h / 2;
+        if (under) { const k = l.cv.tagAt | 0; if (k < 2) o.y += k ? -hh : hh; else o.x += k === 2 ? -hw : hw; }
         const test = { l: o.x - hw - pad, t: o.y - hh - pad, r: o.x + hw + pad, b: o.y + hh + pad };
         let ok = true;
         for (const q of this._occ) if (overlaps(test, q)) { ok = false; break; }
@@ -616,10 +620,11 @@
       const mine = c.owner === g.player;
       const atWar = c.owner >= 0 && !mine && !g.allied(c.owner, g.player) && c.links.some(i => g.cities[i].owner === g.player);
       const allied = c.owner >= 0 && !mine && g.allied(c.owner, g.player);
-      const key = col + '|' + c.name + '|' + (mine && !this._compact ? g.troopsIn(c) : '') + '|' + atWar + allied + this._compact;
+      const ru = mine ? g.ruler(g.player) : null, seat = !!(ru && ru.city === c.id);      // 君主坐镇的城
+      const key = seat + col + '|' + c.name + '|' + (mine && !this._compact ? g.troopsIn(c) : '') + '|' + atWar + allied + this._compact;
       if (l._key !== key) {
         l._key = key;
-        l.el.innerHTML = '<i class="sg-cl-flag" style="--fc:' + col + '"></i>' + SG.esc(c.name) +
+        l.el.innerHTML = (seat ? '<i class="sg-cl-seat">' + SG.UI.icon('prestige') + '</i>' : '<i class="sg-cl-flag" style="--fc:' + col + '"></i>') + SG.esc(c.name) +
           (mine && !this._compact ? '<small>' + g.troopsIn(c).toLocaleString('en-US') + '</small>' : '') +
           (atWar ? '<i class="sg-cl-war" title="交战">⚔</i>' : allied ? '<i class="sg-cl-ally" title="同盟">∞</i>' : '');
       }
@@ -636,6 +641,7 @@
       const was = this.selected;
       this.selected = id;
       SG.Game.map.select(id);
+      if (id >= 0 && SG.CityList) SG.CityList.toggle(false);
       if (id >= 0 && id !== was) {
         SG.UI.sfx('ui-press-paper', 0.6);
       }

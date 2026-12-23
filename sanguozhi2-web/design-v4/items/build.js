@@ -61,7 +61,8 @@ function cityTier(c) {
 }
 const HUBS = { luoyang: 4, changan: 4, roma: 4, alexandria: 4, antioch: 4, ctesiphon: 4, purushapura: 4, barygaza: 4, muziris: 4, palmyra: 4, charax: 4,
   panyu: 3, jiaozhi: 3, dunhuang: 2, shule: 3, yutian: 3, samarkand: 3, bactra: 4, taxila: 3, adulis: 3, oceo: 3, marib: 3, chengdu: 4, xiangyang: 3, wuwei: 2,
-  dayuan: 3, tingis: 2, iol: 2, panticapaeum: 3, geumgwan: 2, yamatai: 2, ito: 2, caledonia: 2, tara: 2, istakhr: 2, hatra: 2, meroe: 3, edessa: 3, merv: 3 };
+  dayuan: 3, tingis: 2, iol: 2, panticapaeum: 3, geumgwan: 2, yamatai: 2, ito: 2, caledonia: 2, tara: 2, istakhr: 2, hatra: 2, meroe: 3, edessa: 3, merv: 3,
+  damascus: 3, petra: 3, athens: 3, syracuse: 3, gerrha: 3, dura: 2, hegra: 2, berenice: 2, opone: 2, malao: 2, tanais: 2, olbia: 2, chersonesus: 2, trapezus: 2, derbent: 2, uppakra: 2 };
 const SLOTS_BY_TIER = { 1: 4, 2: 6, 3: 8, 4: 10 };
 function cityK(c) { return Math.round(Math.max(0.85, Math.min(1.15, 1.2 - (c.ind + c.town) / 2500)) * 100) / 100; }
 

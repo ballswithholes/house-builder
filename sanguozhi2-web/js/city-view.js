@@ -935,7 +935,7 @@ html.sg-short.sg-cityview .sg-endseal { display: none !important; }
       let first; try { first = CL.ctxFor(g, city); } catch (e) { console.warn('CityView: ' + e.message); return Promise.resolve(false); }
       const fixed = { coastal: first.coastal, river: first.river, waterSide: first.waterSide };
       const tile = name => (shell && shell.tile ? shell.tile(name) : null);
-      const PV = SG.PaintCityView, painted = !!(PV && PV.can(first)), Cls = painted ? PV.Screen : CityScreen;      // 华夏的城有画；别处用三维
+      const PV = SG.PaintCityView, painted = !!(PV && PV.can(first)), Cls = painted ? PV.Screen : CityScreen;      // 有画的进画里；取不到画才用三维
       const scr = new Cls({
         name: city.name, mine,
         develop: kind => { if (ss && ss.do) ss.do(() => ss.cmdDevelop(city, kind)); },

@@ -159,6 +159,17 @@
   }
 
   // ================================================================ GameState --
+  // 剧本里的一行城池 → 开局时的城（第五版：开局金粮见 Balance.Start；空城同样，攻下后是战利品）
+  function cityOfLine(line, id) {
+    const p = line.split('|'), St = Balance.Start;
+    const c = newCity({
+      id, key: p[0], name: p[1], lon: parseFloat(p[2]), lat: parseFloat(p[3]),
+      land: parseInt(p[4], 10), industry: parseInt(p[5], 10), town: parseInt(p[6], 10), population: parseInt(p[7], 10),
+      gold: parseInt(p[8], 10), food: parseInt(p[9], 10),
+    });
+    if (St) { c.gold = Math.max(Math.round(c.gold * St.GoldK), St.GoldMin); c.food = Math.max(Math.round(c.food * St.FoodK), St.FoodMin); }
+    return c;
+  }
   class GameState {
     constructor() {
       this.year = 0; this.month = 0;
@@ -182,18 +193,7 @@
       const g = new GameState();
       g.year = ScenarioData.StartYear; g.month = ScenarioData.StartMonth; g.seed = SG.Random.rangeInt(1, 999999);
       for (const line of ScenarioData.Cities) {
-        const p = line.split('|');
-        g.cities.push(newCity({
-          id: g.cities.length, key: p[0], name: p[1], lon: parseFloat(p[2]), lat: parseFloat(p[3]),
-          land: parseInt(p[4], 10), industry: parseInt(p[5], 10), town: parseInt(p[6], 10), population: parseInt(p[7], 10),
-          gold: parseInt(p[8], 10), food: parseInt(p[9], 10),
-        }));
-        // 第五版：开局金粮（Balance.Start；空城同样，攻下后是战利品）
-        if (Balance.Start) {
-          const c = g.cities[g.cities.length - 1], St = Balance.Start;
-          c.gold = Math.max(Math.round(c.gold * St.GoldK), St.GoldMin);
-          c.food = Math.max(Math.round(c.food * St.FoodK), St.FoodMin);
-        }
+        g.cities.push(cityOfLine(line, g.cities.length));
       }
       for (const line of ScenarioData.Factions) {
         const p = line.split('|');
@@ -549,13 +549,16 @@
       if (!scen) throw new Error('存档所用的剧本（' + sid + '）不存在，无法读取。');
       // 城池必须与剧本一致（连线、海路、文化都按剧本重建）
       const keys = new Set(scen.Cities.map(l => l.slice(0, l.indexOf('|'))));
-      if (d.cities.length !== keys.size || d.cities.some(c => !c || !keys.has(c.key))) throw new Error('存档与当前版本的剧本数据不符，无法读取。');
+      // 剧本后来在末尾加的城（第八版：世界剧本 196 → 220 城）：旧存档读入时补成空城，原有的编号不变
+      const have = new Set(d.cities.map(c => c && c.key));
+      if (have.size !== d.cities.length || d.cities.some((c, i) => !c || !keys.has(c.key) || c.id !== i)) throw new Error('存档与当前版本的剧本数据不符，无法读取。');
+      const added = scen.Cities.filter(l => !have.has(l.slice(0, l.indexOf('|')))).map((l, i) => cityOfLine(l, d.cities.length + i));
       SG.ScenarioData = scen;
       const g = new GameState();
       g.scenario = sid;
       g.year = d.year | 0; g.month = d.month | 0; g.player = d.player == null ? -1 : d.player | 0;
       g.tokens = d.tokens | 0; g.seed = d.seed | 0;
-      g.cities = d.cities.map(c => newCity(Object.assign({}, c, { links: [] })));
+      g.cities = d.cities.map(c => newCity(Object.assign({}, c, { links: [] }))).concat(added);
       g.generals = d.generals.map(x => newGeneral(x));
       g.factions = d.factions.map(x => newFaction(x));
       g.alliance = Array.isArray(d.alliance) ? d.alliance.slice() : [];

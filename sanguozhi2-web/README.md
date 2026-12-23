@@ -21,7 +21,7 @@ text on the page and on canvases using the dictionary in `js/i18n-en.js`.
   the steppe (鲜卑, 拓跋, 乌桓, 南匈奴), the Tarim city-states, 交州, 林邑 and 扶南,
   the Kushan Empire, the Deccan and Tamil kingdoms and Sri Lanka, Parthia and
   its vassal kings, Arabia, Aksum and Kush, and Rome under 康茂德 with the
-  peoples beyond its frontier — 70 factions, about 200 cities and 850 generals
+  peoples beyond its frontier — 70 factions, 220 cities and 850 generals
   (62 of them women)
   linked by land and sea routes. The research behind it, with sources and the
   liberties taken for gameplay, is in `research/` (start with `WORLD.md`;
@@ -116,15 +116,21 @@ text on the page and on canvases using the dictionary in `js/i18n-en.js`.
   splash. Stats run from 0 to 100 and take their colour from how good they are, next to a
   glowing pentagon. Item names and edge glow follow the rarity. Hover cards carry the detail,
   so pages show less text. Only the button you point at or have selected lights up gold.
-- **Painted map with a 3D switch** (v8, `js/paint-map.js`, `js/ink-post.js`): the classic
-  scenario opens on a painted map, one painting per season, with drifting clouds, boats,
-  birds and marching troops. The switch turns it into live 3D and back without a cut: the
+- **Painted maps with a 3D switch** (v8, `js/paint-map.js`, `js/ink-post.js`): both scenarios
+  open on a painted map, one painting per season, with drifting clouds, boats, birds and
+  marching troops. The World painting comes in 12 × 5 tiles per season (`art/world/`), loaded
+  only where you look. Names sit beside the towns, never on them; your own towns have a golden
+  edge, and each town looks like its region. The switch turns it into live 3D and back without a cut: the
   camera first turns the shortest way back to the painting's angle, then the two pictures
   line up point for point. `?paint=0` starts without the paintings.
-- **Painted cities** (v8, `js/paint-city.js`, `js/paint-city-view.js`): Chinese cities are
-  living paintings in four seasons. Troops drill and spar at the barracks, farmers work the
+- **City list and ruler button** (v8, `js/city-list.js`): the Cities button (B) opens your
+  cities as painted cards; click one and the map flies there. The Ruler button (R) goes to
+  the city your ruler is in.
+- **Painted cities** (v8, `js/paint-city.js`, `js/paint-city-view.js`): every city is a
+  living painting in four seasons, in twelve regional styles from Rome to Japan, with
+  townsfolk dressed to match (`art/city/`). Troops drill and spar at the barracks, farmers work the
   fields, a blacksmith hammers, guards walk the walls. Click a building to run its command;
-  buildings and houses visibly grow, with a level-up scene. Other cultures keep the 3D city.
+  buildings and houses visibly grow, with a level-up scene.
 - **Type** (v6): self-hosted open fonts (SIL OFL, `fonts/`, licences in `fonts/licenses/`):
   马善政毛笔楷书 (Ma Shan Zheng) for titles and seals, 霞鹜文楷 (LXGW WenKai) for text and
   names, EB Garamond for Latin letters and numbers. `python3 tools/fonts-build.py <dir>`

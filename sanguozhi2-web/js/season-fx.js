@@ -123,7 +123,7 @@
 
   function step(dt, visible) {
     const cv = canvas(); if (!cv) return;
-    const on = visible && _want !== 'none' && allowed();
+    const on = visible && _want !== 'none' && allowed() && !(_want === 'snow' && SG.PaintMap && SG.PaintMap.active && SG.PaintMap.balmy);
     if (on !== _shown) { _shown = on; cv.style.opacity = on ? '1' : '0'; _offT = 0; }
     if (!on) {
       // 关掉后再画 0.7 秒（CSS 淡出），然后清空、停画

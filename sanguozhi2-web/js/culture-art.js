@@ -2808,6 +2808,7 @@
     tarim: 'tarim', seasia: 'seasia', yi: 'village', nanman: 'village', celt: 'hillfort', german: 'hillfort', sarmatian: 'sarmatian',
     india: 'india', africa: 'africa', moor: 'moor',
   };
+  const HELLAS = new Set(['athens', 'thessalonica', 'syracuse', 'cyrene', 'trapezus', 'salamis', 'olbia', 'chersonesus']);   // 罗马治下的希腊城
   const KUSH = new Set(['meroe', 'napata', 'karanog']);
   const cultureKey = c => (MODEL_OF[c] ? c : (SG.cultureBase && MODEL_OF[SG.cultureBase(c)] ? SG.cultureBase(c) : 'han'));
   /** 模型键：文化 → 模型（含城的特例：库施 / 阿克苏姆、博斯普鲁斯希腊城 / 萨尔马提亚车营） */
@@ -2815,6 +2816,7 @@
     const c = cultureKey(culture);
     let m = MODEL_OF[c];
     if (m === 'africa') m = city && KUSH.has(city.key) ? 'kush' : 'aksum';
+    else if (m === 'roman' && city && HELLAS.has(city.key)) m = 'greek';
     else if (m === 'sarmatian') m = capital || (city && city.town >= 350) ? 'greek' : 'camp';
     else if (m === 'village' || m === 'hillfort') m = m + ':' + c;
     else if (m === 'persia' && capital && city && city.key === 'ctesiphon') m = 'persia:ctesiphon';   // 唯一的大拱（Taq Kasra）
@@ -2924,7 +2926,7 @@
     const lod = opts.lod === 'far' ? 'far' : opts.lod === 'mid' ? 'mid' : 'near';
     const mk = modelKey(culture, city, capital);
     const tier = tierOf(opts.size, capital, city);
-    const variant = lod === 'far' || tier === 2 ? 0 : variantOf(city);
+    const variant = lod === 'far' || tier === 2 ? 0 : opts.variant !== undefined ? opts.variant : variantOf(city);
     const key = mk + '|' + tier + '|' + variant + '|' + lod;
     let m = CACHE.get(key);
     if (!m) {

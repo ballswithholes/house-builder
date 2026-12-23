@@ -1013,8 +1013,8 @@
   const REG = { han: {}, roman: {}, persia: {}, arab: {}, kushan: {}, india: {}, seasia: {} };
   const put = (c, r, s) => s.split(' ').forEach(k => { REG[c][k] = r; });
   put('han', 'jn', 'shouchun guangling lujiang jianye wu kuaiji jiangxia changsha yuzhang wuling jiangling'); put('han', 'shu', 'hanzhong zitong chengdu jiangzhou yongan jianning'); put('han', 'ln', 'lingling guiyang panyu cangwu hepu jiaozhi jiuzhen rinan'); put('han', 'xl', 'tianshui wuwei dunhuang'); put('han', 'ne', 'beiping xiangping xuantu lelang ningcheng');
-  put('roman', 'castrum', 'colonia londinium eboracum carnuntum sirmium mogontiacum aquincum viminacium apulum novae lugdunum'); put('roman', 'egypt', 'thebes');
-  put('persia', 'caucasus', 'artaxata mtskheta kabalaka'); put('persia', 'fars', 'istakhr darabgerd susa'); put('arab', 'yemen', 'marib zafar shabwa'); put('arab', 'palmyra', 'palmyra bostra emesa');
+  put('roman', 'castrum', 'colonia londinium eboracum carnuntum sirmium mogontiacum aquincum viminacium apulum novae lugdunum'); put('roman', 'egypt', 'thebes berenice');
+  put('persia', 'caucasus', 'artaxata mtskheta kabalaka derbent'); put('persia', 'fars', 'istakhr darabgerd susa'); put('arab', 'yemen', 'marib zafar shabwa'); put('arab', 'palmyra', 'palmyra bostra emesa damascus petra dura hegra');
   put('kushan', 'sogd', 'kangju dayuan samarkand bactra'); put('india', 'south', 'amaravati uraiyur puhar kanchi madurai muziris'); put('india', 'lanka', 'anuradhapura mahagama'); put('seasia', 'pyu', 'halin beikthano srikshetra');
   const UNIQUE = new Set(['alexandria', 'byzantium', 'roma']);
   /** 模型键后面接地区（culture-art 的 modelKey 调用）：'han' + 建业 → 'han:jn'；独一份的城带城名 */

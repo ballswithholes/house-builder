@@ -110,6 +110,7 @@
       const nav = E.nav = h('div', 'sg-nav', null, hud);
       const ib = (ic, label, key, fn) => SG.UI.button(nav, '', fn, { kind: 'icon', icon: ic, label, hotkey: key });
       const ia = (ic, label, key, fn) => SG.UI.button(acts, '', fn, { kind: 'icon', icon: ic, label, hotkey: key });
+      if (SG.CityList) E.bCities = ib('city', '城池', 'B', () => SG.CityList.toggle());
       E.bGenerals = ib('generals', '众将', 'G', () => this.openGenerals());
       E.bTitles = ib('titles', '官制', 'T', () => this.openTitles());
       E.bFactions = ib('factions', '群雄', 'P', () => this.ss.do(() => this.ss.factionInfo()));
@@ -156,6 +157,14 @@
       vb.type = 'button';
       vb.addEventListener('pointerdown', () => sfx('ui-press-wood'));
       vb.addEventListener('click', e => { if (e.detail > 0) vb.blur(); this.toggleView(); });
+      // ---- 君主小像：点一下飞到君主所在的城 ----
+      if (SG.CityList) {
+        const hb = E.homeBtn = h('button', 'sg-home', '<i class="sg-home-f"></i><span>君主</span>', hud);
+        hb.type = 'button'; hb.setAttribute('aria-label', '到君主所在的城'); hb.dataset.key = 'R';
+        hb.addEventListener('pointerdown', () => sfx('ui-press-wood'));
+        hb.addEventListener('click', e => { if (e.detail > 0) hb.blur(); SG.CityList.home(); });
+        SG.UI.tip(hb, () => { const c = SG.CityList.seat(); return '<b>到君主所在的城</b>' + (c ? '<br>' + esc(c.name) : ''); });
+      }
       this.refreshView();
       if (SG.PaintMap && !this._viewHook) { this._viewHook = true; SG.PaintMap.onMode(() => this.refreshView()); }
       // 让城名避让知道这些遮挡物
@@ -217,7 +226,8 @@
     },
     occluders() {
       const E = this.el;
-      const a = [E.beam, E.agenda, E.panel, E.endseal, E.nav];
+      const a = [E.beam, E.agenda, E.panel, E.endseal, E.nav, E.viewBtn, E.homeBtn];
+      if (SG.CityList && SG.CityList.open) a.push(SG.CityList.el);
       if (E.ring && E.ring.style.display !== 'none') for (const n of E.ring.querySelectorAll('.is-vis, .sg-ring-plate, .sg-cp-enter')) a.push(n);
       return a.filter(Boolean);
     },
@@ -230,6 +240,8 @@
       if (!this._built || !g || !g.playerFaction) return;
       const E = this.el;
       const f = g.playerFaction, ru = g.ruler(g.player);
+      if (this.el.homeBtn && ru && this._homeOf !== ru) { this._homeOf = ru; this.el.homeBtn.firstChild.innerHTML = SG.UI.frame(ru, { size: 60, round: true }); }
+      if (SG.CityList) SG.CityList.refresh();
       // ---- 君主章 + 声望 ----
       const prestige = typeof f.prestige === 'number' ? f.prestige : null;
       const fameV = SG.Mods && SG.Mods.fame ? SG.Mods.fame(f.id) : f.fame;
@@ -915,9 +927,11 @@
         if (up === 'H') { e.preventDefault(); this.ss.do(() => this.ss.chronicle()); return; }
         if (up === 'O') { e.preventDefault(); this.openSettings(); return; }
         if (up === 'L') { e.preventDefault(); this.toggleView(); return; }
+        if (up === 'B' && SG.CityList) { e.preventDefault(); SG.CityList.toggle(); return; }
+        if (up === 'R' && SG.CityList) { e.preventDefault(); SG.CityList.home(); return; }
         if (k === 'Escape') {
           e.preventDefault();
-          if (this._grp) this.openGroup(''); else if (this._city >= 0) this.ss.selectCity(-1); else this.openMenu();
+          if (SG.CityList && SG.CityList.open) SG.CityList.toggle(false); else if (this._grp) this.openGroup(''); else if (this._city >= 0) this.ss.selectCity(-1); else this.openMenu();
           return;
         }
         // Enter / 长按 Space = 结束本月，只在「空地图」上：焦点在按钮、指令印、案头纸签、武将行上时交给它自己（按下它）
@@ -996,6 +1010,7 @@
       switch (screen) {
         case 'strategy': if (ss) ss.selectCity(-1); break;
         case 'city': if (ss) ss.selectCity(UITest.capital().id); break;
+        case 'cities': if (!SG.CityList) return false; if (ss) ss.selectCity(-1); SG.CityList.toggle(true); if (opts.pick !== false) SG.CityList.go(UITest.capital().id); await UITest.sleep(900); return true;
         case 'dock':
           if (opts.noTokens && g) { g.tokens = 0; }
           if (ss) { ss.selectCity(UITest.capital().id); ss.refreshAll(); }
@@ -1105,7 +1120,12 @@
         const visK = c.w * c.h / Math.max(1, c.full.width * c.full.height);
         if ((c.full.width - c.w > 2 || c.full.height - c.h > 2) && !c.scroll) cut.push(lbl() + ' ' + Math.round(visK * 100) + '%');
         if (visK < 0.5 || c.w < 2 || c.h < 2) continue;   // 滚出视野（或截掉大半，已记为 cut）
-        const w = c.full.width, h = c.full.height;
+        let w = c.full.width, h = c.full.height;
+        if (w < minT - 0.5 || h < minT - 0.5) {   // 画得小、点得大的（::after 撑开的可点范围）：量真正点得着的一段
+          const cx = c.full.left + w / 2, cy = c.full.top + h / 2, on = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && b.contains(e); };
+          const run = (dx, dy) => { let n = 0; while (n < 60 && on(cx + dx * (n + 1), cy + dy * (n + 1))) n++; return n; };
+          if (on(cx, cy)) { h = Math.max(h, run(0, -1) + run(0, 1) + 1); w = Math.max(w, run(-1, 0) + run(1, 0) + 1); }
+        }
         if (w < minT - 0.5 || h < minT - 0.5) small.push(lbl() + ' ' + Math.round(w) + '×' + Math.round(h));
       }
       if (cut.length) problems.push(cut.length + ' targets cut off (no scrollable ancestor): ' + cut.slice(0, 8).join(', '));

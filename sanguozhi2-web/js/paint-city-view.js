@@ -6,7 +6,8 @@
    指令办完回来，数值过了门槛的建筑当场起造（搭架 → 墨线 → 上色 → 焰火）；城级升了，整幅换新并贺一声。
    规则一概不碰：阶段由 js/city-layout.js 从城的当前数值推出，指令走指令环上原来的那一条。
 
-   SG.PaintCityView.can(ctx, city) → 这座城有没有画（现在只有华夏的城；别处仍用三维的 js/city-view.js）
+   SG.PaintCityView.can(ctx, city) → 这座城有没有画（各地文化各有一套；取不到画时用三维的 js/city-view.js）
+   SG.PaintCityView.setOf(ctx)     → 用哪一套画
    SG.PaintCityView.Screen         与 CityView.Screen 同一套接口（SG.CityView.open 里二选一）
    SG.PaintCityView.warm(city)     选中自己的城时先把画备好，进城不等
    ========================================================================== */
@@ -42,13 +43,15 @@
   const GRADE = { jiangnan: [0.97, 1.02, 1.0], nanzhong: [0.99, 1.02, 0.95] }, DUSTY = { tianshui: 1, wuwei: 1, dunhuang: 1, jincheng: 1, anding: 1 };
   const GOLD = ['#ffd36a', '#fff0b8', '#4fd6b0'], INK = ['#15120f', '#15120f', '#15120f', '#c4301f'];
   const nightAt = h => (h < 5 ? 0.85 : h < 6.5 ? 0.85 * (6.5 - h) / 1.5 : h < 17.4 ? 0 : h < 19.6 ? 0.8 * (h - 17.4) / 2.2 : 0.82);
+  const FAM = { roman: 'rome', persia: 'persia', arabia: 'arab', nile: 'africa', oasis: 'silk', indic: 'india', steppe: 'steppe', north: 'north', nanhai: 'seasia', han3: 'korea', wa: 'wa', hua: 'c' }, CUL = { nanman: 'seasia', kushan: 'silk' };
+  const setOf = ctx => (ctx.c && ctx.c.culture && CUL[ctx.c.culture]) || CUL[ctx.culture] || FAM[ctx.family] || 'c';
   const dots = (n, of) => { let s = ''; for (let i = 0; i < of; i++) s += '<i' + (i < n ? ' class="on"' : '') + '></i>'; return '<span class="sg-pc-pips">' + s + '</span>'; };
 
   class PaintCityScreen {
     constructor(o) {
       this.o = o; this.inkPost = false; this.closed = false; this.phone = Math.min(innerWidth, innerHeight) < 500;
       const ctx = this.ctx = o.ctxOf();
-      this.keyName = ctx.c.key || ctx.c.name; this.family = ctx.family; this.extra = [];
+      this.keyName = ctx.c.key || ctx.c.name; this.family = ctx.family; this.set = setOf(ctx); this.extra = [];
       const now = CL.stages(ctx), seen = SG.CityView && SG.CityView.SEEN.get(this.keyName);
       // 上次离开时的样子：先照旧画，再当着面长上去
       this.stages = seen && seen.family === ctx.family ? Object.assign({}, now, ...KEYS.map(k => ZONES[k].b).filter(b => seen.stages[b] >= 0 && seen.stages[b] < now[b]).map(b => ({ [b]: seen.stages[b] }))) : now;
@@ -64,7 +67,7 @@
     _hour() { return this.o.clockOf ? this.o.clockOf() : 10; }
     _later(ms, f) { const t = setTimeout(() => { this.timers.delete(t); if (!this.closed) f(); }, ms); this.timers.add(t); return t; }
     /** 现在该画哪一幅；比整城先长成的建筑从下一幅里取。 */
-    _show() { this.shown = pic(this.level); return PC.show(this.shown, this.season, KEYS.filter(k => pic(this.stages[ZONES[k].b]) > this.shown)); }
+    _show() { this.shown = pic(this.level); return PC.show(this.shown, this.season, KEYS.filter(k => pic(this.stages[ZONES[k].b]) > this.shown), this.set); }
 
     // ---------------------------------------------------------------- 界面 --
     _dom() {
@@ -287,7 +290,7 @@
     /** 换季：旧景化进纸里，新景从墨里长出来（新画先备好，不空等）。 */
     async _turn(season) {
       this.act = 1; this.season = season;
-      try { await PC.load(this.shown, season); if (this.closed) return; if (!calm()) { this.ebb = 1; while (this.ebb && !this.closed) await SG.frame(); } if (!this.closed) await this._show(); } catch (e) { /* 仍用旧画 */ } finally { this.ebb = this.hold = 0; this.act = 0; }
+      try { await PC.load(this.shown, season, this.set); if (this.closed) return; if (!calm()) { this.ebb = 1; while (this.ebb && !this.closed) await SG.frame(); } if (!this.closed) await this._show(); } catch (e) { /* 仍用旧画 */ } finally { this.ebb = this.hold = 0; this.act = 0; }
     }
     async _celebrate(ups, lvUp, lv) {
       this.act = 1; this.leave(); this.toggleDock(false); this.root.classList.add('is-show');
@@ -356,10 +359,11 @@
   let warmT = 0;
   SG.PaintCityView = {
     Screen: PaintCityScreen, ZONES, pic, dead: false,
-    can(ctx) { return !this.dead && !!ctx && ctx.family === 'hua' && !SG.noPaint; },
+    can(ctx) { return !this.dead && !!ctx && !!FAM[ctx.family] && !SG.noPaint; },
+    setOf,
     warm(city) {
       clearTimeout(warmT); if (this.dead || lean() || !city || !SG.G || city.owner !== SG.G.player) return;
-      warmT = setTimeout(() => { try { const x = CL.ctxFor(SG.G, city, { coastal: false, river: false }); if (this.can(x)) PC.start().then(() => PC.load(pic(CL.cityLevel(CL.stages(x))), seasonOf(SG.G.month))).catch(() => {}); } catch (e) { /* 备画只是优化 */ } }, 1500);
+      warmT = setTimeout(() => { try { const x = CL.ctxFor(SG.G, city, { coastal: false, river: false }); if (this.can(x)) PC.start().then(() => PC.load(pic(CL.cityLevel(CL.stages(x))), seasonOf(SG.G.month), setOf(x))).catch(() => {}); } catch (e) { /* 备画只是优化 */ } }, 1500);
     },
   };
 })();

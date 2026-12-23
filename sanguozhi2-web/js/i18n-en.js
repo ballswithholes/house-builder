@@ -1,7 +1,7 @@
 'use strict';
 /* ==========================================================================
    js/i18n-en.js — 生成文件，请勿手改（node tools/i18n-build.js；源文件在 i18n/en/，说明见 i18n/GLOSSARY.md）
-   英文界面的词典：12208 条整句、1420 个模板、1094 个名字。由 js/i18n.js 使用。
+   英文界面的词典：12214 条整句、1420 个模板、1118 个名字。由 js/i18n.js 使用。
    ========================================================================== */
 (function () {
   const W = typeof window !== 'undefined' ? window : globalThis;
@@ -11531,6 +11531,12 @@
 "严冬 冻伤":"Winter frostbite",
 "支部队":"units",
 "或":"or",
+"我的城池":"Your Cities",
+"到君主所在的城":"Go to your ruler",
+"收起":"Close",
+"他国之城（只可观看）":"Foreign city (view only)",
+"他国之城":"Foreign city",
+"只可观看":"View only",
 "出身玄菟小吏，严刑立威、东伐高句丽西击乌丸、越海取东莱，“威行海外”；能谋善断而残酷少恩。":"A petty clerk who became lord of Liaodong. Harsh and clever, feared across the seas.",
 "嗣位后破高句丽、焚其邑落，分乐浪置带方郡，207年斩袁尚、袁熙首级送曹操，受封襄平侯、左将军。":"Broke Goguryeo, founded Daifang, and sent Cao Cao the heads of the Yuan brothers.",
 "病阴消为阉人，“劣弱不能治国”，228年为侄公孙渊胁夺。":"Weak and sickly. His nephew Gongsun Yuan forced him out in 228.",
@@ -16145,5 +16151,29 @@
 "波斯":"Persia",
 "阿拉伯":"Arabia",
 "非洲":"Africa",
-"蛮族":"Barbarians"}};
+"蛮族":"Barbarians",
+"昔兰尼":"Cyrene",
+"加拉马":"Garama",
+"贝勒尼基":"Berenice",
+"马劳":"Malao",
+"奥波内":"Opone",
+"大马士革":"Damascus",
+"佩特拉":"Petra",
+"杜拉":"Dura-Europos",
+"特拉佩祖斯":"Trapezus",
+"萨拉米斯":"Salamis",
+"黑格拉":"Hegra",
+"格尔哈":"Gerrha",
+"塔奈斯":"Tanais",
+"杰尔宾特":"Derbent",
+"奥尔比亚":"Olbia",
+"克森尼索":"Chersonesus",
+"雅典":"Athens",
+"塞萨洛尼基":"Thessalonica",
+"叙拉古":"Syracuse",
+"梅迪奥兰":"Mediolanum",
+"卢泰西亚":"Lutetia",
+"布尔迪加拉":"Burdigala",
+"奥利西波":"Olisipo",
+"乌普奥克拉":"Uppakra"}};
 })();
