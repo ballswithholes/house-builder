@@ -188,7 +188,8 @@ for (const p of F.slice(nF)) check(SG.FactionInfo[p[0]] && SG.FactionInfo[p[0]].
     '潘杜娃', '公孙氏', '后女', '市乾鹿文', '壹与', '宫簀媛', '梅芙', '齐亚', '巴奈', '皮帕',   // 第七版补充
     '弟橘媛', '大中姬', '阿玛尼塔萨', '阿玛塔斯塔', '东国公主', '苏普丽雅', '普拉布达玛', '罗珊娜', '窦氏', '天女',
     '杜什法丽', '沙尔玛特', '扎芭', '拉卡什', '奥塔西利娅', '格拉妮娅', '瓦卢布尔格', '扎林娜', '赵氏贞', '柳叶',
-    '玛尼梅加莱', '玛达维', '鲁德拉达拉', '霍兰泽姆', '阿杜娜希德', '慕贞', '好仇', '佩尔佩图阿'];
+    '玛尼梅加莱', '玛达维', '鲁德拉达拉', '霍兰泽姆', '阿杜娜希德', '慕贞', '好仇', '佩尔佩图阿',
+    '蕾吉娜'];
   check(fem.join() === FEMALE.sort().join(), 'female generals ' + fem.join());
   check(SG.WorldData.sexOf('玛琪亚') === 'f' && SG.WorldData.sexOf('祝融') === 'f' && SG.WorldData.sexOf('曹操') === 'm' && SG.WorldData.sexOf('塞维鲁') === 'm', 'SG.WorldData.sexOf');
   check(SG.WorldData.bornOf('曹操') === 155 && SG.WorldData.bornOf('塞维鲁') === 145 && SG.WorldData.bornOf('张飞') === null, 'SG.WorldData.bornOf');

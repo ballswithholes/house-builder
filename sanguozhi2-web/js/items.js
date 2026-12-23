@@ -1614,6 +1614,14 @@
     else if (CFG.kitBow && x.war >= 50 && !civ && K.bow) out.offhand = K.bow;
     return out;
   }
+  // 开局之后出仕的新人：发一套起始的凡品（与 setup 同一规则；js/debuts.js 调用）
+  function outfit(x) {
+    const g = SG.G;
+    if (!g || !g.items || !x || x.dead) return;
+    if (!x.gear) ensure(g);
+    const pieces = kitPieces(x, x.culture || 'han');
+    for (const sl of SLOTS) if (pieces[sl] && x.gear[sl] == null) mkInst(pieces[sl], 'gen', x.id);
+  }
   function setup(g) {
     const prev = SG.G; SG.G = g;
     try {
@@ -2272,7 +2280,7 @@
     shopCities: (id, sid) => (SHOP_CITIES[sid || sidOf(G())].get(id) || []).slice(),
     inst: instRec, instOf: instView, genOf, count, factionOf: factionOfInst, armoury: armouryOf,
     instancesOf(f) { const g = G(), s = S(); if (!s) return []; return Object.keys(s.inst).filter(u => factionOfInst(+u) === f).map(Number); },
-    setup, init: setup, migrate, load, ensure,
+    setup, init: setup, outfit, migrate, load, ensure,
     // 商店
     shopTier, slots: slotsOf, cityK, restock, restockAll: () => restockAll(null), entryPrice, sellPrice, sellable: (id, uid) => sellable(ITEM.get(id), uid != null ? instRec(uid) : null),
     canTrade, buy, sell, openMerchant, payCityFor, shopRow: c => shopRow(c),

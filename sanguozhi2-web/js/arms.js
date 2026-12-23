@@ -59,6 +59,7 @@
     吕布: 'cav', 马超: 'cav', 赵云: 'cav', 张辽: 'cav', 关羽: 'cav', 张飞: 'cav', 公孙瓒: 'cav', 马腾: 'cav', 庞德: 'cav', 文丑: 'cav', 颜良: 'cav', 夏侯渊: 'cav', 曹操: 'cav', 孙策: 'cav',
     黄忠: 'arc', 太史慈: 'arc', 夏侯惇: 'inf', 典韦: 'inf', 许褚: 'inf', 高顺: 'inf', 曹仁: 'inf', 甘宁: 'inf', 吕蒙: 'inf', 魏延: 'inf', 徐晃: 'inf', 张郃: 'inf', 周泰: 'inf',
     诸葛亮: 'nu', 姜维: 'nu', 陆逊: 'arc', 周瑜: 'arc', 司马懿: 'nu', 孟获: 'teng', 兀突骨: 'teng', 祝融: 'teng',
+    于禁: 'inf', 霍峻: 'inf', 郭汜: 'inf', 武安国: 'arc', 康茂德: 'arc', 佩蒂纳克斯: 'arc',
   };
   const CAV_CULT = { steppe: 1, sarmatian: 1 };
 
@@ -77,6 +78,7 @@
         if (!base.has(p[0])) base.set(p[0], { w: +p[1] || 0, i: +p[2] || 0, c: p[9] || '' });
       }
     }
+    if (SG.People) for (const x of SG.People.list) if (!base.has(x.name)) base.set(x.name, { w: x.war, i: x.intel, c: x.culture || '' });
     return base;
   }
   function cultureOf(gen) {

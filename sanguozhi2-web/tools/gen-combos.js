@@ -33,7 +33,7 @@ const csIdx = args.indexOf('--cs');
 const fromIdx = args.indexOf('--from');
 
 function loadGame(withTable) {
-  for (const f of ['core.js', 'data.js', 'world-data.js', 'model.js', 'battle-model.js', 'specials-data.js', 'specials.js', 'tactics-data.js', 'duel-game.js']) vm.runInThisContext(fs.readFileSync(path.join(JS, f), 'utf8'), { filename: f });
+  for (const f of ['core.js', 'data.js', 'world-data.js', 'people-data.js', 'model.js', 'battle-model.js', 'specials-data.js', 'specials.js', 'tactics-data.js', 'duel-game.js']) vm.runInThisContext(fs.readFileSync(path.join(JS, f), 'utf8'), { filename: f });
   if (withTable && fs.existsSync(OUT_JS)) vm.runInThisContext(fs.readFileSync(OUT_JS, 'utf8'), { filename: 'combo-data.js' });
   vm.runInThisContext(fs.readFileSync(path.join(JS, 'combos.js'), 'utf8'), { filename: 'combos.js' });
   return global.SG;
@@ -49,6 +49,8 @@ function roster(SG) {
       out.set(p[0], { name: p[0], war: +p[1], intel: +p[2], pol: +p[3], facs: new Set(p[4] && p[4] !== '-' ? [p[4]] : []), culture: p[9] || 'han' });
     }
   }
+  // 开局之后才出仕的人物（js/people-data.js）：各时期的势力大小不一，只求整套身份唯一，不按势力避让类型串
+  for (const x of (SG.People && SG.People.list) || []) if (!out.has(x.name)) out.set(x.name, { name: x.name, war: x.war, intel: x.intel, pol: x.pol, facs: new Set(), culture: x.culture || 'han' });
   return [...out.values()];
 }
 

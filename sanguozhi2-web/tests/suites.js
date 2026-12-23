@@ -26,7 +26,7 @@ function load() {
   const ctx = { console, Math, JSON, Date, performance: { now: () => Number(process.hrtime.bigint()) / 1e6 } };
   ctx.window = ctx; ctx.globalThis = ctx;
   vm.createContext(ctx);
-  for (const f of ['core.js', 'music.js', 'music-inst.js', 'music-han.js', 'music-world.js', 'data.js', 'world-data.js', 'music-suites.js', 'music-suites-gen.js'])
+  for (const f of ['core.js', 'music.js', 'music-inst.js', 'music-han.js', 'music-world.js', 'data.js', 'world-data.js', 'people-data.js', 'music-suites.js', 'music-suites-gen.js'])
     vm.runInContext(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'), ctx, { filename: f });
   return ctx.SG;
 }
