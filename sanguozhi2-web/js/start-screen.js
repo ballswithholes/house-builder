@@ -1,7 +1,7 @@
 'use strict';
 /* ==========================================================================
    三国志-霸王的世界 · 开局的两页：选剧本（两张大画）与选君主（名册 + 立像 + 难度）
-     SG.StartScreen.scenario(list) → Promise<序号 | -1>      list：[{ name, desc, art, year, cities, factions }]
+     SG.StartScreen.scenario(list) → Promise<序号 | -1>      list：[{ name, desc, art, year, cities, factions（0 = 不写：各时期不同） }]
      SG.StartScreen.ruler({ g, groups, at, title, diffs, diff }) → Promise<{ f, diff, scenario } | null>
         groups：[{ name, fs: [势力] }]（一组以上时顶上出现签：世界剧本是地域，中国剧本是时期）；at：先打开第几组
           时期一组另有 { year, scene, scenario, g, open() }：点到时先 open()（生成那一期的临时局面 g、填好 fs），签下方写一句局面
@@ -33,7 +33,7 @@
         const p = page('is-scen', '选择剧本', () => end(-1));
         const cards = list.map((s, i) => {
           const b = h('button', 'sg-scard', '<span class="sg-scard-art"><i style="background-image:url(' + s.art + ')"></i></span><span class="sg-scard-tx"><b>' + esc(s.name) + '</b><span class="sg-scard-f">' +
-            '<span>' + icon('calendar', 34) + '<b>' + s.year + '</b></span><span>' + icon('city', 34) + '<b>' + s.cities + ' 座城池</b></span><span>' + icon('factions', 34) + '<b>' + s.factions + ' 家势力</b></span></span><span class="sg-scard-d">' + esc(s.desc) + '</span></span>', p.body);
+            '<span>' + icon('calendar', 34) + '<b>' + s.year + '</b></span><span>' + icon('city', 34) + '<b>' + s.cities + ' 座城池</b></span>' + (s.factions ? '<span>' + icon('factions', 34) + '<b>' + s.factions + ' 家势力</b></span>' : '') + '</span><span class="sg-scard-d">' + esc(s.desc) + '</span></span>', p.body);
           b.type = 'button'; b.style.setProperty('--n', i);
           b.addEventListener('click', () => { sfx('ui-stamp'); end(i); });
           return b;
@@ -65,10 +65,11 @@
             b.addEventListener('click', () => { if (gi === i) return; gi = i; sfx('ui-tab'); [...tb.children].forEach((x, k) => x.classList.toggle('is-on', k === gi)); if (r.open) r.open(); grid(); });
             b.classList.toggle('is-on', i === gi);
           });
-          if (o.groups[gi].scene) { scene = h('p', 'sg-start-scene', null, null); p.m.panel.insertBefore(scene, p.body); }
           try { tb.children[gi].scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { /* 忽略 */ }
         }
-        const G = h('div', 'sg-start-grid', null, p.body), S = h('aside', 'sg-start-side', null, p.body);
+        const L = h('div', 'sg-start-l', null, p.body);
+        if (o.groups[gi].scene) scene = h('p', 'sg-start-scene', null, L);
+        const G = h('div', 'sg-start-grid', null, L), S = h('aside', 'sg-start-side', null, p.body);
         const stand = h('div', 'sg-start-stage', '<div class="sg-char-wash"><i class="p"></i><i class="b"></i></div>', S), info = h('div', 'sg-start-info', null, S);
         const foot = h('div', 'sg-start-foot', null, S);
         const seg = UI().segmented(foot, o.diffs.map(d => [d.id, d.name]), diff, v => { diff = v; paintDiff(); });

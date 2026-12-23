@@ -750,7 +750,7 @@
       const r = await SG.StartScreen.scenario(list.map(s => {
         const d = scenarioOf(s.id), alive = new Set(d.Generals.map(l => l.split('|')[4]).filter(k => k !== '-'));
         const P = s.id === 'classic' && SG.Periods ? SG.Periods.list : null;
-        return { name: s.name, desc: s.desc, art: 'art/scen-' + s.id + '.webp', year: P ? P[0].year + '–' + P[P.length - 1].year + '年' : d.StartYear + '年', cities: d.Cities.length, factions: d.Factions.filter(l => alive.has(l.split('|')[0])).length };
+        return { name: s.name, desc: s.desc, art: 'art/scen-' + s.id + '.webp', year: P ? P[0].year + '–' + P[P.length - 1].year + '年' : d.StartYear + '年', cities: d.Cities.length, factions: P ? 0 : d.Factions.filter(l => alive.has(l.split('|')[0])).length };
       }));
       return r >= 0 ? list[r].id : null;
     },
