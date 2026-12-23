@@ -54,7 +54,7 @@ const { GameState, StrategyAI, Mods, Econ, AIBudget, M } = SG;
 const E = SG.Engage;
 const B = SG.Balance;
 if (!E) { console.log('js/engage.js not loaded'); process.exit(1); }
-const V4 = ['Items', 'Titles', 'Engage', 'Tourney', 'Combos', 'Traits', 'Tension', 'Arms'];
+const V4 = ['Items', 'Titles', 'Engage', 'Tourney', 'Combos', 'Traits', 'Tension', 'Arms', 'Debuts'];
 if (ARGS[0] === '--perf-child') {
   const scen = ARGS[1] || 'classic', yrs = +(ARGS[2] || 3);
   SG.ScenarioData = SG.Scenarios[scen]; SG.Random.seed(31);

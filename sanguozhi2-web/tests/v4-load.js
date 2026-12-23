@@ -20,11 +20,11 @@ const JS = path.join(ROOT, 'js');
 
 // 规则层文件（Node 可载入）。新工作流的纯逻辑文件也在这里登记（INTEGRATION §11 的前四行 + 战斗规则 + 必杀 / 计策数据）。
 const RULES = [
-  'core.js', 'registry.js', 'world-geo.js', 'data.js', 'world-data.js',
+  'core.js', 'registry.js', 'world-geo.js', 'data.js', 'world-data.js', 'people-data.js', 'periods-data.js',
   'items-data.js', 'titles-data.js', 'engage-data.js', 'tourney-data.js', 'combo-data.js',
   'econ.js',
   'model.js', 'items.js', 'titles.js', 'engage.js', 'tourney.js', 'combos.js', 'traits.js', 'migrate-v4.js',
-  'strategy-ai.js', 'tension.js', 'arms.js', 'battle-math.js', 'battle-model.js',
+  'strategy-ai.js', 'tension.js', 'arms.js', 'debuts.js', 'difficulty.js', 'battle-math.js', 'battle-model.js',
   'specials-data.js', 'specials.js', 'tactics-data.js',
   'settings.js', 'domestic-tiers.js', 'city-layout.js',
 ];

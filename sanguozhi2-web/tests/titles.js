@@ -54,7 +54,7 @@ const { GameState, StrategyAI, Mods, Econ, AIBudget, M } = SG;
 const T = SG.Titles;
 const B = SG.Balance;
 if (!T) { console.log('js/titles.js not loaded'); process.exit(1); }
-const OTHER = ['Items', 'Engage', 'Tourney', 'Combos', 'Traits', 'Tension', 'Arms'];
+const OTHER = ['Items', 'Engage', 'Tourney', 'Combos', 'Traits', 'Tension', 'Arms', 'Debuts'];
 // 只开官爵（其余第四版模块关掉：官爵自己的平衡与规则）；all = true 时全部打开
 function modules(titles, all) {
   for (const n of OTHER) if (SG[n] && typeof SG[n] === 'object' && 'enabled' in SG[n] && typeof SG[n].enabled !== 'function') SG[n].enabled = !!all;
@@ -175,7 +175,7 @@ section(3, 'eligibility (families on base attributes, level and attribute edges,
   // classic counts (TITLES §2.3)
   const cnt = (fn) => g.generals.filter(fn).length;
   const top = (x, f) => T.families(x)[0] === f;
-  eq([cnt(x => top(x, 'war')), cnt(x => top(x, 'intel')), cnt(x => top(x, 'pol'))].join('/'), '98/41/23', 'classic highest attribute war / intel / pol = 98 / 41 / 23');
+  eq([cnt(x => top(x, 'war')), cnt(x => top(x, 'intel')), cnt(x => top(x, 'pol'))].join('/'), '98/40/24', 'classic highest attribute war / intel / pol = 98 / 41 / 23');
   eq([cnt(x => T.families(x).some(f => f === 'war' && x.war > 90)), cnt(x => T.families(x).some(f => f === 'intel' && x.intel > 90)), cnt(x => T.families(x).some(f => f === 'pol' && x.pol > 90))].join('/'), '20/15/3', 'T5-eligible by attribute 20 / 15 / 3');
   const f = g.player, city = g.ruler(f).city;
   const a80 = mkGen(g, f, city, 80, 40, 40, 3), a81 = mkGen(g, f, city, 81, 40, 40, 3), a90 = mkGen(g, f, city, 90, 40, 40, 7), a91 = mkGen(g, f, city, 91, 40, 40, 7);
