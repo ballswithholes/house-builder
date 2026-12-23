@@ -229,6 +229,7 @@
   const st2 = g => g.engage;
   // 初始羁绊：通用的（engagement.json）与后来人物的（js/people-data.js）；only = 只补与这位武将有关、尚未建立的（新人出仕时）
   function seedBonds(g, only) {
+    if (!g.engage) return 0;   // 关着的时候没有这份状态
     const byName = new Map();
     for (const x of g.generals) if (!x.dead && !byName.has(x.name)) byName.set(x.name, x);
     let n = 0;
