@@ -194,8 +194,19 @@ void main() {
 		vec3 q = pmFar( mix( gl_FragColor.rgb, pmDrift( own, pmg ), pmIn ), vSgW );
 		gl_FragColor.rgb = pmDim( mix( q, p, pmK * pmIn ), pmg );
 	}`);
+    // 多数显卡一次只许用 16 张图：旧地面的草叶、斑块、细纹这四张在画里看不见，换成常数（超过 16 张时整片地面会画不出来）
+    for (const n of ['sgDetA', 'sgDetB', 'sgPaint', 'sgBlade']) fs = plain(fs, n);
     for (const k in U) mat.uniforms[k] = U[k];
     mat.fragmentShader = fs; mat.userData.pm = true; mat.needsUpdate = true;
+  }
+  // 着色程序里对某张图的取样一律换成中灰
+  function plain(fs, name) {
+    const re = new RegExp('(?:texture2D|SG_TEXL)\\(\\s*' + name + '\\s*,', 'g'); let out = '', at = 0, m;
+    while ((m = re.exec(fs))) {
+      let i = m.index + m[0].length, d = 1; while (i < fs.length && d) { const c = fs[i++]; if (c === '(') d++; else if (c === ')') d--; }
+      out += fs.slice(at, m.index) + 'vec4( 0.5 )'; at = re.lastIndex = i;
+    }
+    return out + fs.slice(at);
   }
   function waterMaterial() {
     return shader('varying vec3 vW; void main() { vec4 w = modelMatrix * vec4( position, 1.0 ); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }', `

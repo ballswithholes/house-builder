@@ -953,7 +953,7 @@
         const t0 = now();
         for (const nd of this.queue) {
           if (nd.state !== N_NONE) continue;
-          this.build(nd);
+          this.build(nd); nd.lastUsed = this.frame;
           this.stats.built++;
           if (now() - t0 > budgetMs) break;
         }
@@ -965,7 +965,8 @@
       const list = [];
       const rec = nd => {
         if (!nd.children) return;
-        for (const c of nd.children) { if (c.state === N_BUILT && c.lastUsed < this.frame - 30) list.push(c); rec(c); }
+        // 底下还有细块的粗块留着：细块不齐时要靠它垫底
+        for (const c of nd.children) { if (c.state === N_BUILT && c.lastUsed < this.frame - 30 && !(c.children && c.children.some(x => x.state === N_BUILT))) list.push(c); rec(c); }
       };
       for (const r of this.roots) rec(r);
       list.sort((a, b) => a.lastUsed - b.lastUsed || a.level - b.level);
