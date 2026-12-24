@@ -331,7 +331,7 @@
         if (p.button === 2 && SG.PaintMap && SG.PaintMap.active && SG.PaintMap.want > 0.5) {
           const dx = e.clientX - (this._rx === undefined ? this._pressX : this._rx), dy = e.clientY - (this._ry === undefined ? this._pressY : this._ry);
           this._dragging = true; this._rx = e.clientX; this._ry = e.clientY;
-          this.desiredYaw += dx * 0.28; this.tilt = M.clamp(this.tilt + dy * 0.16, -14, 26);
+          this.desiredYaw += dx * 0.28; const [a, b] = SG.PaintMap.tilts(); this.tilt = M.clamp(this.tilt + dy * 0.16, a, b);
         } else {
           if (!this._dragging && Math.hypot(e.clientX - this._pressX, e.clientY - this._pressY) > DRAG_THRESHOLD) { this._dragging = true; this._hx = e.clientX; this._hy = e.clientY; }
           if (this._dragging) { this._grab(); this._to = { x: e.clientX, y: e.clientY };          // 一帧里来几次都只记最后一处，由 update 挪一次

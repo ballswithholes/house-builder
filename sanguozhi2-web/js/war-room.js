@@ -4,7 +4,7 @@
    几位英雄围着案子俯身看图，各怀心思。再拉近，云又合上，还是原来的山河。
    画里与三维用的是同一套东西：案子是真的立体，人物与器物是立在原处的画，
    对面的画正面，两旁的画侧面，近处的画背面；都朝着案子，不跟着镜头转。
-   镜头可以绕案子走一整圈：走过四分之一圈，各人便换上那一面的画。
+   镜头左右各能走三十度，也能压低到几乎与案面平齐；从背后拉远过来时，各人换上那一面的画，随镜头转回正面。
      SG.WarRoom.load(region)        取图（地图好了以后，闲下来再取）
      SG.WarRoom.build(L, region)    → { group, need(asp), update(dt, rig, m, k) }
    图：art/war/war-c.js（中原八人）、war-w.js（天下八人）、war-room.js（案、毯、器物）
@@ -141,6 +141,8 @@ void main() {
     function furnish() {
       const fl = new THREE.Mesh(new THREE.PlaneGeometry(W * 9, D * 9), shader('varying vec3 vW; void main() { vW = ( modelMatrix * vec4( position, 1.0 ) ).xyz; gl_Position = projectionMatrix * viewMatrix * vec4( vW, 1.0 ); }', `uniform sampler2D tL; uniform vec4 q; varying vec3 vW; void main() { vec2 p = ( vW.xz - q.xy ) * q.z; gl_FragColor = vec4( texture2D( tL, p + 0.5 ).rgb * vec3( 2.2, 1.7, 1.5 ) * mix( 0.14, 1.0, pmWar * pmWar ), 1.0 ); }`, { side: THREE.DoubleSide }, { tL: { value: tex.floor }, q: { value: new THREE.Vector4((x0 + x1) / 2, (zt + zb) / 2, 1 / (F * 1.55), 0) } }));
       fl.rotation.x = -Math.PI / 2; fl.position.set((x0 + x1) / 2, -deep, (zt + zb) / 2); fl.renderOrder = -14; fl.frustumCulled = false; fl.name = 'WarFloor'; group.add(fl);
+      // 镜头压得很低时，地面尽头以外也是黑的
+      const bk = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), shader('void main() { gl_Position = vec4( position.xy, 0.0, 1.0 ); }', 'void main() { gl_FragColor = vec4( 0.010, 0.006, 0.007, 1.0 ); }', { depthTest: false, depthWrite: false })); bk.renderOrder = -14.5; bk.frustumCulled = false; bk.name = 'WarDark'; group.add(bk);
       const fr = frameMesh(B, rw, H, deep); fr.frustumCulled = false; group.add(fr); table = fr; cast = castMesh({ fig: tex[S.art], prop: tex.prop }); group.add(cast);
     }
     // 镜头绕着案子走：每走过四分之一圈，人就换一张画（正、侧、背），总朝着案子。换画各有先后，新画先盖上，旧画再褪去
@@ -150,13 +152,13 @@ void main() {
       return o.fd < 1 ? [[o.old, 1 - smooth(0.45, 1, o.fd)], [o.q, smooth(0, 0.55, o.fd)]] : [[o.q, 1]];
     }, lean = (q, deg) => (q * 90 + (((deg - q * 90) % 360 + 540) % 360 - 180) * 0.30) * M.deg2rad;
     function stage(dt, rig, m) {
-      const A = cast.geometry.attributes, deg = ((rig.yaw * m) % 360 + 360) % 360, yaw = deg * M.deg2rad, list = [], c = Math.sin(yaw), d = -Math.cos(yaw), dim = Math.min(1, k * 1.1);
+      const A = cast.geometry.attributes, deg = ((rig.yaw * m) % 360 + 360) % 360, yaw = deg * M.deg2rad, list = [], c = Math.sin(yaw), d = -Math.cos(yaw), dim = Math.min(1, k * 1.1), low = 0.16 * smooth(-8, -30, (rig.tilt || 0) * m);      // 镜头越低，近处的人越往下让，不挡图
       for (const s of seats) for (const [q, vis] of quad(s, deg, dt)) {
         const far = (RING.indexOf(s.e) - q + 4) & 3, v = far === 0 ? 0 : far === 2 ? 2 : 1, flip = far === 1;      // 这一边眼下在对面、右手、近处还是左手
         const a = vis * smooth(0.40 + s.ph * 0.14, 0.58 + s.ph * 0.14, k), lit = smooth(0.50 + s.ph * 0.16, 0.98, k); if (a <= 0) continue;
         const sz = F * s.s * BIG[v], sh = spot(s.e, s.t, rw + sz * 0.25); list.push({ d: 1e6, an: 0, at: [sh[0], -deep * 0.35, sh[1], 2], size: [sz * 1.5, sz * 1.25, 0, 0], uvr: [0, 0, 1, 1], fx: [a, 1, s.ph, 0] });
         const o = v === 0 ? rw * 0.78 : v === 1 ? rw * 0.34 + sz * 0.31 : rw * 1.05, [x, z] = spot(s.e, s.t, o), cell = s.i * 3 + v, cx = cell % 6, cy = Math.floor(cell / 6), e = 0.0012;
-        list.push({ d: x * c + z * d - (v === 2 ? F * 2 : 0), an: lean(q, deg), at: [x, v === 0 ? H : 0, z, v * 0.15], size: [sz * 0.8, sz, 0, v === 0 ? -sz * 0.055 : v === 1 ? -sz * 0.12 : -sz * 0.60], uvr: [cx / 6 + e, cy / 4 + e, (cx + 1) / 6 - e, (cy + 1) / 4 - e], fx: [a, lit, s.ph, (flip ? 1 : 0) + (v === 0 ? 0.012 : v === 1 ? 0.13 : 0.10)] });
+        list.push({ d: x * c + z * d - (v === 2 ? F * 2 : 0), an: lean(q, deg), at: [x, v === 0 ? H : 0, z, v * 0.15], size: [sz * 0.8, sz, 0, v === 0 ? -sz * 0.055 : v === 1 ? -sz * 0.12 : -sz * (0.60 + low)], uvr: [cx / 6 + e, cy / 4 + e, (cx + 1) / 6 - e, (cy + 1) / 4 - e], fx: [a, lit, s.ph, (flip ? 1 : 0) + (v === 0 ? 0.012 : v === 1 ? 0.13 : 0.10)] });
       }
       const up = smooth(0.15, 0.6, k);
       for (const p of fixed) {
