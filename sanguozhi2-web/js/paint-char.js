@@ -26,6 +26,8 @@
     吕布: 'lubu', 孙权: 'sunquan', 故国川王: 'gogukcheon', 乙巴素: 'eulpaso', 卑弥呼: 'himiko', 日本武尊: 'yamatotakeru', 轲比能: 'kebineng', 蔡琰: 'caiyan', 安归伽: 'amgoka', 萨迦罗: 'sakara', 赵氏贞: 'trieu',
     范师蔓: 'fanshiman', 胡维色迦: 'huvishka', 鲁德拉布提: 'rudrabhuti', 迦梨迦罗: 'karikala', 龙树: 'nagarjuna', 阿尔达希尔: 'ardashir', 卡尔提尔: 'kartir', 沙伊鲁姆: 'shairum', 巴戴桑: 'bardaisan', 加达拉特: 'gadarat', 阿曼哈利卡: 'amanikhalika',
     塞维鲁: 'severus', 芝诺比娅: 'zenobia', 芬恩: 'fionn', 瓦卢布尔格: 'waluburg',
+    // 早先试画的五位魏将，同样等着重画
+    曹操: 'caocao', 典韦: 'dianwei', 张辽: 'zhangliao', 夏侯惇: 'xiahoudun', 司马懿: 'simayi',
   };
   const ROOT = 'art/ch/', store = new Map(), files = new Map(), reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || !!(SG.Motion && SG.Motion.reduced); } catch (e) { return false; } };
   const keyOf = g => WHO[typeof g === 'string' ? g : g && g.name] || null;

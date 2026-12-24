@@ -53,3 +53,7 @@ Figure and portrait are enough to put a person into the game. The game keeps its
 - 131 famous Chinese officers had no background text in the game. Those texts are new and marked **(new text)**.
 - For the 207 best-known and those 131 officers, look, weapon and pose were written one by one. For the other 920 or so, they were put together from lists for each people and checked for repeats. Change anything that does not fit the story; the background always wins.
 - ★ marks the best-known people.
+
+## For the game chat: putting pictures into the game
+
+`python3 tools/intake.py <folder or zip>` cuts out white backgrounds, fits the figure, works out what moves in the wind (`automask.py`, learned from the 59 painted masks) and writes `art/ch/<id>.js`, `-f.webp`, `-s.webp`. Then copy the printed line into `WHO` in `js/paint-char.js`. If a weapon bends, add a line to `STILL` in `intake.py`.
