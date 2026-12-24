@@ -38,7 +38,7 @@ A man with a spear or a shield who sees a horse come at him stands still, turns 
 ## Balance
 All numbers in `RT.BAL` (`world.js`). `check/win.sh 1 4 "3 7 8 9"`; plans: 3 ram, ladders and tower at once; 7 everything one after the other; 8 stones first, then a manned tower; 9 the guarded trebuchets.
 
-Result with 60,000 men a side, scripted attackers (not a person), four plans, 9 battles each: **defenders win 26 of 36 (72 %)**. A battle lasts 2 to 8 minutes; all 36 came to an end. A quick look at the other two settings (2 battles each): weaker defenders (0.78) won 1, stronger (1.25) both.
+Result with 60,000 men a side, scripted attackers (not a person), four plans, generals of the same level on both sides: **defenders win 43 of 60 (72 %)**: level 1 10 of 12, level 5 10 of 12, level 10 15 of 24, level 20 8 of 12. A battle lasts 2 to 9 minutes. By plan: 3 = 9 of 15, 7 = 14 of 15, 8 = 15 of 15, 9 = 5 of 15: the guarded trebuchets are the attackers' best plan, everything one after the other and stones before the tower hardly ever work. Twelve battles swing by about 13 points either way, so compare at least 36.
 
 **The palace** falls to three men or more who hold the square before it: 10 seconds in an empty city, up to 32 while the whole garrison lives. When the attackers get there, every defender inside comes. **The end:** a side with three men or fewer against twice their strength lays down its arms.
 
@@ -94,7 +94,7 @@ What went wrong once must not come back. Each rule: what holds, why, and what ch
 
 ## F. Generals: levels and skills
 31. **Four skills, five ranks each, one point a level, twenty levels.** At level 20 everybody has everything; until then the player decides. The ultimate can be raised at levels 5, 9, 13, 17 and 20, the others at 1, 3, 5, 7 and 9. Points can be taken back at any time. *Check:* `check/skills.js points` (4,000 random ways of spending).
-32. **The three lesser skills work by themselves, the ultimate is the player's.** A skill goes off only when it is worth it (enough enemies in reach, somebody wounded), never on the march. **R** casts the ultimates of all chosen generals together; holding it shows on the ground where each one strikes. Whoever cannot, says why, and nothing is wasted. *Check:* `check/skills.js cast`, `group`.
+32. **The three lesser skills work by themselves, the ultimate is the player's.** A skill goes off only when it is worth it (enough enemies in reach, somebody wounded); on a plain march only when an enemy is right beside him, and never one that carries him back into the fight. **R** casts the ultimates of all chosen generals together; holding it shows on the ground where each one strikes. Whoever cannot, says why, and nothing is wasted. *Check:* `check/skills.js cast`, `group`.
 33. **A skill obeys the walls like everything else.** A flood breaks at a shut gate, a charge stops before a house, a roar does not reach through stone. Only what comes from the sky (arrows, fire storm, lightning) falls anywhere.
 34. **The movement strikes when the damage is done.** The blow of the body falls exactly on the moment of the effect (`w` in the event `spell`).
 35. **Many hits, one number.** What one blow does to ten men is added up and shown once. The name of an ultimate is written over the place in brush strokes; the lesser skills only show their picture.
@@ -104,4 +104,9 @@ What went wrong once must not come back. Each rule: what holds, why, and what ch
 ## G. Found while adding the skills
 38. **An order outlives a door.** Sent through an open gate that shuts before they are through, the men take the order again for a shut city: an attack means the gate first and then the old goal. *Why:* riders stood before the wall for 49 seconds and did not go in when the gate opened again. *Check:* `check/newcomer.js "climb"`.
 39. **Steering and wall never pull at the same horse.** When the wall has turned a horse aside, its rider does not steer back into it for a third of a second. *Why:* in the gateway horses trembled 30 times a second. *Check:* `check/audit.js`, "shakes horse".
-40. **Nobody starts a battle inside a stone.** After setting up, everyone who stands in something solid is moved to the nearest free place.
+40. **Nobody starts a battle inside a stone.** After setting up, everyone who stands in something solid is moved to the nearest free place, and nobody rests with his shoulder in a wall: who stands still there takes half a step away.
+41. **A horse that cannot turn walks backwards.** In a narrow place with the goal behind him a rider backs out until there is room (at most 1.8 seconds), legs running backwards. *Why:* he ground against the wall and trembled. *Check:* `check/audit.js . 1 3`.
+42. **Hold means standing firm.** Who stands under the order Hold takes 28 % less from the front (`RT.BAL.firm`), on both sides. That makes a gateway worth guarding and gives the button a meaning.
+43. **A retreat needs a head start and a sting.** The men outside turn home before the riders are upon them, and their general uses his skills on the way. *Why:* Xiahou Dun and ten men died in 15 seconds without one blow.
+44. **A lost man must never tie up the plan.** The wounded general outside goes home with his men. *Why:* he stood alone before the open gate for minutes, and because "somebody is still coming home" the garrison never tried another sortie. When a plan waits for something, ask what happens if it never comes.
+45. **After repairing the attackers, measure the balance again.** Rule 38 alone moved the defenders from 70 to about 45 %. When both sides stop making mistakes the numbers have to be found anew. And look at what each general brings: the attackers' skills did four times as much as the defenders'.
