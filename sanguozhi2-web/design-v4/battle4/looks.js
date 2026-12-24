@@ -37,5 +37,14 @@
     bow: { zh: '弓兵', en: 'Archers', role: 'bow', col: { cloth: 0xffffff, cloth2: 0x5c5458, trim: 0xe0b060 }, looks: sold('mbow', { weapon: 'arrow', off: 'bow', lean: 1.1 }, [2, 2, 2]) },
     horse: { zh: '骑兵', en: 'Horsemen', role: 'spear', mount: 1, col: { cloth: 0xffffff, cloth2: 0x4e4238, trim: 0xf0c860 }, looks: sold('mhorse', { weapon: 'lance', ride: 1 }, [3, 1, 3]) }
   };
-  RT.COATS = [[0x8c5430, 0x2a1c18], [0x5a3622, 0x1a1210], [0xa8703c, 0xe0c090], [0x3c302c, 0x141012], [0xc9b8a0, 0x7a6a5a], [0x9a4a2a, 0x3a1a12]];
+  // coats of the common horses: hide, mane, pattern (tools/horse.py)
+  RT.COATS = [[0x8c5430, 0x1c1412, 'bay'], [0x5a3622, 0x15100e, 'bay'], [0xa8622e, 0xd8b888, 'sock'], [0x3a2e2c, 0x141012, 'sock'], [0x8f8c8a, 0x4a4648, 'dapple'], [0x7a4226, 0x2c1a14, 'pinto'], [0xb8925c, 0x241a14, 'dun'], [0x6c6468, 0x1c181a, 'roan']];
+  /* the horses of the great: name, hide, mane, pattern; barding 1 breastplate, 2 armoured all over; mane: length, feather: long hair on the feet, big: size */
+  RT.STEEDS = {
+    guanyu: { zh: '赤兔', en: 'Red Hare', coat: 0x86281a, hair: 0x420c08, pat: 'pure', barding: 1, mane: 1.25, big: 1.05 }, zhangfei: { zh: '玉追', en: 'Jade Chaser', coat: 0x2a262b, hair: 0x100e10, pat: 'sock', barding: 1, feather: 1, big: 1.05 },
+    zhaoyun: { zh: '照夜玉狮子', en: 'Jade Lion', coat: 0xf0ece6, hair: 0xf4f0ea, pat: 'pure', barding: 1, mane: 1.6 }, machao: { zh: '里飞沙', en: 'Sandstorm', coat: 0xc98f48, hair: 0xf2e4c4, pat: 'sand', barding: 1, mane: 1.3 },
+    liubei: { zh: '的卢', en: 'Dilu', coat: 0x9a9694, hair: 0x3a3638, pat: 'dapple', barding: 1 }, caocao: { zh: '绝影', en: 'Shadowless', coat: 0x241d20, hair: 0x120e10, pat: 'pure', barding: 2 }, xiahoudun: { zh: '铁骢', en: 'Iron Roan', coat: 0x5c5a66, hair: 0x17141a, pat: 'roan', barding: 2 },
+    zhangliao: { zh: '乌云', en: 'Storm Cloud', coat: 0x5a5c66, hair: 0x15141a, pat: 'dapple', barding: 1, mane: 1.2 }, simayi: { zh: '苍狼', en: 'Grey Wolf', coat: 0x8a7c66, hair: 0x181412, pat: 'dun', barding: 1 }, lubu: { zh: '嘶风', en: 'Windhowl', coat: 0x2c1c1e, hair: 0xa81c1c, pat: 'pure', barding: 2, mane: 1.5, big: 1.06 }
+  };
+  for (const k in RT.STEEDS) if (RT.HEROES[k]) Object.assign(RT.HEROES[k].col, { coat: RT.STEEDS[k].coat, mane: RT.STEEDS[k].hair });
 })();
