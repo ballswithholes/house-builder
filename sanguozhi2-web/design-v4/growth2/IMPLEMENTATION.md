@@ -474,6 +474,30 @@ Grades from `materials.json` → `gear`: Uncommon needs smithy 2, 120 g, parts �
 - **Cost** (55 + 15·known)·(1 + 0.08·max(0, cities−3)); one third less if two treaty partners know it.
 - **When paid for:** three cards are drawn (weight 1/(1 + 0.1·known in that school)) + the card kept last time. Take one, keep one, the rest cannot come back for 24 months. **Set the question 命题:** +25 % knowledge, all three from one school.
 - **Insight 融会:** the 18 pairs in `insights`. Knowing both gives a new rule, counts as 1.6 more techniques in both schools, +25 culture, 2 judgement stars. The card shows a half circle that closes when you own the partner.
+
+<!--T:insights-->
+| Insight | Of | Rule |
+|---|---|---|
+| 济民 People first | Fair-price granary + Relief houses | Disasters never lower order |
+| 军屯之制 Army farms | Soldier farms + Supply train | Troops never starve |
+| 水利 Water works | Chain pump + Water bellows | River cities: farms and smithy half a star more |
+| 蚕坊 Silk houses | Mulberry groves + New silk loom | Double crates of cloth |
+| 海上瓷路 Porcelain by sea | Celadon kilns + Star sailing | Wares sold overseas +20 % |
+| 货殖流通 Free flow of goods | Contracts + Warehouses | No glut on the first stop |
+| 钱法 Sound money | Coinage + Salt and iron office | Taxes +10 % |
+| 车同轨 Same tracks | Weights and measures + Relay inns | Goods arrive between your cities within the month |
+| 四夷馆 Hall of tongues | Interpreters + Envoy corps | You see every ruler's wish |
+| 士人之国 A realm of scholars | Provincial schools + Recommendation of talent | Once a year draw four cards |
+| 文质彬彬 Form and substance | Rites and music + Lacquer lines | Culture +20 % |
+| 令典 The complete code | New law code + Paper registers | Ruling costs halved |
+| 弩阵 Wall of bolts | Repeating crossbow + Crossbow corps | Crossbows defend 15 % better |
+| 铁骑 Iron cavalry | Paired stirrups + Horse breeding | Cavalry needs no harness |
+| 攻守之器 Engines of war | Siege engines + Great builders | Walls are built twice as fast |
+| 严军 Strict army | Eight formations + Armour shops | Losses 15 % lower |
+| 江海之利 Lords of the water | Tower ships + River fleet | No risk on the water |
+| 烽驿相望 Beacons and inns | Beacon chains + Escort companies | Escorts clear one bandit lair a year |
+<!--/T-->
+
 - Every technique **changes a rule** (`rule`) and adds a small number (`fx`). In the simulation each is worth `N.learn.school` of its school; in the game use `fx` and `rule`. Implement `fx` keys as Mods (list in the table) and `rule` as named flags `SG.Growth.knows(f, id)` read at one place each.
 
 | `fx` key | Meaning | `fx` key | Meaning |
@@ -939,6 +963,33 @@ They use the same rules, posts, bills and prices; only their choices are simpler
 | gold, food, wood, ore, treasure, horse, officer | as named | risk, price, profit, roadOpen, sea | next caravan: risk, price, share; opens a closed road; ships |
 | know, cult, pres, fav, exp, tradePact | knowledge, culture, prestige, favour, experience, a trade pact | sets, craft, build | equipment; smithy work; building work |
 | order, town, land, ind, foodKeep | city values; food saved from loss | chance, star | what follows happens with this chance; judgement |
+
+<!--T:events-->
+| Id | Card | When | Answers: cost → gain (★ recommended) |
+|---|---|---|---|
+| `share_route` | 同路人 Fellow traveller | a caravan is on the road | ★ Travel together: nothing → rel 8, risk -0.6, profit -0.2<br>Go alone: nothing → nothing |
+| `burnt_library` | 焚余之书 What the fire left | academy 2 | ★ House them in the academy: gold 180 → know 60, cult 30<br>Have them copied and sent around: gold 320 → know 30, rel 4, pres 25<br>Wish him well: nothing → nothing |
+| `runaway_smith` | 逃匠 A master on the run | smithy 2 | Take him in: nothing → sets 25, rel -12, craft 1<br>★ Speak for him to {ruler}: gold 150 → rel 6, sets 12, pres 10<br>Look away: nothing → nothing |
+| `paper_price` | 纸贵 Paper is dear | autumn | ★ Note it down: nothing → crave letters |
+| `herbs` | 求药 Herbs wanted | plague near | ★ Send medicine for nothing: gold 200 → rel 15, fav 1, pres 20<br>Sell at the going price: nothing → gold 240, crave spice<br>We cannot help: nothing → nothing |
+| `sea_envoys` | 海上来客 Guests from the sea | port 2 | ★ Give them a feast: gold 260, food 300 → treasure 1, pres 30, cult 20<br>Buy their cargo: gold 400 → goods 24<br>Let them sail on: nothing → nothing |
+| `timber_raft` | 木排 Timber on the river | summer, river city | ★ Fish it out and give it back: gold 40 → rel 12<br>Fish it out and keep it: gold 40 → wood 160, rel -10<br>Let it drift: nothing → nothing |
+| `new_vein` | 新矿脉 A new vein | camps 2 | ★ Dig around the altar: gold 160, wood 40 → ore 110, order 1<br>Dig straight in: nothing → ore 150, order -7<br>Leave it be: nothing → order 4 |
+| `bridge` | 断桥 The broken bridge | any | ★ Send the builders at once: gold 120, wood 60 → pres 15, rel 6, roadOpen 1<br>Run a ferry and charge for it: wood 30 → gold 160, pres -5<br>Let others mend it: nothing → nothing |
+| `granary_fire` | 仓中鼠患 Rats in the granary | winter, food 5,000 | ★ Stone footings and charcoal: gold 140, wood 40 → foodKeep 1<br>Sell part of it now: food 1500 → gold 180<br>Get some cats: nothing → food -400 |
+| `guild_quarrel` | 行会之争 Guilds at odds | market 2 | ★ Half the street each, with a boundary stone: gold 60 → order 4<br>To the higher bidder: nothing → gold 220, order -4<br>Let them talk: nothing → nothing |
+| `star_reader` | 夜观天象 The star reader | summer, port 2 | Believe it and sail early: nothing → sea 0.25, chance 0.6<br>★ Have it looked into: gold 60 → sea 0.25, chance 0.85<br>Keep to the calendar: nothing → nothing |
+| `orphans` | 流民过境 People on the road | war near | ★ Open the granary: food 900 → town 25, order 3, pres 20, officer 0.2<br>Send them to new land: food 500, gold 120 → land 25, pres 10<br>Soup and a blessing: food 200 → pres 4 |
+| `wager` | 两匹马 Two horses | horse city | Accept, a favour at stake: horse 1 → fav 1, rel 5, chance 0.55<br>★ Race, then give him the horse: horse 1 → rel 14, pres 8<br>Smile and say nothing: nothing → nothing |
+| `copied_seal` | 假印 A forged seal | houses 3 | ★ Follow it to the source: officer 1 → pres 12, gold 150, star 0.4<br>Cut a new seal: gold 90 → nothing<br>Let it pass: nothing → price -0.05 |
+| `snowed_in` | 大雪封山 Snow on the pass | winter, a Stronghold | ★ Let everyone in: food 300 → rel 7, relAll 2, pres 12<br>Let them in, for a fee: nothing → gold 200<br>Keep the gate shut: nothing → nothing |
+| `apprentices` | 学徒满师 Apprentices no more | smithy 3 | ★ Pay for their shops: gold 260 → ind 30, sets 10<br>Keep them one more year: nothing → sets 20, order -2 |
+| `lost_treaty` | 故人之约 An old promise | relation below 0 | ★ Honour it: nothing → rel 18, tradePact 1<br>Offer a new one: gold 120 → rel 10, tradePact 1, fav 0.3<br>It must be a forgery: nothing → nothing |
+| `master_builder` | 老匠人 The master builder | a building site | ★ Ask his advice: gold 100 → build 0.4<br>Ask him to take a pupil: gold 220 → exp 120, craft 1<br>We do it our way: nothing → nothing |
+| `festival_rival` | 两城争灯 Two cities, one festival | spring, market 2 | Make ours grander: gold 300, food 300 → order 5, cult 25, crave food<br>★ Hold it together: gold 160 → rel 10, order 3, cult 12<br>Keep it simple this year: nothing → nothing |
+| `spy_caught` | 拿住细作 A spy is caught | 8 techniques | ★ Send him home with a letter: nothing → rel 6, pres 12<br>Trade him for one of theirs: nothing → know 70, rel -5<br>Lock him up: nothing → rel -8, order 1 |
+| `great_harvest` | 丰年 A year of plenty | autumn, food 8,000 | ★ Buy at a fair price: gold 200 → food 2600, order 4<br>Ship it where it is short: food 2000 → gold 420, rel 6<br>Leave it to the market: nothing → nothing |
+<!--/T-->
 
 Cards needed besides these (rules above): craving with reason, wish, attack warning, trial test, city joins, mishap first card, boon, milestone, refuge, "new system" (old saves). Each has one picture from the existing card art, a title of at most 10 Chinese characters, one sentence, two or three answers with their bill as icons, ★ on one.
 
