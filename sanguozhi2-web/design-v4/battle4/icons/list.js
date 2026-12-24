@@ -29,6 +29,7 @@ module.exports = [
   { n: 't-spear', tone: 'jade', men: [{ m: 'spear', p: [0, 0], yaw: F + 0.55, clip: 'spear.brace' }], cam: { t: [-0.16, 0.40, 0], yaw: 0, pit: 0.03, d: 1.75, fov: 27 } },
   { n: 't-shield', tone: 'blue', men: [{ m: 'shield', p: [0, 0], yaw: F + 0.45, g: 1 }], cam: { t: [0, 0.46, 0], yaw: 0, pit: 0.02, d: 1.45, fov: 27 } },
   { n: 't-horse', tone: 'red', men: [{ m: 'horse', p: [0, 0], yaw: F + 0.62, v: 7, ph: 0.12 }], cam: { t: [-0.10, 0.62, 0], yaw: 0, pit: 0.02, d: 2.25, fov: 27 } },
-  { n: 't-bow', tone: 'amber', men: [{ m: 'bow', p: [0, 0], yaw: F + 0.75, clip: 'a1', t: 0.62 }], cam: { t: [-0.04, 0.46, 0], yaw: 0, pit: 0.02, d: 1.5, fov: 27 } }
+  { n: 't-bow', tone: 'amber', men: [{ m: 'bow', p: [0, 0], yaw: F + 0.75, clip: 'a1', t: 0.62 }], cam: { t: [-0.04, 0.46, 0], yaw: 0, pit: 0.02, d: 1.5, fov: 27 } },
+  { n: 'palace', tone: 'amber', bg: 1, soft: 0.4, at: [22.6, 0.5], men: [], cam: { t: [4.6, 1.75, 0], yaw: PI / 2 - 0.42, pit: 0.10, d: 17, fov: 27 } }
 ];
 for (const [f, deg] of [['line', 0.62], ['column', 0.62], ['wedge', 0.62], ['square', 0.62], ['ring', 0.62]]) module.exports.push({ n: 'f-' + f, tone: 'blue', form: f });
