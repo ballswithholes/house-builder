@@ -1,0 +1,44 @@
+'use strict';
+/* Writes materials.json: materials, recipes, what each unit type needs, buildings, gear recipes, prices, and per city the marks for hides,
+   rattan, horses, camels and elephants (wood and ore marks are in cities.json). Run: node data/build-materials.js */
+const fs = require('fs'), path = require('path'), R = f => JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8')); const C = R('cities.json');
+
+// tier 0 = comes from a city every month, 1 = part, 2 = equipment for 100 men. unit = what one piece on the counter stands for
+const M = [
+  // id, zh, en, tier, unit zh, unit en, marks yield a month, look for the icon
+  ['wood', '木材', 'Timber', 0, '车', 'cartloads', 7, 'three stacked logs, one end lit'], ['ore', '矿石', 'Ore', 0, '筐', 'baskets', 4, 'dark rock with a green vein'],
+  ['hide', '皮革', 'Hides', 0, '捆', 'bundles', 6, 'rolled hide tied with cord'], ['rattan', '藤料', 'Rattan', 0, '捆', 'bundles', 5, 'coil of pale cane'],
+  ['horse', '战马', 'War horses', 0, '群（百匹）', 'herds of 100', 3, 'horse head, facing left'], ['camel', '骆驼', 'Camels', 0, '群（百头）', 'herds of 100', 2, 'camel head'], ['elephant', '战象', 'Elephants', 0, '队（十头）', 'teams of 10', 1, 'elephant head, tusks lit'],
+  ['bar', '铁锭', 'Iron bars', 1, '箱', 'crates', 0, 'two dark bars, one edge bright'], ['shaft', '木杆', 'Shafts', 1, '束', 'bundles', 0, 'bundle of poles'], ['tip', '枪头', 'Spear tips', 1, '匣', 'boxes', 0, 'three leaf-shaped blades'],
+  ['spear', '长枪', 'Spears', 2, '套（百人）', 'sets for 100', 0, 'two crossed spears'], ['bow', '弓箭', 'Bows and arrows', 2, '套（百人）', 'sets for 100', 0, 'bow with one arrow'], ['xbow', '弩机', 'Crossbows', 2, '套（百人）', 'sets for 100', 0, 'crossbow from above'],
+  ['armour', '铠甲', 'Armour', 2, '套（百人）', 'sets for 100', 0, 'lamellar breastplate'], ['rarmour', '藤甲', 'Rattan armour', 2, '套（百人）', 'sets for 100', 0, 'woven round shield'], ['harness', '马铠', 'Horse armour', 2, '套（百人）', 'sets for 100', 0, 'armoured horse head'],
+];
+// out, how many, from what, smithy work, smithy level needed. Parts cost no work of their own: the chain is made in one go
+const RECIPE = { bar: [1, { ore: 2, wood: 1 }, 0, 1], shaft: [2, { wood: 1 }, 0, 1], tip: [2, { bar: 1 }, 0, 1], spear: [1, { shaft: 1, tip: 1 }, 1, 1], bow: [1, { wood: 1, shaft: 1, hide: 1 }, 1, 1], xbow: [1, { wood: 1, bar: 1, shaft: 1 }, 2, 2], armour: [1, { bar: 2, hide: 1 }, 3, 2], rarmour: [1, { rattan: 2 }, 2, 1], harness: [1, { bar: 2, hide: 1 }, 3, 3] };
+// per 100 men. back = share returned when the men change to another type. ids as in js/arms.js
+const UNIT = { inf: { spear: 1 }, legion: { spear: 1, armour: 1 }, cav: { horse: 1, spear: 1, hide: 1 }, arc: { bow: 1 }, nu: { xbow: 1 }, horsearc: { horse: 1, bow: 1 }, cata: { horse: 1, spear: 1, harness: 1 }, camel: { camel: 1, spear: 1 }, xiang: { elephant: 1, spear: 1 }, teng: { rarmour: 1, spear: 1 }, mengshi: { spear: 1, hide: 2 }, mogong: { bow: 2, hide: 1 } };
+const FINE = { inf: { armour: 1 }, legion: { armour: 1 }, cav: { armour: 1 }, arc: { armour: 1 }, nu: { armour: 1 }, horsearc: { harness: 1 }, cata: { armour: 1 }, camel: { armour: 1 }, xiang: { armour: 1 }, teng: { rarmour: 1 }, mengshi: { armour: 1 }, mogong: { armour: 1 } };
+const BUILD = [ // id, zh, en, calling group, level texts
+  ['farm', '农田', 'Farms', 'granary', '收成', 'harvest'], ['market', '市场', 'Market', 'emporium', '税收、货箱、商队', 'taxes, crates, caravans'], ['acad', '书院', 'Academy', 'learning', '学识', 'knowledge'], ['temple', '庙宇', 'Temple', 'learning', '文化、民心', 'culture, support'], ['smith', '铁匠铺', 'Smithy', 'forge', '军械、造价', 'equipment, cheaper building'], ['camp', '林场矿山', 'Camps', 'forge', '木材、矿石', 'timber, ore'], ['wall', '城墙', 'Walls', 'stronghold', '城防', 'defence'], ['port', '港口', 'Port', 'harbour', '船运、关税', 'ships, tolls'], ['house', '民居', 'Houses', null, '城中余地、乡勇', 'room, militia']];
+const CALL = [['granary', '粮仓', 'Granary', 'farm', 'temple', ['forge', 'stronghold']], ['emporium', '商都', 'Emporium', 'market', 'port', ['granary', 'harbour']], ['learning', '学府', 'Seat of learning', 'acad', 'temple', ['granary', 'emporium']], ['forge', '百工', 'Forge', 'smith', 'camp', ['harbour', 'learning']], ['stronghold', '雄关', 'Stronghold', 'wall', 'smith', ['forge', 'granary']], ['harbour', '海港', 'Harbour', 'port', 'market', ['emporium', 'forge']]];
+// gear: smithy level, gold, materials; slot decides the first material. Finds, uniqueness and stats stay with js/items.js
+const SLOT = { weapon: { bar: 1, shaft: 1 }, offhand: { bar: 1, hide: 1 }, armour: { bar: 2, hide: 1 }, helmet: { bar: 1, hide: 1 }, mount: { horse: 1, hide: 1 }, treasure: { wood: 1, hide: 1 } }, GRADE = [['uncommon', '精良', 'Uncommon', 2, 120, 3, 0, 1], ['rare', '稀有', 'Rare', 3, 350, 8, 0, 2], ['epic', '史诗', 'Epic', 4, 900, 20, 1, 4], ['legendary', '传说', 'Legendary', 5, 3000, 40, 3, 8]];
+
+// ---- raw content of one piece, prices, cost of 100 men
+const raw = {}; const flat = (id, n = 1, out = {}) => { const r = RECIPE[id]; if (!r) { out[id] = +((out[id] || 0) + n).toFixed(3); return out; } for (const k in r[1]) flat(k, n * r[1][k] / r[0], out); return out; };
+const BUY = { wood: 2.4, ore: 4.8, hide: 6, rattan: 5, horse: 45, camel: 40, elephant: 170 }, value = o => Object.entries(o).reduce((s, [k, n]) => s + BUY[k] * n, 0);
+for (const m of M) raw[m[0]] = flat(m[0]); const price = id => { const r = RECIPE[id]; return +(value(raw[id]) * (r ? 1.15 : 1) + (r ? r[2] * 2 : 0)).toFixed(1); };
+const materials = Object.fromEntries(M.map(m => [m[0], { zh: m[1], en: m[2], tier: m[3], unit: { zh: m[4], en: m[5] }, perMark: m[6] || undefined, buy: price(m[0]), sell: +(price(m[0]) * .5).toFixed(1), raw: m[3] ? raw[m[0]] : undefined, icon: m[7] }]));
+const sum = o => { const s = {}; for (const k in o) for (const [r, n] of Object.entries(flat(k, o[k]))) s[r] = +((s[r] || 0) + n).toFixed(2); return s; };
+const units = Object.fromEntries(Object.keys(UNIT).map(k => [k, { needs: UNIT[k], fine: FINE[k], raw: sum(UNIT[k]), draft: 5 }]));
+
+// ---- marks per city
+const marks = {}; for (const k in C) { const c = C[k], cu = c.culture, g = c.good, beast = g.kind === 'beast', horse = /马|骏|驹/.test(g.zh) || /horse|steed|pon(y|ies)/i.test(g.en); const w = {};
+  w.hide = Math.min(3, (['steppe', 'sarmatian'].includes(cu) ? 2 : 1) + (beast || /皮|革|hide|leather|fur/i.test(g.zh + g.en) ? 1 : 0));
+  w.horse = horse ? 3 : ['steppe', 'sarmatian'].includes(cu) ? 2 : ['hebei', 'west'].includes(c.sub) || ['persia', 'kushan', 'tarim'].includes(cu) ? 1 : 0;
+  w.camel = /驼|camel/i.test(g.zh + g.en) ? 3 : cu === 'arab' ? 2 : ['tarim', 'moor'].includes(cu) || cu === 'africa' ? 1 : 0; w.elephant = /象|elephant|ivory/i.test(g.zh + g.en) ? 2 : ['india', 'seasia'].includes(cu) ? 1 : k === 'yunnan' ? 1 : 0;
+  w.rattan = c.sub === 'nanzhong' || ['nanman', 'yi', 'seasia'].includes(cu) ? 2 : c.sub === 'jiangdong' || c.region === 'south' ? 1 : 0; marks[k] = Object.fromEntries(Object.entries(w).filter(x => x[1])); }
+
+const out = { about: 'materials, recipes, units, buildings, callings, gear; marks = monthly output marks per city (× perMark). raw = everything broken down to what cities give', materials, recipes: Object.fromEntries(Object.entries(RECIPE).map(([k, r]) => [k, { makes: r[0], from: r[1], work: r[2], smithy: r[3] }])), units, convert: { back: 0.5, animalsBack: 0.9, trainLoss: 20 }, buildings: Object.fromEntries(BUILD.map(b => [b[0], { zh: b[1], en: b[2], call: b[3], gives: { zh: b[4], en: b[5] } }])), callings: Object.fromEntries(CALL.map(c => [c[0], { zh: c[1], en: c[2], main: c[3], kin: c[4], fedBy: c[5] }])), gear: { slots: SLOT, grades: Object.fromEntries(GRADE.map(g => [g[0], { zh: g[1], en: g[2], smithy: g[3], gold: g[4], times: g[5], treasures: g[6], months: g[7] }])) }, marks };
+fs.writeFileSync(path.join(__dirname, 'materials.json'), JSON.stringify(out, null, 0).replace(/("(?:about|materials|recipes|units|convert|buildings|callings|gear|marks)":)/g, '\n$1').replace(/(\},)("[a-z0-9_]+":\{)/gi, '$1\n $2'));
+const cnt = k => Object.values(marks).filter(m => m[k]).length; console.log('materials.json', Object.keys(marks).length, 'cities | horses', cnt('horse'), 'camels', cnt('camel'), 'elephants', cnt('elephant'), 'rattan', cnt('rattan')); if (process.argv.includes('--md')) { for (const [k, u] of Object.entries(units)) console.log(`| ${k} | ${Object.entries(u.needs).map(([a, b]) => `${b} ${materials[a].en.toLowerCase()}`).join(', ')} | ${Object.entries(u.raw).map(([a, b]) => `${b} ${materials[a].en.toLowerCase()}`).join(', ')} |`); for (const m of M) console.log(`| \`${m[0]}\` | ${m[1]} | ${m[2]} | ${m[4]} / ${m[5]} | ${RECIPE[m[0]] ? Object.entries(RECIPE[m[0]][1]).map(([a, b]) => `${b} ${a}`).join(' + ') + ` → ${RECIPE[m[0]][0]}` : `${m[6]} × mark`} | ${RECIPE[m[0]] ? RECIPE[m[0]][2] : '–'} | ${RECIPE[m[0]] ? RECIPE[m[0]][3] : '–'} | ${materials[m[0]].buy} / ${materials[m[0]].sell} |`); }

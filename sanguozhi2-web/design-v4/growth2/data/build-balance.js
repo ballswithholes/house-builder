@@ -99,6 +99,7 @@ base | 1.5 | knowledge a month every realm gets
 pact | 1.5 | per treaty partner, up to 4
 patron | [9, 6] | gold per knowledge bought, most a month per scholar in post
 school | [0.035, 0.022, 0.025, 0.05, 0.022] | worth of one technique in the sim: harvest, sale price, taxes and prices, relations and order, troop quality
+ask | [1.25, 0.5] | setting the question 命题: the three cards come from one school of your choice; the technique then costs this much more; in the sim, how often a careful player uses it to finish a pair (experts always)
 insight | [1.6, 25] | an insight counts as this many techniques in both schools; culture
 away | 24 | months until a card you let go can come back`,
 deal: `Diplomacy
@@ -116,9 +117,9 @@ hire | [12, 7000, 1200] | gold per 100 hired men, most, more per trading house
 tribute | [12, 0.10, 0.4] | months, share of a year's income, dearer each time`,
 army: `Soldiers
 men | [900, 34] | men an officer leads: 900 + 34 × War (the battle design has its own formula)
-banners | [6, 0.4] | officers who may lead troops: base, per city; the rest lead nobody
+banners | [8, 0.14] | officers who may lead troops: base, per city; the rest lead nobody
 civil | 0.35 | share led by an officer in a civil post
-guard | [1000, 0.25] | town guard per city, more per wall level
+guard | [1300, 0.3] | town guard per city, more per wall level
 set | [1, 1, 5] | one equipment set for 100 men in the sim: wood, ore; gold to draft them
 elite | [3, 0.20] | sets to turn 100 men into heavy troops, quality when all are heavy
 pay | [9000, 1500, 9] | men free of pay: base, per city; gold per 1,000 beyond
@@ -126,9 +127,9 @@ pin | [900, 1500, 24] | men tied down per city beyond the 3rd, per freshly taken
 food | 40 | men per food a month (as today)
 far | [0.03, 0.25] | attack strength lost per city beyond the 6th (long supply), at most
 wear | [0.22, 0.45] | losses of an attack: won, lost
-home | [0.92, 0.12, 21000] | defender behind walls: base factor, more for the last two cities, most men in one city
+home | [0.93, 0.12, 21000] | defender behind walls: base factor, more for the last two cities, most men in one city
 war | [0.075, 0.014, 0.28, 0.10] | chance a month to look for a war: conquering ruler, others, conquering player, balanced player
-tactics | [1, 0.9, 1.1, 1.38, 1.55] | in the sim only: how well the player fights the battles (idle, random, casual, careful, expert); half of it when defending
+tactics | [1, 0.9, 1.1, 1.34, 1.48] | in the sim only: how well the player fights the battles (idle, random, casual, careful, expert); half of it when defending
 submit | [0.08, 2.2, 0.03] | from the second milestone of arms on, a neighbour with one or two cities gives in: chance a month, how much stronger you must be, chance at the first milestone
 hate | 12 | relations lost with everybody after an attack without just cause`,
 work: `Great undertakings 伟业, where a rich realm puts its gold
@@ -160,48 +161,51 @@ held | 1.5 | an attack beaten off
 just | 1.5 | a just war won
 lair | 0.8 | a lair cleared`,
 hands: `Two hands 文武相济
-step | 5 | civil and martial stars needed on both sides for each step
-gain | 0.035 | everything the realm yields, per step
-max | 5 | steps`,
+step | 4 | civil and martial stars needed on both sides for each step
+gain | 0.07 | everything the realm yields, per step
+max | [1, 3, 5, 5] | most steps by the best milestone reached on a road of peace (none, first, second, third)`,
 road: `Roads to victory
-arms | [0.18, 0.40, 0.6667] | share of the cities of the known world
-trade | [3000, 16000, 58000] | trade profit
+arms | [0.16, 0.40, 0.6667] | share of the cities of the known world
+trade | [3000, 18000, 88000] | trade profit
 tradeHouses | [2, 5, 8] | trading houses
 tradeRegions | [2, 4, 6] | regions reached
 tradeStake | [6000, 4] | the Great Fair: gold, treasures
 learn | [7, 13, 19] | techniques
 learnInsight | [1, 2, 4] | insights
-learnCulture | [200, 650, 1250] | culture
+learnCulture | [200, 550, 900] | culture
 learnStake | [4000, 800, 500] | the Great Work: gold, wood, ore
 bind | [2, 4, 5] | treaties
-bindFavour | [1, 5, 10] | favours earned in total
-bindVotes | [0, 0.35, 0.6] | share of votes
+bindFavour | [1, 4, 7] | favours earned in total
+bindVotes | [0, 0.33, 0.55] | share of votes
 bindOrder | [0, 68, 72] | mean order
-bindPrestige | [0, 500, 1400] | prestige
+bindPrestige | [0, 400, 850] | prestige
 join | [200, 62, 50, 0.012] | a neighbouring city asks to join: prestige, own order, its order below, chance a month (twice for one taken by force in the last three years)
 bindStake | 4000 | the Assembly: gold
-both | [1, 2] | Restoration: milestone of arms, milestone of one peaceful road
-bothMerit | [10, 14] | merits of war and of peace needed (merits are the stars of good judgement, counted by side)
-bothStake | 5000 | the Restoration: gold
+both | [0.27, 2, 0.5] | Restoration: share of the known world's cities that follow you, milestone of one peaceful road, how much a treaty partner's city counts
+bothMerit | [8, 14] | merits of war and of peace needed (merits are the stars of good judgement, counted by side)
+bothStake | 6000 | the Restoration: gold
 hold | [12, 15, 12, 12] | months of trial: trade, learning, kingly, restoration
-expect | [1.5, 1.2, 1.0, 0.85, 0.72] | what the world expects by difficulty step 1–5: profit, culture, favours and prestige asked are multiplied by it
+expect | [3.4, 2.7, 1.65, 1.22, 0.9] | what the world expects by difficulty step 1–5: profit, culture, favours and prestige asked are multiplied by it
 quiet | [24, 6] | months without an unjust attack, after a just war
 perk | 0.05 | each milestone: more of what the road lives from
 stake | [0, 2500, 7000] | gold each milestone costs when it is celebrated (from the first to the third)
 single | 0.04 | third milestone of a road whose holder never attacked without cause: one more step`,
 trial: `The Year of Trial
 tests | 4 | tests in the year
-need | [1.15, 0.45] | readiness asked: least, spread
+need | [1.22, 0.5] | readiness asked: least, spread
 warn | 3 | months of warning before each
 favour | 0.2 | readiness one favour adds
 gold | [2.5, 0.15] | months of income for one purchase, readiness it adds
+prep | [0.35, 0, 0.1, 0.3, 0.6, 1] | readiness a fitting officer adds by preparing an announced test for its three months; in the sim, share of it the five players reach
 treasure | 0.2 | readiness a treasure adds
 delay | 3 | months lost by a failed test
 fails | 2 | failed tests that end the trial
 spokes | [0, 0, 0, 4, 5] | in the sim: spokes of the readiness wheel (of 7) a player waits for before proclaiming (idle, random, casual, careful, expert)
 again | 18 | months before another try`,
 rival: `Rivals (Normal)
-dither | 0.025 | chance a month that a ready rival proclaims
+turn | [96, 0.12] | in the sim: from this month on an expert changes to another road that is this much nearer
+first | 90 | months before any rival may proclaim
+dither | 0.035 | chance a month that a ready rival proclaims
 hold | 1.5 | length of its trial
 hinder | [300, 0.55, 3] | gold of hindering it once a season, chance it works, months it costs the rival
 eager | [0, 0.2, 0.5, 0.8, 1] | in the sim: how often a player hinders when possible`,
