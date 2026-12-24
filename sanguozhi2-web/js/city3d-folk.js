@@ -95,7 +95,7 @@ void main() {
   // ---------------------------------------------------------------- 谁在哪里做什么 --
   function cast(T, lv, seed, lean) {
     let sd = (seed % 2147483646) + 77; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, RR = (a, b) => a + (b - a) * rnd(), W = SG.City3D.W, L = [], H = T.H; for (let i = 0; i < 6; i++) rnd();
-    const ways = T.ways.map(w => Object.assign(way(w.l, w.y), w)), tot = ways.reduce((a, w) => a + w.T * w.k, 0), big = Math.max(lv.houses, lv.trade), n = Math.round([30, 48, 66][big - 1] * (lean ? 0.5 : 1));
+    const ways = T.ways.map(w => Object.assign(way(w.l, w.y), w)), tot = ways.reduce((a, w) => a + w.T * w.k, 0), big = Math.max(lv.houses, lv.trade), n = Math.round([48, 78, 108][big - 1] * (lean ? 0.5 : 1));
     const LOOK = [[MAN, 'walk'], [WOMAN, 'walk'], [TRADER, 'walk'], [FARMER, 'yoke', 'yoke'], [WOMAN, 'head', 'basket'], [ELDER, 'walk'], [MAN, 'pack', 'pack'], [WOMAN, 'shade', 'parasol'], [MAN, 'push', 'cart'], [FARMER, 'walk'], [TRADER, 'pack', 'pack'], [MAN, 'walk']];
     const walker = (w, look, o) => L.push(Object.assign({ c: look[0], pose: look[1], tool: look[2], w, s: rnd() * w.T, dir: rnd() < 0.5 ? 1 : -1, v: look[1] === 'push' ? 0.030 : look[0] === ELDER ? 0.026 : RR(0.034, 0.043), off: RR(0.25, 0.95) * w.w * 0.5, ph: rnd() * 6, h: RR(0.0485, 0.0535) * (look[0] === WOMAN ? 0.95 : 1) }, o));
     for (let i = 0; i < n; i++) { let r = rnd() * tot, w = ways[0]; for (const x of ways) { r -= x.T * x.k; if (r <= 0) { w = x; break; } } let k = LOOK[(i * 5 + (rnd() * 3 | 0)) % LOOK.length]; if (k[1] === 'push' && !w.big) k = LOOK[0]; walker(w, k); }
@@ -104,6 +104,8 @@ void main() {
     for (const [x, z, yaw] of T.stalls) { stand([TRADER, WOMAN, MAN][rnd() * 3 | 0], 'talk', x - sin(yaw) * 0.022, z - cos(yaw) * 0.022, yaw); if (rnd() < 0.8) { const e = RR(-0.05, 0.05), d = RR(0.075, 0.10); stand([WOMAN, MAN, ELDER, WOMAN][rnd() * 4 | 0], 'talk', x + sin(yaw) * d + cos(yaw) * e, z + cos(yaw) * d - sin(yaw) * e, yaw + PI + RR(-0.4, 0.4)); } }
     // 街角说话的
     for (const [x, z] of T.chat) { const a = rnd() * 6.28, m = rnd() < 0.4 ? 3 : 2; for (let i = 0; i < m; i++) { const b = a + i * 2 * PI / m; stand([MAN, WOMAN, ELDER, TRADER, FARMER][rnd() * 5 | 0], 'talk', x + sin(b) * 0.026, z + cos(b) * 0.026, b + PI); } }
+    // 广场上追着跑的孩子
+    for (const [c, r] of T.play || []) { const w = Object.assign(way(Array.from({ length: 13 }, (_, i) => [c[0] + sin(i / 6 * PI) * r, c[1] + cos(i / 6 * PI) * r * 0.8])), { w: 0.02, loop: 1 }), s0 = rnd() * w.T; for (let i = 0; i < (lean ? 2 : 3); i++) walker(w, [i & 1 ? WOMAN : MAN, 'walk'], { s: s0 - i * 0.055, dir: 1, v: 0.072, h: 0.032 + 0.003 * i, off: 0.004 * i }); }
     // 田里
     const f = T.field, at = (s, t) => { const a = [mix(f[0][0], f[1][0], s), mix(f[0][1], f[1][1], s)], b = [mix(f[3][0], f[2][0], s), mix(f[3][1], f[2][1], s)]; return [mix(a[0], b[0], t), mix(a[1], b[1], t)]; };
     for (let i = 0; i < 2 + lv.farm * 2; i++) { const p = at(RR(0.12, 0.9), [0.30, 0.62, 0.46, 0.78, 0.18, 0.55, 0.70, 0.36][i]); stand(i % 4 === 3 ? WOMAN : FARMER, i % 3 === 2 ? 'pick' : 'hoe', p[0], p[1], RR(-0.6, 0.6) + (i & 1 ? 1.3 : -1.2), i % 3 === 2 ? {} : { tool: 'hoe' }); }

@@ -131,7 +131,7 @@ vec3 cityTone( vec3 c, vec2 s ) {
     let port = null; const wet = (x, y) => { const g = C.to(x, y); return L.waterDist(g[0], g[1]); };
     if (where.dock && C.best) {
       const a = Math.PI * 0.80; let r = RT * 0.8; while (r < 7 && wet(S0[0] + Math.cos(a) * r * EX, S0[1] + Math.sin(a) * r) > -0.02) r += 0.04;
-      if (r < 5) { const big = C.best.kind === 'sea', P = PT[style], b = P[big ? 0 : 1], w = big ? 2.5 : 1.5, h = w * b[3] / b[2], x = S0[0] + Math.cos(a) * r * EX - w * 0.20, y = S0[1] + Math.sin(a) * r + (big ? 0.35 : 0.12), q = warp(x, 0, y); port = { big, x, y, r, kind: C.best.kind }; const t = await tex(A, 'port-' + style, { pre: true, mip: true }); group.add(port.card = cards([{ p: [q[0], q[1] - 0.012, q[2]], w: w * q[3], h: h * q[3], box: b }], t, P[2], { order: -11, name: 'CityPort', tint, fog: near, melt: 0.05, snow: season === 3 && !warm ? cold * 0.5 : 0 })); }
+      if (r < 5) { const big = C.best.kind === 'sea', P = PT[style], b = P[big ? 0 : 1], w = big ? 2.5 : 1.5, h = w * b[3] / b[2], x = S0[0] + Math.cos(a) * r * EX - w * 0.20, y = S0[1] + Math.sin(a) * r + (big ? 0.35 : 0.12), q = warp(x, 0, y); port = { big, x, y, r, kind: C.best.kind, sx: S0[0] + Math.cos(a) * r * EX, sy: S0[1] + Math.sin(a) * r, real: !!SG.City3D }; const t = await tex(A, 'port-' + style, { pre: true, mip: true }); group.add(port.card = cards([{ p: [q[0], q[1] - 0.012, q[2]], w: w * q[3], h: h * q[3], box: b }], t, P[2], { order: -11, name: 'CityPort', tint, fog: near, melt: 0.05, snow: season === 3 && !warm ? cold * 0.5 : 0 })); }
     }
     land.port = port;
 
@@ -144,11 +144,16 @@ vec3 cityTone( vec3 c, vec2 s ) {
     const shipM = ships.length ? cards(ships.map(s => ({ p: [0, 0, 0], w: s.h * s.box[2] / s.box[3], h: s.h, box: s.box, bob: 1, foot: 0.05 })), tH, SS, { order: -10, name: 'CityShips', tint, fog: near }) : null; if (shipM) group.add(shipM);
 
     // ---- 路：图上通到这座城的几条 ----
-    if (L.meta.roads) {
-      const R = L.roads || (L.roads = Object.fromEntries(Object.entries(L.meta.roads).map(([k, a]) => [k, Q.curve(a, 0.45)]))), P = [], W = [], E = [], I = [];
+    if (L.meta.roads || port) {
+      const R = !L.meta.roads ? {} : L.roads || (L.roads = Object.fromEntries(Object.entries(L.meta.roads).map(([k, a]) => [k, Q.curve(a, 0.45)]))), P = [], W = [], E = [], I = [];
       for (const k in R) {
         const r = R[k], a = r[0], b = r[r.length - 1], da = Math.hypot(a[0] - where.x, a[1] - where.y), db = Math.hypot(b[0] - where.x, b[1] - where.y); if (Math.min(da, db) > 1.6) continue;
-        const line = (da < db ? r : r.slice().reverse()).slice(0, 90).map(p => C.from(p[0], p[1])).filter(p => p[1] > -1.5 && Math.hypot((p[0] - S0[0]) / EX, p[1] - S0[1]) > RT * 0.86), o = P.length / 3; let s = 0;
+        const line = (da < db ? r : r.slice().reverse()).slice(0, 90).map(p => C.from(p[0], p[1])).filter(p => p[1] > -1.5 && Math.hypot((p[0] - S0[0]) / EX, p[1] - S0[1]) > RT * 0.86); strip(line);
+      }
+      // 城到码头也有一条路
+      if (port) { const a = [S0[0] + (port.sx - S0[0]) * RT * 0.86 / port.r, S0[1] + (port.sy - S0[1]) * RT * 0.86 / port.r], b = [port.sx, port.sy], line = []; for (let i = 0; i <= 14; i++) { const t = i / 14, w = Math.sin(t * Math.PI) * 0.09 * Math.sin(t * 5 + 1); line.push([a[0] + (b[0] - a[0]) * t * 0.97 - (b[1] - a[1]) * w, a[1] + (b[1] - a[1]) * t * 0.97 + (b[0] - a[0]) * w]); } strip(line); }
+      function strip(line) {
+        const o = P.length / 3; let s = 0;
         const pts = []; for (let i = 0; i < line.length; i++) { const q = pts[pts.length - 1]; if (!q || Math.hypot(line[i][0] - q[0], line[i][1] - q[1]) > 0.10) { if (q) { const m = Math.min(8, Math.ceil(Math.hypot(line[i][0] - q[0], line[i][1] - q[1]) / 0.22)); for (let z = 1; z < m; z++) pts.push([q[0] + (line[i][0] - q[0]) * z / m, q[1] + (line[i][1] - q[1]) * z / m]); } pts.push(line[i]); } }
         pts.forEach((p, i) => { const u = pts[Math.max(0, i - 1)], v = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1, nx = -(v[1] - u[1]) / l * 0.062, ny = (v[0] - u[0]) / l * 0.062; if (i) s += Math.hypot(p[0] - u[0], p[1] - u[1]); for (const e of [-1, 1]) { const x = p[0] + nx * e, y = p[1] + ny * e, h = Math.max(0.004, up(x, y)) + 0.006, q = warp(x, h, y); P.push(q[0], q[1], q[2]); W.push(x, h, -y); E.push(e, s); } if (i) { const q = o + i * 2; I.push(q - 2, q - 1, q, q, q - 1, q + 1); } });
       }
@@ -164,12 +169,12 @@ void main() { tP = vec2( vW.x, - vW.z ); tX = dFdx( tP ); tY = dFdy( tP ); vec4 
       const T = [], N = fine ? 15000 : 6000, cap = fine ? 5200 : 2000, X = port;
       // 画家看不见的那半圈：转到背后时才用得上
       if (round) for (let i = 0; i < N * 1.6 && T.length < cap; i++) {
-        const a = rnd() * Math.PI * 2, q = 1 + 9 * Math.pow(rnd(), 1.7), R = C.rim(Math.cos(a), Math.sin(a)), r = R * 0.98 * q, x = S0[0] + Math.cos(a) * r * EX, y = S0[1] + Math.sin(a) * r, k = rnd(); if (seen(x, y)) continue; const g = C.to(x, y), sd = L.waterDist(g[0], g[1]); if (sd < 0.05) continue; if (X && Math.abs(x - X.x) < (X.big ? 1.1 : 0.7) && Math.abs(y - X.y) < 0.5) continue;
+        const a = rnd() * Math.PI * 2, q = 1 + 9 * Math.pow(rnd(), 1.7), R = C.rim(Math.cos(a), Math.sin(a)), r = R * 0.98 * q, x = S0[0] + Math.cos(a) * r * EX, y = S0[1] + Math.sin(a) * r, k = rnd(); if (seen(x, y)) continue; const g = C.to(x, y), sd = L.waterDist(g[0], g[1]); if (sd < 0.05) continue; if (X && (Math.abs(x - X.x) < (X.big ? 1.1 : 0.7) && Math.abs(y - X.y) < 0.5 || Math.hypot(x - X.sx, y - X.sy) < (X.big ? 0.95 : 0.6))) continue;
         const f = Q.flora(L, g[0], g[1], k, Math.max(sd, 0.43)), p = f[0] < 0.05 ? f[0] * 3.2 : Math.min(1, f[0] * 1.5); if (rnd() > p) continue; const s = f[2] * (0.085 + 0.015 * Math.max(0, r - 3)) * (0.75 + 0.5 * rnd()); T.push([x, up(x, y) - 0.004, -y, s, f[1], Math.min(1, L.at('c', 2, g[0], g[1]) * 2)]);
       }
       else for (let i = 0; i < N && T.length < cap; i++) {
         const v = 0.19 + 1.18 * Math.pow(rnd(), 1.25), z = A.KD / (v - A.VH), u = -0.62 + 2.24 * rnd(), k = rnd(), x = (u - 0.5) * A.AS / A.F * z, y = (z * cT - A.CH * 0 + (0.5 - v) / A.F * z * sT); if (z > 26) continue;
-        const d = away(x, y); if (d < 14) continue; const g = C.to(x, y), sd = L.waterDist(g[0], g[1]); if (sd < 0.05) continue; if (X && Math.abs(x - X.x) < (X.big ? 1.1 : 0.7) && Math.abs(y - X.y) < 0.5) continue;
+        const d = away(x, y); if (d < 14) continue; const g = C.to(x, y), sd = L.waterDist(g[0], g[1]); if (sd < 0.05) continue; if (X && (Math.abs(x - X.x) < (X.big ? 1.1 : 0.7) && Math.abs(y - X.y) < 0.5 || Math.hypot(x - X.sx, y - X.sy) < (X.big ? 0.95 : 0.6))) continue;
         const f = Q.flora(L, g[0], g[1], k, Math.max(sd, 0.43)), p = f[0] < 0.05 ? f[0] * 3.2 : Math.min(1, f[0] * 1.5); if (rnd() > p) continue;
         const h = up(x, y), s = f[2] * (0.078 + 0.016 * Math.max(0, z - 2)) * (0.75 + 0.5 * rnd()), w = warp(x, h - 0.004, y); T.push([w[0], w[1], w[2], s * w[3], f[1], Math.min(1, L.at('c', 2, g[0], g[1]) * 2)]);
       }

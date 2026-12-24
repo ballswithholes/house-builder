@@ -336,24 +336,6 @@ void main() { float r = length( q ), w = fwidth( r ), o = 1.0 - smoothstep( 1.0 
   gl_FragColor = vec4( k * o * a, o * a ); }`, Object.assign({}, BLEND, { depthTest: false }), { a: { value: 0 }, px: { value: 1 } }));
     m.frustumCulled = false; m.renderOrder = 8; m.name = 'PmDots'; m.visible = false; return m;
   }
-  // 日光：从日头那一边斜斜照下来的光柱（夜里是淡淡的月光）；军帐里还照出浮尘
-  function raysMesh() {
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
-    const m = new THREE.Mesh(g, shader('uniform float asp; varying vec2 p; void main() { p = position.xy * vec2( asp, 1.0 ); gl_Position = vec4( position.xy, 0.0, 1.0 ); }', `
-uniform vec4 sr; varying vec2 p;
-void main() {
-  vec2 d = p - sr.xy; float L = length( d ), a = atan( d.x, - d.y );
-  float n = texture2D( lZ, vec2( a * 0.78 + sr.w, pmT * 0.0040 ) ).r * 0.60 + texture2D( lZ, vec2( a * 1.90 - sr.w * 1.6 - pmT * 0.0012, 0.37 + pmT * 0.0026 ) ).r * 0.40;
-  float b = smoothstep( 0.44, 0.70, n ) * ( 0.62 + 0.62 * texture2D( lZ, vec2( a * 0.36 + 0.5, L * 0.045 - pmT * 0.003 ) ).g ), f = exp( - max( 0.0, L - 1.0 ) * 0.34 ), side = dot( p, normalize( sr.xy ) );
-  float r = sr.z * ( b * f * 0.95 + 0.34 * ( 1.0 - 0.8 * pmWar ) * pow( smoothstep( -1.6, 2.3, side ), 2.0 ) ), k = sr.z * 0.16 * smoothstep( 0.6, -1.8, side ) * ( 1.0 - 0.6 * b );
-  if ( pmWar > 0.02 ) {
-    vec2 q = p * 8.0 + vec2( pmT * 0.07, - pmT * 0.045 ), id = floor( q ); vec4 h = texture2D( lZ, id * 0.1373 + 0.031 ); q = fract( q ) - 0.5 - ( h.gb - 0.5 ) * 0.7;
-    r = r * ( 1.0 + 0.35 * pmWar ) + pmWar * sr.z * b * f * smoothstep( 0.045 + 0.05 * h.a, 0.0, length( q ) ) * ( 0.5 + 0.5 * sin( pmT * ( 0.5 + h.r ) + h.g * 40.0 ) ) * 0.8;
-  }
-  gl_FragColor = vec4( pmSunC * r, k );
-}`, Object.assign({}, BLEND, { depthTest: false }), { sr: { value: new THREE.Vector4(-1.5, 1.4, 0, 0) }, asp: { value: 1.78 } }));
-    m.frustumCulled = false; m.renderOrder = 9.5; m.name = 'PmRays'; return m;
-  }
   // 天下之外：一片云雾
   function beyond(over) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), shader('varying vec3 vW; void main() { vW = ( modelMatrix * vec4( position, 1.0 ) ).xyz; gl_Position = projectionMatrix * viewMatrix * vec4( vW, 1.0 ); }', `
@@ -417,6 +399,8 @@ void main() {
   }
 
   // ================================================================ 主体 ==
+  // 春夏秋冬：日头多斜、日光什么颜色、空气什么调子
+  const SLANT = [[1.0], [0.88], [1.04], [1.16]], SUNC = [[1, 0.87, 0.62], [1, 0.91, 0.68], [1, 0.77, 0.44], [1, 0.92, 0.80]], AIR = [[1.0, 1.01, 0.985], [1.02, 1.01, 0.965], [1.03, 0.99, 0.93], [0.97, 1.0, 1.045]];
   const PM = {
     U, ready: false, m: 0, want: 0, _map: null, _turn: null, _h: 45, _sel: -1, _hov: -1, _glow: 0, _hg: 0, _cbs: [], REG,
     get active() { const r = this._map && this._map.root; return !!(this.ready && r && r.visible && r.parent); },
@@ -493,7 +477,7 @@ void main() {
       this._plan = plan(map); this.life = lifeMesh(this._tx.life); g.add(this.life);
       // 旗：立在城的右后角
       this.flags = flagMesh(this._order.map(id => { const t = this._towns.get(id); return { x: t.x + t.size * 0.78, y: t.y, z: t.z - t.size * 0.62, s: t.size * 0.62 }; })); g.add(this.flags);
-      this.dots = dotMesh(this._order.map(id => this._towns.get(id))); g.add(this.dots); g.add(beyond()); this.rays = raysMesh(); g.add(this.rays); this._sun = null;
+      this.dots = dotMesh(this._order.map(id => this._towns.get(id))); g.add(this.dots); g.add(beyond()); this._sun = null;
       // 拉到最远：云散开，露出摆着这座沙盘的军帐
       if (SG.WarRoom) { this.war = SG.WarRoom.build(L, SHEET.big ? 'world' : 'china'); this.cover = beyond(true); this.cover.visible = false; g.add(this.war.group, this.cover); this._warT = 0; }
       if (SG.G) this.owners(SG.G);
@@ -502,7 +486,7 @@ void main() {
     },
     detach() {
       if (!this._map) return;
-      this.ready = false; this._map = null; this.flags = this.dots = this.rays = null; this.war = this.cover = null; this._warAsk = false; U.pmWar.value = 0; if (this.scene) { this.scene.dispose(); this.scene = null; }
+      this.ready = false; this._map = null; this.flags = this.dots = null; this.war = this.cover = null; this._warAsk = false; U.pmWar.value = 0; if (this.scene) { this.scene.dispose(); this.scene = null; }
       if (this._depth) { this._depth.dispose(); this._depth = null; } if (this._portDepth) { this._portDepth.dispose(); this._portDepth = null; }
       if (this.group) { if (this.group.parent) this.group.parent.remove(this.group); this.group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.dispose) o.material.dispose(); } }); this.group = null; }
     },
@@ -709,23 +693,20 @@ void main() {
       // 时辰：午后为本色，黄昏偏金，夜里转青蓝
       const h = this._map ? this._map.moodHour : 14, g = Math.max(0, 1 - Math.abs(h - 18) / 2.2, 1 - Math.abs(h - 6) / 1.6) * (1 - 0.6 * n), T = U.pmTint.value;
       // 四季的天光：春清、夏明、秋暖、冬冷
-      const Q = this._sky(h, n, g), E = Q.tint; T.set(mix(mix(1, 1.09, g) * E[0], 0.40, n), mix(mix(1, 0.93, g) * E[1], 0.50, n), mix(mix(1, 0.75, g) * E[2], 0.76, n));
+      const Q = this.sky(h, n, S.q0, S.q, k), E = Q.tint; T.set(mix(mix(1, 1.09, g) * E[0], 0.40, n), mix(mix(1, 0.93, g) * E[1], 0.50, n), mix(mix(1, 0.75, g) * E[2], 0.76, n));
       const mi = [[0.66, 0.76, 0.70], [0.60, 0.75, 0.74], [0.78, 0.70, 0.58], [0.78, 0.84, 0.90]], A = mi[S.q0], B = mi[S.q];
       // 军帐里烛光为主，也还看得出时辰
       const w = U.pmWar.value * 0.72; if (w > 0) { U.pmNit.value = n * (1 - 0.8 * w); T.set(mix(T.x, 1.05, w), mix(T.y, 0.97, w), mix(T.z, 0.86, w)); }
       U.pmMist.value.set(mix(A[0], B[0], k) * T.x, mix(A[1], B[1], k) * T.y, mix(A[2], B[2], k) * T.z);
     },
-    // 日头：早上在东、中午当顶、傍晚在西；四季的高低与颜色不同，下雨下雪时淡
-    _sky(h, n, g) {
-      const C = this._skyC || (this._skyC = { wet: 0, tint: [1, 1, 1], str: 0, low: 0 }), S = this.scene, k = S.k, q0 = S.q0, q1 = S.q, of = (L, i) => mix(L[q0][i], L[q1][i], k);
-      const t = clamp((h - 6) / 13, 0, 1), th = Math.PI * t, el = Math.sin(th), slant = of([[1.0], [0.88], [1.04], [1.16]], 0), x = Math.cos(th); U.pmSun.value.set(x * (x > 0 ? 0.80 : 1.085) * slant, -0.585 * el * slant - 0.02, 1, (this._skyC.str || 0) * (1 - n));
-      const TN = [[1.0, 1.01, 0.985], [1.02, 1.01, 0.965], [1.03, 0.99, 0.93], [0.97, 1.0, 1.045]], SC = [[1, 0.87, 0.62], [1, 0.91, 0.68], [1, 0.77, 0.44], [1, 0.92, 0.80]], low = Math.max(g, 1 - smooth(0.25, 0.75, el));
-      for (let i = 0; i < 3; i++) C.tint[i] = of(TN, i); const day = 1 - n, c = [of(SC, 0), mix(of(SC, 1), 0.60, low * 0.6) * 0.95, mix(of(SC, 2), 0.24, low * 0.65) * 0.88]; U.pmSunC.value.set(mix(c[0], 0.46, n), mix(c[1], 0.63, n), mix(c[2], 1.0, n));
-      const W = SG.SeasonFx ? SG.SeasonFx.current : null, wt = W && W.weather === 'rain' ? 0.72 : W && W.weather === 'snow' ? 0.42 : 0; C.wet += (wt - C.wet) * 0.03; C.low = low; C.el = el; C.str = (day * mix(1, 0.62, smooth(0.6, 1, el)) + n * 0.42) * (1 - C.wet); return C;
-    },
-    _rays(rig, s) {
-      const R = this.rays, C = this._skyC; if (!R || !C) return; const u = R.material.uniforms, asp = SG.Gfx.camera.aspect || 1.78, y = rig.yaw * M.deg2rad * s, d = U.pmSun.value, l = Math.hypot(d.x, d.y) || 1, r = (d.x * Math.cos(y) + d.y * Math.sin(y)) / l, f = (d.x * Math.sin(y) - d.y * Math.cos(y)) / l;
-      u.asp.value = asp; u.sr.value.set((asp * 0.9 + 0.75) * r, 1.62 + 0.40 * C.el, 0.46 * C.str * mix(0.6, 1, smooth(-0.8, 0.5, f)) * mix(0.8, 1.15, C.low), (rig.target.x * 0.7 - rig.target.z * 0.4) * 0.0022); u.sr.value.z *= 1 - 0.68 * U.pmWar.value; R.visible = u.sr.value.z > 0.004;
+    // 日头：早上在东、中午当顶、傍晚在西；四季的高低与颜色不同，下雨下雪时淡。城里也用它（q0 → q1 季，k 换季的进度）
+    sky(h, n, q0, q1, k) {
+      const C = this._skyC || (this._skyC = { wet: 0, tint: [1, 1, 1], str: 0, low: 0, el: 1 }), of = (L, i) => mix(L[q0][i], L[q1][i], k), g = Math.max(0, 1 - Math.abs(h - 18) / 2.2, 1 - Math.abs(h - 6) / 1.6) * (1 - 0.6 * n);
+      const t = clamp((h - 6) / 13, 0, 1), th = Math.PI * t, el = Math.sin(th), slant = of(SLANT, 0), x = Math.cos(th);
+      const low = Math.max(g, 1 - smooth(0.25, 0.75, el)), day = 1 - n, c = [of(SUNC, 0), mix(of(SUNC, 1), 0.60, low * 0.6) * 0.95, mix(of(SUNC, 2), 0.24, low * 0.65) * 0.88];
+      for (let i = 0; i < 3; i++) C.tint[i] = of(AIR, i); U.pmSunC.value.set(mix(c[0], 0.46, n), mix(c[1], 0.63, n), mix(c[2], 1.0, n));
+      const W = SG.SeasonFx ? SG.SeasonFx.current : null, wt = W && W.weather === 'rain' ? 0.72 : W && W.weather === 'snow' ? 0.42 : 0; C.wet += (wt - C.wet) * 0.03; C.low = low; C.el = el; C.gold = g; C.str = (day * mix(1, 0.62, smooth(0.6, 1, el)) + n * 0.42) * (1 - C.wet);
+      U.pmSun.value.set(x * (x > 0 ? 0.80 : 1.085) * slant, -0.585 * el * slant - 0.02, 1, C.str * day); return C;
     },
     // 沙盘在画面上的四角（天气只落在盘上）：[[x, y] × 4]，像素
     tray() {
@@ -768,7 +749,7 @@ void main() {
       const s = ease(this.m);
       U.pmFog.value.set(rig.distance * 1.5 + 14, rig.distance * 3.2 + 90, 0.85 * smooth(0.25, 1, s));
 { const w = (this.snowAt(rig.target.x, -rig.target.z) + this.snowAt(rig.target.x, -rig.target.z + rig.distance * 0.2)) / 2; this.balmy = w < (this.balmy ? 0.4 : 0.2); }
-      this._distant(rig); this._room(dt, rig, s); this._rays(rig, s);
+      this._distant(rig); this._room(dt, rig, s);
       this._feet(rig, s);
       if (SG.Isles) { const p = this._ptr; SG.Isles.update(dt, rig, p && { x: p.x, y: p.y, on: p.on, move: true }, this._hov); }
       this._life(rig, s);

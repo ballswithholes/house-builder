@@ -402,13 +402,16 @@ void main() {
     folkMesh.visible = !sweepT && !!S.folk && !D3.show; if (folkMesh.visible) SG.CityFolk.update(t);
     return true;
   }
-  const U0 = ['pmK', 'pmT', 'pmWin', 'pmNit'], U1 = ['pmTint', 'pmMist', 'pmEye', 'pmFog'], kept = {};
+  let hour = 10;
+  const U0 = ['pmK', 'pmT', 'pmWin', 'pmNit', 'pmWar'], U1 = ['pmTint', 'pmMist', 'pmEye', 'pmFog'], kept = {};
   function render(R) {
     if (!on || !scene) { if (SG.Gfx.scene) R.render(SG.Gfx.scene, SG.Gfx.camera); return; }
     const Q = SG.Land.U, U = S.U, n = S.night, mist = MIST[land ? land.sky : 'fair'], g4 = (v, a, o) => v.set(a[o], a[o + 1], a[o + 2], a[o + 3]);
     for (const k of U0) kept[k] = Q[k].value; for (const k of U1) { if (!own[k]) own[k] = Q[k].value.clone(); kept[k] = Q[k].value; Q[k].value = own[k]; }
-    const tone = S.tone = grade.map((v, i) => v * (1 - n * (1 - NIGHT[i])));
-    Q.pmK.value = 0; Q.pmT.value = T; Q.pmWin.value = feel() === 3 ? 1 : 0; Q.pmNit.value = n; own.pmTint.set(...tone); own.pmMist.set(...mist.map((v, i) => v * (1 - n * (1 - NIGHT[i] * 0.55)))); own.pmEye.copy(cam.position); own.pmFog.set(D3.show ? D3.fog : 2.57, D3.show ? D3.fog + 46 : 46.9, 0.86);
+    // 天光的颜色随时辰与季节
+    const PM = SG.PaintMap, q = feel(), sk = PM && PM.sky ? PM.sky(hour, n, q, q, 0) : null, gd = sk ? sk.gold * 0.38 : 0, AMB = [1 + 0.09 * gd, 1 - 0.07 * gd, 1 - 0.25 * gd], E = sk ? sk.tint : [1, 1, 1];
+    const tone = S.tone = grade.map((v, i) => v * E[i] * AMB[i] * (1 - n * (1 - NIGHT[i])));
+    Q.pmWar.value = 0; Q.pmK.value = 0; Q.pmT.value = T; Q.pmWin.value = feel() === 3 ? 1 : 0; Q.pmNit.value = n; own.pmTint.set(...tone); own.pmMist.set(...mist.map((v, i) => v * (1 - n * (1 - NIGHT[i] * 0.55)))); own.pmEye.copy(cam.position); own.pmFog.set(D3.show ? D3.fog : 2.57, D3.show ? D3.fog + 46 : 46.9, 0.86);
     U.sweep.value = S.sweep; U.lift.value = lift; U.sway.value = feel() === 3 ? 0 : 1; U.duo.value = S.next && (S.sweep > 0 || G.some(x => x > 0)) ? 1 : 0; for (const i of [0, 1, 2]) { g4(U['g' + i].value, G, i * 4); g4(U['h' + i].value, H, i * 4); }
     const xf = D3.fade > 0 ? D3.fade * D3.fade * (3 - 2 * D3.fade) : 0; veil.mesh.visible = rev < 1 || xf > 0; veil.mat.uniforms.rv.value = rev; veil.mat.uniforms.xf.value = xf; if (rev >= 1 && xf <= 0 && veil.have) veil.drop();
     for (const [M] of sheets) M.visible = !D3.show; if (D3.city) { D3.city.group.visible = D3.show; if (D3.show) { D3.city.hover(H); D3.city.shade(R); } }
@@ -450,7 +453,7 @@ void main() {
     parallax(x, y, k) { par = [S.mir * x, y, k]; },
     hover(k) { hov = k ? KEY.indexOf(k) : -1; },
     // 时辰（0 昼 … 1 夜）、左右反转、地方的底色
-    dress(o) { if (o.night !== undefined) S.night = o.night; if (o.mirror !== undefined) S.mir = o.mirror ? -1 : 1; if (o.grade) grade = o.grade; if (o.reveal !== undefined) rev = o.reveal; },
+    dress(o) { if (o.night !== undefined) S.night = o.night; if (o.hour !== undefined) hour = o.hour; if (o.mirror !== undefined) S.mir = o.mirror ? -1 : 1; if (o.grade) grade = o.grade; if (o.reveal !== undefined) rev = o.reveal; },
     grow(k, d, done) { const i = KEY.indexOf(k); S.grow.push({ a: 0, d, z: S.st === 1 && (i === 2 || i === 3) ? [2, 3] : k === 'attack' || k === 'build' ? [6, 7] : [i], done }); },
     rise(d, done) { sweepT = { a: 0, d, done }; },
     flash(v) { lift = v; }, mark(k) { return MARK[k][S.st - 1]; }, get window() { return win; }, get busy() { return S.grow.length > 0 || !!sweepT; }, grown(k) { return G[KEY.indexOf(k)] >= 1; },

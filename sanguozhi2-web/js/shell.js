@@ -138,6 +138,12 @@
       E.ledger = h('div', 'sg-cp-ledger sg-paper is-paper', null, body);
       // ---- 指令环：围着选中的城 ----
       const ring = E.ring = h('div', 'sg-ring', '<i class="sg-ring-halo"></i>', hud);
+      // 指针停在令盘、按钮上时，滚轮照样缩放地图（自己能滚动的列表除外）
+      hud.addEventListener('wheel', e => {
+        const rig = SG.Game && SG.Game.rig; if (e.defaultPrevented || !rig || !rig._wheel || !(SG.PaintMap && SG.PaintMap.active)) return;
+        for (let n = e.target; n && n !== hud; n = n.parentElement) if (n.scrollHeight > n.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return;
+        rig._wheel(e);
+      }, { passive: false });
       ring.style.display = 'none';
       E.dock = h('div', 'sg-dock sg-cmdgrid', null, ring);
       E.strip = h('div', 'sg-cp-strip sg-hidden', null, ring);

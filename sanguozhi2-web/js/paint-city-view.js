@@ -226,7 +226,7 @@
       PC.parallax(this.par[0], this.par[1], C || PC.zoomed ? 0 : 1);
       if (this.rev < 1) this.rev = Math.min(1, this.rev + dt / 1.25);
       const n = nightAt(this._hour()); this.night = this.night === undefined ? n : this.night + (n - this.night) * (1 - Math.exp(-dt * 1.2));
-      PC.dress({ night: this.night, reveal: this.rev });
+      PC.dress({ night: this.night, hour: this._hour(), reveal: this.rev });
       if (!PC.step(C ? 3 : this.t, C ? 1 : Math.min(dt, 0.3)) && !PC.ok) { if (this.o.onFail) this.o.onFail(); return; }
       this._place(); this._particles(Math.min(dt, 0.05));
       this.pollT -= dt; if (this.pollT <= 0) { this.pollT = 0.4; this._poll(); }

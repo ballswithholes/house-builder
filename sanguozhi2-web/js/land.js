@@ -316,6 +316,9 @@ void main() {
     float ro = smoothstep( 0.40, 0.62, B.b + n * 0.5 + ( 1.0 - N.y ) * 0.7 - 0.10 );
     if ( ro > 0.01 ) { vec3 f = take( 5.0, 9.0 ); f = mix( f, dot( f, Y3 ) * vec3( 1.42, 1.06, 0.70 ), smoothstep( 0.35, 0.62, d ) ); c = mix( c, f, ro ); }
     // 雪：高山终年，冬天由北往南
+#ifdef CITY
+    cold = mix( cold, 1.0, smoothstep( 0.42, 0.62, cold ) * 0.85 );
+#endif
     float sn = max( smoothstep( 0.30, 0.62, ever + n * 0.5 ), smoothstep( 0.30, 0.70, cold * pmWin + n * 0.6 * pmWin ) * ( 0.88 - 0.62 * wo * ( 1.0 - ro ) - 0.42 * far ) );
     if ( sn > 0.01 ) c = mix( c, take( 6.0, 12.0 ), sn * ( 1.0 - 0.35 * ro * smoothstep( 0.9, 0.5, N.y ) ) );
     // 城基

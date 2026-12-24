@@ -169,7 +169,7 @@ void main() {
       need: () => [W + 2 * (rw + F * 0.85), h + F * 2.22 + rw * 2 * SP], lift: F * 0.61, box: B,
       /** v：拉远的程度 0 … 1；图没取到时留在云里 */
       update(dt, rig, m, v) {
-        if (v > 0 && !ready && tex.rim && tex[S.art] && tex.prop) furnish();
+        if (!ready && tex.rim && tex[S.art] && tex.prop) { furnish(); try { SG.Gfx.renderer.compile(group, SG.Gfx.camera); } catch (e) { /* 用到时再编 */ } }
         on = ready ? Math.min(1, on + dt / 1.2) : 0; k = v * smooth(0, 1, on); group.visible = k > 0.001 && ready; U.pmWar.value = k; if (group.visible) { table.scale.y = Math.max(0.001, smooth(0.10, 0.60, k)); stage(dt, rig, m); } return k;
       },
       dispose() { U.pmWar.value = 0; group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); },
