@@ -252,7 +252,7 @@
     firework() {
       const W = this.w, H = this.h, x = R(W * 0.12, W * 0.88), y = R(H * 0.08, H * 0.42), c = any([['#ffd36a', '#fff0b8'], ['#ff6d5c', '#ffd36a'], ['#5ff0c0', '#fff'], ['#cb8cff', '#fff'], ['#5cb0ff', '#fff']]), n = 46;
       this.P.push({ t: 'spark', c: '#ffe9a8', x, y: H * 0.7, vx: 0, vy: -(H * 0.7 - y) / 0.5, g: 0, s: 9, life: 0.5, max: 0.5 });
-      this._later(480, () => { for (let i = 0; i < n; i++) { const a = i / n * 6.283, v = R(230, 300) * (i % 2 ? 1 : 0.62); this.P.push({ t: 'spark', c: any(c), x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 70, dr: 1.7, s: R(7, 13), life: R(1, 1.6), max: 1.6 }); } this.P.push({ t: 'ring', c: c[0], x, y, vx: 0, vy: 0, g: 0, life: 0.5, max: 0.5, s: 120 }); });
+      this._later(480, () => { for (let i = 0; i < n; i++) { const a = i / n * 6.283, v = R(230, 300) * (i % 2 ? 1 : 0.62); this.P.push({ t: 'star', c: any(c), x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 70, dr: 1.7, s: R(7, 13), life: R(1, 1.6), max: 1.6 }); } });
     }
     _glow(c) {
       const m = PaintCityScreen._spr || (PaintCityScreen._spr = {});
@@ -266,8 +266,13 @@
         const p = P[i]; p.life -= d; if (p.life <= 0) { P.splice(i, 1); continue; }
         p.vy += p.g * d; if (p.dr) { const k = Math.exp(-p.dr * d); p.vx *= k; p.vy *= k; } p.x += p.vx * d; p.y += p.vy * d;
         const k = Math.min(1, p.life / p.max * 1.6);
-        if (p.t === 'ring') { const u = 1 - p.life / p.max; g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - u) * 0.7; g.strokeStyle = p.c; g.lineWidth = 7 * (1 - u) + 1; g.beginPath(); g.arc(p.x, p.y, p.s * (0.2 + u), 0, 6.283); g.stroke(); }
+        if (p.t === 'ring') { const u = 1 - p.life / p.max; g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - u) * 0.34; g.strokeStyle = p.c; g.lineWidth = 3 * (1 - u) + 0.6; g.beginPath(); g.arc(p.x, p.y, p.s * (0.2 + u), 0, 6.283); g.stroke(); }
         else if (p.t === 'drop') { g.globalCompositeOperation = 'source-over'; g.globalAlpha = k; g.fillStyle = p.c; g.beginPath(); g.ellipse(p.x, p.y, p.s * 0.5, p.s * 0.7, Math.atan2(p.vy, p.vx), 0, 6.283); g.fill(); }
+        else if (p.t === 'star') {                                       // 焰火：拖尾的星，起先暗、散开了才亮，免得挤成一团白
+          const a = p.a = (p.a || 0) + d, q = k * Math.min(1, 0.05 + a * a * 9), l = Math.min(0.11, a * 0.7), z = p.s * 0.62;
+          g.globalCompositeOperation = 'lighter'; g.globalAlpha = q * 0.55; g.strokeStyle = p.c; g.lineCap = 'round'; g.lineWidth = p.s * 0.2; g.beginPath(); g.moveTo(p.x - p.vx * l, p.y - p.vy * l); g.lineTo(p.x, p.y); g.stroke();
+          g.globalAlpha = q; g.drawImage(this._glow(p.c), p.x - z, p.y - z, z * 2, z * 2);
+        }
         else { g.globalCompositeOperation = 'lighter'; g.globalAlpha = k; g.drawImage(this._glow(p.c), p.x - p.s, p.y - p.s, p.s * 2, p.s * 2); }
       }
       g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
