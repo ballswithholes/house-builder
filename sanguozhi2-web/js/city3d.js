@@ -7,7 +7,7 @@
    一座城合成一份几何、一张贴图阵、一张不动的日影：全城三四次绘制。
 
    SG.City3D.make({ set, season, lv: {建筑: 1–3}, seed, api }) → Promise<city>
-     city = { group, H(x, z), update(t, dt, cam), shade(renderer), ray(o, d) → 建筑, top(建筑) → [x, y, z], hover(权重[]), regrow(建筑, 级, 秒), dispose() }
+     city = { group, H(x, z), update(t, dt, cam), shade(renderer), ray(o, d) → 建筑, top(建筑) → [x, y, z], hover(权重[]), regrow(级, [建筑], 秒, 完, 先后), dispose() }
    SG.City3D.rig()                看城的镜头：转、推、移、放缩（paint-city.js 用它，并在它与画家的镜头之间过渡）
    ========================================================================== */
 (function () {
@@ -28,7 +28,7 @@
   function edge(x, z) { let d = 1e9, c = false; for (let i = 0, j = EDGE.length - 1; i < EDGE.length; j = i++) { const a = EDGE[i], b = EDGE[j], ex = b[0] - a[0], ez = b[1] - a[1], t = clamp(((x - a[0]) * ex + (z - a[1]) * ez) / (ex * ex + ez * ez), 0, 1); d = Math.min(d, Math.hypot(x - a[0] - ex * t, z - a[1] - ez * t)); if (a[1] > z !== b[1] > z && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c ? d : -d; }
 
   const VSH = `
-uniform float pmT, gr[11]; varying vec3 vW, vN, vT; varying vec2 vUv; varying float vA, vG; flat varying vec3 vL;
+uniform float pmT, gr[11], gh[11]; varying vec3 vW, vN, vT; varying vec2 vUv; varying float vA, vG; flat varying vec3 vL;
 `;
   const LIT = `
 precision highp sampler2DArray; precision highp sampler2DShadow;
@@ -43,7 +43,7 @@ vec3 light( vec3 c, vec3 n, float ao, float s ) { vec3 a = mix( vec3( 0.46, 0.42
 attribute vec4 lz, tone;` + VSH + `
 void main() {
   int i = int( lz.y + 0.5 ); float g = gr[ i ], b = lz.w / 128.0 - 0.5; vec3 p = position; vG = 1.0;
-  if ( g < 1.0 ) { float h = fract( sin( dot( floor( p.xz * 5.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ), k = clamp( g * 1.7 - h * 0.7, 0.0, 1.0 ), e = 1.0 - pow( 1.0 - k, 3.0 ) * cos( k * 9.0 ); p.y = b - 0.03 + ( p.y - b + 0.03 ) * e; vG = k; }
+  if ( g < 1.0 ) vG = g < 0.001 ? -9.0 : ( gh[ i ] + 0.05 ) * g - 0.03 + 0.012 * sin( p.x * 31.0 + p.z * 23.0 ) - max( p.y - b, 0.0 ); // still building: how far below the top course
   vec3 n0 = normal;
 #ifdef USE_INSTANCING
   p = ( instanceMatrix * vec4( p, 1.0 ) ).xyz; n0 = normalize( mat3( instanceMatrix ) * n0 );
@@ -53,13 +53,14 @@ void main() {
 }`, TOWN_FS = LIT + `
 varying vec3 vW, vN, vT; varying vec2 vUv; varying float vA, vG; flat varying vec3 vL;
 void main() {
+  if ( vG < 0.0 ) discard;
   vec4 t = texture( tM, vec3( vUv, vL.x ) ); if ( vL.x > 15.5 ) { if ( t.a < 0.42 ) discard; }
   vec3 n = normalize( vN ); float fl = vL.z; bool flat2 = mod( floor( fl / 2.0 ), 2.0 ) > 0.5, lamp = mod( fl, 2.0 ) > 0.5; if ( flat2 ) n = normalize( vec3( n.x * 0.25, 0.6, n.z * 0.25 ) + sun * 0.5 );
   float l = dot( t.rgb, vec3( 0.36, 0.50, 0.14 ) ); vec3 c = t.rgb * vT;
   if ( vL.x < 15.5 ) c *= tint[ int( vL.x + 0.5 ) ]; else if ( vL.x < 24.5 ) c = mix( c, l * leaf * vT, 0.6 * smoothstep( -0.04, 0.10, t.g - t.r * 0.86 ) );
   float sn = snow * smoothstep( 0.35, 0.75, n.y ) * ( flat2 ? 0.55 : 1.0 ) * smoothstep( 0.16, 0.42, l * 0.55 + texture2D( lZ, vW.xz * 0.9 ).r * 0.75 ); c = mix( c, vec3( 0.90, 0.94, 1.0 ) * ( 0.70 + 0.36 * l ), sn * 0.9 );
   float s = lit( vW, n ), h = hv[ int( vL.y + 0.5 ) ]; vec3 k = light( pmDrift( c, vec2( vW.x, - vW.z ) * 11.0 ), n, vA, s );
-  k *= 1.0 + 0.16 * h; k += h * vec3( 0.20, 0.135, 0.04 ) * ( 0.35 + pow( 1.0 - abs( dot( n, normalize( pmEye - vW ) ) ), 2.0 ) ); k += ( 1.0 - vG ) * vec3( 0.75, 0.50, 0.18 );
+  k *= 1.0 + 0.16 * h; k += h * vec3( 0.20, 0.135, 0.04 ) * ( 0.35 + pow( 1.0 - abs( dot( n, normalize( pmEye - vW ) ) ), 2.0 ) ); k += exp( - vG * 34.0 ) * vec3( 0.62, 0.43, 0.16 );
   k *= pmTint;
   if ( lamp && pmNit > 0.01 ) { float w = smoothstep( 0.62, 0.85, t.r ) * smoothstep( 0.05, 0.25, t.r - t.b ); if ( vL.x > 3.5 && vL.x < 6.5 ) w = step( 0.30, vUv.x ) * step( vUv.x, 0.73 ) * step( 0.27, vUv.y ) * step( vUv.y, 0.64 ) * smoothstep( 0.42, 0.62, l ) * ( vL.x > 4.5 && vL.x < 5.5 ? 0.0 : 1.0 ); k = mix( k, vec3( 1.25, 0.86, 0.42 ) * ( 0.35 + l ), w * pmNit ); }
   gl_FragColor = vec4( pmFar( k, vW ), 1.0 );
@@ -96,7 +97,7 @@ void main() {
   if ( pad * m.b > 0.01 ) { vec3 v = normalize( vW - pmEye ); float f = pow( 1.0 - max( - v.y, 0.0 ), 3.0 ); k = mix( k, mix( vec3( 0.20, 0.27, 0.24 ), vec3( 0.66, 0.76, 0.82 ), 0.18 + 0.75 * f + 0.10 * ( texture2D( lZ, p * 3.1 + pmT * 0.015 ).r - 0.5 ) ), pad * m.b * 0.85 ); }
   k = pmFar( k * pmTint, vW ); gl_FragColor = vec4( k * a, a );
 }`;
-  const CAST_FS = `precision highp sampler2DArray; uniform sampler2DArray tM; varying vec2 vUv; flat varying vec3 vL; void main() { if ( vL.x > 15.5 && texture( tM, vec3( vUv, vL.x ) ).a < 0.45 ) discard; gl_FragColor = vec4( 1.0 ); }`;
+  const CAST_FS = `precision highp sampler2DArray; uniform sampler2DArray tM; varying vec2 vUv; varying float vG; flat varying vec3 vL; void main() { if ( vG < 0.0 || vL.x > 15.5 && texture( tM, vec3( vUv, vL.x ) ).a < 0.45 ) discard; gl_FragColor = vec4( 1.0 ); }`;
 
   // ---------------------------------------------------------------- 料 --
   const mats = {};
@@ -391,7 +392,7 @@ void main() {
   const SUN = new THREE.Vector3(-0.52, 0.70, 0.49).normalize();
   async function make(o) {
     const set = o.set, st = Object.assign({}, BASE, STYLE[set]), S = await stuff(set), Q0 = SG.Land, feel = o.feel, R = SG.Gfx.renderer, sz = A.lean() ? 1024 : 2048;
-    const F11 = v => new Array(11).fill(v), U = { tM: { value: S.t }, tS: { value: null }, shM: { value: new THREE.Matrix4() }, sun: { value: SUN }, hv: { value: F11(0) }, gr: { value: F11(1) }, snow: { value: feel === 3 ? 1 : 0 }, shOn: { value: 0 }, bx: { value: S.box.map(b => new THREE.Vector4(...b)) }, sunR: { value: new THREE.Vector3(-SUN.z, 0, SUN.x).normalize().negate() }, toSun: { value: 0 }, tG: { value: null }, pad: { value: st.paddy && feel !== 3 && feel !== 2 ? 1 : 0 }, gb: { value: new THREE.Vector4(GB[0], GB[1], 1 / GB[2], 1 / GB[3]) }, tint: { value: S.tint[feel].slice(0, 16).map(c => new THREE.Vector3(...c)) }, leaf: { value: new THREE.Vector3(...S.tint[feel][16]) } };
+    const F11 = v => new Array(11).fill(v), U = { tM: { value: S.t }, tS: { value: null }, shM: { value: new THREE.Matrix4() }, sun: { value: SUN }, hv: { value: F11(0) }, gr: { value: F11(1) }, gh: { value: F11(0.5) }, snow: { value: feel === 3 ? 1 : 0 }, shOn: { value: 0 }, bx: { value: S.box.map(b => new THREE.Vector4(...b)) }, sunR: { value: new THREE.Vector3(-SUN.z, 0, SUN.x).normalize().negate() }, toSun: { value: 0 }, tG: { value: null }, pad: { value: st.paddy && feel !== 3 && feel !== 2 ? 1 : 0 }, gb: { value: new THREE.Vector4(GB[0], GB[1], 1 / GB[2], 1 / GB[3]) }, tint: { value: S.tint[feel].slice(0, 16).map(c => new THREE.Vector3(...c)) }, leaf: { value: new THREE.Vector3(...S.tint[feel][16]) } };
     const mt = (vs, fs, x) => Q0.shader(vs, fs, x || {}, U), group = new THREE.Group(), DS = { side: THREE.DoubleSide };
     const town3 = new THREE.Mesh(new THREE.BufferGeometry(), mt(TOWN_VS, TOWN_FS, DS)), cards = new THREE.Mesh(new THREE.BufferGeometry(), mt(CARD_VS, CARD_FS, { side: THREE.DoubleSide, alphaToCoverage: true })), soil = new THREE.Mesh(new THREE.BufferGeometry(), mt(SOIL_VS, SOIL_FS, Object.assign({}, Q0.BLEND)));
     town3.name = 'City3D'; cards.name = 'City3DCards'; soil.name = 'City3DGround'; soil.renderOrder = -12; town3.renderOrder = -8; cards.renderOrder = -7; for (const m of [town3, cards, soil]) { m.frustumCulled = false; m.matrixAutoUpdate = false; group.add(m); }
@@ -405,29 +406,61 @@ void main() {
     // 街上的人另外载入；城变了就换一批
     let gen = 0; const toolM = mt(TOWN_VS, TOWN_FS, DS);
     function folk() { const n = ++gen; if (!SG.City3DFolk) return Promise.resolve(); return (city.folk = SG.City3DFolk.make({ set, T, U, LIT, townMat: toolM, lv: lvs, seed: o.seed || 7 }).then(p => { if (n !== gen) { p.dispose(); return; } if (people) { group.remove(people.group); people.dispose(); } people = p; group.add(p.group); p.update(performance.now() / 1000, 0.016); }).catch(e => console.warn('City3DFolk: ' + (e && e.message)))); }
-    function build() {
-      T = town(st, lvs, o.seed || 7, { box: S.box, crop: feel === 2 ? [1.32, 1.05, 0.55] : feel === 3 ? [0.86, 0.84, 0.72] : null });
+    /** 搭一座城分三步：屋墙、几何、地面。升级时一帧做一步，镜头不顿。 */
+    function lay() {
+      const T = town(st, lvs, o.seed || 7, { box: S.box, crop: feel === 2 ? [1.32, 1.05, 0.55] : feel === 3 ? [0.86, 0.84, 0.72] : null });
       if (o.land && o.land.port) { try { harbour(T, o.land, st, lvs, set, o.seed || 7); } catch (e) { console.warn('City3D harbour: ' + e.message); } }
       if (feel === 2) for (const c of T.g.K) if (c[4] < 2) c[7] = [[1.30, 0.86, 0.30], [1.35, 0.62, 0.26], [1.10, 0.98, 0.36]][Math.abs(Math.round(c[0] * 97)) % 3];
       if (feel !== 0) for (const c of T.g.K) if (c[4] === C.bloom) { c[4] = C.tree; if (feel === 2) c[7] = [1.38, 0.55, 0.26]; }
-      const m = T.g.mesh(); for (const [a, g] of [[town3, m.solid], [cards, m.cards]]) { a.geometry.dispose(); a.geometry = g; } c1.geometry = m.solid; c2.geometry = m.cards;
-      soil.geometry.dispose(); soil.geometry = groundMesh(T.HM); if (U.tG.value) U.tG.value.dispose(); U.tG.value = groundMap(T); dirty = true; folk(); T.g.P = T.g.N = T.g.U = T.g.L = T.g.C = T.g.I = null;
+      return T;
+    }
+    function stand(t, m, sg, st) {
+      T = t; const h = F11(0.05), P = t.g.P, L = t.g.L; for (let i = 0, n = P.length / 3; i < n; i++) { const z = L[i * 4 + 1], y = P[i * 3 + 1] - L[i * 4 + 3] / 128 + 0.5; if (y > h[z]) h[z] = y; } U.gh.value = h; town3.geometry = c1.geometry = m.solid; cards.geometry = c2.geometry = m.cards; soil.geometry.dispose(); soil.geometry = sg; if (U.tG.value) U.tG.value.dispose(); U.tG.value = st; dirty = true;
+      T.g.P = T.g.N = T.g.U = T.g.L = T.g.C = T.g.I = null;
+    }
+    function build() { const t = lay(), a = town3.geometry, b = cards.geometry; stand(t, t.g.mesh(), groundMesh(t.HM), groundMap(t)); a.dispose(); b.dispose(); folk(); }
+    // ---- 升级：旧屋沉下去，搭起架子，新屋长出来，架子撤走
+    const work = []; let old = null, frame = null;
+    const ghost = () => { const m = [mt(TOWN_VS, TOWN_FS, DS), mt(CARD_VS, CARD_FS, { side: THREE.DoubleSide, alphaToCoverage: true })], gr = { value: F11(0) }, gh = { value: U.gh.value }; m.forEach(q => { q.uniforms = Object.assign({}, q.uniforms, { gr, gh }); }); const M = m.map((q, i) => { const w = new THREE.Mesh(i ? cards.geometry : town3.geometry, q); w.frustumCulled = false; w.matrixAutoUpdate = false; w.renderOrder = i ? -7 : -8; w.name = 'City3DOld'; group.add(w); return w; }); return { gr: gr.value, drop() { for (const w of M) { group.remove(w); w.geometry.dispose(); w.material.dispose(); } } }; };
+    /** 竹架：沿每座屋的四面立杆，再横着绑几道。杆 = [x, y, z, 长, 朝向或 null（竖）, 建筑, 几时起] */
+    function scaffold(zs) {
+      const L = [], G = 0.105; for (const [z, x, y, zz, c, s, w, d, h] of T.hits) {
+        if (!zs.includes(z) || h < 0.10 || L.length > 1100) continue; const a = w + 0.018, b = d + 0.018, H1 = Math.min(h, 0.62) * 1.04 + 0.03, at = (u, v) => [x + u * c + v * s, zz - u * s + v * c], side = (u0, v0, u1, v1) => {
+          const l = Math.hypot(u1 - u0, v1 - v0), n = Math.max(1, Math.round(l / G)), yaw = Math.atan2(at(u1, v1)[0] - at(u0, v0)[0], at(u1, v1)[1] - at(u0, v0)[1]); for (let i = 0; i < n; i++) { const e = i / n, p = at(mix(u0, u1, e), mix(v0, v1, e)), g = h > 5 * w ? y : Math.max(y, T.H(...p)); L.push([p[0], g - 0.02, p[1], H1 * (0.94 + 0.14 * ((i * 7 + L.length) % 5) / 5), null, z, 0.6 * e]); }
+          const p = at(u0, v0), rows = Math.max(1, Math.min(5, Math.round(H1 / 0.085))); for (let r = 1; r <= rows; r++) L.push([p[0], y + H1 * r / (rows + 0.35), p[1], l, yaw, z, 0.35 + 0.5 * r / rows]);
+        }; side(-a, b, a, b); side(a, b, a, -b); side(a, -b, -a, -b); side(-a, -b, -a, b);
+      }
+      if (!L.length) return null; const g = new Geo(); g.zone = NONE; g.post(0, 0, 0, 1, 0.0042, [1.25, 1.02, 0.62], undefined, 5); const m = new THREE.InstancedMesh(g.mesh().solid, toolM, L.length); m.name = 'City3DScaffold'; m.frustumCulled = false; m.renderOrder = -8; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); group.add(m);
+      const X = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), P = new THREE.Vector3(), V = new THREE.Vector3();
+      return { set(up, down) { for (let i = 0; i < L.length; i++) { const [x, y, z, l, yaw, k, w] = L[i], a = clamp(up[k] * 1.7 - w * 0.7, 0, 1), f = clamp(down[k] * 1.6 - (1 - w) * 0.6, 0, 1), r = 1 - (1 - a) * (1 - a), n = f > 0 ? 1 - f * f : 1; if (yaw === null) q.identity(); else q.setFromEuler(e.set(PI / 2, yaw, 0, 'YXZ')); m.setMatrixAt(i, X.compose(P.set(x, y - (yaw === null ? 0 : f * f * 0.3), z), q, V.set(n > 0.02 ? 1 : 0, Math.max(1e-4, l * r * n), n > 0.02 ? 1 : 0))); } m.instanceMatrix.needsUpdate = true; }, drop() { group.remove(m); m.geometry.dispose(); m.dispose(); }, count: L.length };
+    }
+    function settle() { work.length = 0; for (const g of growT) for (const z of g.z) U.gr.value[z] = 1; const f = growT.map(g => g.done); growT = []; if (old) old.drop(); if (frame) frame.drop(); old = frame = null; dirty = true; folk(); for (const d of f) if (d) d(); }
+    function grow(d) {
+      if (work.length) { work.shift()(); return; }
+      const g = growT[0]; if (!g) return; g.a += d; if (!A.lean() || (g.f = (g.f || 0) + 1) % 4 === 0) dirty = true; const up = F11(0), down = F11(0), rise = Math.max(0.01, g.d - g.w * Math.max(...g.at) - g.s * 0.6 - g.e); let more = false;
+      g.z.forEach((z, i) => { const u = g.a - g.w * g.at[i], v = clamp((u - g.s * 0.6) / rise, 0, 1); old.gr[z] = 1 - smooth(0, g.s, u); U.gr.value[z] = v; up[z] = clamp(u / (g.s * 1.5), 0, 1); down[z] = clamp((u - g.s * 0.6 - rise * 0.86) / (rise * 0.14 + g.e), 0, 1); if (v < 1 || down[z] < 1) more = true; });
+      if (frame) frame.set(up, down); if (!more) settle();
     }
     if (o.land) { const g = S.tint[feel][14]; o.land.tone([0.39 * g[0] * 1.1, 0.53 * g[1] * 1.1, 0.10 * g[2] * 1.1]); }
     city = {
       group, rt, get T() { return T; }, get stats() { return { tris: town3.geometry.index.count / 3, cards: cards.geometry.instanceCount }; }, H: (x, z) => T.H(x, z), U, road: null,
       /** 太阳那一遍；城没变就什么也不做。 */
       shade(r) { if (!dirty) return; dirty = false; const old = r.getRenderTarget(), ac = r.autoClear; r.autoClear = true; r.setRenderTarget(rt); r.render(cs, sc); r.setRenderTarget(old); r.autoClear = ac; U.shOn.value = 1; },
-      update(t, d) { for (let i = growT.length - 1; i >= 0; i--) { const g = growT[i]; g.a += d / g.d; for (const z of g.z) U.gr.value[z] = clamp(g.a, 0, 1); dirty = true; if (g.a >= 1) { growT.splice(i, 1); if (g.done) g.done(); } } if (people) people.update(t, d); },
+      update(t, d) { if (growT.length) grow(d); if (people) people.update(t, d); },
       hover(h) { for (let i = 0; i < 10; i++) U.hv.value[i] = h[i]; },
-      /** 几处建筑一起长到新的一级。 */
-      regrow(lv, zs, sec, done) { lvs = Object.assign({}, lvs, lv); build(); growT.push({ a: 0, d: sec || 2, z: zs.map(k => Z[k]), done }); for (const k of zs) U.gr.value[Z[k]] = 0; },
+      /** 几处建筑一起长到新的一级；at 给每处的先后（0–1），像一阵风从城心吹开。 */
+      regrow(lv, zs, sec, done, at) {
+        if (growT.length) settle(); lvs = Object.assign({}, lvs, lv); if (!zs.length) { build(); if (done) done(); return; }
+        const z = zs.map(k => Z[k]), d = sec || 2, n = {}, s = Math.min(0.5, d * 0.14); growT.push({ a: 0, d, z, done, at: at || z.map(() => 0), w: at ? d * 0.42 : 0, s, e: Math.min(0.35, d * 0.1) });
+        work.push(() => { n.t = lay(); }, () => { n.m = n.t.g.mesh(); }, () => { n.s = groundMesh(n.t.HM); }, () => { n.g = groundMap(n.t); }, () => { old = ghost(); for (const k of z) { old.gr[k] = 1; U.gr.value[k] = 0; } stand(n.t, n.m, n.s, n.g); frame = scaffold(z); if (frame) frame.set(F11(0), F11(0)); });
+      },
+      get growing() { return growT.length > 0; },
       get levels() { return lvs; }, top: k => T.tops[k],
       ray(p, v) { let best = 1e9, hit = null; for (const [z, x, y, zz, c, s, w, d, h] of T.hits) { const ox = p.x - x, oz = p.z - zz, a = [ox * c - oz * s, p.y - y, ox * s + oz * c], b = [v.x * c - v.z * s, v.y, v.x * s + v.z * c], lo = [-w, -0.02, -d], hi = [w, h, d]; let t0 = 0, t1 = best; for (let i = 0; i < 3 && t0 <= t1; i++) { if (Math.abs(b[i]) < 1e-7) { if (a[i] < lo[i] || a[i] > hi[i]) t0 = 1e9; continue; } let q = (lo[i] - a[i]) / b[i], r = (hi[i] - a[i]) / b[i]; if (q > r) { const e = q; q = r; r = e; } t0 = Math.max(t0, q); t1 = Math.min(t1, r); } if (t0 <= t1 && t0 < best) { best = t0; hit = z; } }
         // 山挡着的不算
         if (hit !== null) for (let t = 0.1; t < best - 0.05; t += 0.04) if (p.y + v.y * t < T.H(p.x + v.x * t, p.z + v.z * t) - 0.01) return null; return hit === null ? null : KEY[hit]; },
       get people() { return people; }, folk: null,
-      dispose() { gen++; toolM.dispose(); for (const m of [town3, cards, soil]) { m.geometry.dispose(); m.material.dispose(); } cm.forEach(m => m.dispose()); rt.dispose(); rt.depthTexture.dispose(); if (U.tG.value) U.tG.value.dispose(); if (people) people.dispose(); },
+      dispose() { gen++; growT = []; work.length = 0; if (old) old.drop(); if (frame) frame.drop(); old = frame = null; toolM.dispose(); for (const m of [town3, cards, soil]) { m.geometry.dispose(); m.material.dispose(); } cm.forEach(m => m.dispose()); rt.dispose(); rt.depthTexture.dispose(); if (U.tG.value) U.tG.value.dispose(); if (people) people.dispose(); },
     };
     build(); return city;
   }

@@ -281,7 +281,7 @@
       const o = this.o; if (o.shouldClose && o.shouldClose()) { this.close(); return; }
       if (this.act) return;
       const q = o.ctxOf().g; if (q && seasonOf(q.month) !== this.season) { this._turn(seasonOf(q.month)); return; }
-      if (this._covered() || (o.busy && o.busy()) || document.hidden) return;
+      if (this._covered() || (o.busy && o.busy()) || document.hidden || PC.turning) return;       // 画与模型正在互换：等换好了再演
       let ctx; try { ctx = o.ctxOf(); } catch (e) { return; }
       const was = this.stages, now = CL.stages(ctx, was), lv = CL.cityLevel(now), ups = KEYS.filter(k => now[ZONES[k].b] > was[ZONES[k].b] && k !== 'attack'), lvUp = lv > this.level;
       const less = KEYS.some(k => now[ZONES[k].b] < was[ZONES[k].b]) || lv < this.level;
@@ -312,9 +312,9 @@
     /** 一处建筑起造：镜头推近，搭架、墨线、上色，末了一声。 */
     _raise(k) {
       return new Promise(ok => {
-        const D = calm() ? 0.05 : 4.4, t0 = this.t, [x, y] = PC.mark(k);
-        PC.look(x / 100, y / 100 + 0.02, 1.8); PC.hover(k); sfx('ui-press-paper', 0.6);
-        let n = 0; const chips = setInterval(() => { if (this.closed) { clearInterval(chips); return; } const u = (this.t - t0) / D, [X, Y] = this._mid(k); this.burst(X + R(-190, 190), Y + 130 - 250 * u + R(-20, 20), 6, 0.5); if (++n % 6 === 0) this.shake(0.3); }, 150);
+        const three = PC.is3d, D = calm() ? 0.05 : three ? 5 : 4.4, t0 = this.t, [x, y] = PC.mark(k), W = three ? 110 : 190;
+        if (three) { PC.focus(k, 0); if (!calm()) PC.drift(0.11); } else PC.look(x / 100, y / 100 + 0.02, 1.8); PC.hover(k); sfx('ui-press-paper', 0.6);
+        let n = 0; const chips = setInterval(() => { if (this.closed) { clearInterval(chips); return; } const u = (this.t - t0) / D, [X, Y] = this._mid(k); this.burst(X + R(-W, W), Y + (three ? 150 - 130 * u : 130 - 250 * u) + R(-20, 20), three ? 4 : 6, 0.5); if (++n % 6 === 0) this.shake(0.3); }, 150);
         PC.grow(k, D, () => {
           clearInterval(chips); if (this.closed) return ok();
           const [X, Y] = this._mid(k); this.burst(X, Y, 90, 2.1); this.shake(0.9); sfx('ui-coins', 0.7); if (!calm()) for (let i = 0; i < 4; i++) this._later(i * 230, () => this.firework());
@@ -323,12 +323,12 @@
       });
     }
     /** 画面不变的升阶：推近，亮一亮。 */
-    _note(k) { const [x, y] = PC.mark(k); PC.look(x / 100, y / 100, 1.5); PC.hover(k); return new Promise(ok => this._later(calm() ? 50 : 700, () => { const [X, Y] = this._mid(k); this.burst(X, Y, 70, 1.5); sfx('ui-coins', 0.6); this._shout(k); this._fill(); ok(); })); }
+    _note(k) { const [x, y] = PC.mark(k); if (PC.is3d) PC.focus(k, 0); else PC.look(x / 100, y / 100, 1.5); PC.hover(k); return new Promise(ok => this._later(calm() ? 50 : 700, () => { const [X, Y] = this._mid(k); this.burst(X, Y, 70, 1.5); sfx('ui-coins', 0.6); this._shout(k); this._fill(); ok(); })); }
     /** 整城升格：画面从城中向外换新，焰火，大字。点一下跳过。 */
     _glory(lv) {
       return new Promise(ok => {
-        const fast = calm(), change = pic(lv) > this.shown && pic(lv) <= this.shown + 1, D = fast ? 0.1 : 3.4, W = this.w, H = this.h; let end = false, shows = 0, sparks = 0;
-        this.root.classList.add('is-fest'); PC.hover(null); PC.look(0.6, 0.42, 1.13);
+        const fast = calm(), change = pic(lv) > this.shown && pic(lv) <= this.shown + 1, D = fast ? 0.1 : PC.is3d ? 5.4 : 3.4, W = this.w, H = this.h; let end = false, shows = 0, sparks = 0;
+        const three = PC.is3d; this.root.classList.add('is-fest'); PC.hover(null); if (three) PC.survey(calm() ? 0 : 0.07); else PC.look(0.6, 0.42, 1.13);
         const close = () => { if (end) return; end = true; this._skip = null; clearInterval(shows); this.fest.classList.remove('is-on'); this.root.classList.remove('is-fest'); this._later(500, () => { this.fest.innerHTML = ''; }); ok(); };
         const title = () => {
           clearInterval(sparks); if (this.closed) return ok();
@@ -344,7 +344,7 @@
         this._later(fast ? 0 : 600, () => {
           if (!change || !PC.ok) { title(); return; }
           const t0 = this.t; PC.rise(D, title); sfx('ui-press-paper', 0.6);
-          if (!fast) sparks = setInterval(() => { if (this.closed) { clearInterval(sparks); return; } const u = (this.t - t0) / D; if (u < 0 || u > 1) return; const [cx, cy] = PC.spot(62, 42), r = u * 1.45 * W * 0.78; for (let i = 0; i < 7; i++) { const a = R(0, 6.283), x = cx * W + Math.cos(a) * r, y = cy * H + Math.sin(a) * r; if (x > -20 && x < W + 20 && y > -20 && y < H + 20) this.burst(x, y, 4, 0.4); } }, 70);
+          if (!fast) sparks = setInterval(() => { if (this.closed) { clearInterval(sparks); return; } const u = (this.t - t0) / D; if (u < 0 || u > 1) return; if (three) { const [X, Y] = this._mid(KEYS[Math.floor(Math.random() * KEYS.length)]); this.burst(X + R(-50, 50), Y + R(0, 50), 3, 0.45); return; } const [cx, cy] = PC.spot(62, 42), r = u * 1.45 * W * 0.78; for (let i = 0; i < 7; i++) { const a = R(0, 6.283), x = cx * W + Math.cos(a) * r, y = cy * H + Math.sin(a) * r; if (x > -20 && x < W + 20 && y > -20 && y < H + 20) this.burst(x, y, 4, 0.4); } }, 70);
         });
       });
     }

@@ -287,9 +287,9 @@ varying vec3 vW, vL; varying float vK; uniform sampler2D A, B, Ab, Bb, Am, Bm, H
     if (my !== turn) { if (La && La !== land) La.dispose(); return false; }
     S.key = where ? where.key : who; const was3 = D3.want;
     S.folk = folk; S.st = stage; S.q = season; S.set = w; S.town = A; S.next = B;
-    if (La !== land) { if (land) { scene.remove(land.group); land.dispose(); } land = La; if (land) scene.add(land.group); }
+    const moved = La !== land; if (moved) { if (land) { scene.remove(land.group); land.dispose(); } land = La; if (land) scene.add(land.group); }
     G.fill(0); for (const k of done || []) { G[KEY.indexOf(k)] = 1; if (stage === 1 && (k === 'recruit' || k === 'train')) G[2] = G[3] = 1; }
-    S.grow = []; S.sweep = 0; sweepT = null; on = true; hov = -1; H.fill(0); wear(); if (was3 || D3.city) { D3.key = ''; await model().catch(() => {}); if (D3.show && land) land.round(true); }
+    S.grow = []; S.sweep = 0; sweepT = null; on = true; hov = -1; H.fill(0); wear(); if (moved) D3.key = ''; if (!was3 && !D3.show && D3.city && D3.key !== key3(lv3())) drop3(); if (was3 || D3.city) { await model().catch(() => {}); if (D3.show && land) land.round(true); }
     // 只留眼前用着的画
     const keep = [A.p.k, B && B.p.k]; for (const k in paint) if (!keep.includes(k)) { paint[k].then(p => { p.a.dispose(); p.b.dispose(); }, () => {}); delete paint[k]; }
     return true;
@@ -307,10 +307,13 @@ varying vec3 vW, vL; varying float vK; uniform sampler2D A, B, Ab, Bb, Am, Bm, H
   const _m = new THREE.Matrix4(), _e = new THREE.Euler(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _w = new THREE.Vector3(), _p = new THREE.Vector4();
   // ---------------------------------------------------------------- 立体的城：何时搭、何时化进化出 --
   // want 想看哪一种；show 眼前是不是模型；e 镜头离画家那里多远（0 就在那里，1 自由）；fade 前一种样子还剩多少
-  const D3 = { city: null, key: '', job: null, want: false, show: false, e: 0, fade: 0, fog: 2.57, rig: null, off: 0, offG: 0, hold: 0 };
+  const D3 = { city: null, key: '', job: null, want: false, show: false, e: 0, fade: 0, fog: 2.57, rig: null, off: 0, offG: 0, hold: 0, drift: 0 };
   const lv3 = () => Object.fromEntries(KEY.map((k, i) => [k, Math.min(3, S.st + (G[i] >= 1 ? 1 : 0))]));
+  const key3 = lv => [S.set, S.q, S.key, S.mir, ...KEY.map(k => lv[k])].join();
+  /** 眼前是模型时，升级就在模型里长：长好的正是画换新以后要的那一座，不必重搭。 */
+  function raise3(zs, sec, at) { if (!D3.show || !D3.city) return; const lv = Object.assign({}, D3.city.levels); for (const k of zs) lv[k] = Math.min(3, S.st + 1); D3.key = key3(lv); D3.city.regrow(lv, zs, sec, null, at); }
   function model() {
-    const lv = lv3(), key = [S.set, S.q, S.key, S.mir, ...KEY.map(k => lv[k])].join(); if (!SG.City3D) return Promise.reject(new Error('no City3D')); if (D3.key === key && D3.job) return D3.job;
+    const lv = lv3(), key = key3(lv); if (!SG.City3D) return Promise.reject(new Error('no City3D')); if (D3.key === key && D3.job) return D3.job;
     D3.key = key; let seed = 11; for (const ch of String(S.key)) seed = (seed * 31 + ch.charCodeAt(0)) % 2147483647;
     return (D3.job = SG.City3D.make({ set: S.set, feel: feel(), season: S.q, lv, seed, land, state: S, api }).then(c => { if (D3.key !== key || !on) { c.dispose(); return null; } if (D3.city) { scene.remove(D3.city.group); D3.city.dispose(); } D3.city = c; c.group.visible = false; scene.add(c.group); return c; }).catch(e => { console.warn('City3D: ' + e.message); D3.job = null; D3.key = ''; throw e; }));
   }
@@ -323,7 +326,7 @@ varying vec3 vW, vL; varying float vK; uniform sampler2D A, B, Ab, Bb, Am, Bm, H
     if (D3.show) {
       if (D3.hold > 0) D3.hold -= d; else D3.e = clamp(D3.e + (D3.want ? d / 1.7 : -d / 1.5), 0, 1);
       if (!D3.want && D3.e <= 0) { aimCamera(); melt(); D3.show = false; if (land) { land.round(false); land.facing(0); } }
-      D3.rig.step(d); D3.off += (D3.offG - D3.off) * (1 - Math.exp(-d * 4)); if (D3.city) D3.city.update(t, d, cam);
+      if (D3.want) D3.rig.goal.yaw += D3.drift * d; D3.rig.step(d); D3.off += (D3.offG - D3.off) * (1 - Math.exp(-d * 4)); if (D3.city) D3.city.update(t, d, cam);
     }
   }
   function aimCamera() {
@@ -420,7 +423,7 @@ void main() {
 
   // 看哪里：x、y 是画上的百分比 / 100，z 倍率（以整幅画为 1）
   function look(x, y, z, r) { goal = { x, y, u: 1 / z / 1.16 }; rate = r || 4.2; }
-  function home(now) { goal = { x: 0.5, y: 0.47, u: 1 }; hold(goal); rate = 4.2; D3.offG = 0; if (now) { view = { ...goal }; if (D3.city || D3.job) drop3(); D3.want = solid = false; } else if (D3.rig && D3.want) D3.rig.go(D3.back || D3.rig.OPEN, 3, D3.city && D3.city.H); D3.back = null; }
+  function home(now) { goal = { x: 0.5, y: 0.47, u: 1 }; hold(goal); rate = 4.2; D3.offG = D3.drift = 0; if (now) { view = { ...goal }; if (D3.city || D3.job) drop3(); D3.want = solid = false; } else if (D3.rig && D3.want) D3.rig.go(D3.back || D3.rig.OPEN, 3, D3.city && D3.city.H); D3.back = null; }
   // 以屏幕上的一点为心放缩：那一点始终钉在指针下
   function zoom(f, sx, sy) {
     if (D3.show) { if (D3.want) D3.rig.zoom(f, f < 1 ? hitGround(sx, sy) : null, D3.city.H); return; }
@@ -440,22 +443,24 @@ void main() {
     const p = D3.city && D3.city.top(k); if (!p || !D3.show) return; const v = D3.rig.goal; D3.back = D3.back || { x: v.x, z: v.z, yaw: v.yaw, pit: v.pit, d: v.d };
     const near = { appoint: 1.9, build: 1.7, farm: 1.8, houses: 1.5, attack: 1.6, train: 1.4, recruit: 1.5 }[k] || 1.3; D3.offG = -(side || 0) * 0.17 * Math.min(1, asp / 1.5); D3.rig.go({ x: p[0], z: p[2], d: near, pit: 0.36 }, 3.2, D3.city.H);
   }
+  /** 看全城（升格的时候）；turn：慢慢绕着看，每秒几弧度。 */
+  function survey(turn) { if (!D3.show || !D3.city) return; const v = D3.rig.goal; D3.back = D3.back || { x: v.x, z: v.z, yaw: v.yaw, pit: v.pit, d: v.d }; D3.offG = 0; D3.drift = turn || 0; D3.rig.go({ x: D3.rig.OPEN.x, z: D3.rig.OPEN.z, d: 4.3, pit: 0.56 }, 2.2, D3.city.H); }
   /** 签立在哪里：画上是标好的点，立体时是那座建筑的顶。 */
   function sign(k) { const a = spot(...MARK[k][S.st - 1]); if (!D3.show || !D3.city) return [a[0], a[1], true]; const p = D3.city.top(k); if (!p) return [a[0], a[1], false]; const b = toScreen(...p), e = smooth(0, 0.35, D3.e); return D3.e <= 0 ? [a[0], a[1], true] : e < 1 && b[2] ? [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e, true] : b; }
 
   const api = {
     KEY, MARK, POLY, N, SETS, BALMY, MONSOON, F, VH, AS, CH, KD, TL, WX, WY, WK, RAYS, at, far, plane, depth, smooth, clamp, feel, file, texture, store, extra, lean, tones: () => S.tone || [1, 1, 1],
     put(k, v, x) { store[k] = v; if (x) extra[k] = x; },
-    start, show, step, render, still, pick, spot, sign, focus, model, d3: D3, load: (s, q, w) => start().then(() => load(s, q, w)), look, home, zoom, pan, orbit, solid: turn3d,
-    get is3d() { return D3.want; }, get ok() { return !!scene && !SG.Gfx.renderer.getContext().isContextLost(); }, get stage() { return S.st; }, get season() { return S.q; }, get on() { return on; }, get mirrored() { return S.mir < 0; }, get zoomed() { return goal.u < 0.9 || D3.want; }, get land() { return land; }, get state() { return S; }, get camera() { return cam; }, get scene() { return scene; },
+    start, show, step, render, still, pick, spot, sign, focus, survey, model, d3: D3, load: (s, q, w) => start().then(() => load(s, q, w)), look, home, zoom, pan, orbit, solid: turn3d,
+    get is3d() { return D3.want; }, get turning() { return D3.want ? !(D3.show && D3.e >= 1) : D3.show; }, drift(v) { D3.drift = v; }, get ok() { return !!scene && !SG.Gfx.renderer.getContext().isContextLost(); }, get stage() { return S.st; }, get season() { return S.q; }, get on() { return on; }, get mirrored() { return S.mir < 0; }, get zoomed() { return goal.u < 0.9 || D3.want; }, get land() { return land; }, get state() { return S; }, get camera() { return cam; }, get scene() { return scene; },
     hide() { on = false; turn++; drop3(); if (land) { scene.remove(land.group); land.dispose(); land = null; } if (veil.have) veil.drop(); },
     size(w, h) { asp = w / h; hold(goal); hold(view); },
     parallax(x, y, k) { par = [S.mir * x, y, k]; },
     hover(k) { hov = k ? KEY.indexOf(k) : -1; },
     // 时辰（0 昼 … 1 夜）、左右反转、地方的底色
     dress(o) { if (o.night !== undefined) S.night = o.night; if (o.hour !== undefined) hour = o.hour; if (o.mirror !== undefined) S.mir = o.mirror ? -1 : 1; if (o.grade) grade = o.grade; if (o.reveal !== undefined) rev = o.reveal; },
-    grow(k, d, done) { const i = KEY.indexOf(k); S.grow.push({ a: 0, d, z: S.st === 1 && (i === 2 || i === 3) ? [2, 3] : k === 'attack' || k === 'build' ? [6, 7] : [i], done }); },
-    rise(d, done) { sweepT = { a: 0, d, done }; },
+    grow(k, d, done) { const i = KEY.indexOf(k), z = S.st === 1 && (i === 2 || i === 3) ? [2, 3] : k === 'attack' || k === 'build' ? [6, 7] : [i]; S.grow.push({ a: 0, d, z, done }); raise3(z.map(j => KEY[j]), d - 0.1); },
+    rise(d, done) { sweepT = { a: 0, d, done }; if (D3.show && D3.city) { const c = D3.city.top('appoint') || [0, 0, 0], far = KEY.map(k => { const p = D3.city.top(k) || c; return Math.hypot(p[0] - c[0], p[2] - c[2]); }), m = Math.max(...far, 0.01); raise3(KEY, d - 0.1, far.map(v => v / m)); } },
     flash(v) { lift = v; }, mark(k) { return MARK[k][S.st - 1]; }, get window() { return win; }, get busy() { return S.grow.length > 0 || !!sweepT; }, grown(k) { return G[KEY.indexOf(k)] >= 1; },
   };
   SG.PaintCity = api;
