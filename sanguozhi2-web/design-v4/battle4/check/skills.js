@@ -1,0 +1,33 @@
+// node check/skills.js [only "points" | "cast" | "group"] : the generals' levels and skills. Fails (exit 1) when something is not as the rules say
+//  points  4,000 random ways of spending end with everything full at level 20, never a rank too early, the advice as well; levels and experience fit
+//  cast    every active skill of every general goes off by itself in a fight and does something; every passive one works; nobody in a wall, no broken number
+//  group   one order casts the ultimates of several generals together; refused with the right reason (level, time, nobody there, fallen); points can be taken back
+const fs=require('fs'),path=require('path'),D=path.join(__dirname,'..');globalThis.window=globalThis;for(const f of ['model.js','anim.js','looks.js','ground.js','sim.js','combat.js','siege.js','world.js','skills.js'])(0,eval)(fs.readFileSync(path.join(D,f),'utf8'));RT.BLOCKS=JSON.parse(fs.readFileSync(path.join(D,'blocks.json'),'utf8'));
+const W=process.argv[2]||'points cast group',LV=RT.LV,K=RT.SKILLS;let bad=0;const no=(s)=>{bad++;console.log('  ! '+s)},isn=(a,b,s)=>{if(a!==b)no(s+': '+a+' instead of '+b)};
+const field=(A,B,lv,o)=>{RT.level=lv;RT.book=null;const S=new RT.Sim(RT.world(),{seed:(o&&o.seed)||5,hard:1});S.aiSide=9;S.brain=()=>{};S.judge=()=>{};S.auto=[0,0];const T={huangzhong:'bow',zhugeliang:'bow',simayi:'bow'};A.forEach((id,i)=>S.addGeneral({id,side:0,x:-20,z:-3+i*4,yaw:Math.PI/2,troop:T[id]||'spear'}));B.forEach((id,i)=>S.addGeneral({id,side:1,x:(o&&o.x)||-11,z:-3+i*4,yaw:-Math.PI/2,troop:T[id]||'spear'}));if(S.auto)S.auto=[0,0];return S};
+if(W.includes('points')){
+ for(const id in K){const s=K[id].s;isn(s.length,4,id+' skills');isn(s.filter(q=>q.k==='u').length,1,id+' ultimates');isn(s[3].k,'u',id+' the fourth');for(const q of s){for(const k in q.v)isn(q.v[k].length,5,id+' '+q.n[0]+' '+k);if(q.k!=='p')isn(q.cd.length,5,id+' '+q.n[0]+' time');for(const t of q.t)for(const m of t.match(/\{\w\}/g)||[])if(!q.v[m[1]])no(id+' '+q.n[0]+' text names '+m)}}
+ const names=Object.values(K).flatMap(g=>g.s.map(s=>s.n[0]));isn(new Set(names).size,52,'different names');
+ let ways=0;for(let n=0;n<4000;n++){const k={lv:0,r:[0,0,0,0]};for(let l=1;l<=20;l++){k.lv=l;for(;;){const C=[0,1,2,3].filter(i=>LV.can(k,i));if(!C.length||l<20&&Math.random()<0.25)break;k.r[C[Math.floor(Math.random()*C.length)]]++}if(k.r[3]&&l<LV.ult[k.r[3]-1])no('ultimate too early')}if(k.r.join('')!=='5555')no('not full at 20: '+k.r);else ways++}
+ for(const id in K){const k={lv:0,r:[0,0,0,0]};let u='';for(let l=1;l<=20;l++){k.lv=l;const a=k.r[3];LV.spend(k,id);if(k.r[3]>a)u+=l+' '}isn(u.trim(),LV.ult.join(' '),id+' advice, ultimate at');isn(k.r.join(''),'5555',id+' advice at 20')}
+ for(let l=1;l<=20;l++){isn(LV.of(LV.xp(l)),l,'level of its experience');if(l>1)isn(LV.of(LV.xp(l)-1),l-1,'just below level '+l)}console.log('points: '+ways+' of 4000 ways end full at level 20');
+}
+if(W.includes('cast')){
+ const done={};for(const id in K){const foe=id==='lubu'?'machao':'lubu',far={huangzhong:1,zhugeliang:1,simayi:1}[id];const did=[0,0,0,0],hit=[0,0,0,0],pas=[];for(let n=0;n<3;n++){const S=field([id],[foe,'dianwei'].filter(q=>q!==id),10,{seed:7+n*13,x:-13}),U=S.units,me=S.gens[0],u=U[me.lead],foes=U.filter(q=>q.side);for(const G of S.gens)if(G!==me){G.sk.r=[0,0,0,0]}S.order(me.list,{t:'amove',x:-11,z:0});S.order(foes.map(q=>q.i),{t:'amove',x:-20,z:0});let last=-1;const base=U.map(q=>q.hp);
+   for(let i=0;i<30*45&&u.on;i++){if(i===30*12&&!did[3])S.order([me.lead],{t:'ult'});if(i>30*12&&i%60===0&&!me.sk.n[3])S.order([me.lead],{t:'ult'});if(i%30===0){u.hp=Math.max(u.hp,u.hp0*0.45);const A=U.filter(q=>q.on&&q.side===0&&q.tgt<0&&q.ord.t==='idle').map(q=>q.i),E=U.filter(q=>q.on&&q.side===1);if(A.length&&E.length)S.order(A,{t:'amove',x:E[0].x,z:E[0].z});const B=U.filter(q=>q.on&&q.side===1&&q.tgt<0&&q.ord.t==='idle').map(q=>q.i);if(B.length)S.order(B,{t:'amove',x:u.x,z:u.z})}
+     S.step();for(const e of S.ev){if(e.u!==me.lead)continue;if(e.k==='spell'){did[e.i]++;last=e.i}else if(e.k==='smite'||e.k==='heal'||e.k==='bolt')hit[last<0?0:last]+=e.d||e.h||1;else if(e.k==='shot'&&e.s&&last>=0)hit[last]++}S.ev.length=0;
+     for(const q of U){if(!isFinite(q.x+q.z+q.hp+q.yaw+q.v))throw new Error('broken number: '+id);if(q.on&&!q.lay&&!q.cl&&!(q.hy>0)&&S.wall(q.x,q.z,0)){no(id+': somebody in a wall');q.on=0}}
+     for(const q of U){if(q.bf)for(const k in q.bf)if(q.bf[k][1]>S.t&&!pas.includes(k))pas.push(k)}}
+   if(did[0]&&did[1]&&did[2]>=0&&did[3])break}
+  K[id].s.forEach((s,i)=>{if(s.k!=='p'&&!did[i])no(id+': '+s.n[0]+' never goes off');if(s.k==='p'){const w=s.aura?[s.aura.key]:s.self?null:s.haste?null:s.fall?null:null;if(w&&!pas.some(p=>p===w[0]||p===w[0]+'-'))no(id+': '+s.n[0]+' has no effect ('+w+')')}});
+  const dmg=K[id].s.map((s,i)=>s.k==='p'?'-':did[i]+'x'+(hit[i]?' '+Math.round(hit[i]):''));done[id]=dmg.join(' | ');}
+ for(const id in done)console.log('  '+id.padEnd(11)+done[id]);
+}
+if(W.includes('group')){
+ const A=['guanyu','zhangfei','liubei','zhaoyun'];let S=field(A,['caocao','dianwei','simayi'],6,{x:-4}),U=S.units;const L=S.gens.filter(g=>!g.side),mine=L.flatMap(g=>g.list);let q=S.order(mine,{t:'ult'});if(q.go.length)no('ultimates without an enemy');if(!q.no.every(w=>w[1]==='none'))no('reason: '+q.no.map(w=>w[1]));
+ S.order(mine,{t:'amove',x:-4,z:0});let i=0;for(;i<30*30;i++){S.step();S.ev.length=0;if(L.every(g=>S.crowd(U[g.lead],2.3)>0))break}q=S.order(mine,{t:'ult'});if(q.go.length<3||q.go.length+q.no.length!==4||q.no.some(w=>w[1]!=='none'&&w[1]!=='busy'))no('ultimates at once: '+q.go.length+' '+q.no.map(w=>w[0].id+' '+w[1]));let n=0,t0=S.t;for(let k=0;k<45;k++){S.step();n+=S.ev.filter(e=>e.k==='spell'&&e.i===3).length;S.ev.length=0}if(n<3)no('only '+n+' of 4 cast within 1.5 s');console.log('group: '+n+' ultimates cast together after one order');
+ q=S.order(mine,{t:'ult'});if(q.go.length>4-n)no('cast again at once');if(!q.no.some(w=>w[1]==='cd'))no('no reason "cd"');const g=L[0];S.unlearn(g);isn(LV.left(g.sk),g.sk.lv,'points after taking them back');isn(S.order(g.list,{t:'ult'}).no[0][1],'rank','reason without a rank');if(S.raise(g,3)!==true||S.raise(g,3)!==false)no('second rank of the ultimate at level 6');
+ S=field(['guanyu'],['caocao'],4,{x:-14});isn(S.gens[0].sk.r[3],0,'ultimate at level 4');
+ RT.book={guanyu:{xp:LV.xp(9)+5,r:[5,1,1,2]}};RT.level=7;S=new RT.Sim(RT.world(),{seed:1,hard:1});S.addGeneral({id:'guanyu',side:0,x:-20,z:0,yaw:0,troop:'spear'});S.addGeneral({id:'caocao',side:1,x:-10,z:0,yaw:0,troop:'spear'});isn(S.gens[0].sk.lv+' '+S.gens[0].sk.r.join(''),'9 5112','kept general');isn(S.gens[1].sk.lv,7,'enemy at the chosen level');RT.book=null;
+}
+console.log(bad?'SKILLS: '+bad+' wrong':'SKILLS: all right');process.exit(bad?1:0);

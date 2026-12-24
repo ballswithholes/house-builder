@@ -3,7 +3,7 @@
    and stays where it struck - in the earth, in a wall, in a shield or a man. The curve itself is reckoned by the rules (sim.js: s.p0, s.v, s.g, s.t0, s.te).
      const A = new RT.Arrows(G)   A.add(s)   A.update(now) */
 (function () {
-  const RT = window.RT, BP = window.BP, { sin, cos, max, min, hypot, exp } = Math, CAP = 420, AIR = 1.0, LEN = 0.29;
+  const RT = window.RT, BP = window.BP, { sin, cos, max, min, hypot, exp } = Math, CAP = 640, AIR = 1.0, LEN = 0.29;
   const shape = () => {                                           // along +z, the head at z = 0
     const P = [], N = [], C = [], tri = (a, b, c, n, col) => { P.push(...a, ...b, ...c); for (let i = 0; i < 3; i++) { N.push(...n); C.push(...col); } }, quad = (a, b, c, d, n, col) => { tri(a, b, c, n, col); tri(a, c, d, n, col); };
     const wood = [0.50, 0.34, 0.19], iron = [0.80, 0.84, 0.90], fe = [0.86, 0.82, 0.74], fd = [0.58, 0.26, 0.20], r = 0.0055, z0 = -LEN, z1 = -0.036;

@@ -87,7 +87,21 @@ What went wrong once must not come back. Each rule: what holds, why, and what ch
 
 ## E. Working on it
 26. **Measure, change one thing, measure again.** With 32 battles the share of wins still swings by about 8 points; never tune on fewer than 24.
-27. **Before every release:** `node check/ground.js` · `node check/audit.js . 0,1 3` (and 7, 8, 9) · `node check/gate.js` · `node check/newcomer.js "gate palace climb rush" 0,1` · `node check/match.js` · `check/win.sh 1 3 "3 7 8 9"` three times (first battle 0, 3, 6). Each stays under a minute.
+27. **Before every release:** `node check/ground.js` · `node check/audit.js . 0,1 3` (and 7, 8, 9) · `node check/gate.js` · `node check/newcomer.js "gate palace climb rush" 0,1` · `node check/match.js` · `check/skills.js` · `check/win.sh 1 3 "3 7 8 9"` three times (first battle 0, 3, 6). Each stays under a minute.
 28. **No step takes long.** The same battle on the same slow test machine, before and after: average 2.5 and 2.0 ms, slowest step 50 and 12 to 14 ms (up to about 20 when the defenders send a whole group up the wall). Every state of gates and breaches is worked out before the battle, and the map of ways grows a few rings a step (`flood`, `CELLS`) only as far as those who ask. *Check:* `node test.js 1 3`.
 29. **Play like somebody who has never seen it.** One or two orders to everybody, then only watch: nobody may stand about, every battle ends, and one click does not win against a living garrison. *Check:* `check/newcomer.js`.
 30. **No remark in the middle of a line of code**: it switches off the rest of the line without an error.
+
+## F. Generals: levels and skills
+31. **Four skills, five ranks each, one point a level, twenty levels.** At level 20 everybody has everything; until then the player decides. The ultimate can be raised at levels 5, 9, 13, 17 and 20, the others at 1, 3, 5, 7 and 9. Points can be taken back at any time. *Check:* `check/skills.js points` (4,000 random ways of spending).
+32. **The three lesser skills work by themselves, the ultimate is the player's.** A skill goes off only when it is worth it (enough enemies in reach, somebody wounded), never on the march. **R** casts the ultimates of all chosen generals together; holding it shows on the ground where each one strikes. Whoever cannot, says why, and nothing is wasted. *Check:* `check/skills.js cast`, `group`.
+33. **A skill obeys the walls like everything else.** A flood breaks at a shut gate, a charge stops before a house, a roar does not reach through stone. Only what comes from the sky (arrows, fire storm, lightning) falls anywhere.
+34. **The movement strikes when the damage is done.** The blow of the body falls exactly on the moment of the effect (`w` in the event `spell`).
+35. **Many hits, one number.** What one blow does to ten men is added up and shown once. The name of an ultimate is written over the place in brush strokes; the lesser skills only show their picture.
+36. **Both sides have the same.** The defenders' generals use the same skills and levels. With kept generals the enemy's are as strong as ours on average, so growing brings choice and spectacle and never makes the battle easy by itself.
+37. **Skills are the salt.** Blades, arrows and stones still decide: of all losses about a fifth goes to skills at level 5, about two fifths at level 20. *Check:* `check/win.sh` with `LV=1`, `5`, `10`, `20`.
+
+## G. Found while adding the skills
+38. **An order outlives a door.** Sent through an open gate that shuts before they are through, the men take the order again for a shut city: an attack means the gate first and then the old goal. *Why:* riders stood before the wall for 49 seconds and did not go in when the gate opened again. *Check:* `check/newcomer.js "climb"`.
+39. **Steering and wall never pull at the same horse.** When the wall has turned a horse aside, its rider does not steer back into it for a third of a second. *Why:* in the gateway horses trembled 30 times a second. *Check:* `check/audit.js`, "shakes horse".
+40. **Nobody starts a battle inside a stone.** After setting up, everyone who stands in something solid is moved to the nearest free place.

@@ -1,6 +1,6 @@
 'use strict';
 // node test.js [runs]: the battle without pictures. Two computer players; checks for people in walls, stuck people and time a step
-const fs = require('fs'), path = require('path'), F = f => (0, eval)(fs.readFileSync(path.join(__dirname, f), 'utf8')); globalThis.window = globalThis; for (const f of ['model.js', 'anim.js', 'looks.js', 'ground.js', 'sim.js', 'combat.js', 'siege.js', 'world.js']) F(f); globalThis.RT.BLOCKS = JSON.parse(fs.readFileSync(path.join(__dirname, 'blocks.json'), 'utf8')); const RT = globalThis.RT; if (process.env.SET) (0, eval)('var RT = globalThis.RT;' + process.env.SET);
+const fs = require('fs'), path = require('path'), F = f => (0, eval)(fs.readFileSync(path.join(__dirname, f), 'utf8')); globalThis.window = globalThis; for (const f of ['model.js', 'anim.js', 'looks.js', 'ground.js', 'sim.js', 'combat.js', 'siege.js', 'world.js', 'skills.js']) F(f); globalThis.RT.BLOCKS = JSON.parse(fs.readFileSync(path.join(__dirname, 'blocks.json'), 'utf8')); const RT = globalThis.RT; if (process.env.LV) RT.level = +process.env.LV; if (process.env.SET) (0, eval)('var RT = globalThis.RT;' + process.env.SET);
 // a plain player: clear the field, then ram and ladders (and the tower) at once, riders guard the engines, in through whatever opens
 const n0 = S => Math.floor(S.n / 45);
 function play(S, st, log) {
