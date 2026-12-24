@@ -1,7 +1,7 @@
 'use strict';
 /* ==========================================================================
    js/i18n-en.js — 生成文件，请勿手改（node tools/i18n-build.js；源文件在 i18n/en/，说明见 i18n/GLOSSARY.md）
-   英文界面的词典：14053 条整句、1427 个模板、1544 个名字。由 js/i18n.js 使用。
+   英文界面的词典：14054 条整句、1427 个模板、1544 个名字。由 js/i18n.js 使用。
    ========================================================================== */
 (function () {
   const W = typeof window !== 'undefined' ? window : globalThis;
@@ -854,6 +854,7 @@
 "龙城":"Dragon City",
 "龙庭":"Dragon Court",
 "· 他国之城（只可观看）":"· Another realm's city (view only)",
+"城景没能打开，请再试一次。":"The city view didn't open. Please try again.",
 "「营建」建成的工程。":"Works completed under \"Build\".",
 "」此刻不可用。":"\" is unavailable right now.",
 "上午":"Morning",

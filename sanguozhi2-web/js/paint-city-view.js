@@ -6,7 +6,7 @@
    指令办完回来，数值过了门槛的建筑当场起造（搭架 → 墨线 → 上色 → 焰火）；城级升了，整幅换新并贺一声。
    规则一概不碰：阶段由 js/city-layout.js 从城的当前数值推出，指令走指令环上原来的那一条。
 
-   SG.PaintCityView.can(ctx, city) → 这座城有没有画（各地文化各有一套；取不到画时用三维的 js/city-view.js）
+   SG.PaintCityView.can(ctx, city) → 这座城有没有画（各地文化各有一套）
    SG.PaintCityView.setOf(ctx)     → 用哪一套画
    SG.PaintCityView.Screen         与 CityView.Screen 同一套接口（SG.CityView.open 里二选一）
    SG.PaintCityView.warm(city)     选中自己的城时先把画备好，进城不等

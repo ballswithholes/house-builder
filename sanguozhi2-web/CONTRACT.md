@@ -647,7 +647,7 @@ wrappers build from SG.LPProps). The full API of each module is in its file head
   `[recipe, weight, opts?]`. `slots` maps a scene's tree slot (`broad pine poplar palm olive cypress acacia umbrella bush
   scrub`) to what grows there; `feature` are the two or three most typical trees; `props` the lanterns, steles, torii,
   ovoo, columns… Battle maps (`BattleView.FLORA`, `BattleView.FLORA_PROP_RATE`) and clash scenes (`SG.Clash.FLORA`) read
-  it directly; city skins (`trees` / `treeIn` / `decor` / `decorOut` in `city-kit.js`, entries may be `'recipe:variant'`),
+  it directly; city skins (`trees` / `treeIn` / `decor` / `decorOut`, entries may be `'recipe:variant'`),
   the strategy map (`MapView.FLORA`) and the city models in `culture-art.js` follow the same choices. Selection and
   placement use position hashes only (no change to the scenes' seeded random sequences); decoration never occupies a
   unit's spot on the battle board.
