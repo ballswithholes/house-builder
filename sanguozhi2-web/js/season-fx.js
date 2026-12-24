@@ -121,6 +121,12 @@
     cx.restore();
   }
 
+  // 拉到最远、露出军帐时：天气只落在沙盘上，盘外只零星飘过
+  function inTray(T, x, y, asp, off) {
+    let d = 9; const q = T.q; for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) & 3], ex = (b[0] - a[0]) * asp, ey = b[1] - a[1]; d = Math.min(d, (ex * (y - a[1]) - ey * (x - a[0]) * asp) / (Math.hypot(ex, ey) || 1)); }
+    let t = Math.max(0, Math.min(1, (d + 0.05) / 0.09)); t = t * t * (3 - 2 * t); return 1 - T.w * (1 - off) * (1 - t);
+  }
+
   function step(dt, visible) {
     const cv = canvas(); if (!cv) return;
     const on = visible && _want !== 'none' && allowed() && !(_want === 'snow' && SG.PaintMap && SG.PaintMap.active && SG.PaintMap.balmy);
@@ -145,9 +151,10 @@
     while (_parts.length < n) _parts.push(spawn(kind, w, h, r, _parts.length < n * 0.9 && _alpha < 0.05));
     if (_parts.length > n) _parts.length = n;
     // 雨天整体压一层淡墨灰，雪天一层冷白薄雾
-    if (kind === 'rain' || kind === 'snow') { cx.fillStyle = kind === 'rain' ? 'rgba(52, 60, 76, ' + (0.09 * _alpha).toFixed(3) + ')' : 'rgba(236, 240, 248, ' + (0.08 * _alpha).toFixed(3) + ')'; cx.fillRect(0, 0, w, h); }
+    const dim = 1 - 0.7 * (SG.Land ? SG.Land.U.pmWar.value : 0);
+    if (kind === 'rain' || kind === 'snow') { cx.fillStyle = kind === 'rain' ? 'rgba(52, 60, 76, ' + (0.09 * _alpha * dim).toFixed(3) + ')' : 'rgba(236, 240, 248, ' + (0.08 * _alpha * dim).toFixed(3) + ')'; cx.fillRect(0, 0, w, h); }
     cx.globalAlpha = _alpha;
-    const k = dpr;
+    const k = dpr, tray = SG.PaintMap && SG.PaintMap.tray ? SG.PaintMap.tray() : null, off = kind === 'rain' ? 0.05 : kind === 'snow' ? 0.14 : 0.40;
     for (let i = 0; i < _parts.length; i++) {
       const p = _parts[i];
       p.ph += dt;
@@ -155,6 +162,7 @@
       else if (kind === 'snow') { p.x += (p.vx + Math.sin(p.ph * 0.9 + p.s) * 12) * dt * k; p.y += p.vy * p.s * dt * k; }
       else { p.x += p.vx * dt * k; p.y += p.vy * dt * k; }
       if (p.y > h + 20 || p.x < -40 || p.x > w + 40) { _parts[i] = spawn(kind, w, h, r, false); if (kind === 'rain' || kind === 'petals') _parts[i].x = r() * (w + 160) - (kind === 'petals' ? 120 : -40); continue; }
+      if (tray) { const a = _alpha * inTray(tray, p.x / w, p.y / h, w / h, off); if (a < 0.02) continue; cx.globalAlpha = a; }
       drawPart(cx, kind, p, k);
     }
     cx.globalAlpha = 1;

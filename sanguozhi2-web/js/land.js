@@ -77,17 +77,21 @@
   const nTex = new THREE.DataTexture(noiseA, NZ, NZ); nTex.wrapS = nTex.wrapT = THREE.RepeatWrapping; nTex.magFilter = THREE.LinearFilter; nTex.minFilter = THREE.LinearMipmapLinearFilter; nTex.generateMipmaps = true; nTex.needsUpdate = true;
   const U = {
     pmK: { value: 1 }, pmT: { value: 0 }, pmWin: { value: 0 }, pmTint: { value: new THREE.Vector3(1, 1, 1) }, pmSel: { value: new THREE.Vector4(0, 0, 3, 0) },
-    pmMist: { value: new THREE.Vector3(0.6, 0.7, 0.7) }, pmEye: { value: new THREE.Vector3() }, pmFog: { value: new THREE.Vector3(1e5, 2e5, 0) }, pmNit: { value: 0 },
+    pmMist: { value: new THREE.Vector3(0.6, 0.7, 0.7) }, pmEye: { value: new THREE.Vector3() }, pmFog: { value: new THREE.Vector3(1e5, 2e5, 0) }, pmNit: { value: 0 }, pmWar: { value: 0 }, pmSun: { value: new THREE.Vector4(-0.857, -0.357, 1, 0) }, pmSunC: { value: new THREE.Vector3(1, 0.86, 0.6) },
     lZ: { value: nTex }, lC: { value: dot1 }, lR: { value: new THREE.Vector4(0, 0, 1, 1) },
   };
   const PARS = `
 uniform sampler2D lZ, lC;
-uniform vec4 lR, pmSel;
-uniform vec3 pmTint, pmMist, pmEye, pmFog;
-uniform float pmK, pmT, pmWin, pmNit;
+uniform vec4 lR, pmSel, pmSun;
+uniform vec3 pmTint, pmMist, pmEye, pmFog, pmSunC;
+uniform float pmK, pmT, pmWin, pmNit, pmWar;
 // 一个点在画家眼里落在哪里（地图坐标，已抹平高度）
 vec2 pmG( vec3 p ) { return vec2( p.x, - p.z + ( p.y - 1.0 ) * ${CT.toFixed(6)} ); }
 vec2 lU( vec2 g ) { return vec2( ( g.x - lR.x ) * lR.z, ( lR.y - g.y ) * lR.w ); }
+// 沙盘：天下之外离边多远、四周的云散开了多少、盘里的细沙（耙出浅浅的纹）
+float pmOut( vec2 g ) { vec2 u = lU( g ); return length( max( max( - u, u - 1.0 ), 0.0 ) / lR.zw ); }
+float pmPart( vec2 g ) { if ( pmWar <= 0.0 ) return 0.0; vec4 n = texture2D( lZ, g * 0.0021 + vec2( pmT * 0.002, 0.0 ) ); return smoothstep( 0.0, 0.62, pmWar * 2.25 - ( n.r * 0.6 + n.g * 0.4 ) * 0.62 - 1.0 * min( 1.0, pmOut( g ) * 0.0042 ) ); }
+vec3 pmSand( vec2 g ) { vec4 n = texture2D( lZ, g * 0.031 ), f = texture2D( lZ, g * 0.21 ); vec2 u = lU( g ), q = min( u, 1.0 - u ) / lR.zw; float e = min( q.x, q.y ) + ( texture2D( lZ, g * 0.0063 ).r - 0.5 ) * 9.0; return vec3( 0.80, 0.63, 0.40 ) * ( 0.86 + 0.16 * n.r + 0.10 * ( f.r - 0.5 ) + 0.075 * sin( e * 1.55 ) * smoothstep( 26.0, 9.0, e ) ); }
 float pmNs( vec2 p ) { return texture2D( lZ, p * 0.0625 ).r; }
 // 冬天这里雪有多厚
 float pmWn( vec2 g ) { return pmWin <= 0.0 ? 0.0 : pmWin * smoothstep( 0.25, 0.75, min( 1.0, texture2D( lC, lU( g ) ).b * 2.0 ) ); }
@@ -281,7 +285,11 @@ void main() {
 #ifdef CITY
   N = vec3( N.x * 0.35, 1.0, N.z * 0.35 ); N /= length( N ); E.b = mix( 0.5, E.b, 0.5 );
 #endif
+#ifdef CITY
   float lit = clamp( 0.40 + 0.60 * dot( N, vec3( -0.857, 1.0, -0.357 ) ), 0.42, 1.34 ) * ( 0.70 + 0.60 * E.b );
+#else
+  float lit = clamp( 0.40 + 0.60 * dot( N, vec3( pmSun.x, 1.0, pmSun.y ) ), 0.42, 1.34 ) * ( 0.70 + 0.60 * E.b );      // 日头走到哪边，山就亮哪边
+#endif
   if ( wet < 0.999 ) {
     // 底：草地 → 草原 / 灌丛 → 旱塬 → 沙漠
     float a = smoothstep( 0.22, 0.36, d ), b = smoothstep( 0.48, 0.60, d ), e = smoothstep( 0.68, 0.80, d ), warm = smoothstep( 0.50, 0.62, ty );
@@ -343,7 +351,7 @@ void main() {
   vec2 cr = max( 70.0 - q, 0.0 ); ed = min( ed, 70.0 - length( cr ) );
   if ( ed < 46.0 ) { vec4 y = texture2D( lZ, g * 0.0047 + 0.11 ); ed = smoothstep( 0.0, 24.0, ed - ( y.r * 0.5 + y.g * 0.3 + z.r * 0.2 ) * 21.0 ); } else ed = 1.0;
 #endif
-  if ( ed <= 0.0 ) discard; c = mix( pmMist, c, ed );
+  if ( ed <= 0.0 ) discard; c = mix( pmWar > 0.0 ? mix( pmMist, pmSand( pmG( vW ) ), pmPart( pmG( vW ) ) ) : pmMist, c, ed );
   gl_FragColor = vec4( c, 1.0 );
 }`;
 
@@ -423,8 +431,8 @@ void main() {
   vec3 t = mix( c.rgb, vec3( l ) * 1.05, vT.a * leaf ) * mix( vec3( 1.0 ), vT.rgb, leaf ) * vS;
   gl_FragColor = vec4( pmDim( pmFar( pmDrift( t, g ) * pmTint * 1.10, vW ), g ), 1.0 );
 }`, SHADE_VS = TREE_AT + `
-varying vec2 q;
-void main() { q = position.xy * 2.0 - 1.0; vec3 w = at.xyz + vec3( q.x * 0.46 + 0.16, 0.05, q.y * 0.26 + 0.05 ) * at.w * grow(); gl_Position = projectionMatrix * viewMatrix * vec4( w, 1.0 ); vec4 d = projectionMatrix * viewMatrix * vec4( w + normalize( cameraPosition - w ) * 0.5, 1.0 ); gl_Position.z = d.z / d.w * gl_Position.w; }`,
+uniform vec4 pmSun; varying vec2 q;
+void main() { q = position.xy * 2.0 - 1.0; vec3 w = at.xyz + vec3( q.x * 0.46 - 0.187 * pmSun.x, 0.05, q.y * 0.26 + 0.05 ) * at.w * grow(); gl_Position = projectionMatrix * viewMatrix * vec4( w, 1.0 ); vec4 d = projectionMatrix * viewMatrix * vec4( w + normalize( cameraPosition - w ) * 0.5, 1.0 ); gl_Position.z = d.z / d.w * gl_Position.w; }`,
     SHADE_FS = 'varying vec2 q; void main() { float a = 1.0 - smoothstep( 0.2, 1.0, length( q ) ); if ( a < 0.01 ) discard; gl_FragColor = vec4( 0.0, 0.0, 0.0, a * 0.34 ); }';
   // 一处长什么树：[多密 0…1, 哪一种, 多高]（k = 0…1 的随机数）
   function flora(L, x, y, k, sd) {
@@ -572,5 +580,5 @@ void main() { vec3 n = normalize( vN ); n *= n.y < 0.0 ? -1.0 : 1.0; vec2 g = pm
     };
   }
 
-  SG.Land = { TAKE, GROUND_FS, flora, nMix, tint: tintU, noise: nTex, put, store, file, bytes, picture, load, materials, build, curve, U, PARS, BLEND, shader, lean, P0, SP, CP, CT, get season() { return MT.q; } };
+  SG.Land = { TAKE, GROUND_FS, flora, nMix, tint: tintU, noise: nTex, put, store, file, bytes, bitmap, picture, load, materials, build, curve, U, PARS, BLEND, shader, lean, P0, SP, CP, CT, get season() { return MT.q; } };
 })();
