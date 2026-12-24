@@ -8,7 +8,7 @@
    ========================================================================== */
 (function () {
   const RT = (typeof window !== 'undefined' ? window : globalThis).RT = (typeof window !== 'undefined' ? window : globalThis).RT || {}, { sin, cos, abs, min, max, hypot, atan2, sqrt, floor, PI, round, exp } = Math;
-  const cl = (v, a, b) => (v < a ? a : v > b ? b : v), wrap = a => { a = (a + PI) % (2 * PI); return a < 0 ? a + PI : a - PI; }, DT = 1 / 30, CS = 0.25, GR = 7.2;
+  const cl = (v, a, b) => (v < a ? a : v > b ? b : v), wrap = a => { a = (a + PI) % (2 * PI); return a < 0 ? a + PI : a - PI; }, DT = 1 / 30, CS = 0.25, FAST = 1.15, GR = 7.2 * FAST * FAST;
   // where a flying thing is t seconds after it left
   const flight = RT.flight = (s, t, o) => { o[0] = s.p0[0] + s.v[0] * t; o[1] = s.p0[1] + s.v[1] * t - s.g * t * t / 2; o[2] = s.p0[2] + s.v[2] * t; return o; };
   RT.FS = 0.40;                                                 // metres -> units
@@ -161,7 +161,7 @@
     // the curve of an arrow: flat if the way is free, high over a wall or a roof if not. T = time in the air
     arc(u, t, d, side) {
       const W = this.W, s = sin(u.yaw), c = cos(u.yaw), y0 = (u.wall || W.y(u.x, u.z)) + (u.mount ? 1.02 : 0.62), x0 = u.x + s * 0.28 + c * 0.05, z0 = u.z + c * 0.28 - s * 0.05; let q = null;
-      for (const k of [1, 1.4, 1.9, 2.5]) { const T = (0.36 + d * 0.080) * k * (u.wall ? 1.25 : 1), x = t.x + t.vx * T * 0.85 + c * (side || 0), z = t.z + t.vz * T * 0.85 - s * (side || 0), y = (t.wall || W.y(x, z)) + (t.mount ? 0.70 : 0.40); q = { p0: [x0, y0, z0], v: [(x - x0) / T, (y - y0) / T + GR * T / 2, (z - z0) / T], g: GR, T }; let ok = 1; const p = [0, 0, 0]; for (let i = 2; i < 19 && ok; i++) { flight(q, T * i / 20, p); if (p[1] < this.top(p[0], p[2]) + 0.05) ok = 0; } if (ok) break; } return q; }
+      for (const k of [1, 1.4, 1.9, 2.5]) { const T = (0.36 + d * 0.080) / FAST * k * (u.wall ? 1.25 : 1), x = t.x + t.vx * T * 0.85 + c * (side || 0), z = t.z + t.vz * T * 0.85 - s * (side || 0), y = (t.wall || W.y(x, z)) + (t.mount ? 0.70 : 0.40); q = { p0: [x0, y0, z0], v: [(x - x0) / T, (y - y0) / T + GR * T / 2, (z - z0) / T], g: GR, T }; let ok = 1; const p = [0, 0, 0]; for (let i = 2; i < 19 && ok; i++) { flight(q, T * i / 20, p); if (p[1] < this.top(p[0], p[2]) + 0.05) ok = 0; } if (ok) break; } return q; }
     // how high something stands here: wall, gate, house. 0 = open air
     top(x, z) { const W = this.W; if (!W.top) return 0; for (const w of this.ways) if (w.open && abs(x - w.x) < 0.75 && abs(z - w.z) < w.r) return 0; return W.top(x, z); }
     shoot(u, t, d, cast) {
