@@ -534,9 +534,10 @@ void main() {
       if (!this.active) return null;
       const cam = SG.Gfx.camera, k = 2 * Math.tan(17 * M.deg2rad), asp = cam.aspect || 1.78, s = ease(this.m);
       // 近看时哪座城、哪处仙山都能摆到正中；越拉远越往整片天下的中心收，拉到底时四周是云海
-      const fit = Math.max(SHEET.h, SHEET.w / asp) / k, nd = this.war && this.war.need(), max = nd ? Math.max(fit * 1.5, nd[1] / k, nd[0] / asp / k) : fit * 1.42, min = mix(SHEET.min, 15, s), b = this._map.bounds, x = Math.min(1, rig.distance / max), t = x * smooth(0, 0.6, x);
-      this._fit = [fit, max]; const zc = SHEET.zc + (nd ? this.war.lift * smooth(0.55, 1, x) : 0);
-      return { min, max, t, cx: SHEET.cx, cy: zc, x0: mix(b.xMin, SHEET.cx, t), x1: mix(b.xMax, SHEET.cx, t), z0: mix(b.yMin, zc, t), z1: mix(b.yMax, zc, t) };
+      const fit = Math.max(SHEET.h, SHEET.w / asp) / k, nd = this.war && this.war.need(), max0 = nd ? Math.max(fit * 1.5, nd[1] / k, nd[0] / asp / k) : fit * 1.42, ny = nd && s > 0 && rig.yaw ? this.war.need(rig.yaw * s) : null, max = ny ? Math.max(max0, ny[1] / k, ny[0] / asp / k) : max0, min = mix(SHEET.min, 15, s), b = this._map.bounds, x = Math.min(1, rig.distance / max), t = x * smooth(0, 0.6, x);
+      this._fit = [fit, max0]; const lift = nd ? this.war.lift * smooth(0.55, 1, x) : 0, ya = rig.yaw * s * M.deg2rad, xc = SHEET.cx + lift * Math.sin(ya), zc = SHEET.zc + lift * Math.cos(ya);
+      if (this._max && rig.desiredDistance > this._max * 0.985) rig.desiredDistance = max; this._max = max;      // 已经拉到底：绕着案子走时跟着退远一点，整张案子总在画面里
+      return { min, max, t, cx: xc, cy: zc, x0: mix(b.xMin, xc, t), x1: mix(b.xMax, xc, t), z0: mix(b.yMin, zc, t), z1: mix(b.yMax, zc, t) };
     },
     _rise: 0, _afar: 0,
     // 拉得很远：城化成点，旗隐去
@@ -551,12 +552,8 @@ void main() {
       if (!this._warAsk && (r > 0.36 || (this._warT += dt) > (SG.Land.lean() ? 20 : 6))) { this._warAsk = true; SG.WarRoom.load(SHEET.big ? 'world' : 'china').catch(e => { this._warAsk = false; this._warT = 0; console.warn('war-room: ' + (e && e.message)); }); }
       const k = W.update(dt, rig, s, smooth(0.70, mix(1.04, R, 0.90), r)); this.cover.visible = k > 0 && k < 0.999;
     },
-    // 军帐里：镜头走近路转回案子的正面，之后只能微微侧看，人总是对着案子
-    _square(rig, dt) {
-      const w = smooth(0, 0.30, U.pmWar.value), y = ((rig.yaw % 360) + 540) % 360 - 180, d = y + M.lerpAngle(rig.yaw, rig.desiredYaw, 1) - rig.yaw; rig.yaw = y;
-      const lim = mix(180, 10, w), over = Math.max(0, Math.abs(d) - lim), step = this._sq ? over : Math.min(over * (1 - Math.exp(-dt * 3.2)), 150 * dt); this._sq = over - step < 0.5 && w >= 1;      // 转正之后，边界是硬的
-      rig.desiredYaw = d - Math.sign(d) * step; rig.tilt += (clamp(rig.tilt || 0, mix(-14, -5, w), mix(26, 4, w)) - (rig.tilt || 0)) * (1 - Math.exp(-dt * 5));
-    },
+    // 军帐里：绕着案子随意走，只把俯仰收在看得清案子的范围里
+    _square(rig, dt) { const w = smooth(0, 0.30, U.pmWar.value); rig.tilt += (clamp(rig.tilt || 0, mix(-14, -16, w), mix(26, 14, w)) - (rig.tilt || 0)) * (1 - Math.exp(-dt * 5)); },
     _clear(rig, dt) {
       // 三维时镜头不钻进山里、山不挡住城：俯角抬到看得见为止
       let e = 0;
