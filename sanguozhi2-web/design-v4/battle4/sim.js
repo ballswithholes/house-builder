@@ -107,7 +107,7 @@
       if (u.cl) { this.climb(u); return; }
       if (u.down > 0) { u.down -= DT; this.move(u, 0, 0, 0, u.yaw); return; } if (u.stun > 0) { u.stun -= DT; this.move(u, 0, 0, 0, u.yaw); return; }
       if (u.at > 0 || u.atk) { if (u.sw) this.swing(u); else { this.blow(u); return; } }
-      const o = u.ord, t = u.tgt >= 0 ? this.units[u.tgt] : null; if (t && t.on) { this.fight(u, t); return; } if (u.tw) u.tw *= 0.86; u.chg = 0; u.pass = 0;
+      if (u.dg && this.dodge(u)) return; const o = u.ord, t = u.tgt >= 0 ? this.units[u.tgt] : null; if (t && t.on) { this.fight(u, t); return; } if (u.tw) u.tw *= 0.86; u.chg = 0; u.pass = 0;
       if (o.t === 'crew') { this.crew(u, this.eng[o.e], o.k); return; } if (o.t === 'break') { this.hack(u, this.ways[o.way]); return; } if (o.t === 'scale') { this.scaling(u); return; }
       if (u.out) { if (!this.away(u)) u.out = null; return; }
       this.post(u);
@@ -153,7 +153,7 @@
     top(x, z) { const W = this.W; if (!W.top) return 0; for (const w of this.ways) if (w.open && abs(x - w.x) < 0.75 && abs(z - w.z) < w.r) return 0; return W.top(x, z); }
     shoot(u, t, d, cast) {
       if (this.across(u, t)) return; if (cast) { const T = 0.18 + d / 13, e = 0.05 + d * 0.013, a = this.rnd() * 6.28, q = sqrt(this.rnd()) * e, s = { x0: u.x, z0: u.z, x: t.x + t.vx * T * 0.9 + cos(a) * q, z: t.z + t.vz * T * 0.9 + sin(a) * q, T, t: 0, u: u.i, l: t.lay, y: t.wall, dmg: u.R.shot * 2.4, cast }; this.shots.push(s); this.ev.push({ k: 'cast', s, u: u.i, x: u.x, z: u.z }); return; }
-      const e = (0.012 + 0.026 * (u.gen ? 0.35 : 1)); for (const o of u.gen ? [0, -0.5, 0.5] : [0]) { const s = this.arc(u, t, d, o), r = () => this.rnd() + this.rnd() - 1; s.v[0] += r() * e * d / s.T; s.v[1] += r() * e * d * 0.5 / s.T; s.v[2] += r() * e * d / s.T; s.t = 0; s.t0 = this.t; s.hi = u.wall > 0.5 || t.wall > 0.5; s.sx = u.x > this.W.wallX; s.u = u.i; s.tgt = t.i; s.on = -1; s.dmg = u.R.shot * (u.gen ? (o ? 1.3 : 2.4) : 1) * (u.lay ? 1.6 : 1); this.shots.push(s); this.ev.push({ k: 'shot', s, u: u.i, x: u.x, z: u.z }); }
+      const e = (0.012 + 0.026 * (u.gen ? 0.35 : 1)); for (const o of u.gen ? [0, -0.5, 0.5] : [0]) { const s = this.arc(u, t, d, o), r = () => this.rnd() + this.rnd() - 1; s.v[0] += r() * e * d / s.T; s.v[1] += r() * e * d * 0.5 / s.T; s.v[2] += r() * e * d / s.T; s.t = 0; s.t0 = this.t; s.hi = u.wall > 0.5 || t.wall > 0.5; s.sx = u.x > this.W.wallX; s.u = u.i; s.tgt = t.i; s.on = -1; s.dmg = u.R.shot * (u.gen ? (o ? 1.3 : 2.4) : 1) * (u.lay ? 1.35 : 1); this.shots.push(s); this.ev.push({ k: 'shot', s, u: u.i, x: u.x, z: u.z }); }
     }
     // an arrow in the air: does it meet a man, a roof, a wall, the ground?
     fly(s) {

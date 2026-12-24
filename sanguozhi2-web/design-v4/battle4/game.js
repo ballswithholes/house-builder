@@ -6,7 +6,7 @@
 (function () {
   const RT = window.RT, BP = window.BP, { clamp, mix, ease } = BP, PI = Math.PI, FS = RT.FS, wrap = BP.wrap, T = () => BP.FXT, TEAM = [0x2f7fe0, 0xd23c2a], TC = [[0.45, 0.80, 1.0], [1.0, 0.45, 0.34]];
   const HS = 1.18, LEN = { spear: 1.46, lance: 2.09, glaive: 2.09, serpent: 2.04, skypiercer: 1.95, halberd: 1.98, sword: 0.97, dao: 1.0, hatchet: 1.0 };
-  RT.TURN = 8; RT.HARD = [0.62, 0.86, 1.12];
+  RT.TURN = 8; RT.HARD = [0.66, 0.80, 1.12];
   class Game {
     constructor(cv) {
       this.cv = cv; const R = this.R = BP.renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: !BP.lean, powerPreference: 'high-performance', preserveDrawingBuffer: !!BP.query.get('shot') }); R.outputColorSpace = THREE.LinearSRGBColorSpace; if (window.SG) SG.Gfx = { renderer: R }; this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(36, 1.6, 0.25, 190); BP.U.tN.value = BP.noise(); BP.U.uCamD = { value: 0 };
@@ -39,7 +39,7 @@
     adapt(dt) { if (document.hidden) return; this.fa = mix(this.fa || 0.016, dt, 0.05); this.fc = (this.fc || 0) + dt; if (this.fc > 2) { this.fc = 0; const q = this.q; if (this.fa > 0.030 && q > 0.6) this.q = Math.max(0.6, q - 0.15); else if (this.fa < 0.0175 && q < 1) this.q = Math.min(1, q + 0.08); if (Math.abs(q - this.q) > 0.01) this.size(); } }
     tick(dt) {
       this.t += dt; BP.U.uT.value = this.t; const S = this.S, run = !this.paused && !this.menu, k = this.slow > 0 ? 0.35 : 1; if (this.slow > 0) this.slow -= dt; let gd = run ? dt * this.speed * k : 0; if (this.mode === 'turn' && run) { if (this.left <= 0) gd = 0; else { gd = Math.min(gd, this.left); this.left -= gd; if (this.left <= 1e-6) { this.left = 0; if (this.hud) this.hud.turn(); } } }
-      this.acc += gd; let n = 0; while (this.acc >= RT.STEP && n++ < 8) { this.acc -= RT.STEP; S.step(); if (S.ev.length) { for (const e of S.ev) this.show(e); S.ev.length = 0; } } if (n >= 8) this.acc = 0; const al = clamp(this.acc / RT.STEP, 0, 1); this.gd = gd;
+      this.acc += gd; let n = 0; while (this.acc >= RT.STEP && n++ < 8) { this.acc -= RT.STEP; S.step(); while (this.fig.length < S.units.length) this.enter(S.units[this.fig.length]); if (S.ev.length) { for (const e of S.ev) this.show(e); S.ev.length = 0; } } if (n >= 8) this.acc = 0; const al = clamp(this.acc / RT.STEP, 0, 1); this.gd = gd;
       this.camera(dt); this.figures(gd, al, dt); this.marks(dt); this.L.update(this.t, dt); this.drawTrail(gd); this.arr.update(S.t - RT.STEP + this.acc); this.fx.update(this.t, gd > 0 ? Math.max(gd, dt * 0.2) : dt * 0.0001); this.R.render(this.scene, this.cam); if (this.hud) this.hud.draw(dt, gd);
     }
     // a general's face: blinks, glances about, knits the brows in a fight, shouts with every blow, winces when hit
@@ -107,7 +107,8 @@
       else if (e.k === 'smash') { const Y = Math.max(e.y + 0.1, L.h(e.x, e.z) + 0.1); if (e.w !== undefined) L.city.knock(e.w); fx.burst(e.x, Y, e.z, 26, [0.58, 0.54, 0.48], { v: 4, up: 3, g: 9, size: [0.19, 0.07], tile: F.stone, add: 0, spin: 9, life: 0.95 }); for (let i = 0; i < 9; i++) fx.p({ x: e.x + (Math.random() - 0.5) * 0.8, y: Y + Math.random() * 0.4, z: e.z + (Math.random() - 0.5) * 0.8, vy: 0.5, life: 1.1, size: [0.5, 1.5], col: [0.74, 0.69, 0.61], tile: F.puff, add: 0, a: 0.5 }); if (e.y < 0.5) fx.ring(e.x, e.z, 1.1, [1, 0.92, 0.8], 0.4); this.shake = Math.min(1, this.shake + 0.55 * v); if (v > 0.05) BP.snd.play('gate', 0.7 * v, { pitch: 0.8 + Math.random() * 0.2 }); }
       else if (e.k === 'plunge') { if (v > 0.05) BP.snd.play('dash', 0.4 * v, { pitch: 0.8 }); }
       else if (e.k === 'doors') { L.city.way(0, e.open); for (let i = 0; i < 2; i++) fx.dust(e.x - 0.6, e.z + i - 0.5, 4, 1.1); if (v > 0.05) BP.snd.play('gate', 0.55 * v, { pitch: 0.65 }); if (this.hud) this.hud.dirty = 1; }
-      else if (e.k === 'sally') { BP.snd.play('horn', 0.9); fx.ring(e.all ? -1.4 : e.x, e.all ? 0.5 : e.z, 1.8, [1, 0.45, 0.30], 0.9); if (this.hud) this.hud.say(e.all ? BP.L('The gate opens - they all ride out!', '城门大开，守军全数杀出！') : BP.L('The gate opens - they ride out!', '城门打开，守军出击！')); }
+      else if (e.k === 'sally') { BP.snd.play('horn', 0.9); fx.ring(e.all ? -1.4 : e.x, e.all ? 0.5 : e.z, 1.8, [1, 0.45, 0.30], 0.9); if (this.hud) this.hud.say(this.S.ways[0].broke ? BP.L('They charge out of the broken gate!', '守军从破门中杀出！') : e.all ? BP.L('The gate opens - they all ride out!', '城门大开，守军全数杀出！') : BP.L('The gate opens - they ride out!', '城门打开，守军出击！')); }
+      else if (e.k === 'militia') { BP.snd.play('drum', 1); setTimeout(() => BP.snd.play('drum', 0.8), 420); fx.ring(e.x, e.z, 2.2, [1, 0.55, 0.30], 1.1); fx.dust(e.x, e.z, 14, 1.6); if (this.hud) { this.hud.dirty = 1; this.hud.say(BP.L('Drums in the city - the townsmen take up spears!', '城中鼓声大作，乡勇持枪助战！')); } }
       else if (e.k === 'retreat') { if (this.S.t - (this.rt || -99) > 8) { this.rt = this.S.t; BP.snd.play('horn', 0.5, { pitch: 1.3 }); if (this.hud) this.hud.say(BP.L('They fall back to the gate', '敌军退回城门')); } }
       else if (e.k === 'nohorse') { if (this.hud) this.hud.say(BP.L('Horses cannot climb a wall', '骑兵无法登城')); }
       else if (e.k === 'toss') { if (v > 0.05) BP.snd.play('dash', 0.3 * v); }

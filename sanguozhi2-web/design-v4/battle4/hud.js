@@ -23,7 +23,7 @@
     }
     tip(h, x, y, up) { const t = $('.tip'); if (!h) { t.classList.remove('on'); return; } if (this.th !== h) { t.innerHTML = h; this.th = h; } t.classList.add('on'); const w = t.offsetWidth, hh = t.offsetHeight; t.style.left = clamp(x - w / 2, 8, innerWidth - w - 8) + 'px'; t.style.top = clamp(up ? y - hh : y, 8, innerHeight - hh - 8) + 'px'; }
     fresh() { this.du = []; const q = $('.duels'); if (q) q.innerHTML = ''; this.cards(); this.dirty = 1; this.n0 = [0, 1].map(s => this.G.S.units.reduce((a, u) => a + (u.side === s ? u.hp0 : 0), 0)); }
-    name(G) { return G.hero.zh ? L(G.hero.en, G.hero.zh) : G.troop === 'crew' ? L('Engineers', '工兵') : L('Captain', '校尉'); }
+    name(G) { return G.hero.zh ? L(G.hero.en, G.hero.zh) : G.troop === 'crew' ? L('Engineers', '工兵') : G.town ? L('Townsmen', '乡勇') : L('Captain', '校尉'); }
     face(id) { return `background-image:url(${BP.root}art/ch/${id}-s.webp)`; }
     cards() {
       const G = this.G, S = G.S, C = $('.cards'); C.innerHTML = ''; this.cd = []; let n = 0; for (const g of S.gens) { if (g.side) continue; n++; const real = !!g.hero.look, c = el(`<button class="card"><span class="fc" style="${real ? this.face(g.id) : ''}">${real ? '' : g.troop === 'crew' ? '工' : '校'}</span><i class="hp"><s></s></i><span class="pips">${g.list.slice(1).map(() => '<u></u>').join('')}</span>${n < 10 ? `<kbd>${n}</kbd>` : ''}</button>`, C); tip(c, this.name(g), L(TZ[g.troop][0], TZ[g.troop][1]) + ' · ' + L(TZ[g.troop][2], TT[g.troop])); let last = 0; c.onclick = e => { const t = performance.now(); G.select(g.list, e.shiftKey); if (t - last < 350) this.jump(g.list); last = t; }; this.cd.push([g, c]); }
