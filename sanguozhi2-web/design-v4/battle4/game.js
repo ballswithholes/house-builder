@@ -6,7 +6,6 @@
 (function () {
   const RT = window.RT, BP = window.BP, { clamp, mix, ease } = BP, PI = Math.PI, FS = RT.FS, wrap = BP.wrap, T = () => BP.FXT, TEAM = [0x2f7fe0, 0xd23c2a], TC = [[0.45, 0.80, 1.0], [1.0, 0.45, 0.34]];
   const HS = 1.18, LEN = { spear: 1.46, lance: 2.09, glaive: 2.09, serpent: 2.04, skypiercer: 1.95, halberd: 1.98, sword: 0.97, dao: 1.0, hatchet: 1.0 };
-  const tint = (a, b, k) => [16, 8, 0].reduce((n, s) => n | Math.round(mix((a >> s) & 255, (b >> s) & 255, k)) << s, 0);
   RT.TURN = 8; RT.HARD = [0.62, 0.86, 1.12];
   class Game {
     constructor(cv) {
@@ -25,8 +24,8 @@
       const S = this.S = new RT.Sim(RT.world(this.L), { seed: (Math.random() * 1e6) | 0, hard: RT.HARD[BP.read('rt-hard', 1)] }); const tops = this.L.city.tops.map(p => [p[0] - 0.02, p[1] + 0.01, p[2]]); RT.muster(S, tops); this.fig = []; for (const u of S.units) this.enter(u); this.L.city.ways.forEach((w, i) => this.L.city.way(i, 0)); this.sel.clear(); this.over = 0; this.acc = 0; this.shots = []; this.stuck = []; this.groups = {}; let n = 0; for (const G of S.gens) if (G.side === 0) this.groups[++n] = G.list.slice(); this.arr.clear(); this.said = -1; if (this.hud) this.hud.fresh();
     }
     enter(u) {
-      const G = this.S.gens[u.g], H = G.hero, Tr = RT.TROOPS[G.troop], cap = !H.look, tm = TEAM[u.side]; let look, key, pal, co; if (u.gen && !cap) { look = H.look; key = 'g-' + G.id; pal = this.pal(key + u.side, RT.palette(H.col, tm)); co = [H.col.coat, H.col.mane]; } else { const k = (u.i * 7 + u.k) % Tr.looks.length; look = Tr.looks[k]; key = 't-' + G.troop + k; pal = this.pal('t-' + G.troop + u.side, RT.palette(Object.assign({}, Tr.col, { cloth: tm, plate: tint(Tr.col.plate, u.side ? 0xa83a26 : 0x3f6fa8, 0.42) }), tm)); co = RT.COATS[(u.i * 5 + u.g) % RT.COATS.length]; }
-      const v = this.fig[u.i] = { u, K: this.kind(key, look, 0, u.gen && !cap ? 3 : 110), pal, f: { style: u.role, off: look.off === 'bow' ? 0 : /tall|round/.test(look.off || '') ? 'shield' : look.off, shield: /tall|round/.test(look.off || ''), v: 0, ph: u.seed, om: 0, dir: 0, wg: 0, aw: 0, rec: [0, 0, 0], seed: u.seed, cv: 0, cs: 0, len: LEN[look.weapon] || 0, fw: 0, wind: u.gen ? 0.32 : 0.10 }, tr: [], y: this.L.h(u.x, u.z), gen: u.gen };
+      const G = this.S.gens[u.g], H = G.hero, Tr = RT.TROOPS[G.troop], cap = !H.look, tm = TEAM[u.side]; let look, key, pal, co; if (u.gen && !cap) { look = H.look; key = 'g-' + G.id; pal = this.pal(key + u.side, RT.heroPal(H, tm)); co = [H.col.coat, H.col.mane]; } else { const k = (u.i * 7 + u.k) % Tr.looks.length; look = Tr.looks[k]; key = 't-' + G.troop + k; pal = this.pal('t-' + G.troop + u.side, RT.palette(Object.assign({}, Tr.col, { cloth: tm }), tm)); co = RT.COATS[(u.i * 5 + u.g) % RT.COATS.length]; }
+      const v = this.fig[u.i] = { u, K: this.kind(key, look, 0, u.gen && !cap ? 3 : 110), pal, f: { style: u.role, off: look.off === 'bow' ? 0 : /tall|round/.test(look.off || '') ? 'shield' : look.off, shield: /tall|round/.test(look.off || ''), v: 0, ph: u.seed, om: 0, dir: 0, wg: 0, aw: 0, rec: [0, 0, 0], seed: u.seed, cv: 0, cs: 0, len: LEN[look.weapon] || 0, fw: 0, wind: u.gen ? 0.46 : 0.10, hero: u.gen && !cap ? G.id : 0 }, tr: [], y: this.L.h(u.x, u.z), gen: u.gen };
       if (u.mount) { v.h = { v: 0, g: 0, ph: u.seed, om: 0, seed: u.seed, side: 1, fw: 0, cs: 0 }; const hero = u.gen && !cap, hk = hero ? co.join() : co.join(); v.HK = this.kind(hero ? 'h-hero' : 'h-men', { barding: hero ? 1 : 0 }, 1, hero ? 30 : 220); v.hp = this.pal('h' + G.troop + u.side + hk + (hero ? G.id : ''), RT.palette(Object.assign({}, hero ? H.col : Tr.col, { coat: co[0], mane: co[1], cloth: tm }, hero ? { dark: 0x2b2422, white: 0xe9e2d6, plate: H.col.bard || H.col.plate } : 0), tm)); }
       return v;
     }
@@ -44,7 +43,7 @@
       this.camera(dt); this.figures(gd, al, dt); this.marks(dt); this.L.update(this.t, dt); this.drawTrail(gd); this.arr.update(S.t - RT.STEP + this.acc); this.fx.update(this.t, gd > 0 ? Math.max(gd, dt * 0.2) : dt * 0.0001); this.R.render(this.scene, this.cam); if (this.hud) this.hud.draw(dt, gd);
     }
     figures(dt, al, rdt) {
-      const S = this.S, C = this.C, L = this.L, c = this.cam.position, near = (BP.lean ? 5 : 9.5) * this.q * this.q; C.begin(); let row = 0; const W = C.W * 4, D = C.data, seen = []; this.at = this.at || [];
+      this.C.U.tm.value = this.t; const S = this.S, C = this.C, L = this.L, c = this.cam.position, near = (BP.lean ? 5 : 9.5) * this.q * this.q; C.begin(); let row = 0; const W = C.W * 4, D = C.data, seen = []; this.at = this.at || [];
       for (const v of this.fig) {
         const u = v.u, f = v.f; if (!u.on && u.dead > 11) continue; const X0 = mix(u.px, u.x, al), Z0 = mix(u.pz, u.z, al); let yaw = u.pyaw + wrap(u.yaw - u.pyaw) * al; let x, z; { const q = v.x === undefined || Math.hypot(v.x - X0, v.z - Z0) > 1.5 ? 1 : 1 - Math.exp(-dt * 17); x = v.x = v.x === undefined ? X0 : mix(v.x, X0, q); z = v.z = v.z === undefined ? Z0 : mix(v.z, Z0, q); } const gy = u.wall ? u.wall : L.h(x, z); v.yaw = yaw; v.y = u.wall ? gy : mix(v.y, gy, 1 - Math.exp(-dt * 18)); if (!dt && Math.abs(v.y - gy) > 0.5) v.y = gy; const hop = v.hop = u.hy > 0 || v.hop > 0.002 ? mix(v.hop || 0, u.hy || 0, 1 - Math.exp(-dt * 22)) : 0;
         // movement as the body feels it, in metres

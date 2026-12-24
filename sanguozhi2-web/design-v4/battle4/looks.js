@@ -23,15 +23,18 @@
     dianwei: { zh: '典韦', en: 'Dian Wei', role: 'dual', weapon: 'hatchet', off: 'hatchet', horse: 0, col: { cloth: 0x46548c, cloth2: 0x5a5450, trim: 0xc99a48, skin: 0xe0a078, hair: 0x241e1e, wood: 0x3f3634, white: 0x8f867b }, look: { beard: 'short', notash: 1, jaw: 1.12, nose: 1.1, brow: 1.4, hair: 'bald' } },
     lubu: { zh: '吕布', en: 'Lü Bu', role: 'glaive', weapon: 'skypiercer', horse: 1, col: { cloth: 0xb8333e, cloth2: 0x2e2a2e, trim: 0xd9a850, skin: 0xf0bf9c, hair: 0x29252a, coat: 0xb03222, bard: 0x5a4042, mane: 0x3a0f0f, tack: 0x2a1a2a, gem: 0xff4060, white: 0xdcd2c8, dark: 0xd8303a }, look: { brow: 1.25 } }
   };
-  Object.keys(H).forEach(id => { const h = H[id]; h.id = id; h.look = Object.assign({ hero: 1, art: id, weapon: h.weapon, off: h.off, ride: h.horse }, h.look); });
+  // sashes: colour, second colour, how many ribbons, how long
+  const SASH = { guanyu: [0xc8281c, 0x3c7a4c, 4, .95], zhangfei: [0xd0281a, 0x8c1c14, 4, .85], zhaoyun: [0x4f9ad8, 0xe8eef4, 5, 1.0], machao: [0xf0521a, 0xf2e8d8, 5, .95], huangzhong: [0xb8501e, 0xf0941a, 4, .90], liubei: [0x2f7a4c, 0xd8a838, 4, .95], zhugeliang: [0x2a9486, 0xf0ece2, 6, 1.15], caocao: [0xa01e24, 0x3a3c48, 4, .95], xiahoudun: [0x3a4a9c, 0x2a3468, 4, .95], zhangliao: [0x3c62a4, 0x5a6478, 4, .90], simayi: [0x6a4488, 0x8c8794, 5, 1.05], dianwei: [0x3c4c94, 0x6a6058, 4, .80], lubu: [0xc8283a, 0x7a1c2c, 5, 1.05] };
+  RT.heroPal = (h, team) => RT.palette(Object.assign({}, h.col, { mane: SASH[h.id][0], tack: SASH[h.id][1] }), team);
+  Object.keys(H).forEach(id => { const h = H[id]; h.sash = SASH[id]; h.id = id; h.look = Object.assign({ hero: 1, art: id, weapon: h.weapon, off: h.off, ride: h.horse, sash: h.sash }, h.look); });
   RT.RESERVE = [['machao', 'zhugeliang'], ['lubu']];                 // who is called when one more general is wanted; after them nameless captains
-  // common soldiers: three faces a kind, so a troop is not ten twins
-  const sold = (o, faces) => faces.map((f, i) => Object.assign({ face: f }, o, i % 2 ? { beard: o.beard2 || 'tash' } : {}));
+  // common soldiers: painted like the generals (one shared picture, skin/men.js); hd: whose head, so a troop is not ten twins
+  const sold = (art, o, heads) => heads.map((h, i) => Object.assign({ art, hd: h, jaw: [1, 1.05, .97][i], nose: [1, 1.08, .95][i] }, o));
   RT.TROOPS = {
-    spear: { zh: '枪兵', en: 'Spearmen', role: 'spear', col: { cloth: 0xffffff, cloth2: 0x4a3a34, plate: 0xb98a52, trim: 0xe8c060 }, looks: sold({ hat: 'helm', armour: 'lamellar', weapon: 'spear', skirt: 0.52, scarf: 1 }, [0, 1, 2]) },
-    shield: { zh: '刀盾兵', en: 'Shield men', role: 'sword', col: { cloth: 0xffffff, cloth2: 0x3e3436, plate: 0x93a0b0, trim: 0xe8c060 }, looks: sold({ hat: 'helm', armour: 'scale', weapon: 'dao', off: 'tall', skirt: 0.52, scarf: 1 }, [3, 5, 1]) },
-    bow: { zh: '弓兵', en: 'Archers', role: 'bow', col: { cloth: 0xffffff, cloth2: 0x5a4632, plate: 0x9a6a3e, trim: 0xe0b060 }, looks: sold({ hat: 'band', armour: 'leather', weapon: 'arrow', off: 'bow', quiver: 1, skirt: 0.55 }, [2, 5, 4]) },
-    horse: { zh: '骑兵', en: 'Horsemen', role: 'spear', mount: 1, col: { cloth: 0xffffff, cloth2: 0x3a3230, plate: 0xa8b2c0, trim: 0xf0c860 }, looks: sold({ hat: 'helmet', armour: 'scale', weapon: 'lance', skirt: 0.50, scarf: 1, plume: 13 }, [5, 3, 0]) }
+    spear: { zh: '枪兵', en: 'Spearmen', role: 'spear', col: { cloth: 0xffffff, cloth2: 0x5a4c40, trim: 0xe8c060 }, looks: sold('mspear', { weapon: 'spear' }, [0, 1, 0]) },
+    shield: { zh: '刀盾兵', en: 'Shield men', role: 'sword', col: { cloth: 0xffffff, cloth2: 0x4a4038, trim: 0xe8c060, steel: 0xc8cdd4 }, looks: sold('mshield', { weapon: 'dao', off: 'tall' }, [1, 0, 1]) },
+    bow: { zh: '弓兵', en: 'Archers', role: 'bow', col: { cloth: 0xffffff, cloth2: 0x5c5458, trim: 0xe0b060 }, looks: sold('mbow', { weapon: 'arrow', off: 'bow', lean: 1.1 }, [2, 2, 2]) },
+    horse: { zh: '骑兵', en: 'Horsemen', role: 'spear', mount: 1, col: { cloth: 0xffffff, cloth2: 0x4e4238, trim: 0xf0c860 }, looks: sold('mhorse', { weapon: 'lance', ride: 1 }, [3, 1, 3]) }
   };
   RT.COATS = [[0x8c5430, 0x2a1c18], [0x5a3622, 0x1a1210], [0xa8703c, 0xe0c090], [0x3c302c, 0x141012], [0xc9b8a0, 0x7a6a5a], [0x9a4a2a, 0x3a1a12]];
 })();
