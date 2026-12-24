@@ -1,0 +1,29 @@
+/* The icon studio: runs in the page of the battle and photographs its own models for the buttons (make.py paints the pictures from that).
+   shot(name) -> { b, w, bg }: the figures on black and on white (their difference is the cut-out) and the place without them, as data URLs. */
+(() => {
+  const G = window.G, RT = window.RT, S = G.S, C = G.C, L = G.L, FS = RT.FS, PI = Math.PI, N = 512, R = G.R, cam = new THREE.PerspectiveCamera(26, 1, 0.05, 190);
+  for (const id of ['zhugeliang', 'machao', 'lubu']) if (!S.gens.some(g => g.id === id)) { const g = S.addGeneral({ id, side: id === 'lubu' ? 1 : 0, x: -30, z: 14, yaw: 0, troop: 'horse', hero: RT.HEROES[id] }); for (const i of g.list) G.enter(S.units[i]); }
+  const clip = RT.clip, S0 = { h: [0, -0.03, 0], fl: [0.13, 0.10], fr: [-0.14, -0.08] };
+  // poses that only the pictures need
+  clip('i.halt', S0, [{ R: [-0.30, 0.98, 0.10], d: [0, 1, 0], e: [0, 0, 1], L: [0.16, 1.40, 0.62], oy: [0, 0.98, 0.2], oz: [0, -0.2, 0.98], c: [0, -14, 0], n: [0, 8, 0] }]);
+  clip('i.point', S0, [{ R: [-0.30, 0.96, 0.08], d: [0, 1, 0], e: [0, 0, 1], L: [0.20, 1.46, 0.66], oy: [0, 0.1, 1], oz: [0, -1, 0.1], c: [0, -22, 0], n: [0, 20, 0] }]);
+  clip('i.raise', S0, [{ R: [-0.30, 1.92, 0.10], d: [0.10, 0.99, 0.06], e: [0, -0.06, 1], L: [0.32, 1.02, 0.18], c: [-6, 10, 4], n: [-12, 0, 0] }]);
+  clip('i.lead', { h: [0, -0.10, 0.10], fl: [0.13, 0.46], fr: [-0.14, -0.40], fp: [0, 24] }, [{ R: [-0.16, 1.46, 0.58], d: [0.06, 0.22, 0.97], e: [0, -0.97, 0.22], L: [0.40, 1.10, -0.20], c: [10, 20, 0], n: [-6, -14, 0] }]);
+  const src = (id, k) => { const g = S.gens.find(q => q.id === id || q.troop === id && !q.hero.look || q.troop === id), l = g.list; const u = S.units[l[k === undefined ? 0 : k]]; return G.fig[u.i]; }, who = { spear: ['zhangfei', 1], shield: ['liubei', 1], bow: ['huangzhong', 1], horse: ['guanyu', 1], crew: ['engineer', 1], rspear: ['zhangliao', 1], rshield: ['dianwei', 1], rbow: ['simayi', 1], rhorse: ['xiahoudun', 1] };
+  const cam0 = (c, o) => { const y = o[1], cp = Math.cos(c.pit), f = c.fov || 24; cam.fov = f; cam.updateProjectionMatrix(); const t = new THREE.Vector3(o[0] + c.t[0], y + c.t[1], o[2] + c.t[2]); cam.position.set(t.x - Math.sin(c.yaw) * cp * c.d, t.y + Math.sin(c.pit) * c.d, t.z - Math.cos(c.yaw) * cp * c.d); cam.lookAt(t); cam.updateMatrixWorld(); };
+  const put = (I) => {
+    C.U.tm.value = 3; C.begin(); let row = 0; const W = C.W * 4, D = C.data, o = I.at || [-12, 0], gy = L.h(o[0], o[1]);
+    for (const q of I.men || []) {
+      const w = who[q.m] || [q.m, 0], v0 = src(w[0], (w[1] || 0) + (q.k || 0)), mount = !!v0.HK && q.foot !== 1, x = o[0] + q.p[0], z = o[1] + q.p[1], y = (q.y === undefined ? L.h(x, z) : q.y), yaw = q.yaw || 0, st = v0.f.style, f = Object.assign({}, v0.f, { rec: [0, 0, 0], v: q.v || 0, ph: q.ph || 0, om: 0, dir: 0, wg: q.g || 0, aw: 0, fw: 0, fall: null, push: 0, slope: 0, sl2: 0, seed: q.seed || 0.3, cv: q.v || 0, sad: null });
+      if (q.clip) { const c = RT.CLIPS[q.clip] || RT.CLIPS[(mount ? 'r' : '') + st + '.' + q.clip]; f.atk = c; f.at = q.t === undefined ? 0 : q.t; f.aw = 1; } if (q.work) { f.push = 1; f.pc = RT.CLIPS[q.work]; f.pt = q.t || 0; }
+      const big = v0.gen ? 1.08 : 1;
+      if (mount) { const h = Object.assign({}, v0.h, { v: (q.v || 0) / 1.18, g: RT.gaitOf((q.v || 0) / 1.18), ph: q.ph || 0, om: 0, slope: 0, sl2: 0, cs: 0, cv: q.v || 0, lean: 0, rear: q.rear || 0, fw: 0, ft: 0, seed: 0.3 }), hs = 1.18 * big * (v0.steed && v0.steed.big || 1); for (let i = 0; i < 30; i++) RT.sway(f, 0.03); RT.gait(h, 0, D, row * W); C.add(v0.HK, false, row++, x, y, z, yaw, FS * hs, v0.hp, 0, 0, y); const a = h.sad, b = f.sad = Object.assign({}, a), sb = 1.18 * (v0.steed && v0.steed.big || 1); b.x = a.x * sb; b.y = a.y * sb; b.z = a.z * sb; b.fx = a.fx * 1.12; b.fz = a.fz * sb; b.fy = b.y - (a.y - a.fy) * 1.02; } else for (let i = 0; i < 40; i++) RT.sway(f, 0.03);
+      RT.pose(f, 0, D, row * W); C.add(v0.K, false, row++, x, y, z, yaw, FS * big * (q.s || 1), v0.pal, 0, 0, y, v0.gen && S.gens[v0.u.g].hero.look ? RT.look(0, q.shout || 0, 0, q.shout ? 0.8 : 0.25) : undefined);
+    }
+    for (const q of I.eng || []) { const e = S.eng.find(a => a.k === q.e), x = o[0] + q.p[0], z = o[1] + q.p[1], E = Object.assign({}, e, { tilt: 0, jolt: 0, roll: 0, st: 'go', sa: 0, sh: 0, pt: 3 }, q.set || {}), K = q.e === 'ram' ? G.KR : G.KE[q.e], y = q.y === undefined ? L.h(x, z) : q.y; (q.e === 'ram' ? RT.ramPose : RT[q.e + 'Pose'])(E, D, row * W); C.add(K, false, row++, x, y, z, q.yaw || 0, FS, G.PR[0], 0, 0, y); }
+    C.end(row); return [o[0], gy, o[1]];
+  };
+  const rt = new THREE.WebGLRenderTarget(N, N, { samples: 4 }), buf = new Uint8Array(N * N * 4), cv = document.createElement('canvas'); cv.width = cv.height = N; const cx = cv.getContext('2d');
+  const snap = (col) => { R.setRenderTarget(rt); R.setClearColor(col === undefined ? 0x000000 : col, 1); R.clear(); R.render(G.scene, cam); R.readRenderTargetPixels(rt, 0, 0, N, N, buf); R.setRenderTarget(null); const im = cx.createImageData(N, N); for (let y = 0; y < N; y++) im.data.set(buf.subarray((N - 1 - y) * N * 4, (N - y) * N * 4), y * N * 4); for (let i = 3; i < im.data.length; i += 4) im.data[i] = 255; cx.putImageData(im, 0, 0); return cv.toDataURL(); };
+  window.shot = I => { const o = put(I), all = G.scene.children.map(c => [c, c.visible]); cam0(I.cam, o); const only = f => { for (const [c, v] of all) c.visible = f(c) && v; }; BP.U.uRes.value.set(N, N); const u = BP.U.uUn.value; for (const q of u) q.z = 0; only(c => c === C.group); const dark = []; C.group.traverse(m => { if (m.isMesh && m.visible && m.material.stencilWrite) { m.visible = false; dark.push(m); } }); const b = snap(0x000000), w = snap(0xffffff); for (const m of dark) m.visible = true; only(c => c === L.group); const bg = snap(0x000000); for (const [c, v] of all) c.visible = v; return { b, w, bg }; };
+})();
