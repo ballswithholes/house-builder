@@ -1,0 +1,902 @@
+{
+ "note": "Computer against computer. Both designs, same battles, seed 30000000, not used for tuning; no rule changed afterwards. Shares from 0 to 1. Made with bench.js, both designs by --old.",
+ "seed": 30000000,
+ "first_design": {
+  "skirmish2": {
+   "sec": [
+    79,
+    99,
+    115
+   ],
+   "every": 5.8,
+   "lead": 0.97,
+   "lastChange": 0.44,
+   "comeback": 0.185,
+   "behind": 426,
+   "walkover": 0.107,
+   "close": 0.432,
+   "clock": 0.212,
+   "leftField": 0,
+   "leftSideWins": 0.47,
+   "clearAtHalfAndStays": 0.579
+  },
+  "skirmish3": {
+   "sec": [
+    79,
+    96,
+    115
+   ],
+   "every": 3.8,
+   "lead": 1.11,
+   "lastChange": 0.49,
+   "comeback": 0.254,
+   "behind": 390,
+   "walkover": 0.053,
+   "close": 0.583,
+   "clock": 0.088,
+   "leftField": 0,
+   "leftSideWins": 0.492,
+   "clearAtHalfAndStays": 0.485
+  },
+  "field5": {
+   "sec": [
+    92,
+    117,
+    145
+   ],
+   "every": 2.9,
+   "lead": 0.96,
+   "lastChange": 0.5,
+   "comeback": 0.365,
+   "behind": 326,
+   "walkover": 0.072,
+   "close": 0.445,
+   "clock": 0,
+   "leftField": 0,
+   "leftSideWins": 0.47,
+   "clearAtHalfAndStays": 0.345
+  },
+  "siege5": {
+   "sec": [
+    109,
+    149,
+    197
+   ],
+   "every": 3.6,
+   "lead": 0.95,
+   "lastChange": 0.38,
+   "comeback": 0.134,
+   "behind": 463,
+   "walkover": 0.212,
+   "close": 0.215,
+   "clock": 0,
+   "leftField": 0,
+   "leftSideWins": 0.282,
+   "clearAtHalfAndStays": 0.668
+  },
+  "fair": 0.492,
+  "siege.att": 0.267,
+  "siege.ratio": {
+   "0.8": 0.135,
+   "1.2": 0.49,
+   "1.4": 0.675,
+   "1.8": 0.885
+  },
+  "play.field": {
+   "none": 0.015,
+   "ults": 0.57,
+   "rt": 0.618,
+   "rtHard": 0.752,
+   "turn": 0.54,
+   "turnHard": 0.672
+  },
+  "play.siege": {
+   "none": 0.005,
+   "ults": 0.52,
+   "rt": 0.593,
+   "rtHard": 0.605,
+   "turn": 0.492,
+   "turnHard": 0.545
+  },
+  "famous3": {
+   "zhouyu": 0.593,
+   "luxun": 0.576,
+   "guanyu": 0.572,
+   "simayi": 0.566,
+   "sunce": 0.563,
+   "liubei": 0.543,
+   "zhangliao": 0.541,
+   "zhaoyun": 0.541,
+   "machao": 0.525,
+   "zhugeliang": 0.502,
+   "xiahoudun": 0.487,
+   "lubu": 0.465,
+   "caocao": 0.46,
+   "zhangfei": 0.444,
+   "huangzhong": 0.438,
+   "dianwei": 0.433,
+   "pangtong": 0.376,
+   "guojia": 0.346
+  },
+  "famous5": {
+   "liubei": 0.668,
+   "guanyu": 0.563,
+   "zhouyu": 0.547,
+   "simayi": 0.545,
+   "luxun": 0.535,
+   "caocao": 0.533,
+   "sunce": 0.523,
+   "zhangliao": 0.522,
+   "zhangfei": 0.5,
+   "dianwei": 0.5,
+   "zhugeliang": 0.492,
+   "zhaoyun": 0.468,
+   "machao": 0.462,
+   "guojia": 0.455,
+   "pangtong": 0.444,
+   "huangzhong": 0.444,
+   "xiahoudun": 0.396,
+   "lubu": 0.391
+  },
+  "healer.alone": 0.433,
+  "healer.deputy": 0.45,
+  "kits": {
+   "lubu": [
+    0.563,
+    0.507
+   ],
+   "ganning": [
+    0.544,
+    0.511
+   ],
+   "sunce": [
+    0.542,
+    0.469
+   ],
+   "zhurong": [
+    0.54,
+    0.496
+   ],
+   "himiko": [
+    0.538,
+    0.575
+   ],
+   "zhangliao": [
+    0.535,
+    0.567
+   ],
+   "huatuo": [
+    0.533,
+    0.562
+   ],
+   "zhaoyun": [
+    0.53,
+    0.48
+   ],
+   "machao": [
+    0.527,
+    0.464
+   ],
+   "guanyu": [
+    0.512,
+    0.505
+   ],
+   "dianwei": [
+    0.51,
+    0.451
+   ],
+   "xiahoudun": [
+    0.509,
+    0.435
+   ],
+   "trieu": [
+    0.501,
+    0.446
+   ],
+   "fionn": [
+    0.501,
+    0.466
+   ],
+   "karikala": [
+    0.499,
+    0.478
+   ],
+   "zhangfei": [
+    0.495,
+    0.516
+   ],
+   "simayi": [
+    0.494,
+    0.489
+   ],
+   "kebineng": [
+    0.491,
+    0.483
+   ],
+   "caocao": [
+    0.491,
+    0.526
+   ],
+   "huangzhong": [
+    0.489,
+    0.479
+   ],
+   "severus": [
+    0.487,
+    0.492
+   ],
+   "luxun": [
+    0.487,
+    0.487
+   ],
+   "cniva": [
+    0.481,
+    0.548
+   ],
+   "ardashir": [
+    0.48,
+    0.504
+   ],
+   "zhugeliang": [
+    0.478,
+    0.491
+   ],
+   "guojia": [
+    0.476,
+    0.49
+   ],
+   "zhouyu": [
+    0.467,
+    0.501
+   ],
+   "diaochan": [
+    0.466,
+    0.498
+   ],
+   "pangtong": [
+    0.462,
+    0.482
+   ],
+   "zabba": [
+    0.46,
+    0.574
+   ],
+   "xunyu": [
+    0.458,
+    0.516
+   ],
+   "liubei": [
+    0.457,
+    0.521
+   ]
+  },
+  "cleverHand": {
+   "pangtong": 0.171,
+   "karikala": 0.076,
+   "severus": 0.041,
+   "trieu": 0.036,
+   "guojia": 0.023,
+   "himiko": 0.02,
+   "diaochan": 0.02,
+   "zhangliao": 0.015,
+   "zhouyu": 0.011,
+   "zhugeliang": 0.01,
+   "liubei": 0.006,
+   "ardashir": 0.006,
+   "guanyu": 0.004,
+   "dianwei": 0.004,
+   "cniva": 0.001,
+   "caocao": 0,
+   "zhaoyun": -0.002,
+   "zhangfei": -0.004,
+   "kebineng": -0.008,
+   "huatuo": -0.009,
+   "zabba": -0.011,
+   "xunyu": -0.022,
+   "sunce": -0.026,
+   "machao": -0.026,
+   "zhurong": -0.03,
+   "huangzhong": -0.035,
+   "ganning": -0.037,
+   "fionn": -0.038,
+   "xiahoudun": -0.04,
+   "lubu": -0.041,
+   "simayi": -0.051,
+   "luxun": -0.071
+  },
+  "ownStats": [
+   0.17391304347826086,
+   0.6420454545454546
+  ],
+  "roles": {
+   "rai": 0.543,
+   "gua": 0.521,
+   "str": 0.501,
+   "van": 0.5,
+   "mar": 0.497,
+   "com": 0.496,
+   "ste": 0.475,
+   "cha": 0.469
+  },
+  "counters": {
+   "win": 0.681,
+   "visible": 40,
+   "of": 44,
+   "notVisible": [
+    "骑射>步兵",
+    "弩兵>骑兵",
+    "军团>弩兵",
+    "骑射>藤甲兵"
+   ]
+  },
+  "modes": {
+   "realTime": 0.58,
+   "turns": 0.55,
+   "noOrders": 0.02,
+   "ultsOnly": 0.5266666666666666
+  },
+  "levels": {
+   "1": 0.6111111111111112,
+   "2": 0.6777777777777778,
+   "3": 0.7333333333333333,
+   "5": 0.8888888888888888,
+   "8": 0.9833333333333333
+  },
+  "numbers": {
+   "2": 1,
+   "1.1": 0.6944444444444444,
+   "1.25": 0.8,
+   "1.5": 0.95
+  },
+  "betterPlay": {
+   "normal against a simple attacker": 0.8444444444444444,
+   "hard against normal": 0.7388888888888889,
+   "normal against easy": 0.9166666666666666
+  },
+  "underdog": {
+   "men80": 0.7555555555555555,
+   "men67": 0.5611111111111111,
+   "levels3lower": 0.5944444444444444
+  },
+  "open.skirmish": [
+   0.47,
+   0.48,
+   0.23,
+   0.18,
+   0.1
+  ],
+  "open.field": [
+   0.82,
+   0.67,
+   0.53,
+   0.28,
+   0.12
+  ],
+  "open.siege": [
+   0.5,
+   0.38,
+   0.35,
+   0.15,
+   0.15
+  ]
+ },
+ "this_design": {
+  "skirmish2": {
+   "sec": [
+    56,
+    70,
+    92
+   ],
+   "every": 3.2,
+   "lead": 1,
+   "lastChange": 0.46,
+   "comeback": 0.257,
+   "behind": 346,
+   "walkover": 0.188,
+   "close": 0.293,
+   "clock": 0.017,
+   "leftField": 0.2,
+   "leftSideWins": 0.475,
+   "clearAtHalfAndStays": 0.428
+  },
+  "skirmish3": {
+   "sec": [
+    60,
+    77,
+    97
+   ],
+   "every": 2.8,
+   "lead": 1.02,
+   "lastChange": 0.54,
+   "comeback": 0.344,
+   "behind": 326,
+   "walkover": 0.102,
+   "close": 0.345,
+   "clock": 0.01,
+   "leftField": 0.188,
+   "leftSideWins": 0.525,
+   "clearAtHalfAndStays": 0.356
+  },
+  "field5": {
+   "sec": [
+    77,
+    98,
+    121
+   ],
+   "every": 2.4,
+   "lead": 0.88,
+   "lastChange": 0.51,
+   "comeback": 0.347,
+   "behind": 265,
+   "walkover": 0.08,
+   "close": 0.38,
+   "clock": 0,
+   "leftField": 0.28,
+   "leftSideWins": 0.528,
+   "clearAtHalfAndStays": 0.288
+  },
+  "siege5": {
+   "sec": [
+    80,
+    104,
+    121
+   ],
+   "every": 2.8,
+   "lead": 0.97,
+   "lastChange": 0.56,
+   "comeback": 0.271,
+   "behind": 166,
+   "walkover": 0.027,
+   "close": 0.622,
+   "clock": 0,
+   "leftField": 0.087,
+   "leftSideWins": 0.393,
+   "clearAtHalfAndStays": 0.202
+  },
+  "fair": 0.499,
+  "siege.att": 0.4,
+  "siege.ratio": {
+   "0.8": 0.235,
+   "1.2": 0.525,
+   "1.4": 0.615,
+   "1.8": 0.83
+  },
+  "siege.city": {
+   "village (all buildings 1)": 0.493,
+   "usual (2)": 0.427,
+   "cared for (4)": 0.207,
+   "great city (5)": 0.127
+  },
+  "siege.building": {
+   "wall": -0.23,
+   "houses": -0.06,
+   "smithy": -0.007,
+   "academy": -0.087,
+   "barracks": -0.127
+  },
+  "siege.works": {
+   "none": 0.427,
+   "ram": 0.517,
+   "ladders": 0.533,
+   "engines": 0.473,
+   "all three": 0.553,
+   "one gate left free": 0.47
+  },
+  "siege.hunger": {
+   "58": 0.583,
+   "72": 0.507,
+   "86": 0.41,
+   "100": 0.427
+  },
+  "siege.plans": {
+   "tunnel": 0.413,
+   "traitor": 0.427,
+   "drum": 0.39,
+   "trap": 0.62,
+   "raid": 0.593,
+   "oil": 0.553
+  },
+  "siege.noplan": [
+   0.36666666666666664,
+   0.48333333333333334
+  ],
+  "play.field": {
+   "none": 0.018,
+   "ults": 0.37,
+   "rt": 0.615,
+   "rtHard": 0.672,
+   "turn": 0.52,
+   "turnHard": 0.557
+  },
+  "play.siege": {
+   "none": 0.15,
+   "ults": 0.438,
+   "rt": 0.578,
+   "rtHard": 0.67,
+   "turn": 0.468,
+   "turnHard": 0.603
+  },
+  "abilitiesOfACommander": {
+   "without resting": 0.456,
+   "always resting in time": 0.49,
+   "plan opened at once": 0.508,
+   "plan opened at the right moment": 0.512,
+   "ignores the drums and places": 0.286,
+   "quick reactions": 0.6,
+   "no change": 0.522
+  },
+  "plans": {
+   "ambush": 0.524,
+   "boats": 0.55,
+   "drum": 0.532,
+   "cut": 0.5
+  },
+  "famous3": {
+   "zhugeliang": 0.606,
+   "luxun": 0.582,
+   "zhouyu": 0.576,
+   "simayi": 0.571,
+   "zhaoyun": 0.546,
+   "liubei": 0.545,
+   "lubu": 0.539,
+   "sunce": 0.51,
+   "guanyu": 0.506,
+   "xiahoudun": 0.498,
+   "zhangliao": 0.486,
+   "dianwei": 0.478,
+   "caocao": 0.478,
+   "machao": 0.475,
+   "zhangfei": 0.44,
+   "huangzhong": 0.42,
+   "guojia": 0.371,
+   "pangtong": 0.361
+  },
+  "famous5": {
+   "zhugeliang": 0.662,
+   "simayi": 0.603,
+   "liubei": 0.594,
+   "luxun": 0.58,
+   "zhouyu": 0.574,
+   "guanyu": 0.563,
+   "zhangliao": 0.554,
+   "caocao": 0.518,
+   "zhaoyun": 0.485,
+   "zhangfei": 0.485,
+   "lubu": 0.477,
+   "dianwei": 0.471,
+   "sunce": 0.439,
+   "pangtong": 0.436,
+   "machao": 0.408,
+   "guojia": 0.404,
+   "huangzhong": 0.384,
+   "xiahoudun": 0.357
+  },
+  "healer.alone": 0.51,
+  "healer.deputy": 0.575,
+  "bonds": 0.558,
+  "aftermath": {
+   "captured": 0.45,
+   "wounded": 0.47,
+   "scar": 0.14,
+   "capturedWhenLeft": 0.20454545454545456
+  },
+  "modes": {
+   "realTime": 0.61,
+   "turns": 0.5066666666666667,
+   "noOrders": 0.02666666666666667,
+   "ultsOnly": 0.42
+  },
+  "kits": {
+   "zhouyu": [
+    0.556,
+    0.575
+   ],
+   "zhugeliang": [
+    0.551,
+    0.523
+   ],
+   "huangzhong": [
+    0.544,
+    0.545
+   ],
+   "luxun": [
+    0.544,
+    0.555
+   ],
+   "zabba": [
+    0.535,
+    0.547
+   ],
+   "sunce": [
+    0.532,
+    0.498
+   ],
+   "diaochan": [
+    0.522,
+    0.508
+   ],
+   "fionn": [
+    0.52,
+    0.517
+   ],
+   "xunyu": [
+    0.519,
+    0.532
+   ],
+   "kebineng": [
+    0.517,
+    0.515
+   ],
+   "machao": [
+    0.514,
+    0.483
+   ],
+   "xiahoudun": [
+    0.513,
+    0.456
+   ],
+   "zhangfei": [
+    0.505,
+    0.483
+   ],
+   "lubu": [
+    0.505,
+    0.475
+   ],
+   "huatuo": [
+    0.505,
+    0.533
+   ],
+   "simayi": [
+    0.504,
+    0.552
+   ],
+   "zhaoyun": [
+    0.504,
+    0.478
+   ],
+   "guanyu": [
+    0.497,
+    0.506
+   ],
+   "liubei": [
+    0.497,
+    0.516
+   ],
+   "dianwei": [
+    0.496,
+    0.479
+   ],
+   "ganning": [
+    0.492,
+    0.497
+   ],
+   "guojia": [
+    0.486,
+    0.497
+   ],
+   "zhangliao": [
+    0.483,
+    0.53
+   ],
+   "trieu": [
+    0.479,
+    0.444
+   ],
+   "zhurong": [
+    0.478,
+    0.44
+   ],
+   "ardashir": [
+    0.477,
+    0.484
+   ],
+   "caocao": [
+    0.472,
+    0.502
+   ],
+   "pangtong": [
+    0.472,
+    0.456
+   ],
+   "himiko": [
+    0.468,
+    0.528
+   ],
+   "cniva": [
+    0.442,
+    0.474
+   ],
+   "severus": [
+    0.438,
+    0.44
+   ],
+   "karikala": [
+    0.435,
+    0.422
+   ]
+  },
+  "cleverHand": {
+   "karikala": 0.13,
+   "severus": 0.091,
+   "cniva": 0.084,
+   "pangtong": 0.081,
+   "ardashir": 0.07,
+   "trieu": 0.06,
+   "zhurong": 0.059,
+   "zhangliao": 0.047,
+   "ganning": 0.044,
+   "dianwei": 0.037,
+   "zhaoyun": 0.013,
+   "lubu": 0.012,
+   "caocao": 0.008,
+   "himiko": 0.004,
+   "guanyu": 0.003,
+   "xiahoudun": -0.001,
+   "sunce": -0.001,
+   "simayi": -0.004,
+   "zhangfei": -0.006,
+   "fionn": -0.008,
+   "kebineng": -0.017,
+   "guojia": -0.019,
+   "machao": -0.02,
+   "liubei": -0.047,
+   "huangzhong": -0.064,
+   "diaochan": -0.07,
+   "zhouyu": -0.071,
+   "huatuo": -0.073,
+   "zabba": -0.076,
+   "xunyu": -0.081,
+   "zhugeliang": -0.086,
+   "luxun": -0.106
+  },
+  "ownStats": [
+   0.2246376811594203,
+   0.6811594202898551
+  ],
+  "roles": {
+   "rai": 0.539,
+   "mar": 0.509,
+   "com": 0.506,
+   "str": 0.501,
+   "van": 0.5,
+   "gua": 0.49,
+   "ste": 0.487,
+   "cha": 0.47
+  },
+  "counters": {
+   "win": 0.722,
+   "visible": 43,
+   "of": 44,
+   "notVisible": [
+    "象兵>步兵"
+   ]
+  },
+  "levels": {
+   "1": 0.5888888888888889,
+   "2": 0.6777777777777778,
+   "3": 0.6777777777777778,
+   "5": 0.8,
+   "8": 0.9277777777777778
+  },
+  "numbers": {
+   "2": 0.9888888888888889,
+   "1.1": 0.6777777777777778,
+   "1.25": 0.8111111111111111,
+   "1.5": 0.9166666666666666
+  },
+  "betterPlay": {
+   "normal against a simple attacker": 0.8888888888888888,
+   "hard against normal": 0.7055555555555556,
+   "normal against easy": 0.8777777777777778
+  },
+  "underdog": {
+   "men80": 0.7888888888888889,
+   "men67": 0.6666666666666666,
+   "levels3lower": 0.6777777777777778
+  },
+  "open.skirmish": [
+   0.62,
+   0.53,
+   0.32,
+   0.18,
+   0.12
+  ],
+  "open.field": [
+   0.78,
+   0.6,
+   0.57,
+   0.35,
+   0.17
+  ],
+  "open.siege": [
+   0.8,
+   0.82,
+   0.58,
+   0.42,
+   0.22
+  ],
+  "ring": {
+   "1.2 to 1, no friend near": {
+    "fell": 0.55,
+    "months": 4,
+    "battles": 1.1,
+    "end": {
+     "storm": 28,
+     "winter": 1,
+     "treaty": 17,
+     "withdrawn": 8,
+     "terms": 4,
+     "beaten": 1,
+     "left": 1
+    },
+    "kinds": {
+     "sally": 31,
+     "storm": 36,
+     "breakout": 1
+    }
+   },
+   "1.5 to 1, a friend two months away": {
+    "fell": 0.55,
+    "months": 3.5,
+    "battles": 1.6,
+    "end": {
+     "storm": 19,
+     "terms": 14,
+     "treaty": 15,
+     "relief": 8,
+     "withdrawn": 4
+    },
+    "kinds": {
+     "relief": 57,
+     "storm": 22,
+     "sally": 16
+    }
+   },
+   "1.5 to 1, a friend three months away": {
+    "fell": 0.57,
+    "months": 3.6,
+    "battles": 1.3,
+    "end": {
+     "storm": 22,
+     "terms": 12,
+     "withdrawn": 3,
+     "treaty": 16,
+     "relief": 7
+    },
+    "kinds": {
+     "relief": 42,
+     "storm": 29,
+     "sally": 7
+    }
+   },
+   "2 to 1, no friend": {
+    "fell": 0.97,
+    "months": 1.4,
+    "battles": 1.2,
+    "end": {
+     "storm": 58,
+     "withdrawn": 1,
+     "treaty": 1
+    },
+    "kinds": {
+     "storm": 67,
+     "sally": 4
+    }
+   },
+   "1.5 to 1, a harbour city": {
+    "fell": 0.82,
+    "months": 3.7,
+    "battles": 1.9,
+    "end": {
+     "storm": 49,
+     "withdrawn": 11
+    },
+    "kinds": {
+     "sally": 54,
+     "storm": 59
+    }
+   }
+  }
+ }
+}
