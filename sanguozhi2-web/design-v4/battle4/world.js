@@ -67,7 +67,7 @@
     gate: 30000, weak: 42000,                        // what gate and weak wall can take; the ram takes 2150 a blow
     treb: { top: 290, low: 600, gate: 680, wall: 1500, off: 0.25 },   // a stone in the middle of its mark: on the wall, on the ground, on the gate, on the weak wall; how many near it are thrown off
     wary: [0.25, 0.50, 0.65],                                 // who jumps aside in time: weaker, equal, stronger defenders
-    stone: 1.3, oil: 85, oilT: [15, 10, 10], bow: 1.68, cover: 0.64, push: 2.9,
+    stone: 1.3, oil: 85, oilT: [15, 10, 10], bow: 1.82, cover: 0.64, push: 2.9,
     tower: 0.36, burn: 260, pot: 2100, call: 0.6 };   // stones and oil from the wall, seconds between two pots, arrows from above, cover of the battlements, seconds to push a ladder off; what gets through the breastwork of a rolling tower; how fast a trebuchet burns, what one pot of fire does to it
   // who fights: five generals a side, more can be called at any time
   RT.ARMY = [[['guanyu', 'horse', -25.2, -4.4, 'wedge'], ['zhangfei', 'spear', -23.2, -1.2, 'line'], ['liubei', 'shield', -23.4, 2.6, 'line'], ['zhaoyun', 'horse', -25.2, 6.2, 'wedge'], ['huangzhong', 'bow', -26.4, 0.9, 'line'], ['engineer', 'crew', -21.4, 7.2, 'line', 10]],

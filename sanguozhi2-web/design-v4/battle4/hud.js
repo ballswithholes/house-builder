@@ -33,8 +33,9 @@
         this.rim(q.el, x, z); }
     }
     // put a call at the edge of the picture, on the side where the place is
+    unit() { const G = this.G, k = G.w + 'x' + G.h; if (this.uk !== k) { this.uk = k; this.uv = parseFloat(getComputedStyle(this.root).getPropertyValue('--u')) || 14; } return this.uv; }
     rim(b, x, z) {
-      const G = this.G, w = G.w, h = G.h, u = parseFloat(getComputedStyle(this.root).getPropertyValue('--u')) || 14, c = G.c, dx = x - c.x, dz = z - c.z, o = G.proj(c.x, 0, c.z), ox = o.x, oy = o.y, e = G.proj(c.x + 1, 0, c.z), ex = e.x - ox, ey = e.y - oy, f = G.proj(c.x, 0, c.z + 1), sx = dx * ex + dz * (f.x - ox), sy = dx * ey + dz * (f.y - oy), m = u * 3.2, X0 = m, X1 = w - m - (w < 821 ? u * 4 : 0), Y0 = u * 6, Y1 = h - u * (G.sel.size ? 22 : 17), mx = (X0 + X1) / 2, my = (Y0 + Y1) / 2, k = Math.min((X1 - mx) / Math.max(1e-3, Math.abs(sx)), (Y1 - my) / Math.max(1e-3, Math.abs(sy))); b.style.transform = `translate(${mx + sx * k}px,${my + sy * k}px)`; b.style.setProperty('--a', Math.atan2(sy, sx) + 'rad');
+      const G = this.G, w = G.w, h = G.h, u = this.unit(), c = G.c, dx = x - c.x, dz = z - c.z, o = G.proj(c.x, 0, c.z), ox = o.x, oy = o.y, e = G.proj(c.x + 1, 0, c.z), ex = e.x - ox, ey = e.y - oy, f = G.proj(c.x, 0, c.z + 1), sx = dx * ex + dz * (f.x - ox), sy = dx * ey + dz * (f.y - oy), m = u * 3.2, X0 = m, X1 = w - m - (w < 821 ? u * 4 : 0), Y0 = u * 6, Y1 = h - u * (G.sel.size ? 22 : 17), mx = (X0 + X1) / 2, my = (Y0 + Y1) / 2, k = Math.min((X1 - mx) / Math.max(1e-3, Math.abs(sx)), (Y1 - my) / Math.max(1e-3, Math.abs(sy))); b.at = [mx + sx * k, my + sy * k]; b.style.transform = `translate(${b.at[0]}px,${b.at[1]}px)`; b.style.setProperty('--a', Math.atan2(sy, sx) + 'rad');
     }
     fresh() { this.du = []; const q = $('.duels'); if (q) q.innerHTML = ''; this.cards(); this.dirty = 1; this.n0 = [0, 1].map(s => this.G.S.units.reduce((a, u) => a + (u.side === s ? u.hp0 : 0), 0)); }
     name(G) { return G.hero.zh ? L(G.hero.en, G.hero.zh) : G.troop === 'crew' ? L('Engineers', '工兵') : G.town ? L('Townsmen', '乡勇') : L('Captain', '校尉'); }

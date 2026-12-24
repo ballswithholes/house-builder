@@ -38,7 +38,11 @@ A man with a spear or a shield who sees a horse come at him stands still, turns 
 ## Balance
 All numbers in `RT.BAL` (`world.js`). `check/win.sh 1 4 "3 7 8 9"`; plans: 3 ram, ladders and tower at once; 7 everything one after the other; 8 stones first, then a manned tower; 9 the guarded trebuchets.
 
-Result with 60,000 men a side, scripted attackers (not a person), four plans, 8 battles each: **defenders win 22 of 32 (69 %)**. A battle lasts 2 to 8 minutes; 1 of 32 reached the 9-minute limit. The easier and the harder setting were last measured just before the final small change: weaker defenders (0.78) won 0 of 4, stronger (1.25) 4 of 4.
+Result with 60,000 men a side, scripted attackers (not a person), four plans, 9 battles each: **defenders win 26 of 36 (72 %)**. A battle lasts 2 to 8 minutes; all 36 came to an end. A quick look at the other two settings (2 battles each): weaker defenders (0.78) won 1, stronger (1.25) both.
+
+**The palace** falls to three men or more who hold the square before it: 10 seconds in an empty city, up to 32 while the whole garrison lives. When the attackers get there, every defender inside comes. **The end:** a side with three men or fewer against twice their strength lays down its arms.
+
+**Orders:** Shift adds an order behind the last one, on the ground, on an enemy or on the small map; the chosen group shows its way with numbers. Attack into the city while every way is shut = the gate first, then there. A plain march there = they wait out of bowshot.
 
 ---
 
@@ -57,24 +61,33 @@ What went wrong once must not come back. Each rule: what holds, why, and what ch
 6. **Legs move as fast as the body gets on.** When something holds him, his speed drops too. *Check:* audit, "walks backwards", "shakes".
 7. **Nobody walks back to his place again and again.** Pushed away twice within six seconds: the new place is his place. *Check:* "fidgets at rest".
 8. **Shoulders turn calmly** even if the next point of the way jumps about.
-9. **A gate is passed in file.** Riders keep a horse's length, whoever is nearer to the gate goes first; after 1.2 seconds without progress the rule gives way so that nobody blocks for ever. *Check:* "bodies overlap". Known limit: 22 riders charging one gate at once still squeeze.
+9. **A gate is passed in file, and there is a waiting room before it.** Only as many go in as fit (four horses, more while they move, fewer with men on foot between them), the nearest goes next. The others wait in a half circle whose size grows with the people and horses before them. After six seconds the turn no longer matters, but the room still does. *Why:* everybody aims at the same point; without a place to wait they slide into each other from the side. *Check:* `check/gate.js`: 55 of 55 through in 14 to 18 s each way; "bodies overlap" 2 to 7 per 1,000 s (before: up to 48).
 10. **Nobody rests in a gateway**, engines leave it at once.
-11. **No order that cannot be carried out.** If the gate shuts behind a sally, those still inside guard it instead of walking against it. *Check:* "stuck".
+11. **No order that cannot be carried out.** If the gate shuts behind a sally, those still inside guard it instead of walking against it. If the way of the player's order is shut, the rules put the missing step before it and say so. *Check:* "stuck", `check/newcomer.js`.
+12. **"No nearer for a while" compares like with like.** The straight line and the way round the walls are two measures, each has its own best. *Why:* whoever began with a short straight line counted as stuck from the first second and gave up right behind the gate, in everybody's way.
+13. **A group shares the way, not the last steps.** Far off everybody follows one map to the middle of the group; from 7 fields on each goes to his own place. *Why:* they met in the middle and then walked through each other.
 
 ## C. Seeing
-12. **Nobody disappears behind a building.** Whoever is hidden shows as an outline in the colour of his side; the building stays whole. Only an open gateway lets the eye in. *Why:* cutting holes into houses looked like a fault.
-13. **Trouble out of sight calls.** A general attacked outside the picture shows his portrait at the edge, on the side where he is; a click goes there.
-14. **Say it with pictures.** No plain lines or shapes as signs: they are photographed from the game's own models (`icons/`). Text only for names and one short line.
-15. **The pointer says what the click will do**, and whether it is a good idea.
+14. **Nobody disappears behind a building.** Whoever is hidden shows as an outline in the colour of his side; the building stays whole. Only an open gateway lets the eye in. *Why:* cutting holes into houses looked like a fault.
+15. **Trouble out of sight calls.** A general attacked outside the picture shows his portrait at the edge, on the side where he is; a click goes there.
+16. **Say it with pictures.** No plain lines or shapes as signs: they are photographed from the game's own models (`icons/`). Text only for names and one short line.
+17. **The pointer says what the click will do**, and whether it is a good idea.
+
+18. **The goal is always in sight.** Two pictures under the clock: the next goal is framed, a bar shows how far, a click flies there. Before the first battle a flight shows palace, gate and own army; any click ends it.
+19. **The first screen fits in one look**: two pictures of the goals, four things to know. The whole list is behind the question mark.
 
 ## D. Fighting
-16. **Every sort of troops has something it beats and something it fears**, and the player can see both. *Check:* `check/match.js`.
-17. **An arrow meets what stands in its way, no more.** An open gate is free up to its arch, a breach up to the sky; a shut wall stops everything between two men on the ground. *Why:* a part of the open gateway counted as stone; archers shot at the gatehouse for minutes. *Check:* `check/win.sh`, battles that never end.
-18. **Whoever cannot hit looks for somebody else.** No free curve to the target: forget him for 2.5 seconds, or go nearer if that was the order.
-19. **The stronger side ends it.** When the attackers have few fighters left (crews of engines not counted), the defenders come out and finish them. *Why:* they stood still while three archers shot them down one by one.
-20. **Every wall attack has an answer, every answer a price**: oil and stones against ladders, a sally against trebuchets (the gate is open meanwhile), a retreat to the choke point.
+20. **Every sort of troops has something it beats and something it fears**, and the player can see both. *Check:* `check/match.js`.
+21. **An arrow meets what stands in its way, no more.** An open gate is free up to its arch, a breach up to the sky; a shut wall stops everything between two men on the ground. *Why:* a part of the open gateway counted as stone; archers shot at the gatehouse for minutes. *Check:* `check/win.sh`, battles that never end.
+22. **Whoever cannot hit looks for somebody else.** No free curve to the target: forget him for 2.5 seconds, or go nearer if that was the order.
+23. **The stronger side ends it.** When the attackers have few fighters left (crews of engines not counted), the defenders come out and finish them. *Why:* they stood still while three archers shot them down one by one.
+24. **Every wall attack has an answer, every answer a price**: oil and stones against ladders, a sally against trebuchets (the gate is open meanwhile), a retreat to the choke point.
+
+25. **The end comes by itself.** Nobody hunts the last man through the streets. *Check:* `check/win.sh`, no battle "open".
 
 ## E. Working on it
-21. **Measure, change one thing, measure again.** With 32 battles the share of wins still swings by about 8 points; never tune on fewer than 24.
-22. **Before every release:** `node check/ground.js` · `node check/audit.js . 0,1 3` (and 7, 8, 9) · `node check/match.js` · `check/win.sh 1 4 "3 7 8 9"`. Together about four minutes.
-23. **A step of the rules stays under 1 ms on average** (now 0.7 ms with 126 figures), so that weak computers keep up. *Check:* `node test.js 1 3`.
+26. **Measure, change one thing, measure again.** With 32 battles the share of wins still swings by about 8 points; never tune on fewer than 24.
+27. **Before every release:** `node check/ground.js` · `node check/audit.js . 0,1 3` (and 7, 8, 9) · `node check/gate.js` · `node check/newcomer.js "gate palace climb rush" 0,1` · `node check/match.js` · `check/win.sh 1 3 "3 7 8 9"` three times (first battle 0, 3, 6). Each stays under a minute.
+28. **No step takes long.** On average 0.7 ms with 126 figures; the slowest used to be 55 ms, now about 10. Every state of gates and breaches is worked out before the battle, and the map of ways grows a few rings a step (`flood`, `CELLS`) only as far as those who ask. *Check:* `node test.js 1 3`.
+29. **Play like somebody who has never seen it.** One or two orders to everybody, then only watch: nobody may stand about, every battle ends, and one click does not win against a living garrison. *Check:* `check/newcomer.js`.
+30. **No remark in the middle of a line of code**: it switches off the rest of the line without an error.

@@ -50,6 +50,8 @@
       const p = G.proj(e.x, 0.8, e.z), out = !(p.w > 0 && p.x > G.w * 0.03 && p.x < G.w * 0.97 && p.y > G.h * 0.04 && p.y < G.h * 0.96), show = out && S.t < q.till && !G.menu && !S.over; if (!show) { if (q.el) { q.el.remove(); q.el = null; } continue; }
       if (!q.el || !q.el.isConnected) { const b = q.el = document.createElement('button'); b.className = 'call eng'; b.innerHTML = `<span class="fc">${RT.pic(e.k)}</span><s></s>`; $('.calls').append(b); b.onclick = () => { G.selectEngine(e); G.goto(e.x, e.z); BP.sfx('click', 1, 0.4); }; } q.el.dataset.tip = L(...q.why); this.rim(q.el, e.x, e.z);
     }
+    // two calls never lie on top of each other: the lower one makes room along the edge
+    const B = [...$('.calls').children].filter(b => b.at).sort((a, b) => a.at[1] - b.at[1] || a.at[0] - b.at[0]), r = this.unit() * 4.2; if (B.length > 1) B.forEach((b, i) => { for (const a of B.slice(0, i)) if (Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]) < r) { if (b.at[0] < G.w * 0.2 || b.at[0] > G.w * 0.8) b.at[1] = a.at[1] + r; else b.at[0] = a.at[0] + r; } b.style.transform = `translate(${b.at[0]}px,${b.at[1]}px)`; });
   };
 
   // what the battle tells us
