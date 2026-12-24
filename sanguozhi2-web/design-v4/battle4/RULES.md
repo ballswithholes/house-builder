@@ -22,8 +22,9 @@ One field = 2.5 metres. The game runs 30 steps a second. A figure stands for 1,0
 - Ride out at stragglers, unguarded engines and weak enemies, and come home when it is no longer worth it; the gate shuts behind them.
 - **Trebuchets with a guard round them**: when stones keep hitting and nobody storms, they open the gate and go for the trebuchets. Riders take the side with the fewest guards, each carries one pot of fire; foot soldiers hold the open gate. A burning trebuchet can be saved: drive them off for about six seconds and the crew puts the fire out.
 - While the gate is open, attackers can slip in.
+- **The gateway stays free.** Once a gate or breach is open, a ram before it backs out at once and is parked beside the lane (with or without its crew); engines sent there park beside it; soldiers wait their turn instead of giving up, and nobody rests in the passage.
 
 ## Balance
 All numbers in `RT.BAL` (`world.js`), measured with `node test.js 1 <plan>`; plans: 3 ram, ladders and tower at once; 7 everything one after the other; 8 stones first, then a manned tower; 9 the guarded trebuchets.
 
-Result with 60,000 men a side, scripted attackers (not a person), four plans, 18 battles each: defenders win 50 of 72 (69 %). Weaker defenders (0.78): 5 of 16. Stronger (1.25): 16 of 16.
+Result with 60,000 men a side, scripted attackers (not a person), four plans, 18 battles each: defenders win 51 of 72 (71 %, measured after the gateway fix). Weaker defenders (0.78): 5 of 16. Stronger (1.25): 16 of 16.
