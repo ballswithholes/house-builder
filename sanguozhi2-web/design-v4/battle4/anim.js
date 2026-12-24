@@ -212,7 +212,7 @@
     const mv = sm(0.05, 0.7, v), run = sm(1.6, 3.2, v), br = sin(t * 1.9 + f.seed * 9), wg = f.wg * (1 - run * 0.75 * (ride ? 0 : 1));
     // ---- what the arms do: rest, travel, guard; then the blow on top
     read(c, set[0], 0); if (ride) { over(c, set[1], 0, sm(2.5, 6, v)); over(c, set[2], 0, wg); } else { over(c, set[1], 0, sm(0.8, 2.4, v)); over(c, set[2], 0, wg); }
-    if (f.push > 0) { over(c, CLIPS.push, 0, f.push); c[6] += (f.heave || 0) * 0.42 * f.push; c[2] += (f.heave || 0) * 0.16 * f.push; }
+    if (f.push > 0) { over(c, f.pc || CLIPS.push, f.pt || 0, f.push); c[6] += (f.heave || 0) * 0.42 * f.push; c[2] += (f.heave || 0) * 0.16 * f.push; }
     if (f.hold > 0) over(c, f.block || CLIPS['sword.block'], 0, min(1, f.hold * 1.5));
     const calm = 1 - f.aw; c[6] += br * 0.012 * calm; c[21] += br * 0.004; c[31] += br * 0.004; c[10] += TRI(t * 0.35 + f.seed * 20) * 0.30 * (1 - wg) * (1 - mv) * calm; c[2] += wg * sin(t * 2.3 + f.seed * 5) * 0.012; c[1] -= wg * (0.5 + 0.5 * sin(t * 4.6 + f.seed * 5)) * 0.010;
     if (f.aw > 0 && f.atk) over(c, f.atk, f.at, f.aw); if (f.ow > 0) over(c, f.old, f.ot, f.ow);

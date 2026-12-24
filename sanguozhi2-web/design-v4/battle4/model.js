@@ -276,6 +276,6 @@
     return g.done();
   };
   // what falls from the wall: a rough stone, a pot of burning oil (rest pose round the origin, turned as a whole)
-  RT.rock = () => { const g = new Geo(), o = { t: T.mountain, s: S.steel, w: [0], n: 9, k: 6, ru: 2, rv: 2, g: 0 }; g.ball([0, 0, 0], [0.34, 0.27, 0.30], o); for (let i = 0; i < g.c; i++) { const x = g.p[i * 3], y = g.p[i * 3 + 1], z = g.p[i * 3 + 2], k = 1 + 0.13 * sin(x * 17 + y * 9) + 0.11 * sin(z * 15 - y * 13); g.p[i * 3] *= k; g.p[i * 3 + 1] *= k; g.p[i * 3 + 2] *= k; } g.soft(0, 0, [0, 0, 0]); return g.done(); };
+  RT.rock = () => { const g = new Geo(), o = { t: T.leather, s: S.steel, w: [0], n: 9, k: 6, ru: 2, rv: 2, g: 0 }; g.ball([0, 0, 0], [0.34, 0.27, 0.30], o); for (let i = 0; i < g.c; i++) { const x = g.p[i * 3], y = g.p[i * 3 + 1], z = g.p[i * 3 + 2], k = 1 + 0.13 * sin(x * 17 + y * 9) + 0.11 * sin(z * 15 - y * 13); g.p[i * 3] *= k; g.p[i * 3 + 1] *= k; g.p[i * 3 + 2] *= k; } g.soft(0, 0, [0, 0, 0]); return g.done(); };
   RT.pot = () => { const g = new Geo(), o = { t: T.leather, s: S.leather, w: [0], n: 12, g: 0.4, cap: 3, ru: 3, rv: 2 }, XZ = {}; g.loft([[-0.24, 0.10], [-0.18, 0.20], [-0.02, 0.27], [0.12, 0.21], [0.20, 0.11], [0.27, 0.13]].map(([y, r]) => Object.assign({ c: [0, y, 0], a: r, b: r }, XZ)), o); g.loft([[0.14, 0.215], [0.17, 0.20]].map(([y, r]) => ({ c: [0, y, 0], a: r, b: r })), { t: T.plain, s: S.team, w: [0], n: 12 }); return g.done(); };
 })();

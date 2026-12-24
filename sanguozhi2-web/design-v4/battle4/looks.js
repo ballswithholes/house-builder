@@ -33,6 +33,7 @@
   RT.TROOPS = {
     spear: { zh: '枪兵', en: 'Spearmen', role: 'spear', col: { cloth: 0xffffff, cloth2: 0x5a4c40, trim: 0xe8c060 }, looks: sold('mspear', { weapon: 'spear' }, [0, 1, 0]) },
     shield: { zh: '刀盾兵', en: 'Shield men', role: 'sword', col: { cloth: 0xffffff, cloth2: 0x4a4038, trim: 0xe8c060, steel: 0xc8cdd4 }, looks: sold('mshield', { weapon: 'dao', off: 'tall' }, [1, 0, 1]) },
+    crew: { zh: '工兵', en: 'Engineers', role: 'sword', col: { cloth: 0xffffff, cloth2: 0x4a4038, trim: 0xe8c060, steel: 0xc8cdd4 }, looks: sold('mshield', { weapon: 'dao' }, [0, 1, 1]) },
     bow: { zh: '弓兵', en: 'Archers', role: 'bow', col: { cloth: 0xffffff, cloth2: 0x5c5458, trim: 0xe0b060 }, looks: sold('mbow', { weapon: 'arrow', off: 'bow', lean: 1.1 }, [2, 2, 2]) },
     horse: { zh: '骑兵', en: 'Horsemen', role: 'spear', mount: 1, col: { cloth: 0xffffff, cloth2: 0x4e4238, trim: 0xf0c860 }, looks: sold('mhorse', { weapon: 'lance', ride: 1 }, [3, 1, 3]) }
   };
