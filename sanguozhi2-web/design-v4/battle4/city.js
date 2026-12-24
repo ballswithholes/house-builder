@@ -25,6 +25,8 @@
     g.cityWall([[X(W0), Z(bot)], [X(xr), Z(bot)]], wh, ww, lay, wo); g.cityWall([[X(xr), Z(bot)], [X(xr), Z(top)]], wh, ww, lay, wo); g.cityWall([[X(xr), Z(top)], [X(W0), Z(top)]], wh, ww, lay, wo);
     const tower = (c, r, big, q) => g.at(X(c), 0, Z(r), YW, G => (st.turret || B.turret)(G, lv, q || 0.125, wh, big, st)); tower(W0, top, 1, 0.15); tower(W0, bot, 1, 0.15); tower(xr, top, 1); tower(xr, bot, 1); for (const r of [5.6, 10.4]) if (ways.every(w => Math.abs(w.r - r) > 1.6)) tower(W0, r, 0, 0.10); for (const c of [17, 21.6]) { tower(c, top, 0, 0.10); tower(c, bot, 0, 0.10); }
     const tops = []; for (let r = 0; r < H; r += 0.72) if (cuts.every(c => r < c[0] - 0.1 || r > c[1] + 0.1) && [5.6, 10.4].every(q => Math.abs(q - r) > 0.8)) tops.push([L.wx(W0) - 0.05, wh * K, L.wz(r)]);
+    // the two bastions beside the gate: four men stand right above whoever comes to it. Those places first, then outwards from the gate
+    for (const q of [5.6, 10.4]) if (ways.every(w => Math.abs(w.r - q) > 1.6)) for (const e of [-0.34, 0.34]) tops.push([L.wx(W0) - 0.30, 2.36, L.wz(q + e)]); { const gz = L.wz(ways.find(w => w.k === 'gate').r); tops.sort((a, b) => Math.abs(a[2] - gz) - Math.abs(b[2] - gz)); }
     // ---- the gate house, its doors apart so that they can fall
     const main = ways.find(w => w.k === 'gate'), gw = [0.17, 0.19, 0.22][lv - 1], gh = [0.215, 0.265, 0.30][lv - 1]; g.at(X(W0), 0, Z(main.r), YW, G => (st.gate || B.gate)(G, lv, 0.36, gh, st));
     // ---- houses on the house blocks, two storeys here and there, a market, the smithy, the drum tower, trees in the courts
@@ -51,7 +53,8 @@
       return q;
     });
     const C = { group, tops, wallH: wh * K, gateH: gh * K * 0.7, ways: each, way(i, s) { const q = each[i]; if (!q || q.state === s) return; q.state = s; q.t = 0; if (q.a) { q.a.visible = s === 0; q.b.visible = s !== 0; if (q.c) q.c.visible = s === 2; if (q.w.k === 'tunnel' && s === 2) { q.a.visible = true; q.b.visible = false; } } },
-      update(t, dt) { for (const q of each) { if (q.doors) { q.t = Math.min(9, q.t + dt); const o2 = q.state === 1 ? ease(q.t / 0.45) : q.state === 0 && q.t > 8 ? 0 : 1 - ease(q.t / 0.8); q.doors.forEach((d, i) => { d.rotation.y = (i ? 1 : -1) * 1.45 * o2 * (q.state === 1 ? 1 : 1); }); } } },
+      update(t, dt) { for (const q of each) { if (q.doors) { q.t = Math.min(9, q.t + dt); const o2 = q.state === 1 ? ease(q.t / 0.45) : q.state === 0 && q.t > 8 ? 0 : 1 - ease(q.t / 0.8); q.doors.forEach((d, i) => { d.rotation.y = (i ? 1 : -1) * (1.45 * o2 + (q.hit || 0) * 0.16 * Math.abs(Math.cos((q.hit || 0) * 9))); }); } if (q.hit > 0) { q.hit = Math.max(0, q.hit - dt * 2.6); if (q.a) q.a.position.x = q.hit * 0.05 * Math.sin(q.hit * 30); } } },
+      knock(i) { each[i].hit = 1; },
       dispose() { for (const k of kill) k.dispose(); } };
     return C;
   };
