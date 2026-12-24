@@ -1,0 +1,2092 @@
+{
+ "about": {
+  "campaign": "25 years, Normal",
+  "starts": 36,
+  "firstSeed": 2001,
+  "note": "win = per cent of campaigns won; err = standard error in points; year = median year of the win; pile = months of income lying in the treasury before the win; same20 = likeness of a realm's cities in year 20 (100 = all alike); men = soldiers under arms; reach = soldiers × quality + allies + hired men; trip = profit per caravan and month"
+ },
+ "styles": {
+  "idle": {
+   "win": 0,
+   "err": 0,
+   "destroyed": 58.3,
+   "rivalWon": 2.1,
+   "year": null,
+   "by": "",
+   "income10": 49,
+   "men10": 12157,
+   "men15": 11771,
+   "reach15": 26324,
+   "pile5": 145.5,
+   "pile10": 130.7,
+   "pile15": 132.6,
+   "same20": 0,
+   "trialFail": 0,
+   "trip": 0,
+   "n": 144
+  },
+  "conqueror random": {
+   "win": 1.4,
+   "err": 0.8,
+   "destroyed": 54.2,
+   "rivalWon": 2.3,
+   "year": 8.1,
+   "by": "arms 100",
+   "income10": 376,
+   "men10": 17044,
+   "men15": 18787,
+   "reach15": 46008,
+   "pile5": 5.7,
+   "pile10": 7.5,
+   "pile15": 7.1,
+   "same20": 83.6,
+   "trialFail": 0,
+   "trip": 41.3,
+   "n": 216
+  },
+  "conqueror casual": {
+   "win": 33.8,
+   "err": 3.2,
+   "destroyed": 11.6,
+   "rivalWon": 2.8,
+   "year": 7.7,
+   "by": "arms 100",
+   "income10": 2379,
+   "men10": 58568,
+   "men15": 67202,
+   "reach15": 120379,
+   "pile5": 4,
+   "pile10": 3.8,
+   "pile15": 4.3,
+   "same20": 88.2,
+   "trialFail": 0,
+   "trip": 1782.5,
+   "n": 216
+  },
+  "conqueror careful": {
+   "win": 69,
+   "err": 3.1,
+   "destroyed": 6,
+   "rivalWon": 0.5,
+   "year": 7.2,
+   "by": "arms 100",
+   "income10": 2808,
+   "men10": 78342,
+   "men15": 85785,
+   "reach15": 191116,
+   "pile5": 3.5,
+   "pile10": 4.5,
+   "pile15": 4.4,
+   "same20": 79.9,
+   "trialFail": 0,
+   "trip": 2092.5,
+   "n": 216
+  },
+  "conqueror expert": {
+   "win": 90.3,
+   "err": 2,
+   "destroyed": 2.3,
+   "rivalWon": 0,
+   "year": 8.4,
+   "by": "arms 82, both 11, bind 7, learn 1",
+   "income10": 3325,
+   "men10": 83537,
+   "men15": 90933,
+   "reach15": 206818,
+   "pile5": 3.1,
+   "pile10": 4.5,
+   "pile15": 3.7,
+   "same20": 80.3,
+   "trialFail": 9.7,
+   "trip": 2473.2,
+   "n": 216
+  },
+  "trader random": {
+   "win": 0,
+   "err": 0,
+   "destroyed": 39.8,
+   "rivalWon": 2.8,
+   "year": null,
+   "by": "",
+   "income10": 569,
+   "men10": 15974,
+   "men15": 16893,
+   "reach15": 46469,
+   "pile5": 4.6,
+   "pile10": 8.1,
+   "pile15": 11.7,
+   "same20": 85.5,
+   "trialFail": 50,
+   "trip": 47.3,
+   "n": 216
+  },
+  "trader casual": {
+   "win": 42.6,
+   "err": 3.4,
+   "destroyed": 9.7,
+   "rivalWon": 5.1,
+   "year": 17.7,
+   "by": "trade 71, bind 24, learn 5",
+   "income10": 2897,
+   "men10": 21392,
+   "men15": 21489,
+   "reach15": 62367,
+   "pile5": 8.2,
+   "pile10": 8.7,
+   "pile15": 6.6,
+   "same20": 91.2,
+   "trialFail": 41.1,
+   "trip": 602.8,
+   "n": 216
+  },
+  "trader careful": {
+   "win": 71.3,
+   "err": 3.1,
+   "destroyed": 3.7,
+   "rivalWon": 4.6,
+   "year": 15.8,
+   "by": "trade 72, bind 26, learn 2",
+   "income10": 4200,
+   "men10": 23341,
+   "men15": 23545,
+   "reach15": 68626,
+   "pile5": 7.3,
+   "pile10": 7,
+   "pile15": 4.9,
+   "same20": 86.1,
+   "trialFail": 11.4,
+   "trip": 965.1,
+   "n": 216
+  },
+  "trader expert": {
+   "win": 86.1,
+   "err": 2.4,
+   "destroyed": 1.9,
+   "rivalWon": 3.7,
+   "year": 13.8,
+   "by": "bind 58, trade 41, learn 1",
+   "income10": 4547,
+   "men10": 23458,
+   "men15": 23751,
+   "reach15": 75884,
+   "pile5": 6.9,
+   "pile10": 5.4,
+   "pile15": 3.7,
+   "same20": 85.2,
+   "trialFail": 7.5,
+   "trip": 1072.5,
+   "n": 216
+  },
+  "scholar random": {
+   "win": 4.2,
+   "err": 1.4,
+   "destroyed": 37,
+   "rivalWon": 3.2,
+   "year": 17.7,
+   "by": "learn 100",
+   "income10": 353,
+   "men10": 15721,
+   "men15": 16857,
+   "reach15": 45546,
+   "pile5": 6.8,
+   "pile10": 11.2,
+   "pile15": 15.9,
+   "same20": 85.3,
+   "trialFail": 50.4,
+   "trip": 62.4,
+   "n": 216
+  },
+  "scholar casual": {
+   "win": 19,
+   "err": 2.7,
+   "destroyed": 13.9,
+   "rivalWon": 3.7,
+   "year": 20.3,
+   "by": "bind 51, learn 41, trade 7",
+   "income10": 1954,
+   "men10": 21665,
+   "men15": 21240,
+   "reach15": 54463,
+   "pile5": 9.5,
+   "pile10": 10.7,
+   "pile15": 9,
+   "same20": 91.4,
+   "trialFail": 26.6,
+   "trip": 914.5,
+   "n": 216
+  },
+  "scholar careful": {
+   "win": 72.7,
+   "err": 3,
+   "destroyed": 2.3,
+   "rivalWon": 1.9,
+   "year": 13.9,
+   "by": "learn 84, bind 15, trade 1",
+   "income10": 2459,
+   "men10": 23123,
+   "men15": 23276,
+   "reach15": 63144,
+   "pile5": 8.6,
+   "pile10": 8.9,
+   "pile15": 6.6,
+   "same20": 83.6,
+   "trialFail": 9.4,
+   "trip": 1181.6,
+   "n": 216
+  },
+  "scholar expert": {
+   "win": 75.9,
+   "err": 2.9,
+   "destroyed": 2.3,
+   "rivalWon": 3.2,
+   "year": 13.6,
+   "by": "learn 64, bind 36",
+   "income10": 2662,
+   "men10": 23653,
+   "men15": 23643,
+   "reach15": 68949,
+   "pile5": 7.5,
+   "pile10": 7.4,
+   "pile15": 5.7,
+   "same20": 83.2,
+   "trialFail": 3.9,
+   "trip": 1316,
+   "n": 216
+  },
+  "diplomat random": {
+   "win": 0,
+   "err": 0,
+   "destroyed": 47.7,
+   "rivalWon": 3.7,
+   "year": null,
+   "by": "",
+   "income10": 322,
+   "men10": 15710,
+   "men15": 16052,
+   "reach15": 56182,
+   "pile5": 4.9,
+   "pile10": 6.5,
+   "pile15": 7.8,
+   "same20": 86.4,
+   "trialFail": 90,
+   "trip": 41.7,
+   "n": 216
+  },
+  "diplomat casual": {
+   "win": 38,
+   "err": 3.3,
+   "destroyed": 15.7,
+   "rivalWon": 3.2,
+   "year": 18.6,
+   "by": "bind 98, trade 1, learn 1",
+   "income10": 1604,
+   "men10": 20841,
+   "men15": 20872,
+   "reach15": 64557,
+   "pile5": 6.2,
+   "pile10": 6.1,
+   "pile15": 4.9,
+   "same20": 91,
+   "trialFail": 43.6,
+   "trip": 705.3,
+   "n": 216
+  },
+  "diplomat careful": {
+   "win": 69.4,
+   "err": 3.1,
+   "destroyed": 3.7,
+   "rivalWon": 3.7,
+   "year": 17.2,
+   "by": "bind 99, learn 1",
+   "income10": 2009,
+   "men10": 22751,
+   "men15": 22637,
+   "reach15": 74955,
+   "pile5": 6,
+   "pile10": 6.2,
+   "pile15": 5.3,
+   "same20": 82.8,
+   "trialFail": 12,
+   "trip": 889.5,
+   "n": 216
+  },
+  "diplomat expert": {
+   "win": 82.9,
+   "err": 2.6,
+   "destroyed": 2.3,
+   "rivalWon": 1.9,
+   "year": 15.3,
+   "by": "bind 89, learn 11",
+   "income10": 2193,
+   "men10": 22930,
+   "men15": 22610,
+   "reach15": 75586,
+   "pile5": 5.9,
+   "pile10": 5.4,
+   "pile15": 4.4,
+   "same20": 83.3,
+   "trialFail": 7.6,
+   "trip": 1016.5,
+   "n": 216
+  },
+  "mixed random": {
+   "win": 5.6,
+   "err": 1.6,
+   "destroyed": 55.6,
+   "rivalWon": 2.3,
+   "year": 20.3,
+   "by": "learn 58, arms 25, both 17",
+   "income10": 455,
+   "men10": 16321,
+   "men15": 17435,
+   "reach15": 59509,
+   "pile5": 4.1,
+   "pile10": 3.5,
+   "pile15": 3.9,
+   "same20": 83.9,
+   "trialFail": 61.5,
+   "trip": 39.7,
+   "n": 216
+  },
+  "mixed casual": {
+   "win": 61.1,
+   "err": 3.3,
+   "destroyed": 7.9,
+   "rivalWon": 2.3,
+   "year": 16.8,
+   "by": "bind 51, both 23, learn 15, arms 11",
+   "income10": 3008,
+   "men10": 35782,
+   "men15": 38432,
+   "reach15": 96433,
+   "pile5": 2.9,
+   "pile10": 2.6,
+   "pile15": 2.7,
+   "same20": 90.6,
+   "trialFail": 39.8,
+   "trip": 1140.2,
+   "n": 216
+  },
+  "mixed careful": {
+   "win": 83.3,
+   "err": 2.5,
+   "destroyed": 3.7,
+   "rivalWon": 0.9,
+   "year": 13.3,
+   "by": "both 61, bind 28, arms 8, learn 2",
+   "income10": 3795,
+   "men10": 35768,
+   "men15": 38633,
+   "reach15": 120447,
+   "pile5": 3.1,
+   "pile10": 2.8,
+   "pile15": 2.5,
+   "same20": 82.8,
+   "trialFail": 19,
+   "trip": 1390.2,
+   "n": 216
+  },
+  "mixed expert": {
+   "win": 86.1,
+   "err": 2.4,
+   "destroyed": 0.9,
+   "rivalWon": 2.3,
+   "year": 12.9,
+   "by": "both 60, bind 28, arms 11, learn 1",
+   "income10": 4166,
+   "men10": 36545,
+   "men15": 39751,
+   "reach15": 123041,
+   "pile5": 2.8,
+   "pile10": 2.7,
+   "pile15": 2.5,
+   "same20": 82.3,
+   "trialFail": 13.8,
+   "trip": 1649.6,
+   "n": 216
+  }
+ },
+ "ladder": {
+  "idle": {
+   "win": 0,
+   "err": 0,
+   "destroyed": 58.3,
+   "rivalWon": 2.1,
+   "year": null,
+   "by": "",
+   "income10": 49,
+   "men10": 12157,
+   "men15": 11771,
+   "reach15": 26324,
+   "pile5": 145.5,
+   "pile10": 130.7,
+   "pile15": 132.6,
+   "same20": 0,
+   "trialFail": 0,
+   "trip": 0,
+   "n": 144
+  },
+  "random": {
+   "win": 2.2,
+   "err": 0.4,
+   "destroyed": 46.9,
+   "rivalWon": 2.9,
+   "year": 17.7,
+   "by": "learn 67, arms 25, both 8",
+   "income10": 415,
+   "men10": 16080,
+   "men15": 17089,
+   "reach15": 50590,
+   "pile5": 5.2,
+   "pile10": 7.6,
+   "pile15": 9.8,
+   "same20": 84.9,
+   "trialFail": 57.6,
+   "trip": 46.6,
+   "n": 1080
+  },
+  "casual": {
+   "win": 38.9,
+   "err": 1.5,
+   "destroyed": 11.8,
+   "rivalWon": 3.4,
+   "year": 16.8,
+   "by": "bind 45, arms 21, trade 16, learn 10, both 7",
+   "income10": 2367,
+   "men10": 31501,
+   "men15": 33627,
+   "reach15": 79424,
+   "pile5": 6.2,
+   "pile10": 6.6,
+   "pile15": 5.7,
+   "same20": 90.4,
+   "trialFail": 39.8,
+   "trip": 1027.4,
+   "n": 1080
+  },
+  "careful": {
+   "win": 73.1,
+   "err": 1.3,
+   "destroyed": 3.9,
+   "rivalWon": 2.3,
+   "year": 13.6,
+   "by": "bind 33, arms 21, learn 18, trade 14, both 14",
+   "income10": 3052,
+   "men10": 36506,
+   "men15": 38534,
+   "reach15": 103177,
+   "pile5": 5.8,
+   "pile10": 6.1,
+   "pile15": 4.9,
+   "same20": 82.9,
+   "trialFail": 13.1,
+   "trip": 1302.2,
+   "n": 1080
+  },
+  "expert": {
+   "win": 84.3,
+   "err": 1.1,
+   "destroyed": 1.9,
+   "rivalWon": 2.2,
+   "year": 13.4,
+   "by": "bind 43, arms 20, both 15, learn 14, trade 8",
+   "income10": 3381,
+   "men10": 37993,
+   "men15": 40073,
+   "reach15": 109956,
+   "pile5": 5.3,
+   "pile10": 5.2,
+   "pile15": 4.1,
+   "same20": 82.7,
+   "trialFail": 8.3,
+   "trip": 1505.1,
+   "n": 1080
+  }
+ },
+ "steps": {
+  "random": {
+   "step 1": 20,
+   "err 1": 5.2,
+   "step 2": 1.7,
+   "err 2": 0.7,
+   "step 3": 2.1,
+   "err 3": 0.8,
+   "step 4": 0,
+   "err 4": 0,
+   "step 5": 0,
+   "err 5": 0
+  },
+  "casual": {
+   "step 1": 81.7,
+   "err 1": 5,
+   "step 2": 52.3,
+   "err 2": 2.9,
+   "step 3": 40.6,
+   "err 3": 2.7,
+   "step 4": 25.8,
+   "err 4": 2.8,
+   "step 5": 12,
+   "err 5": 2.7
+  },
+  "careful": {
+   "step 1": 100,
+   "err 1": 0,
+   "step 2": 93,
+   "err 2": 1.5,
+   "step 3": 79.1,
+   "err 3": 2.2,
+   "step 4": 53.8,
+   "err 4": 3.2,
+   "step 5": 40.7,
+   "err 5": 4
+  },
+  "expert": {
+   "step 1": 95,
+   "err 1": 2.8,
+   "step 2": 97,
+   "err 2": 1,
+   "step 3": 88.8,
+   "err 3": 1.7,
+   "step 4": 72.1,
+   "err 4": 2.9,
+   "step 5": 64,
+   "err 5": 3.9
+  }
+ },
+ "periods": {
+  "random": {
+   "c190": 0,
+   "c200": 0,
+   "c208": 7.3,
+   "c221": 6.7,
+   "c257": 0,
+   "world": 2.1
+  },
+  "casual": {
+   "c190": 28.7,
+   "c200": 40.7,
+   "c208": 39.3,
+   "c221": 48.9,
+   "c257": 33.3,
+   "world": 45.5
+  },
+  "careful": {
+   "c190": 71.3,
+   "c200": 74,
+   "c208": 61.3,
+   "c221": 83.3,
+   "c257": 70,
+   "world": 77.6
+  },
+  "expert": {
+   "c190": 86.7,
+   "c200": 80.7,
+   "c208": 79.3,
+   "c221": 88.9,
+   "c257": 73.3,
+   "world": 86.7
+  }
+ },
+ "troops": {
+  "men year 15, conqueror / trader": 3.6,
+  "reach year 15, conqueror / trader": 2.8
+ },
+ "tests": {
+  "careful, own judgement": {
+   "win": 71.9,
+   "err": 2.6,
+   "destroyed": 4.2,
+   "rivalWon": 4.9,
+   "year": 15.3,
+   "by": "trade 73, bind 25, learn 1",
+   "income10": 4259,
+   "men10": 23393,
+   "men15": 23602,
+   "reach15": 68833,
+   "pile5": 7.2,
+   "pile10": 7,
+   "pile15": 4.9,
+   "same20": 86,
+   "trialFail": 11.6,
+   "trip": 978.4,
+   "n": 288,
+   "tripDiff": 0,
+   "tripDiffErr": 0
+  },
+  "careful, but follows the trade adviser blindly": {
+   "win": 71.9,
+   "err": 2.6,
+   "destroyed": 1.7,
+   "rivalWon": 4.9,
+   "year": 17.1,
+   "by": "trade 59, bind 39, learn 1",
+   "income10": 3954,
+   "men10": 22814,
+   "men15": 23121,
+   "reach15": 68512,
+   "pile5": 7.9,
+   "pile10": 8.2,
+   "pile15": 5.5,
+   "same20": 86.6,
+   "trialFail": 10,
+   "trip": 885.4,
+   "n": 288,
+   "tripDiff": -9.4,
+   "tripDiffErr": 1.9
+  },
+  "careful, but ignores rumours": {
+   "win": 76.4,
+   "err": 2.5,
+   "destroyed": 1.4,
+   "rivalWon": 1.4,
+   "year": 15.9,
+   "by": "trade 68, bind 31, learn 1",
+   "income10": 4243,
+   "men10": 23227,
+   "men15": 23534,
+   "reach15": 68717,
+   "pile5": 7.5,
+   "pile10": 7.5,
+   "pile15": 4.8,
+   "same20": 86.5,
+   "trialFail": 11.4,
+   "trip": 987.1,
+   "n": 288,
+   "tripDiff": 1,
+   "tripDiffErr": 1.5
+  },
+  "careful, but always the same route": {
+   "win": 20.8,
+   "err": 3.4,
+   "destroyed": 6.3,
+   "rivalWon": 7.6,
+   "year": 21.4,
+   "by": "bind 67, learn 20, trade 13",
+   "income10": 1157,
+   "men10": 22128,
+   "men15": 22067,
+   "reach15": 64293,
+   "pile5": 5.6,
+   "pile10": 11.6,
+   "pile15": 11.6,
+   "same20": 85.8,
+   "trialFail": 5.1,
+   "trip": 113.7,
+   "n": 144,
+   "tripDiff": -88.3,
+   "tripDiffErr": 9.1
+  },
+  "careful, everything on standing orders": {
+   "win": 65.6,
+   "err": 2.8,
+   "destroyed": 5.6,
+   "rivalWon": 3.1,
+   "year": 16.8,
+   "by": "trade 66, bind 33, learn 1",
+   "income10": 3166,
+   "men10": 23062,
+   "men15": 22548,
+   "reach15": 63216,
+   "pile5": 8.4,
+   "pile10": 8.5,
+   "pile15": 6.2,
+   "same20": 90.1,
+   "trialFail": 11.4,
+   "trip": 665.2,
+   "n": 288,
+   "tripDiff": -31.9,
+   "tripDiffErr": 3.1
+  },
+  "mixed, own judgement": {
+   "win": 82.3,
+   "err": 2.2,
+   "destroyed": 3.1,
+   "rivalWon": 1.4,
+   "year": 13.2,
+   "by": "both 63, bind 27, arms 8, learn 3",
+   "income10": 3768,
+   "men10": 35370,
+   "men15": 38120,
+   "reach15": 119228,
+   "pile5": 3.1,
+   "pile10": 2.8,
+   "pile15": 2.6,
+   "same20": 82.8,
+   "trialFail": 19.3,
+   "trip": 1397.9,
+   "n": 288,
+   "tripDiff": 0,
+   "tripDiffErr": 0
+  },
+  "mixed, everything on standing orders": {
+   "win": 83.7,
+   "err": 2.2,
+   "destroyed": 3.5,
+   "rivalWon": 2.4,
+   "year": 15,
+   "by": "bind 64, both 22, arms 7, learn 7",
+   "income10": 3193,
+   "men10": 34910,
+   "men15": 36968,
+   "reach15": 96850,
+   "pile5": 3.3,
+   "pile10": 2.8,
+   "pile15": 2.8,
+   "same20": 89.1,
+   "trialFail": 16.7,
+   "trip": 1188.8,
+   "n": 288,
+   "tripDiff": -15,
+   "tripDiffErr": 2.7
+  },
+  "casual (★ everywhere)": {
+   "win": 45.1,
+   "err": 4.1,
+   "destroyed": 10.4,
+   "rivalWon": 4.2,
+   "year": 17.8,
+   "by": "trade 71, bind 25, learn 5",
+   "income10": 2913,
+   "men10": 21357,
+   "men15": 21628,
+   "reach15": 63387,
+   "pile5": 8.1,
+   "pile10": 8.4,
+   "pile15": 6.4,
+   "same20": 91.5,
+   "trialFail": 40.2,
+   "trip": 600.6,
+   "n": 144,
+   "tripDiff": -38.8,
+   "tripDiffErr": 3.7
+  },
+  "one opening: markets first": {
+   "win": 75,
+   "err": 3.6,
+   "destroyed": 2.1,
+   "rivalWon": 2.8,
+   "year": 16,
+   "by": "trade 67, bind 31, learn 2",
+   "income10": 4306,
+   "men10": 23167,
+   "men15": 23536,
+   "reach15": 69104,
+   "pile5": 7.4,
+   "pile10": 7.6,
+   "pile15": 5.3,
+   "same20": 85.9,
+   "trialFail": 10.7,
+   "trip": 972.2,
+   "n": 144,
+   "tripDiff": -0.5,
+   "tripDiffErr": 1.9
+  },
+  "one opening: farms first": {
+   "win": 73.6,
+   "err": 3.7,
+   "destroyed": 2.8,
+   "rivalWon": 2.8,
+   "year": 15.8,
+   "by": "trade 68, bind 31, learn 1",
+   "income10": 4014,
+   "men10": 22981,
+   "men15": 22854,
+   "reach15": 66335,
+   "pile5": 7.2,
+   "pile10": 7.1,
+   "pile15": 4.7,
+   "same20": 85.8,
+   "trialFail": 10.1,
+   "trip": 935.9,
+   "n": 144,
+   "tripDiff": -4.2,
+   "tripDiffErr": 1.6
+  },
+  "one opening: academies first": {
+   "win": 79.2,
+   "err": 3.4,
+   "destroyed": 0.7,
+   "rivalWon": 4.2,
+   "year": 15.2,
+   "by": "trade 74, bind 25, learn 2",
+   "income10": 4513,
+   "men10": 23259,
+   "men15": 23945,
+   "reach15": 70165,
+   "pile5": 7.4,
+   "pile10": 6.9,
+   "pile15": 5,
+   "same20": 86.2,
+   "trialFail": 12.6,
+   "trip": 1034.5,
+   "n": 144,
+   "tripDiff": 5.9,
+   "tripDiffErr": 1.7
+  },
+  "one opening: smithies first": {
+   "win": 77.1,
+   "err": 3.5,
+   "destroyed": 2.1,
+   "rivalWon": 1.4,
+   "year": 15.3,
+   "by": "trade 74, bind 25, learn 1",
+   "income10": 4001,
+   "men10": 23242,
+   "men15": 23309,
+   "reach15": 67937,
+   "pile5": 7.4,
+   "pile10": 7.4,
+   "pile15": 5.2,
+   "same20": 86.4,
+   "trialFail": 12.6,
+   "trip": 936.3,
+   "n": 144,
+   "tripDiff": -4.2,
+   "tripDiffErr": 2
+  },
+  "no defence at all": {
+   "win": 51.4,
+   "err": 4.2,
+   "destroyed": 33.3,
+   "rivalWon": 1.4,
+   "year": 15.5,
+   "by": "trade 77, bind 23",
+   "income10": 3761,
+   "men10": 14405,
+   "men15": 13479,
+   "reach15": 37605,
+   "pile5": 6.4,
+   "pile10": 5.9,
+   "pile15": 4.5,
+   "same20": 88.6,
+   "trialFail": 14.2,
+   "trip": 739.6,
+   "n": 144,
+   "tripDiff": -24.6,
+   "tripDiffErr": 4.8
+  },
+  "conqueror, own judgement": {
+   "win": 68.8,
+   "err": 2.7,
+   "destroyed": 5.6,
+   "rivalWon": 0.3,
+   "year": 7.4,
+   "by": "arms 100",
+   "income10": 2780,
+   "men10": 76995,
+   "men15": 85187,
+   "reach15": 189669,
+   "pile5": 3.3,
+   "pile10": 4.1,
+   "pile15": 4.4,
+   "same20": 80.1,
+   "trialFail": 0,
+   "trip": 2078.8,
+   "n": 288,
+   "tripDiff": 0,
+   "tripDiffErr": 0
+  },
+  "conqueror who builds only smithies, camps and walls": {
+   "win": 67.4,
+   "err": 3.9,
+   "destroyed": 4.9,
+   "rivalWon": 0,
+   "year": 6.4,
+   "by": "arms 100",
+   "income10": 1836,
+   "men10": 80220,
+   "men15": 84634,
+   "reach15": 175732,
+   "pile5": 5.2,
+   "pile10": 6.2,
+   "pile15": 7.7,
+   "same20": 66,
+   "trialFail": 0,
+   "trip": 1199.4,
+   "n": 144,
+   "tripDiff": -42.8,
+   "tripDiffErr": 4.3
+  },
+  "conqueror who builds nothing": {
+   "win": 53.5,
+   "err": 2.9,
+   "destroyed": 9.4,
+   "rivalWon": 0.7,
+   "year": 5.8,
+   "by": "arms 100",
+   "income10": 1731,
+   "men10": 68138,
+   "men15": 71699,
+   "reach15": 149432,
+   "pile5": 5.5,
+   "pile10": 6,
+   "pile15": 6.6,
+   "same20": 57.4,
+   "trialFail": 0,
+   "trip": 1065.8,
+   "n": 288,
+   "tripDiff": -48.8,
+   "tripDiffErr": 4.2
+  }
+ },
+ "fixes": {
+  "everything as designed": {
+   "random": 2.8,
+   "random err": 1.6,
+   "random year": 22.7,
+   "careful": 73.1,
+   "careful err": 4.3,
+   "careful year": 13.2,
+   "mixed careful": 83.3,
+   "mixed err": 6.2
+  },
+  "cities all alike (no stars)": {
+   "random": 4.6,
+   "random err": 2,
+   "random year": 12,
+   "careful": 75,
+   "careful err": 4.2,
+   "careful year": 12.9,
+   "mixed careful": 86.1,
+   "mixed err": 5.8
+  },
+  "no supply lines": {
+   "random": 0.9,
+   "random err": 0.9,
+   "random year": 19.9,
+   "careful": 75,
+   "careful err": 4.2,
+   "careful year": 12.6,
+   "mixed careful": 75,
+   "mixed err": 7.2
+  },
+  "no insights": {
+   "random": 1.9,
+   "random err": 1.3,
+   "random year": 22.2,
+   "careful": 64.8,
+   "careful err": 4.6,
+   "careful year": 12.3,
+   "mixed careful": 63.9,
+   "mixed err": 8
+  },
+  "no good judgement": {
+   "random": 2.8,
+   "random err": 1.6,
+   "random year": 5.5,
+   "careful": 74.1,
+   "careful err": 4.2,
+   "careful year": 13,
+   "mixed careful": 77.8,
+   "mixed err": 6.9
+  },
+  "no two hands": {
+   "random": 4.6,
+   "random err": 2,
+   "random year": 23,
+   "careful": 76.9,
+   "careful err": 4.1,
+   "careful year": 14.1,
+   "mixed careful": 80.6,
+   "mixed err": 6.6
+  },
+  "no tests in the Year of Trial": {
+   "random": 3.7,
+   "random err": 1.8,
+   "random year": 15.3,
+   "careful": 73.1,
+   "careful err": 4.3,
+   "careful year": 11.3,
+   "mixed careful": 83.3,
+   "mixed err": 6.2
+  },
+  "old taxes": {
+   "random": 1.9,
+   "random err": 1.3,
+   "random year": 22.3,
+   "careful": 83.3,
+   "careful err": 3.6,
+   "careful year": 12.1,
+   "mixed careful": 86.1,
+   "mixed err": 5.8
+  },
+  "all of these": {
+   "random": 4.6,
+   "random err": 2,
+   "random year": 12.8,
+   "careful": 65.7,
+   "careful err": 4.6,
+   "careful year": 14.3,
+   "mixed careful": 63.9,
+   "mixed err": 8
+  }
+ },
+ "rulers": {
+  "c190": {
+   "dong": {
+    "step": 2,
+    "win": 90,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "yuanshao": {
+    "step": 3,
+    "win": 40,
+    "best": "mixed",
+    "bestWin": 100
+   },
+   "cao": {
+    "step": 3,
+    "win": 40,
+    "best": "mixed",
+    "bestWin": 100
+   },
+   "liubei": {
+    "step": 4,
+    "win": 30,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "sunjian": {
+    "step": 2,
+    "win": 80,
+    "best": "trader",
+    "bestWin": 100
+   },
+   "yuanshu": {
+    "step": 4,
+    "win": 70,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "gongsun": {
+    "step": 4,
+    "win": 90,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "liubiao": {
+    "step": 2,
+    "win": 90,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "liuyan": {
+    "step": 2,
+    "win": 100,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "mateng": {
+    "step": 3,
+    "win": 90,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "taoqian": {
+    "step": 3,
+    "win": 80,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "kongrong": {
+    "step": 5,
+    "win": 30,
+    "best": "mixed",
+    "bestWin": 100
+   },
+   "hanfu": {
+    "step": 5,
+    "win": 40,
+    "best": "conqueror",
+    "bestWin": 50
+   },
+   "zhanglu": {
+    "step": 5,
+    "win": 60,
+    "best": "trader",
+    "bestWin": 100
+   },
+   "zhangyang": {
+    "step": 5,
+    "win": 20,
+    "best": "scholar",
+    "bestWin": 50
+   },
+   "liuyao": {
+    "step": 3,
+    "win": 80,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "lukang": {
+    "step": 5,
+    "win": 70,
+    "best": "trader",
+    "bestWin": 100
+   },
+   "menghuo": {
+    "step": 3,
+    "win": 100,
+    "best": "conqueror",
+    "bestWin": 100
+   }
+  },
+  "c200": {
+   "cao": {
+    "step": 2,
+    "win": 100,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "yuanshao": {
+    "step": 2,
+    "win": 100,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "liubei": {
+    "step": 3,
+    "win": 90,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "sunjian": {
+    "step": 2,
+    "win": 100,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "liubiao": {
+    "step": 3,
+    "win": 100,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "zhangxian": {
+    "step": 4,
+    "win": 60,
+    "best": "scholar",
+    "bestWin": 100
+   },
+   "liuyan": {
+    "step": 2,
+    "win": 100,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "zhaowei": {
+    "step": 5,
+    "win": 30,
+    "best": "scholar",
+    "bestWin": 100
+   },
+   "zhanglu": {
+    "step": 5,
+    "win": 60,
+    "best": "scholar",
+    "bestWin": 100
+   },
+   "mateng": {
+    "step": 4,
+    "win": 40,
+    "best": "conqueror",
+    "bestWin": 50
+   },
+   "hansui": {
+    "step": 4,
+    "win": 40,
+    "best": "diplomat",
+    "bestWin": 100
+   }
+  },
+  "c208": {
+   "cao": {
+    "step": 1,
+    "win": 100,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "sunjian": {
+    "step": 2,
+    "win": 80,
+    "best": "scholar",
+    "bestWin": 100
+   },
+   "liubei": {
+    "step": 3,
+    "win": 70,
+    "best": "scholar",
+    "bestWin": 100
+   },
+   "hanxuan": {
+    "step": 5,
+    "win": 20,
+    "best": "trader",
+    "bestWin": 50
+   },
+   "jinxuan": {
+    "step": 5,
+    "win": 0,
+    "best": "conqueror",
+    "bestWin": 0
+   },
+   "zhaofan": {
+    "step": 5,
+    "win": 20,
+    "best": "trader",
+    "bestWin": 50
+   },
+   "liudu": {
+    "step": 5,
+    "win": 10,
+    "best": "mixed",
+    "bestWin": 50
+   },
+   "liuyan": {
+    "step": 2,
+    "win": 90,
+    "best": "trader",
+    "bestWin": 100
+   },
+   "zhanglu": {
+    "step": 5,
+    "win": 50,
+    "best": "scholar",
+    "bestWin": 100
+   },
+   "mateng": {
+    "step": 4,
+    "win": 40,
+    "best": "conqueror",
+    "bestWin": 50
+   },
+   "hansui": {
+    "step": 4,
+    "win": 20,
+    "best": "trader",
+    "bestWin": 50
+   }
+  },
+  "c221": {
+   "cao": {
+    "step": 1,
+    "win": 100,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "zhiyuan": {
+    "step": 5,
+    "win": 50,
+    "best": "trader",
+    "bestWin": 100
+   },
+   "sunjian": {
+    "step": 1,
+    "win": 100,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "liubei": {
+    "step": 2,
+    "win": 100,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "gaoding": {
+    "step": 4,
+    "win": 50,
+    "best": "trader",
+    "bestWin": 100
+   }
+  },
+  "c257": {
+   "sima": {
+    "step": 1,
+    "win": 100,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "zhugedan": {
+    "step": 4,
+    "win": 50,
+    "best": "trader",
+    "bestWin": 100
+   },
+   "liubei": {
+    "step": 2,
+    "win": 90,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "sunjian": {
+    "step": 2,
+    "win": 80,
+    "best": "conqueror",
+    "bestWin": 100
+   }
+  },
+  "world": {
+   "dong": {
+    "step": 2,
+    "win": 100,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "yuanshao": {
+    "step": 3,
+    "win": 50,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "cao": {
+    "step": 3,
+    "win": 50,
+    "best": "scholar",
+    "bestWin": 100
+   },
+   "liubei": {
+    "step": 4,
+    "win": 50,
+    "best": "conqueror",
+    "bestWin": 50
+   },
+   "sunjian": {
+    "step": 2,
+    "win": 70,
+    "best": "scholar",
+    "bestWin": 100
+   },
+   "yuanshu": {
+    "step": 4,
+    "win": 80,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "gongsun": {
+    "step": 4,
+    "win": 70,
+    "best": "trader",
+    "bestWin": 100
+   },
+   "liubiao": {
+    "step": 2,
+    "win": 90,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "liuyan": {
+    "step": 2,
+    "win": 80,
+    "best": "trader",
+    "bestWin": 100
+   },
+   "mateng": {
+    "step": 3,
+    "win": 60,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "taoqian": {
+    "step": 3,
+    "win": 70,
+    "best": "trader",
+    "bestWin": 100
+   },
+   "kongrong": {
+    "step": 5,
+    "win": 10,
+    "best": "conqueror",
+    "bestWin": 50
+   },
+   "hanfu": {
+    "step": 5,
+    "win": 70,
+    "best": "scholar",
+    "bestWin": 100
+   },
+   "zhanglu": {
+    "step": 5,
+    "win": 60,
+    "best": "trader",
+    "bestWin": 100
+   },
+   "zhangyang": {
+    "step": 5,
+    "win": 30,
+    "best": "trader",
+    "bestWin": 50
+   },
+   "liuyao": {
+    "step": 3,
+    "win": 100,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "lukang": {
+    "step": 5,
+    "win": 40,
+    "best": "trader",
+    "bestWin": 100
+   },
+   "menghuo": {
+    "step": 3,
+    "win": 90,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "gongsundu": {
+    "step": 4,
+    "win": 50,
+    "best": "diplomat",
+    "bestWin": 100
+   },
+   "goguryeo": {
+    "step": 3,
+    "win": 90,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "buyeo": {
+    "step": 5,
+    "win": 40,
+    "best": "mixed",
+    "bestWin": 100
+   },
+   "baekje": {
+    "step": 4,
+    "win": 30,
+    "best": "mixed",
+    "bestWin": 100
+   },
+   "silla": {
+    "step": 4,
+    "win": 60,
+    "best": "scholar",
+    "bestWin": 100
+   },
+   "gaya": {
+    "step": 4,
+    "win": 70,
+    "best": "scholar",
+    "bestWin": 100
+   },
+   "yamatai": {
+    "step": 3,
+    "win": 80,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "kuna": {
+    "step": 4,
+    "win": 30,
+    "best": "scholar",
+    "bestWin": 100
+   },
+   "xianbei": {
+    "step": 4,
+    "win": 40,
+    "best": "conqueror",
+    "bestWin": 50
+   },
+   "dongxianbei": {
+    "step": 4,
+    "win": 20,
+    "best": "mixed",
+    "bestWin": 100
+   },
+   "wuhuan": {
+    "step": 4,
+    "win": 50,
+    "best": "mixed",
+    "bestWin": 100
+   },
+   "xiongnu": {
+    "step": 5,
+    "win": 70,
+    "best": "trader",
+    "bestWin": 100
+   },
+   "kroraina": {
+    "step": 3,
+    "win": 10,
+    "best": "mixed",
+    "bestWin": 50
+   },
+   "khotan": {
+    "step": 4,
+    "win": 60,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "kashgar": {
+    "step": 3,
+    "win": 40,
+    "best": "conqueror",
+    "bestWin": 50
+   },
+   "jushi": {
+    "step": 2,
+    "win": 10,
+    "best": "mixed",
+    "bestWin": 50
+   },
+   "shixie": {
+    "step": 3,
+    "win": 80,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "zhufu": {
+    "step": 4,
+    "win": 60,
+    "best": "trader",
+    "bestWin": 100
+   },
+   "linyi": {
+    "step": 3,
+    "win": 40,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "funan": {
+    "step": 2,
+    "win": 70,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "kushan": {
+    "step": 2,
+    "win": 90,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "kshatrapa": {
+    "step": 3,
+    "win": 80,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "parthia": {
+    "step": 3,
+    "win": 100,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "persis": {
+    "step": 3,
+    "win": 50,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "iberia": {
+    "step": 4,
+    "win": 70,
+    "best": "scholar",
+    "bestWin": 100
+   },
+   "hatra": {
+    "step": 4,
+    "win": 60,
+    "best": "diplomat",
+    "bestWin": 100
+   },
+   "osroene": {
+    "step": 4,
+    "win": 80,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "saba": {
+    "step": 4,
+    "win": 30,
+    "best": "mixed",
+    "bestWin": 100
+   },
+   "himyar": {
+    "step": 4,
+    "win": 70,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "hadramawt": {
+    "step": 5,
+    "win": 70,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "aksum": {
+    "step": 3,
+    "win": 80,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "roma": {
+    "step": 1,
+    "win": 100,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "caledonia": {
+    "step": 5,
+    "win": 20,
+    "best": "scholar",
+    "bestWin": 50
+   },
+   "marcomanni": {
+    "step": 4,
+    "win": 50,
+    "best": "trader",
+    "bestWin": 100
+   },
+   "iazyges": {
+    "step": 5,
+    "win": 60,
+    "best": "diplomat",
+    "bestWin": 100
+   },
+   "goths": {
+    "step": 4,
+    "win": 50,
+    "best": "scholar",
+    "bestWin": 100
+   },
+   "bosporus": {
+    "step": 5,
+    "win": 40,
+    "best": "diplomat",
+    "bestWin": 100
+   },
+   "baquates": {
+    "step": 5,
+    "win": 0,
+    "best": "conqueror",
+    "bestWin": 0
+   },
+   "vandals": {
+    "step": 5,
+    "win": 30,
+    "best": "diplomat",
+    "bestWin": 100
+   },
+   "eriu": {
+    "step": 5,
+    "win": 10,
+    "best": "mixed",
+    "bestWin": 50
+   },
+   "adiabene": {
+    "step": 5,
+    "win": 30,
+    "best": "conqueror",
+    "bestWin": 50
+   },
+   "characene": {
+    "step": 5,
+    "win": 50,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "elymais": {
+    "step": 5,
+    "win": 20,
+    "best": "conqueror",
+    "bestWin": 50
+   },
+   "kinda": {
+    "step": 4,
+    "win": 30,
+    "best": "conqueror",
+    "bestWin": 50
+   },
+   "kush": {
+    "step": 3,
+    "win": 90,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "satavahana": {
+    "step": 4,
+    "win": 100,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "chola": {
+    "step": 3,
+    "win": 60,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "pandya": {
+    "step": 4,
+    "win": 40,
+    "best": "conqueror",
+    "bestWin": 50
+   },
+   "chera": {
+    "step": 4,
+    "win": 40,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "lanka": {
+    "step": 4,
+    "win": 90,
+    "best": "conqueror",
+    "bestWin": 100
+   },
+   "paratarajas": {
+    "step": 4,
+    "win": 50,
+    "best": "mixed",
+    "bestWin": 100
+   },
+   "tuoba": {
+    "step": 3,
+    "win": 20,
+    "best": "scholar",
+    "bestWin": 50
+   }
+  }
+ },
+ "rulerSummary": {
+  "c190 step 2": {
+   "rulers": 4,
+   "win": 90,
+   "lowest": 80,
+   "highest": 100,
+   "best style of the weakest": 100
+  },
+  "c190 step 3": {
+   "rulers": 6,
+   "win": 71.7,
+   "lowest": 40,
+   "highest": 100,
+   "best style of the weakest": 100
+  },
+  "c190 step 4": {
+   "rulers": 3,
+   "win": 63.3,
+   "lowest": 30,
+   "highest": 90,
+   "best style of the weakest": 100
+  },
+  "c190 step 5": {
+   "rulers": 5,
+   "win": 44,
+   "lowest": 20,
+   "highest": 70,
+   "best style of the weakest": 50
+  },
+  "c200 step 2": {
+   "rulers": 4,
+   "win": 100,
+   "lowest": 100,
+   "highest": 100,
+   "best style of the weakest": 100
+  },
+  "c200 step 3": {
+   "rulers": 2,
+   "win": 95,
+   "lowest": 90,
+   "highest": 100,
+   "best style of the weakest": 100
+  },
+  "c200 step 4": {
+   "rulers": 3,
+   "win": 46.7,
+   "lowest": 40,
+   "highest": 60,
+   "best style of the weakest": 50
+  },
+  "c200 step 5": {
+   "rulers": 2,
+   "win": 45,
+   "lowest": 30,
+   "highest": 60,
+   "best style of the weakest": 100
+  },
+  "c208 step 1": {
+   "rulers": 1,
+   "win": 100,
+   "lowest": 100,
+   "highest": 100,
+   "best style of the weakest": 100
+  },
+  "c208 step 2": {
+   "rulers": 2,
+   "win": 85,
+   "lowest": 80,
+   "highest": 90,
+   "best style of the weakest": 100
+  },
+  "c208 step 3": {
+   "rulers": 1,
+   "win": 70,
+   "lowest": 70,
+   "highest": 70,
+   "best style of the weakest": 100
+  },
+  "c208 step 4": {
+   "rulers": 2,
+   "win": 30,
+   "lowest": 20,
+   "highest": 40,
+   "best style of the weakest": 50
+  },
+  "c208 step 5": {
+   "rulers": 5,
+   "win": 20,
+   "lowest": 0,
+   "highest": 50,
+   "best style of the weakest": 0
+  },
+  "c221 step 1": {
+   "rulers": 2,
+   "win": 100,
+   "lowest": 100,
+   "highest": 100,
+   "best style of the weakest": 100
+  },
+  "c221 step 2": {
+   "rulers": 1,
+   "win": 100,
+   "lowest": 100,
+   "highest": 100,
+   "best style of the weakest": 100
+  },
+  "c221 step 4": {
+   "rulers": 1,
+   "win": 50,
+   "lowest": 50,
+   "highest": 50,
+   "best style of the weakest": 100
+  },
+  "c221 step 5": {
+   "rulers": 1,
+   "win": 50,
+   "lowest": 50,
+   "highest": 50,
+   "best style of the weakest": 100
+  },
+  "c257 step 1": {
+   "rulers": 1,
+   "win": 100,
+   "lowest": 100,
+   "highest": 100,
+   "best style of the weakest": 100
+  },
+  "c257 step 2": {
+   "rulers": 2,
+   "win": 85,
+   "lowest": 80,
+   "highest": 90,
+   "best style of the weakest": 100
+  },
+  "c257 step 4": {
+   "rulers": 1,
+   "win": 50,
+   "lowest": 50,
+   "highest": 50,
+   "best style of the weakest": 100
+  },
+  "world step 1": {
+   "rulers": 1,
+   "win": 100,
+   "lowest": 100,
+   "highest": 100,
+   "best style of the weakest": 100
+  },
+  "world step 2": {
+   "rulers": 7,
+   "win": 72.9,
+   "lowest": 10,
+   "highest": 100,
+   "best style of the weakest": 50
+  },
+  "world step 3": {
+   "rulers": 19,
+   "win": 65.3,
+   "lowest": 10,
+   "highest": 100,
+   "best style of the weakest": 50
+  },
+  "world step 4": {
+   "rulers": 26,
+   "win": 55,
+   "lowest": 20,
+   "highest": 100,
+   "best style of the weakest": 50
+  },
+  "world step 5": {
+   "rulers": 17,
+   "win": 38.2,
+   "lowest": 0,
+   "highest": 70,
+   "best style of the weakest": 0
+  }
+ },
+ "neverWon": [
+  "c208 jinxuan",
+  "world baquates"
+ ],
+ "world": {
+  "c190": {
+   "rulers": 18,
+   "year 5": 14.7,
+   "year 10": 12.8,
+   "year 20": 9.8
+  },
+  "c200": {
+   "rulers": 11,
+   "year 5": 10.2,
+   "year 10": 9.4,
+   "year 20": 7.8
+  },
+  "c208": {
+   "rulers": 11,
+   "year 5": 8,
+   "year 10": 5.9,
+   "year 20": 4.8
+  },
+  "c221": {
+   "rulers": 5,
+   "year 5": 5,
+   "year 10": 5,
+   "year 20": 5
+  },
+  "c257": {
+   "rulers": 4,
+   "year 5": 4,
+   "year 10": 4,
+   "year 20": 3.9
+  },
+  "world around liubiao": {
+   "rulers": 23,
+   "year 5": 18.7,
+   "year 10": 16.2,
+   "year 20": 12.4
+  },
+  "world around roma": {
+   "rulers": 8,
+   "year 5": 7.9,
+   "year 10": 7.6,
+   "year 20": 6.8
+  },
+  "world around kushan": {
+   "rulers": 19,
+   "year 5": 16.7,
+   "year 10": 14.3,
+   "year 20": 12.1
+  }
+ },
+ "decisions": {
+  "nothing: careful throughout": {
+   "win": 73.1,
+   "err": 2.3,
+   "destroyed": 3.9,
+   "year": 14.1,
+   "income10": 2904,
+   "n": 360
+  },
+  "who holds which post": {
+   "win": 73.9,
+   "err": 2.3,
+   "destroyed": 2.5,
+   "year": 13.3,
+   "income10": 3259,
+   "n": 360
+  },
+  "buildings and callings": {
+   "win": 61.7,
+   "err": 2.6,
+   "destroyed": 4.2,
+   "year": 14.8,
+   "income10": 2279,
+   "n": 360
+  },
+  "trade routes": {
+   "win": 50.6,
+   "err": 2.6,
+   "destroyed": 8.9,
+   "year": 15.8,
+   "income10": 1124,
+   "n": 360
+  },
+  "techniques": {
+   "win": 63.6,
+   "err": 2.5,
+   "destroyed": 3.3,
+   "year": 14.1,
+   "income10": 2531,
+   "n": 360
+  },
+  "diplomacy": {
+   "win": 62.5,
+   "err": 2.6,
+   "destroyed": 3.6,
+   "year": 13.5,
+   "income10": 2925,
+   "n": 360
+  },
+  "troops and spending": {
+   "win": 60.3,
+   "err": 2.6,
+   "destroyed": 6.4,
+   "year": 14.8,
+   "income10": 2648,
+   "n": 360
+  },
+  "when and whom to attack": {
+   "win": 63.1,
+   "err": 2.5,
+   "destroyed": 12.2,
+   "year": 14.6,
+   "income10": 2978,
+   "n": 360
+  },
+  "skill in battle": {
+   "win": 64.4,
+   "err": 2.5,
+   "destroyed": 8.3,
+   "year": 14.9,
+   "income10": 2806,
+   "n": 360
+  },
+  "choice of road and preparing the trial": {
+   "win": 47.5,
+   "err": 2.6,
+   "destroyed": 3.9,
+   "year": 14.5,
+   "income10": 2945,
+   "n": 360
+  }
+ },
+ "rulerStyles": {
+  "conqueror": {
+   "win": 55.9,
+   "err": 3.2,
+   "year": 8.1
+  },
+  "trader": {
+   "win": 52.5,
+   "err": 3.2,
+   "year": 15
+  },
+  "scholar": {
+   "win": 61.3,
+   "err": 3.2,
+   "year": 15.5
+  },
+  "diplomat": {
+   "win": 57.1,
+   "err": 3.2,
+   "year": 16.8
+  },
+  "mixed": {
+   "win": 74.4,
+   "err": 2.8,
+   "year": 14.2
+  }
+ }
+}
