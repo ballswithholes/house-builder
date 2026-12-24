@@ -43,7 +43,8 @@ acad | 2.6 | knowledge a month per level × fit
 students | 5 | gold a month per academy level × fit
 temple | 1.6 | culture a month per level × fit
 templeOrder | 2.5 | order per level
-smith | 5 | equipment sets a month per level × fit (a level-1 smithy makes 4)
+smithBase | 1.5 | equipment sets a month of a level-1 smithy
+smith | 6 | more per further level × fit
 smithCost | 0.04 | building cost per level
 camp | 0.55 | wood and ore per level × fit
 wood | 7 | wood a month per mark
@@ -60,18 +61,19 @@ search | [15, 0.03, 1500] | cost, base chance, Int divisor for finding an office
 room | [5, 2.6] | officers a realm can keep: base, per city`,
 trade: `Goods, prices, caravans
 value | [0, 8, 11, 15, 20] | gold per crate at home by value 1–4
-distance | [0.065, 12] | price per road from home, roads that count
-crave | [1.6, 2.4] | price multiplier of a craving
+distance | [0.09, 12] | price per road from home, roads that count
+plain | 0.65 | price where nobody is short of the good: you barely earn
+crave | [1.9, 3] | price multiplier of a craving
 craveLen | [5, 13] | months it lasts
 craveP | 0.035 | chance a month per city
-great | [2.6, 3.6, 5, 9, 0.0055] | great craving: multiplier from, to, months from, to, chance a month per city
+great | [3.4, 5, 5, 9, 0.008] | great craving: multiplier from, to, months from, to, chance a month per city
 glut | [0.006, 0.86, 0.65] | price lost per crate sold, what remains of it a month later, most
-home | 0.8 | price of a good in a city that makes the same kind
+home | 0.5 | price of a good in a city that makes the same kind
 load | [15, 6, 5, 6] | crates: base, per market level, per port level by water, Emporium or Harbour
 slots | [1, 3, 2, 1] | caravans per city: base, +1 from this market level, +1 from this port level, +1 Emporium
-road | 0.5 | months per road
-river | 60 | map units a barge makes in a month
-sea | 70 | map units a ship makes in a month (plus 0.3 loading)
+road | 0.3 | months per road
+river | 100 | map units a barge makes in a month
+sea | 115 | map units a ship makes in a month (plus 0.3 loading)
 wages | 30 | gold per trip
 toll | 0.05 | of the load's value per foreign city passed without a trade pact
 block | -12 | relations below this close the road (trade pact opens it)
@@ -87,7 +89,9 @@ minNet | 25 | the adviser hides trips below this profit
 keep | [30, 24, 3] | the warehouse: crates of foreign goods a realm can hold back, more per market level, roads over which own cities pool their goods
 hold | 1.05 | in the sim a careful player holds goods back when waiting should pay this much more`,
 rumour: `Rumours
-perMonth | 2 | new rumours a month (38 cities)
+perMonth | 3 | new rumours a month (38 cities)
+first | 1.4 | price for the first caravan that serves a craving only heard of
+suits | 0.5 | share of rumours about goods the player can bring
 sources | [0.25, 0.4, 0.55, 0.7, 0.85] | hidden reliability of the five kinds of source, dealt anew each campaign
 life | [4, 7] | months a rumour is told
 check | [40, 1] | gold and months to have one checked by an informant
@@ -121,8 +125,9 @@ banners | [8, 0.14] | officers who may lead troops: base, per city; the rest lea
 civil | 0.35 | share led by an officer in a civil post
 guard | [1300, 0.3] | town guard per city, more per wall level
 set | [1, 1, 5] | one equipment set for 100 men in the sim: wood, ore; gold to draft them
-elite | [3, 0.20] | sets to turn 100 men into heavy troops, quality when all are heavy
-pay | [9000, 1500, 9] | men free of pay: base, per city; gold per 1,000 beyond
+elite | [3, 0.30] | sets to turn 100 men into heavy troops, quality when all are heavy
+march | 12 | gold for every 1,000 men who march to attack
+pay | [9000, 1500, 12] | men free of pay: base, per city; gold per 1,000 beyond
 pin | [900, 1500, 24] | men tied down per city beyond the 3rd, per freshly taken city, months
 food | 40 | men per food a month (as today)
 far | [0.03, 0.25] | attack strength lost per city beyond the 6th (long supply), at most
@@ -166,7 +171,7 @@ gain | 0.07 | everything the realm yields, per step
 max | [1, 3, 5, 5] | most steps by the best milestone reached on a road of peace (none, first, second, third)`,
 road: `Roads to victory
 arms | [0.16, 0.40, 0.6667] | share of the cities of the known world
-trade | [3000, 18000, 88000] | trade profit
+trade | [3000, 22000, 125000] | trade profit
 tradeHouses | [2, 5, 8] | trading houses
 tradeRegions | [2, 4, 6] | regions reached
 tradeStake | [6000, 4] | the Great Fair: gold, treasures

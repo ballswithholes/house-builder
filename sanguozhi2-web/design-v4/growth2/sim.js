@@ -4,11 +4,11 @@
    Node only, changes nothing in the game. It reads the game's own six starts (cities, roads, rulers, officers, pacts and the
    difficulty step of every ruler) through tests/v4-load.js, the constants from data/balance.json, the goods from data/cities.json.
 
-   node sim.js                 all tables, about 70 minutes on two cores; writes results.json
+   node sim.js                 all tables, about 45 minutes on two free cores; writes results.json
    node sim.js quick           the ladder, the styles and the starts with few campaigns, under 2 minutes
    node sim.js ladder|tests|fixes|starts|world      one group (keeps the others in results.json)
    node sim.js one trader careful c190 liubiao 7           one campaign as a diary (style, player, start, ruler, seed)
-   Options: --seeds 6   --from 1000 (other random numbers than those used while tuning)   --years 25   --jobs 2
+   Options: --seeds 6   --from 2000 (other random numbers than those used while tuning)   --years 25   --jobs 2
 
    One step = one month. Every realm runs through the same rules. Five kinds of player:
      idle     does nothing            random   any allowed action, any goal          casual   always takes the ★ the game suggests
@@ -89,7 +89,7 @@ function view(id, player) {
 
 // ================================================================= campaign ==
 class Campaign {
-  /** o: { sc, player, style, skill, seed, years, off: { fit, line, insight, star, hands, race, tests, tax } switches one idea off, opening, routes, noDefence, noEconomy, trade: 'adviser', auto, log } */
+  /** o: { sc, player, style, skill, seed, years, off: { fit, line, insight, star, hands, race, tests, tax } switches one idea off, opening, routes, noDefence, noEconomy, noBuild, trade: 'adviser', auto, log } */
   constructor(o) {
     this.o = o; this.off = o.off || {}; const V = this.V = view(o.sc, o.player); this.nC = V.cities.length;
     this.R = rng(o.seed * 7919 + 1000 * (V.factions.findIndex(f => f.key === o.player) + 1)); this.t = 0; this.diary = [];
@@ -157,13 +157,13 @@ class Campaign {
   // rumours: a source of hidden reliability tells of a craving far away; true ones point at a real one (great ones first)
   rumours() {
     const P = this.P, R = this.R; if (!P || !P.alive) return; this.rum = this.rum.filter(r => --r.left > 0);
-    let n = N.rumour.perMonth * this.nC / 38; while (n > 0 && R() < n) { n--; const s = Math.floor(R() * 5), yes = R() < this.src[s]; const far = this.c.filter(c => !this.sees(P, c));
-      if (yes) { const real = far.filter(c => c.crave && c.crave.left > 2).sort((a, b) => b.crave.great - a.crave.great || R() - .5)[0]; if (real) this.rum.push({ c: real, kind: real.crave.kind, mul: real.crave.mul, great: real.crave.great, src: s, left: lerp(N.rumour.life, R()), real: 1 }); }
-      else { const c = far[Math.floor(R() * far.length)]; if (c) { const g = R() < .3 ? 1 : 0; this.rum.push({ c, kind: this.kind(c), mul: lerp(g ? N.trade.great : N.trade.crave, R()), great: g, src: s, left: lerp(N.rumour.life, R()), real: 0 }); } } }
+    let n = N.rumour.perMonth * this.nC / 38; while (n > 0 && R() < n) { n--; const s = Math.floor(R() * 5), yes = R() < this.src[s]; const far = this.c.filter(c => !this.sees(P, c)), mine = new Set(this.own(P).map(c => c.kind)); for (const h of P.hoard) mine.add(h.kind); const suit = R() < N.rumour.suits;
+      if (yes) { const real = far.filter(c => c.crave && c.crave.left > 4).map(c => ({ c, w: c.crave.great + (suit && mine.has(c.crave.kind) ? 2 : 0) + R() * .5 })).sort((a, b) => b.w - a.w)[0]?.c; if (real) this.rum.push({ c: real, kind: real.crave.kind, mul: real.crave.mul, great: real.crave.great, src: s, left: Math.min(real.crave.left, lerp(N.rumour.life, R())), real: 1 }); }
+      else { const c = far[Math.floor(R() * far.length)]; if (c) { const g = R() < .3 ? 1 : 0; let kind = this.kind(c); if (suit && mine.size) { const l = [...mine].filter(k => k !== c.kind); if (l.length) kind = l[Math.floor(R() * l.length)]; } this.rum.push({ c, kind, mul: lerp(g ? N.trade.great : N.trade.crave, R()), great: g, src: s, left: lerp(N.rumour.life, R()), real: 0 }); } } }
   }
   // an informant finds out whether a rumour is true (gold, one month); careful players check the best one, experts up to three with better sources first
-  check(f) { if (f.k < 3 || this.o.trade === 'adviser' || this.o.auto || f.gold < 500 || !f.S.merch) return; const kinds = new Set(this.own(f).map(c => c.kind)); for (const h of f.hoard) if (h.q >= 10) kinds.add(h.kind); const l = this.rum.filter(r => !r.sure && kinds.has(r.kind) && r.left > 2).sort((a, b) => b.mul * (f.k >= 4 ? this.trust(f, b) : 1) - a.mul * (f.k >= 4 ? this.trust(f, a) : 1)).slice(0, f.k >= 4 ? 3 : 1); for (const r of l) { f.gold -= N.rumour.check[0]; r.sure = 1; this.track[r.src][r.real ? 0 : 1]++; f.st[r.real ? 'chkT' : 'chkF'] = (f.st[r.real ? 'chkT' : 'chkF'] || 0) + 1; } this.rum = this.rum.filter(r => !(r.sure && !r.real)); }
-  trust(f, r) { if (r.sure) return 1; return f.k >= 4 ? (this.track[r.src][0] + 1.5) / (this.track[r.src][0] + this.track[r.src][1] + 3) : .5; }
+  check(f) { if (f.k < 3 || this.o.trade === 'adviser' || this.o.noRumours || this.o.auto || f.gold < 500 || !f.S.merch) return; const kinds = new Set(this.own(f).map(c => c.kind)); for (const h of f.hoard) if (h.q >= 10) kinds.add(h.kind); const l = this.rum.filter(r => !r.sure && kinds.has(r.kind) && r.left > 2).sort((a, b) => b.mul * (f.k >= 4 ? this.trust(f, b) : 1) - a.mul * (f.k >= 4 ? this.trust(f, a) : 1)).slice(0, f.k >= 4 ? 3 : 1); for (const r of l) { f.gold -= N.rumour.check[0]; r.sure = 1; this.track[r.src][r.real ? 0 : 1]++; f.st[r.real ? 'chkT' : 'chkF'] = (f.st[r.real ? 'chkT' : 'chkF'] || 0) + 1; } this.rum = this.rum.filter(r => !(r.sure && !r.real)); }
+  trust(f, r) { if (r.sure) return 1; return f.k >= 4 ? (this.track[r.src][0] + 1.5) / (this.track[r.src][0] + this.track[r.src][1] + 3) * .8 : .35; }
 
   // ---------------------------------------------------------------- officers --
   jobs(f) {
@@ -184,7 +184,7 @@ class Campaign {
       const cm = (1 + B.camp * (c.b.camp - 1) * c.m[3]) * (1 + .03 * f.tech[1]); f.wood += c.wp * B.wood * cm; f.ore += c.op * B.ore * cm;
       const s = N.trade.store; c.stock = Math.min(s[0] + s[1] * (c.b.market - 1), c.stock + B.crates[0] + c.ind / B.crates[1] + B.crates[2] * (c.b.market - 1) * c.m[1]);
       f.know += (c.b.acad - 1) * B.acad * c.m[2]; f.cult += (c.b.temple - 1) * B.temple * c.m[2];
-      const mk = Math.min(f.wood, f.ore, (4 + B.smith * (c.b.smith - 1) * c.m[3]) * Y); if (f.sets < f.army / 100 * .25 + 25) { f.wood -= mk; f.ore -= mk; f.sets += mk; }
+      const mk = Math.min(f.wood, f.ore, (B.smithBase + B.smith * (c.b.smith - 1) * c.m[3]) * Y); if (f.sets < f.army / 100 * .25 + 25) { f.wood -= mk; f.ore -= mk; f.sets += mk; }
       if (c.gov && f.gold > N.officer.grow[2]) { f.gold -= N.officer.grow[2]; const v = (N.officer.grow[0] + this.eff(c.gov, 'p') / N.officer.grow[1]) * Y; let k = 'ind'; if (f.k === 1) k = ['ind', 'town', 'land'][Math.floor(R() * 3)]; else { const w = { ind: c.ind < 999 ? 1 + (c.plan === 1 ? .3 : 0) : 0, town: c.town < 999 ? .55 : 0, land: c.land < 999 ? 6.5 * f.S.v.food + (c.plan === 0 ? .4 : 0) : 0 }; k = Object.keys(w).sort((a, b) => w[b] - w[a])[0]; } c[k] = Math.min(999, c[k] + v); c.gov.xp += 1; }
       if (c.town < 999) c.town = Math.min(999, c.town + .5 * c.b.farm);
       c.order += ((64 + B.templeOrder * (c.b.temple - 1) + 1.3 * f.tech[3] + (f.virt - 55) / 8 - Math.max(0, n - 6) * .8 - (this.t - c.taken < 24 ? 8 : 0)) - c.order) * .06;
@@ -210,7 +210,7 @@ class Campaign {
       const go = (v, w) => { if (mon[u] + w < mon[v]) { mon[v] = mon[u] + w; hop[v] = hop[u] + 1; toll[v] = toll[u] + (this.c[v].owner >= 0 && this.c[v].owner !== f.id && !f.tp[this.c[v].owner] && f.pact[this.c[v].owner] <= this.t ? 1 : 0); lair[v] = lair[u] + (this.c[v].lair ? 1 : 0); } };
       for (const v of this.V.roads[u]) go(v, N.trade.road * sp); if (ship) for (const [v, w] of this.V.wat[u]) go(v, w); void cu; }
     r = { mon, hop, toll, lair }; f.reach.set(a.id, r); return r; }
-  price(o, c, kind, val, f, cr) { const d = N.trade.distance; const w = cr && cr.kind === kind ? cr.mul : c.kind === kind ? N.trade.home : 1; return N.trade.value[val] * (1 + d[0] * Math.min(d[1], this.V.hop[o.id][c.id])) * w * (1 - c.glut[kind]) * (1 + N.learn.school[2] * f.tech[2] + N.learn.school[1] * f.tech[1]) * (c.posts.has(f.id) ? 1 + N.trade.house[3] : 1) * (1 + this.perk(f, 'trade')) * this.Y(f); }
+  price(o, c, kind, val, f, cr) { const d = N.trade.distance; const w = cr && cr.kind === kind ? cr.mul : c.kind === kind ? N.trade.home : N.trade.plain; return N.trade.value[val] * (1 + d[0] * Math.min(d[1], this.V.hop[o.id][c.id])) * w * (1 - c.glut[kind]) * (1 + N.learn.school[2] * f.tech[2] + N.learn.school[1] * f.tech[1]) * (c.posts.has(f.id) ? 1 + N.trade.house[3] : 1) * (1 + this.perk(f, 'trade')) * this.Y(f); }
   // what can be loaded at a: its own special (short crates are bought), the goods of own cities near by, foreign goods held back in the warehouse
   loads(f, a) { const q = this.load(a), own = Math.min(q, a.stock), out = [{ kind: a.kind, val: a.val, o: a, q, own, from: a }]; if (f.me || f.k >= 3 && f.S.merch >= 3) for (const c of this.own(f)) if (c !== a && c.kind !== a.kind && c.stock >= 12 && this.V.hop[c.id][a.id] <= N.trade.keep[2]) out.push({ kind: c.kind, val: c.val, o: c, q: Math.min(q, c.stock), own: Math.min(q, c.stock), from: c }); for (const h of f.hoard) if (h.q >= 10) out.push({ kind: h.kind, val: h.val, o: h.o, q: Math.min(q, h.q), own: Math.min(q, h.q), hoard: h }); return out; }
   // L = what is loaded; cr = the craving the planner believes in; p = how sure it is
@@ -222,12 +222,12 @@ class Campaign {
   }
   // the trade adviser: best visible trips by today's prices. It names rumours but never counts on them, and does not know who else is on the road
   goals(f, a, how) {
-    const P = this.paths(f, a), out = [], LL = this.loads(f, a); for (const L of LL) for (const b of this.c) { const mon = P.mon[b.id]; if (b === a || mon > 4.6 || P.hop[b.id] < 1 || !this.passes(f, b) || b.owner === f.id && P.hop[b.id] < 2) continue; const see = this.sees(f, b), last = b.crave && b.crave.left * (f.noise ? 1 + (this.R() - .5) * .5 : 1); let cr = see && b.crave && last >= Math.ceil(mon) ? b.crave : null, p = 1, rum = null;
-      if (!see && how >= 3 && f.me) { rum = this.rum.find(r => r.c === b && r.kind === L.kind); if (rum) { cr = rum; p = this.trust(f, rum) * (rum.left >= mon ? 1 : .6); } }
+    const P = this.paths(f, a), out = [], LL = this.loads(f, a); for (const L of LL) for (const b of this.c) { const mon = P.mon[b.id]; if (b === a || mon > 4.6 || P.hop[b.id] < 1 || !this.passes(f, b) || b.owner === f.id && P.hop[b.id] < 2) continue; const see = this.sees(f, b), last = b.crave && b.crave.left * (f.me ? 1 : 1 + (this.R() - .5) * .5); let cr = see && b.crave && last >= Math.ceil(mon) ? b.crave : null, p = 1, rum = null;
+      if (!see && how >= 3 && f.me && !this.o.noRumours) { rum = this.rum.find(r => r.c === b && r.kind === L.kind); if (rum) { cr = { ...rum, mul: rum.mul * N.rumour.first }; p = this.trust(f, rum) * (rum.left >= mon ? 1 : rum.sure ? .2 : .6); } }
       const e = this.trip(f, a, b, L, cr, p, P); e.rum = rum; e.see = see; if (e.cost > f.gold * .6 || how > 1 && e.net < N.trade.minNet) continue; e.v = e.net / (2 * e.mon);
       if (how >= 3) { if (see && cr) e.v *= Math.pow(.96, e.mon); const w = b.owner >= 0 && b.owner !== f.id && this.f[b.owner].wish; if (w && w.kind === L.kind) e.v += 60 / e.mon; }
       if (how >= 4 && see) { let n = 0; for (const g of this.f) if (g !== f) for (const v of g.van) if (v.b === b && v.out && v.kind === L.kind) n++; e.v *= Math.pow(.86, n); }
-      for (const v of f.van) if (v.b === b && v.out && v.kind === L.kind) e.v *= 1 - v.q * N.trade.glut[0] * .9;
+      if (how >= 3 || !f.me) for (const v of f.van) if (v.b === b && v.out && v.kind === L.kind) e.v *= 1 - v.q * N.trade.glut[0] * .9;
       out.push(e); }
     return out;
   }
@@ -238,8 +238,8 @@ class Campaign {
   vans(f) {
     const T = N.trade, R = this.R;
     for (const v of f.van) { if (--v.left > 0) continue; const lost = R() < v.risk / 2 ? 1 - T.risk[2] : 1; if (lost < 1) f.st.lost++;
-      if (v.out) { v.out = 0; v.left = v.mon; const b = v.b, a = v.a, cr = b.crave, hit = cr && cr.kind === v.kind; const y = this.price(v.from, b, v.kind, v.val, f, cr), rev = v.q * y * (1 - v.q * T.glut[0] / 2) * lost * v.skill * (1 - v.toll); f.gold += rev; v.got += rev; b.glut[v.kind] = Math.min(T.glut[2], b.glut[v.kind] + v.q * T.glut[0]);
-        if (v.rum) { if (!v.rum.sure) { const t = this.track[v.rum.src]; t[v.rum.real ? 0 : 1]++; } if (hit) f.st.rumT++; else f.st.rumF++; }
+      if (v.out) { v.out = 0; v.left = v.mon; const b = v.b, a = v.a, cr = b.crave, hit = cr && cr.kind === v.kind; const y = this.price(v.from, b, v.kind, v.val, f, cr) * (v.rum && hit ? N.rumour.first : 1), rev = v.q * y * (1 - v.q * T.glut[0] / 2) * lost * v.skill * (1 - v.toll); f.gold += rev; v.got += rev; b.glut[v.kind] = Math.min(T.glut[2], b.glut[v.kind] + v.q * T.glut[0]);
+        if (v.rum) { if (!v.rum.sure) { const t = this.track[v.rum.src]; t[v.rum.real ? 0 : 1]++; } if (hit) f.st.rumT++; else { f.st.rumF++; this.rum = this.rum.filter(r => r !== v.rum); } }
         if (hit) { this.star(f, cr.great ? N.star.great : N.star.crave, 0); f.pres += cr.great ? 8 : 3; cr.left -= 1; if (b.owner === f.id) b.order += 3; if (f.me && cr.great) this.say(`great craving served in ${b.key}: ${rev | 0} gold`); }
         if (b.owner >= 0 && b.owner !== f.id) { const h = this.f[b.owner]; h.gold += rev * .04; this.bond(f, h, hit ? 3 : 1.5); const w = h.wish; if (w && w.kind === v.kind && lost === 1) this.grant(f, h); }
         const q2 = v.q * .75 * lost; v.buy = q2 * T.value[b.val] * 1.04; v.q2 = q2; f.gold -= v.buy; if (f.k) f.goods = b.kind; }
@@ -250,7 +250,7 @@ class Campaign {
       let e = null; const how = f.me && this.o.trade === 'adviser' ? 2 : f.k;
       if (f.me && this.o.routes === 'repeat') { f.route = f.route || {}; const a = from[0], r = f.route[a.id]; if (r) { e = this.goals(f, a, 2).find(x => x.b === r); if (!e) continue; } else { e = this.goals(f, a, 3).sort((x, y) => y.v - x.v)[0]; if (e) f.route[a.id] = e.b; } }
       else if (how === 1) { const a = from[Math.floor(R() * from.length)], l = this.goals(f, a, 1); e = l[Math.floor(R() * l.length)]; }
-      else { const list = from.sort((a, b) => b.stock * T.value[b.val] - a.stock * T.value[a.val]).slice(0, how >= 4 ? 4 : 2); for (const a of list) for (const x of this.goals(f, a, how)) { const v = x.v * (how >= 3 ? 1 + (R() - .5) * f.noise * .6 : 1); if (!e || v > e.w) { x.w = v; e = x; } } }
+      else { const list = from.sort((a, b) => b.stock * T.value[b.val] - a.stock * T.value[a.val]).slice(0, how >= 4 ? 4 : 2); for (const a of list) for (const x of this.goals(f, a, how)) { const v = x.v * (how >= 3 && (!f.me || x.rum) ? 1 + (R() - .5) * f.noise * .6 : 1); if (!e || v > e.w) { x.w = v; e = x; } } }
       if (!e) continue; let risk = e.risk; const esc = f.k === 1 ? R() < .3 : risk * T.risk[2] * (e.rev + e.back) * (1 - T.escort[1]) > T.escort[0]; f.gold -= e.cost; if (esc) { f.gold -= T.escort[0]; risk *= T.escort[1]; }
       if (e.L.hoard) e.L.hoard.q -= e.own; else e.L.from.stock -= e.own; f.van.push({ o, a: e.a, b: e.b, kind: e.L.kind, val: e.L.val, from: e.L.o, out: 1, left: e.mon, mon: e.mon, risk, toll: e.toll, q: e.q, cost: e.cost + (esc ? T.escort[0] : 0), got: 0, skill: 1 + (this.eff(o, 'i') + this.eff(o, 'p') - 120) / 600, rum: e.rum }); busy.add(o); use[e.a.id] = (use[e.a.id] || 0) + 1; f.st.dec++; }
     if (f.hoard.length) f.hoard = f.hoard.filter(h => h.q >= 3);
@@ -284,7 +284,7 @@ class Campaign {
     // a thinking player takes down what stands in the way of the calling
     if (f.k >= 3 && !(f.me && this.o.auto) && this.t % 3 === 0) for (const c of cs) if (!c.build && c.call >= 0 && c.b[MAIN[c.call]] < 5 && this.room(c) - this.used(c) <= 0 && c.b.house >= 4) { let w = null, wv = 9e9; for (const b of BUILDS) if (b !== 'house' && b !== MAIN[c.call] && c.b[b] > 1) { const v = this.worth(f, c, b) * c.m[GROUP[b]]; if (v < wv) { wv = v; w = b; } } if (w) { const k = N.build['cost' + c.b[w]]; c.b[w]--; f.wood += k[1] * N.build.raze; f.ore += k[2] * N.build.raze; f.st.dec++; } }
     const keep = this.saving(f), most = 1 + Math.floor(cs.length / 3) + (f.gold > 6000 ? 1 : 0);
-    for (let k = 0; k < most; k++) { if (f.k === 1 && R() < .25 || f.k === 2 && R() < .3) continue; let L = this.options(f).filter(x => f.gold - keep > x.k[0] * 1.1 && f.wood > x.k[1] && f.ore > x.k[2]); if (this.o.noDefence && f.me) L = L.filter(x => x.b !== 'wall'); if (this.o.noEconomy && f.me) L = L.filter(x => ['wall', 'smith', 'camp'].includes(x.b)); if (!L.length) break;
+    for (let k = 0; k < most; k++) { if (f.k === 1 && R() < .25 || f.k === 2 && R() < .3) continue; let L = this.options(f).filter(x => f.gold - keep > x.k[0] * 1.1 && f.wood > x.k[1] && f.ore > x.k[2]); if (this.o.noDefence && f.me) L = L.filter(x => x.b !== 'wall'); if (this.o.noBuild && f.me) L = []; if (this.o.noEconomy && f.me) L = L.filter(x => ['wall', 'smith', 'camp'].includes(x.b)); if (!L.length) break;
       const open = this.o.opening && f.me && this.t < 60 ? this.o.opening : null; let x; if (f.k === 1) x = L[Math.floor(R() * L.length)]; else { const s = f.k === 2 || f.me && this.o.auto; for (const y of L) y.v = (s ? this.face(f, y) : this.judge(f, y) * (1 + (R() - .5) * f.noise)) * (open === y.b ? 5 : 1); x = L.sort((a, b) => b.v - a.v)[0]; }
       f.gold -= x.k[0]; f.wood -= x.k[1]; f.ore -= x.k[2]; x.c.build = { b: x.b, L: x.L, left: N.build.work[x.L] }; f.st.dec++; }
     if (f.wood > 900) { f.wood -= 200; f.gold += 220; } if (f.ore > 700) { f.ore -= 150; f.gold += 330; } if (f.wood < 80 && f.gold > 500) { f.wood += 80; f.gold -= 190; } if (f.ore < 50 && f.gold > 500) { f.ore += 50; f.gold -= 240; }
@@ -347,12 +347,12 @@ class Campaign {
   just(f, g, c) { return this.t - f.wronged[g.id] < 24 || g.virt < 35 || c.order < 48 || [...Array(this.f.length).keys()].some(i => f.pact[i] > this.t && this.t - this.f[i].wronged[g.id] < 12); }
   war(f) {
     const W = N.army.war, conq = f.S.army >= 1, me = f.me, R = this.R; if (!me && this.t < 9 || me && !f.S.road.includes('arms')) return; this.submit(f); let p = me ? (conq ? W[2] : W[3]) : (conq ? W[0] : W[1]) * (1 + this.t / 200) * clamp(1.25 - 2 * this.own(f).length / this.nC, .12, 1); if (me && f.trial) p = 0; if (me && conq && f.k === 2) p *= .75; if (R() > p) return;
-    const mine = this.own(f), strike = this.strike(f) * this.quality(f) * this.tactics(f); const rent = conq && f.gold > 1200 ? Math.min(N.deal.hire[1] * (me ? 1.4 : 1), (f.gold - 800) * .4 / N.deal.hire[0] * 100) * .8 : 0, force = strike + rent; let best = null, lead = 0; for (const g of this.f) if (g.alive) lead = Math.max(lead, this.own(g).length); const seen = new Set(), all = [];
+    const mine = this.own(f), strike0 = this.strike(f), strike = strike0 * this.quality(f) * this.tactics(f); const rent = conq && f.gold > 1200 ? Math.min(N.deal.hire[1] * (me ? 1.4 : 1), (f.gold - 800) * .4 / N.deal.hire[0] * 100) * .8 : 0, force = strike + rent; let best = null, lead = 0; for (const g of this.f) if (g.alive) lead = Math.max(lead, this.own(g).length); const seen = new Set(), all = [];
     for (const c of mine) for (const j of this.V.links[c.id]) { const x = this.c[j]; if (x.owner === f.id || x.owner < 0 || seen.has(j)) continue; seen.add(j); const g = this.f[x.owner], pact = f.pact[g.id] > this.t; if (pact && (!conq || me)) continue; if (g.me && this.t < N.start.grace[g.step - 1]) continue; const D = this.defence(g, x, f), r = force / ((D.own + D.aid + D.hired * .5) * D.k + 500), just = this.just(f, g, x); all.push({ x, g, D, r, just }); const f60 = f.rel[g.id] >= 60;
       let need; if (me) need = f.k === 1 ? 0 : f.k === 2 ? 1.0 : f.k === 3 ? 1.15 : 1.12; else need = 1.05 * (g.me ? N.start.fear[g.step - 1] : 1) + (this.t - g.lastWar > 24 ? clamp(g.pres / 1500, 0, 1.2) * .4 : 0);
       if (me && f.style === 'mixed' && f.k >= 3 && !just) continue; if (r < need || !me && f60 && r < 1.6 || !me && !just && f.S.army < 1 || pact && (r < 2.4 || R() > .25 * (1 - f.virt / 110))) continue;
       let w = r * (1 - f.rel[g.id] / 160) * (x.posts.has(f.id) ? .85 : 1) * (just ? 1.25 : 1); if (me && f.k >= 3) w = Math.min(r, 2) * (1 + (x.ind + x.town + x.land) / 2500) * (just ? 1.35 : 1) * (this.t - g.lastWar < 6 ? 1.2 : 1); if (this.own(g).length === lead && lead / this.nC > .3) w *= 1.5; if (g.trial) w *= 1.8; if (me && f.k === 1) w = R(); if (!best || w > best.w) best = { x, g, D, r, just, w }; }
-    if (!best) return; if (me && f.k >= 3 && mean(mine.map(c => c.order)) < 50) return; const { x: c, g, D, just } = best; f.st.dec++; f.lastWar = this.t; if (!just) { f.lastBad = this.t; for (const h of this.f) if (h.alive && h !== f) this.bond(f, h, -N.army.hate * (conq ? .5 : 1)); f.pres -= 6; } g.wronged[f.id] = this.t;
+    if (!best) return; if (me && f.k >= 3 && mean(mine.map(c => c.order)) < 50) return; const { x: c, g, D, just } = best; const march = strike0 / 1000 * N.army.march; if (f.gold < march * 1.1) return; f.gold -= march; f.st.dec++; f.lastWar = this.t; if (!just) { f.lastBad = this.t; for (const h of this.f) if (h.alive && h !== f) this.bond(f, h, -N.army.hate * (conq ? .5 : 1)); f.pres -= 6; } g.wronged[f.id] = this.t;
     if (f.pact[g.id] > this.t) { f.pact[g.id] = g.pact[f.id] = 0; f.pres -= 40; for (const h of this.f) if (h.alive && h !== f) this.bond(f, h, -12); } f.food = Math.max(0, f.food - f.army * .015); this.bond(f, g, -22); f.tp[g.id] = g.tp[f.id] = 0; if (rent) f.gold -= rent / .8 / 100 * N.deal.hire[0]; if (D.hired) g.gold -= D.hired / .8 / 100 * N.deal.hire[0]; if (D.aid && g.fav > 0 && g.k >= 3) g.fav--;
     const r = force * (.8 + R() * .4) / ((D.own + D.aid + D.hired) * D.k + 400), p5 = Math.pow(r, 5), win = R() < p5 / (1 + p5), used = this.strike(f); f.army -= used * N.army.wear[win ? 0 : 1]; g.army *= win ? .74 : .9; for (const o of f.off) if (o.job === 'gen') o.xp += win ? 4 : 2; if (g.me) this.say(`${f.key} attacks ${c.key}: ${win ? 'LOST' : 'held'} (${D.own | 0} + ${D.aid | 0} + ${D.hired | 0} against ${force | 0})`);
     if (!win) { f.pres -= 3; g.pres += 10; this.star(g, N.star.held, 1); return; } if (me) this.say(`took ${c.key} from ${g.key}${just ? ' (just)' : ''}`); if (just) { f.pres += 12; this.star(f, N.star.just, 1); } else this.star(f, .4, 1); this.take(f, g, c); }
@@ -412,7 +412,7 @@ class Campaign {
   snapshot(f) { const cs = this.own(f), q = this.quality(f), al = this.aid(f, cs[0] || this.c[0], null), pr = cs.map(c => BUILDS.map(b => Math.max(0, c.b[b] - 1))); let same = 0, n = 0; for (let i = 0; i < pr.length; i++) for (let j = i + 1; j < pr.length; j++) { const d = sum(pr[i].map((x, k) => x * pr[j][k])), a = Math.sqrt(sum(pr[i].map(x => x * x)) * sum(pr[j].map(x => x * x))); if (a) { same += d / a; n++; } }
     return { cities: cs.length, tax: f.inc, trade: f.tInc, inc: f.inc + f.tInc, gold: f.gold, pile: f.gold / Math.max(60, f.inc + f.tInc), men: f.army, army: f.army * q, reach: f.army * q + al + this.hired(f), field: this.strike(f) * q + al + this.hired(f), tech: f.nT, ins: f.ins, cult: f.cult, posts: f.nPost, pacts: this.nPact(f), pres: f.pres, boon: f.nBoon, hands: this.steps(f), same: n ? same / n : NaN, fav: f.favAll, lv: mean(cs.map(c => sum(BUILDS.map(b => Math.max(0, c.b[b] - 1))))) }; }
   yearEnd() { if (this.P) this.years.push(this.P.alive ? { ...this.snapshot(this.P), dec: this.P.st.dec, over: this.end ? 1 : 0 } : null); const al = this.f.filter(f => f.alive); this.world.push({ alive: al.length, top: Math.max(...al.map(f => this.own(f).length)) }); }
-  run() { const T = (this.o.years || 25) * 12; while (this.t < T && !(this.end && (!this.o.full || !this.P.alive))) this.month(); return this; }
+  run() { const T = (this.o.years || 25) * 12; while (this.t < T && !(this.end && !this.o.watch && (!this.o.full || !this.P.alive))) this.month(); return this; }
 }
 const FACE = { v: { food: .12, wood: 1.6, ore: 2.6, know: 3, cult: 1.5, def: .8, set: 6, order: 3, merch: .8 }, school: [1, 1.05, 1.2, 1.1, .9], army: .7, merch: 3, houses: 4 };
 module.exports = { Campaign, N, start, view, STARTS, STYLES, LEVEL, mean, median, sum };

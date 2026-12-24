@@ -204,7 +204,7 @@ Hook into the phases of `js/strategy-ai.js`.
 | after wars | trial tests, envy, joining cities, refuge, great undertakings |
 | `news` | event cards, monthly report `SG.Orders.digest()` |
 
-Each block works on all realms, then the next one. The month step for 70 realms and 220 cities may take **30 ms** on a slow laptop (now about 200 ms for the whole turn there); caravans use the cached road table (§6.5).
+Each block works on all realms, then the next one. The month step for 70 realms and 220 cities may add at most **30 ms** on a slow laptop; caravans use the cached road table (§6.5).
 
 ---
 
