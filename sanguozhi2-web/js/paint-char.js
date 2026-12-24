@@ -10,6 +10,7 @@
      .face(gen, 像素)  → 头像的地址 | null（小的一张裁得更近）
      .stage(host)      → { el, show(gen) → Promise<bool>, puff(), dispose() }   立绘；几处同时要时只有最上面的一处在画
      .preload(gen)     先取好立绘
+     .putFace(名, 图)    合并发布时头像的登记
      .put(key, 图, 动图)                 画稿登记（art/ch/<key>.js；file:// 下 WebGL 只能这样取图）
    画稿：art/ch/<key>-s.webp（176）<key>-f.webp（512）<key>.js（800 × 1200）。三维与战场小人的设定稿在 design-v4/characters/。
    ========================================================================== */
@@ -21,6 +22,10 @@
     刘备: 'liubei', 关羽: 'guanyu', 张飞: 'zhangfei', 赵云: 'zhaoyun', 诸葛亮: 'zhugeliang', 马超: 'machao', 黄忠: 'huangzhong', 魏延: 'weiyan', 庞统: 'pangtong', 法正: 'fazheng', 徐庶: 'xushu',
     姜维: 'jiangwei', 简雍: 'jianyong', 孙乾: 'sunqian', 糜竺: 'mizhu', 糜芳: 'mifang', 严颜: 'yanyan', 马岱: 'madai', 关平: 'guanping', 周仓: 'zhoucang', 王平: 'wangping', 蒋琬: 'jiangwan',
     马良: 'maliang', 马谡: 'masu', 黄权: 'huangquan', 吴懿: 'wuyi', 孟达: 'mengda', 刘巴: 'liuba', 霍峻: 'huojun', 沙摩柯: 'shamoke', 许靖: 'xujing', 赖恭: 'laigong', 许慈: 'xuci',
+    // 各地先画的二十六位（每地两位），重画后同名替换
+    吕布: 'lubu', 孙权: 'sunquan', 故国川王: 'gogukcheon', 乙巴素: 'eulpaso', 卑弥呼: 'himiko', 日本武尊: 'yamatotakeru', 轲比能: 'kebineng', 蔡琰: 'caiyan', 安归伽: 'amgoka', 萨迦罗: 'sakara', 赵氏贞: 'trieu',
+    范师蔓: 'fanshiman', 胡维色迦: 'huvishka', 鲁德拉布提: 'rudrabhuti', 迦梨迦罗: 'karikala', 龙树: 'nagarjuna', 阿尔达希尔: 'ardashir', 卡尔提尔: 'kartir', 沙伊鲁姆: 'shairum', 巴戴桑: 'bardaisan', 加达拉特: 'gadarat', 阿曼哈利卡: 'amanikhalika',
+    塞维鲁: 'severus', 芝诺比娅: 'zenobia', 芬恩: 'fionn', 瓦卢布尔格: 'waluburg',
   };
   const ROOT = 'art/ch/', store = new Map(), files = new Map(), reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || !!(SG.Motion && SG.Motion.reduced); } catch (e) { return false; } };
   const keyOf = g => WHO[typeof g === 'string' ? g : g && g.name] || null;
@@ -31,6 +36,21 @@
       document.head.appendChild(s);
     }));
     return files.get(key);
+  }
+  // 有的发布方式限制文件数：头像几十张并成一份（SG.BUNDLE = { 原路径: 合并后的路径 }）。没到之前先放一格空白或小图，到了再换上
+  const pics = new Map(), packs = new Set(), BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  const settle = () => { for (const i of document.querySelectorAll('img[src*="#ch-"]')) { const u = i.getAttribute('src'), p = pics.get(u.slice(u.lastIndexOf('#ch-') + 4)); if (p) i.src = p; } };
+  function pack(p) {
+    if (packs.has(p)) return; packs.add(p);
+    const s = document.createElement('script'); s.src = p + '.js'; s.async = true;
+    s.onload = () => { s.remove(); for (const t of [0, 60, 400, 2000]) setTimeout(settle, t); }; s.onerror = () => { s.remove(); setTimeout(() => packs.delete(p), 1500); };
+    document.head.appendChild(s);
+  }
+  function faceUrl(k, big) {
+    const n = k + (big ? '-f' : '-s'), b = SG.BUNDLE && SG.BUNDLE[ROOT + n]; if (!b) return ROOT + n + '.webp';
+    if (pics.has(n)) return pics.get(n);
+    pack(b); if (big && !pics.has(k + '-s')) faceUrl(k, false);
+    return (pics.get(k + '-s') || BLANK) + '#ch-' + n;
   }
   const bytes = u => { const s = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(s.length); for (let i = 0; i < a.length; i++) a[i] = s.charCodeAt(i); return new Blob([a], { type: 'image/webp' }); };
 
@@ -99,9 +119,9 @@ void main(){
   }, true);
 
   const api = SG.PaintChar = {
-    WHO, put(key, pic, move) { store.set(key, { pic, move }); },
+    WHO, put(key, pic, move) { store.set(key, { pic, move }); }, putFace(name, pic) { pics.set(name, pic); },
     key: keyOf, has(g) { return !!keyOf(g) && !SG.noPaintChar; },
-    face(g, px) { const k = api.has(g) && keyOf(g); return k ? ROOT + k + (px > 176 ? '-f.webp' : '-s.webp') : null; },
+    face(g, px) { const k = api.has(g) && keyOf(g); return k ? faceUrl(k, px > 176) : null; },
     preload(g) { const k = api.has(g) && keyOf(g); return k ? load(k).catch(() => null) : Promise.resolve(null); },
     stage(host) {
       const el = document.createElement('div'); el.className = 'sg-pch-box'; host.insertBefore(el, host.firstChild);
