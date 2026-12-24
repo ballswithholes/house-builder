@@ -36,7 +36,7 @@ void main() {
     q *= 1.0 - 0.26 * edge * smoothstep( 0.25, 0.65, b.b ); float st = smoothstep( 0.985, 0.72, n.y ) * smoothstep( 0.30, 0.62, texture2D( tN, vec2( p.x * 0.9 + p.y * 0.25, p.y * 0.22 + vW.y * 0.8 ) ).b + 0.25 * ( dot( n, uSun ) < 0.55 ? 1.0 : 0.0 ) ); q = mix( q, vec3( 0.23, 0.20, 0.165 ), st * 0.62 );
     q = mix( q, q * vec3( 0.93, 0.80, 0.62 ), tr * 0.5 ); vec2 z = abs( p - uPap.xy ) - uPap.zw; float far = max( z.x, z.y ) + ( a.r - 0.5 ) * 4.4 + ( b.g - 0.5 ) * 1.5; q = mix( q, pa, smoothstep( -0.4, 2.6, far ) ); c = mix( c, q, uPm );
   }
-  gl_FragColor = vec4( haze( c, vW ), 1.0 );
+  { float g = dot( c, vec3( 0.30, 0.59, 0.11 ) ); c = mix( vec3( g ), c, 0.80 ) * vec3( 0.95, 0.975, 1.04 ); } gl_FragColor = vec4( haze( c, vW ), 1.0 );
 }`;
   const WV = 'varying vec3 vW; void main() { vW = position; gl_Position = projectionMatrix * viewMatrix * vec4( position, 1.0 ); }', WF = HEAD + PAPER + `
 varying vec3 vW; uniform vec3 deep; void main() {
@@ -60,7 +60,7 @@ varying vec2 vU, vQ; varying vec3 vW; varying float vK, vF; uniform sampler2D tA
 void main() { vec4 t = texture2D( tA, vU ); float a = clamp( ( t.a - 0.45 ) / max( fwidth( t.a ), 0.02 ) + 0.5, 0.0, 1.0 ); if ( a < 0.1 ) discard; float l = dot( t.rgb, vec3( 0.33, 0.55, 0.12 ) ), g = smoothstep( 0.0, 0.10, t.g - t.r * 0.90 );
   vec3 c = mix( t.rgb, t.rgb * leaf, g ) * vK; if ( snow > 0.0 ) c = mix( c, vec3( 0.80, 0.85, 0.93 ) * ( 0.55 + 0.6 * l ), snow * smoothstep( 0.15, 0.7, vQ.y + l * 0.4 - 0.1 ) * 0.8 ); c *= mix( 0.80, 1.06, smoothstep( 0.0, 0.5, vQ.y ) ) * vec3( 1.06, 1.02, 0.96 ); c = wash( c, gl_FragCoord.xy, 0.8 );
   if ( uPm > 0.0 ) { vec2 z = abs( vW.xz - uPap.xy ) - uPap.zw; c = mix( c, paper( gl_FragCoord.xy ), uPm * smoothstep( 0.6, 3.6, max( z.x, z.y ) ) ); }
-  gl_FragColor = vec4( haze( c, vW ), a * vF ); }`, CS = 'varying vec2 vU, vQ; varying vec3 vW; varying float vK, vF; uniform sampler2D tA; void main() { if ( texture2D( tA, vU ).a < 0.5 ) discard; gl_FragColor = vec4( 0.0, 0.0, 0.02, 0.24 * ( 1.0 - uPm * 0.6 ) ); }';
+  { float g = dot( c, vec3( 0.30, 0.59, 0.11 ) ); c = mix( vec3( g ), c, 0.82 ) * vec3( 0.94, 0.97, 1.02 ); } gl_FragColor = vec4( haze( c, vW ), a * vF ); }`, CS = 'varying vec2 vU, vQ; varying vec3 vW; varying float vK, vF; uniform sampler2D tA; void main() { if ( texture2D( tA, vU ).a < 0.5 ) discard; gl_FragColor = vec4( 0.0, 0.0, 0.02, 0.24 * ( 1.0 - uPm * 0.6 ) ); }';
   BP.cards = (list, sheet, o) => {                              // list of [x, y, z, width, kind, flip, sway, shade]
     o = o || {}; const S = BP.sheets[sheet], g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
     g.setAttribute('at', new THREE.InstancedBufferAttribute(Float32Array.from(list.flatMap(c => [c[0], c[1], c[2], c[3]])), 4)); g.setAttribute('op', new THREE.InstancedBufferAttribute(Float32Array.from(list.flatMap(c => [c[4], c[5] || 0, c[6] === undefined ? 1 : c[6], c[7] || 1])), 4)); g.instanceCount = list.length;

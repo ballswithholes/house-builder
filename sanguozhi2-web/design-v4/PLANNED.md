@@ -46,3 +46,6 @@ The whole economy, city building and resource balance is designed anew: deeper, 
 - **Products**: every region and city makes common goods and its own special goods.
 - **Demand**: the people of a city or region take a sudden liking to something at random, and its price there rises a lot. That rewards long trade routes, which carry a higher risk.
 - **Sea trade**: ocean routes with ports and ships, and **pirates** who hunt them. The river docks and sea ports now standing on the maps are the starting points.
+
+## New 3D figures (battle4): match every general to the painted character art
+Once movement and combat of the real-time prototype are approved: shape and colour each general's model after the character art (face, beard, hat, armour, outfit, weapon), used as a guide and never pasted onto the model. Order: the 13 generals of the prototype first, then all others with finished art. Special abilities also come back after that.
