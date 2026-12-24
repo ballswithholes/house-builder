@@ -2,7 +2,7 @@
 /* ==========================================================================
    node design-v4/battle3/bench.js             everything (one process, about 25 minutes; split it: see below)
    node design-v4/battle3/bench.js 2 13        only tests 2 and 13
-     --seed N    other battles (kits and rules were tuned with small seeds; only unseen battles are a fair check). results.json was made with --seed 9000000
+     --seed N    other battles (kits and rules were tuned with small seeds; only unseen battles are a fair check). results.json was made with --seed 30000000
      --old       the same tests and the same battles with the first design (../battle2)
      --json F    adds the measured values to the file F
      --tune N    (--size M: M times as many battles a round) prints new TUNE / ROLE_TUNE tables for kits.js;  --tune-arms  the same for troop types
@@ -103,8 +103,8 @@ function test2() {
     check(c.back >= 0.2, `behind at half time and still won: ${pc(c.back)} of ${c.behind} battles (target at least 20 %)`);
     check(c.sweep <= (kind === 'siege' ? 0.12 : 0.2), `walk-overs ${pc(c.sweep)} (target at most ${kind === 'siege' ? 12 : 20} %), close ends ${pc(c.close)}; the lead changes ${c.lead.toFixed(2)} times; its last change comes after ${pc(c.last)} of the battle (median)`);
   }
-  let l = 0; for (let i = 0; i < 400; i++) { const r = RNG(i + 40000 + SD), a = pickN(KEYS, 3, r).map(x => kit(x)); if (fight('skirmish', i + SD, a, a).over.win === 0) l++; }
-  check(Math.abs(put('fair', l / 400) - 0.5) < 0.06, `fairness: with two identical armies the left side wins ${pc(l / 400)} of 400 battles (standard error 2.5 points)`);
+  let l = 0; for (let i = 0; i < 1600; i++) { const r = RNG(i + 40000 + SD), a = pickN(KEYS, 3, r).map(x => kit(x)); if (fight('skirmish', i + SD, a, a).over.win === 0) l++; }
+  check(Math.abs(put('fair', l / 1600) - 0.5) < 0.06, `fairness: with two identical armies the left side wins ${pc(l / 1600)} of 1600 battles (standard error 1.3 points)`);
 }
 
 // ================================================================== 3 turns against real time ==
@@ -163,6 +163,9 @@ function test4() {
   for (let i = 0; i < K3.length; i += 4) say('     ' + K3.slice(i, i + 4).map(x => (KITS[x.k].n.slice(0, 17) + ' ' + ROLES[KITS[x.k].role].n.slice(0, 4)).padEnd(23) + pc(x.w).padStart(5) + '|' + pc(k5[x.k]).padStart(5)).join('  '));
   check(K3[0].w <= 0.56 && K3[K3.length - 1].w >= 0.44, `3 against 3: best ${KITS[K3[0].k].n} ${pc(K3[0].w, 1)}, weakest ${KITS[K3[K3.length - 1].k].n} ${pc(K3[K3.length - 1].w, 1)} (target 44 to 56 %)`);
   check(K5[0].w <= 0.57 && K5[K5.length - 1].w >= 0.43, `5 against 5: best ${KITS[K5[0].k].n} ${pc(K5[0].w, 1)}, weakest ${KITS[K5[K5.length - 1].k].n} ${pc(K5[K5.length - 1].w, 1)} (target 43 to 57 %)`);
+  const KH = {}; for (const x of kitTable(3000, 3, 'skirmish', null, SD + 1, 'hard')) KH[x.k] = x.w; const cl = K3.map(x => ({ k: x.k, d: KH[x.k] - x.w })).sort((a, b) => b.d - a.d); put('cleverHand', Object.fromEntries(cl.map(x => [x.k, +x.d.toFixed(3)])));
+  const hv = Object.values(KH); check(Math.min(...hv) >= 0.42 && Math.max(...hv) <= 0.58, `the same kits in very good hands: ${pc(Math.min(...hv), 1)} to ${pc(Math.max(...hv), 1)} (target 42 to 58 %)`);
+  say('     gain most from a clever hand (points): ' + cl.slice(0, 6).map(x => `${KITS[x.k].n} +${(x.d * 100).toFixed(0)}`).join(', ') + '; least: ' + cl.slice(-6).map(x => `${KITS[x.k].n} ${(x.d * 100).toFixed(0)}`).join(', ') + ' (standard error 3)');
   const N3 = kitTable(400, 3, 'skirmish', z => kit(z), SD);
   say('     the same officers with their own stats and troops (great names are meant to be stronger; 3 against 3): ' + N3.map(x => KITS[x.k].n + ' ' + pc(x.w)).join(', '));
   put('ownStats', [N3[N3.length - 1].w, N3[0].w]);
@@ -372,7 +375,7 @@ function stand(kind, n, M, mode, hand) {            // a stand-in for a human pl
 }
 function test15() {
   say('\n== 15. What is good play worth? (the player\'s officers act on their own initiative; same armies from both sides; computer on normal) ==');
-  for (const [kind, n, M] of [['field', 5, 200], ['siege', 5, 100]]) {
+  for (const [kind, n, M] of [['field', 5, 200], ['siege', 5, 200]]) {
     const r = { none: stand(kind, n, M, 'none', 'normal'), ults: stand(kind, n, M, 'ults', 'normal'), rt: stand(kind, n, M, 'rt', 'normal'), rtHard: stand(kind, n, M, 'rt', 'hard'), turn: stand(kind, n, M, 'turn', 'normal'), turnHard: stand(kind, n, M, 'turn', 'hard') }; put('play.' + kind, Object.fromEntries(Object.entries(r).map(([k, v]) => [k, +v.toFixed(3)])));
     say(`     ${kind}: no orders ${pc(r.none)}, only ultimates by hand ${pc(r.ults)}, commanding: real time ${pc(r.rt)} / turns ${pc(r.turn)}, commanding very well: real time ${pc(r.rtHard)} / turns ${pc(r.turnHard)}`);
     check(r.rt - r.ults >= 0.10 && r.rtHard - r.rt >= 0.05, `commanding adds ${((r.rt - r.ults) * 100).toFixed(0)} points to good reflexes, commanding very well another ${((r.rtHard - r.rt) * 100).toFixed(0)} (target 10 and 5)`);

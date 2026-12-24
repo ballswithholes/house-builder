@@ -1,8 +1,9 @@
 'use strict';
 /* ==========================================================================
    Battle core, second version (design-v4/battle3) - ONE simulation for both views.
-   New against battle2: breath 气, sealed plans 锦囊, burning places, a siege in four lines (suburb, wall, streets, palace) with
-   ways that can be shut again, leaving in good order, bonds and duo attacks, temper, feats, aftermath, the ring around a city.
+   New against battle2: the drums call one place after another 鼓声所向, breath 气, sealed plans 锦囊, a siege in four lines (suburb, wall,
+   streets, palace) with ways that can be shut again and two clocks (OUT_RES, IN_RES), leaving in good order, bonds and joint attacks 合击,
+   temper, feats, aftermath, the siege as months on the campaign map (Ring).
 
    Plain JS, no DOM, no dependencies (only kits.js, which is data). Node and browser (SG.BattleCore).
    The whole battle is one plain-JSON object `S`. `step(S, orders)` advances it by one tick (0.1 s).
@@ -56,13 +57,13 @@
     MOR_HEAL: 0.9,                      // healing also gives morale back
     MOR_NEAR: 5, MOR_NEAR_R: 5,         // friends who see a rout nearby
     WAVER: 25,                          // below this morale a unit wavers: -15 % damage
-    RES_LOSS: 24, RES_ROUT: [24, 46], RES_LEAD: 4,   // army resolve lost: by casualties, by the first / the final rout of a unit (x share of the army), extra for the commander
+    RES_LOSS: 34, RES_ROUT: [24, 46], RES_LEAD: 4,   // army resolve lost: by casualties, by the first / the final rout of a unit (x share of the army), extra for the commander
     // breath 气: 0..100, shown as three steps of the unit's banner (high, half, hanging)
     BR_FIGHT: 2.2, BR_SHOOT: 1.4, BR_REST: 12, BR_QUICK: 8, BR_COUNTER: 1.35,       // lost per second in a fight, gained per second out of it, cost of a sprint; troops that are countered tire faster
     BR_HIGH: 66, BR_LOW: 33, BR_FX: [[-0.22, -0.16, -0.08], [0, 0, 0], [0.10, 0.06, 0.03]],      // spent, steady, fresh: attack, defence, speed
     // where the drums call 鼓声所向: from about a third of the battle one place is decisive: whoever holds it takes HOT resolve a second from the enemy and wins back HOT_BACK of it;
-    // it is announced HOT_WARN s before and moves on after HOT_S s
-    HOT: 0.45, HOT_BACK: 1, HOT_MAX: 80, HOT_WARN: 10, HOT_S: 22, HOT_AT: 0.27, HOT_PICK: 0, HOT_SG: [1.35, 1.35], AHOT: 0.5, GATE_RALLY: 1, GATHER: 0.7, BATTER: 0.2, CLEAR: 0, QUIT: [8, 45], HOT_AT_SG: 0.25,
+    // it is announced HOT_WARN s before and moves on after HOT_S s. HOT_F: weaker in a field battle, HOT_SG: stronger in a siege (before the wall, inside)
+    HOT: 0.45, HOT_F: 0.6, HOT_BACK: 1, HOT_MAX: 80, HOT_WARN: 10, HOT_S: 22, HOT_AT: 0.27, HOT_SG: [1.65, 1.65], AHOT: 0.5, GATE_RALLY: 1, GATHER: 0.7, BATTER: 0.2, QUIT: [8, 45], HOT_AT_SG: 0.25,
     BOATS_S: 28, BOATS_ATK: 0.30, BOATS_RES: 24, DRUM_BR: 32, DRUM_MOR: 9, DRUM_ULT: 6, CUT_S: 25, CUT_DELAY: 9, CUT_K: 0.4, HID: 0.12, HID_ATK: 0.25,   // sealed plans
     FEW_ULT: [1, 1.9, 1.55, 1.1], FEW_CD: [1, 0.72, 0.8, 0.95], FEW_PACE: [1, 1.2, 1.12, 1],      // the fewer officers, the more each one acts (index: officers a side)
     RES_POINT: 0.28,                    // resolve drained per second for every point the enemy holds more
@@ -80,12 +81,13 @@
     DEP: 0.04,                          // a deputy 副将: attack and defence of the unit +4 %, besides one extra order
     // siege: ways into the city, towers, men on the wall
     GATE: 0.32, WALLK: 1, TOWER: 0.7, MAN: 0.22, STONE: 0.003,   // strength of the gate, of a wall section, of the towers; a unit behind a way: -22 % damage to it, and stones on those who attack it
-    SHUT: 11, SHUT_HP: 0.40, TRAP_HP: 0.65, RES_WAY: [10, 8], RES_SHUT: [6, 5],          // closing an open way again: progress a second, strength afterwards; resolve: way lost, way shut again (attacker, defender)
+    SHUT: 11, SHUT_HP: 0.40, TRAP_HP: 0.2, BETRAY: 12, OIL: 0.045, RES_WAY: [14, 11], RES_SHUT: [10, 10],          // closing an open way again: progress a second, strength afterwards; resolve: way lost, way shut again (attacker, defender)
     CUT_MOR: 0.9, CUT_BR: 1.2,          // attackers inside while every way is shut: morale and breath lost a second
-    BREACH_BR: 35, BARR: 0.03, MILITIA: 0.35, WORK: 1.8, DREAD: 6, BREACH_RES: 0, ROUT_SG: 0.5, RES_CAMP: 12,       // the wall falls: defenders inside catch breath, the townsmen 民壮 stand up (share of an average unit at houses level 2)
-    OUT_RES: 0.95, OUT_AT: 35,          // resolve the attackers lose a second while every way is shut, from this second on
-    IN_RES: 0.75,                       // resolve the city loses a second for every enemy unit in its streets (at most three)
-    CITY: 0.035,                        // what a level of barracks (attack) and smithy (defence) above 2 is worth to the defenders
+    BREACH_BR: 35, BARR: 0.03, MILITIA: 0.35, WORK: 1.8, DREAD: 6, ROUT_SG: 0.5, LOSS_SG: 0.7, RES_CAMP: 16,       // the wall falls: defenders inside catch breath, the townsmen 民壮 stand up (share of an average unit at houses level 2)
+    OUT_RES: 1.10, OUT_AT: 35,          // resolve the attackers lose a second while every way is shut, from this second on
+    EXIT: 1.35,                         // 围师必阙: one gate left free. The city gives up sooner, but its officers escape through it
+    IN_RES: 0.65,                       // resolve the city loses a second for every enemy unit in its streets (at most three)
+    CITY: 0.025,                        // what a level of barracks (attack) and smithy (defence) above 2 is worth to the defenders
     SIGN: 7,                            // seconds between the sign of a tunnel or a traitor and the moment it opens
   };
   const KIND = {                        // dec: the decisive hour begins, end: time runs out, rally: a routed unit returns after (seconds); pace: scales all damage and healing
@@ -266,7 +268,7 @@
       // sealed plans 锦囊: one an army, drawn from three fitting ones; a legend of schemes brings a second one
       let plans = army.plans ? army.plans.slice() : null;
       if (!plans) { plans = [pool[(rnd(S) * pool.length) | 0]]; const more = list.some(o => legendOf(o) && legendOf(o).pouch) || (city && s === 1 && city.academy >= 4); if (more) { const rest = pool.filter(k => k !== plans[0]); plans.push(rest[(rnd(S) * rest.length) | 0]); } }
-      S.side.push({ res: army.res ? clamp(army.res, 30, 100) : 100,  ctrl: army.ctrl || 'ai', diff: army.diff || 'normal', T0: 0, n: list.length, held: 0, drum: 0, duel: 0, left: 0, low: 0, plans: plans.map(k => ({ k, at: 0 })), boats: 0, cut: 0, bonds: (army.bonds || []).map(b => [base + b[0], base + b[1], b[2] || 'friend']), pt: 0, burnt: 0 });
+      S.side.push({ res: army.res ? clamp(army.res, 30, 100) : 100, max: army.res ? clamp(army.res, 30, 100) : 100, ctrl: army.ctrl || 'ai', diff: army.diff || 'normal', T0: 0, n: list.length, held: 0, drum: 0, duel: 0, left: 0, low: 0, plans: plans.map(k => ({ k, at: 0 })), boats: 0, cut: 0, bonds: (army.bonds || []).map(b => [base + b[0], base + b[1], b[2] || 'friend']), pt: 0, burnt: 0 });
       const give = plans.some(k => k === 'ambush' || k === 'raid') ? 1 - C.HID : 1;                  // the hidden men come out of the own ranks: nothing is free
       const out = siege && s === 1 && army.post !== 'wall' ? list.map((o, i) => i).filter(i => i !== lead && !(ARMS[o_arm(list[i])].r > 0) && !SOFTR[roleOf(list[i])]).slice(0, 2) : [];      // who starts in the suburb
       let k = 0, seat = 0;
@@ -841,7 +843,7 @@
     if (foe && h.melee && s.on) for (const e of passive(t)) if (e[0] === 'thorn') { const r = Math.min(d * e[1], s.T * 0.5); lose(S, s, r); t.dealt += r; }
     if (d > t.T0 * 0.03) X.out.push({ e: 'hit', u: t.id, by: h.s, d: Math.round(d) });
   }
-  function lose(S, t, d) { t.T -= d; t.mor -= d / t.T0 * 100 * C.MOR_LOSS * (S.side[t.side].boats > S.tick ? 0.3 : 1); S.side[t.side].res -= d / S.side[t.side].T0 * C.RES_LOSS; }
+  function lose(S, t, d) { t.T -= d; t.mor -= d / t.T0 * 100 * C.MOR_LOSS * (S.side[t.side].boats > S.tick ? 0.3 : 1); S.side[t.side].res -= d / S.side[t.side].T0 * C.RES_LOSS * (S.kind === 'siege' ? C.LOSS_SG : 1); }
   function rout(S, X, u, V) {
     u.on = 0; u.cast = u.dash = null; u.falls++; u.sur = 0;     // the first time the men rally at their camp, the second time they are gone
     const side = S.side[u.side], k = u.lastBy >= 0 ? S.units[u.lastBy] : null, en = S.side[1 - u.side];
@@ -897,7 +899,7 @@
     else if (p.k === 'cut') { me.cut = now + C.CUT_S * SEC; for (const u of U) if (u.side !== side && u.back) { u.back += C.CUT_DELAY * SEC; u.cutb = 1; } }
     else if (p.k === 'tunnel' || p.k === 'traitor') { const g = S.gates.findIndex(q => q.k === (p.k === 'tunnel' ? 'tunnel' : 'gate')); if (g < 0) return; S.signs.push({ k: p.k, g, x: S.gates[g].x + 1, y: S.gates[g].y, at: now + C.SIGN * SEC, side }); }      // dust in the street, a lantern on the gate: both sides see it
     else if (p.k === 'trap') { let g = null, bv = -1; for (const q of S.gates) if (q.hp <= 0 && !q.ram) { const v = (q.k === 'gate' ? 2 : 1) + U.reduce((a, u) => a + (u.on && u.side === 0 && u.x > WX ? 1 : 0) - (u.on && u.side === 0 && dist(u, q) < 1.5 ? 0.5 : 0), 0); if (v > bv) { bv = v; g = q; } } if (!g) return; wayShut(S, X, g, C.TRAP_HP, 1); }
-    else if (p.k === 'oil') { let g = null, bv = 0; for (const q of S.gates) { const n = U.reduce((a, u) => a + (u.on && u.side === 0 && dist(u, q) < 2.6 ? 1 : 0), 0); if (n > bv) { bv = n; g = q; } } if (!g && x === undefined) return; const by = U.filter(u => u.side === 1).sort((a, b) => b.int - a.int || a.id - b.id)[0], c = x === undefined ? { x: g.x - 0.6, y: g.y } : { x, y }; S.zones.push({ id: S.zid++, k: 'fire', x: c.x, y: c.y, r: 2.3, until: now + 9 * SEC, side: 1, by: by.id, c: 0.017, def: 0, gen: 0 }); }
+    else if (p.k === 'oil') { let g = null, bv = 0; for (const q of S.gates) { const n = U.reduce((a, u) => a + (u.on && u.side === 0 && dist(u, q) < 2.6 ? 1 : 0), 0); if (n > bv) { bv = n; g = q; } } if (!g && x === undefined) return; const by = U.filter(u => u.side === 1).sort((a, b) => b.int - a.int || a.id - b.id)[0], c = x === undefined ? { x: g.x - 0.6, y: g.y } : { x, y }; S.zones.push({ id: S.zid++, k: 'fire', x: c.x, y: c.y, r: 2.3, until: now + 11 * SEC, side: 1, by: by.id, c: C.OIL, def: 0, gen: 0 }); }
     else return;
     p.at = now || 1; X.out.push({ e: 'plan', side, k: p.k });
   }
@@ -920,21 +922,20 @@
     if (!firstTime) return;
     // the wall is lost: the line gets shorter, the men catch breath, the townsmen stand up and block the streets
     for (const u of U) if (u.on && u.side === 1 && inCity(u)) u.br = Math.min(100, u.br + C.BREACH_BR);
-    if (!S.works.exit) S.side[1].res = Math.min(100, S.side[1].res + C.BREACH_RES);                    // now they fight for their homes; an attacker who leaves one gate free 围师必阙 avoids it
     const m = U.find(u => u.wait === 'militia'); if (m) appear(S, m, 18, S.H >> 1);
     for (const p of [[17.5, S.H >> 1], [21, S.H >> 1]]) S.zones.push({ id: S.zid++, k: 'fort', x: p[0], y: p[1], r: 1.5, until: 1e9, side: 1, by: m ? m.id : 0, c: 0, def: C.BARR * (S.city ? S.city.houses : 2), gen: 0 });
     for (const i of [4, 5]) if (S.points[i].k !== 'ash') S.points[i].own = -1;    // drum tower and granary belong to nobody until somebody takes them
     X.out.push({ e: 'breach' });
   }
   function wayShut(S, X, g, f, trap) {
-    g.hp = Math.round(g.hp0 * f); g.shut = 0; S.side[0].res -= C.RES_SHUT[0]; S.side[1].res = Math.min(100, S.side[1].res + C.RES_SHUT[1]);
+    g.hp = Math.round(g.hp0 * f); g.shut = 0; const q = trap ? 0.3 : 1; S.side[0].res -= C.RES_SHUT[0] * q; S.side[1].res = Math.min(100, S.side[1].res + C.RES_SHUT[1] * q);
     X.out.push({ e: 'shut', k: g.k, x: g.x, y: g.y, trap: trap ? 1 : 0, inside: S.units.filter(u => u.on && u.side === 0 && inCity(u)).length });
   }
   function ways(S, X, now) {
     const U = S.units, near = (g, side, r) => { let n = 0; for (const u of U) if (u.on && u.side === side && dist(g, u) < r) n++; return n; };
     for (const q of S.signs.slice()) if (now >= q.at) {             // a tunnel or a traitor: foiled if a defender stands at the place
       S.signs.splice(S.signs.indexOf(q), 1); const g = S.gates[q.g];
-      if (near(q, 1, 1.9)) { S.side[0].res -= 5; X.out.push({ e: 'foiled', k: q.k }); } else if (g.hp > 0) wayOpen(S, X, g);
+      if (near(q, 1, 1.9)) { S.side[0].res -= 5; X.out.push({ e: 'foiled', k: q.k }); } else if (g.hp > 0) { wayOpen(S, X, g); S.side[1].res -= C.BETRAY; for (const u of U) if (u.on) { if (u.side === 1 && dist(u, q) < 7) { u.mor -= 12; u.ult = Math.max(0, u.ult - 15); } else if (u.side === 0 && dist(u, q) < 7) { u.mor = Math.min(100, u.mor + 10); u.br = 100; } } }      // they are in the city!
     }
     let open = 0;
     for (const g of S.gates) {
@@ -946,8 +947,8 @@
     }
     const inside = U.filter(u => u.on && u.side === 0 && inCity(u));
     S.trap = !open && inside.length ? 1 : 0;
-    if (!open && now > (C.OUT_AT + 25 * ((S.works.ram ? 1 : 0) + (S.works.ladders ? 1 : 0) + (S.works.engine ? 1 : 0))) * SEC) S.side[0].res -= C.OUT_RES * (0.6 + 0.2 * S.city.wall);               // in front of a closed wall time works for the city ...
-    if (open) S.side[1].res -= C.IN_RES * (1.4 - 0.2 * S.city.houses) * Math.min(3, inside.length);            // ... in the streets it works for the attacker. Smoke over the roofs: as long as the enemy walks the streets and the way stands open, the city loses heart
+    if (!open && now > (C.OUT_AT + 25 * ((S.works.ram ? 1 : 0) + (S.works.ladders ? 1 : 0) + (S.works.engine ? 1 : 0))) * SEC) S.side[0].res -= C.OUT_RES * (0.8 + 0.1 * S.city.wall);               // in front of a closed wall time works for the city ...
+    if (open) S.side[1].res -= C.IN_RES * (1.2 - 0.1 * S.city.houses) * (S.works.exit ? C.EXIT : 1) * Math.min(3, inside.length);            // ... in the streets it works for the attacker. Smoke over the roofs: as long as the enemy walks the streets and the way stands open, the city loses heart
     if (S.trap) for (const u of inside) { u.mor -= C.CUT_MOR; u.br = Math.max(0, u.br - C.CUT_BR); }      // 关门打狗: nobody comes in, nobody gets out
     const keep = S.points[0], ph = inside.some(u => dist(u, keep) < 3.4) ? 3 : open || inside.length ? 2 : S.gates.some(g => g.hp < g.hp0 && g.hp > 0) && (S.ph || near(S.gates[0], 0, 3) + near(S.gates[1], 0, 3) + near(S.gates[2], 0, 3)) ? 1 : S.ph > 1 ? 1 : S.ph;
     if (ph !== S.ph) { X.out.push({ e: 'phase', from: S.ph, to: ph }); S.ph = ph; }
@@ -987,8 +988,6 @@
     points(S, X, now, K);
   }
   function pickHot(S, c) {
-    if (C.HOT_PICK === 1) { let m = 1e9, b = []; for (const i of c) { let n = 0; for (const u of S.units) if (u.on && dist(u, S.points[i]) < 3) n++; if (n < m) { m = n; b = [i]; } else if (n === m) b.push(i); } c = b; }
-    if (C.HOT_PICK === 2) { const l = S.side[0].res > S.side[1].res ? 0 : 1, b = c.filter(i => S.points[i].own !== l); if (b.length) c = b; }
     return c[(rnd(S) * c.length) | 0];
   }
   function points(S, X, now, K) {
@@ -1015,7 +1014,7 @@
         }
       } else if (p.pr > 0) p.pr = Math.max(0, p.pr - (lead === p.own ? 25 : 5));
       if (home || p.own < 0) continue;
-      held[p.own]++; S.side[p.own].pt++; if (p === S.points[S.hot]) { const q = (1 + over / 90) * (S.kind === 'siege' ? C.HOT_SG[S.ph > 1 ? 1 : 0] : 1); S.side[1 - p.own].res -= C.HOT * q; if (S.side[p.own].res < C.HOT_MAX) S.side[p.own].res = Math.min(C.HOT_MAX, S.side[p.own].res + C.HOT * q * C.HOT_BACK); } if (p.k === 'drum') S.side[p.own].drum = 1;
+      held[p.own]++; S.side[p.own].pt++; if (p === S.points[S.hot]) { const q = (1 + over / 90) * (S.kind === 'siege' ? C.HOT_SG[S.ph > 1 ? 1 : 0] : S.kind === 'field' ? C.HOT_F : 1); S.side[1 - p.own].res -= C.HOT * q; const top = Math.min(C.HOT_MAX, S.side[p.own].max); if (S.side[p.own].res < top) S.side[p.own].res = Math.min(top, S.side[p.own].res + C.HOT * q * C.HOT_BACK); } if (p.k === 'drum') S.side[p.own].drum = 1;
       for (const u of S.units) if (u.on && u.side === p.own && dist(p, u) <= 2.6) { if (p.k === 'depot' || p.k === 'market' || p.k === 'granary') { X.heal.push([u.id, u.id, u.T0 * 0.005]); u.br = Math.min(100, u.br + 1); } if (p.k === 'hill') addMod(u, 'atk', 0.08, now + 12); }
     }
     S.side[0].held = held[0]; S.side[1].held = held[1];
@@ -1214,7 +1213,7 @@
       if (!uin) S.gates.forEach((g, i) => {
         if (g.hp <= 0 || g.k === 'tunnel') return;
         let v = 1.32 - dist(g, u) * 0.06 + (1 - g.hp / g.hp0) * 0.8 - (AR.b === 'arc' ? 0.35 : 0) - (soft && AR.r === 0 ? 0.8 : 0) - 0.10 * Math.min(3, nearN(foes, { x: g.x + 1, y: g.y }, 2.2)) - (open ? 0.7 : 0) + (g.k === 'gate' ? (AR.siege ? 0.3 : 0) + (S.works.ram ? 0.10 : 0) : (foot ? 0.05 : -0.3) + (S.works.ladders ? 0.12 : 0));
-        const at = mine.filter(m => m !== u && m.ord.t === 'gate').length, same = mine.some(m => m !== u && m.ord.t === 'gate' && m.ord.g === i); v += (same ? 0.12 : 0) - (at >= (mine.length >> 1) ? C.BATTER : 0) - (foes.some(e => !inCity(e) && dist(e, u) < 5) ? C.CLEAR : 0);      // half of the army breaks the way, the others cover them; first the enemies outside
+        const at = mine.filter(m => m !== u && m.ord.t === 'gate').length, same = mine.some(m => m !== u && m.ord.t === 'gate' && m.ord.g === i); v += (same ? 0.12 : 0) - (at >= (mine.length >> 1) ? C.BATTER : 0);      // half of the army breaks the way, the others cover them; first the enemies outside
         consider({ u: u.id, t: 'gate', g: i }, v);
       });
       if (open && D.group && !dec && C.GATHER) {                      // not one after the other: gather before the open way, then go in together
@@ -1243,7 +1242,7 @@
     let g1 = null, gv = -1;
     S.gates.forEach((g, i) => {
       const at = { x: g.x + 1, y: g.y }, d = dist(at, u), a = nearN(foes, g, 2.7), f = nearN(mine, at, 2.4) - (d < 2.4 ? 1 : 0);
-      if (g.hp <= 0) { if (!g.ram && D.plan > 0 && AR.r === 0 && nearN(foes, g, 2.0) === 0 && (claimed['g' + i] || 0) < 2) consider({ u: u.id, t: 'shut', g: i }, 1.55 - d * 0.09 + Math.min(3, insideN) * 0.18 + g.shut / 200); return; }
+      if (g.hp <= 0) { if (!g.ram && (D.plan > 0 || D.rest > 0) && AR.r === 0 && nearN(foes, g, 2.0) === 0 && (claimed['g' + i] || 0) < 2) consider({ u: u.id, t: 'shut', g: i }, 1.55 - d * 0.09 + Math.min(3, insideN) * 0.18 + g.shut / 200); return; }
       if (g.k === 'tunnel') return;
       const v = a * 0.45 + (a ? (1 - g.hp / g.hp0) * 1.2 : 0) - f * 0.35 - d * 0.05; if (v > gv) { gv = v; g1 = g; }
     });
@@ -1312,7 +1311,7 @@
     const R = { rng: S.rng ^ 0x2545F491 }, out = [];
     for (const u of S.units) {
       if (u.wait) continue; const s = S.side[u.side], lost = S.over && S.over.win !== u.side, gone = !u.on && (u.falls > 1 || lost); if (!gone) continue;
-      const p = lost ? clamp(0.06 + 0.13 * u.sur, 0, 0.6) * (s.left ? 0.25 : 1) * (S.kind === 'siege' && u.side === 1 && !s.left ? 1.4 : 1) : 0, a = rnd(R), b = rnd(R), c = rnd(R), m = 1 + ((rnd(R) * 3) | 0), w = b < 0.25;
+      const p = lost ? clamp(0.06 + 0.13 * u.sur, 0, 0.6) * (s.left ? 0.25 : 1) * (S.kind === 'siege' && u.side === 1 && !s.left ? (S.works.exit ? 0.3 : 1.4) : 1) : 0, a = rnd(R), b = rnd(R), c = rnd(R), m = 1 + ((rnd(R) * 3) | 0), w = b < 0.25;
       out.push({ id: u.id, captured: a < p, months: w ? m : 0, scar: w && c < 0.25 ? SCARS[(rnd(R) * SCARS.length) | 0].k : '' });
     }
     return out;

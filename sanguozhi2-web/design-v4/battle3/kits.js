@@ -346,14 +346,14 @@
   const PLANS = { open: ['ambush', 'boats', 'drum', 'cut'], atk: ['tunnel', 'traitor', 'drum'], def: ['trap', 'raid', 'oil'] };
   const PLAN_INFO = {
     ambush: { n: 'Hidden Force', z: '伏兵', d: 'An eighth of the men wait in a wood or at the rim of the field and strike from behind.', c: 'The enemy line is thinner than it should be: keep a unit back, stay away from the woods.' },
-    boats: { n: 'Burn the Boats', z: '破釜沉舟', d: '20 s: attack +18 %, hardly any loss of heart. From then on no beaten unit returns.', c: 'Fall back for 20 s. A blow that hits nobody has cost them everything.' },
+    boats: { n: 'Burn the Boats', z: '破釜沉舟', d: '28 s: attack +30 %, nobody runs. From then on no beaten unit returns.', c: 'Fall back for half a minute. A blow that hits nobody has cost them everything.' },
     drum: { n: 'The Third Drum', z: '一鼓作气', d: 'All own units are fresh again; enemies in front of them lose breath.', c: 'Strike while their banners hang: a pouch opened in need is a pouch opened too early.' },
     cut: { n: 'Cut the Road', z: '断其归路', d: '25 s: beaten enemies come back later and with fewer men.', c: 'Let nobody rout now: shields, healing, falling back.' },
     tunnel: { n: 'Tunnel', z: '地道', d: 'After 7 s a tunnel opens behind the wall.', c: 'Dust rises where it will open. A unit standing there buries it.' },
-    traitor: { n: 'A Friend Inside', z: '内应', d: 'After 7 s somebody opens the gate.', c: 'A lantern swings on the gate. A unit at the gate catches the traitor.' },
-    trap: { n: 'Iron Gate', z: '千斤闸', d: 'A gate that was lost falls shut at once, whoever stands in it.', c: 'Do not send everyone in; keep the second way open.' },
+    traitor: { n: 'A Friend Inside', z: '内应', d: 'After 7 s somebody opens the gate, and the defenders near it lose heart.', c: 'A lantern swings on the gate. A unit at the gate catches the traitor.' },
+    trap: { n: 'Iron Gate', z: '千斤闸', d: 'A gate that was lost falls shut at once, whoever is inside stays inside. It will not hold for long.', c: 'Do not send everyone in; keep the second way open.' },
     raid: { n: 'Night Riders', z: '劫营', d: 'A hidden force outside the city rides against the camp.', c: 'Leave a guard at the camp, or be in the palace first.' },
-    oil: { n: 'Burning Oil', z: '火油', d: 'Fire on the busiest way into the city for 9 s.', c: 'Do not crowd together under the wall; attack in two places.' },
+    oil: { n: 'Burning Oil', z: '火油', d: 'Fire on the busiest way into the city for 11 s.', c: 'Do not crowd together under the wall; attack in two places.' },
   };
   // the temper of an officer (js/voice.js) colours what he does alone: how eagerly he spends abilities, steps aside, rests
   const TEMPER = { bold: { thr: 0.85, dodge: 0.7, rest: 0.4 }, calm: { thr: 1, dodge: 1.1, rest: 1 }, wary: { thr: 1.1, dodge: 1.4, rest: 1.5 }, proud: { thr: 0.95, dodge: 0.6, rest: 0.6 } };
