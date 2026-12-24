@@ -26,7 +26,7 @@ void main() {
   float tr = texture2D( tT, ( p - tB.xy ) * tB.zw ).r; tr = smoothstep( 0.16, 0.80, tr + ( b.g - 0.5 ) * 0.4 );
   vec3 n = normalize( vN ); float steep = smoothstep( 0.80, 0.62, n.y + ( b.b - 0.5 ) * 0.14 );
   vec3 k = mix( g, f, m.r * 0.85 ); k = mix( k, d, max( m.b, tr * 0.80 ) ); k = mix( k, r, max( m.g, steep ) ); k = mix( k, d * vec3( 0.52, 0.46, 0.38 ), m.a * 0.8 ); k = mix( k, d * 0.62, tr * tr * 0.35 );
-  if ( snow > 0.0 ) k = mix( k, vec3( 0.88, 0.92, 0.98 ), snow * smoothstep( 0.28, 0.62, a.r * 0.6 + b.b * 0.5 + n.y * 0.2 - tr * 0.35 - m.a * 0.3 ) );
+  if ( snow > 0.0 ) k = mix( k, vec3( 0.75, 0.79, 0.87 ), snow * smoothstep( 0.28, 0.62, a.r * 0.6 + b.b * 0.5 + n.y * 0.2 - tr * 0.35 - m.a * 0.3 ) );
   float sh = 1.0 - 0.17 * smoothstep( 0.50, 0.72, texture2D( tN, p * 0.017 + vec2( uT * 0.0045, uT * 0.002 ) ).g );      // shadows of clouds
   vec3 c = lite( k, n, 1.0, sh ) * 0.90;
   if ( uPm > 0.001 ) {                                       // the same land as a watercolour: paper shows through, pigment gathers at the edges, hills in brush strokes
@@ -51,22 +51,22 @@ varying vec3 vD; uniform vec3 top; void main() { vec3 d = normalize( vD ); float
   vec3 c = mix( uFog, top, pow( smoothstep( 0.0, 0.75, h ), 0.62 ) ); vec3 w = mix( vec3( 0.86, 0.88, 0.92 ), vec3( 1.03, 1.0, 0.95 ), smoothstep( 0.55, 0.95, n + d.x * 0.1 ) ); c = mix( c, w, cl * 0.85 ); c = mix( c, paper( gl_FragCoord.xy ), uPm ); gl_FragColor = vec4( c * ( 1.0 - uDim * 0.72 ), 1.0 ); }`;
   // standing cards: trees, rocks, landmarks. They turn round their upright axis only
   const CV = `
-attribute vec4 at, op; uniform vec4 bx[8]; uniform float asp, sway, sunS; varying vec2 vU, vQ; varying vec3 vW; varying float vK, vF;
+attribute vec4 at, op; uniform vec4 bx[8]; uniform vec4 uUn[14]; uniform float asp, sway, sunS; varying vec2 vU, vQ; varying vec3 vW; varying float vK, vF;
 void main() { int k = int( op.x + 0.5 ); vec4 b = bx[ k ]; float w = at.w, h = w * ( b.w - b.y ) / ( b.z - b.x ) * asp; vec2 q = position.xy; vec3 R = normalize( vec3( viewMatrix[0][0], 0.0, viewMatrix[2][0] ) ), Fw = normalize( vec3( - viewMatrix[0][2], 0.0, - viewMatrix[2][2] ) + vec3( 1e-4, 0.0, 0.0 ) ); float dn = clamp( viewMatrix[1][2], 0.0, 1.0 );
   if ( sunS > 0.5 ) { R = normalize( vec3( uSun.z, 0.0, - uSun.x ) ); vW = at.xyz + R * q.x * w * 0.92 + vec3( - uSun.x / uSun.y, 0.0, - uSun.z / uSun.y ) * q.y * h * 0.62; vW.y = at.y + 0.035; }
   else vW = at.xyz + R * ( q.x * w + sway * op.z * sin( uT * 1.3 + at.x * 2.1 + at.z ) * 0.03 * q.y * h ) + vec3( 0.0, q.y * h * ( 1.0 - dn * dn * 0.25 ), 0.0 ) + Fw * q.y * h * dn * 0.42;
-  float u = op.y > 0.5 ? 0.5 - q.x : 0.5 + q.x; vU = vec2( mix( b.x, b.z, u ), mix( b.w, b.y, q.y ) ); vU = vec2( ( float( k % 4 ) + vU.x ) * 0.25, ( float( k / 4 ) + vU.y ) * 0.5 ); vQ = q; vK = op.w; vF = 1.0; gl_Position = projectionMatrix * viewMatrix * vec4( vW, 1.0 ); }`, CF = PAPER + `
+  float u = op.y > 0.5 ? 0.5 - q.x : 0.5 + q.x; vU = vec2( mix( b.x, b.z, u ), mix( b.w, b.y, q.y ) ); vU = vec2( ( float( k % 4 ) + vU.x ) * 0.25, ( float( k / 4 ) + vU.y ) * 0.5 ); vQ = q; vK = op.w; vF = 1.0; for ( int i = 0; i < 14; i++ ) { vec2 z = at.xz - uUn[i].xy + Fw.xz * 0.55; vF = min( vF, mix( 1.0, 0.26 + 0.74 * smoothstep( 0.8, 1.9, length( z ) - w * 0.22 ), uUn[i].z ) ); } gl_Position = projectionMatrix * viewMatrix * vec4( vW, 1.0 ); }`, CF = PAPER + `
 varying vec2 vU, vQ; varying vec3 vW; varying float vK, vF; uniform sampler2D tA; uniform vec3 leaf; uniform float snow;
 void main() { vec4 t = texture2D( tA, vU ); float a = clamp( ( t.a - 0.45 ) / max( fwidth( t.a ), 0.02 ) + 0.5, 0.0, 1.0 ); if ( a < 0.1 ) discard; float l = dot( t.rgb, vec3( 0.33, 0.55, 0.12 ) ), g = smoothstep( 0.0, 0.10, t.g - t.r * 0.90 );
-  vec3 c = mix( t.rgb, t.rgb * leaf, g ) * vK; if ( snow > 0.0 ) c = mix( c, vec3( 0.93, 0.96, 1.0 ) * ( 0.55 + 0.7 * l ), snow * smoothstep( 0.15, 0.7, vQ.y + l * 0.4 - 0.1 ) * 0.8 ); c *= mix( 0.80, 1.06, smoothstep( 0.0, 0.5, vQ.y ) ) * vec3( 1.06, 1.02, 0.96 ); c = wash( c, gl_FragCoord.xy, 0.8 );
+  vec3 c = mix( t.rgb, t.rgb * leaf, g ) * vK; if ( snow > 0.0 ) c = mix( c, vec3( 0.80, 0.85, 0.93 ) * ( 0.55 + 0.6 * l ), snow * smoothstep( 0.15, 0.7, vQ.y + l * 0.4 - 0.1 ) * 0.8 ); c *= mix( 0.80, 1.06, smoothstep( 0.0, 0.5, vQ.y ) ) * vec3( 1.06, 1.02, 0.96 ); c = wash( c, gl_FragCoord.xy, 0.8 );
   if ( uPm > 0.0 ) { vec2 z = abs( vW.xz - uPap.xy ) - uPap.zw; c = mix( c, paper( gl_FragCoord.xy ), uPm * smoothstep( 0.6, 3.6, max( z.x, z.y ) ) ); }
-  gl_FragColor = vec4( haze( c, vW ), a ); }`, CS = 'varying vec2 vU, vQ; varying vec3 vW; varying float vK, vF; uniform sampler2D tA; void main() { if ( texture2D( tA, vU ).a < 0.5 ) discard; gl_FragColor = vec4( 0.0, 0.0, 0.02, 0.24 * ( 1.0 - uPm * 0.6 ) ); }';
+  gl_FragColor = vec4( haze( c, vW ), a * vF ); }`, CS = 'varying vec2 vU, vQ; varying vec3 vW; varying float vK, vF; uniform sampler2D tA; void main() { if ( texture2D( tA, vU ).a < 0.5 ) discard; gl_FragColor = vec4( 0.0, 0.0, 0.02, 0.24 * ( 1.0 - uPm * 0.6 ) ); }';
   BP.cards = (list, sheet, o) => {                              // list of [x, y, z, width, kind, flip, sway, shade]
     o = o || {}; const S = BP.sheets[sheet], g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
     g.setAttribute('at', new THREE.InstancedBufferAttribute(Float32Array.from(list.flatMap(c => [c[0], c[1], c[2], c[3]])), 4)); g.setAttribute('op', new THREE.InstancedBufferAttribute(Float32Array.from(list.flatMap(c => [c[4], c[5] || 0, c[6] === undefined ? 1 : c[6], c[7] || 1])), 4)); g.instanceCount = list.length;
     const u = { bx: { value: S.box.map(b => new THREE.Vector4(...b)) }, asp: { value: S.ch / S.cw }, tA: { value: BP.tex(S.tex) }, leaf: { value: o.leaf || new THREE.Color(1, 1, 1) }, snow: { value: o.snow || 0 }, sway: { value: o.sway === undefined ? 1 : o.sway }, sunS: { value: 0 } }, grp = new THREE.Group();
-    const m = new THREE.Mesh(g, BP.mat(CV, CF, u, { side: THREE.DoubleSide, alphaToCoverage: true })), s = new THREE.Mesh(g, BP.mat(CV, CS, Object.assign({}, u, { sunS: { value: 1 } }), { side: THREE.DoubleSide, transparent: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }));
-    m.renderOrder = 8; s.renderOrder = 4; for (const x of [m, s]) { x.frustumCulled = false; x.matrixAutoUpdate = false; grp.add(x); } if (o.noShadow) grp.remove(s); grp.dispose = () => { g.dispose(); m.material.dispose(); s.material.dispose(); }; return grp;
+    const m = new THREE.Mesh(g, BP.mat(CV, CF, u, { side: THREE.DoubleSide, blending: THREE.NormalBlending })), s = new THREE.Mesh(g, BP.mat(CV, CS, Object.assign({}, u, { sunS: { value: 1 } }), { side: THREE.DoubleSide, blending: THREE.NormalBlending, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }));
+    m.renderOrder = 14; s.renderOrder = 4; for (const x of [m, s]) { x.frustumCulled = false; x.matrixAutoUpdate = false; grp.add(x); } if (o.noShadow) grp.remove(s); grp.dispose = () => { g.dispose(); m.material.dispose(); s.material.dispose(); }; return grp;
   };
 
   const SEASON = [                                             // spring, summer, autumn, winter: grass, dry earth, leaves, trees that grow

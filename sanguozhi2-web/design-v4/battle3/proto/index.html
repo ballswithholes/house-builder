@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Battle Prototype</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="../../../css/fonts.css"><link rel="stylesheet" href="style.css"></head>
+<body><canvas id="cv"></canvas><div id="hud"></div><div id="cut"></div><div id="screen"></div><div id="load" class="load"><div>The Battlefield<i></i></div></div>
+<script src="../../../vendor/three.min.js"></script>
+<script src="../../../js/core.js"></script><script src="../../../js/registry.js"></script><script src="../../../js/settings.js"></script>
+<script src="../../../js/audio.js"></script><script src="../../../js/music.js"></script><script src="../../../js/music-inst.js"></script><script src="../../../js/music-han.js"></script><script src="../../../js/music-suites.js"></script><script src="../../../js/music-stings.js"></script><script src="../../../js/voice-cry.js"></script>
+<script src="../kits.js"></script><script src="../core.js"></script>
+<script src="base.js"></script><script src="people.js"></script><script src="ui.js"></script><script src="sound.js"></script><script src="fig.js"></script><script src="maps.js"></script><script src="post.js"></script><script src="land.js"></script><script src="city.js"></script><script src="fx.js"></script><script src="view.js"></script><script src="play.js"></script><script src="scenes.js"></script><script src="road.js"></script>
+<script>(function () { const q = BP.query, go = () => { document.getElementById('load').classList.add('hide'); if (q.get('scene')) BP.scene(+q.get('scene') - 1, +(q.get('round') || 1) - 1); else if (q.get('road')) BP.road(); else BP.menu(); }; document.documentElement.lang = BP.lang; Promise.race([document.fonts ? document.fonts.ready : 0, new Promise(r => setTimeout(r, 1500))]).then(go); })();</script>
+</body></html>

@@ -133,7 +133,7 @@ attribute vec4 bn; varying vec3 vP, vN, vW, vR; varying float vU; varying vec4 v
 void main() {
   grab( int( bn.x + 0.5 ) ); vec4 a0 = r0, a1 = r1, a2 = r2; grab( int( bn.y + 0.5 ) ); float k = bn.z / 255.0; r0 = mix( r0, a0, k ); r1 = mix( r1, a1, k ); r2 = mix( r2, a2, k ); vec4 p = vec4( position, 1.0 );
   vec3 q = vec3( dot( r0, p ), dot( r1, p ), dot( r2, p ) ), n = normalize( vec3( dot( r0.xyz, normal ), dot( r1.xyz, normal ), dot( r2.xyz, normal ) ) ); vR = turn( n );
-  vW = iA.xyz + turn( q ) * iA.w; if ( flatY > 0.5 ) { float h = max( vW.y - iA.y, 0.0 ); vW = vec3( vW.x - uSun.x / uSun.y * h, iA.y + 0.03, vW.z - uSun.z / uSun.y * h ); }
+  vW = iA.xyz + turn( q ) * iA.w; if ( flatY > 0.5 ) { float h = max( vW.y - iA.y, 0.0 ); vW = vec3( vW.x - uSun.x / uSun.y * h, iA.y + 0.03, vW.z - uSun.z / uSun.y * h ); } else vW = tall( vW, iA.y );
   vec4 e = viewMatrix * vec4( vW, 1.0 ); if ( swell > 0.0 ) { vec3 m = mat3( viewMatrix ) * vR; e.xy += normalize( m.xy + 1e-5 ) * swell * ( - e.z ); e.z -= swell * 4.0; }
   vP = position; vN = normal; vU = bn.w / 255.0; vC = iC; gl_Position = projectionMatrix * e;
 }`, FS = `
@@ -154,7 +154,7 @@ uniform vec4 dim; uniform float hand, flat3; varying vec2 vQ; varying vec3 vW; v
 void main() {
   grab( int( hand + 0.5 ) ); vec4 o = vec4( 0.0, 0.0, 0.0, 1.0 ); vec3 q = vec3( dot( r0, o ), dot( r1, o ), dot( r2, o ) ), ax = vec3( r0.y, r1.y, r2.y ), fw = vec3( r0.z, r1.z, r2.z ), rt = vec3( r0.x, r1.x, r2.x ); q = turn( q ); ax = normalize( turn( ax ) ); fw = turn( fw ); rt = turn( rt );
   vec3 c = iA.xyz + q * iA.w, sd = flat3 > 0.5 ? rt : cross( ax, normalize( cameraPosition - c ) ); float L = length( sd ); sd = L > 0.12 ? sd / L : normalize( fw + vec3( 1e-4 ) ); if ( flat3 < 0.5 && dot( sd, fw ) < 0.0 ) sd = - sd;
-  vW = c + ( ax * ( position.y - dim.z ) * dim.x + sd * position.x * dim.y ) * iA.w + ( flat3 > 0.5 ? fw * 0.05 * iA.w : vec3( 0.0 ) ); vQ = vec2( mix( position.y, 1.0 - position.y, dim.w ), 0.5 - position.x ); vC = iC; gl_Position = projectionMatrix * viewMatrix * vec4( vW, 1.0 );
+  vW = c + ( ax * ( position.y - dim.z ) * dim.x + sd * position.x * dim.y ) * iA.w + ( flat3 > 0.5 ? fw * 0.05 * iA.w : vec3( 0.0 ) ); vQ = vec2( mix( position.y, 1.0 - position.y, dim.w ), 0.5 - position.x ); vC = iC; vW = tall( vW, iA.y ); gl_Position = projectionMatrix * viewMatrix * vec4( vW, 1.0 );
 }`, WF = `
 varying vec2 vQ; varying vec3 vW; varying vec4 vC; uniform sampler2D tA; void main() { vec4 t = texture2D( tA, vQ ); if ( t.a < 0.35 || vC.a < 0.5 ) discard; vec3 c = t.rgb * 1.16 + 0.02; c = mix( c, vec3( 1.0, 0.95, 0.86 ), max( vC.r - 1.0, 0.0 ) ); gl_FragColor = vec4( haze( wash( c, gl_FragCoord.xy, 0.3 ), vW ), 1.0 ); }`;
   const V2 = a => new THREE.Vector2(a[0], a[1]);
@@ -167,7 +167,7 @@ varying vec2 vQ; varying vec3 vW; varying vec4 vC; uniform sampler2D tA; void ma
       const add = (g, m, ord) => { const x = new THREE.Mesh(g, m); x.frustumCulled = false; x.matrixAutoUpdate = false; x.renderOrder = ord; this.group.add(x); return x; }, body = geo(D.g);
       this.body = add(body, BP.mat(VS, FS, u), 10);
       if (o.line) this.line = add(body, BP.mat(VS, FS, Object.assign({}, u, { ink: { value: 1 }, swell: { value: o.line } }), { side: THREE.BackSide }), 9);
-      if (!o.noShadow) this.shade = add(body, BP.mat(VS, SH, Object.assign({}, u, { flatY: { value: 1 } }), { transparent: true, depthWrite: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 }), 5);
+      if (!o.noShadow) this.shade = add(body, BP.mat(VS, SH, Object.assign({}, u, { flatY: { value: 1 } }), { blending: THREE.NormalBlending, depthWrite: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 }), 5);
       const W = o.weapon || []; for (const w of W) { const p = new THREE.BufferGeometry(); p.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3)); p.setIndex([0, 1, 2, 0, 2, 3]); add(geo(p), BP.mat(WV, WF, { tB: { value: tb }, tA: { value: BP.tex(w.src) }, dim: { value: new THREE.Vector4(w.len, w.len * w.h / w.w, w.grip, w.flip ? 1 : 0) }, hand: { value: w.left ? 12 : 11 }, flat3: { value: w.flat ? 1 : 0 } }, { side: THREE.DoubleSide }), 11); }
     }
     add(x, y, z, yaw, size, r0, r1, m, r, g, b, fade) { const i = this.n; if (i >= this.cap) return; this.n++; const k = i * 4, A = this.A, B = this.B, C = this.C; A[k] = x; A[k + 1] = y; A[k + 2] = z; A[k + 3] = size; B[k] = yaw; B[k + 1] = r0; B[k + 2] = r1; B[k + 3] = m; C[k] = r; C[k + 1] = g; C[k + 2] = b; C[k + 3] = fade; }

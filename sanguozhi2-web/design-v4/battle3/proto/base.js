@@ -38,7 +38,7 @@
 
   // ---- one look for everything: sun, haze, and how much of the picture is a painting (uPm 0 = 3D, 1 = painted scroll)
   const U = BP.U = {
-    uT: { value: 0 }, uPm: { value: 0 }, uSun: { value: new THREE.Vector3(-0.46, 0.72, 0.52).normalize() }, uSunC: { value: new THREE.Color(1.10, 1.00, 0.80) }, uAmb: { value: new THREE.Color(0.55, 0.58, 0.66) }, uGnd: { value: new THREE.Color(0.40, 0.36, 0.32) },
+    uUn: { value: Array.from({ length: 14 }, () => new THREE.Vector4()) }, uT: { value: 0 }, uPm: { value: 0 }, uSun: { value: new THREE.Vector3(-0.46, 0.72, 0.52).normalize() }, uSunC: { value: new THREE.Color(1.10, 1.00, 0.80) }, uAmb: { value: new THREE.Color(0.55, 0.58, 0.66) }, uGnd: { value: new THREE.Color(0.40, 0.36, 0.32) },
     uFog: { value: new THREE.Color(0.80, 0.86, 0.90) }, uFogR: { value: new THREE.Vector2(26, 62) }, tN: { value: null }, uDim: { value: 0 }, uRes: { value: new THREE.Vector2(1280, 720) }, uPap: { value: new THREE.Vector4(0, 0, 14, 11) },
   };
   // a small tiling noise picture: four different clouds in one
@@ -55,8 +55,9 @@ vec3 wash( vec3 c, vec2 fc, float k ) {
   float l = dot( c, vec3( 0.32, 0.55, 0.13 ) ), n = texture2D( tN, fc / 230.0 ).r, g = texture2D( tN, fc / 61.0 ).b; vec3 ink = mix( vec3( 0.17, 0.145, 0.12 ), vec3( 0.975, 0.945, 0.865 ), smoothstep( 0.03, 0.78, l + ( n - 0.5 ) * 0.10 ) );
   vec3 w = mix( ink, c * 1.12 + 0.05, 0.72 ); w *= 0.955 + 0.09 * g; return mix( c, w, uPm * k );
 }
+vec3 tall( vec3 w, float y0 ) { vec3 f = normalize( vec3( - viewMatrix[0][2], 0.0, - viewMatrix[2][2] ) + vec3( 1e-4, 0.0, 0.0 ) ); float d = clamp( viewMatrix[1][2], 0.0, 1.0 ); return w + f * max( w.y - y0, 0.0 ) * d * d * 0.55; }      // seen from above, people lean back a little so that their faces stay in view
 vec3 haze( vec3 c, vec3 w ) { float d = distance( w, cameraPosition ); c = mix( c, uFog, smoothstep( uFogR.x, uFogR.y, d ) * ( 1.0 - uPm ) ); return c * ( 1.0 - uDim * 0.72 ); }
 `;
-  BP.mat = (vs, fs, u, o) => new THREE.ShaderMaterial(Object.assign({ vertexShader: BP.COM + vs, fragmentShader: BP.COM + fs, uniforms: Object.assign({}, U, u || {}) }, o || {}));
+  BP.mat = (vs, fs, u, o) => new THREE.ShaderMaterial(Object.assign({ vertexShader: BP.COM + vs, fragmentShader: BP.COM.replace(/vec3 tall[^\n]*\n/, '') + fs, uniforms: Object.assign({}, U, u || {}), transparent: true, blending: THREE.NoBlending }, o || {}));      // everything goes into one list, drawn strictly by renderOrder: ground, city, marks on the ground, people, air
   BP.BLEND = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation };
 })();

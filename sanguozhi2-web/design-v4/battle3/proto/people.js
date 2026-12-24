@@ -1,0 +1,77 @@
+'use strict';
+/* Battle prototype - the 64 people who have painted portraits, figures and poses. Made from the game's own data (names, war, intellect, politics, signature, traits).
+   id, Chinese, English, people (looks of the soldiers), war, intellect, politics, rarity 1..4, role, troops, signature kind, signature name, the same in Chinese, traits */
+(function () {
+  const BP = window.BP, P = [
+    ["amanikhalika","阿曼哈利卡","Amanikhalika","africa",48,82,86,1,"ste","legion","heal","Kandake","坎迪斯",["辩才","火攻"]],
+    ["amgoka","安归伽","Amgoka","silk",70,62,76,2,"com","cav","command","King of Kings","王中之王",["征募"]],
+    ["ardashir","阿尔达希尔","Ardashir I","persia",90,88,86,3,"","cata","","Hormozgan","霍尔木兹甘",["统率","威名"]],
+    ["bardaisan","巴戴桑","Bardaisan","arab",56,90,78,2,"mar","arc","volley","Arrows Draw a Portrait","箭绘人像",["寻访","火攻"]],
+    ["caiyan","蔡琰","Cai Yan","c",10,88,64,2,"ste","inf","rally","Eighteen Songs of a Nomad Flute","胡笳十八拍",["寻访","诡计"]],
+    ["caocao","曹操","Cao Cao","c",74,94,92,4,"","cav","","Lord of Wei Cracks the Whip","魏武挥鞭",["统率","屯田"]],
+    ["dianwei","典韦","Dian Wei","c",95,34,20,3,"","inf","","Twin Halberds Guard the Lord","双戟护主",["斗将","不屈"]],
+    ["eulpaso","乙巴素","Eul Paso","korea",18,92,94,2,"ste","inf","rally","Clear Government and Teaching","政教清明",["屯田","商才"]],
+    ["fanshiman","范师蔓","Fan Shiman","seasia",91,72,68,2,"van","inf","charge","Crossing the Swelling Sea","横渡涨海",["练兵","水战"]],
+    ["fazheng","法正","Fa Zheng","c",44,94,72,2,"str","arc","scheme","Brilliant Plan at Dingjun","定军奇谋",["鬼谋","诡计"]],
+    ["fionn","芬恩","Fionn mac Cumhaill","north",94,82,54,3,"","mengshi","","Spear of the Fianna","菲安纳之矛",["铁壁","不屈"]],
+    ["gadarat","加达拉特","Gadarat","africa",88,64,64,2,"cha","inf","cleave","Crossing the Red Sea","渡红海",["练兵","勇猛"]],
+    ["gogukcheon","故国川王","Gogukcheon","korea",86,72,82,2,"com","cav","charge","Great Victory at Zuowon","坐原大破",["征募","练兵"]],
+    ["guanping","关平","Guan Ping","c",80,60,54,2,"van","cav","cleave","Guan Family Blade Art","关家刀法",["不屈"]],
+    ["guanyu","关羽","Guan Yu","c",98,76,62,4,"","","","Green Dragon Crescent Slash","青龙偃月斩",["威名","水战"]],
+    ["himiko","卑弥呼","Himiko","wa",14,92,88,3,"","arc","","Spirit Way Bewilders the Masses","鬼道惑众",["鬼谋","鼓舞"]],
+    ["huangquan","黄权","Huang Quan","c",60,84,82,1,"str","arc","blaze","Holding the North Bank","北岸拒守",["寻访","火攻"]],
+    ["huangzhong","黄忠","Huang Zhong","c",92,62,52,3,"","arc","","Pierce a Willow at a Hundred Paces","百步穿杨",["突击","不屈"]],
+    ["huojun","霍峻","Huo Jun","c",78,74,62,2,"gua","inf","fortify","Last Stand at Jiameng","葭萌死守",["筑城","铁壁"]],
+    ["huvishka","胡维色迦","Huvishka","silk",62,72,88,2,"com","inf","rally","Coin of All Gods","万神金币",["商才","仁政"]],
+    ["jiangwan","蒋琬","Jiang Wan","c",30,84,92,1,"ste","inf","rally","Vessel of the Realm","社稷之器",["仁政","商才"]],
+    ["jiangwei","姜维","Jiang Wei","c",90,90,68,3,"com","cav","smite","Nine Campaigns on the Central Plain","九伐中原",["统率","鬼谋"]],
+    ["jianyong","简雍","Jian Yong","c",30,72,74,1,"ste","inf","scheme","Win Over with Laughing Talk","谈笑说降",["辩才"]],
+    ["karikala","迦梨迦罗","Karikala","india",92,78,86,3,"","inf","","Battle of Vinium","文尼之战",["水战","屯田"]],
+    ["kartir","卡尔提尔","Kartir","persia",20,88,80,1,"str","inf","blaze","Sacred Flame","圣火之焰",["寻访","辩才"]],
+    ["kebineng","轲比能","Kebineng","steppe",92,76,70,3,"","horsearc","","A Hundred Thousand Archers","控弦十万",["神速","威名"]],
+    ["laigong","赖恭","Lai Gong","c",20,54,64,1,"ste","inf","rally","Humble Elders","先辈仁谨",["屯田"]],
+    ["liuba","刘巴","Liu Ba","c",20,80,88,1,"ste","inf","rally","Direct Hundred Wuzhu Cash","直百五铢",["商才"]],
+    ["liubei","刘备","Liu Bei","c",76,76,80,3,"","inf","","Peach Garden Oath","桃园结义",["仁政","鼓舞"]],
+    ["lubu","吕布","Lü Bu","c",100,26,13,4,"","cav","","Peerless Under Heaven","天下无双",["勇猛","斗将"]],
+    ["machao","马超","Ma Chao","c",97,46,34,3,"","","","General of Divine Might","神威天将军",["神速","突击"]],
+    ["madai","马岱","Ma Dai","c",84,52,46,2,"rai","cav","smite","Dare I Kill You","吾敢杀汝",["神速"]],
+    ["maliang","马良","Ma Liang","c",28,88,86,1,"str","inf","scheme","Win Over the Five Streams","招抚五溪",["辩才","寻访"]],
+    ["masu","马谡","Ma Su","c",60,84,68,2,"str","inf","storm","Attacking the Heart Is Best","攻心为上",["火攻"]],
+    ["mengda","孟达","Meng Da","c",74,64,58,1,"rai","inf","rampage","Shangyong Dash","上庸奔袭",["铁壁"]],
+    ["mifang","糜芳","Mi Fang","c",62,42,48,1,"gua","inf","fortify","Defense of Jiangling","江陵城守",["征募"]],
+    ["mizhu","糜竺","Mi Zhu","c",30,74,86,1,"ste","inf","rally","Spend the Family Fortune on the Army","倾家资军",["商才","辩才"]],
+    ["nagarjuna","龙树","Nagarjuna","india",16,96,70,3,"ste","inf","rally","Eightfold Middle Way","八不中道",["辩才","寻访"]],
+    ["pangtong","庞统","Pang Tong","c",34,97,86,3,"","nu","","Chain Stratagem","连环计",["鬼谋","诡计"]],
+    ["rudrabhuti","鲁德拉布提","Rudrabhuti","india",88,56,58,2,"cha","inf","rampage","Abhira Army","阿毗罗军",["突击","不屈"]],
+    ["sakara","萨迦罗","Sakara","silk",86,46,46,2,"mar","horsearc","volley","Pamir Arrow Storm","帕米尔箭雨",["勇猛","突击"]],
+    ["severus","塞维鲁","Septimius Severus","rome",80,88,86,3,"","legion","","Danube Legions","多瑙军团",["统率","征募"]],
+    ["shairum","沙伊鲁姆","Shairum Awtar","arab",90,70,64,2,"van","cav","charge","Fall of Shabwa","攻陷沙布瓦",["练兵","不屈"]],
+    ["shamoke","沙摩柯","Sha Moke","seasia",84,30,26,2,"cha","inf","smite","Caltrop Mace","蒺藜骨朵",["山战","勇猛"]],
+    ["simayi","司马懿","Sima Yi","c",66,98,92,4,"","nu","","Eagle's Gaze, Wolf's Backward Glance","鹰视狼顾",["鬼谋","屯田"]],
+    ["sunqian","孙乾","Sun Qian","c",30,70,80,1,"ste","inf","rally","Running Between Courts","奔走联络",["辩才"]],
+    ["sunquan","孙权","Sun Quan","c",68,82,92,3,"com","inf","command","Lord of the Southeast","坐断东南",["屯田","商才"]],
+    ["trieu","赵氏贞","Trieu Thi Trinh","seasia",88,62,56,2,"","inf","","Elephant Charge","乘象破阵",["练兵","水战"]],
+    ["waluburg","瓦卢布尔格","Waluburg","north",16,82,56,1,"str","inf","storm","Seeress's Word","女先知言",["筑城"]],
+    ["wangping","王平","Wang Ping","c",80,76,60,2,"gua","inf","fortify","Holding Xingshi","兴势拒守",["山战","铁壁"]],
+    ["weiyan","魏延","Wei Yan","c",92,72,46,3,"cha","inf","cleave","Surprise Attack by Ziwu Valley","子午谷奇袭",["勇猛","山战"]],
+    ["wuyi","吴懿","Wu Yi","c",74,60,56,1,"van","cav","charge","Chariot-Cavalry Charge","车骑突阵",["铁壁"]],
+    ["xiahoudun","夏侯惇","Xiahou Dun","c",84,62,74,3,"","inf","","Pluck the Arrow, Eat the Eye","拔矢啖睛",["不屈","屯田"]],
+    ["xuci","许慈","Xu Ci","c",12,74,58,1,"ste","inf","scheme","Strife Turns to Attack","忿争相攻",["筑城"]],
+    ["xujing","许靖","Xu Jing","c",20,76,78,1,"ste","inf","rally","Monthly Character Review","月旦品评",["屯田"]],
+    ["xushu","徐庶","Xu Shu","c",64,92,84,2,"str","inf","scheme","See Through the Golden Lock","识破金锁",["鬼谋","辩才"]],
+    ["yamatotakeru","日本武尊","Yamato Takeru","wa",94,64,50,3,"cha","inf","cleave","Blade of Kusanagi","草薙之剑",["勇猛","山战"]],
+    ["yanyan","严颜","Yan Yan","c",84,70,58,2,"gua","inf","roar","Headless General","断头将军",["不屈","铁壁"]],
+    ["zenobia","芝诺比娅","Zenobia","arab",70,86,82,3,"com","cav","command","Queen of the East","东方女王",["寻访","辩才"]],
+    ["zhangfei","张飞","Zhang Fei","c",99,34,26,4,"","","","Roar at Changban","长坂怒吼",["勇猛","威名"]],
+    ["zhangliao","张辽","Zhang Liao","c",94,80,60,3,"","","","Terror at Xiaoyao Ford","威震逍遥津",["威名","突击"]],
+    ["zhaoyun","赵云","Zhao Yun","c",96,76,68,4,"","","","Seven In, Seven Out","七进七出",["不屈","突击"]],
+    ["zhoucang","周仓","Zhou Cang","c",84,34,20,2,"gua","inf","flood","Capture Pang De by Flood","水擒庞德",["突击"]],
+    ["zhugeliang","诸葛亮","Zhuge Liang","c",42,100,97,4,"","nu","","Borrow the East Wind","借东风",["鬼谋","火攻"]]
+  ];
+  BP.WHO = {}; for (const a of P) BP.WHO[a[0]] = { id: a[0], zh: a[1], en: a[2], set: a[3], war: a[4], int: a[5], pol: a[6], rare: a[7], role: a[8], arm: a[9], sig: a[10], sigEn: a[11], sigZh: a[12], traits: a[13] };
+  BP.IDS = P.map(a => a[0]); BP.nm = id => (BP.lang === 'zh' ? BP.WHO[id].zh : BP.WHO[id].en); BP.short = id => { const n = BP.nm(id); return BP.lang === 'zh' ? n : n.replace(/ mac Cumhaill| Awtar|Septimius | Thi Trinh| I$/g, ''); };
+  BP.face = (id, big) => BP.root + 'art/ch/' + id + (big ? '-f.webp' : '-s.webp');
+  /** One officer for the rules. o: { lv, troops, leader, gear, arm, auto, tr } */
+  BP.off = (id, o) => { o = o || {}; const w = BP.WHO[id], K = SG.BattleKits.KITS[id]; return { key: K ? id : undefined, name: id, war: w.war, int: w.int, pol: w.pol, lv: o.lv || 5, troops: o.troops || 6000, training: o.tr || 80, arm: o.arm || w.arm || (K && K.arm) || 'inf', role: w.role || undefined, traits: w.traits, sig: w.sig || undefined, sigName: w.sigEn, leader: !!o.leader, gear: o.gear, auto: o.auto === undefined ? 1 : o.auto, at: o.at, stance: o.stance }; };
+  BP.armOf = id => { const w = BP.WHO[id], K = SG.BattleKits.KITS[id]; return w.arm || (K && K.arm) || 'inf'; };
+})();
