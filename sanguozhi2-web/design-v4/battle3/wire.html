@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Siege sketch</title>
+<style>
+:root{--ink:#2b2420;--paper:#efe4cc;--paper2:#e2d3b2;--red:#a8322a;--blue:#2f5d7c;--gold:#c08a2b;--jade:#4d7a5a;--dim:#8a7a63}
+*{box-sizing:border-box}
+body{margin:0;background:#241e1a;color:var(--paper);font:15px/1.45 Georgia,"Songti SC","Noto Serif CJK SC",serif}
+main{max-width:1120px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:24px;margin:0 0 2px}h2{font-size:19px;margin:34px 0 8px}
+p.s{color:#c9b898;margin:0 0 12px;max-width:70ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+button{font:inherit;color:var(--paper);background:#3b312a;border:1px solid #5d4e40;border-radius:6px;padding:8px 14px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold)}
+button[aria-pressed=true]{background:var(--red);border-color:#d9796f}
+.stage{background:var(--paper);border-radius:8px;overflow:hidden;border:1px solid #5d4e40}
+.stage svg{display:block;width:100%;height:auto}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.duo div{border-radius:8px;padding:10px 14px;background:#342a24;border-left:5px solid var(--red)}
+.duo div+div{border-color:var(--blue)}
+.duo b{display:block;font-size:13px;color:#d8c39b;font-weight:normal}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:10px;background:#342a24}
+.card{background:var(--paper);color:var(--ink);border-radius:8px;border:2px solid var(--paper2);padding:6px 6px 8px;text-align:center}
+.card[aria-pressed=true]{background:#fff6dd;border-color:var(--red)}
+.card svg{width:100%;height:74px;display:block}
+.card strong{display:block}.card span{font-size:12.5px;color:#5c4e3f}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.legend div{background:var(--paper);color:var(--ink);border-radius:8px;padding:8px 12px;display:flex;gap:10px;align-items:center}
+.legend svg{width:54px;height:54px;flex:none}
+@media(max-width:700px){.duo{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:p 1.4s infinite}.flick{animation:f .7s infinite alternate}@keyframes p{50%{opacity:.25}}@keyframes f{to{opacity:.6}}}
+</style>
+</head>
+<body><main>
+<h1>One city, four lines 一城四守</h1>
+<p class="s">A sketch, not the game: it shows where things sit on the screen. Red attacks, blue defends.</p>
+<div class="tabs" id="tabs" role="group" aria-label="Phase of the siege"></div>
+<div class="stage" id="stage"></div>
+<div class="duo"><div><b>Red decides</b><span id="ra"></span></div><div><b>Blue decides</b><span id="bd"></span></div></div>
+
+<h2>The same siege on the campaign map 围城</h2>
+<p class="s">One picture a month for each side. The recommended card is already chosen; one click and the month passes.</p>
+<div class="tabs" id="seat" role="group" aria-label="Whose chair"></div>
+<div class="stage" id="ring"></div>
+<div class="cards" id="cards"></div>
+
+<h2>Marks used everywhere</h2>
+<div class="legend" id="legend"></div>
+</main>
+<script>
+const INK='#2b2420',RED='#a8322a',BLUE='#2f5d7c',GOLD='#c08a2b',JADE='#4d7a5a';
+const C=40,W=26,H=16;
+const at=(x,y)=>[x*C+20,y*C+20];
+const txt=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.z||15}" fill="${o.c||INK}" text-anchor="${o.a||'middle'}" ${o.b?'font-weight="bold"':''}>${s}</text>`;
+// a unit: disc with a glyph, a ring for its men, a pennant for its breath (2 high, 1 half, 0 hanging)
+function unit(x,y,g,side,men,br,o={}){const [a,b]=at(x,y),c=side?BLUE:RED,r=17,len=2*Math.PI*r;
+ const p=br===2?`<path d="M${a+13} ${b-38}l20 5-20 6z" fill="${c}"/>`:br===1?`<path d="M${a+13} ${b-32}l15 9-15 3z" fill="${c}" opacity=".75"/>`:`<path d="M${a+13} ${b-26}l5 15-5-1z" fill="#8a7a63"/>`;
+ return `<g opacity="${o.ghost?.45:1}"><line x1="${a+13}" y1="${b-38}" x2="${a+13}" y2="${b-8}" stroke="${INK}" stroke-width="2"/>${p}<circle cx="${a}" cy="${b}" r="${r}" fill="#f7eed9" stroke="#cbb992" stroke-width="5"/><circle cx="${a}" cy="${b}" r="${r}" fill="none" stroke="${c}" stroke-width="5" stroke-dasharray="${len*men} ${len}" transform="rotate(-90 ${a} ${b})"/>${txt(a,b+7,g,{z:19,b:1})}</g>`;}
+const house=(x,y,w,h)=>`<rect x="${x*C+3}" y="${y*C+3}" width="${w*C-6}" height="${h*C-6}" rx="3" fill="#b79b74" stroke="#7b6448"/><path d="M${x*C+3} ${(y+h/2)*C}h${w*C-6}" stroke="#7b6448"/>`;
+function place(x,y,g,name,own,hot){const [a,b]=at(x,y),c=own===0?RED:own===1?BLUE:'#8a7a63';return `<g>${hot?`<circle class="pulse" cx="${a}" cy="${b}" r="50" fill="none" stroke="${GOLD}" stroke-width="7"/>`:''}<circle cx="${a}" cy="${b}" r="30" fill="${c}" opacity=".18"/><circle cx="${a}" cy="${b}" r="30" fill="none" stroke="${c}" stroke-width="3"/>${txt(a,b+8,g,{z:22})}${txt(a,b+46,name,{z:12})}</g>`;}
+const arrow=(x1,y1,x2,y2,c,d)=>{const [a,b]=at(x1,y1),[e,f]=at(x2,y2);return `<path d="M${a} ${b}Q${(a+e)/2} ${(b+f)/2-26} ${e} ${f}" fill="none" stroke="${c}" stroke-width="4" ${d?'stroke-dasharray="9 8"':''} marker-end="url(#m${c===RED?0:1})"/>`;};
+const tag=(x,y,s,c)=>{const [a,b]=at(x,y),w=s.length*7.4+20;return `<rect x="${a-w/2}" y="${b-14}" width="${w}" height="26" rx="13" fill="${c||INK}"/>${txt(a,b+4,s,{z:13,c:'#fff6dd'})}`;};
+function ground(ph,holes){let s=`<rect width="1040" height="640" fill="#e4d6b0"/>`;
+ for(let i=0;i<9;i++)s+=`<path d="M${70+i*24} 560l20 60" stroke="#b7a35f" stroke-width="5"/>`;
+ s+=`<ellipse cx="170" cy="120" rx="95" ry="52" fill="#93a878"/><ellipse cx="260" cy="82" rx="58" ry="36" fill="#7f9768"/>`;
+ s+=`<rect x="${12*C+C}" y="0" width="${13*C}" height="640" fill="#d9c8a1"/><path d="M520 340H930" stroke="#efe4cc" stroke-width="44"/>`;
+ for(const h of [[15,4,2,2],[15,11,2,2],[19,3,2,3],[19,11,2,3],[21,0,5,4],[21,13,5,3],[13,0,3,1],[13,15,3,1]])s+=house(...h);
+ s+=`<path d="M840 220h200v240h-200z" fill="#c9b48a"/><rect x="890" y="290" width="110" height="70" fill="#a8322a" opacity=".85"/><path d="M880 292l65-34 65 34z" fill="${INK}"/>`;
+ s+=`<rect x="${12*C}" y="0" width="${C}" height="640" fill="#7d6a55"/>`;for(let y=0;y<16;y++)s+=`<rect x="${12*C}" y="${y*C+4}" width="10" height="18" fill="#5e4e3e"/>`;
+ for(const [y,k,v] of holes){const [a,b]=at(12,y);s+=`<rect x="${12*C-4}" y="${y*C-4}" width="${C+8}" height="${C+8}" fill="${v>0?'#4b3a2b':'#efe4cc'}" stroke="${INK}" stroke-width="3"/>`+(v>0?`<circle cx="${a}" cy="${b}" r="15" fill="none" stroke="#fff6dd" stroke-width="5" stroke-dasharray="${94*v} 94" transform="rotate(-90 ${a} ${b})"/>`:'')+txt(a,b+6,k,{z:15,c:v>0?'#fff6dd':INK});}
+ s+=`<path d="M52 366l28-46 28 46zM90 366l24-38 24 38z" fill="#cdb88b" stroke="${RED}" stroke-width="3"/>`+txt(92,388,'camp',{z:12});return s;}
+function hud(l,r,o){const bar=(x,v,c,f)=>`<rect x="${x}" y="14" width="330" height="18" rx="9" fill="#5b4b3d"/><rect x="${f?x+330*(1-v):x}" y="14" width="${330*v}" height="18" rx="9" fill="${c}"/>`;
+ return `<rect width="1040" height="46" fill="#241e1a"/>${bar(70,l,RED)}${bar(640,r,BLUE,1)}${txt(38,30,'心',{z:20,c:'#efe4cc'})}${txt(1002,30,'心',{z:20,c:'#efe4cc'})}
+ <g>${['关厢','城墙','街巷','宫城'].map((t,i)=>`<circle cx="${456+i*43}" cy="17" r="9" fill="${i<=o.ph?GOLD:'#5b4b3d'}"/>${txt(456+i*43,42,t,{z:12,c:'#efe4cc'})}`).join('')}</g>
+ ${pouch(419,24,o.p0,RED)}${pouch(621,24,o.p1,BLUE)}`;}
+const pouch=(x,y,open,c)=>`<g opacity="${open?.35:1}"><path d="M${x-11} ${y+14}q-6-20 6-24h10q12 4 6 24z" fill="${c}" stroke="${GOLD}" stroke-width="2"/><path d="M${x-8} ${y-9}h16" stroke="${GOLD}" stroke-width="3"/></g>`;
+const bottom=s=>`<rect y="574" width="1040" height="66" fill="#241e1a" opacity=".93"/>${['斩','突','吼'].map((g,i)=>`<circle cx="${60+i*62}" cy="607" r="24" fill="#efe4cc"/>${txt(60+i*62,615,g,{z:22})}`).join('')}<circle cx="262" cy="607" r="28" fill="${GOLD}"/>${txt(262,617,'必',{z:26})}<rect x="318" y="588" width="470" height="38" rx="19" fill="#3b312a" stroke="${GOLD}"/>${txt(553,612,s,{z:15,c:'#fff6dd'})}<rect x="812" y="588" width="98" height="38" rx="8" fill="${RED}"/>${txt(861,613,'Do it',{z:16,c:'#fff'})}<rect x="924" y="588" width="100" height="38" rx="8" fill="#3b312a"/>${txt(974,613,'2D ⇄ 3D',{z:14,c:'#fff6dd'})}`;
+const PH=[
+{n:'1 Suburb 关厢',r:'Take the smithy (rams work faster), the market (beaten men recover), or walk past both?',b:'Fight outside, go home in time, or burn your own smithy so that nobody gets it?',
+ d:()=>ground(0,[[3,'墙',1],[8,'门',1],[13,'墙',1]])+place(8,4,'鍛','smithy',1,1)+place(8,12,'市','market',1)+unit(5,4.4,'关',0,.95,2)+unit(4.6,8,'曹',0,1,2)+unit(5.4,11.4,'张',0,.9,2)+unit(3,9.6,'荀',0,1,2)+unit(9.6,4.8,'魏',1,.85,2)+unit(9.5,11.2,'甘',1,.9,2)+unit(14,8,'吕',1,1,2)+unit(14,5,'黄',1,1,2)+arrow(5.6,4.2,7.2,4,RED)+arrow(10,11.2,12.9,8.4,BLUE,1)+tag(8,1.7,'drums call here in 8 s',GOLD)+hud(1,1,{ph:0})+bottom('Guan Yu: take the smithy before the drums')},
+{n:'2 Wall 城墙',r:'Gate, ladders or tunnel? All on one way, or in two places at once?',b:'Which way do you man? Where the dust rises, somebody must stand. Or ride out against the camp?',
+ d:()=>ground(1,[[3,'梯',.55],[8,'门',.35],[13,'墙',1]])+place(8,4,'鍛','smithy',0)+place(8,12,'市','market',0,1)+unit(10.6,8,'张',0,.7,1)+unit(10.7,3.2,'关',0,.8,1)+unit(9.4,9.4,'曹',0,.95,2)+unit(6.6,12,'荀',0,.9,2)+unit(13.6,8,'吕',1,.8,1)+unit(13.6,3.2,'黄',1,.7,1)+unit(16,9.4,'华',1,.95,2)+unit(18,7,'魏',1,.4,0)+arrow(16.6,7.4,13.6,11,BLUE,1)+`<g class="pulse">${[[13.5,11],[14,10.6],[13.1,10.6]].map(p=>{const [a,b]=at(...p);return `<circle cx="${a}" cy="${b}" r="15" fill="#8a7a63" opacity=".6"/>`;}).join('')}</g>`+tag(15.6,11.6,'dust! tunnel in 5 s',INK)+hud(.82,.78,{ph:1,p0:1})+bottom('Wei Yan is spent: let him rest, Hua Tuo takes his place')},
+{n:'3 Streets 街巷',r:'Who stays at the open gate? Without a guard it falls shut behind you.',b:'Strike the men inside, or sneak to the gate and shut it: a dog in a closed yard 关门打狗.',
+ d:()=>ground(2,[[3,'墙',.4],[8,'门',0],[13,'墙',1]])+place(17,2,'鼓','drum tower',-1,1)+place(17,13,'仓','granary',1)+unit(16,8,'张',0,.55,0)+unit(15.4,2.4,'关',0,.6,1)+unit(14.6,7,'曹',0,.8,1)+unit(5,8,'荀',0,.8,2)+unit(18.4,8,'吕',1,.65,2)+unit(18.6,2.2,'黄',1,.6,2)+unit(14,11,'甘',1,.5,2)+unit(19.4,9.2,'民',1,1,2)+arrow(13.9,10.6,13,8.8,BLUE)+arrow(5.8,8,11.2,8,RED,1)+`<circle cx="500" cy="340" r="30" fill="none" stroke="${BLUE}" stroke-width="7" stroke-dasharray="110 189" transform="rotate(-90 500 340)"/>`+tag(12.4,6.4,'gate closing: 60 %',BLUE)+hud(.55,.42,{ph:2,p0:1})+bottom('Xun Yu: hold the gate, the others are inside!')},
+{n:'4 Palace 宫城',r:'All in for the palace, or save the camp? A burning camp costs heart, a taken palace wins.',b:'Last stand on the hill, break out with your men, or the iron gate from the pouch?',
+ d:()=>ground(3,[[3,'梯',0],[8,'门',0],[13,'墙',1]])+place(17,2,'鼓','drum tower',0)+place(17,13,'仓','granary',1)+place(23,8,'宫','',1,1)+unit(21.4,8.8,'关',0,.4,1)+unit(20.6,6.8,'张',0,.5,2)+unit(12.6,9,'荀',0,.7,2)+unit(23.4,7,'吕',1,.4,2)+unit(22.6,10,'民',1,.5,1)+unit(4,9.6,'甘',1,.45,2)+arrow(6,11,3.4,9,BLUE)+`<g class="flick"><path d="M70 330q-16-30 8-52q0 18 14 22q2-16 12-22q14 28-2 52z" fill="${RED}"/><path d="M80 330q-6-16 6-28q12 14 6 28z" fill="${GOLD}"/></g>`+tag(22,5.2,'palace: 45 %',RED)+hud(.24,.2,{ph:3,p0:1})+bottom('Decisive hour: every ultimate charges faster')}
+];
+const $=id=>document.getElementById(id);
+const defs=`<defs>${[RED,BLUE].map((c,i)=>`<marker id="m${i}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0l10 5-10 5z" fill="${c}"/></marker>`).join('')}</defs>`;
+function show(i){const p=PH[i];$('stage').innerHTML=`<svg viewBox="0 0 1040 640" role="img" aria-label="Siege, ${p.n}">${defs}${p.d()}</svg>`;$('ra').textContent=p.r;$('bd').textContent=p.b;[...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));}
+PH.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p.n;b.onclick=()=>show(i);$('tabs').append(b);});show(0);
+
+// ---------------------------------------------------------------- campaign card
+const sack=(x,y,f)=>`<path d="M${x} ${y}q-13 26 0 28h16q13-2 0-28z" fill="${f?'#c9a35a':'none'}" stroke="${INK}" stroke-width="2" ${f?'':'stroke-dasharray="4 4"'}/>`;
+function ring(){const tents=[...Array(14)].map((_,i)=>{const a=i/14*Math.PI*2,x=360+Math.cos(a)*205,y=172+Math.sin(a)*112;return i===3||i===4?'':`<path d="M${x-15} ${y+10}l15-25 15 25z" fill="${RED}"/>`;}).join('');
+ return `<svg viewBox="0 0 1040 350" role="img" aria-label="A city surrounded by tents, second month"><rect width="1040" height="350" fill="#d9cfa3"/><path d="M0 300q300-70 520-20t520-30v100H0z" fill="#b9bd86"/>
+ <ellipse cx="360" cy="172" rx="205" ry="112" fill="none" stroke="${RED}" stroke-width="3" stroke-dasharray="10 8"/>${tents}
+ <rect x="280" y="130" width="160" height="80" fill="#8d7963" stroke="${INK}" stroke-width="3"/><path d="M270 130l90-46 90 46z" fill="${INK}"/><rect x="342" y="166" width="36" height="44" fill="#4b3a2b"/>
+ <line x1="470" y1="70" x2="470" y2="215" stroke="${INK}" stroke-width="4"/><path d="M472 138h42l-10 13 10 13h-42z" fill="#fff" stroke="${INK}"/>${txt(512,186,'terms',{z:13})}${txt(512,202,'45 of 50',{z:13,b:1})}
+ ${txt(360,240,'food in the city',{z:13})}${[0,1,2].map(i=>sack(322+i*30,246,i<1)).join('')}
+ ${txt(78,40,'month',{z:14})}${[0,1,2,3].map(i=>`<circle cx="${60+i*30}" cy="62" r="10" fill="${i<2?RED:'none'}" stroke="${INK}" stroke-width="2"/>`).join('')}
+ ${txt(78,110,'our food',{z:14})}${[0,1,2].map(i=>sack(44+i*32,120,i<2)).join('')}
+ ${txt(92,192,'our works',{z:14})}<rect x="44" y="204" width="46" height="34" rx="5" fill="#fff6dd" stroke="${INK}"/>${txt(67,228,'冲',{z:20})}<rect x="98" y="204" width="46" height="34" rx="5" fill="none" stroke="${INK}" stroke-dasharray="4 4"/>${txt(121,228,'梯',{z:20,c:'#a08e70'})}
+ <path d="M1010 150Q860 100 650 160" stroke="${BLUE}" stroke-width="5" fill="none" stroke-dasharray="12 9"/>${[0,1,2].map(i=>`<path d="M${860+i*34} 118l22 7-22 7z" fill="${BLUE}"/><line x1="${860+i*34}" y1="116" x2="${860+i*34}" y2="150" stroke="${INK}" stroke-width="2"/>`).join('')}
+ <g class="flick"><path d="M700 92q-14-24 6-44q14 22 8 44z" fill="${RED}"/></g><path d="M690 92h32l6 40h-44z" fill="#8d7963"/>${txt(890,196,'relief army: 1 month away',{z:16,c:BLUE,b:1})}${txt(890,218,'the garrison will strike your back',{z:13})}</svg>`;}
+const ic={build:'<path d="M20 58h70M30 58V30h48v28M20 44h76" stroke="#2b2420" stroke-width="5" fill="none"/><circle cx="34" cy="62" r="7"/><circle cx="76" cy="62" r="7"/>',tighten:'<circle cx="55" cy="38" r="28" fill="none" stroke="#a8322a" stroke-width="6" stroke-dasharray="12 5"/><rect x="42" y="28" width="26" height="20" fill="#8d7963"/>',storm:'<path d="M30 68L78 8M42 72L90 12M36 60l12 5M48 45l12 5M60 30l12 5M70 17l12 5" stroke="#a8322a" stroke-width="5" fill="none"/>',terms:'<path d="M36 8v62" stroke="#2b2420" stroke-width="5"/><path d="M38 12h44l-10 14 10 14H38z" fill="#fff" stroke="#2b2420" stroke-width="2"/>',leave:'<path d="M88 38H26m18-20L22 38l22 20" stroke="#2f5d7c" stroke-width="7" fill="none"/>',hold:'<path d="M28 14h54v24q0 24-27 32q-27-8-27-32z" fill="#2f5d7c"/>',sally:'<path d="M24 66V26q31-26 62 0v40z" fill="#8d7963"/><path d="M40 66l28-40m-14 0h16v16" stroke="#a8322a" stroke-width="6" fill="none"/>',call:'<path d="M38 70h34l-6-28H44z" fill="#8d7963"/><path d="M55 4q-22 26-6 38h14q14-14-8-38z" fill="#a8322a"/>',talk:'<path d="M22 14h46v28H44L32 54V42H22z" fill="#fff" stroke="#2b2420" stroke-width="3"/><path d="M50 48h38v18H78l-8 8v-8H50z" fill="#c08a2b"/>',out:'<path d="M20 38h60m-20-20l22 20-22 20" stroke="#2f5d7c" stroke-width="7" fill="none"/><circle cx="24" cy="38" r="12" fill="none" stroke="#a8322a" stroke-width="4" stroke-dasharray="6 5"/>'};
+const SEAT=[['Besieger',[['build','Build ladders','ready next month'],['tighten','Close the ring','no messenger, no bread'],['storm','Storm now','forecast 58 %'],['terms','Offer terms','flag at 45, needs 50'],['leave','March home','keep the army']],2],['City lord',[['hold','Hold','bread for 1 month'],['sally','Ride out','3 against 3, burn the ram'],['call','Light the beacon','lit: 1 month to go'],['talk','Send an envoy','he has food for 2 months'],['out','Break out','lose the city, save the men']],0]];
+function seat(i){$('ring').innerHTML=ring();[...$('seat').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));$('cards').innerHTML='';SEAT[i][1].forEach((c,j)=>{const b=document.createElement('button');b.className='card';b.setAttribute('aria-pressed',j===SEAT[i][2]);b.innerHTML=`<svg viewBox="0 0 110 78" aria-hidden="true">${ic[c[0]]}</svg><strong>${c[1]}</strong><span>${c[2]}</span>`;b.onclick=()=>[...$('cards').children].forEach(x=>x.setAttribute('aria-pressed',x===b));$('cards').append(b);});}
+SEAT.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s[0];b.onclick=()=>seat(i);$('seat').append(b);});seat(0);
+
+const L=[[2,'Fresh: banner high, hits harder'],[1,'Steady: banner half'],[0,'Spent: banner hangs, needs rest']].map(([b,t])=>[`<g transform="translate(-10 0) scale(.82)">${unit(.5,.6,'关',0,.8,b)}</g>`,t]);
+L.push([pouch(27,30,0,RED),'Sealed plan, still shut: something will come'],[`<circle class="pulse" cx="27" cy="27" r="22" fill="none" stroke="${GOLD}" stroke-width="6"/>${txt(27,35,'鼓',{z:22})}`,'The drums call here: this place decides now'],[`<circle cx="27" cy="27" r="20" fill="none" stroke="${BLUE}" stroke-width="7" stroke-dasharray="75 126" transform="rotate(-90 27 27)"/>${txt(27,34,'门',{z:20})}`,'Somebody is shutting the gate'],[`<path d="M8 40Q30-6 46 22" fill="none" stroke="${RED}" stroke-width="5" marker-end="url(#m0)"/>${txt(24,48,'背',{z:16})}`,'Drag around an enemy: attack from behind'],[`<path d="M44 27H14m10-12L10 27l14 12" stroke="${JADE}" stroke-width="6" fill="none"/>`,'Pull a unit back: it rests and returns by itself']);
+$('legend').innerHTML=L.map(([s,t])=>`<div><svg viewBox="0 0 54 54" aria-hidden="true">${s}</svg><span>${t}</span></div>`).join('');
+</script></body></html>
