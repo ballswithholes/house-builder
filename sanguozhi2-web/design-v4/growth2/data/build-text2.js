@@ -8,7 +8,7 @@ job.mer|商官|Merchant
 job.sch|学士|Scholar
 job.env|使者|Envoy
 job.sea|访贤|Searcher
-job.gen|将|General
+job.gen|将军|General
 job.none|待命|Free
 job.auto|替我安排|Assign for me
 job.autoS|按才能分配，闲人优先|By talent, free officers first
@@ -75,7 +75,7 @@ road.celebrate|庆贺 · {n} 金|Celebrate · {n} gold
 trial.title|天下大考|Year of Trial
 trial.call|昭告天下|Proclaim
 trial.warn|{who}已昭告天下，{n} 个月后开考|{who} has proclaimed. The trial begins in {n} months
-trial.ready|准备|Readiness
+trial.ready|备考|Readiness
 trial.t.siege|兵临城下|Siege
 trial.t.roads|商路尽断|Roads cut
 trial.t.embargo|诸侯绝市|Embargo
@@ -87,7 +87,7 @@ trial.pass|过关|Passed
 trial.fail|未过|Failed
 trial.prep|派 {who} 准备|{who} prepares
 trial.again|{n} 个月后可再来|You may try again in {n} months
-learn.title|技艺|Techniques
+learn.title|百家之学|Techniques
 learn.ask|命题|Set the question
 learn.askS|学识 +25%，指定一门|25% more knowledge, one school for certain
 learn.keep|留一张，下次再看|Keep one for next time

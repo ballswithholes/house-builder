@@ -22,7 +22,7 @@ tab.trade|商路|Trade
 tab.muster|军备|Muster
 tab.store|仓库|Stores
 tab.month|月报|Month
-tab.city|城池|City
+tab.city|治城|City
 map|商路图|Trade map
 open|通|Open
 shut|不通|Closed
@@ -74,8 +74,8 @@ fGiftS|关系 {a} → {b}|Relations {a} → {b}
 fPact|与{who}订商约|Trade pact with {who}
 fPactS|多半能成 · 免税|Likely · no more tolls
 fPactNo|关系要 10，现在 {n}|Needs relations 10, now {n}
-noVan|还没有商队。二级市场就有一支。|No caravan yet. A market of level 2 gives you one.
-toMarket|去建市场|Build a market
+noVan|还没有商官。派一位，商队就能上路。|No merchant yet. Appoint one and a caravan can leave.
+toMarket|任命商官|Appoint a merchant
 noNews|还不知道外地的价钱。|You know no prices abroad yet.
 sendEnvoy|派使者|Send an envoy
 sellNear|先卖给邻城|Sell next door
@@ -101,7 +101,7 @@ tOrdered|已下令，下月办妥。|Ordered. It is done next month.
 howMany|数量|Quantity
 mNow|现在够|in store
 mAll|加上别城|with my other cities
-bNow|现有|What I have
+bNow|用现有的|What I have
 bAll|调齐各城|All my cities
 bFull|带满|Full command
 stNone|先定个数目|Choose a number
@@ -117,7 +117,7 @@ brought|别城运来|From my other cities
 bought|买 {n}|{n} bought
 missing|缺 {n}|{n} missing
 aMonth|每月|a month
-training|训练|training
+training|训练度|training
 smithWork|本月工时|smithy work
 leads|带兵 {a} / {b}|leads {a} of {b}
 leadsConv|3,000 步兵|3,000 infantry

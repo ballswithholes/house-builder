@@ -1,0 +1,20 @@
+'use strict';
+/* node design-v4/growth2/data/build-js.js
+   Turns the JSON tables into the two files the game can load without a build step:
+     out/growth-data.js     → copy to js/growth-data.js          (SG.GrowthData, Chinese source text only)
+     out/chunk-60-a.json    → copy to i18n/en/chunk-60-a.json    (Chinese → English), then: node tools/i18n-build.js
+   Texts whose Chinese already has another English in i18n/en are listed, not overwritten: look at them by hand. */
+const fs = require('fs'), path = require('path'), H = __dirname, OUT = path.join(H, 'out'), rd = f => JSON.parse(fs.readFileSync(path.join(H, f), 'utf8'));
+const N = rd('balance.json'), C = rd('cities.json'), W = rd('water.json'), M = rd('materials.json'), T = rd('techniques.json'), R = rd('rulers.json'), E = rd('events.json'), X = rd('text.json');
+const dict = {}, clash = []; const old = {}; const EN = path.join(H, '../../../i18n/en'); for (const f of fs.readdirSync(EN)) if (/^chunk-.*\.json$/.test(f) && f !== 'chunk-60-a.json') Object.assign(old, JSON.parse(fs.readFileSync(path.join(EN, f), 'utf8')));
+const add = (zh, en) => { if (!/[\u3400-\u9fff]/.test(zh)) return; if (old[zh] && old[zh] !== en) { clash.push(`${zh}: ${old[zh]} | ${en}`); return; } if (dict[zh] && dict[zh] !== en) clash.push(`${zh} (inside): ${dict[zh]} | ${en}`); else dict[zh] = en; };
+// every { zh, en } becomes its Chinese text; the pair goes into the dictionary
+const zh = o => { if (Array.isArray(o)) return o.map(zh); if (o && typeof o === 'object') { if (typeof o.zh === 'string' && typeof o.en === 'string') { add(o.zh, o.en); const { zh: a, en: b, ...rest } = o; void b; return Object.keys(rest).length ? { name: a, ...zh(rest) } : a; } return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, zh(v)])); } return o; };
+const KIND = ['cloth', 'food', 'metal', 'beast', 'spice', 'jewel', 'letters', 'ware']; const MK = ['hide', 'horse', 'camel', 'elephant', 'rattan'];
+const CITY = {}; for (const [k, c] of Object.entries(C)) { add(c.good.zh, c.good.en); add(c.common.zh, c.common.en); add(c.gift.zh, c.gift.en); const m = M.marks[k] || {}; CITY[k] = [c.sub || c.region, c.culture, c.good.zh, KIND.indexOf(c.good.kind), c.good.value, c.common.zh, c.wood, c.ore, Object.values(c.apt).join(''), c.water ? (c.water === 'sea' ? 2 : 1) : 0, c.gift.zh, c.gift.fx, c.gift.v, MK.map(x => m[x] || 0).join('')]; }
+for (const [a, b] of Object.values(X)) add(a, b);
+const D = { N, KIND, MARKS: MK, CITY_FIELDS: ['region', 'culture', 'good', 'kind', 'value', 'common', 'wood', 'ore', 'stars', 'water', 'gift', 'giftFx', 'giftV', 'marks'], CITY, RIVER: W.river, SEA: W.sea, MATERIAL: zh(M.materials), RECIPE: M.recipes, UNIT: M.units, CONVERT: M.convert, BUILDING: zh(M.buildings), CALLING: zh(M.callings), GEAR: zh(M.gear), SCHOOL: zh(T.schools), TECH: zh(T.techniques), INSIGHT: zh(T.insights), NATURE: zh(R.natures), RULER: R.rulers, CARDS: zh(E.cards), TEXT: Object.fromEntries(Object.entries(X).map(([k, v]) => [k, v[0]])) };
+fs.mkdirSync(OUT, { recursive: true });
+fs.writeFileSync(path.join(OUT, 'growth-data.js'), `'use strict';\n/* js/growth-data.js: tables of the growth rules. Made by design-v4/growth2/data/build-js.js; numbers are tuned in design-v4/growth2/data/build-balance.js. */\n(function () {\n  const W = typeof window !== 'undefined' ? window : globalThis;\n  const SG = (W.SG = W.SG || {});\n  SG.GrowthData = {\n${Object.entries(D).map(([k, v]) => `    ${k}: ${JSON.stringify(v)}`).join(',\n')}\n  };\n})();\n`);
+fs.writeFileSync(path.join(OUT, 'chunk-60-a.json'), '{\n' + Object.entries(dict).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n') + '\n}\n');
+require(path.join(OUT, 'growth-data.js')); const g = globalThis.SG.GrowthData; console.log(Object.keys(g.CITY).length, 'cities,', g.TECH.length, 'techniques,', g.CARDS.length, 'cards,', Object.keys(g.TEXT).length, 'texts,', Object.keys(dict).length, 'pairs,', Math.round(fs.statSync(path.join(OUT, 'growth-data.js')).size / 1024), 'KB'); if (clash.length) console.log('look at these by hand (Chinese: in the game | here):\n ' + clash.join('\n '));

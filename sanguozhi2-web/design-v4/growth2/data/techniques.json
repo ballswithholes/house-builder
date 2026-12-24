@@ -1,4 +1,4 @@
-{"schools":{"land":{"zh":"农","en":"Land"},"craft":{"zh":"工","en":"Craft"},"trade":{"zh":"商","en":"Trade"},"state":{"zh":"政","en":"State"},"war":{"zh":"兵","en":"War"},"region":{"zh":"方技","en":"Regional"}},
+{"schools":{"land":{"zh":"农学","en":"Land"},"craft":{"zh":"工学","en":"Craft"},"trade":{"zh":"商学","en":"Trade"},"state":{"zh":"政学","en":"State"},"war":{"zh":"兵学","en":"War"},"region":{"zh":"方技","en":"Regional"}},
 "techniques":[
 {"id":"tuntian","school":"land","zh":"屯田","en":"Soldier farms","fx":{"harvest":0.04,"pay":-0.1},"rule":{"zh":"驻军自耕：驻守军队的口粮减三成","en":"Troops standing in a city eat 30 % less"}},
 {"id":"niugeng","school":"land","zh":"牛耕","en":"Ox and iron plough","fx":{"harvest":0.06},"rule":{"zh":"农田每级多收一成","en":"Each farm level gives a tenth more"}},
