@@ -257,19 +257,18 @@ void main() {
     const m = new THREE.Mesh(g, mat); m.name = 'PmLife'; m.frustumCulled = false; m.renderOrder = 6; m.userData.ib = ib;
     return m;
   }
-  // 旗：旗杆 + 随风的旗面（势力色）+ 一个汉字（主君的姓），朝着镜头，哪个角度都看得清。城上与行军的旗同一种画法
-  // 姓取一个字：复姓取其中响亮的一字；外国之君用史书里的姓，没有就取国名里最有辨识的一字
-  const LORD = { goguryeo: '高', buyeo: '夫', baekje: '百', silla: '昔', gaya: '金', yamatai: '弥', kuna: '弓', xianbei: '鲜', dongxianbei: '素', wuhuan: '乌', xiongnu: '栾', kroraina: '鄯', khotan: '阗', kashgar: '疏', jushi: '车', linyi: '区', funan: '扶',
-    kushan: '贵', kshatrapa: '鲁', parthia: '安', persis: '波', iberia: '伊', hatra: '哈', osroene: '奥', saba: '萨', himyar: '希', hadramawt: '毛', aksum: '阿', roma: '罗', caledonia: '喀', marcomanni: '曼', iazyges: '雅', goths: '哥', bosporus: '博', baquates: '巴', vandals: '汪', eriu: '爱',
-    adiabene: '迪', characene: '卡', elymais: '埃', kinda: '达', kush: '库', satavahana: '乘', chola: '注', pandya: '潘', chera: '哲', lanka: '师', paratarajas: '帕', tuoba: '拓' };
-  const TWO = { 诸葛: '葛', 夏侯: '夏', 司马: '司', 太史: '史', 皇甫: '皇', 欧阳: '欧', 上官: '上', 令狐: '令', 淳于: '淳', 尉迟: '尉', 呼延: '呼', 慕容: '慕', 宇文: '宇', 东方: '东', 西门: '西', 独孤: '独' };
+  // 旗：旗杆 + 随风的旗面（势力色）+ 一个汉字（主君的姓，照他的汉名），朝着镜头，哪个角度都看得清。城上与行军的旗同一种画法
+  // 字都出自主君的汉名：姓在前的取第一个字（复姓也取头一字：公孙 → 公）；姓在后的取姓（尤·莱图斯 → 莱，室利那伽 → 那）；
+  // 只有名的取名里头一个字，「阿」太多，取下一字；史书里有姓而名里没写的，用史书里的姓（於夫罗 → 栾提氏）
+  const CLAN = {}; for (const [c, L] of Object.entries({ 高: '故国川王 延优 发歧 罽须 优居 然弗 药卢 达贾', 余: '肖古王 仇首 古尔', 昔: '伐休 奈解 助贲 沾解 利音', 金: '首露王 居登 麻品 味邹', 栾: '於夫罗 呼厨泉 去卑', 拓: '诘汾 悉鹿 沙漠汗', 慕: '木延 莫护跋', 弥: '卑弥呼', 弓: '卑弥弓呼' })) for (const n of L.split(' ')) CLAN[n] = c;
   function charOf(f, G) {
-    if (!f) return ''; if (LORD[f.key]) return LORD[f.key];
-    const r = G && G.generals && G.generals[f.ruler], n = String((r && r.name) || f.name || ''), two = n.slice(0, 2);
-    return two === '公孙' ? n.charAt(2) || '公' : TWO[two] || n.charAt(0);
+    if (!f) return '';
+    const r = G && G.generals && G.generals[f.ruler], n = String((r && r.name) || f.name || ''); if (CLAN[n]) return CLAN[n];
+    const m = /(那)伽$|(切)(?:拉尔|利扬)$/.exec(n); if (m) return m[1] || m[2];
+    const w = n.split(/[·・]/).pop().trim(); return (w.length > 3 && /^[小老]/.test(w)) || (w.length > 2 && w[0] === '阿' && w[1] !== '会') ? w.charAt(1) === '阿' ? w.charAt(2) : w.charAt(1) : w.charAt(0);
   }
-  // 字帖：用到一个写一个（8 × 8 格）
-  const GN = 8, GP = 96; let glyphs = null;
+  // 字帖：用到一个写一个（16 × 16 格，末格空着）；写满了，先擦最久没用的
+  const GN = 16, GP = 72, NONE = GN * GN - 1; let glyphs = null;
   function glyph(ch) {
     if (!glyphs) {
       const cv = document.createElement('canvas'); cv.width = cv.height = GN * GP;
@@ -277,9 +276,10 @@ void main() {
       glyphs = { cv, t, at: new Map(), x: cv.getContext('2d') }; glyphs.x.noI18n = true;
       const F = document.fonts; if (F && F.load) F.load('700 80px "SG Kai"', '刘曹孙').then(() => { const L = [...glyphs.at.entries()]; glyphs.x.clearRect(0, 0, cv.width, cv.height); for (const [c, i] of L) ink(c, i); }, () => {});
     }
-    if (!ch) return 63;
-    let i = glyphs.at.get(ch); if (i == null) { i = glyphs.at.size % 63; glyphs.at.set(ch, i); ink(ch, i); }
-    return i;
+    if (!ch) return NONE; const A = glyphs.at;
+    let i = A.get(ch); if (i != null) { A.delete(ch); A.set(ch, i); return i; }
+    if (A.size < NONE) i = A.size; else { const old = A.keys().next().value; i = A.get(old); A.delete(old); }
+    A.set(ch, i); ink(ch, i); return i;
   }
   function ink(ch, i) {
     const x = glyphs.x, u = (i % GN) * GP, v = Math.floor(i / GN) * GP;
@@ -306,7 +306,7 @@ void main() {
     if ( e < 0.07 ) c = mix( c, l > 0.62 ? vec3( 0.42, 0.30, 0.16 ) : vec3( 0.96, 0.84, 0.52 ), 0.6 );
     vec2 g = ( p - vec2( 0.09, 1.47 ) ) / 1.22; g.y = 1.0 - g.y;
     if ( g.x > 0.0 && g.x < 1.0 && g.y > 0.0 && g.y < 1.0 ) {
-      float m = texture2D( tG, ( vec2( mod( floor( vC + 0.5 ), 8.0 ), floor( floor( vC + 0.5 ) / 8.0 ) ) + g ) / 8.0 ).a;
+      float m = texture2D( tG, ( vec2( mod( floor( vC + 0.5 ), ${GN}.0 ), floor( floor( vC + 0.5 ) / ${GN}.0 ) ) + g ) / ${GN}.0 ).a;
       c = mix( c, l > 0.62 ? vec3( 0.13, 0.09, 0.07 ) : vec3( 1.0, 0.96, 0.86 ), m );
     }
   }
@@ -322,7 +322,7 @@ void main() {
     const m = new THREE.Mesh(g, shader(FLAG_VS, FLAG_FS, Object.assign({}, BLEND), { a: { value: 1 }, tG: { value: glyphs.t } }));
     m.frustumCulled = false; m.renderOrder = 7; m.name = 'PmFlags'; return m;
   }
-  function dye(m, i, col, ch) { const g = m.geometry.attributes; g.tint.array.set(col ? [col.r, col.g, col.b, 1] : [0, 0, 0, 0], i * 4); g.cell.array[i] = col ? glyph(ch) : 63; g.tint.needsUpdate = g.cell.needsUpdate = true; }
+  function dye(m, i, col, ch) { const g = m.geometry.attributes; g.tint.array.set(col ? [col.r, col.g, col.b, 1] : [0, 0, 0, 0], i * 4); g.cell.array[i] = col ? glyph(ch) : NONE; g.tint.needsUpdate = g.cell.needsUpdate = true; }
   function bannerMesh(col, ch) { const m = flagMesh([{ x: 0, y: 0, z: 0, s: 1 }]); dye(m, 0, col, ch); m.material.uniforms.a.value = 0; return m; }
   // 拉到极远看整片天下时：城缩成一颗颗点，颜色是占着它的势力，自己的带金圈；大小按屏幕像素算
   function dotMesh(list) {
