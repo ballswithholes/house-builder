@@ -271,7 +271,7 @@ Sixteen kinds in three tiers: raw (timber, ore, hides, rattan, horses, camels, e
 | Search once | 15 g | Persuade, sow discord | 100 g |
 | Hire someone found | 60 g | Hunt a lair | 1.5 % of the men, 1 month |
 | Reward (no officer needed) | 100 g | Settle an empty city | 400 g, 80 timber, 1,500 food |
-| Festival | 300 g, 500 food | March and attack | one month of food ×2 |
+| Festival | 300 g, 500 food | March and attack | one month of food ×2, 12 g per 1,000 men |
 
 No officer needed: building, crafting, buying, selling, moving goods, choosing techniques, titles, reassigning. **Recruiting and converting** take the month of the general whose troops grow. *Refill all* in a city is one action for all its generals.
 
@@ -301,7 +301,7 @@ No officer needed: building, crafting, buying, selling, moving goods, choosing t
 | Market 市场 (emporium) | taxes +13 %, 0.9 crates, +12 store, +6 load; caravan +1 at Lv 3 |
 | Academy 书院 (learning) | 2.6 knowledge, 5 g from students |
 | Temple 庙宇 (learning) | 1.6 culture, order target +2.5, 0.2 prestige |
-| Smithy 铁匠铺 (forge) | 5 equipment work, building −4 % (level 1 gives 4 work) |
+| Smithy 铁匠铺 (forge) | 6 equipment work, building −4 % (level 1 gives 1.5 work) |
 | Camps 林场矿山 (forge) | timber and ore +55 % |
 | Walls 城墙 (stronghold) | defence +13 % × (0.5 + fit/2) |
 | Port 港口 (harbour) | 9 g; from Lv 2 ships, +5 load, +1 caravan |
@@ -318,7 +318,7 @@ tax(city)  = (0.075·industry + 0.03·town)
            × max(0.2, 1 + 0.13·(market−1)·fit(emporium) + 0.03·(houses−1) + governor + 0.025·trade techs + (order−60)/500 − over)
            × Y                                    over = cl((cities−6)·0.03 − 0.012·state techs, 0, 0.42)
 income     = Σ tax + port + students + pass + trade pacts·8 + houses·7·(1+perk) − 4·levels − 2·officers − pay
-pay        = max(0, men − 9000 − 1500·cities)/1000 · 9
+pay        = max(0, men − 9000 − 1500·cities)/1000 · 12
 harvest    = July: 9·land·(1 + 0.17·(farm−1)·fit + 0.035·land techs)·(0.85…1.15)·Y        eats: men/40 a month
 ```
 
@@ -335,16 +335,17 @@ harvest    = July: 9·land·(1 + 0.17·(farm−1)·fit + 0.035·land techs)·(0.
 
 ```
 value[1–4] = 8, 11, 15, 20
-price = value × (1 + 0.065·min(12, roads from o to c))
-              × (c craves this kind ? multiplier : c makes the same kind ? 0.8 : 1)
+price = value × (1 + 0.09·min(12, roads from o to c))
+              × (c craves this kind ? multiplier : c makes the same kind ? 0.5 : 0.65)      ← ordinary markets pay little
+              × (first caravan to a craving it had only heard of ? 1.4 : 1)
               × (1 − glut[c][kind]) × (1 + 0.025·trade techs + 0.022·craft techs) × (own trading house in c ? 1.1 : 1)
               × (1 + perk(trade)) × Y
 sale of q crates = q × price × (1 − q·0.006/2);     afterwards glut += q·0.006 (at most 0.65; ×0.86 a month)
 ```
 
-**Cravings 缺货.** Each city 3.5 % a month (never its own kind): ×1.6–2.4 for 5–12 months. **Great cravings 大热** 0.55 %: ×2.6–3.6 for 5–9 months, with a reason (a palace, a wedding, a plague, a campaign). While it lasts others sell too: 10 % a month that glut rises by 0.14. Each caravan that serves it shortens it by a month.
+**Cravings 缺货.** Each city 3.5 % a month (never its own kind): ×1.9–3 for 5–12 months. **Great cravings 大热** 0.8 %: ×3.4–5 for 5–9 months, with a reason (a palace, a wedding, a plague, a campaign). While it lasts others sell too: 10 % a month that glut rises by 0.14. Each caravan that serves it shortens it by a month.
 
-**Roads.** Month table by shortest path: 0.5 a month per road; river (map units)/60; sea 0.3 + units/70; water needs port Lv 2 at the start city; legs in `water.json`. A city lets you through if it is yours or empty, or you have a trade pact, treaty or safe passage, or relations are above −12. Toll 5 % per foreign city without a pact. Longest trip 5 months each way. Cache per realm and start city; clear when an owner, pact, port or lair changes.
+**Roads.** Month table by shortest path: 0.3 of a month per road, rounded up for the whole trip (three roads = one month); river (map units)/100; sea 0.3 + units/115; water needs port Lv 2 at the start city; legs in `water.json`. A city lets you through if it is yours or empty, or you have a trade pact, treaty or safe passage, or relations are above −12. Toll 5 % per foreign city without a pact. Longest trip 5 months each way. Cache per realm and start city; clear when an owner, pact, port or lair changes.
 
 **Winter:** river and road +25 % time in the north from December to February, no open sea north of the Yangtze mouth; monsoon: India-bound ships leave May–August with −30 % time. Not in the simulation.
 
@@ -378,7 +379,7 @@ wages 30 g, own goods beyond the store bought at 1.04 × value
 
 A trip is shown with: profit **range** (middle −16 % −risk … +14 %), months there and back, gold a month, risk as 1–3 dots, the reason (craving and why), and its path leg by leg.
 
-**What the adviser does not know, on purpose:** rumours (it lists them beside the routes without counting them), who else is on the way to the same market, whether waiting with the goods would pay, a ruler's wish that the load would fulfil, how the glut of your own next caravans adds up, how trips fit your road to victory. A thoughtful player wins there. **Say so once** in the help line: "The adviser counts today's prices. It does not know tomorrow."
+**What the adviser does not know, on purpose:** rumours (it lists them beside the routes without counting them), who else is on the way to the same market, whether waiting with the goods would pay, a ruler's wish that the load would fulfil, how the glut of your own caravans adds up (it shows "1 on the way" on the card, but the price is today's), how trips fit your road to victory. A thoughtful player wins there. **Say so once** in the help line: "The adviser counts today's prices. It does not know tomorrow."
 
 **Opening a closed leg** `open(f, path)` returns these ways, cheapest first, each with price and time:
 
@@ -392,9 +393,10 @@ A trip is shown with: profit **range** (middle −16 % −risk … +14 %), month
 
 ### 6.7 Rumours
 
-- 2 a month per 38 cities. Five sources: boatman, tavern, wandering monk, pedlar, runaway soldier. Each source gets one of the five reliabilities `N.rumour.sources` at the start of a campaign, by the seed.
-- True rumour (chance = reliability): points at a real craving the player cannot see, great ones first. False: any unseen city and kind, 30 % sounding great. 12 % are leads: treasure, officer or place of legend (existing `clues`).
+- 3 a month per 38 cities; half of them about goods the player could bring. Five sources: boatman, tavern, wandering monk, pedlar, runaway soldier. Each source gets one of the five reliabilities `N.rumour.sources` at the start of a campaign, by the seed.
+- True rumour (chance = reliability): points at a real craving the player cannot see, great ones first. It is told at most as long as the craving lasts. False: any unseen city, 30 % sounding great. 12 % are leads: treasure, officer or place of legend (existing `clues`).
 - Life 4–7 months. **Checking** costs 40 g and a month: the answer is certain.
+- **First at the door 捷足先登:** the first caravan that serves a craving the realm could not see when it left sells at ×1.4. This is what makes a rumour worth the risk. A caravan that finds nothing ends the rumour.
 - **Shown:** source, city, kind, "×3.1" as told, and the source's record (dots: right / known). Never shown: true or false, the reliability number, any hint in tone, order or colour. The field `t` must not reach the screen object: `rumours(f)` returns copies without it (test this).
 - A trip on an unchecked rumour is allowed; the panel shows two outcomes side by side: *if true* and *if not*.
 - The record counts when a rumour was checked or a caravan arrived.
@@ -430,6 +432,7 @@ Materials used by one row are gone for the next. Rows in the order of the recipe
 - **State:** *blocked* a limit fails · *poor* gold missing · *short* material missing · *wait* complete with transport · *just* complete, but one more step is not · *ok*.
 - **Ways** for short or poor plans, each with its price and one tap: bring it over (cities, months) · buy the rest (gold) · make it (if only the smithy is too small: raise it) · trade for it (nearest city that makes it, months; opens the trade screen with this goal) · wait N months (shown below 13; from own output; puts a reminder) · take the kept stock · do fewer (the amount possible now) · for gold: sell surplus, pause the site, wait N months.
 - **Paying:** `pay` solves again. Same or cheaper → pay all at once, then `run`. Dearer or short → nothing is taken, the panel shows "Stock changed" with the new plan. With transport or making time, everything is taken now and the action ends when `months` are over.
+- **Smithy work** a month = (1.5 + 6·(smithy Lv−1)·fit(forge))·Y per city. It is what limits an army first: invest there, buy, or wait.
 - **Speed:** one solve below 0.3 ms with 30 own cities (sum the other cities once per opening, not per solve).
 
 ### 6.9 Troops
@@ -454,8 +457,8 @@ Materials used by one row are gone for the next. Rows in the order of the recipe
 <!--/T-->
 
 - **Convert:** new equipment, old one back at 50 % (animals 90 %), training −20 but not below 20, the general's month. Units available as `SG.Arms.available`.
-- **Fine equipment 精装 (`general.eq`):** 3 sets of the unit's `fine` list per 100 men raise `eq` from 0 to 1. In battle **attack and defence ×(1 + 0.20·eq)**; new recruits dilute it.
-- **Upkeep:** food as today; pay only above 9,000 + 1,500 per city.
+- **Fine equipment 精装 (`general.eq`):** 3 sets of the unit's `fine` list per 100 men raise `eq` from 0 to 1. In battle **attack and defence ×(1 + 0.30·eq)**; new recruits dilute it.
+- **Upkeep:** food as today; pay only above 9,000 + 1,500 per city. **Marching** costs 12 g per 1,000 men; without it no attack.
 - **Garrisons held down:** 900 men per city beyond the third and 1,500 for two years in each conquered one cannot leave the realm's cities; the attack dialog shows them with a small lock. At most 70 % of the army.
 - **Long supply:** attack −3 % per city beyond the sixth, at most −25 %.
 - Computer rulers use the same bills with `allow = {move, buy}`.
@@ -560,7 +563,7 @@ Seven stars = **one boon**, six at most in a campaign. The player picks one of t
 | | 1 | 2 | 3 | Proclaim | Months |
 |---|---|---|---|---|---|
 | **Conquest 一统** | 16 % of the known world's cities | 40 % | **66.7 % = victory** | – | – |
-| **Merchant Realm 富甲天下** | profit 3,000·e, 2 houses, 2 regions | 18,000·e, 5, 4 | 88,000·e, 8, 6 | 6,000 g, 4 treasures | 12 |
+| **Merchant Realm 富甲天下** | profit 3,000·e, 2 houses, 2 regions | 22,000·e, 5, 4 | 125,000·e, 8, 6 | 6,000 g, 4 treasures | 12 |
 | **Golden Age 文治之世** | 7 techniques, 1 insight, culture 200·e, academy 2 | 13, 2, 550·e, 3 | 19, 4, 900·e, 4 | 4,000 g, 800 timber, 500 ore | 15 |
 | **Kingly Way 王道** | 2 treaties, 1·e favours | 4, 4·e, 33 % votes, order 68, prestige 400·e | 5, 7·e, 55 %, 72, 850·e | 4,000 g | 12 |
 | **Restoration 中兴** | – | – | 27 %·min(1, e) of the known world follows you (own cities + half of partners'), 8·e merits of war, 14·e of peace, one peaceful road at milestone 2 | 6,000 g | 12 |
@@ -604,7 +607,8 @@ Seven stars = **one boon**, six at most in a campaign. The player picks one of t
 |---|---|---|
 | Keep in store | makes, brings, buys *m* up to *n* | at most *g* gold a month |
 | Refill troops | recruits for a general or city | unit's bill, `allow.move` |
-| Standing route | sends the caravan A → B again when it is home | profit now ≥ *n*; escort as chosen |
+| Keep trading | sends a free caravan of a city by the ★ of the adviser | profit now ≥ *n*; escort as chosen |
+| Fixed route | sends the caravan A → B again when it is home; waits while the price recovers. Earns far less than choosing | profit now ≥ *n* |
 | Regular transport | moves what is above *n* from A to B | – |
 | Study list | takes the first listed technique that comes up, else the ★ | – |
 | Keep relations up | gifts to a ruler while below *n* | gold a month |
@@ -680,7 +684,8 @@ Tuned in the simulation. Change them in `data/build-balance.js` only, then run `
 | `build.students` | 5 | gold a month per academy level × fit |
 | `build.temple` | 1.6 | culture a month per level × fit |
 | `build.templeOrder` | 2.5 | order per level |
-| `build.smith` | 5 | equipment sets a month per level × fit (a level-1 smithy makes 4) |
+| `build.smithBase` | 1.5 | equipment sets a month of a level-1 smithy |
+| `build.smith` | 6 | more per further level × fit |
 | `build.smithCost` | 0.04 | building cost per level |
 | `build.camp` | 0.55 | wood and ore per level × fit |
 | `build.wood` | 7 | wood a month per mark |
@@ -705,18 +710,19 @@ Tuned in the simulation. Change them in `data/build-balance.js` only, then run `
 | Key | Default | Meaning |
 |---|---|---|
 | `trade.value` | [0, 8, 11, 15, 20] | gold per crate at home by value 1–4 |
-| `trade.distance` | [0.065, 12] | price per road from home, roads that count |
-| `trade.crave` | [1.6, 2.4] | price multiplier of a craving |
+| `trade.distance` | [0.09, 12] | price per road from home, roads that count |
+| `trade.plain` | 0.65 | price where nobody is short of the good: you barely earn |
+| `trade.crave` | [1.9, 3] | price multiplier of a craving |
 | `trade.craveLen` | [5, 13] | months it lasts |
 | `trade.craveP` | 0.035 | chance a month per city |
-| `trade.great` | [2.6, 3.6, 5, 9, 0.0055] | great craving: multiplier from, to, months from, to, chance a month per city |
+| `trade.great` | [3.4, 5, 5, 9, 0.008] | great craving: multiplier from, to, months from, to, chance a month per city |
 | `trade.glut` | [0.006, 0.86, 0.65] | price lost per crate sold, what remains of it a month later, most |
-| `trade.home` | 0.8 | price of a good in a city that makes the same kind |
+| `trade.home` | 0.5 | price of a good in a city that makes the same kind |
 | `trade.load` | [15, 6, 5, 6] | crates: base, per market level, per port level by water, Emporium or Harbour |
 | `trade.slots` | [1, 3, 2, 1] | caravans per city: base, +1 from this market level, +1 from this port level, +1 Emporium |
-| `trade.road` | 0.5 | months per road |
-| `trade.river` | 60 | map units a barge makes in a month |
-| `trade.sea` | 70 | map units a ship makes in a month (plus 0.3 loading) |
+| `trade.road` | 0.3 | months per road |
+| `trade.river` | 100 | map units a barge makes in a month |
+| `trade.sea` | 115 | map units a ship makes in a month (plus 0.3 loading) |
 | `trade.wages` | 30 | gold per trip |
 | `trade.toll` | 0.05 | of the load's value per foreign city passed without a trade pact |
 | `trade.block` | -12 | relations below this close the road (trade pact opens it) |
@@ -736,7 +742,9 @@ Tuned in the simulation. Change them in `data/build-balance.js` only, then run `
 
 | Key | Default | Meaning |
 |---|---|---|
-| `rumour.perMonth` | 2 | new rumours a month (38 cities) |
+| `rumour.perMonth` | 3 | new rumours a month (38 cities) |
+| `rumour.first` | 1.4 | price for the first caravan that serves a craving only heard of |
+| `rumour.suits` | 0.5 | share of rumours about goods the player can bring |
 | `rumour.sources` | [0.25, 0.4, 0.55, 0.7, 0.85] | hidden reliability of the five kinds of source, dealt anew each campaign |
 | `rumour.life` | [4, 7] | months a rumour is told |
 | `rumour.check` | [40, 1] | gold and months to have one checked by an informant |
@@ -782,8 +790,9 @@ Tuned in the simulation. Change them in `data/build-balance.js` only, then run `
 | `army.civil` | 0.35 | share led by an officer in a civil post |
 | `army.guard` | [1300, 0.3] | town guard per city, more per wall level |
 | `army.set` | [1, 1, 5] | one equipment set for 100 men in the sim: wood, ore; gold to draft them |
-| `army.elite` | [3, 0.20] | sets to turn 100 men into heavy troops, quality when all are heavy |
-| `army.pay` | [9000, 1500, 9] | men free of pay: base, per city; gold per 1,000 beyond |
+| `army.elite` | [3, 0.30] | sets to turn 100 men into heavy troops, quality when all are heavy |
+| `army.march` | 12 | gold for every 1,000 men who march to attack |
+| `army.pay` | [9000, 1500, 12] | men free of pay: base, per city; gold per 1,000 beyond |
 | `army.pin` | [900, 1500, 24] | men tied down per city beyond the 3rd, per freshly taken city, months |
 | `army.food` | 40 | men per food a month (as today) |
 | `army.far` | [0.03, 0.25] | attack strength lost per city beyond the 6th (long supply), at most |
@@ -851,7 +860,7 @@ Tuned in the simulation. Change them in `data/build-balance.js` only, then run `
 | Key | Default | Meaning |
 |---|---|---|
 | `road.arms` | [0.16, 0.40, 0.6667] | share of the cities of the known world |
-| `road.trade` | [3000, 18000, 88000] | trade profit |
+| `road.trade` | [3000, 22000, 125000] | trade profit |
 | `road.tradeHouses` | [2, 5, 8] | trading houses |
 | `road.tradeRegions` | [2, 4, 6] | regions reached |
 | `road.tradeStake` | [6000, 4] | the Great Fair: gold, treasures |

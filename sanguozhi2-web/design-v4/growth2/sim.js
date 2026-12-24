@@ -247,7 +247,7 @@ class Campaign {
     if (f.van.length) f.van = f.van.filter(v => !v.done); if (f.me) this.check(f); if (!f.S.merch && !f.off.some(o => o.job === 'merch')) return;
     const cs = this.own(f), busy = new Set(f.van.map(v => v.o)), use = {}; for (const v of f.van) use[v.a.id] = (use[v.a.id] || 0) + 1;
     for (const o of f.off) { if (o.job !== 'merch' || busy.has(o) || !cs.length) continue; const from = cs.filter(c => (use[c.id] || 0) < this.slots(c)); if (!from.length) break; if (f.k === 1 && R() < .1 || f.k === 2 && R() < .15) continue;
-      let e = null; const how = f.me && this.o.trade === 'adviser' ? 2 : f.k;
+      let e = null; const how = f.me && (this.o.trade === 'adviser' || this.o.auto) ? 2 : f.k;
       if (f.me && this.o.routes === 'repeat') { f.route = f.route || {}; const a = from[0], r = f.route[a.id]; if (r) { e = this.goals(f, a, 2).find(x => x.b === r); if (!e) continue; } else { e = this.goals(f, a, 3).sort((x, y) => y.v - x.v)[0]; if (e) f.route[a.id] = e.b; } }
       else if (how === 1) { const a = from[Math.floor(R() * from.length)], l = this.goals(f, a, 1); e = l[Math.floor(R() * l.length)]; }
       else { const list = from.sort((a, b) => b.stock * T.value[b.val] - a.stock * T.value[a.val]).slice(0, how >= 4 ? 4 : 2); for (const a of list) for (const x of this.goals(f, a, how)) { const v = x.v * (how >= 3 && (!f.me || x.rum) ? 1 + (R() - .5) * f.noise * .6 : 1); if (!e || v > e.w) { x.w = v; e = x; } } }
