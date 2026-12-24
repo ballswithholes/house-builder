@@ -1,0 +1,15 @@
+# roster notes
+- Folder: copies of shu tools adapted (spec.py C + PEO per person, gen.py pronouns + people, pack.py/sheets.py write to art/ design/).
+- 26 samples chosen, see spec.py. Steps: hero -> contact sheet -> redo -> face -> turn -> parts,mask,pose -> pack -> review/.
+- Prices: $8 / $5 / $30 per M tokens (picture in, text in, picture out); cost.py sums usage.txt. Budget 260 pictures / $25.
+- Shu heroes were painted twice (v1, then repaint 'bolder, wetter' = clean edges, clear colours). Same here: X-less hero first -> moved to v1/, then second pass writes <key>-hero.webp.
+- heroes done (2 passes each, redos: bardaisan trieu ardashir shairum amgoka severus zenobia kartir). Next: faces (D=3 for women/beardless, D=1 others).
+- himiko hero redone with FACE=1 (uses portrait as 2nd ref). 9 turns redone because side view faced right (Shu all face left).
+- masks: 10 redone (transparent or white weapon); still white: nagarjuna head+staff, fanshiman sword, shairum sword, kartir hat -> fix with STILL capsules in pack.py. parts done. poses running (pose.log)
+- 'no credits' errors came during pose run at ~02:44, then worked again; missing poses: trieu kartir shairum bardaisan severus zenobia fionn
+- lubu pose redone. 02:46 still missing poses: bardaisan severus fionn (service says no credits; comes and goes)
+- colour strength: soft.py writes hf.json (figure) + hs.json (face), per person, mild. pack.py/sheets.py now write to roster/art and roster/design
+- DONE: review/ built (review.py): 1..4-figures, faces, sheets, RULES.md, PLAN.md, list.json. Game files in art/, design sheets + roster.json in design/.
+- OPEN: bardaisan-pose.webp (service: no credits). When credit is back: python3 gen.py pose bardaisan; python3 sheets.py bardaisan; copy its entry (tmpj/bardaisan.json) into design/roster.json.
+- sheets.py: HAZE list = pose sheets with a pale haze, cleaned while packing. pack.py: STILL = things the mask wrongly left white.
+- STOP here: owner reviews first.

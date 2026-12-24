@@ -1,0 +1,708 @@
+{
+ "lubu": {
+  "name": "吕布",
+  "en": "Lü Bu",
+  "cm": 196,
+  "build": "very tall, powerful, long-limbed and quick",
+  "age": 32,
+  "face": "fierce handsome face from the northern frontier, high cheekbones, straight strong nose, burning arrogant eyes under long slanting eyebrows, clean shaven, a thin scar on the chin",
+  "hair": "black hair drawn up through a three-pronged crown of dark violet-tinted gold with a tall brush-like crest of black horsehair, long loose hair behind",
+  "outfit": "rose-red silk war robe woven all over with small white and gold blossoms of many kinds, worn off the right shoulder over polished pale bronze ring-linked scale armour, a bronze beast mask on each shoulder guard, white wolf-fur collar, wide black belt with jade plaques, black trousers, tall black riding boots with bronze shin plates",
+  "weapon": "one very long halberd with a straight spear point and a crescent moon blade on each side of it, black lacquered shaft, rose-red tassel",
+  "pose": "striding forward, the halberd gripped firmly in both hands and held diagonally across the body as one straight unbroken line, robe skirts and loose hair flying",
+  "colours": [
+   "#a34641",
+   "#d4987d",
+   "#635146",
+   "#371b16",
+   "#edded5"
+  ],
+  "cell": {
+   "w": 932,
+   "h": 855,
+   "foot": [
+    0.4965,
+    0.986
+   ],
+   "tall": 0.9684
+  }
+ },
+ "sunquan": {
+  "name": "孙权",
+  "en": "Sun Quan",
+  "cm": 178,
+  "build": "long strong upper body, broad, stately",
+  "age": 44,
+  "face": "square jaw, wide mouth, large bright grey-green eyes, thick curling dark purplish-red beard and moustache",
+  "hair": "black ceremonial crown with a flat black board on top and rows of small white jade beads hanging in front and behind, fixed with a jade pin and a red cord under the chin",
+  "outfit": "ceremonial emperor robe: black silk upper robe with very wide sleeves embroidered in fine gold with mountains and one tiger on the breast, cinnabar-orange pleated lower skirt with a broad hem band of deep teal river waves, white inner collar, broad belt, two long hanging chains of jade pendants, orange silk sash, thick-soled red shoes",
+  "weapon": "a long straight sword with a pale sharkskin grip and a small gold tiger-head pommel",
+  "pose": "sword raised high and straight in the right hand, the left arm sweeping the wide sleeve aside, bead strings swinging",
+  "colours": [
+   "#cc5025",
+   "#642d1b",
+   "#98714d",
+   "#355451",
+   "#c8b9a5",
+   "#f1eae4"
+  ],
+  "cell": {
+   "w": 854,
+   "h": 998,
+   "foot": [
+    0.4687,
+    0.987
+   ],
+   "tall": 0.8557
+  }
+ },
+ "gogukcheon": {
+  "name": "故国川王",
+  "en": "King Gogukcheon",
+  "cm": 202,
+  "build": "gigantic, heavy-boned, calm",
+  "age": 40,
+  "face": "long broad noble face, heavy jaw, thick straight eyebrows, narrow commanding eyes, full short black beard trimmed square",
+  "hair": "black topknot under a soft white silk cap tied beneath the chin, with a tall openwork gold ornament shaped like a bird wing standing on each side",
+  "outfit": "hip-length wrap jacket of cream silk patterned with even rows of small russet dots, broad black bands at collar, cuffs and hem, very wide cream trousers with the same russet dots gathered at the ankles, over the jacket a sleeveless coat of long narrow dark iron lamellar plates laced with red cord, black bear-fur shoulder cape, white leather belt with gold plaques, the front plaque a three-legged crow inside a sun disc, pointed black felt boots",
+  "weapon": "a great long-hafted battle axe with one broad plain fan-shaped iron blade and a red silk streamer",
+  "pose": "swinging the great axe round in a wide level arc with both hands, wide trousers billowing",
+  "colours": [
+   "#8d331c",
+   "#c28245",
+   "#332a23",
+   "#f8dbbe"
+  ],
+  "cell": {
+   "w": 893,
+   "h": 906,
+   "foot": [
+    0.4931,
+    0.9868
+   ],
+   "tall": 0.9426
+  }
+ },
+ "eulpaso": {
+  "name": "乙巴素",
+  "en": "Eul Paso",
+  "cm": 172,
+  "build": "lean, hardened by field work, upright",
+  "age": 63,
+  "face": "sun-browned wise old farmer face, deep crow's-feet, kind but firm eyes, high cheekbones, thin white moustache and a wispy white chin beard",
+  "hair": "white hair in a topknot under a small dark brown peaked silk cap tied under the chin, one slender upright bird feather on each side of it",
+  "outfit": "knee-length wrap coat of undyed oatmeal hemp with broad persimmon-brown bands at collar, cuffs and hem, wide straight sleeves, a long dark brown minister sash with a small bronze seal pouch, wide pleated oatmeal trousers, straw sandals over white cloth socks",
+  "weapon": "a plain long-handled iron farming hoe used like a walking staff, and a sheaf of ripe golden millet carried in the other arm",
+  "pose": "walking forward with a steady step, the hoe planted like a staff, millet and sleeves blowing in the wind",
+  "colours": [
+   "#a94d18",
+   "#372c23",
+   "#eed0b0"
+  ],
+  "cell": {
+   "w": 949,
+   "h": 950,
+   "foot": [
+    0.4725,
+    0.9874
+   ],
+   "tall": 0.9737
+  }
+ },
+ "himiko": {
+  "name": "卑弥呼",
+  "en": "Queen Himiko",
+  "cm": 160,
+  "build": "slender, very straight",
+  "age": 52,
+  "face": "still solemn Japanese face with dark far-seeing almond eyes, broad soft cheeks, faint lines of age, two small round cinnabar-red dots painted on each cheek",
+  "hair": "very long straight black hair with grey strands falling loose to the waist, a white mulberry-cloth headband with a diadem of thin bronze leaves and one green comma-shaped jade",
+  "outfit": "full-length simple white hemp robe with a round neck opening, belted with a red woven sash, over it a wide loose open mantle of soft sea-shell purple silk with a crimson brocade border, many strings of green comma-shaped jade beads and blue glass tube beads, white shell bracelets, soft cloth shoes",
+  "weapon": "a large round polished bronze mirror with finely cast rings on its back, and a leafy evergreen branch hung with strips of white cloth",
+  "pose": "holding the shining mirror high above her head in the right hand, sweeping the evergreen branch low with the left, mantle and long hair rising in the wind",
+  "colours": [
+   "#7f2e1e",
+   "#382a21",
+   "#b16c42",
+   "#9d837e",
+   "#504f2c",
+   "#eddbc9"
+  ],
+  "cell": {
+   "w": 885,
+   "h": 943,
+   "foot": [
+    0.4273,
+    0.9862
+   ],
+   "tall": 0.9056
+  }
+ },
+ "yamatotakeru": {
+  "name": "日本武尊",
+  "en": "Yamato Takeru",
+  "cm": 179,
+  "build": "slim, athletic, light on his feet",
+  "age": 27,
+  "face": "finely cut handsome young face, clear brave eyes with a trace of sadness, smooth chin",
+  "hair": "black hair parted in the middle and tied in a looped bundle beside each ear with red cords, a thin white headband",
+  "outfit": "indigo-blue hemp tunic and full indigo trousers tied below the knees with red cords, a short cuirass of lacquered wooden boards, black with carved red spirals and a row of red saw-tooth triangles, a short shoulder cape of white swan feathers, a necklace of three green curved jades, simple leather shoes",
+  "weapon": "one long straight iron sword with a plain bronze ring pommel",
+  "pose": "a low sweeping cut to the right with both hands on the hilt, blades of cut green grass whirling up around him",
+  "colours": [
+   "#c04d32",
+   "#383941",
+   "#ecbe99",
+   "#8d8640",
+   "#61574d",
+   "#6b6e87"
+  ],
+  "cell": {
+   "w": 906,
+   "h": 845,
+   "foot": [
+    0.463,
+    0.9858
+   ],
+   "tall": 0.9172
+  }
+ },
+ "kebineng": {
+  "name": "轲比能",
+  "en": "Kebineng",
+  "cm": 181,
+  "build": "broad, thick-necked, bow-legged rider",
+  "age": 42,
+  "face": "broad wind-burnt steppe face, high flat cheekbones, narrow steady hazel eyes, a once broken nose, drooping black moustache and short chin beard",
+  "hair": "forehead and sides of the head shaved, the long hair at the back in three thick black braids with gold rings, a gold browband with a small stag with branching antlers",
+  "outfit": "knee-length riding coat of camel-brown sheepskin with cream fleece edges closing on the left side, dark blue felt stag shapes sewn on chest and hem, a vest of dark iron lamellar plates, a grey wolf pelt across the shoulders, leather belt with a gold plaque showing three deer in a row, wide brown felt trousers, soft high boots tied at the knee",
+  "weapon": "a long iron-headed cavalry spear with a grey wolf tail hanging below the blade",
+  "pose": "turning in full stride, the spear thrust forward and upward in both hands, braids and wolf tail flying",
+  "colours": [
+   "#be7e44",
+   "#342a22",
+   "#f5e4d2"
+  ],
+  "cell": {
+   "w": 928,
+   "h": 918,
+   "foot": [
+    0.4725,
+    0.9869
+   ],
+   "tall": 0.8867
+  }
+ },
+ "caiyan": {
+  "name": "蔡琰",
+  "en": "Cai Yan (Wenji)",
+  "cm": 163,
+  "build": "slender",
+  "age": 30,
+  "face": "delicate oval face, gentle far-away eyes full of quiet sorrow, firm mouth",
+  "hair": "black hair in a low looped bun held by a plain white jade comb, long strands blown loose",
+  "outfit": "wrapped Han robe of pale apricot silk with a white inner collar and small plum-blossom embroidery at the hem, over it a long open russet steppe coat lined and edged with thick white fox fur, long cream sash with two small jade rings, soft felt boots",
+  "weapon": "a long narrow dark lacquered seven-string zither, one end scorched black by fire",
+  "pose": "walking against a snowy wind, the zither held upright against her left shoulder with the left arm, the right hand touching its strings, coat and sash streaming",
+  "colours": [
+   "#38251d",
+   "#95492d",
+   "#edaa83"
+  ],
+  "cell": {
+   "w": 847,
+   "h": 980,
+   "foot": [
+    0.47,
+    0.9878
+   ],
+   "tall": 0.9561
+  }
+ },
+ "amgoka": {
+  "name": "安归伽",
+  "en": "King Amgoka",
+  "cm": 176,
+  "build": "medium, dignified",
+  "age": 52,
+  "face": "broad dignified Central Asian face, light olive skin, strong cheekbones, narrow grey-green eyes, long brown moustache and a short pointed chin beard with grey in it, shaven cheeks",
+  "hair": "dark chestnut hair cut straight at the jaw, a tall round dark-blue brocade cap edged with fur, with a band of thin gold leaf and small turquoise stones",
+  "outfit": "knee-length madder-red wool caftan with long narrow sleeves, woven all over in straw yellow with pairs of facing goats and small pomegranate trees, worn over wool trousers embroidered with small yellow and green flowers in a lattice, turquoise sash, a small embroidered pouch, soft white felt boots with strips of gold leaf, a long cream felt cloak",
+  "weapon": "a tall wooden staff topped with a small bronze two-humped camel, and a plain wedge-shaped wooden letter tablet tied with string, its surface blank",
+  "pose": "giving a royal order, the staff planted upright in the left hand, the right hand holding the tablet out, cloak blowing",
+  "colours": [
+   "#882619",
+   "#be723e",
+   "#f0ddca",
+   "#433f37",
+   "#589b93"
+  ],
+  "cell": {
+   "w": 884,
+   "h": 990,
+   "foot": [
+    0.4871,
+    0.9879
+   ],
+   "tall": 0.9101
+  }
+ },
+ "sakara": {
+  "name": "萨迦罗",
+  "en": "Sakara",
+  "cm": 184,
+  "build": "lean, hard, long-armed horseman",
+  "age": 29,
+  "face": "long sunburnt freckled face, sharp nose, pale green eyes, short reddish-brown beard and long moustache",
+  "hair": "a very tall pointed white felt cap with ear flaps, set with small gold snow-leopard plaques, reddish hair showing below it",
+  "outfit": "waist-length armour of small overlapping iron and horn scales with a high stand-up collar, under it a rust-brown leather riding coat edged with gold triangles, moss-green trousers with a row of gold plaques down each seam, short soft boots with straps, a short white felt cape",
+  "weapon": "one long-handled war pick with a slim curved iron beak on one side and a small hammer head on the other, handle bound with gold wire",
+  "pose": "a leaping forward step, the war pick swung high over the shoulder in both hands",
+  "colours": [
+   "#57301d",
+   "#5d5746",
+   "#d3a36e",
+   "#f2e6d8"
+  ],
+  "cell": {
+   "w": 888,
+   "h": 963,
+   "foot": [
+    0.4572,
+    0.9875
+   ],
+   "tall": 0.9377
+  }
+ },
+ "trieu": {
+  "name": "赵氏贞",
+  "en": "Lady Triệu",
+  "cm": 171,
+  "build": "tall, strong, athletic",
+  "age": 22,
+  "face": "strong open young face, golden-brown skin, wide cheekbones, bold bright dark eyes, determined smile",
+  "hair": "thick black hair in a high bun wrapped in a yellow cloth turban with two white heron feathers",
+  "outfit": "golden-yellow long-sleeved tunic closed up to the neck, over it a round bronze breastplate embossed with a many-rayed star and a ring of flying herons, bronze shoulder plates, dark indigo knee-length wrap skirt over full-length indigo trousers, a red-brown woven sash, bronze bracelets, flat closed ivory-coloured slip-on clogs on bare feet",
+  "weapon": "one long elephant-rider spear: a shaft bound with red cord, a leaf-shaped bronze spearhead with a single curved hook at its base",
+  "pose": "charging forward to the right, looking ahead, the spear levelled in both hands as one straight unbroken line with its whole shaft and butt end visible in front of her body",
+  "colours": [
+   "#eeb337",
+   "#422918",
+   "#9c5c27",
+   "#4b4854",
+   "#817877",
+   "#b0a196"
+  ],
+  "cell": {
+   "w": 930,
+   "h": 961,
+   "foot": [
+    0.5182,
+    0.9875
+   ],
+   "tall": 0.9605
+  }
+ },
+ "fanshiman": {
+  "name": "范师蔓",
+  "en": "King Fan Shiman",
+  "cm": 183,
+  "build": "heavy, powerful, big-chested",
+  "age": 51,
+  "face": "dark brown skin, broad strong face, wide nose, full lips, large commanding eyes with laugh lines, thin curled moustache",
+  "hair": "thick tightly curled black hair with grey at the temples, a stepped gold crown-band with a sun disc, heavy gold ear-rings",
+  "outfit": "a wide coral-red cotton cloth with gold star-flowers wrapped from the waist to below the knees and tucked between the legs, a broad white cotton shawl with gold border covering the chest and left shoulder, wide gold belt with a conch-shell clasp, broad gold collar, gold armlets and anklets, leather sandals",
+  "weapon": "one broad leaf-shaped iron war sword that widens towards the tip, and a large round buffalo-hide shield with a gold sun boss",
+  "pose": "standing as if on the prow of a great ship, sword pointing out to sea in the right hand, shield on the left arm, shawl streaming",
+  "colours": [
+   "#dc6241",
+   "#dca368",
+   "#86462c",
+   "#faf0e7"
+  ],
+  "cell": {
+   "w": 884,
+   "h": 958,
+   "foot": [
+    0.5235,
+    0.9875
+   ],
+   "tall": 0.8904
+  }
+ },
+ "huvishka": {
+  "name": "胡维色迦",
+  "en": "Emperor Huvishka",
+  "cm": 175,
+  "build": "stout, heavy, slow and sure",
+  "age": 62,
+  "face": "heavy full face, light brown skin, deep-set heavy-lidded eyes, long nose, large ear-lobes with round ear-rings, thick grey moustache and bushy grey side whiskers, shaven chin",
+  "hair": "a high rounded jewelled cap-crown with a gold crescent on the front and two long ribbons tied behind",
+  "outfit": "heavy knee-length flaring pine-green wool coat with broad bands of pearls and gold rosettes down the front and round the hem, over a cream quilted tunic and baggy cream trousers, very large padded felt boots with straps, a long deep plum cloak clasped with two round gold brooches, jewelled collar",
+  "weapon": "a short heavy gold-banded royal mace in one hand and a small curved elephant goad in the other",
+  "pose": "massive royal stance with feet turned out, mace raised to the shoulder in the right hand, elephant goad held at the hip in the left, heavy coat and ribbons swinging",
+  "colours": [
+   "#ad8144",
+   "#653837",
+   "#f5dec0",
+   "#2c3322"
+  ],
+  "cell": {
+   "w": 875,
+   "h": 962,
+   "foot": [
+    0.5145,
+    0.9875
+   ],
+   "tall": 0.9636
+  }
+ },
+ "rudrabhuti": {
+  "name": "鲁德拉布提",
+  "en": "General Rudrabhuti",
+  "cm": 186,
+  "build": "tall, sinewy, wide shoulders",
+  "age": 38,
+  "face": "warm brown skin, lean hawk-like face, big black moustache curled up at the ends, strong bare chin, intense eyes",
+  "hair": "a large parrot-green cotton turban with a knot on one side and a gold brooch, gold hoop ear-rings",
+  "outfit": "quilted white cotton war coat to the mid-thigh with close sleeves, a harness of round bronze discs on the chest, a wide crimson sash, white cotton dhoti with a parrot-green and red border drawn up for riding, bronze shin guards, leather sandals, a long parrot-green shoulder cloth",
+  "weapon": "one long-handled iron war mace with a heavy ribbed melon-shaped head",
+  "pose": "front knee bent, the mace swung back over the right shoulder in both hands, turban end and shoulder cloth flying",
+  "colours": [
+   "#bc2c1a",
+   "#312b1a",
+   "#9b7140",
+   "#f3e5d8",
+   "#4c5d2b"
+  ],
+  "cell": {
+   "w": 855,
+   "h": 888,
+   "foot": [
+    0.5086,
+    0.9865
+   ],
+   "tall": 0.9381
+  }
+ },
+ "karikala": {
+  "name": "迦梨迦罗",
+  "en": "Karikala Chola",
+  "cm": 185,
+  "build": "athletic, supple, strong legs",
+  "age": 35,
+  "face": "deep dark brown skin, noble oval face, large shining eyes, strong straight nose, thick neat black moustache, confident half smile",
+  "hair": "long black hair tied in a high side knot, a gold diadem with a small leaping tiger, a garland of pale yellow blossoms round the knot",
+  "outfit": "pleated saffron-orange silk waist cloth to mid-calf with a black and gold tiger-stripe border, broad jewelled belt, breast armour of dark hardened leather with a gold tiger face, a wide black silk cloth over one shoulder, strings of white pearls, gold arm rings, a heavy gold hero's anklet on the right ankle, old dark burn scars on the left lower leg, bare feet",
+  "weapon": "one long war spear with a very large broad leaf-shaped steel blade and gold rings under it",
+  "pose": "the spear drawn back over the right shoulder ready to throw, left arm stretched forward, cloth and garland flying",
+  "colours": [
+   "#e66e23",
+   "#6f2d14",
+   "#3c362f",
+   "#e9bb70"
+  ],
+  "cell": {
+   "w": 933,
+   "h": 903,
+   "foot": [
+    0.4259,
+    0.9867
+   ],
+   "tall": 0.9247
+  }
+ },
+ "nagarjuna": {
+  "name": "龙树",
+  "en": "Nagarjuna",
+  "cm": 176,
+  "build": "lean, quiet, straight-backed",
+  "age": 58,
+  "face": "medium brown skin, calm face, high domed forehead, long ear-lobes, gentle half-closed eyes, faint smile, clean shaven",
+  "hair": "smoothly shaved head without any hat",
+  "outfit": "plain monk robes of brick-ochre cotton pieced from large rectangular panels, wrapped over the left shoulder and leaving the right arm free, dark maroon under-robe to the ankles, no jewellery, simple sandals",
+  "weapon": "a plain wooden walking staff with a carved lotus bud on top, and a long palm-leaf book whose narrow blank strips open like a fan",
+  "pose": "a quiet step forward, staff in the right hand, the palm-leaf book unfolding in the wind from the left hand, robe panels lifting",
+  "colours": [
+   "#ba502c",
+   "#4a3127",
+   "#e1b184"
+  ],
+  "cell": {
+   "w": 875,
+   "h": 969,
+   "foot": [
+    0.4494,
+    0.9876
+   ],
+   "tall": 0.9505
+  }
+ },
+ "ardashir": {
+  "name": "阿尔达希尔",
+  "en": "Ardashir I",
+  "cm": 187,
+  "build": "tall, proud, broad chest, rider",
+  "age": 44,
+  "face": "fair olive skin, proud eagle nose, large almond eyes, long black beard whose tip is drawn through a gold ring",
+  "hair": "a royal crown: a gold diadem of low steps with a large round globe of his own hair, bound in matt sky-blue gauze, standing on top, not a turban and not glass; masses of black ringlets at both sides of the head, long broad pleated ribbons flying behind",
+  "outfit": "polished steel mail with a breast harness of two crossed straps and two round gold clasps, sapphire-blue silk riding tunic patterned with white pearl roundels, wide thin pomegranate-red silk trousers fluttering in many folds, gold belt with ribbons, a cream cloak, soft shoes with ribbon ties",
+  "weapon": "one very long cavalry lance with a slim steel head and a pleated white ribbon below it",
+  "pose": "driving forward in a deep lunge, the great lance, longer than he is tall, held in both hands and rising from the lower left to the steel point at the upper right as one straight unbroken line, ribbons and trousers streaming",
+  "colours": [
+   "#3a261f",
+   "#c84033",
+   "#152342",
+   "#c97f50",
+   "#dab071",
+   "#f0e1d1"
+  ],
+  "cell": {
+   "w": 991,
+   "h": 954,
+   "foot": [
+    0.4058,
+    0.9853
+   ],
+   "tall": 0.9769
+  }
+ },
+ "kartir": {
+  "name": "卡尔提尔",
+  "en": "Kartir",
+  "cm": 172,
+  "build": "narrow, stiff, dry",
+  "age": 60,
+  "face": "smooth beardless strict face, olive skin, hollow cheeks, thin lips, piercing dark eyes",
+  "hair": "a tall rounded stiff white felt hat with one small black emblem of a pair of shears on its side, short grey curls over the ears",
+  "outfit": "long pure white linen robe with narrow sleeves and a hem border of small orange flames, a long ash-grey mantle, a white woven cord round the waist, one large pearl necklace, a white cloth veil hanging loose below the chin, soft white shoes",
+  "weapon": "a tall bronze staff whose top is a small fire bowl with a living orange flame, and a bundle of long thin twigs tied with cord",
+  "pose": "standing stern, the fire staff planted upright in the left hand, the bundle of twigs raised in the right, grey smoke and mantle drifting",
+  "colours": [
+   "#b48a55",
+   "#604425",
+   "#f2e6db"
+  ],
+  "cell": {
+   "w": 863,
+   "h": 938,
+   "foot": [
+    0.4685,
+    0.9861
+   ],
+   "tall": 0.9275
+  }
+ },
+ "shairum": {
+  "name": "沙伊鲁姆",
+  "en": "King Sha'irum Awtar",
+  "cm": 178,
+  "build": "lean, muscular, quick",
+  "age": 34,
+  "face": "bronze-brown skin, long lean face, deep black eyes, dense short black beard with a shaven upper lip",
+  "hair": "rows of tight black ringlets to the neck, a bronze browband with a crescent and a disc",
+  "outfit": "short-sleeved cream linen tunic, knee-length wrapped linen kilt in natural cream with a few narrow woven bands of terracotta and dark brown diamonds and long fringes, broad bronze-studded leather belt, a lion skin tied over the shoulders with the paws knotted on the chest, bronze chest plaque with a pair of ibex heads, laced sandals with leather leg straps",
+  "weapon": "one long straight iron sword and a small round hide shield with a bronze ibex-head boss",
+  "pose": "shield pushed forward on the left arm, the sword in the right hand drawn back for a cut, lion skin and fringes swinging",
+  "colours": [
+   "#3a2c22",
+   "#99653c",
+   "#eed5b8"
+  ],
+  "cell": {
+   "w": 1002,
+   "h": 980,
+   "foot": [
+    0.4465,
+    0.9878
+   ],
+   "tall": 0.8388
+  }
+ },
+ "bardaisan": {
+  "name": "巴戴桑",
+  "en": "Bardaisan",
+  "cm": 179,
+  "build": "slim, relaxed, fine hands",
+  "age": 48,
+  "face": "fair olive skin, clever humorous face, high forehead, bright brown eyes with one raised eyebrow, neat curly dark brown beard with a few grey hairs",
+  "hair": "a soft close wool cap of madder red with a rounded peak folded slightly forward and a white embroidered band, curly brown hair",
+  "outfit": "knee-length lavender-grey wool tunic with a broad embroidered band down the middle and round the hem in white and wine red, belted low, loose grey trousers with an embroidered stripe tucked into soft ankle boots, a long dusk-violet cloak pinned on the right shoulder by a round silver brooch",
+  "weapon": "one strongly curved recurve bow, and a quiver of arrows on the hip",
+  "pose": "bow held out low in the left hand, the right hand lifting an arrow from the quiver, looking calmly at a far target, cloak streaming",
+  "colours": [
+   "#3a2a2c",
+   "#7e626a",
+   "#b88574",
+   "#9c3e3b",
+   "#e3c7b7"
+  ]
+ },
+ "gadarat": {
+  "name": "加达拉特",
+  "en": "King Gadarat",
+  "cm": 183,
+  "build": "tall, slender, long-limbed, strong",
+  "age": 45,
+  "face": "deep brown skin, narrow fine-boned face, long straight nose, large calm eyes, short curled beard along the jaw",
+  "hair": "a close white headcloth tied behind in two ribbon ends, above it a gold tiara with upright points and a small disc and crescent, short tight curls",
+  "outfit": "long white cotton robe with a fringed hem and a broad woven border in malachite green and gold, a second white cotton mantle thrown over the left shoulder, a chest guard of layered bronze scales, gold arm bands and bracelets, a necklace of large gold beads, leather sandals",
+  "weapon": "one long spear with a broad leaf blade and a small round buffalo-hide shield with gold studs",
+  "pose": "advancing, the spear held low and forward in the right hand, the shield on the left arm, white mantle billowing",
+  "colours": [
+   "#f4e6d8",
+   "#8a6131",
+   "#37281b",
+   "#e8c061",
+   "#5b5847"
+  ],
+  "cell": {
+   "w": 920,
+   "h": 981,
+   "foot": [
+    0.469,
+    0.9878
+   ],
+   "tall": 0.8869
+  }
+ },
+ "amanikhalika": {
+  "name": "阿曼哈利卡",
+  "en": "Kandake Amanikhalika",
+  "cm": 172,
+  "build": "heavy-set, strong, majestic",
+  "age": 56,
+  "face": "very dark brown skin, full majestic face, broad cheekbones, strong chin, proud heavy-lidded eyes, three fine vertical lines on each cheek",
+  "hair": "close-cropped grey-black curls under a smooth gold cap with two small rearing cobras at the brow and two ribbons behind, large round gold ear-rings",
+  "outfit": "long finely pleated white linen robe to the ankles with a fringed edge, a broad carnelian-red sash passing over the right shoulder, a thick cord with large tassels, a wide collar of carnelian, lapis-blue and gold beads, gold armlets and broad bracelets, a long carnelian-red mantle, gold sandals",
+  "weapon": "a tall ebony staff topped with a golden lion head",
+  "pose": "advancing like a queen on a temple relief, the staff planted forward in the left hand, the right arm raised in command, mantle and tassels swinging",
+  "colours": [
+   "#c6492b",
+   "#aa6e43",
+   "#3a251d",
+   "#e1b874",
+   "#f9eee3"
+  ],
+  "cell": {
+   "w": 957,
+   "h": 994,
+   "foot": [
+    0.4575,
+    0.9879
+   ],
+   "tall": 0.9316
+  }
+ },
+ "severus": {
+  "name": "塞维鲁",
+  "en": "Septimius Severus",
+  "cm": 176,
+  "build": "compact, sturdy, soldierly",
+  "age": 47,
+  "face": "olive-brown skin, square strong face, watchful tired eyes, thick curly greying dark beard divided into two points",
+  "hair": "curly greying dark hair with four short locks falling on the forehead, a gold laurel wreath",
+  "outfit": "muscled silver cuirass with an embossed gold gorgon head and two griffins, white leather strips with gold fringe at shoulders and waist, white tunic, a red-purple general's cloak pinned on the left shoulder, a purple sash knotted round the cuirass, red-brown laced open boots with small lion heads",
+  "weapon": "one straight Roman long sword with a ribbed ivory grip, a round ivory pommel and a short gold guard",
+  "pose": "addressing his army, the left arm stretched out with open hand, the sword held low in the right hand, cloak swinging wide",
+  "colours": [
+   "#392925",
+   "#aa7e4b",
+   "#973a3e",
+   "#f3e7da",
+   "#a46e88"
+  ],
+  "cell": {
+   "w": 995,
+   "h": 987,
+   "foot": [
+    0.4508,
+    0.9878
+   ],
+   "tall": 0.8987
+  }
+ },
+ "zenobia": {
+  "name": "芝诺比娅",
+  "en": "Zenobia",
+  "cm": 169,
+  "build": "slim, strong, rider",
+  "age": 31,
+  "face": "warm light-brown skin, striking oval face, large very dark eyes lined with kohl, straight nose, determined mouth",
+  "hair": "black braids wound under a tall folded peacock-teal turban with a jewelled gold band and hanging chains of pearls, a short white veil blowing behind",
+  "outfit": "high-necked long-sleeved tunic of peacock-teal silk with copper-rose vine-scroll embroidery, a fine gilded scale-armour vest over it, wide copper-rose riding trousers with embroidered bands, a round gold brooch with small hanging chains on the left shoulder, a long teal cloak with copper-rose lining, soft boots",
+  "weapon": "one long straight cavalry sword with a pearl-set hilt",
+  "pose": "riding out at the head of her army on foot, sword raised high and forward in the right hand, left hand holding back the cloak, veil streaming",
+  "colours": [
+   "#74462e",
+   "#be6e52",
+   "#293b34",
+   "#6a6d63",
+   "#8c847a",
+   "#f4eae2"
+  ],
+  "cell": {
+   "w": 1005,
+   "h": 965,
+   "foot": [
+    0.4167,
+    0.9865
+   ],
+   "tall": 0.915
+  }
+ },
+ "fionn": {
+  "name": "芬恩",
+  "en": "Fionn mac Cumhaill",
+  "cm": 190,
+  "build": "tall, long-legged, runner and hunter",
+  "age": 33,
+  "face": "fair freckled skin, open bold face, clear blue-grey eyes, short golden beard and long moustache",
+  "hair": "long pale golden hair with two thin braids at the temples",
+  "outfit": "cream linen shirt to the knee with a red woven edge, a hardened leather chest guard with bronze spirals, a large checked wool cloak in heather purple and moss green fastened with a big bronze ring-brooch, broad leather belt, close brown wool trousers, laced leather shoes, a twisted gold neck ring",
+  "weapon": "one long ash-wood spear with a broad blue-grey iron leaf blade fixed by bronze rings",
+  "pose": "bounding forward, the spear held low in both hands as one straight unbroken line, golden hair and checked cloak flying",
+  "colours": [
+   "#855b38",
+   "#cb8c65",
+   "#f7e0c4",
+   "#956675"
+  ],
+  "cell": {
+   "w": 913,
+   "h": 900,
+   "foot": [
+    0.4887,
+    0.9867
+   ],
+   "tall": 0.8233
+  }
+ },
+ "waluburg": {
+  "name": "瓦卢布尔格",
+  "en": "Waluburg",
+  "cm": 168,
+  "build": "tall, spare, unbent",
+  "age": 61,
+  "face": "pale lined face, high cheekbones, very light grey eyes that look far away, strong nose, quiet mouth",
+  "hair": "one very long ash-silver braid, loose strands in the wind, a narrow blue and white woven headband",
+  "outfit": "ankle-length pale flax linen dress fastened at both shoulders by bronze brooches over a long-sleeved white under-dress, strings of raw amber beads between the brooches, a bronze chain belt with small hanging charms, a wide woad-blue wool mantle with a fine twill pattern and long fringes, a grey sheepskin collar, bare feet",
+  "weapon": "a tall peeled ash-wood staff with a bundle of herbs and two grey feathers tied near the top, and a handful of small cut twigs",
+  "pose": "casting the twigs into the wind with the right hand, the staff planted in the left, mantle and braid streaming",
+  "colours": [
+   "#2e4963",
+   "#e5ccb5",
+   "#534a40",
+   "#947e69"
+  ],
+  "cell": {
+   "w": 902,
+   "h": 928,
+   "foot": [
+    0.4693,
+    0.986
+   ],
+   "tall": 0.9774
+  }
+ }
+}
