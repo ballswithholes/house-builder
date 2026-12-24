@@ -20,7 +20,7 @@
   // ---- loading. Figures and pictures are only fetched when a battle needs them
   const ROOT = window.BP_ROOT || '../../../', wait = {};       // the game's own folders: vendor, js, art, fonts
   BP.root = ROOT;
-  BP.script = url => wait[url] || (wait[url] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = url; s.onload = ok; s.onerror = () => { delete wait[url]; no(new Error('missing ' + url)); }; document.head.appendChild(s); }));
+  BP.script = u0 => { const url = window.BP_PACK ? window.BP_PACK(u0) : u0; return wait[url] || (wait[url] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = url; s.onload = ok; s.onerror = () => { delete wait[url]; no(new Error('missing ' + url)); }; document.head.appendChild(s); })); };
   BP.figs = {}; BP.poses = {}; BP.sheets = {}; BP.arms = {};
   BP.fig = (id, tex, weap, m) => { m.id = id; m.tex = tex; m.weap = weap; BP.figs[id] = m; };
   BP.pose = (id, kind, tex, m) => { m.tex = tex; BP.poses[id + (kind === 'ride' ? '-ride' : '')] = m; };

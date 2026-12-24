@@ -70,7 +70,7 @@
   ];
   BP.WHO = {}; for (const a of P) BP.WHO[a[0]] = { id: a[0], zh: a[1], en: a[2], set: a[3], war: a[4], int: a[5], pol: a[6], rare: a[7], role: a[8], arm: a[9], sig: a[10], sigEn: a[11], sigZh: a[12], traits: a[13] };
   BP.IDS = P.map(a => a[0]); BP.nm = id => (BP.lang === 'zh' ? BP.WHO[id].zh : BP.WHO[id].en); BP.short = id => { const n = BP.nm(id); return BP.lang === 'zh' ? n : n.replace(/ mac Cumhaill| Awtar|Septimius | Thi Trinh| I$/g, ''); };
-  BP.face = (id, big) => BP.root + 'art/ch/' + id + (big ? '-f.webp' : '-s.webp');
+  BP.face = (id, big) => !big && window.BP_PICS && window.BP_PICS['s/' + id] || BP.root + 'art/ch/' + id + (big ? '-f.webp' : '-s.webp');
   /** One officer for the rules. o: { lv, troops, leader, gear, arm, auto, tr } */
   BP.off = (id, o) => { o = o || {}; const w = BP.WHO[id], K = SG.BattleKits.KITS[id]; return { key: K ? id : undefined, name: id, war: w.war, int: w.int, pol: w.pol, lv: o.lv || 5, troops: o.troops || 6000, training: o.tr || 80, arm: o.arm || w.arm || (K && K.arm) || 'inf', role: w.role || undefined, traits: w.traits, sig: w.sig || undefined, sigName: w.sigEn, leader: !!o.leader, gear: o.gear, auto: o.auto === undefined ? 1 : o.auto, at: o.at, stance: o.stance }; };
   BP.armOf = id => { const w = BP.WHO[id], K = SG.BattleKits.KITS[id]; return w.arm || (K && K.arm) || 'inf'; };
