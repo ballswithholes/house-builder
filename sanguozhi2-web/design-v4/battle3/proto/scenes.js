@@ -20,7 +20,7 @@
   BP.play = (o, x) => { const S = BP.make(o); return BP.battle(Object.assign({ S, who: cast(S), sets: [BP.WHO[o.A[0]].set, BP.WHO[o.B[0]].set], season: o.season || 0, plan: o.map ? BP.MAPS[o.map] : null, side: o.side || 0, diff: o.diff || 'normal', noDrums: o.noDrums, flag: (o.side || 0) === 1 ? 0x2a8f74 : 0xb53424, level: o.city && o.city.wall }, x)); };
 
   // ================================================================ short lessons ==
-  const go = b => b.mode === 'turn' && b.ses.paused, first = b => b.own.find(u => u.on && u.ult >= 100), foe = (b, u) => b.near(u);
+  const go = b => b.mode === 'turn' && b.ses.paused, first = b => b.own.find(u => u.on && u.ult >= 100), foe = (b, u) => b.prey(u);
   const LEARN1 = () => [
     { text: L('Drag Zhao Yun onto an enemy', '把赵云拖到敌人身上'), hand: b => { const u = b.own[0], e = foe(b, u); return e && b.pathHand(u.id, e.id); }, done: ['order', 'advice', 'go'] },
     { if: b => go(b), text: L('No idea? Ask your strategist', '没主意？问问军师'), hand: b => [b.atEl(b.E.adv)], done: ['advice', 'go'], max: 14 },
@@ -31,7 +31,7 @@
     { if: b => b.mode === 'rt' && b.stat.sw > 0, text: L('Now nothing waits. Space pauses', '现在战斗不会等人，空格可暂停'), sub: L('The eye shows it from above, close or behind your general', '眼睛按钮：全景、近景、主将身后'), max: 6 }
   ];
   const LEARN2 = () => [
-    { text: L('▲ strong, ▼ weak: choose who fights whom', '▲ 克制，▼ 被克：挑好对手'), sub: L('Drag a general and look at the enemies', '拖住武将，看敌人头上的记号'), done: 'order', max: 14 },
+    { text: L('▲ good match, ▼ bad match: choose who fights whom', '▲ 克制，▼ 被克：挑好对手'), sub: L('Drag a general and look at the enemies', '拖住武将，看敌人头上的记号'), done: 'order', max: 14 },
     { if: b => b.S.tick > 60 && b.S.units.some(u => u.on && u.side !== b.side && u.tg >= 0), text: L('Hit someone who is already fighting', '攻击正在交战的敌人'), sub: L('From behind it hurts 40 % more', '从背后打，伤害多四成'), done: 'order', max: 10 },
     { if: b => C.planReady(b.S, b.side, 0), stop: 1, text: L('Your pouch is ready. Open it!', '锦囊可用了，打开它！'), hand: b => [b.pop ? b.atEl(b.pop.querySelector('.btn')) : b.atEl(b.E.pouch)], done: 'plan', max: 40 },
     { if: b => b.own.some(u => u.on && C.breath(u) === 0), text: L('Out of breath: pull them back', '气力不济：让他们撤下来'), sub: L('Tap the general, then the gourd', '点武将，再点葫芦'), hand: b => { const u = b.own.find(q => q.on && C.breath(q) === 0); if (!u) return null; if (b.sel !== u.id) { const c = b.E.gc.find(q => q.u === u); return [b.atEl(c.e.querySelector('.pt'))]; } return b.E.skill.children[3] ? [b.atEl(b.E.skill.children[3])] : null; }, done: 'order', max: 12 }
