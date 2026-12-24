@@ -4,9 +4,9 @@
    Node only, changes nothing in the game. It reads the game's own six starts (cities, roads, rulers, officers, pacts and the
    difficulty step of every ruler) through tests/v4-load.js, the constants from data/balance.json, the goods from data/cities.json.
 
-   node sim.js                 all tables, about 45 minutes on two free cores; writes results.json
+   node sim.js                 all tables, about 70 minutes on two cores; writes results.json
    node sim.js quick           the ladder, the styles and the starts with few campaigns, under 2 minutes
-   node sim.js ladder|tests|fixes|starts|world      one group (keeps the others in results.json)
+   node sim.js ladder|tests|decisions|fixes|starts|world      one group (keeps the others in results.json)
    node sim.js one trader careful c190 liubiao 7           one campaign as a diary (style, player, start, ruler, seed)
    Options: --seeds 6   --from 2000 (other random numbers than those used while tuning)   --years 25   --jobs 2
 

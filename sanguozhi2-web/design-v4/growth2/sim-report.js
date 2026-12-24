@@ -7,15 +7,19 @@ const S = require('./sim.js'), { mean, median } = S;
 // 36 rulers that cover every start and every difficulty step
 const SAMPLE = { c190: 'liubei taoqian cao sunjian liubiao mateng zhanglu kongrong gongsun dong', c200: 'liubei cao sunjian mateng zhanglu', c208: 'liubei sunjian cao hanxuan mateng', c221: 'liubei sunjian gaoding', c257: 'liubei zhugedan', world: 'liubiao goguryeo yamatai kushan parthia aksum xiongnu osroene marcomanni shixie cao' };
 const LIST = Object.entries(SAMPLE).flatMap(([sc, l]) => l.split(' ').map(p => [sc, p]));
-const QUICK = [0, 2, 3, 6, 8, 10, 13, 15, 18, 20, 23, 26, 28, 31].map(i => LIST[i]);
+const QUICK = [0, 2, 6, 10, 13, 15, 18, 20, 23, 28, 31].map(i => LIST[i]);
 const STY = ['conqueror', 'trader', 'scholar', 'diplomat', 'mixed'], SKILL = ['idle', 'random', 'casual', 'careful', 'expert'];
+
+// one kind of decision made at random while everything else is played as usual: which method of Campaign decides it
+const KINDS = { 'who holds which post': ['jobs'], 'buildings and callings': ['build', 'planCity'], 'trade routes': ['vans'], techniques: ['research'], diplomacy: ['envoys'], 'troops and spending': ['army', 'spend', 'works', 'settle'], 'when and whom to attack': ['war'], 'skill in battle': ['tactics'], 'choice of road and preparing the trial': ['victory'] };
+function guess(methods) { const P = S.Campaign.prototype, old = {}; for (const m of methods) { const o = old[m] = P[m]; P[m] = function (f, ...a) { if (!f.me) return o.call(this, f, ...a); const k = f.k; f.k = 1; try { return o.call(this, f, ...a); } finally { f.k = k; } }; } return () => Object.assign(P, old); }
 
 const won = r => !!r.how && r.how !== 'destroyed' && r.how !== 'lost';
 function play(a) {
-  const out = []; for (const [sc, player] of a.list) for (let s = 1; s <= a.seeds; s++) {
+  const undo = a.guess ? guess(KINDS[a.guess]) : null; const out = []; for (const [sc, player] of a.list) for (let s = 1; s <= a.seeds; s++) {
     const c = new S.Campaign({ sc, player, style: a.style, skill: a.skill, seed: a.from + s, years: a.years, full: a.full, ...a.opt }).run(), P = c.P;
     out.push({ sc, player, step: P.step, how: c.end ? c.end.how : null, t: c.end ? c.end.t / 12 : null, y: c.years.map(y => y && { inc: y.inc, trade: y.trade, men: y.men, reach: y.reach, cities: y.cities, pile: y.pile, over: y.over, same: y.same, tech: y.tech }), alive: c.world.map(w => w.alive), closed: c.closed.size, tests: P.st.tests, fail: P.st.fail, trips: c.tripMon ? c.tripSum / c.tripMon : null, exile: P.exile });
-  } return out;
+  } if (undo) undo(); return out;
 }
 if (process.argv[2] === '--child') process.on('message', a => process.send(play(a)));
 
@@ -53,6 +57,10 @@ async function main(argv) {
     // trip profit against own judgement, ruler by ruler, with its error
     T.forEach((t, i) => { const base = out[T.findIndex(x => x[1] === t[1])], by = l => { const m = {}; for (const q of l) if (q.trips !== null) (m[q.sc + q.player] = m[q.sc + q.player] || []).push(q.trips); return m; }, a = by(out[i]), b = by(base), d = Object.keys(b).filter(k => a[k]).map(k => mean(a[k]) - mean(b[k])), m = mean(d), z = mean(base.map(q => q.trips).filter(x => x !== null)); Object.assign(R.tests[t[0]], { tripDiff: f1(100 * m / z), tripDiffErr: f1(100 * Math.sqrt(mean(d.map(x => (x - m) ** 2)) / d.length) / z) }); }); table('Tests: can one trick win, does the helper play the game', Object.fromEntries(Object.entries(R.tests).map(([k, r]) => [k, { win: r.win, err: r.err, destroyed: r.destroyed, year: r.year, income10: r.income10, trip: r.trip, 'trip against own %': r.tripDiff, '±': r.tripDiffErr, n: r.n }])));
   }
+  if (want('decisions')) {
+    const K = [null, ...Object.keys(KINDS)], cells = K.flatMap(k => STY.map(st => [k, st])), out = await batch(cells.map(([k, st]) => ({ ...J(st, 'careful', 2), guess: k })), o, 'decisions'); R.decisions = {};
+    for (const k of K) { const x = row(out.filter((_, i) => cells[i][0] === k).flat()); R.decisions[k || 'nothing: careful throughout'] = { win: x.win, err: x.err, destroyed: x.destroyed, year: x.year, income10: x.income10, n: x.n }; } table('What each kind of decision is worth: careful play, but this one is made at random', R.decisions);
+  }
   if (want('fixes')) {
     const F = [['everything as designed', {}], ['cities all alike (no stars)', { fit: 1 }], ['no supply lines', { line: 1 }], ['no insights', { insight: 1 }], ['no good judgement', { star: 1 }], ['no two hands', { hands: 1 }], ['no tests in the Year of Trial', { tests: 1 }], ['old taxes', { tax: 1 }], ['all of these', { fit: 1, line: 1, insight: 1, star: 1, hands: 1, tests: 1, tax: 1 }]];
     const FS = ['conqueror', 'trader', 'mixed'], SK = ['random', 'careful'], cells = F.flatMap(f => SK.flatMap(sk => FS.map(st => [f, sk, st]))), out = await batch(cells.map(([f, sk, st]) => J(st, sk, 1, { off: f[1] }, list, false)), o, 'fixes'); R.fixes = {};
@@ -62,6 +70,7 @@ async function main(argv) {
     const l = Object.keys(S.STARTS).flatMap(sc => S.start(sc).factions.map(f => [sc, f.key])), out = await batch(STY.map(st => J(st, 'careful', 2, {}, l, false)), o, 'every ruler'); R.rulers = {}; const flat = out.flat();
     for (const [sc, p] of l) { const x = flat.filter(r => r.sc === sc && r.player === p), best = STY.map((st, i) => [st, pc(out[i].filter(r => r.sc === sc && r.player === p))]).sort((a, b) => b[1] - a[1])[0]; (R.rulers[sc] = R.rulers[sc] || {})[p] = { step: x[0].step, win: f1(pc(x)), best: best[0], bestWin: f1(best[1]) }; }
     const rows = {}; for (const sc in R.rulers) for (let s = 1; s <= 5; s++) { const v = Object.values(R.rulers[sc]).filter(r => r.step === s); if (v.length) rows[`${sc} step ${s}`] = { rulers: v.length, win: f1(mean(v.map(r => r.win))), lowest: Math.min(...v.map(r => r.win)), highest: Math.max(...v.map(r => r.win)), 'best style of the weakest': Math.min(...v.map(r => r.bestWin)) }; }
+    R.rulerStyles = Object.fromEntries(STY.map((st, i) => [st, { win: f1(pc(out[i])), err: f1(se(out[i])), year: f1(median(out[i].filter(won).map(r => r.t))) }])); console.table(R.rulerStyles);
     R.rulerSummary = rows; const never = Object.entries(R.rulers).flatMap(([sc, g]) => Object.entries(g).filter(([, r]) => r.win === 0).map(([p]) => `${sc} ${p}`)); R.neverWon = never; table('Every ruler, careful player, ten campaigns each', rows); console.log('never won in ten:', never.join(', ') || 'nobody');
   }
   if (want('world')) {
