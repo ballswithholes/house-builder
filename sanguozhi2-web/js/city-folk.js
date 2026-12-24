@@ -8,16 +8,16 @@
    ========================================================================== */
 (function () {
   const SG = window.SG; if (!SG || typeof THREE === 'undefined') return;
-  const MAX = 1200, P = new Float32Array(MAX * 12), Q = new Float32Array(MAX * 12);      // 每角：位置 3；取图 2 + 浓淡 1
+  const MAX = 1200, P = new Float32Array(MAX * 12), Q = new Float32Array(MAX * 16), NEAR = 0.055;      // 每角：位置 3；取图 2 + 浓淡 1 + 比画面略靠前多少 1
   let S = null, A = null, geo = null, mat = null, n = 0, RC = null, W = 2048, Hh = 1024, M = null, R = [1, 0, 0], Up = [0, 1, 0];
-  const cache = {}, B = [0, 0, 0]; let bx = 0, by = 0, bz = 1, gx = 0, gy = 0;
+  const cache = {}, B = [0, 0, 0]; let bx = 0, by = 0, bz = 1, gx = 0, gy = 0, fore = NEAR;
   const F = () => A.F, clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
   function mesh(state, api) {
     S = state; A = api; geo = new THREE.BufferGeometry();
     const I = new Uint16Array(MAX * 6); for (let i = 0; i < MAX; i++) I.set([0, 1, 2, 2, 1, 3].map(k => k + i * 4), i * 6);
-    geo.setAttribute('position', new THREE.BufferAttribute(P, 3).setUsage(THREE.DynamicDrawUsage)); geo.setAttribute('q', new THREE.BufferAttribute(Q, 3).setUsage(THREE.DynamicDrawUsage)); geo.setIndex(new THREE.BufferAttribute(I, 1));
-    mat = SG.Land.shader('attribute vec3 q; varying vec3 vQ, vW; void main() { vQ = q; vW = position; gl_Position = projectionMatrix * viewMatrix * vec4( position, 1.0 ); vec4 n = projectionMatrix * viewMatrix * vec4( mix( position, cameraPosition, 0.055 ), 1.0 ); gl_Position.z = n.z / n.w * gl_Position.w; }', `
+    geo.setAttribute('position', new THREE.BufferAttribute(P, 3).setUsage(THREE.DynamicDrawUsage)); geo.setAttribute('q', new THREE.BufferAttribute(Q, 4).setUsage(THREE.DynamicDrawUsage)); geo.setIndex(new THREE.BufferAttribute(I, 1));
+    mat = SG.Land.shader('attribute vec4 q; varying vec3 vQ, vW; void main() { vQ = q.xyz; vW = position; gl_Position = projectionMatrix * viewMatrix * vec4( position, 1.0 ); vec4 n = projectionMatrix * viewMatrix * vec4( mix( position, cameraPosition, q.w ), 1.0 ); gl_Position.z = n.z / n.w * gl_Position.w; }', `
 varying vec3 vQ, vW; uniform sampler2D tA; uniform vec3 tint;
 void main() { vec4 c = texture2D( tA, vQ.xy ) * vQ.z; if ( c.a < 0.02 ) discard; gl_FragColor = vec4( pmFar( c.rgb / max( c.a, 0.01 ) * pmTint * tint, vW ) * c.a, c.a ); }`, Object.assign({}, SG.Land.BLEND), { tA: { value: null }, tint: { value: new THREE.Vector3(1, 1, 1) } });
     const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; m.renderOrder = 2; m.name = 'Folk'; return m;
@@ -37,7 +37,7 @@ void main() { vec4 c = texture2D( tA, vQ.xy ) * vQ.z; if ( c.a < 0.02 ) discard;
   function piece(x0, y0, x1, y1, a, c, b, e, al, k0 = 0) {
     if (n >= MAX || al < 0.01) return; const o = n * 12, X0 = (x0 - bx) * gx, X1 = (x1 - bx) * gx, Y0 = (by - y0) * gy, Y1 = (by - y1) * gy, K = k0 * gx; n++;
     const c4 = [[X0 + K, Y0, a, c], [X1 + K, Y0, b, c], [X0, Y1, a, e], [X1, Y1, b, e]];
-    for (let i = 0; i < 4; i++) { const [x, y, u, v] = c4[i], q = o + i * 3; P[q] = B[0] + R[0] * x + Up[0] * y; P[q + 1] = B[1] + R[1] * x + Up[1] * y; P[q + 2] = B[2] + R[2] * x + Up[2] * y; Q[q] = u / W; Q[q + 1] = v / Hh; Q[q + 2] = al; }
+    for (let i = 0; i < 4; i++) { const [x, y, u, v] = c4[i], q = o + i * 3, e4 = (o / 3 + i) * 4; P[q] = B[0] + R[0] * x + Up[0] * y; P[q + 1] = B[1] + R[1] * x + Up[1] * y; P[q + 2] = B[2] + R[2] * x + Up[2] * y; Q[e4] = u / W; Q[e4 + 1] = v / Hh; Q[e4 + 2] = al; Q[e4 + 3] = fore; }
   }
   /** 贴一张：脚在 (x, y)，h = 身高；f 朝向。 */
   function put(x, y, h, name, al = 1, f = 1, sk = 0) {
@@ -69,12 +69,44 @@ void main() { vec4 c = texture2D( tA, vQ.xy ) * vQ.z; if ( c.a < 0.02 ) discard;
   /** 来回走：[x, y, 朝向, 离两端多远]。 */
   function along(r, s) { const T = r.T; s = ((s % (2 * T)) + 2 * T) % (2 * T); const bk = s > T; if (bk) s = 2 * T - s; const p = on(r, s), q = on(r, s + 0.7), o = on(r, s - 0.7); return [p[0], p[1], (q[0] - o[0] < 0) !== bk ? -1 : 1, Math.min(s, T - s)]; }
 
+  // 一条路分五道走，每一道先沿途量好脚下多远（抹平）。画里的深浅难免有毛刺，在街上不许把人吞掉；
+  // 只有走到树后（TREES 标好的几段）才真的被挡住，再从另一头走出来
+  const DS = 0.25;
+  function lane(r, w, j) {
+    const L = r.lane || (r.lane = {}); if (L[j]) return L[j];
+    const N = Math.ceil(r.T / DS) + 1, F32 = () => new Float32Array(N), X = F32(), Y = F32(), z0 = F32(), Z = F32(), al = F32(), bias = F32(), o = (j - 2) / 2, tree = (r.trees || []).map(a => a.map(v => v / DS)), seen = i => { let k = 0; for (const [a, b] of tree) k = Math.max(k, Math.min(1, (i - a) / 3 + 1, (b - i) / 3 + 1)); return clamp(k, 0, 1); };
+    for (let i = 0; i < N; i++) { const p = on(r, i * DS), k = tall(A.plane(p[1] / 100)); X[i] = p[0] + o * 0.22 * w * k; Y[i] = p[1] + o * 0.30 * w * k; z0[i] = seen(i) ? 0 : ground(X[i], Y[i]) / A.plane(Y[i] / 100); }
+    const all = Array.from(z0).filter(v => v).sort((x, y) => x - y), md = all[all.length >> 1] || 0.985;
+    for (let i = 0; i < N; i++) { let a = md * 4, b = 4; for (let q = -16; q <= 16; q++) { const v = z0[clamp(i + q, 0, N - 1)], g = 17 - Math.abs(q); if (v) { a += v * g; b += g; } } Z[i] = a / b * A.plane(Y[i] / 100); }
+    for (let i = 0; i < N; i++) {
+      const k = seen(i), h = tall(Z[i]), lim = Z[i] * (1 - (bias[i] = NEAR + (1 - k) * 0.2)); let c = 0; al[i] = 1; if (!k) continue;
+      for (let a = -1; a <= 1; a++) for (let b = 0; b < 5; b++) if (A.depth(X[i] + a * h * 0.13, Y[i] - h * (0.12 + b * 0.19)) < lim) c++; al[i] = 1 - k * clamp((c / 15 - 0.75) / 0.2, 0, 1);
+    }
+    for (let g = 0; g < 2; g++) { const B0 = al.slice(); for (let i = 0; i < N; i++) al[i] = (B0[Math.max(0, i - 1)] + B0[i] * 2 + B0[Math.min(N - 1, i + 1)]) / 4; }
+    return (L[j] = { X, Y, Z, al, bias, N });
+  }
+  const mix = (a, i, f) => a[i] + (a[i + 1] - a[i]) * f;
+  /** 走在第 j 道、离起点 s 处的人。 */
+  function walk(w, j, s, f) { const L = lane(w.r, w.w || 1, j), q = clamp(s / DS, 0, L.N - 1.001), i = q | 0, g = q - i, x = mix(L.X, i, g), y = mix(L.Y, i, g), z = mix(L.Z, i, g), a = mix(L.al, i, g), b = mix(L.bias, i, g); if (a > 0.01) add(z, () => { foot(x, y, z); fore = b; f(x, y, tall(z), a); fore = NEAR; }); }
+  /** 各走各的一段路，到头歇一歇再回身，不会凭空不见：[离起点, 朝向, 在走吗]。 */
+  function stroll(r, c, v, t) {
+    const m = Math.min(7, r.T * 0.3) * (r.end ? 0.5 : 1), a = (c.p * 7.13 % 1) * m, T = Math.max(0.5, Math.min(r.T, r.end || 1e9) - a - (c.p * 3.71 % 1) * m), rest = (1.5 + (c.p * 5.3 % 1) * 3) * v, P2 = 2 * (T + rest), u = (((c.s + t * v) % P2) + P2) % P2, bk = u >= T + rest, q = bk ? u - T - rest : u, s = a + (bk ? T - Math.min(q, T) : Math.min(q, T)), p = on(r, s + 0.7), o = on(r, s - 0.7);
+    return [s, (p[0] - o[0] < 0) !== bk ? -1 : 1, q < T];
+  }
+
   // ---------------------------------------------------------------- 标好的地方 --
-  const plans = {};
+  const plans = {}, TREES = { 1: { 0: [[16.0, 20.2]], 3: [[0.4, 3.8], [4.4, 6.6], [7.4, 9.8], [11.2, 14.2]] }, 2: { 3: [[0.4, 3.9], [4.8, 6.9], [7.9, 10.0], [11.4, 14.6]] }, 3: { 3: [[0.4, 4.0], [4.7, 6.9], [7.8, 10.0], [11.4, 14.6]] } }, STOP = { 2: 11.4, 3: 10.8 };      // 十二种城同一布局：哪几段路在树后；县城、都会的西巷走到花丛前为止
+  const weigh = L => { const T = L.reduce((a, w) => a + Math.min(w.r.T, w.r.end || 1e9) * w.k, 0); let c = 0; for (const w of L) { c += Math.min(w.r.T, w.r.end || 1e9) * w.k / T; w.c = c; } return L; };
+  /** 眼下这座城的路与活计：哪一处先升了级，画上那一处已是下一幅的样子，路也跟着用下一幅的。 */
+  function today() {
+    const g = k => S.G[A.KEY.indexOf(k)] >= 1 && S.st < 3 ? 1 : 0, a = plan(S.set + S.st), b = plan(S.set + Math.min(3, S.st + 1)), on1 = ['farm', 'trade', 'recruit', 'train', 'build', 'smith'].map(g), id = S.set + S.st + on1.join(''); if (plans[id]) return plans[id]; if (!on1.includes(1) || !b.walls || !a.walls) return a;
+    const [f, , r, t, w, z] = on1.map(v => (v ? b : a)), way = [t, z, on1[1] || on1[2] ? b : a, a].map((p, i) => p.ways[i]).filter(Boolean).map(w1 => Object.assign({}, w1));
+    return (plans[id] = Object.assign({}, a, { ways: weigh(way), wide: way.filter(q => q.big), field: f.field, yard: r.yard, court: r.court, drill: t.drill, walls: w.walls, post: w.post, bell: z.bell, fire: z.fire, chim: z.chim, smith: z.smith }));
+  }
   function plan(k) {
     if (plans[k]) return plans[k]; const m = (SG.CityMarks || {})[k] || (SG.CityMarks || {})['c' + k.slice(-1)]; if (!m) return (plans[k] = { ways: [] });
-    const ways = m.way.map(w => ({ r: road(w.l), w: w.w || 1, k: w.k || 1, big: !!w.big })), tot = ways.reduce((a, w) => a + w.r.T * w.k, 0); let c = 0; for (const w of ways) { c += w.r.T * w.k / tot; w.c = c; }
-    return (plans[k] = Object.assign({}, m, { ways, wide: ways.filter(w => w.big), yard: m.yard && road(m.yard), court: m.court && road(m.court), walls: (m.wall || []).map(l => ({ l, r: road(l) })) }));
+    const st = +k.slice(-1), up = (L, d) => L.map(([x, y]) => [x, y - d]), lane2 = i => st > 1 && i === 2, ways = m.way.map((w, i) => ({ r: Object.assign(road(lane2(i) ? up(w.l, 0.7) : w.l), { trees: (TREES[st] || {})[i], end: i ? 0 : STOP[st] }), w: (w.w || 1) * (lane2(i) ? 0.65 : 1), k: w.k || 1, big: !!w.big })); weigh(ways);
+    return (plans[k] = Object.assign({}, m, { ways, wide: ways.filter(w => w.big), yard: m.yard && road(st > 1 ? up(m.yard, 0.5) : m.yard), court: m.court && road(up(st === 2 ? m.court.map((a, i, L) => (i && i === L.length - 1 ? [0, 1].map(j => L[i - 1][j] + (a[j] - L[i - 1][j]) * 0.7) : a)) : m.court, 1.2)), walls: (m.wall || []).map(l => ({ l, r: road(l) })) }));
   }
   const within = (q, s, t) => { const a = [0, 1].map(i => q[0][i] + (q[1][i] - q[0][i]) * s), b = [0, 1].map(i => q[3][i] + (q[2][i] - q[3][i]) * s); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
 
@@ -86,13 +118,10 @@ void main() { vec4 c = texture2D( tA, vQ.xy ) * vQ.z; if ( c.a < 0.02 ) discard;
   let O = []; const add = (z, f) => O.push([z, f]);
   const when = (t, L) => { let T = 0; for (const b of L) T += b[0]; t = ((t % T) + T) % T; for (let i = 0; i < L.length; i++) { if (t < L[i][0]) return [L[i], t / L[i][0], i]; t -= L[i][0]; } return [L[0], 0, 0]; };
   /** 站在平地上的一个人。 */
-  function stand(x, y, f) { const z = ground(x, y), h = tall(z); add(z, () => { foot(x, y, z); f(h); }); }
+  function stand(x, y, f) { const z = ground(x, y), h = tall(z); add(z, () => { foot(x, y, z); fore = 0.16; f(h); fore = NEAR; }); }
   function step(who, d) { return who + STEP[who][((((d / 0.42) % 1) + 1) % 1 * 4) | 0]; }
   function column(who, r, rows, files, t, v, s0, lead) {
-    for (let i = lead ? -1 : 0; i < rows; i++) for (let j = 0; j < (i < 0 ? 1 : files); j++) {
-      const s = t * v + s0 - i * 0.95, a = along(r, s), off = i < 0 ? 0 : j - (files - 1) / 2, z0 = tall(A.plane(a[1] / 100)), y = a[1] + off * a[2] * z0 * 0.24, x = a[0] + off * z0 * 0.18;
-      stand(x, y, h => pose(x, y, h, i < 0 ? 'o0' : step(who, s), a[2]));
-    }
+    const w = { r, w: r === M.court ? 0.5 : 0.8 }; for (let i = lead ? -1 : 0; i < rows; i++) for (let j = 0; j < (i < 0 ? 1 : files); j++) { const s = t * v + s0 - i * 0.95, a = along(r, s), q = ((s % (2 * r.T)) + 2 * r.T) % (2 * r.T); walk(w, i < 0 ? 2 : 1 + j * 2, q > r.T ? 2 * r.T - q : q, (x, y, h, al) => pose(x, y, h, i < 0 ? 'o0' : step(who, s), a[2], al)); }
   }
   const BOUT = [[.55,0,0,0,0],[.2,1,0,-.05,0],[.09,2,4,.1,.02],[.34,3,4,.14,.06,1],[.3,0,1,.04,.02],[.09,4,2,-.02,-.12],[.34,4,3,-.06,-.14,1],[.45,0,0,0,-.03],[.16,5,0,.1,.04],[.42,5,4,.2,.12],[.22,1,3,.08,.05],[.09,2,1,.1,.02],[.3,2,4,.12,.03,1],[.4,0,0,.02,0]];
   function spar(x, y, t, a = 's', b = 'b') {
@@ -126,12 +155,16 @@ void main() { vec4 c = texture2D( tA, vQ.xy ) * vQ.z; if ( c.a < 0.02 ) discard;
       stand(x, y, h => { h *= 1.06; pose(x, y, h, 'k' + nm, d); if (nm === 2) for (let j = 0; j < 7; j++) { const a = -2.6 + j * 0.42, r = u * h * 0.5; spark(x + d * h * 0.05 + Math.cos(a) * r / 1.5, y - h * 0.42 + Math.sin(a) * r + u * u * h * 0.35, 0.16 * (1 - u * 0.7), 1 - u * 0.8); } if (nm === 5) for (let j = 0; j < 3; j++) { const v = (u * 1.6 + j / 3) % 1; put(x + d * h * 0.42 + v * 0.4, y - h * 0.5 - v * h * 0.7, h * (0.2 + v * 0.4), 'cloud1', Math.sin(v * 3.14) * 0.7 * Math.min(1, (1 - u) * 4)); } }); });
   }
   const lineY = (L, x) => { let i = 1; while (i < L.length - 1 && L[i][0] < x) i++; const a = L[i - 1], b = L[i]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); };
+  const wallZ = (L, x) => {
+    const x0 = L[0][0], x1 = L[L.length - 1][0], n = 40; if (!L.z) { const a = Array.from({ length: n + 1 }, (_, i) => { const q = x0 + (x1 - x0) * i / n, y = lineY(L, q); return Math.min(A.depth(q, y + 0.9), A.depth(q, y + 1.6)) * 0.992; }), m = a.map((_, i) => a.slice(Math.max(0, i - 3), i + 4).sort((p, q) => p - q)[Math.min(3, i, n - i) | 0]); L.z = m.map((_, i) => { let s = 0, c = 0; for (let q = -4; q <= 4; q++) { const v = m[clamp(i + q, 0, n)]; s += v; c++; } return s / c; }); }
+    const f = clamp((x - x0) / (x1 - x0), 0, 0.9999) * n, i = f | 0; return L.z[i] + (L.z[i + 1] - L.z[i]) * (f - i);
+  };
   // 城上的巡哨走在垛口后面，只露出上身
   function watch(walls, l, t) {
     const who = l === 3 ? 'g' : 'i';
     walls.forEach(({ l: L, r }, i) => {
       const T = r.T, top = x => lineY(L, x), n0 = T > 30 ? 2 : 1, x0 = L[0][0], x1 = L[L.length - 1][0];
-      const one = (x, f, nm, up) => { const y0 = top(clamp(x, x0, x1)), z = Math.min(A.depth(x, y0 + 0.9), A.depth(x, y0 + 1.6)) * 0.992, h = tall(z) * 1.04, y = y0 + h * 0.40; add(z, () => { foot(x, y, z); pose(x, y - up * h, h, nm, f, 1, top); }); };
+      const one = (x, f, nm, up) => { const y0 = top(clamp(x, x0, x1)), z = wallZ(L, x), h = tall(z) * 1.04, y = y0 + h * 0.40; add(z, () => { foot(x, y, z); fore = 0.12; pose(x, y - up * h, h, nm, f, 1, top); fore = NEAR; }); };
       for (let g = 0; g < n0; g++) for (let j = 0; j < (l > 1 ? 2 : 1); j++) { const s = t * 0.34 + g * T * 0.95 + i * 9 - j * 0.95, a = along(r, s); one(a[0], a[2], step(who, s), Math.max(0, Math.sin(s / 0.42 * 6.28) * 0.012)); }
       if (l > 1) for (let g = 0; g < Math.min(3, Math.round(T / 14)); g++) one(x0 + (x1 - x0) * (0.2 + g * 0.3), g & 1 ? -1 : 1, who + (l === 3 ? 2 : 1), 0);
     });
@@ -153,7 +186,8 @@ void main() { vec4 c = texture2D( tA, vQ.xy ) * vQ.z; if ( c.a < 0.02 ) discard;
     if (b && m.yard) column(b === 1 ? 'r' : b > 2 ? 'g' : 'i', m.yard, b === 1 ? 2 : Math.min(b + 1, Math.floor(m.yard.T * 0.4)), 2, t, b === 1 ? 0.45 : 0.42, 3, b > 1);
     if (b > 1 && m.court) column(b > 2 ? 'g' : 'i', m.court, 3, 2, t, 0.40, 1, true);
     if (b > 1 && m.wide.length) {
-      const r = m.wide[0].r, T = r.T + 26, k = b > 2 ? 6 : 4, s0 = (t * 0.52) % T;
+      const w = m.wide[0], r = w.r, k = b > 2 ? 6 : 4, T = r.T + 26, s0 = (t * 0.52) % T;
+      for (let i = -1; i < k; i++) for (let j = 0; j < (i < 0 ? 1 : 2); j++) { const s = s0 - i * 1.0 - 1; if (s < 0 || s > r.T) continue; const e = Math.min(1, s / 2.5, (r.T - s) / 2.5), p = on(r, s + 0.7), o = on(r, s - 0.7), f = p[0] < o[0] ? -1 : 1; walk(w, i < 0 ? 3 : 2 + j * 2, s, (x, y, h, al) => (i < 0 ? pose(x, y, h, 'o' + (Math.sin(t * 0.9) > 0.8 ? 1 : 0), f, e * al) : pose(x, y, h, step(b > 2 && i < 3 ? 'g' : 'i', s), f, e * al))); }
       for (let i = -1; i < k; i++) for (let j = 0; j < (i < 0 ? 1 : 2); j++) { const s = s0 - i * 1.0 - 1; if (s < 0 || s > r.T) continue; const p = along(r, s), e = Math.min(1, p[3] / 1.2), k0 = tall(A.plane(p[1] / 100)), y = p[1] + k0 * (0.42 + (i < 0 ? 0 : (j - 0.5) * 0.42)), x = p[0] - (j - 0.5) * k0 * 0.2; stand(x, y, h => (i < 0 ? pose(x, y, h, 'o' + (Math.sin(t * 0.9) > 0.8 ? 1 : 0), p[2], e) : pose(x, y, h, step(b > 2 && i < 3 ? 'g' : 'i', s), p[2], e))); }
     }
   }
@@ -177,13 +211,13 @@ void main() { vec4 c = texture2D( tA, vQ.xy ) * vQ.z; if ( c.a < 0.02 ) discard;
   }
   function update(t) {
     RC = S.folk.at; W = S.folk.size[0]; Hh = S.folk.size[1]; R = S.right; Up = S.up; n = 0; O = []; mat.uniforms.tA.value = S.folk.t;
-    const s = S.st - 1, m = M = plan(S.set + S.st), many = SG.Motion && SG.Motion.level === 'low' ? 0.5 : 1, pickW = (L, p) => L.find(w => p <= w.c) || L[L.length - 1];
+    const s = S.st - 1, m = M = today(), many = SG.Motion && SG.Motion.level === 'low' ? 0.5 : 1, pickW = (L, p) => L.find(w => p <= w.c) || L[L.length - 1];
     if (m.ways.length) {
-      CROWD.slice(0, [26, 46, 66][s] * many | 0).forEach((c, i) => { const w = pickW(m.ways, c.p), d = c.s + t * c.v, a = along(w.r, d), k = tall(A.plane(a[1] / 100)), y = a[1] + c.o * 0.30 * w.w * k, x = a[0] + c.o * 0.22 * w.w * k, st = (d * 1.15 + i * 0.37) % 1 < 0.5; stand(x, y, h => { shade(x, y, h * 0.55, 1); put(x, y - (st ? h * 0.018 : 0), h, 'f' + (c.k + (st ? 0 : 6)), Math.min(1, a[3] / 0.5), a[2]); }); });
+      CROWD.slice(0, [26, 46, 66][s] * many | 0).forEach((c, i) => { const w = pickW(m.ways, c.p), a = stroll(w.r, c, c.v, t), st = !a[2] || (a[0] * 1.15 + i * 0.37) % 1 < 0.5; walk(w, i % 5, a[0], (x, y, h, al) => { shade(x, y, h * 0.55, al); put(x, y - (st && a[2] ? h * 0.018 : 0), h, 'f' + (c.k + (st ? 0 : 6)), al, a[1]); }); });
       // 骑马的官、轿子、牛车、孩童、长者、卖货的……
       const wide = m.wide.length ? m.wide : m.ways;
-      SPECIAL.slice(0, [6, 11, 16][s] * many | 0).forEach((c, i) => { const cart = c.k === 2 || c.k === 3 || c.k === 1 || c.k === 0, L = cart ? wide : m.ways, w = cart ? L[i % L.length] : pickW(L, c.p), d = c.s + i * 5.3 + t * c.v, a = along(w.r, d), k = tall(A.plane(a[1] / 100)), y = a[1] + ((i * 37 % 10) / 10 - 0.5) * 0.5 * w.w * k, st = (d * 1.0 + i * 0.4) % 1 < 0.5, z = grown('n' + c.k), nm = 'n' + c.k + (st ? 'a' : 'b'); stand(a[0], y, h => { h *= z; const r = RC[nm]; shade(a[0], y, h * r[2] / r[3] * 0.66, 1); put(a[0], y - (st ? h * 0.012 : 0), h, nm, Math.min(1, a[3] / 0.8), a[2]); }); });
-      for (let i = 0; i < 2; i++) { const w = wide[i % wide.length], a = along(w.r, i * 13 + 5 + t * 0.30), nm = i && s ? 'camel' : 'cart0'; stand(a[0], a[1], h => { h *= grown(nm); shade(a[0], a[1], h * 1.05, 1); put(a[0], a[1] + Math.sin(t * 7 + i) * 0.04, h, nm, Math.min(1, a[3] / 1.2), a[2]); }); }
+      SPECIAL.slice(0, [6, 11, 16][s] * many | 0).forEach((c, i) => { const cart = c.k < 4, L = cart ? wide : m.ways, w = cart ? L[i % L.length] : pickW(L, c.p), a = stroll(w.r, c, c.v, t + i * 5.3), st = !a[2] || (a[0] + i * 0.4) % 1 < 0.5, z = grown('n' + c.k), nm = 'n' + c.k + (st ? 'a' : 'b'); walk(w, 1 + i % 3, a[0], (x, y, h, al) => { h *= z; const r = RC[nm]; shade(x, y, h * r[2] / r[3] * 0.66, al); put(x, y - (st && a[2] ? h * 0.012 : 0), h, nm, al, a[1]); }); });
+      for (let i = 0; i < 2; i++) { const w = wide[i % wide.length], a = stroll(w.r, { p: 0.23 + i * 0.41, s: i * 13 + 5 }, 0.30, t), nm = i && s ? 'camel' : 'cart0'; walk(w, 1 + i * 2, a[0], (x, y, h, al) => { h *= grown(nm); shade(x, y, h * 1.05, al); put(x, y + (a[2] ? Math.sin(t * 7 + i) * 0.04 : 0), h, nm, al, a[1]); }); }
     }
     if (m.walls) { drill(m, t); if (m.hearth) smoke(m.hearth, t, 0.9, 0.10); (m.post || m.walls.flatMap(({ l }) => (l[l.length - 1][0] - l[0][0] > 12 ? [0.12, 0.88] : [0.5]).map(k => { const x = l[0][0] + (l[l.length - 1][0] - l[0][0]) * k; return [x, lineY(l, x)]; }))).forEach(([x, y], i) => banner(x, y, i, t)); }
     building(t);
@@ -191,7 +225,7 @@ void main() { vec4 c = texture2D( tA, vQ.xy ) * vQ.z; if ( c.a < 0.02 ) discard;
     // 天上：飞鸟、风筝
     for (let i = 0; i < 7; i++) { const x = ((t * 1.15 + (i < 4 ? i * 4.5 + i * i : 62 + (i - 4) * 4.2)) % 150) - 26, y = (i < 4 ? 6 + i * 1.7 : 2 + (i - 4) * 1.5) + Math.sin(t * 0.7 + i) * 0.7; foot(x, y, 2.6); put(x, y, 2.4, (t * 2 + i * 0.3) % 1 < 0.5 ? 'crane0' : 'crane1'); }
     if (A.feel() < 3) { const x = 37 + Math.sin(t * 0.45) * 1.6, y = 10 + Math.sin(t * 0.8) * 1.1; foot(x, y, 2.6); put(x, y, 4.8, 'kite', 1, 1, Math.sin(t * 1.7) * 0.7); }
-    geo.setDrawRange(0, n * 6); const a = geo.attributes; a.position.needsUpdate = a.q.needsUpdate = true; a.position.updateRange.count = a.q.updateRange.count = n * 12;
+    geo.setDrawRange(0, n * 6); const a = geo.attributes; a.position.needsUpdate = a.q.needsUpdate = true; a.position.updateRange.count = n * 12; a.q.updateRange.count = n * 16;
   }
-  SG.CityFolk = { mesh, dress, update, plan, get count() { return n; } };
+  SG.CityFolk = { mesh, dress, update, plan, today, lane, get count() { return n; } };
 })();
