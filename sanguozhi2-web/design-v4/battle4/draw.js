@@ -1,0 +1,56 @@
+'use strict';
+/* ==========================================================================
+   Battle, third version - draws all people and horses: one draw call a kind, every figure with its own pose.
+     const C = RT.crowd(max)          the shared pose picture (one row a figure) and materials
+     C.kind(key, geo, low)            a sort of figure, near and far version
+     C.begin(); C.add(kind, row, x, y, z, yaw, scale, pal, o); C.end(cam)      once a frame
+   ========================================================================== */
+(function () {
+  const RT = window.RT, NB = 26, W = NB * 3;
+  const SKIN = `
+precision highp sampler2DArray; uniform sampler2D tB; attribute vec3 bone; attribute vec4 mat; attribute vec4 iA, iB, iC; uniform sampler2D tP;
+vec3 pp, pn; void skin() { int row = int( iB.z + 0.5 ), a = int( bone.x + 0.5 ) * 3, b = int( bone.y + 0.5 ) * 3; float w = bone.z; vec4 p = vec4( position, 1.0 ); vec4 r0 = texelFetch( tB, ivec2( a, row ), 0 ), r1 = texelFetch( tB, ivec2( a + 1, row ), 0 ), r2 = texelFetch( tB, ivec2( a + 2, row ), 0 );
+  pp = vec3( dot( r0, p ), dot( r1, p ), dot( r2, p ) ); pn = vec3( dot( r0.xyz, normal ), dot( r1.xyz, normal ), dot( r2.xyz, normal ) );
+  if ( w > 0.001 ) { r0 = texelFetch( tB, ivec2( b, row ), 0 ); r1 = texelFetch( tB, ivec2( b + 1, row ), 0 ); r2 = texelFetch( tB, ivec2( b + 2, row ), 0 ); pp = mix( pp, vec3( dot( r0, p ), dot( r1, p ), dot( r2, p ) ), w ); pn = mix( pn, vec3( dot( r0.xyz, normal ), dot( r1.xyz, normal ), dot( r2.xyz, normal ) ), w ); }
+  float s = iB.x, c = iB.y; pp = vec3( pp.x * c + pp.z * s, pp.y, pp.z * c - pp.x * s ) * iA.w + iA.xyz; pn = vec3( pn.x * c + pn.z * s, pn.y, pn.z * c - pn.x * s ); }
+`;
+  const VS = SKIN + `
+varying vec3 vN, vW; varying vec2 vU; varying vec4 vM; varying vec3 vC, vT; varying vec2 vF; varying float vH;
+void main() { skin(); vN = pn; vW = pp; vU = uv; vM = mat; vC = texelFetch( tP, ivec2( int( mat.y + 0.5 ), int( iB.w + 0.5 ) ), 0 ).rgb; vT = texelFetch( tP, ivec2( 3, int( iB.w + 0.5 ) ), 0 ).rgb; vF = iC.xy; vH = position.y; gl_Position = projectionMatrix * viewMatrix * vec4( pp, 1.0 ); }`;
+  const FS = `
+precision highp sampler2DArray; uniform sampler2DArray tT, tF; uniform vec3 key, sky, gnd, fogC; uniform vec2 fogR; uniform float dim; uniform vec3 sun; varying vec3 vN, vW; varying vec2 vU; varying vec4 vM; varying vec3 vC, vT; varying vec2 vF; varying float vH;
+float hash( vec2 p ) { return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }
+void main() {
+  if ( vF.y > 0.0 && hash( floor( gl_FragCoord.xy / 2.0 ) ) < vF.y ) discard;
+  float id = floor( vM.x + 0.5 ), g = vM.w; vec3 c = vC, n = normalize( vN ), v = normalize( cameraPosition - vW ); vec4 t;
+  if ( id > 19.5 ) { vec4 f = texture( tF, vec3( vU, id - 20.0 ) ); t = vec4( 0.5, 0.25, 0.0, 1.0 ); c = c * ( 1.0 - f.a ) + mix( f.rgb, f.rgb * 1.0, 1.0 ); } else t = texture( tT, vec3( vU, id ) );
+  if ( id < 19.5 ) { c = mix( c, vT, t.b * step( 0.0, g ) ); c *= 0.42 + 1.16 * t.r; }
+  float nv = dot( n, v ), inn = 1.0; if ( nv < -0.12 || g < -0.5 && nv < 0.0 ) { n = -n; nv = -nv; inn = g < -0.5 ? 0.86 : 0.55; } nv = max( nv, 0.0 );
+  float l = dot( n, sun ), d = smoothstep( -0.25, 0.85, l ), ao = clamp( vM.z, 0.0, 1.3 ) * inn; float metal = step( 0.5, g ) * t.g;
+  vec3 col = c * ( mix( gnd, sky, n.y * 0.5 + 0.5 ) * ao + key * d * min( ao, 1.0 ) );
+  vec3 h = normalize( sun + v ), r = reflect( -v, n ); float s = max( dot( n, h ), 0.0 );
+  col += key * ( pow( s, 48.0 ) * 0.95 * metal + pow( s, 14.0 ) * 0.16 * max( g, 0.0 ) * t.g ) * mix( vec3( 1.0 ), c + 0.35, 0.6 );
+  col += c * metal * ( 0.34 * smoothstep( -0.10, 0.55, r.y ) + 0.30 * smoothstep( 0.60, 0.72, r.y ) ) * vec3( 0.95, 1.0, 1.08 );
+  col += ( c * 0.75 + 0.20 ) * pow( 1.0 - nv, 3.2 ) * ( 0.25 + 0.75 * max( n.y * 0.5 + 0.5, d ) ) * 0.52 * inn;       // light from the sky round the edge
+  float q = dot( col, vec3( 0.30, 0.56, 0.14 ) ); col = max( mix( vec3( q ), col, 1.12 ), 0.0 ); col = mix( col, vec3( 1.0, 0.93, 0.82 ), vF.x );
+  col = mix( col, fogC, smoothstep( fogR.x, fogR.y, distance( vW, cameraPosition ) ) ); gl_FragColor = vec4( col * ( 1.0 - dim ), 1.0 );
+}`;
+  // the shadow: the figure pressed flat on the ground along the light
+  const SV = SKIN + `uniform vec3 sun; uniform float lift; varying vec2 vF; varying float vK; %H% void main() { skin(); float y0 = iC.z, h = max( pp.y - y0, 0.0 ); vec2 q = pp.xz - sun.xz / sun.y * h; float y = %Y%; vF = iC.xy; vK = h; gl_Position = projectionMatrix * viewMatrix * vec4( q.x, y + lift, q.y, 1.0 ); }`;
+  const SF = `varying vec2 vF; varying float vK; uniform float dark; float hash( vec2 p ) { return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); } void main() { if ( vF.y > 0.0 && hash( floor( gl_FragCoord.xy / 2.0 ) ) < vF.y ) discard; gl_FragColor = vec4( 0.07, 0.08, 0.16, dark ); }`;
+
+  RT.light = { key: new THREE.Vector3(0.86, 0.78, 0.62), sky: new THREE.Vector3(0.66, 0.72, 0.84), gnd: new THREE.Vector3(0.42, 0.37, 0.34), sun: new THREE.Vector3(-0.46, 0.72, 0.52).normalize(), fogC: new THREE.Vector3(0.80, 0.86, 0.90), fogR: new THREE.Vector2(60, 140) };
+  RT.crowd = (max, o) => {
+    o = o || {}; const data = new Float32Array(W * 4 * max), tB = new THREE.DataTexture(data, W, max, THREE.RGBAFormat, THREE.FloatType); tB.minFilter = tB.magFilter = THREE.NearestFilter; const PR = 128, pd = new Uint8Array(16 * PR * 4), tP = new THREE.DataTexture(pd, 16, PR, THREE.RGBAFormat); tP.minFilter = tP.magFilter = THREE.NearestFilter; let pn = 0; const L = RT.light, U = { tB: { value: tB }, tP: { value: tP }, tT: { value: RT.tiles() }, tF: { value: RT.faces(RT.FACES) }, key: { value: L.key }, sky: { value: L.sky }, gnd: { value: L.gnd }, sun: { value: L.sun }, fogC: { value: L.fogC }, fogR: { value: L.fogR }, dim: { value: 0 } };
+    const mat = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U, side: THREE.DoubleSide, transparent: true, blending: THREE.NoBlending }), sm = new THREE.ShaderMaterial({ vertexShader: SV.replace('%H%', o.head || '').replace('%Y%', o.height || 'y0'), fragmentShader: SF, uniforms: Object.assign({ dark: { value: o.dark || 0.34 }, lift: { value: o.lift || 0.012 } }, U, o.uni || {}), side: THREE.DoubleSide, transparent: true, depthWrite: true, depthFunc: THREE.LessDepth, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -6 });
+    const group = new THREE.Group(), kinds = {}; let count = 0, tris = 0;
+    const part = (geo, m, ord, cap) => { const g = new THREE.InstancedBufferGeometry(); for (const k of ['position', 'normal', 'uv', 'bone', 'mat']) g.setAttribute(k, geo.attributes[k]); g.setIndex(geo.index); const x = new THREE.Mesh(g, m); x.frustumCulled = false; x.matrixAutoUpdate = false; x.renderOrder = ord; x.visible = false; group.add(x); return x; };
+    const C = { group, data, U, W, kinds, mat, shadow: sm,
+      pal(list) { const r = pn++; if (r >= PR) throw new Error('palettes'); list.forEach((h, i) => { const k = (r * 16 + i) * 4; pd[k] = h >> 16; pd[k + 1] = h >> 8 & 255; pd[k + 2] = h & 255; pd[k + 3] = 255; }); tP.needsUpdate = true; return r; },
+      kind(key, hi, lo, cap) { const K = kinds[key] = { key, cap: cap || 64, L: [hi, lo || hi].map((geo, i) => { const at = ['iA', 'iB', 'iC'].map(() => { const a = new THREE.InstancedBufferAttribute(new Float32Array((cap || 64) * 4), 4); a.setUsage(THREE.DynamicDrawUsage); return a; }), m = part(geo, mat, 6), s = i ? part(geo, sm, 4) : null; for (const x of [m, s]) if (x) ['iA', 'iB', 'iC'].forEach((n, j) => x.geometry.setAttribute(n, at[j])); return { m, s, at, n: 0, tris: geo.index.count / 3 }; }) }; const h = K.L[0]; h.s = part(lo || hi, sm, 4); ['iA', 'iB', 'iC'].forEach((n, j) => h.s.geometry.setAttribute(n, h.at[j])); return K; },
+      begin() { for (const k in kinds) for (const l of kinds[k].L) l.n = 0; count = 0; tris = 0; },
+      add(K, far, row, x, y, z, yaw, s, pal, flash, fade, y0) { const l = K.L[far ? 1 : 0], i = l.n; if (i >= K.cap) return; l.n++; const a = l.at[0].array, b = l.at[1].array, c = l.at[2].array, q = i * 4; a[q] = x; a[q + 1] = y; a[q + 2] = z; a[q + 3] = s; b[q] = Math.sin(yaw); b[q + 1] = Math.cos(yaw); b[q + 2] = row; b[q + 3] = pal; c[q] = flash || 0; c[q + 1] = fade || 0; c[q + 2] = y0 === undefined ? y : y0; count++; tris += l.tris; },
+      end(rows) { for (const k in kinds) for (const l of kinds[k].L) { const v = l.n > 0; l.m.visible = v; if (l.s) l.s.visible = v && !o.noShadow; if (!v) continue; for (const a of l.at) { a.updateRange.offset = 0; a.updateRange.count = l.n * 4; a.needsUpdate = true; } l.m.geometry.instanceCount = l.n; if (l.s) l.s.geometry.instanceCount = l.n; } tB.needsUpdate = true; C.stat = { count, tris }; } };
+    return C;
+  };
+})();
