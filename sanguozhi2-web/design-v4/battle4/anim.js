@@ -166,6 +166,7 @@
     if (!ride && f.hold !== undefined && f.hold > 0) over(c, CLIPS['sword.block'], 0, f.hold);
     const calm = 1 - f.aw; c[6] += br * 0.012 * calm; c[21] += br * 0.004; c[31] += br * 0.004; c[10] += TRI(t * 0.35 + f.seed * 20) * 0.30 * (1 - wg) * (1 - mv) * calm; c[2] += wg * sin(t * 2.3 + f.seed * 5) * 0.012; c[1] -= wg * (0.5 + 0.5 * sin(t * 4.6 + f.seed * 5)) * 0.010;
     if (f.aw > 0 && f.atk) over(c, f.atk, f.at, f.aw);
+    if (f.aim && f.aw > 0) { const a = f.aim * f.aw; c[6] -= a * 0.86; c[3] -= a * 0.10; c[9] += a * 0.25; }           // an archer leans back to shoot high
     // ---- the legs carry the body along
     if (!ride && mv > 0) {
       const [i, u] = pace(v), g0 = GAIT[i], g1 = GAIT[i + 1], G = k => mix(g0[k], g1[k], u), ph = f.ph, w = mv * (f.aw > 0 ? 1 - f.aw * 0.0 : 1), ca = cos(f.dir || 0), sa = sin(f.dir || 0), nar = mix(0.075, 0.055, run), stand = 1 - w;
