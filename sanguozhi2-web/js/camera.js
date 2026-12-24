@@ -53,7 +53,7 @@
       this._pressing = false; this._dragging = false;
       this._pressId = -1; this._pressX = 0; this._pressY = 0;
       this._hand = null;              // 手上的地图（见 _stepHand）
-      this._lastPinch = -1; this._lastMid = null;
+      this._lastPinch = -1;
       this._keys = new Set();
       this._handlers = [];
       if (this.dom) this._bind();
@@ -78,7 +78,7 @@
         this.distance = this.desiredDistance = M.clamp(this.desiredDistance, this._min, this._max);
         this._readLimit();
         this._clampDesired();
-        this.target.copy(this.desired);
+        this.target.copy(this.desired); this._squeeze(true);
         this._applyPose();
       }
     }
@@ -169,7 +169,7 @@
       if (this.inputEnabled) this._keyboard(dt);
       const f = this._fly;
       if (f) {
-        this._readLimit();
+        this._readLimit(); this._squeeze(true);
         // 飞行：目标点按缓动曲线移动，距离 = 起止距离插值 + 中途抬高
         f.t = Math.min(1, f.t + dt / f.dur);
         const t = f.t, k = t * t * t * (t * (t * 6 - 15) + 10);
@@ -188,7 +188,7 @@
         return;
       }
       const k = 1 - Math.exp(-dt * 10);
-      this._readLimit();
+      this._readLimit(); this._squeeze();
       this.desiredDistance = M.clamp(this.desiredDistance, this._min, this._max);
       if (this._hand && !this._glide) { this._stepHand(dt); this.distance = M.lerp(this.distance, this.desiredDistance, k); }
       else this._clampDesired();
@@ -222,6 +222,14 @@
     _readLimit() {
       const L = this._lim = SG.PaintMap && SG.PaintMap.active ? SG.PaintMap.limit(this) : null;
       this._min = L ? L.min : this.minDist; this._max = L ? L.max : this.maxDist;
+    }
+    // 越拉越远，镜头按比例往整片天下的中心靠（从很近时就极慢地开始），不等撞上边界才忽然被推走
+    _squeeze(rest) {
+      const L = this._lim, h = L && L.t !== undefined ? 1 - L.t : null, h0 = this._h0; this._h0 = h;
+      if (rest || h === null || h0 === null || h0 === undefined || !(h < h0) || h0 <= 0) return;
+      const f = h / h0 - 1, cz = -L.cy, dx = (this.desired.x - L.cx) * f, dz = (this.desired.z - cz) * f, g = this._glide, a = this._hand;
+      this.desired.x += dx; this.desired.z += dz; this.target.x += (this.target.x - L.cx) * f; this.target.z += (this.target.z - cz) * f;
+      if (g && g.g) { g.g.x += dx; g.g.z += dz; } if (a) { a.x += dx; a.z += dz; }
     }
     _box() {
       const b = this.bounds, L = this._lim;
@@ -296,7 +304,7 @@
         this._pressing = false; this._dragging = true;
         this._lastPinch = this._pinchDist();
         const mid = this._mid();
-        this._lastMid = this.groundPoint(mid.x, mid.y);
+        this._glideAt(mid.x, mid.y);
         return;
       }
       this._pressing = true; this._dragging = false; this._to = null; this._hx = undefined;
@@ -314,12 +322,8 @@
         const d = this._pinchDist();
         if (this._lastPinch > 0) this.desiredDistance *= this._lastPinch / Math.max(1, d);
         this._lastPinch = d;
-        const mid = this._mid();
-        const g = this.groundPoint(mid.x, mid.y);
-        if (g && this._lastMid) {
-          this._pan(this._lastMid.x - g.x, this._lastMid.z - g.z);
-          this._lastMid = this.groundPoint(mid.x, mid.y);
-        } else this._lastMid = g;
+        // 两指之间的那一点一直贴着手指：每帧由 _stepGlide 摆一次，不在事件里挪，快慢不一的触屏上也不抖
+        const mid = this._mid(), z = this._glide; if (z) { z.x = mid.x; z.y = mid.y; } else this._glideAt(mid.x, mid.y);
         return;
       }
       if (this._pressing && e.pointerId === this._pressId) {
@@ -345,7 +349,7 @@
         // 三指变双指：以新的两指重新取缩放基准与中点，避免缩放 / 平移跳变
         this._lastPinch = this._pinchDist();
         const m = this._mid();
-        this._lastMid = this.groundPoint(m.x, m.y);
+        this._glideAt(m.x, m.y);
         return;
       }
       if (this._pointers.size === 1) {
@@ -353,10 +357,10 @@
         const [id, q] = this._pointers.entries().next().value;
         this._pressing = true; this._dragging = true;
         this._pressId = id; this._pressX = this._hx = q.x; this._pressY = this._hy = q.y; this._to = null;
-        this._lastPinch = -1; this._lastMid = null;
+        this._lastPinch = -1;
         return;
       }
-      if (this._pointers.size === 0) { this._lastPinch = -1; this._lastMid = null; }
+      if (this._pointers.size === 0) this._lastPinch = -1;
       if (!this._pressing || e.pointerId !== this._pressId) return;
       const isTap = !cancelled && !this._dragging && this.inputEnabled && !(p.type === 'mouse' && p.button !== 0);
       this._pressing = false;
@@ -433,19 +437,21 @@
       this._glide = { x, y, g, v: this._glide ? this._glide.v : 0 };
     }
     _stepGlide(dt) {
-      const z = this._glide, w = 11, to = Math.log(this.desiredDistance), n = Math.max(1, Math.ceil(dt / 0.008)), q = dt / n;
+      const z = this._glide, two = this._pointers.size >= 2, w = two ? 26 : 11, to = Math.log(this.desiredDistance), n = Math.max(1, Math.ceil(dt / 0.008)), q = dt / n;
       let l = Math.log(this.distance);
       for (let i = 0; i < n; i++) { z.v += (w * w * (to - l) - 2 * w * z.v) * q; l += z.v * q; }
       this.distance = M.clamp(Math.exp(l), this._min, this._max);
-      this._readLimit();
+      this._readLimit(); this._squeeze();
       this._applyPose();
       const b = z.g && this.groundPoint(z.x, z.y);
       if (b) {
-        this.desired.x += z.g.x - b.x; this.desired.z += z.g.z - b.z;
+        // 拉近：指着哪里就到哪里；拉远：越远越不拽着那一点，由着镜头回到正中
+        const e = to > l && this._lim && this._lim.t ? 1 - this._lim.t : 1, dx = z.g.x - b.x, dz = z.g.z - b.z;
+        this.desired.x += dx * e; this.desired.z += dz * e; z.g.x -= dx * (1 - e); z.g.z -= dz * (1 - e);
         this._clampDesired();
         this.target.x = this.desired.x; this.target.z = this.desired.z;
       }
-      if (Math.abs(to - l) < 4e-4 && Math.abs(z.v) < 2e-3) { this.distance = this.desiredDistance; this._glide = null; }
+      if (!two && Math.abs(to - l) < 4e-4 && Math.abs(z.v) < 2e-3) { this.distance = this.desiredDistance; this._glide = null; }
     }
 
     _key(e, down) {

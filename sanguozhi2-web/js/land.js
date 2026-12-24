@@ -354,7 +354,7 @@ void main() {
   vec2 cr = max( 70.0 - q, 0.0 ); ed = min( ed, 70.0 - length( cr ) );
   if ( ed < 46.0 ) { vec4 y = texture2D( lZ, g * 0.0047 + 0.11 ); ed = smoothstep( 0.0, 24.0, ed - ( y.r * 0.5 + y.g * 0.3 + z.r * 0.2 ) * 21.0 ); } else ed = 1.0;
 #endif
-  if ( ed <= 0.0 ) discard; c = mix( pmWar > 0.0 ? mix( pmMist, pmSand( pmG( vW ) ), pmPart( pmG( vW ) ) ) : pmMist, c, ed );
+  if ( ed <= 0.0 ) discard; c = mix( pmWar > 0.0 ? mix( pmMist, pmSand( pmG( vW ) ), smoothstep( 0.0, 0.07, pmWar ) ) : pmMist, c, ed );
   gl_FragColor = vec4( c, 1.0 );
 }`;
 

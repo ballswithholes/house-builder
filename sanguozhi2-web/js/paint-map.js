@@ -349,9 +349,10 @@ void main() {
   vec3 c = pmMist * mix( vec3( 0.80, 0.88, 0.94 ), vec3( 1.24, 1.17, 1.13 ), smoothstep( 0.36, 0.64, n ) * 0.55 + l * 0.45 );
   c = mix( pmMist, c, smoothstep( 0.0, 10.0, e ) ); c = min( c, vec3( 0.97 ) ) * mix( 1.0, 0.80, smoothstep( 80.0, 700.0, e ) );
 #ifdef OVER
-  float a = ( 1.0 - pmPart( pmG( vW ) ) ) * step( 0.0001, e ); if ( a < 0.004 ) discard; c *= mix( vec3( 1.0 ), vec3( 0.52, 0.40, 0.30 ), smoothstep( 0.12, 0.75, pmWar ) ); gl_FragColor = vec4( c * a, a );
+  // 拉远：云先变薄变暗，透出军帐，再散开
+  float th = smoothstep( 0.0, 0.16, pmWar ), a = ( 1.0 - pmPart( pmG( vW ) ) ) * step( 0.0001, e ) * mix( 1.0, 0.16 + 0.34 * smoothstep( 0.34, 0.62, n ), th ); if ( a < 0.004 ) discard; c *= mix( vec3( 1.0 ), vec3( 0.50, 0.44, 0.40 ), th ); gl_FragColor = vec4( c * a, a );
 #else
-  if ( pmWar > 0.0 ) { if ( e > 3.0 ) discard; c = mix( c, pmSand( pmG( vW ) ), pmPart( pmG( vW ) ) ); } gl_FragColor = vec4( c, 1.0 );
+  if ( pmWar > 0.0 ) { if ( e > 3.0 ) discard; c = mix( c, pmSand( pmG( vW ) ), smoothstep( 0.0, 0.07, pmWar ) ); } gl_FragColor = vec4( c, 1.0 );
 #endif
 }`, over ? Object.assign({}, BLEND, { depthTest: false, defines: { OVER: 1 } }) : { side: THREE.DoubleSide }));
     m.rotation.x = -Math.PI / 2; m.position.y = -0.6; m.renderOrder = over ? 5.4 : -11; m.frustumCulled = false; m.name = over ? 'PmCloudCover' : 'PmBeyond'; return m;
@@ -479,7 +480,7 @@ void main() {
       this.flags = flagMesh(this._order.map(id => { const t = this._towns.get(id); return { x: t.x + t.size * 0.78, y: t.y, z: t.z - t.size * 0.62, s: t.size * 0.62 }; })); g.add(this.flags);
       this.dots = dotMesh(this._order.map(id => this._towns.get(id))); g.add(this.dots); g.add(beyond()); this._sun = null;
       // 拉到最远：云散开，露出摆着这座沙盘的军帐
-      if (SG.WarRoom) { this.war = SG.WarRoom.build(L, SHEET.big ? 'world' : 'china'); this.cover = beyond(true); this.cover.visible = false; g.add(this.war.group, this.cover); this._warT = 0; }
+      if (SG.WarRoom) { this.war = SG.WarRoom.build(L, SHEET.big ? 'world' : 'china'); this.cover = beyond(true); this.cover.visible = false; this.war.warm.push(this.cover); g.add(this.war.group, this.cover); this._warT = 0; }
       if (SG.G) this.owners(SG.G);
       map.root.add(g); this._cells = null;
       this.ready = true; this.m = this.want = this._pref3() ? 1 : 0; this._turn = null; this._tone(0); this._show();
@@ -533,9 +534,9 @@ void main() {
       if (!this.active) return null;
       const cam = SG.Gfx.camera, k = 2 * Math.tan(17 * M.deg2rad), asp = cam.aspect || 1.78, s = ease(this.m);
       // 近看时哪座城、哪处仙山都能摆到正中；越拉远越往整片天下的中心收，拉到底时四周是云海
-      const fit = Math.max(SHEET.h, SHEET.w / asp) / k, nd = this.war && this.war.need(), max = nd ? Math.max(fit * 1.5, nd[1] / k, nd[0] / asp / k) : fit * 1.42, min = mix(SHEET.min, 15, s), b = this._map.bounds, t = smooth(0.42, 1.12, rig.distance / fit);
-      this._fit = [fit, max]; const zc = SHEET.zc + (nd ? this.war.lift * smooth(1.1, max / fit, rig.distance / fit) : 0);
-      return { min, max, x0: mix(b.xMin, SHEET.cx, t), x1: mix(b.xMax, SHEET.cx, t), z0: mix(b.yMin, zc, t), z1: mix(b.yMax, zc, t) };
+      const fit = Math.max(SHEET.h, SHEET.w / asp) / k, nd = this.war && this.war.need(), max = nd ? Math.max(fit * 1.5, nd[1] / k, nd[0] / asp / k) : fit * 1.42, min = mix(SHEET.min, 15, s), b = this._map.bounds, x = Math.min(1, rig.distance / max), t = x * smooth(0, 0.6, x);
+      this._fit = [fit, max]; const zc = SHEET.zc + (nd ? this.war.lift * smooth(0.55, 1, x) : 0);
+      return { min, max, t, cx: SHEET.cx, cy: zc, x0: mix(b.xMin, SHEET.cx, t), x1: mix(b.xMax, SHEET.cx, t), z0: mix(b.yMin, zc, t), z1: mix(b.yMax, zc, t) };
     },
     _rise: 0, _afar: 0,
     // 拉得很远：城化成点，旗隐去
@@ -547,8 +548,14 @@ void main() {
     _warT: 0,
     _room(dt, rig, s) {
       const W = this.war, f = this._fit; if (!W || !f) return; const r = rig.distance / f[0], R = f[1] / f[0];
-      if (!this._warAsk && (r > 0.8 || (!SG.Land.lean() && (this._warT += dt) > 6))) { this._warAsk = true; SG.WarRoom.load(SHEET.big ? 'world' : 'china').catch(e => { this._warAsk = false; this._warT = 0; console.warn('war-room: ' + (e && e.message)); }); }
-      const k = W.update(dt, rig, s, smooth(1.04, mix(1.04, R, 0.90), r)); this.cover.visible = k > 0.001 && k < 0.999;
+      if (!this._warAsk && (r > 0.36 || (this._warT += dt) > (SG.Land.lean() ? 20 : 6))) { this._warAsk = true; SG.WarRoom.load(SHEET.big ? 'world' : 'china').catch(e => { this._warAsk = false; this._warT = 0; console.warn('war-room: ' + (e && e.message)); }); }
+      const k = W.update(dt, rig, s, smooth(0.70, mix(1.04, R, 0.90), r)); this.cover.visible = k > 0 && k < 0.999;
+    },
+    // 军帐里：镜头走近路转回案子的正面，之后只能微微侧看，人总是对着案子
+    _square(rig, dt) {
+      const w = smooth(0, 0.30, U.pmWar.value), y = ((rig.yaw % 360) + 540) % 360 - 180, d = y + M.lerpAngle(rig.yaw, rig.desiredYaw, 1) - rig.yaw; rig.yaw = y;
+      const lim = mix(180, 10, w), over = Math.max(0, Math.abs(d) - lim), step = this._sq ? over : Math.min(over * (1 - Math.exp(-dt * 3.2)), 150 * dt); this._sq = over - step < 0.5 && w >= 1;      // 转正之后，边界是硬的
+      rig.desiredYaw = d - Math.sign(d) * step; rig.tilt += (clamp(rig.tilt || 0, mix(-14, -5, w), mix(26, 4, w)) - (rig.tilt || 0)) * (1 - Math.exp(-dt * 5));
     },
     _clear(rig, dt) {
       // 三维时镜头不钻进山里、山不挡住城：俯角抬到看得见为止
@@ -733,6 +740,7 @@ void main() {
         if (t.t >= 1) { this._turn = null; rig.tilt = 0; rig.yaw = rig.desiredYaw = 0; }
       } else if (this.m !== this.want) { const v = dt / 1.7; this.m = this.want > this.m ? Math.min(this.want, this.m + v) : Math.max(this.want, this.m - v); this._show(); }
       if (this.m === 0 && !this._turn) { rig.yaw = rig.desiredYaw = 0; rig.tilt = 0; }
+      else if (!this._turn && U.pmWar.value > 0) this._square(rig, dt);
       this._clear(rig, dt);
       this._tone();
       this._point(rig);
@@ -769,11 +777,11 @@ void main() {
       P.flock.forEach(([x, z, r, h, w], i) => { const a = t * 0.16 * (i & 1 ? -1 : 1) + x, g = i & 1 ? -1 : 1, u = -Math.sin(a) * g, v = Math.cos(a) * g; put1(x + Math.cos(a) * r, h + Math.sin(t * 0.7 + i) * 0.3, z + Math.sin(a) * r, w, 'flock' + ((t * 2.1 + i * 0.3) % 1 < 0.5 ? 0 : 1), 0.96 * sm2, dir(u, v), 0.4, 0.004); });
       P.mist.forEach(([x, z, y, w], i) => put1(x + Math.sin(t * 0.05 + i) * 2, y, z, w, 'cloud' + (i & 1 ? 4 : 0), (0.26 + 0.14 * Math.sin(t * 0.21 + i * 2)) * (1 - 0.5 * glow), i & 1 ? 1 : -1, 0.35, 0.002));
       for (const [p, a, r, w, n] of P.veil) { const q = a + t * 0.035; put1(p.x + Math.cos(q) * r, 0.7 + p.y, -p.z + Math.sin(q) * r * 0.72, w * wide, 'cloud' + n, 0.50 + 0.12 * Math.sin(t * 0.3 + a), Math.cos(a) > 0 ? 1 : -1, 0.3, 0.004); }
-      for (const [x, z, y, w, v, n] of P.cloud) { const X = (x + t * v) % (SHEET.w + 40) + SHEET.x0 - 20; const al = mix(0.20, 0.66, near) * (1 - glow * 0.7) * Math.min(1, (SHEET.x1 + 20 - X) / 18, (X - SHEET.x0 + 20) / 18) * (1 - war * (1 - smooth(-2, 16, Math.min(X - SHEET.x0, SHEET.x1 - X)))), W = w * wide * far; if (al <= 0) continue; put1(X, y, z, W, 'cloud' + n, al, n & 1 ? 1 : -1, 0.3, 0);
+      for (const [x, z, y, w, v, n] of P.cloud) { const X = (x + t * v) % (SHEET.w + 40) + SHEET.x0 - 20; const al = mix(0.20, 0.66, near) * (1 - glow * 0.7) * Math.min(1, (SHEET.x1 + 20 - X) / 18, (X - SHEET.x0 + 20) / 18) * (1 - smooth(0, 0.22, war) * (1 - smooth(-2, 16, Math.min(X - SHEET.x0, SHEET.x1 - X)))), W = w * wide * far; if (al <= 0) continue; put1(X, y, z, W, 'cloud' + n, al, n & 1 ? 1 : -1, 0.3, 0);
         // 云影随日头的方向落在地上
         if (this.m === 0 || near > 0.5) { const sx = X - sun.x * y * 0.8, sz = z + sun.y * y * 0.8 - y * 0.25; put1(sx, 0.6 + 0.9 * Math.max(0, map.surfaceY(sx, sz)), sz, W * 0.94, 'cloud' + n, al * 0.5, n & 1 ? 1 : -1, 0.3, 0.006); const q = list[list.length - 1]; if (q && q[0] === sx) { q[5] = -Math.max(0.01, q[5]); q.sh = 1; } } }
       // 军帐露出来时，四边的云往外散
-      if (war < 0.98) for (const [x, z, y, w, n] of P.edge) put1(x + Math.sin(t * 0.1 + x) * 2 + (x - SHEET.cx) * war * 0.5, y, z + (z - SHEET.zc) * war * 0.5, w * (1 + war * 0.8), 'cloud' + n, mix(0.62 * (1 - 0.7 * smooth(260, 620, D)), 0.9, s) * (1 - smooth(0.1, 0.8, war)), x > SHEET.cx ? 1 : -1, 0.3, 0);
+      if (war < 0.98) for (const [x, z, y, w, n] of P.edge) put1(x + Math.sin(t * 0.1 + x) * 2 + (x - SHEET.cx) * war * 0.5, y, z + (z - SHEET.zc) * war * 0.5, w * (1 + war * 0.8), 'cloud' + n, mix(0.62 * (1 - 0.7 * smooth(260, 620, D)), 0.9, s) * (1 - smooth(0, 0.22, war)), x > SHEET.cx ? 1 : -1, 0.3, 0);
       if (sm > 0) for (const c of P.road) { const [x, z, u, v] = along(c.L, c.D, c.s + t * c.v), fr = (t * (c.v > 0.7 ? 5.2 : 2.6) + c.s) % 2 < 1 ? 0 : 1, one = c.n === 'cart0'; put1(x, Math.max(0.2, map.surfaceY(x, z)) + 0.02 + (one && fr ? 0.015 : 0), z, c.w, one ? 'cart0' : c.n + fr, town(x, z) * sm, dir(u, v)); }
       for (const w of this._armies) {
         const T = w.D[w.D.length - 1], k = w.t * w.t * (3 - 2 * w.t), n = w.sea ? 3 : 4, gap = w.sea ? 1.5 : 1.15, vis = Math.min(1, w.t / 0.08, (1 - w.t) / 0.06);

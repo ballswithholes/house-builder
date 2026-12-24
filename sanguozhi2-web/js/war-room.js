@@ -2,8 +2,8 @@
    三国志 · 霸王的大陆 —— js/war-room.js  沙盘与军帐
    天下拉到最远：四边的云慢慢散开，原来这片天下是一座沙盘，摆在烛光下的漆案上，
    几位英雄围着案子俯身看图，各怀心思。再拉近，云又合上，还是原来的山河。
-   画里与三维用的是同一套东西：案子是真的立体，人物与器物是朝着镜头的画，
-   每人有正、侧、背三面，转到哪边就换哪一面。
+   画里与三维用的是同一套东西：案子是真的立体，人物与器物是立在原处的画，
+   对面的画正面，两旁的画侧面，近处的画背面；都定在原处，不跟着镜头转。
      SG.WarRoom.load(region)        取图（地图好了以后，闲下来再取）
      SG.WarRoom.build(L, region)    → { group, need(asp), update(dt, rig, m, k) }
    图：art/war/war-c.js（中原八人）、war-w.js（天下八人）、war-room.js（案、毯、器物）
@@ -15,10 +15,10 @@
   // 谁坐在哪一边：[边, 沿边的位置 -0.5 … 0.5, 图里第几人, 大小]
   const SEAT = {
     china: { art: 'c', who: [['n', -0.29, 1, 1.06], ['n', 0.01, 0, 1.0], ['n', 0.32, 7, 1.26], ['w', -0.27, 3, 1.06], ['w', 0.20, 2, 1.0], ['e', -0.27, 5, 1.0], ['e', 0.16, 4, 1.02], ['s', -0.25, 6, 1.06]] },
-    world: { art: 'w', who: [['n', -0.33, 3, 1.06], ['n', -0.01, 0, 0.98], ['n', 0.31, 5, 1.12], ['w', -0.27, 1, 1.12], ['w', 0.20, 2, 1.04], ['e', -0.27, 6, 1.0], ['e', 0.16, 4, 1.12], ['s', -0.25, 7, 1.06]] },
+    world: { art: 'w', who: [['n', -0.33, 3, 1.06], ['n', -0.01, 7, 1.04], ['n', 0.31, 0, 1.02], ['w', -0.27, 1, 1.12], ['w', 0.20, 2, 1.04], ['e', -0.27, 6, 1.0], ['e', 0.16, 4, 1.12], ['s', -0.25, 5, 1.12]] },
   };
   // 案上案边的器物：[边, 位置, 哪一件, 大小, 往里外挪]。哪一件 = 图里第几格（一行六格）：
-  //   0 鹤烛台 1 莲灯 2 群烛 3 博山炉 4 竹简 5 笔砚 6 虎符玉玺 7 军阵盘 8 蓝骑 9 绿骑 10 楼船 11 步卒 12 云梯 13 砲车
+  //   0 鹤烛台 1 莲灯 2 群烛 3 博山炉 4 竹简 5 笔墨 6 虎符玉玺 7 军阵盘 8 蓝骑 9 绿骑 10 楼船 11 步卒 12 云梯 13 投石车
   //   14 盔 15 剑 16 酒 17 地图 18 令箭 19 图筒 20 棋 21 匕首书信 22 兵器架 23 甲 24 鼓 25 灯树 26 赤旗 27 青旗 28 编钟 29 屏风
   // 烛火只有案上这几盏，帐里别处都暗
   const THINGS = [['n', -0.145, 0, 1.8, 0], ['n', 0.165, 0, 1.8, 0], ['w', -0.035, 1, 1.35, 0], ['e', -0.035, 1, 1.35, 0], ['s', 0.405, 2, 1.35, 0],
@@ -73,14 +73,15 @@ void main() {
     const m = new THREE.Mesh(g, shader(RIM_VS, RIM_FS, { side: THREE.DoubleSide }, { tR: { value: tex.rim }, rw: { value: rw }, box: { value: new THREE.Vector4((B.x0 + B.x1) / 2, (B.z0 + B.z1) / 2, (B.x1 - B.x0) / 2, (B.z1 - B.z0) / 2) } })); m.renderOrder = -12; m.name = 'WarTable'; return m;
   }
 
-  // ---------------------------------------------------------------- 人与器物：朝着镜头的画，一次画完 --
+  // ---------------------------------------------------------------- 人与器物：立着的画，一次画完 --
   // kind：0 人，1 器物，2 地上的影，3 光晕，4 火苗，5 香烟
   const CAST_VS = `
 attribute vec4 at, size, uvr, fx; varying vec2 vUv, vq; varying vec4 vf; varying float vk;
 uniform float pmT;
 void main() {
   vk = at.w; vq = position.xy; vf = fx; vec2 q = vec2( position.x - 0.5, position.y ); vUv = vec2( mix( uvr.x, uvr.z, fx.w > 0.5 ? 1.0 - position.x : position.x ), mix( uvr.w, uvr.y, position.y ) );
-  vec3 r = vec3( viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0] ), u = vec3( viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1] ), w = at.xyz;
+  // 人与器物都定在原处，正对案子的正面；镜头侧过去时不跟着转，只跟着俯仰
+  float up = viewMatrix[1][1]; vec3 r = vec3( 1.0, 0.0, 0.0 ), u = vec3( 0.0, up, - sqrt( max( 0.0, 1.0 - up * up ) ) ), w = at.xyz;
   if ( vk < 0.5 ) { float t = pmT + fx.z * 7.0; q.x += q.y * q.y * ( 0.010 * sin( t * 0.43 ) + 0.004 * sin( t * 1.1 + 1.0 ) ); q.y *= 1.0 + 0.0055 * sin( t * 1.5 ) + 0.010 * sin( t * 0.31 + 2.0 ); }
   if ( vk > 2.5 && vk < 3.5 ) q.y -= 0.5;
   if ( vk > 3.5 && vk < 4.5 ) { float t = pmT * 6.0 + fx.z * 40.0; q.x += q.y * q.y * 0.35 * sin( t * 0.9 ) * sin( t * 0.37 ); q.y *= 1.0 + 0.16 * sin( t ) * sin( t * 0.61 + 1.0 ); }
@@ -112,10 +113,10 @@ void main() {
   function build(L, region) {
     const S = SEAT[region] || SEAT.china, x0 = L.x0, x1 = L.x0 + L.nx * L.r, zt = -L.z1, zb = -L.z1 + L.nz * L.r, W = x1 - x0, D = zb - zt, h = D * SP, B = { x0, x1, z0: zt, z1: zb };
     const F = 0.42 * Math.min(h, W / 1.45), rw = 0.235 * F, H = F * 0.055, pr = rw * 1.06, deep = F * 0.62;
-    const group = new THREE.Group(); group.name = 'WarRoom'; group.visible = false; let cast = null, table = null, ready = false, k = 0, on = 0; const seats = [], fixed = [];
+    const group = new THREE.Group(); group.name = 'WarRoom'; group.visible = false; let cast = null, table = null, built = false, ready = false, k = 0, on = 0; const seats = [], fixed = [];
     // 一边上的一点：沿边 t，往外 o
     const side = { n: [0, 1], s: [0, -1], w: [1, 0], e: [-1, 0] }, spot = (e, t, o) => e === 'n' ? [(x0 + x1) / 2 + t * W, zt - o] : e === 's' ? [(x0 + x1) / 2 + t * W, zb + o] : e === 'w' ? [x0 - o, (zt + zb) / 2 + t * D] : [x1 + o, (zt + zb) / 2 + t * D];
-    for (const [e, t, i, s] of S.who) seats.push({ e, t, i, s, f: side[e], now: null, old: null, x: 1, ph: (i * 0.37 + 0.13) % 1 });
+    for (const [e, t, i, s] of S.who) seats.push({ e, t, i, s, v: e === 'n' ? 0 : e === 's' ? 2 : 1, flip: e === 'e', ph: (i * 0.37 + 0.13) % 1 });
     const light = [], cand = Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 1, 0));
     THINGS.concat(STANDS).forEach(([e, t, c, s, o], n) => {
       const floor = n >= THINGS.length, [x, z] = spot(e, t, floor ? rw + F * o : rw * (0.50 + o)), on = o > -0.55, y = floor ? 0 : on ? H : 0.4, w = floor ? F * s : pr * s, ph = (n * 0.317) % 1, f = floor ? side[e] : null;
@@ -137,40 +138,34 @@ void main() {
     function furnish() {
       const fl = new THREE.Mesh(new THREE.PlaneGeometry(W * 9, D * 9), shader('varying vec3 vW; void main() { vW = ( modelMatrix * vec4( position, 1.0 ) ).xyz; gl_Position = projectionMatrix * viewMatrix * vec4( vW, 1.0 ); }', `uniform sampler2D tL; uniform vec4 q; varying vec3 vW; void main() { vec2 p = ( vW.xz - q.xy ) * q.z; gl_FragColor = vec4( texture2D( tL, p + 0.5 ).rgb * vec3( 2.2, 1.7, 1.5 ) * mix( 0.14, 1.0, pmWar * pmWar ), 1.0 ); }`, { side: THREE.DoubleSide }, { tL: { value: tex.floor }, q: { value: new THREE.Vector4((x0 + x1) / 2, (zt + zb) / 2, 1 / (F * 1.55), 0) } }));
       fl.rotation.x = -Math.PI / 2; fl.position.set((x0 + x1) / 2, -deep, (zt + zb) / 2); fl.renderOrder = -14; fl.frustumCulled = false; fl.name = 'WarFloor'; group.add(fl);
-      const fr = frameMesh(B, rw, H, deep); fr.frustumCulled = false; group.add(fr); table = fr; cast = castMesh({ fig: tex[S.art], prop: tex.prop }); group.add(cast); ready = true;
+      const fr = frameMesh(B, rw, H, deep); fr.frustumCulled = false; group.add(fr); table = fr; cast = castMesh({ fig: tex[S.art], prop: tex.prop }); group.add(cast);
     }
-    /** 这位的哪一面朝着我们：f 正、s 侧、b 背 */
-    function face(st, yaw) { const c = Math.sin(yaw), d = -Math.cos(yaw), dot = st.f[0] * c + st.f[1] * d, r = st.f[0] * Math.cos(yaw) + st.f[1] * Math.sin(yaw), v = st.now ? st.now.v : -1, bias = [0, 0, 0]; if (v >= 0) bias[v] = 0.10; const q = [-dot + bias[0], Math.abs(r) * 1.02 + bias[1], dot + bias[2]]; let b = 0; for (let i = 1; i < 3; i++) if (q[i] > q[b]) b = i; return { v: b, flip: b === 1 && r < 0 }; }
-    let G = null;
     function stage(dt, rig, m) {
-      const A = cast.geometry.attributes, yaw = rig.yaw * M.deg2rad * m, list = [], c = Math.sin(yaw), d = -Math.cos(yaw), dim = Math.min(1, k * 1.1);
+      const A = cast.geometry.attributes, yaw = rig.yaw * M.deg2rad * m, list = [], c = Math.sin(yaw), d = -Math.cos(yaw), dim = Math.min(1, k * 1.1), sq = 1 - smooth(13, 42, Math.abs(rig.yaw * m));      // 镜头还没转正时，人与器物先不露面
       for (const s of seats) {
-        const n = face(s, yaw); if (!s.now) s.now = n; else if (n.v !== s.now.v || n.flip !== s.now.flip) { s.old = s.now; s.now = n; s.x = 0; } if (s.x < 1) { s.x = Math.min(1, s.x + dt / 0.35); if (s.x >= 1) s.old = null; }
-        const a = smooth(0.40 + s.ph * 0.14, 0.58 + s.ph * 0.14, k), lit = smooth(0.50 + s.ph * 0.16, 0.98, k); if (a <= 0) continue;
-        for (const [w, al] of s.old ? [[s.old, 1 - smooth(0.4, 1, s.x)], [s.now, smooth(0, 0.6, s.x)]] : [[s.now, 1]]) {
-          const sz = F * s.s * BIG[w.v], sh = spot(s.e, s.t, rw + sz * 0.25); if (w === s.now) list.push({ d: 1e6, at: [sh[0], -deep * 0.35, sh[1], 2], size: [sz * 1.5, sz * 1.25, 0, 0], uvr: [0, 0, 1, 1], fx: [a, 1, s.ph, 0] });
-          const o = w.v === 0 ? rw * 0.78 : w.v === 1 ? rw * 0.34 + sz * 0.31 : rw * 1.05, [x, z] = spot(s.e, s.t, o), cell = s.i * 3 + w.v, cx = cell % 6, cy = Math.floor(cell / 6), e = 0.0012;
-          list.push({ d: x * c + z * d - (w.v === 2 ? F * 2 : 0), at: [x, w.v === 0 ? H : 0, z, w.v * 0.15], size: [sz * 0.8, sz, 0, w.v === 0 ? -sz * 0.055 : w.v === 1 ? -sz * 0.12 : -sz * 0.60], uvr: [cx / 6 + e, cy / 4 + e, (cx + 1) / 6 - e, (cy + 1) / 4 - e], fx: [a * al, lit, s.ph, (w.flip ? 1 : 0) + (w.v === 0 ? 0.012 : w.v === 1 ? 0.13 : 0.10)] });
-        }
+        const w = s, a = sq * smooth(0.40 + s.ph * 0.14, 0.58 + s.ph * 0.14, k), lit = smooth(0.50 + s.ph * 0.16, 0.98, k); if (a <= 0) continue;
+        const sz = F * s.s * BIG[w.v], sh = spot(s.e, s.t, rw + sz * 0.25); list.push({ d: 1e6, at: [sh[0], -deep * 0.35, sh[1], 2], size: [sz * 1.5, sz * 1.25, 0, 0], uvr: [0, 0, 1, 1], fx: [a, 1, s.ph, 0] });
+        const o = w.v === 0 ? rw * 0.78 : w.v === 1 ? rw * 0.34 + sz * 0.31 : rw * 1.05, [x, z] = spot(s.e, s.t, o), cell = s.i * 3 + w.v, cx = cell % 6, cy = Math.floor(cell / 6), e = 0.0012;
+        list.push({ d: x * c + z * d - (w.v === 2 ? F * 2 : 0), at: [x, w.v === 0 ? H : 0, z, w.v * 0.15], size: [sz * 0.8, sz, 0, w.v === 0 ? -sz * 0.055 : w.v === 1 ? -sz * 0.12 : -sz * 0.60], uvr: [cx / 6 + e, cy / 4 + e, (cx + 1) / 6 - e, (cy + 1) / 4 - e], fx: [a, lit, s.ph, (w.flip ? 1 : 0) + (w.v === 0 ? 0.012 : w.v === 1 ? 0.13 : 0.10)] });
       }
-      const up = smooth(0.15, 0.6, k);
+      const up = sq * smooth(0.15, 0.6, k);
       for (const p of fixed) {
         // 立在近处这一边的大件挡着案子，隐去
         const v = p.f ? 1 - smooth(-0.10, 0.45, p.f[0] * c + p.f[1] * d) : 1; if (v < 0.01) continue; const cc = p.c | 0, cx = cc % 6, cy = Math.floor(cc / 6);
-        list.push({ d: p.x * c + p.z * d + (p.far ? F * 3 : 0) - (p.kind > 2 ? 0.02 : p.kind === 2 ? -0.02 : 0), at: [p.x, p.y, p.z, p.kind], size: [p.w, p.h, p.ox || 0, p.oy || 0], uvr: [cx / 6, cy / 5, (cx + 1) / 6, (cy + 1) / 5], fx: [v * (p.kind === 3 ? (p.dim || 1) : up), p.kind > 2 ? smooth(0.3, 1, k) : p.far ? dim * 0.30 : dim, p.ph % 1, 0] });
+        list.push({ d: p.x * c + p.z * d + (p.far ? F * 3 : 0) - (p.kind > 2 ? 0.02 : p.kind === 2 ? -0.02 : 0), at: [p.x, p.y, p.z, p.kind], size: [p.w, p.h, p.ox || 0, p.oy || 0], uvr: [cx / 6, cy / 5, (cx + 1) / 6, (cy + 1) / 5], fx: [v * (p.kind === 3 ? (p.dim || 1) * sq : up), p.kind > 2 ? smooth(0.3, 1, k) : p.far ? dim * 0.30 : dim, p.ph % 1, 0] });
       }
       list.sort((a, b) => b.d - a.d); const n = Math.min(N, list.length);
       for (let i = 0; i < n; i++) { const l = list[i]; A.at.array.set(l.at, i * 4); A.size.array.set(l.size, i * 4); A.uvr.array.set(l.uvr, i * 4); A.fx.array.set(l.fx, i * 4); }
       cast.geometry.instanceCount = n; for (const q of ['at', 'size', 'uvr', 'fx']) A[q].needsUpdate = true;
     }
     return {
-      group, F, rw, get ready() { return ready; }, get k() { return k; },
+      group, F, rw, warm: [], get ready() { return ready; }, get k() { return k; },
       /** 要把整座军帐收进画面，镜头横竖各要看多宽（地图单位，画里的高） */
       need: () => [W + 2 * (rw + F * 0.85), h + F * 2.22 + rw * 2 * SP], lift: F * 0.61, box: B,
       /** v：拉远的程度 0 … 1；图没取到时留在云里 */
       update(dt, rig, m, v) {
-        if (!ready && tex.rim && tex[S.art] && tex.prop) { furnish(); try { SG.Gfx.renderer.compile(group, SG.Gfx.camera); } catch (e) { /* 用到时再编 */ } }
-        on = ready ? Math.min(1, on + dt / 1.2) : 0; k = v * smooth(0, 1, on); group.visible = k > 0.001 && ready; U.pmWar.value = k; if (group.visible) { table.scale.y = Math.max(0.001, smooth(0.10, 0.60, k)); stage(dt, rig, m); } return k;
+        if (!built && tex.rim && tex[S.art] && tex.prop) { built = true; furnish(); const go = () => { ready = true; }, R = SG.Gfx.renderer; try { Promise.all([group].concat(this.warm).map(o => R.compileAsync(o, SG.Gfx.camera))).then(go, go); } catch (e) { go(); } }      // 着色器在后台编好了，才许露面
+        on = ready ? Math.min(1, on + dt / 1.2) : 0; k = v * smooth(0, 1, on); group.visible = k > 0 && ready; U.pmWar.value = k; if (group.visible) { table.scale.y = Math.max(0.001, smooth(0.10, 0.60, k)); stage(dt, rig, m); } return k;
       },
       dispose() { U.pmWar.value = 0; group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); },
     };

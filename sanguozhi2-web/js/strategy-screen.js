@@ -35,7 +35,7 @@
   const LABEL_HIDE_BEYOND = 1e5;                // 拉到看全天下也显示（避让后剩下的）城名
   const LABEL_FAR_COMPACT = 175;                // 世界地图镜头距离超过约 175 时城名改为紧凑样式
   const TAG_AT = [' translate(-50%,0)', ' translate(-50%,-100%)', ' translate(-100%,-50%)', ' translate(0,-50%)'];   // 城名在画里的城的下、上、左、右
-  const LABEL_FADE = 0.18;                      // 城名标签避让时的淡入淡出时长（秒）
+  const LABEL_FADE = 0.26;                      // 城名标签避让时的淡入淡出时长（秒）
 
   // 屏幕矩形 { l, t, r, b } 是否相交
   function overlaps(a, b) { return a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t; }
@@ -519,7 +519,27 @@
 
     measureLabels(now) {
       for (const l of this.labels.values()) { l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; }
-      this._sizeAt = now; this._sizeDirty = false;
+      this._sizeAt = now; this._sizeDirty = false; this._reachTags();
+    }
+
+    /**
+     * 每块城名「拉到多远还看得见」：两块牌会在多远处相碰是算得出来的，小城让大城。
+     * 于是拉远时城名只会一块块隐去，拉近时只会一块块出现，绝不来回闪。
+     */
+    _reachTags() {
+      const R = this._reach = new Map(); if (!(SG.PaintMap && SG.PaintMap.active)) return;
+      const g = G(), { SP, CP } = SG.Land, L = [], u = window.innerHeight / (2 * Math.tan(17 * M.deg2rad)); if (!g) return;
+      for (const [id, l] of this.labels) {
+        if (l.hidden || !(l.w > 0)) continue; const c = g.cities[id], p = l.cv.labelPos, k = l.cv.tagAt | 0, hw = l.w / 2, hh = l.h / 2;
+        L.push({ id, x: p.x, y: p.z * SP - p.y * CP, ox: k === 2 ? -hw : k === 3 ? hw : 0, oy: k === 0 ? hh : k === 1 ? -hh : 0, hw, hh, rank: c && c.owner === g.player ? 1 : 2, pop: c ? c.population : 0, D: Infinity });
+      }
+      L.sort((a, b) => (a.rank - b.rank) || (b.pop - a.pop) || (a.id - b.id));
+      const upto = (d, o, W) => d > 0 ? (W - o) / d : d < 0 ? (W + o) / -d : Math.abs(o) < W ? Infinity : 0;      // 每单位占多少像素以内会相碰
+      for (let i = 1; i < L.length; i++) {
+        const a = L[i];
+        for (let j = 0; j < i; j++) { const b = L[j], q = Math.min(upto(a.x - b.x, a.ox - b.ox, a.hw + b.hw + 3), upto(a.y - b.y, a.oy - b.oy, a.hh + b.hh + 2)); if (q > 0) { const D = u / q; if (D < b.D && D < a.D) a.D = D; } }
+      }
+      for (const a of L) R.set(a.id, a.D);
     }
 
     measureOccluders(now) {
@@ -560,6 +580,7 @@
       if (this._sizeDirty || now - this._sizeAt > 1000) this.measureLabels(now);
       if (this._occDirty || now - this._occAt > 200) this.measureOccluders(now);
 
+      const pm = SG.PaintMap && SG.PaintMap.active ? SG.PaintMap : null, square = !!(pm && this._reach && this._reach.size && (pm.m === 0 || (dist > 105 && Math.abs(SG.Game.rig.yaw) < 14))), away = [];
       const cand = [];
       for (const [id, l] of this.labels) {
         if (l.hidden) { l.seen = false; l.on = false; if (l.handle) l.handle.alpha = 0; continue; }
@@ -571,7 +592,9 @@
         }
         const c = g.cities[id];
         const rank = id === this.selected ? 0 : c && c.owner === g.player ? 1 : 2;
-        cand.push({ l, id, x: s.x, y: s.y, rank, pop: c ? c.population : 0 });
+        // 正对着看时照算好的远近隐现；转着看时照旧避让，已显示的略占先，不来回换
+        if (square && id !== this.selected) { const D = this._reach.get(id); if (D !== undefined && dist > D * (l.on ? 1.012 : 1)) { away.push(l); continue; } }
+        cand.push({ l, id, x: s.x, y: s.y, rank, pop: (c ? c.population : 0) * (l.on && !square ? 1.6 : 1) });
       }
       cand.sort((a, b) => (a.rank - b.rank) || (b.pop - a.pop) || (a.id - b.id));
 
@@ -579,6 +602,7 @@
       const k = dt / LABEL_FADE;
       const under = !!(SG.PaintMap && SG.PaintMap.active);      // 画里的城名写在城脚下，不遮住城
       for (const l of this.labels.values()) { const at = under ? TAG_AT[l.cv.tagAt | 0] : ' translate(-50%,-50%)'; if (l.handle && l.handle.alignT !== at) { l.handle.alignT = at; l.handle._x = NaN; } }
+      for (const l of away) { l.on = false; l.fade = snap || !l.seen || l.fade < 0 ? 0 : Math.max(0, l.fade - k); l.seen = true; if (l.handle) l.handle.alpha = l.fade; else l.el.style.visibility = l.fade > 0 ? '' : 'hidden'; }
       for (const o of cand) {
         const l = o.l;
         // 滞后：已显示的标签真正压住才隐藏；已隐藏的要留出几像素空隙才重新出现，镜头移动时不闪烁
