@@ -46,7 +46,7 @@ void main() {
   col += key * ( pow( s, 48.0 ) * 0.95 * metal + pow( s, 14.0 ) * 0.16 * max( g, 0.0 ) * t.g ) * mix( vec3( 1.0 ), c + 0.35, 0.6 );
   col += c * metal * ( 0.34 * smoothstep( -0.10, 0.55, r.y ) + 0.30 * smoothstep( 0.60, 0.72, r.y ) ) * vec3( 0.95, 1.0, 1.08 );
   col += ( c * 0.75 + 0.20 ) * pow( 1.0 - nv, 3.2 ) * ( 0.25 + 0.75 * max( n.y * 0.5 + 0.5, d ) ) * 0.52 * inn;       // light from the sky round the edge
-  float q = dot( col, vec3( 0.30, 0.56, 0.14 ) ); col = max( mix( vec3( q ), col, 1.12 ), 0.0 ); col = mix( col, vec3( 1.0, 0.93, 0.82 ), vF.x );
+  float q = dot( col, vec3( 0.30, 0.56, 0.14 ) ); col = max( mix( vec3( q ), col, 1.12 ), 0.0 ); if ( vF.x >= 0.0 ) col = mix( col, vec3( 1.0, 0.93, 0.82 ), vF.x ); else { float hl = min( -vF.x, 1.0 ), dh = vW.y + vF.x + 1.0, on = step( vF.x, -1.0001 ); hl = mix( hl, 0.9 * smoothstep( -1.8, 0.0, dh ) * step( dh, 0.0 ), on ); col += vec3( 0.34, 0.95, 0.66 ) * hl * ( 0.13 + 1.05 * ( 1.0 - nv ) * ( 1.0 - nv ) ); col = mix( col, vec3( 0.86, 1.0, 0.80 ), on * exp( -dh * dh * 60.0 ) * 0.72 ); }
   col = mix( col, fogC, smoothstep( fogR.x, fogR.y, distance( vW, cameraPosition ) ) ); gl_FragColor = vec4( col * ( 1.0 - dim ), 1.0 );
 }`;
   // the shadow: the figure pressed flat on the ground along the light
