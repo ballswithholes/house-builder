@@ -61,10 +61,13 @@
     const links = F.stairs.map(q => { const d = q.top > q.foot ? 1 : -1, x = F.in + F.sw / 2; return { k: 'stair', side: -1, sp: 1.0, gap: 0.42, path: [[F.in + F.sw + 0.32, 0, q.foot + d * 0.14], [x + 0.06, 0.06, q.foot + d * 0.18], [x, F.h, q.top - d * 0.26], [x, F.h, q.top], [0.05, F.h, q.top]] }; });
     return { top, walk, links, wallH: F.h, x0: -34, z0: -20, w: 66, h: 40, wallX: wx, blocks: B, cost, y: L ? L.h : () => 0, ways: [{ k: 'gate', x: wx, z: F.gz, r: 0.55, hp: RT.BAL.gate }, { k: 'wall', x: wx, z: F.weak[0], r: 0.6, hp: RT.BAL.weak }, { k: 'wall', x: wx, z: F.weak[1], r: 0.6, hp: RT.BAL.weak }], goal: { x: 22.3, z: 0.5, r: 2.0, own: 1 } }; };
   // the balance of attack and defence in one place. With equal numbers and equal strength the defenders should win about seven times in ten (node test.js, modes 3, 7, 8)
-  RT.BAL = { gate: 30000, weak: 42000,                        // what gate and weak wall can take; the ram takes 2150 a blow
+  // what each sort beats and what beats it (measured: node check/match.js)
+  RT.WHEEL = { spear: [['horse', 'bow'], ['shield']], shield: [['spear', 'bow'], ['horse']], horse: [['bow', 'shield'], ['spear']], bow: [[], ['horse', 'shield']] };
+  RT.BAL = { vs: { spear: { horse: 1.30 }, horse: { bow: 1.25, spear: 0.95, shield: 0.90 }, bow: { spear: 1.75 } }, brace: 270,   // how much harder one sort hits another; what a set spear does to the horse that runs into it
+    gate: 30000, weak: 42000,                        // what gate and weak wall can take; the ram takes 2150 a blow
     treb: { top: 290, low: 600, gate: 680, wall: 1500, off: 0.25 },   // a stone in the middle of its mark: on the wall, on the ground, on the gate, on the weak wall; how many near it are thrown off
     wary: [0.25, 0.50, 0.65],                                 // who jumps aside in time: weaker, equal, stronger defenders
-    stone: 1.3, oil: 85, oilT: [15, 10, 10], bow: 1.8, cover: 0.61, push: 2.9,
+    stone: 1.3, oil: 85, oilT: [15, 10, 10], bow: 1.68, cover: 0.64, push: 2.9,
     tower: 0.36, burn: 260, pot: 2100, call: 0.6 };   // stones and oil from the wall, seconds between two pots, arrows from above, cover of the battlements, seconds to push a ladder off; what gets through the breastwork of a rolling tower; how fast a trebuchet burns, what one pot of fire does to it
   // who fights: five generals a side, more can be called at any time
   RT.ARMY = [[['guanyu', 'horse', -25.2, -4.4, 'wedge'], ['zhangfei', 'spear', -23.2, -1.2, 'line'], ['liubei', 'shield', -23.4, 2.6, 'line'], ['zhaoyun', 'horse', -25.2, 6.2, 'wedge'], ['huangzhong', 'bow', -26.4, 0.9, 'line'], ['engineer', 'crew', -21.4, 7.2, 'line', 10]],

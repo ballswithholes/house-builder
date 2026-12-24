@@ -150,6 +150,8 @@
     for (const s of ['spear', 'glaive', 'sword', 'dual', 'bow', 'fan']) for (const p of ['', 'r']) { const a = p + s, n = []; for (let i = 1; CLIPS[a + '.a' + i]; i++) n.push(CLIPS[a + '.a' + i]); CLIPS[a + '.hits'] = n; } }
   // ---- parry: the weapon goes up and across, a hand's breadth before the face. Dodge: the body bends away
   { const P = { h: [0, -0.12, -0.05], ht: [0, 0, 0], c: [-4, 10, 0], n: [4, -6, 0], kn: 0.3 };
+    // set against a horse: low on the back knee, the butt in the ground, the point at the height of its chest
+    clip('spear.brace', LF, [{ h: [0, -0.26, -0.06], ht: [0, 0, 0], c: [16, 14, 0], n: [-10, -8, 0], kn: 0.3, R: [-0.24, 0.74, 0.02], d: [0.05, 0.40, 0.91], e: [0, -0.91, 0.40], gR: -0.30, gL: 0.34, wL: 1 }]);
     clip('spear.block', LF, [{ ...P, R: [-0.30, 1.52, 0.30], d: [0.86, 0.36, 0.36], e: [0, -0.7, 0.7], gR: -0.12, gL: 0.34, wL: 1 }]);
     clip('glaive.block', RF, [{ ...P, R: [-0.28, 1.56, 0.30], d: [0.80, 0.48, 0.36], e: [0, -0.6, 0.8], gR: 0.06, gL: -0.36 + 0.86, wL: 1 }]);
     clip('dual.block', LF, [{ ...P, R: [-0.16, 1.34, 0.42], d: [0.50, 0.80, 0.30], e: [0, -0.35, 0.94], L: [0.16, 1.34, 0.42], oy: [-0.50, 0.80, 0.30], oz: [0, -0.35, 0.94] }]);

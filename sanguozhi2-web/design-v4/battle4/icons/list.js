@@ -24,6 +24,11 @@ module.exports = [
   { n: 'foe', tone: 'red', men: [{ m: 'lubu', p: [0, 0], yaw: F - 0.6, rear: 1 }], cam: { t: [0.05, 0.86, 0], yaw: 0, pit: 0.02, d: 2.9, fov: 27 } },
   { n: 'duel', tone: 'red', men: [{ m: 'zhangfei', foot: 1, p: [0.44, 0], yaw: F + 1.05, clip: 'a1', t: 0.42, shout: 1 }, { m: 'dianwei', foot: 1, p: [-0.46, 0.1], yaw: F - 1.05, clip: 'dual.a1', t: 0.36, shout: 1 }], cam: { t: [0, 0.56, 0], yaw: 0, pit: 0.04, d: 2.6, fov: 27 } },
   { n: 'crew', tone: 'amber', men: [{ m: 'crew', p: [0, 0], yaw: F + 0.3 }], cam: { t: [0, 0.63, 0], yaw: 0, pit: 0.02, d: 0.82, fov: 27 } },
-  { n: 'captain', tone: 'jade', men: [{ m: 'rbow', p: [0, 0], yaw: F + 0.3 }], cam: { t: [0, 0.63, 0], yaw: 0, pit: 0.02, d: 0.82, fov: 27 } }
+  { n: 'captain', tone: 'jade', men: [{ m: 'rbow', p: [0, 0], yaw: F + 0.3 }], cam: { t: [0, 0.63, 0], yaw: 0, pit: 0.02, d: 0.82, fov: 27 } },
+  // the four sorts of troops: badge on the cards, "strong against" in the hover card
+  { n: 't-spear', tone: 'jade', men: [{ m: 'spear', p: [0, 0], yaw: F + 0.55, clip: 'spear.brace' }], cam: { t: [-0.16, 0.40, 0], yaw: 0, pit: 0.03, d: 1.75, fov: 27 } },
+  { n: 't-shield', tone: 'blue', men: [{ m: 'shield', p: [0, 0], yaw: F + 0.45, g: 1 }], cam: { t: [0, 0.46, 0], yaw: 0, pit: 0.02, d: 1.45, fov: 27 } },
+  { n: 't-horse', tone: 'red', men: [{ m: 'horse', p: [0, 0], yaw: F + 0.62, v: 7, ph: 0.12 }], cam: { t: [-0.10, 0.62, 0], yaw: 0, pit: 0.02, d: 2.25, fov: 27 } },
+  { n: 't-bow', tone: 'amber', men: [{ m: 'bow', p: [0, 0], yaw: F + 0.75, clip: 'a1', t: 0.62 }], cam: { t: [-0.04, 0.46, 0], yaw: 0, pit: 0.02, d: 1.5, fov: 27 } }
 ];
 for (const [f, deg] of [['line', 0.62], ['column', 0.62], ['wedge', 0.62], ['square', 0.62], ['ring', 0.62]]) module.exports.push({ n: 'f-' + f, tone: 'blue', form: f });
