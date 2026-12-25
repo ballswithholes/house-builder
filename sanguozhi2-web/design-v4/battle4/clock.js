@@ -16,7 +16,14 @@
     // the leader of the city: Cao Cao, or whoever guards the palace
     chief() { const g = this.W.goal; if (!g) return null; if (this.chf === undefined) { const L = this.gens.filter(q => q.side === g.own); const q = L.find(q => q.id === RT.CHIEF) || L.find(q => q.reserve > 100); this.chf = q ? q.lead : -1; } return this.chf < 0 ? null : this.units[this.chf]; }
   });
+  // sent out together with others the leader stays in with his men; ordered alone he goes
+  const order = P.order; P.order = function (ids, o) {
+    const g = this.W.goal, c = g && (o.t === 'move' || o.t === 'amove' || o.t === 'attack') ? this.chief() : null; if (!c || !c.on || c.x < this.W.wallX || !this.hand(c) || !ids.includes(c.i)) return order.call(this, ids, o);
+    const t = o.t === 'attack' && o.way === undefined ? this.units[o.tgt] : o, U = this.units, rest = ids.filter(i => U[i].g !== c.g); if (!t || !(t.x < this.W.wallX - 0.5) || !rest.some(i => U[i].on)) return order.call(this, ids, o);
+    this.ev.push({ k: 'stay', u: c.i }); return order.call(this, rest, o);
+  };
   const judge = P.judge; P.judge = function () {
+    if (this.W.goal && !this.over) { const c = this.chief(), k = c && c.on ? c.hp / c.hp0 : 1, n = k < 0.25 ? 2 : k < 0.55 ? 1 : 0; if (n > (this.woe || 0)) this.ev.push({ k: 'woe', u: c.i, n }); if (n !== this.woe) this.woe = k > 0.7 ? 0 : Math.max(n, this.woe || 0); }
     judge.call(this); const q = this.W.goal; if (this.over || !q) return; const end = (win, why) => { this.over = { win, why }; this.ev.push({ k: 'over', win, why }); }, c = this.chief(); if (c && !c.on) return end(1 - q.own, 'chief');
     const T = this.limit(), l = T - this.t; for (const s of [120, 60, 30]) if (l <= s && l > s - 1 && this.tick !== s) { this.tick = s; this.ev.push({ k: 'hour', left: s }); }
     if (l > 0) return; let a = 0; this.around(q.x, q.z, q.r, u => { if (u.on && u.side !== q.own && hypot(u.x - q.x, u.z - q.z) < q.r) a++; }); if ((this.cap || 0) > 0.01 || a && l > -RT.LIMIT.over) { if (!this.late) { this.late = 1; this.ev.push({ k: 'hour', left: 0 }); } return; } end(q.own, 'time');
@@ -32,6 +39,8 @@
     c.dataset.tip = RT.me ? L('Hold out this long', '坚守至此刻') : L('Time left', '剩余时间'); c.dataset.sub = L('When it is up the city stands. While attackers hold the palace square, the fight goes on', '时限一到，守军获胜；若攻方仍据殿前，则战至分晓');
   };
   const show = G.show; G.show = function (e) {
+    if (e.k === 'stay') { if (this.hud && !(this.t < this.stay)) { this.stay = this.t + 25; this.hud.say(L('Cao Cao stays inside: if he falls, the city falls. Order him alone to send him out', '曹操留守城中：主将若败，全城即失。单独下令方可出城')); } return; }
+    if (e.k === 'woe') { const mine = RT.me === this.S.W.goal.own, h = this.hud; if (!h) return; BP.snd.play(mine ? 'danger' : 'drum', 1); h.say(mine ? e.n > 1 ? L('Cao Cao is about to fall! Get him out!', '曹操危在旦夕！速救主将！') : L('Cao Cao is wounded! Protect him', '曹操负伤！保护主将') : e.n > 1 ? L('Cao Cao is almost beaten!', '曹操即将落败！') : L('Cao Cao is wounded! Press on!', '曹操负伤！乘胜追击！')); const p = h.gl && h.gl[RT.scn().goals.findIndex(q => q.who)]; if (p) { p.classList.remove('woe'); void p.offsetWidth; p.classList.add('woe'); } return; }
     if (e.k !== 'hour') return show.call(this, e); const h = this.hud, d = RT.me; BP.snd.play(e.left === 60 || !e.left ? 'horn' : 'drum', 1); if (e.left <= 60) setTimeout(() => BP.snd.play('drum', 1), 380); if (!h) return;
     h.say(!e.left ? d ? L('Overtime! Throw them off the square!', '决胜时刻！把敌军逐出殿前！') : L('Overtime! Hold the square!', '决胜时刻！守住殿前！') : e.left === 120 ? d ? L('Two minutes more, and the city stands', '再守两分钟，城池可保') : L('Two minutes left', '还剩两分钟') : e.left === 60 ? d ? L('One more minute!', '再守一分钟！') : L('One minute left! To the palace!', '最后一分钟！直取宫城！') : L('Thirty seconds!', '最后三十秒！'));
   };
