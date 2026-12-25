@@ -30,6 +30,13 @@ module.exports = [
   { n: 't-shield', tone: 'blue', men: [{ m: 'shield', p: [0, 0], yaw: F + 0.45, g: 1 }], cam: { t: [0, 0.46, 0], yaw: 0, pit: 0.02, d: 1.45, fov: 27 } },
   { n: 't-horse', tone: 'red', men: [{ m: 'horse', p: [0, 0], yaw: F + 0.62, v: 7, ph: 0.12 }], cam: { t: [-0.10, 0.62, 0], yaw: 0, pit: 0.02, d: 2.25, fov: 27 } },
   { n: 't-bow', tone: 'amber', men: [{ m: 'bow', p: [0, 0], yaw: F + 0.75, clip: 'a1', t: 0.62 }], cam: { t: [-0.04, 0.46, 0], yaw: 0, pit: 0.02, d: 1.5, fov: 27 } },
-  { n: 'palace', tone: 'amber', bg: 1, soft: 0.4, at: [22.6, 0.5], men: [], cam: { t: [4.6, 1.75, 0], yaw: PI / 2 - 0.42, pit: 0.10, d: 17, fov: 27 } }
+  { n: 'palace', tone: 'amber', bg: 1, soft: 0.4, at: [22.6, 0.5], men: [], cam: { t: [4.6, 1.75, 0], yaw: PI / 2 - 0.42, pit: 0.10, d: 17, fov: 27 } },
+  // the two weapons of one general; what only the holder of a city needs
+  { n: 'st-blade', tone: 'red', men: [{ m: 'huangdao', p: [0, 0], yaw: F + 0.75, clip: 'a1', t: 0.33, shout: 1 }], cam: { t: [0.18, 0.60, 0], yaw: 0, pit: 0.02, d: 2.3, fov: 27 } },
+  { n: 'st-bow', tone: 'amber', men: [{ m: 'huangzhong', p: [0, 0], yaw: F + 0.85, clip: 'a1', t: 0.80 }], cam: { t: [-0.10, 0.52, 0], yaw: 0, pit: 0.02, d: 1.75, fov: 27 } },
+  { n: 'arc', tone: 'jade', men: [0, 1, 2, 3, 4, 5, 6].map(i => { const a = (i / 6 - 0.5) * PI * 0.98; return { m: i % 2 ? 'rspear' : 'rshield', k: i % 4, p: [Math.sin(a) * 0.92, -Math.cos(a) * 0.80], yaw: -a, g: 1 }; }).concat([{ m: 'spear', p: [0, 0.62], yaw: F, clip: 'a1', t: 0.3 }]), cam: { t: [0, 0.22, -0.06], yaw: 0, pit: 0.62, d: 4.3, fov: 27 } },
+  { n: 'auto', tone: 'jade', men: [{ m: 'zhangliao', p: [0, 0], yaw: F + 0.5, clip: 'cheer', t: 0.30, shout: 0.7 }], cam: { t: [-0.04, 0.86, 0], yaw: 0, pit: 0.02, d: 2.9, fov: 27 } },
+  { n: 'drum', tone: 'red', drum: [0.10, -0.10, 0.42], men: [{ m: 'rshield', p: [-0.30, 0.28], yaw: F + 0.7, clip: 'a1', t: 0.2, shout: 1 }], cam: { t: [0.02, 0.42, 0], yaw: 0, pit: 0.06, d: 1.75, fov: 27 } },
+  { n: 'relief', tone: 'blue', men: [{ m: 'rhorse', p: [0, -0.5], yaw: F + 0.45, v: 8, ph: 0.12 }, { m: 'rhorse', k: 1, p: [-0.86, 0.35], yaw: F + 0.45, v: 8, ph: 0.4 }, { m: 'rhorse', k: 2, p: [0.72, 0.5], yaw: F + 0.45, v: 8, ph: 0.7 }], cam: { t: [-0.08, 0.72, 0], yaw: 0, pit: 0.05, d: 3.9, fov: 27 } }
 ];
 for (const [f, deg] of [['line', 0.62], ['column', 0.62], ['wedge', 0.62], ['square', 0.62], ['ring', 0.62]]) module.exports.push({ n: 'f-' + f, tone: 'blue', form: f });

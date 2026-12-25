@@ -18,6 +18,7 @@
     advise: (k, id) => { if (LV.can(k, 3)) return 3; const o = (RT.SKILLS[id] || {}).pref || [0, 1, 2]; for (const i of o) if (!k.r[i] && LV.can(k, i)) return i; for (const i of o) if (LV.can(k, i)) return i; return -1; },
     spend: (k, id) => { let i; while ((i = LV.advise(k, id)) >= 0) k.r[i]++; return k; }, body: l => 1 + 0.02 * (l - 5)
   };
+  RT.kit = G => RT.SKILLS[G.id];   // the page of the skill book that counts now (stance.js knows generals with two)
   const val = RT.skVal = (s, r) => { const o = {}; for (const k in s.v) o[k] = s.v[k][max(0, r - 1)]; return o; };
 
   // ================================================================ the skills ==
@@ -146,15 +147,15 @@
     bolt(u, a, d) { const L = this.foes(u, a.x, a.z, 3.2, 1); let x, z; if (L.length) { const t = L[floor(this.rnd() * L.length)]; x = t.x + (this.rnd() - 0.5) * 0.3; z = t.z + (this.rnd() - 0.5) * 0.3; } else { const w = this.rnd() * 7, r = Math.sqrt(this.rnd()) * 2.8; x = a.x + cos(w) * r; z = a.z + sin(w) * r; } let y = 0; for (const t of this.foes(u, x, z, 0.85, 1)) { this.smite(u, t, d, 1.2); this.daze(t, 0.5); y = max(y, t.wall); } this.ev.push({ k: 'bolt', x, z, y }); },
     // an arrow of the master
     loose(u, far, d, big, to) { if (!u.on) return; let t = to && to.on ? to : null; if (!t) { const L = this.units.filter(q => q.on && q.side !== u.side && !q.duel && hypot(q.x - u.x, q.z - u.z) < far && !this.across(u, q)); if (!L.length) return; L.sort((a, b) => hypot(a.x - u.x, a.z - u.z) - hypot(b.x - u.x, b.z - u.z)); t = L[floor(this.rnd() * min(L.length, 6))]; } const D = hypot(t.x - u.x, t.z - u.z), y = u.yaw; u.cy = u.yaw = atan2(t.x - u.x, t.z - u.z); const s = this.arc(u, t, D, 0); u.yaw = y; Object.assign(s, { t: 0, t0: this.t, hi: u.wall > 0.5 || t.wall > 0.5, sx: u.x > this.W.wallX, u: u.i, tgt: t.i, on: -1, dmg: d / 0.55, big }); this.shots.push(s); this.ev.push({ k: 'shot', s, u: u.i, x: u.x, z: u.z, big }); },
-    sort2(u, i) { return K[this.gens[u.g].id].s[i]; },
+    sort2(u, i) { return RT.kit(this.gens[u.g]).s[i]; },
 
     // ================================================================ casting ==
     able(u) { return u.on && !u.cl && !u.ride && !(u.down > 0) && !(u.stun > 0) && !(u.hy > 0.02) && !u.dash && !(u.cast > 0) && u.ord.t !== 'crew' && u.ord.t !== 'board'; },
     cool(k, i) { return max(0, k.cd[i] - this.t); },
     cast(u, i, a) {
-      const G = this.gens[u.g], k = G.sk, s = K[G.id].s[i], r = k.r[i], v = val(s, r), w = s.wind || 0.30; if (s.shape.k !== 'ring' && s.shape.k !== 'pals' && s.shape.k !== 'self') u.cy = a.yaw; else u.cy = u.yaw; u.cast = w + 0.24; u.at = 0; u.atk = 0; u.sw = 0; u.cmb = 0; u.chg = 0; u.pass = 0; u.out = null; k.len[i] = s.cd[r - 1]; k.cd[i] = this.t + s.cd[r - 1]; k.hush = this.t + w + (i === 3 ? 1.6 : 1.1); k.n[i]++;
-      const e = { k: 'spell', x: u.x, z: u.z, u: u.i, id: G.id, i, r, w, yaw: u.cy, tx: a.x, tz: a.z, L: a.L.map(t => t.i), side: u.side }; this.ev.push(e);
-      this.after(w, () => { if (!u.on) return; const b = Object.assign({}, a); if (s.shape.k === 'ring' || s.shape.k === 'cone' || s.shape.k === 'pals' || s.shape.k === 'line' && !s.wind) { const n = this.target(u, s, a); if (n) { b.L = n.L; b.x = n.x; b.z = n.z; } } else if (s.shape.k === 'spot' && s.shape.r < 3) b.L = this.foes(u, b.x, b.z, s.shape.r, s.shape.sky); this.ev.push({ k: 'strike', x: u.x, z: u.z, u: u.i, id: G.id, i, r, yaw: u.cy, tx: b.x, tz: b.z, L: b.L.map(t => t.i), side: u.side }); s.do(this, u, v, b); });
+      const G = this.gens[u.g], k = G.sk, s = RT.kit(G).s[i], r = k.r[i], v = val(s, r), w = s.wind || 0.30; if (s.shape.k !== 'ring' && s.shape.k !== 'pals' && s.shape.k !== 'self') u.cy = a.yaw; else u.cy = u.yaw; u.cast = w + 0.24; u.at = 0; u.atk = 0; u.sw = 0; u.cmb = 0; u.chg = 0; u.pass = 0; u.out = null; k.len[i] = s.cd[r - 1]; k.cd[i] = this.t + s.cd[r - 1]; k.hush = this.t + w + (i === 3 ? 1.6 : 1.1); k.n[i]++;
+      const e = { k: 'spell', x: u.x, z: u.z, u: u.i, id: G.sid || G.id, i, r, w, yaw: u.cy, tx: a.x, tz: a.z, L: a.L.map(t => t.i), side: u.side }; this.ev.push(e);
+      this.after(w, () => { if (!u.on) return; const b = Object.assign({}, a); if (s.shape.k === 'ring' || s.shape.k === 'cone' || s.shape.k === 'pals' || s.shape.k === 'line' && !s.wind) { const n = this.target(u, s, a); if (n) { b.L = n.L; b.x = n.x; b.z = n.z; } } else if (s.shape.k === 'spot' && s.shape.r < 3) b.L = this.foes(u, b.x, b.z, s.shape.r, s.shape.sky); this.ev.push({ k: 'strike', x: u.x, z: u.z, u: u.i, id: G.sid || G.id, i, r, yaw: u.cy, tx: b.x, tz: b.z, L: b.L.map(t => t.i), side: u.side }); s.do(this, u, v, b); });
     },
     // is it worth it now? (the skills that work by themselves)
     useful(u, s, a) {
@@ -164,23 +165,23 @@
     armed(G) { const u = this.units[G.lead], k = G.sk; return !!(k && k.r[3] && u.on && this.t >= k.cd[3]); },
     // the ultimate of everybody among these: { go: [generals], no: [[general, why]] }
     ult(ids, o) {
-      const go = [], no = []; for (const g of new Set(ids.map(i => this.units[i].g))) { const G = this.gens[g], u = this.units[G.lead], k = G.sk; if (!k) continue; const s = K[G.id].s[3], why = !u.on ? 'dead' : !k.r[3] ? 'rank' : this.t < k.cd[3] ? 'cd' : u.cl || u.ride || u.ord.t === 'crew' ? 'busy' : 0; if (why) { no.push([G, why]); continue; } const a = this.target(u, s, o && o.x !== undefined ? o : null); if (!a || !this.good(u, s, a)) { no.push([G, 'none']); continue; } G.want = { x: o && o.x, z: o && o.z, T: this.t + 1.5 }; go.push(G); } return { go, no };
+      const go = [], no = []; for (const g of new Set(ids.map(i => this.units[i].g))) { const G = this.gens[g], u = this.units[G.lead], k = G.sk; if (!k) continue; const s = RT.kit(G).s[3], why = !u.on ? 'dead' : !k.r[3] ? 'rank' : this.t < k.cd[3] ? 'cd' : u.cl || u.ride || u.ord.t === 'crew' ? 'busy' : 0; if (why) { no.push([G, why]); continue; } const a = this.target(u, s, o && o.x !== undefined ? o : null); if (!a || !this.good(u, s, a)) { no.push([G, 'none']); continue; } G.want = { x: o && o.x, z: o && o.z, T: this.t + 1.5 }; go.push(G); } return { go, no };
     },
     // the ultimate is not thrown away: somebody must be there for it to work on
     good(u, s, a) { if (s.shape.k === 'pals') { let n = 0; for (const t of a.L) if (t.hp < t.hp0 * 0.85 || t.tgt >= 0) n++; return n >= 2; } return a.s > 0; },
     casts() {
       if (this.over) return; for (const G of this.gens) {
         const k = G.sk; if (!k) continue; const u = this.units[G.lead]; if (!u.on) { G.want = null; continue; }
-        if (G.want) { if (this.t > G.want.T) G.want = null; else if (this.able(u)) { const o = G.want; G.want = null; const a = this.target(u, K[G.id].s[3], o.x !== undefined ? o : null); if (a && k.r[3] && this.t >= k.cd[3]) { this.cast(u, 3, a); continue; } } }
+        if (G.want) { if (this.t > G.want.T) G.want = null; else if (this.able(u)) { const o = G.want; G.want = null; const a = this.target(u, RT.kit(G).s[3], o.x !== undefined ? o : null); if (a && k.r[3] && this.t >= k.cd[3]) { this.cast(u, 3, a); continue; } } }
         if ((this.n + G.i) % 6 || !this.able(u) || this.t < (k.hush || 0) || (u.ord.t === 'move' ? !this.crowd(u, 1.9) : u.tgt < 0 && !u.duel && !this.crowd(u, 2.2) && !u.R.far)) continue; const mv = u.ord.t === 'move';
-        if (this.auto[u.side] && k.r[3] && this.t >= k.cd[3]) { if (!k.eye) k.eye = this.t + 0.6 + this.rnd() * 1.6; if (this.t > k.eye) { const s = K[G.id].s[3], a = this.target(u, s), n = s.shape.k === 'pals' ? this.fray(a.L) : a ? a.s : 0; if (a && (n >= 5.5 || n >= 3 && u.hp < u.hp0 * 0.45 || u.duel && n >= 2.5 && u.hp < u.hp0 * 0.6)) { this.cast(u, 3, a); k.eye = 0; continue; } k.eye = this.t + 0.5; } }
-        for (let i = 0; i < 3; i++) { const s = K[G.id].s[i]; if (s.k !== 'a' || !k.r[i] || this.t < k.cd[i] || mv && s.shape.k === 'dash') continue; const a = this.target(u, s); if (this.useful(u, s, a)) { this.cast(u, i, a || { x: u.x, z: u.z, yaw: u.yaw, L: [], s: 0 }); break; } }
+        if (this.auto[u.side] && k.r[3] && this.t >= k.cd[3]) { if (!k.eye) k.eye = this.t + 0.6 + this.rnd() * 1.6; if (this.t > k.eye) { const s = RT.kit(G).s[3], a = this.target(u, s), n = s.shape.k === 'pals' ? this.fray(a.L) : a ? a.s : 0; if (a && (n >= 5.5 || n >= 3 && u.hp < u.hp0 * 0.45 || u.duel && n >= 2.5 && u.hp < u.hp0 * 0.6)) { this.cast(u, 3, a); k.eye = 0; continue; } k.eye = this.t + 0.5; } }
+        for (let i = 0; i < 3; i++) { const s = RT.kit(G).s[i]; if (s.k !== 'a' || !k.r[i] || this.t < k.cd[i] || mv && s.shape.k === 'dash') continue; const a = this.target(u, s); if (this.useful(u, s, a)) { this.cast(u, i, a || { x: u.x, z: u.z, yaw: u.yaw, L: [], s: 0 }); break; } }
       }
     },
     fray(L) { let n = 0; for (const t of L) if (t.tgt >= 0 && hypot(this.units[t.tgt].x - t.x, this.units[t.tgt].z - t.z) < 2.4) n++; return n; },
     // what always works
     always() {
-      for (const G of this.gens) { const k = G.sk, u = this.units[G.lead]; if (!k || !u.on) continue; K[G.id].s.forEach((s, i) => { if (s.k !== 'p' || !k.r[i]) return; const v = val(s, k.r[i]); if (s.self) s.self(this, u, v); const A = s.aura; if (A) { const L = A.who === 'foe' ? this.foes(u, u.x, u.z, A.r) : this.own(u, A.r); for (const t of L) { if (t === u && !A.me) continue; this.buff(t, A.key, A.val(v), 0.8); if (A.key2) this.buff(t, A.key2, A.val2(v), 0.8); if (A.heal && t.hp < t.hp0) t.hp = min(t.hp0, t.hp + A.heal(v) * 0.5); } }
+      for (const G of this.gens) { const k = G.sk, u = this.units[G.lead]; if (!k || !u.on) continue; RT.kit(G).s.forEach((s, i) => { if (s.k !== 'p' || !k.r[i]) return; const v = val(s, k.r[i]); if (s.self) s.self(this, u, v); const A = s.aura; if (A) { const L = A.who === 'foe' ? this.foes(u, u.x, u.z, A.r) : this.own(u, A.r); for (const t of L) { if (t === u && !A.me) continue; this.buff(t, A.key, A.val(v), 0.8); if (A.key2) this.buff(t, A.key2, A.val2(v), 0.8); if (A.heal && t.hp < t.hp0) t.hp = min(t.hp0, t.hp + A.heal(v) * 0.5); } }
         if (s.haste) for (const H of this.gens) { const w = this.units[H.lead]; if (!H.sk || H.side !== G.side || !w.on || hypot(w.x - u.x, w.z - u.z) > s.haste) continue; for (let j = 0; j < 4; j++) if (H.sk.cd[j] > this.t) H.sk.cd[j] -= v.b * 0.5; } }); }
     },
     spells() {
@@ -202,7 +203,7 @@
 
   // ================================================================ where the battle listens ==
   const add = P.addGeneral; P.addGeneral = function (o) {
-    if (!this.due) { this.due = []; this.waves = []; this.zones = []; this.auto = [1, 1]; } const G = add.call(this, o); if (!K[o.id]) return G; const b = o.side === 0 && RT.book && RT.book[o.id]; let lv = RT.level || LV.start; if (this.t > 1) { const L = this.gens.filter(q => q.side === o.side && q.sk && q !== G); if (L.length) lv = max(lv, Math.round(L.reduce((a, q) => a + q.sk.lv, 0) / L.length)); }
+    if (!this.due) { this.due = []; this.waves = []; this.zones = []; this.auto = [1, 1]; } const G = add.call(this, o); if (!K[o.id]) return G; const b = o.side === RT.me && RT.book && RT.book[o.id]; let lv = RT.level || LV.start; if (this.t > 1) { const L = this.gens.filter(q => q.side === o.side && q.sk && q !== G); if (L.length) lv = max(lv, Math.round(L.reduce((a, q) => a + q.sk.lv, 0) / L.length)); }
     const k = G.sk = { xp: LV.xp(lv), lv, r: [0, 0, 0, 0], cd: [0, 0, 0, 0], len: [1, 1, 1, 1], n: [0, 0, 0, 0], auto: 1 }; if (b) { k.xp = b.xp; k.lv = LV.of(b.xp); k.r = b.r.slice(); } else LV.spend(k, o.id); this.grow(G); const u = this.units[G.lead]; u.hp = u.hp0; k.on = 1; return G;
   };
   const siege = P.siegeStep; P.siegeStep = function () { siege.call(this); if (!this.due) return; this.spells(); this.casts(); if (this.n % 15 === 7) this.always(); };
@@ -221,7 +222,7 @@
     if (A && A !== t && A.on && lost > 0) { const l = A.bf && this.has(A, 'leech'); if (l && A.hp < A.hp0) A.hp = min(A.hp0, A.hp + lost * l); const th = B && k !== 'arrow' && k !== 'smite' && k !== 'fire' && this.has(t, 'thorn'); if (th && hypot(A.x - t.x, A.z - t.z) < 2.2) { A.hp -= lost * th; if (A.hp <= 0) this.die(A, t, 'cut', 0.5); } }
   };
   const die = P.die; P.die = function (t, by, k, kick) {
-    if (!t.on) return; t.dash = null; t.cast = 0; die.call(this, t, by, k, kick); if (!this.due) return; const s = 1 - t.side, x = t.gen ? (this.gens[t.g].sk ? 500 : 250) : 100, B = by && by.i >= 0 ? this.units[by.i] : null; for (const G of this.gens) if (G.side === s && G.sk) { this.earn(G, x * (B && B.g === G.i ? 1.15 : 0.15)); const u = this.units[G.lead]; if (u.on) K[G.id].s.forEach((q, i) => { if (q.fall && G.sk.r[i] && hypot(u.x - t.x, u.z - t.z) < q.near) q.fall(this, u, val(q, G.sk.r[i])); }); }
+    if (!t.on) return; t.dash = null; t.cast = 0; die.call(this, t, by, k, kick); if (!this.due) return; const s = 1 - t.side, x = t.gen ? (this.gens[t.g].sk ? 500 : 250) : 100, B = by && by.i >= 0 ? this.units[by.i] : null; for (const G of this.gens) if (G.side === s && G.sk) { this.earn(G, x * (B && B.g === G.i ? 1.15 : 0.15)); const u = this.units[G.lead]; if (u.on) RT.kit(G).s.forEach((q, i) => { if (q.fall && G.sk.r[i] && hypot(u.x - t.x, u.z - t.z) < q.near) q.fall(this, u, val(q, G.sk.r[i])); }); }
   };
   const order = P.order; P.order = function (ids, o) { if (o.t === 'ult') return this.ult(ids, o); return order.call(this, ids, o); };
 })();

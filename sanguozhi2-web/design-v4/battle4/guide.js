@@ -5,29 +5,25 @@
    ========================================================================== */
 (function () {
   const RT = window.RT, BP = window.BP, L = BP.L, { clamp } = BP, PI = Math.PI, G = RT.Game.prototype, H = RT.Hud.prototype, $ = (q, e) => (e || document).querySelector(q);
-  const HOME = { x: -20, z: 0.6, yaw: -0.10, pit: 0.80, d: 18 }, best = S => S.ways.reduce((a, w) => (w.broke && !a.broke || w.broke === a.broke && w.hp / w.hp0 < a.hp / a.hp0 ? w : a));
 
   // ================================================================ the goals ==
-  const GOALS = [
-    { k: 'gate', name: ['Break in', '攻破城防'], what: ['Ram or trebuchet break the gate. Ladders and the tower lead over the wall', '冲车或投石车攻破城门；云梯与攻城塔可越墙而入'], go: S => { const w = best(S); return [w.x - 3, w.z, 15]; }, at: S => { const w = best(S); return w.broke ? 1 : 1 - w.hp / w.hp0; } },
-    { k: 'palace', name: ['Take the palace', '攻占宫城'], what: ['Hold the square before it with three men or more until the bar is full. The fewer defenders are left, the faster', '至少三队占住殿前广场，直到进度填满；守军越少，占领越快'], go: S => [S.W.goal.x - 2, S.W.goal.z, 15], at: S => S.cap || 0 }
-  ];
   const build = H.build; H.build = function () {
-    build.call(this); const G = this.G, box = document.createElement('div'); box.className = 'goals'; $('.mid').append(box);
-    this.gl = GOALS.map((q, i) => { const b = document.createElement('button'); b.className = 'goal'; b.innerHTML = `${RT.pic(q.k)}<i><s></s></i>`; b.dataset.tip = L(...q.name); b.dataset.sub = L(...q.what); b.onclick = () => { const [x, z, d] = q.go(G.S); G.goto(x, z, Math.min(G.g.d, d)); BP.sfx('click', 1, 0.4); }; box.append(b); return b; });
+    build.call(this); const G = this.G, box = document.createElement('div'); box.className = 'goals'; $('.mid').append(box); this.setGoals();
+  };
+  H.setGoals = function () { const G = this.G, box = $('.goals'); box.innerHTML = ''; this.gn = RT.scene;
+    this.gl = RT.scn().goals.map((q, i) => { const b = document.createElement('button'); b.className = 'goal'; b.innerHTML = `${RT.pic(q.k)}<i><s></s></i>`; b.dataset.tip = L(...q.name); b.dataset.sub = L(...q.what); b.onclick = () => { const [x, z, d] = q.go(G.S); G.goto(x, z, Math.min(G.g.d, d)); BP.sfx('click', 1, 0.4); }; box.append(b); return b; });
   };
   const slow = H.slow; H.slow = function () {
-    slow.call(this); const S = this.G.S; let open = 0; GOALS.forEach((q, i) => { const v = q.at(S), b = this.gl[i], done = v >= 1 || i === 0 && S.units.some(u => u.on && !u.side && !u.lay && u.x > 0.5); if (!i) open = done; $('i s', b).style.width = (done ? 100 : v * 100) + '%'; b.classList.toggle('done', done); b.classList.toggle('now', i ? !!open : !done); b.classList.toggle('take', i === 1 && v > 0.01 && v > (this.gv || 0) - 1e-6); if (i) this.gv = v; });
+    slow.call(this); const S = this.G.S; if (RT.me || RT.scn().field) { RT.scn().slow(this, S); return; } let open = 0; RT.scn().goals.forEach((q, i) => { const v = q.at(S), b = this.gl[i], done = v >= 1 || i === 0 && S.units.some(u => u.on && !RT.vs(u.side) && !u.lay && u.x > 0.5); if (!i) open = done; $('i s', b).style.width = (done ? 100 : v * 100) + '%'; b.classList.toggle('done', done); b.classList.toggle('now', i ? !!open : !done); b.classList.toggle('take', i === 1 && v > 0.01 && v > (this.gv || 0) - 1e-6); if (i) this.gv = v; });
   };
 
   // ================================================================ the flight over the city ==
-  const FILM = [[0, { x: 24, z: 0.5, yaw: -1.15, pit: 0.30, d: 11 }], [1.5, { x: 22.5, z: 0.5, yaw: -1.15, pit: 0.36, d: 12 }], [2.7, { x: 10, z: 0.8, yaw: -1.0, pit: 0.62, d: 15 }], [3.9, { x: -0.8, z: 0.6, yaw: -1.0, pit: 0.44, d: 11 }], [4.9, { x: -1.6, z: 0.6, yaw: -0.95, pit: 0.46, d: 11.5 }], [6.6, HOME]];
   // a smooth curve through all the points, without a halt at any of them
-  const pose = t => { let i = 0; while (i < FILM.length - 2 && t > FILM[i + 1][0]) i++; const [a, A] = FILM[i], [b, B] = FILM[i + 1], h = b - a, k = clamp((t - a) / h, 0, 1), P = FILM[i - 1], N = FILM[i + 2], o = {}, k2 = k * k, k3 = k2 * k; for (const q in A) { const m0 = P ? (B[q] - P[1][q]) / (b - P[0]) * h : 0, m1 = N ? (N[1][q] - A[q]) / (N[0] - a) * h : 0; o[q] = (2 * k3 - 3 * k2 + 1) * A[q] + (k3 - 2 * k2 + k) * m0 + (3 * k2 - 2 * k3) * B[q] + (k3 - k2) * m1; } return o; };
+  const pose = t => { const FILM = RT.scn().film; let i = 0; while (i < FILM.length - 2 && t > FILM[i + 1][0]) i++; const [a, A] = FILM[i], [b, B] = FILM[i + 1], h = b - a, k = clamp((t - a) / h, 0, 1), P = FILM[i - 1], N = FILM[i + 2], o = {}, k2 = k * k, k3 = k2 * k; for (const q in A) { const m0 = P ? (B[q] - P[1][q]) / (b - P[0]) * h : 0, m1 = N ? (N[1][q] - A[q]) / (N[0] - a) * h : 0; o[q] = (2 * k3 - 3 * k2 + 1) * A[q] + (k3 - 2 * k2 + k) * m0 + (3 * k2 - 2 * k3) * B[q] + (k3 - k2) * m1; } return o; };
   G.fly = function () { this.film = { t: 0, said: 0 }; document.body.classList.add('film'); Object.assign(this.g, pose(0)); Object.assign(this.c, pose(0)); };
-  G.land = function () { if (!this.film) return; this.film = null; document.body.classList.remove('film'); Object.assign(this.g, HOME); BP.sfx('drum', 1); };
+  G.land = function () { if (!this.film) return; this.film = null; document.body.classList.remove('film'); Object.assign(this.g, RT.scn().home); BP.sfx('drum', 1); };
   const camera = G.camera; G.camera = function (dt) {
-    const F = this.film; if (F) { F.t += Math.min(dt, 0.05); const p = pose(F.t); Object.assign(this.g, p); Object.assign(this.c, p); const say = (n, t, a) => { if (F.said < n && F.t > t) { F.said = n; if (this.hud) this.hud.say(L(...a)); } }; say(1, 0.15, ['Take the palace', '攻占宫城']); say(2, 3.2, ['Break the gate', '攻破城门']); if (F.t >= FILM[FILM.length - 1][0]) this.land(); }
+    const F = this.film; if (F) { F.t += Math.min(dt, 0.05); const p = pose(F.t); Object.assign(this.g, p); Object.assign(this.c, p); const say = (n, t, a) => { if (F.said < n && F.t > t) { F.said = n; if (this.hud) this.hud.say(L(...a)); } }; const Z = RT.scn(); Z.said.forEach((q, n) => say(n + 1, ...q)); if (F.t >= Z.film[Z.film.length - 1][0]) this.land(); }
     camera.call(this, dt);
   };
   addEventListener('pointerdown', e => { const G = RT.game; if (G && G.film) { G.land(); e.stopPropagation(); e.preventDefault(); } }, true); addEventListener('keydown', e => { const G = RT.game; if (G && G.film) { G.land(); e.stopPropagation(); e.preventDefault(); } }, true);
@@ -46,7 +42,7 @@
   const calls = H.calls; H.calls = function () {
     calls.call(this); const G = this.G, S = G.S, W = this.ce && this.ceS === S ? this.ce : (this.ceS = S, this.ce = new Map()), open = S.ways.some(w => w.broke);
     for (const e of S.eng) {
-      if (e.side || e.k === 'ladder') continue; let q = W.get(e.i); if (!q) W.set(e.i, q = { had: 0, till: 0 }); const n = e.crew.filter(i => i >= 0).length, dead = e.st === 'dead' || e.st === 'up' || e.k === 'ram' && open; if (n) q.had = 1; else if (q.had && !dead) { q.had = 0; q.till = S.t + 25; q.why = WHY[e.k]; this.say(L(...q.why)); } if (n || dead) q.till = 0; if (e.burn && !dead) { q.till = S.t + 1; q.why = ['The trebuchet burns! Drive them off, the crew puts it out', '投石车起火！击退敌兵即可扑灭']; }
+      if (RT.vs(e.side) || e.k === 'ladder') continue; let q = W.get(e.i); if (!q) W.set(e.i, q = { had: 0, till: 0 }); const n = e.crew.filter(i => i >= 0).length, dead = e.st === 'dead' || e.st === 'up' || e.k === 'ram' && open; if (n) q.had = 1; else if (q.had && !dead) { q.had = 0; q.till = S.t + 25; q.why = WHY[e.k]; this.say(L(...q.why)); } if (n || dead) q.till = 0; if (e.burn && !dead) { q.till = S.t + 1; q.why = ['The trebuchet burns! Drive them off, the crew puts it out', '投石车起火！击退敌兵即可扑灭']; }
       const p = G.proj(e.x, 0.8, e.z), out = !(p.w > 0 && p.x > G.w * 0.03 && p.x < G.w * 0.97 && p.y > G.h * 0.04 && p.y < G.h * 0.96), show = out && S.t < q.till && !G.menu && !S.over; if (!show) { if (q.el) { q.el.remove(); q.el = null; } continue; }
       if (!q.el || !q.el.isConnected) { const b = q.el = document.createElement('button'); b.className = 'call eng'; b.innerHTML = `<span class="fc">${RT.pic(e.k)}</span><s></s>`; $('.calls').append(b); b.onclick = () => { G.selectEngine(e); G.goto(e.x, e.z); BP.sfx('click', 1, 0.4); }; } q.el.dataset.tip = L(...q.why); this.rim(q.el, e.x, e.z);
     }

@@ -2,7 +2,7 @@
 const F = Math.PI, ride = (m, o) => Object.assign({ m, p: [0, 0], yaw: F + 0.6 }, o), foot = (m, o) => Object.assign({ m, foot: 1, p: [0, 0], yaw: F + 0.45 }, o);
 const horse = { t: [-0.08, 0.80, 0], yaw: 0, pit: 0.02, d: 2.9, fov: 27 }, body = { t: [-0.04, 0.48, 0], yaw: 0, pit: 0.02, d: 2.05, fov: 27 }, bust = { t: [0, 0.62, 0], yaw: 0, pit: 0, d: 1.25, fov: 27 }, face = { t: [0, 0.69, 0], yaw: 0, pit: 0, d: 0.86, fov: 27 }, wide = { t: [0, 0.52, 0], yaw: 0, pit: 0.06, d: 3.1, fov: 27 };
 const men = (k, n, w, z, o) => Array.from({ length: n }, (_, i) => Object.assign({ m: k, k: i % 4, p: [(n > 1 ? i / (n - 1) - 0.5 : 0) * w, z + (i % 2) * 0.14], yaw: F }, o));
-const C = { guanyu: [0.30, 0.92, 0.58], zhangfei: [1, 0.44, 0.24], liubei: [1, 0.62, 0.72], zhaoyun: [0.62, 0.86, 1], huangzhong: [1, 0.76, 0.32], machao: [0.98, 0.93, 0.72], zhugeliang: [0.42, 0.98, 0.88], caocao: [0.62, 0.58, 1], xiahoudun: [1, 0.38, 0.20], dianwei: [1, 0.62, 0.28], zhangliao: [0.38, 0.64, 1], simayi: [0.74, 0.46, 1], lubu: [1, 0.22, 0.32] };
+const C = { guanyu: [0.30, 0.92, 0.58], zhangfei: [1, 0.44, 0.24], liubei: [1, 0.62, 0.72], zhaoyun: [0.62, 0.86, 1], huangzhong: [1, 0.76, 0.32], huangdao: [1, 0.50, 0.20], machao: [0.98, 0.93, 0.72], zhugeliang: [0.42, 0.98, 0.88], caocao: [0.62, 0.58, 1], xiahoudun: [1, 0.38, 0.20], dianwei: [1, 0.62, 0.28], zhangliao: [0.38, 0.64, 1], simayi: [0.74, 0.46, 1], lubu: [1, 0.22, 0.32] };
 const L = {
   guanyu: [
     { men: [foot('guanyu', { clip: 'f', t: 0.52, shout: 1 })], cam: body, fx: [['slash', 0.50, 0.52, 0.42, -200, -10, 1]] },
@@ -24,6 +24,11 @@ const L = {
     { men: [ride('zhaoyun', { yaw: F + 0.45, clip: 'block', t: 0 })], cam: horse, fx: [['bubble', 0.5, 0.52, 0.43]] },
     { men: [foot('zhaoyun', { yaw: F + 0.15, clip: 'a2', t: 0.2, shout: 0.6 })].concat(men('rspear', 4, 1.7, -0.62, { yaw: 0, g: 1 })), cam: { ...wide, d: 2.5 }, fx: [['aura']] },
     { men: [ride('zhaoyun', { rear: 0.7, clip: 'cheer', t: 0.5, shout: 1 })], cam: { ...horse, d: 3.2 }, fx: [['cross', 7]] }],
+  huangdao: [
+    { men: [foot('huangdao', { clip: 'glaive.f', t: 0.52, shout: 1 })], cam: { ...body, d: 2.2 }, fx: [['slash', 0.50, 0.50, 0.44, -190, 0, 1.1]] },
+    { men: [foot('huangdao', { clip: 'glaive.a1', t: 0.34, yaw: F + 0.85, v: 6, ph: 0.12, shout: 0.6 })], cam: { ...body, t: [-0.16, 0.50, 0], d: 2.2 }, fx: [['thrust', 0.24, 0.50, 0.97, 0.66], ['speed', 20]] },
+    { men: [foot('huangdao', { yaw: F + 0.12, g: 1 })], cam: { ...bust, t: [0, 0.66, 0], d: 1.45 }, fx: [['bubble', 0.5, 0.52, 0.44]] },
+    { men: [foot('huangdao', { clip: 'glaive.a2', t: 0.36, y: undefined, shout: 1, yaw: F + 0.35 })], cam: { ...body, t: [-0.02, 0.56, 0], d: 2.6 }, fx: [['quake', 0.92], ['stones', 24], ['slash', 0.52, 0.40, 0.46, 150, 330, 0.9]] }],
   huangzhong: [
     { men: [foot('huangzhong', { clip: 'bow.a1', t: 0.80, yaw: F + 0.85 })], cam: { ...body, t: [-0.10, 0.52, 0], d: 1.9 }, fx: [['volley', 5, 0.52, 0.42]] },
     { men: [foot('huangzhong', { clip: 'bow.a1', t: 0.80, yaw: F + 0.55 })], cam: { ...bust, t: [-0.04, 0.62, 0], d: 1.25 }, fx: [['thrust', 0.38, 0.42, 0.98, 0.78]] },
