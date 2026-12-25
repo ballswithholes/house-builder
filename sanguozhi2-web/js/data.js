@@ -66,7 +66,7 @@
     // ---- 战斗 ----
     BattleDays: 33,         // 战场 22 × 16：进军的路长了约四格，期限由 30 日放宽到 33 日
     BattleW: 22, BattleH: 16,  // 战场再 +25%（玩家：可走的地方再大四分之一；第三版 18 × 13，最初 14 × 10）
-    MaxSortieGenerals: 5,
+    MaxSortieGenerals: 20,
     DamageK: 0.11,
     CounterRatio: 0.5,
     Tactic1K: 0.55,           // 第五版：火计 / 落石伤害的总系数（第一版为 1，见 battle-model.js tac1Raw）
@@ -95,7 +95,7 @@
     CritBase: 0.02,           // 基础会心率
     CritPerWar: 0.0015,       // 武力每高于 CritWarFrom 1 点 +0.15 %
     CritWarFrom: 50,
-    CritPerLevel: 0.004,      // 老练等级（vetLevel）每级 +0.4 %
+    CritPerLevel: 0.002,      // 老练等级（vetLevel，1–20）每级 +0.2 %
     CritCap: 0.25,            // 会心率上限
     CritK: 1.5,               // 会心伤害倍率
     CritMorale: 5,            // 会心时目标额外失去的士气

@@ -10,21 +10,10 @@
 (function () {
   const RT = (typeof window !== 'undefined' ? window : globalThis).RT, { sin, cos, abs, min, max, atan2, floor, PI } = Math, hypot = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c), P = RT.Sim.prototype, DT = RT.STEP, wrap = RT.wrap, cl = (v, a, b) => (v < a ? a : v > b ? b : v), up = (a, b) => [0, 1, 2, 3, 4].map(i => a + (b - a) * i / 4), HIT = 0.62;
   // ================================================================ levels and points ==
-  const LV = RT.LV = {
-    max: 20, ult: [5, 9, 13, 17, 20], base: [1, 3, 5, 7, 9], need: l => 200 + 40 * l, start: 5,
-    // experience that stands for a level, and back
-    xp: l => { let s = 0; for (let i = 1; i < l; i++) s += LV.need(i); return s; }, of: xp => { let l = 1; while (l < LV.max && xp >= LV.need(l)) { xp -= LV.need(l); l++; } return l; }, part: xp => { let l = 1; while (l < LV.max && xp >= LV.need(l)) { xp -= LV.need(l); l++; } return l >= LV.max ? 1 : xp / LV.need(l); },
-    left: k => k.lv - k.r[0] - k.r[1] - k.r[2] - k.r[3], from: (i, r) => (i === 3 ? LV.ult : LV.base)[r], can: (k, i) => LV.left(k) > 0 && k.r[i] < 5 && k.lv >= LV.from(i, k.r[i]),
-    // the advice: the ultimate whenever it is possible, one point in each of the others, then in the general's own order
-    advise: (k, id) => { if (LV.can(k, 3)) return 3; const o = (RT.SKILLS[id] || {}).pref || [0, 1, 2]; for (const i of o) if (!k.r[i] && LV.can(k, i)) return i; for (const i of o) if (LV.can(k, i)) return i; return -1; },
-    // what a battle is worth: half of it for being there, more for a victory, then the deeds of the general and his troops; a general beaten man to man counts most.
-    // At equal strength a victory is about one level at 5 and half a level at 19: some 25 battles from level 5 to 20. Against stronger enemies one learns more, against weaker ones less
-    pay: { won: 320, lost: 160, man: 12, gen: 60, duel: 150 }, odds: (own, foe) => cl(1 + 0.06 * (foe - own), 0.4, 1.6),
-    spend: (k, id) => { let i; while ((i = LV.advise(k, id)) >= 0) k.r[i]++; return k; }, body: l => 1 + 0.02 * (l - 5)
-  };
-  RT.spoils = (S, G, own) => { const m = G.merit || { gens: 0, duels: 0 }, won = S.over && S.over.win === G.side, W = LV.pay, men = max(0, G.list.reduce((a, i) => a + (S.units[i].kills || 0), 0) - m.gens), L = S.gens.filter(q => q.side !== G.side && q.sk), foe = L.length ? L.reduce((a, q) => a + q.sk.lv, 0) / L.length : own, f = LV.odds(own, foe), one = v => Math.round(v * f), o = { won, men, gens: m.gens, duels: m.duels, f, was: one(won ? W.won : W.lost), forMen: one(men * W.man), forGens: one(m.gens * W.gen), forDuels: one(m.duels * W.duel) }; o.xp = o.was + o.forMen + o.forGens + o.forDuels; return o; };
+  const LV = RT.LV;   // calling.js
+  RT.spoils = (S, G, own) => { const m = G.merit || { gens: 0, duels: 0 }, won = S.over && S.over.win === G.side, W = LV.pay, men = max(0, G.list.reduce((a, i) => a + (S.units[i].kills || 0), 0) - m.gens), L = S.gens.filter(q => q.side !== G.side && q.sk), foe = L.length ? L.reduce((a, q) => a + q.sk.lv, 0) / L.length : own, f = LV.odds(own, foe) * (G.learn || 1), one = v => Math.round(v * f), o = { won, men, gens: m.gens, duels: m.duels, f, was: one(won ? W.won : W.lost), forMen: one(men * W.man), forGens: one(m.gens * W.gen), forDuels: one(m.duels * W.duel) }; o.xp = o.was + o.forMen + o.forGens + o.forDuels; return o; };
   RT.kit = G => RT.SKILLS[G.id];   // the page of the skill book that counts now (stance.js knows generals with two)
-  const val = RT.skVal = (s, r) => { const o = {}; for (const k in s.v) o[k] = s.v[k][max(0, r - 1)]; return o; };
+  const val = RT.skVal;
 
   // ================================================================ the skills ==
   const pc = a => a;   // numbers below 3 are shares, the text shows them as per cent
@@ -37,7 +26,7 @@
     zhangfei: { col: [1, 0.46, 0.30], pref: [1, 0, 2], s: [
       { n: ['Thunder Roar', '当阳怒喝'], k: 'a', cd: up(11.5, 8), v: { s: up(0.9, 1.7), d: up(40, 80) }, shape: { k: 'ring', r: 2.5 }, min: 3, t: ['His roar stuns everybody round him for {s} s and does {d} damage', '一声怒喝，震慑周围敌军 {s} 秒，并造成 {d} 伤害'], do: (S, u, v, a) => S.each(a.L, t => { S.smite(u, t, v.d, 1.2); S.daze(t, v.s); }) },
       { n: ['Serpent Lance', '丈八蛇矛'], k: 'a', cd: up(11, 8), v: { d: up(130, 235) }, shape: { k: 'line', l: 3.6, w: 0.42 }, min: 1, t: ['A thrust through the whole row: {d} damage to all in line', '长矛贯穿一线敌军，造成 {d} 伤害'], do: (S, u, v, a) => S.each(a.L, t => S.smite(u, t, v.d, 2)) },
-      { n: ['Drunken Rage', '醉怒'], k: 'p', v: { b: up(0.25, 0.60) }, self: (S, u, v) => S.buff(u, 'dmg', 1 + v.b * (1 - u.hp / u.hp0), 0.8), t: ['The worse he is wounded, the harder he strikes: up to {b} more', '伤势越重出手越狠，至多提高 {b}'] },
+      { n: ['Drunken Rage', '醉怒'], k: 'p', v: { b: up(0.25, 0.60) }, self: (S, u, v) => S.buff(u, 'dmg', 1 + v.b * (1 - u.hp / u.hp0), 0.8), t: ['The worse he is wounded, the harder he strikes: up to {b} more', '伤势越重出手越猛，至多提高 {b}'] },
       { n: ['Hold the Bridge', '据水断桥'], k: 'u', cd: up(41, 34), v: { d: up(190, 420), b: up(0.25, 0.45) }, shape: { k: 'ring', r: 4 }, wind: 0.5, t: ['The ground bursts, everybody round him is thrown down: {d} damage. He and his men then take {b} less for 6 s', '大地崩裂，周围敌军尽数倒地，造成 {d} 伤害；其后 6 秒本部所受伤害减少 {b}'], do: (S, u, v, a) => { S.each(a.L, t => { S.smite(u, t, v.d, 2.2, 1.6); S.daze(t, 1.4); }); S.each(S.own(u, 6), t => S.buff(t, 'def', 1 - v.b, 6)); } }] },
     liubei: { col: [1, 0.70, 0.78], pref: [0, 2, 1], s: [
       { n: ['Benevolence', '仁德'], k: 'a', cd: up(17, 12.5), v: { h: up(140, 260) }, shape: { k: 'pals', r: 5 }, hurt: 500, t: ['Tends the five who are wounded worst: {h} men return to each', '救治伤势最重的五队，各恢复 {h} 人'], do: (S, u, v, a) => S.each(a.L.slice().sort((p, q) => (q.hp0 - q.hp) - (p.hp0 - p.hp)).slice(0, 5), t => S.heal(u, t, v.h)) },
@@ -53,7 +42,7 @@
       { n: ['Rapid Shot', '连珠箭'], k: 'a', cd: up(12, 9), v: { n: [4, 5, 6, 7, 8], d: up(70, 108) }, shape: { k: 'one', r: 7.4, any: 1 }, t: ['{n} arrows one after the other, {d} damage each', '连发 {n} 箭，每箭 {d} 伤害'], do: (S, u, v, a) => { for (let i = 0; i < v.n; i++) S.after(i * 0.11, () => S.loose(u, 7.6, v.d, 0)); u.cast = 0.2 + v.n * 0.11; } },
       { n: ['A Hundred Paces', '百步穿杨'], k: 'a', cd: up(11.5, 9), v: { d: up(380, 810) }, shape: { k: 'one', r: 9, any: 1, big: 1 }, wind: 0.5, t: ['One heavy arrow at the best target far away, generals first: {d} damage', '远射一箭，优先敌将，造成 {d} 伤害'], do: (S, u, v, a) => S.loose(u, 9.5, v.d, 1, a.L[0]) },
       { n: ['Old but Strong', '老当益壮'], k: 'p', v: { b: up(0.06, 0.18) }, aura: { r: 6, who: 'own', key: 'dmg', val: v => 1 + v.b, me: 1 }, t: ['He and his archers near him shoot {b} harder', '自身与身边弓兵伤害提高 {b}'] },
-      { n: ['Rain of Arrows', '箭如雨下'], k: 'u', cd: up(50, 44), v: { d: up(270, 560) }, shape: { k: 'spot', r: 2.7, far: 10, sky: 1 }, wind: 0.45, t: ['Arrows pour down on a place for 4 s, over any wall: {d} damage to all who stay', '箭雨倾泻一处 4 秒，可越过城墙，对滞留者造成 {d} 伤害'], do: (S, u, v, a) => S.zone(u, a, { r: 2.7, T: 4, d: v.d, n: 8, kind: 'rain', sky: 1 }) }] },
+      { n: ['Rain of Arrows', '箭如雨下'], k: 'u', cd: up(50, 44), v: { d: up(270, 560) }, shape: { k: 'spot', r: 2.7, far: 10, sky: 1 }, wind: 0.45, t: ['Arrows pour down on a place for 4 s, over any wall: {d} damage to all who stay', '箭雨笼罩一处 4 秒，可越过城墙，对滞留者造成 {d} 伤害'], do: (S, u, v, a) => S.zone(u, a, { r: 2.7, T: 4, d: v.d, n: 8, kind: 'rain', sky: 1 }) }] },
     machao: { col: [0.96, 0.96, 0.82], pref: [0, 2, 1], s: [
       { n: ['Iron Charge', '铁骑突击'], k: 'a', cd: up(12, 8.5), v: { d: up(110, 190) }, shape: { k: 'dash', l: 5 }, min: 1.5, t: ['Rides men down in a straight line: {d} damage, they reel', '纵马直冲，造成 {d} 伤害并使敌军踉跄'], do: (S, u, v, a) => S.dash(u, a, { d: v.d, daze: 0.8 }) },
       { n: ['Storm of Thrusts', '暴雨枪'], k: 'a', cd: up(10, 8), v: { d: up(50, 80) }, shape: { k: 'cone', r: 2.1, a: 0.85 }, min: 1, t: ['Three thrusts in the blink of an eye, {d} damage each', '瞬息三刺，每刺 {d} 伤害'], do: (S, u, v, a) => { for (let i = 0; i < 3; i++) S.after(i * 0.13, () => S.each(a.L, t => S.smite(u, t, v.d, 0.7))); u.cast = 0.5; } },
@@ -209,7 +198,7 @@
 
   // ================================================================ where the battle listens ==
   const add = P.addGeneral; P.addGeneral = function (o) {
-    if (!this.due) { this.due = []; this.waves = []; this.zones = []; this.auto = [1, 1]; } const G = add.call(this, o); if (!K[o.id]) return G; const b = o.side === RT.me && RT.book && RT.book[o.id]; let lv = RT.level || LV.start; if (this.t > 1) { const L = this.gens.filter(q => q.side === o.side && q.sk && q !== G); if (L.length) lv = max(lv, Math.round(L.reduce((a, q) => a + q.sk.lv, 0) / L.length)); }
+    if (!this.due) { this.due = []; this.waves = []; this.zones = []; this.auto = [1, 1]; } const G = add.call(this, o); if (!K[o.id]) return G; const b = RT.book && (o.side === RT.me || RT.both) && RT.book[o.id]; let lv = RT.level || LV.start; if (this.t > 1) { const L = this.gens.filter(q => q.side === o.side && q.sk && q !== G); if (L.length) lv = max(lv, Math.round(L.reduce((a, q) => a + q.sk.lv, 0) / L.length)); }
     const k = G.sk = { xp: LV.xp(lv), lv, r: [0, 0, 0, 0], cd: [0, 0, 0, 0], len: [1, 1, 1, 1], n: [0, 0, 0, 0], auto: 1 }; if (b) { k.xp = b.xp; k.lv = LV.of(b.xp); k.r = b.r.slice(); } else LV.spend(k, o.id); this.grow(G); const u = this.units[G.lead]; u.hp = u.hp0; k.on = 1; return G;
   };
   const siege = P.siegeStep; P.siegeStep = function () { siege.call(this); if (!this.due) return; this.spells(); this.casts(); if (this.n % 15 === 7) this.always(); };

@@ -781,7 +781,7 @@
   }
   function discordChance(a, t) { return SG.Econ && SG.Econ.discordP ? SG.Econ.discordP(a, t) : M.clamp(0.4 + (a.intel - t.intel) / 100, 0.1, 0.9); }
   function troopsAt(c) { let s = 0; for (const o of offs(c)) s += o.troops; return s; }
-  // 一座城一次出征拿得出的战力（至多 5 人）
+  // 一座城一次出征拿得出的战力（至多 MaxSortieGenerals 人）
   function strike(c) {
     const ps = [];
     for (const o of offs(c)) if (o.troops > 0) ps.push(powerOf(o));
@@ -790,7 +790,7 @@
     for (let i = 0; i < ps.length && i < Balance.MaxSortieGenerals; i++) s += ps[i];
     return s;
   }
-  // 守城战力：出战的守将（君主优先，其余按兵力，至多 5 人；与 pickDefenders 相同）× 城防；skip = 不在城的武将（Set）
+  // 守城战力：出战的守将（君主优先，其余按兵力，至多 MaxSortieGenerals 人；与 pickDefenders 相同）× 城防；skip = 不在城的武将（Set）
   function defenders(c, skip) {
     const g = G();
     const list = skip ? offs(c).filter(o => !skip.has(o)) : offs(c).slice();
@@ -876,7 +876,7 @@
     const empty = T.owner < 0 || troopsAt(T) === 0;
     const waves = [];
     for (const S of sources) {
-      // 一座城可以先后派出几路（每路至多 5 人）：兵集结在一座城里时照样能轮番攻打
+      // 一座城可以先后派出几路（每路至多 MaxSortieGenerals 人）：兵集结在一座城里时照样能轮番攻打
       const gone = new Set();
       for (let k = 0; k < (empty || vsPlayer ? 1 : 2); k++) {
         const squad = squadFor(f, S, T, P, gone);
@@ -903,7 +903,7 @@
       return { T, waves: [{ S: w.S, squad: one, pa: powerOf(one[0]), tr: one[0].troops }], win: true, value: worth + 1.2, loss: 0, empty: true };
     }
     const need = Math.max(3, Math.round((vsPlayer ? AI.winRoundsPlayer + (diff() === 'hard' ? 1 : diff() === 'easy' ? -1 : 0) : P.rounds) / (1 + Math.max(0, needK(f, T)))));
-    // 守方的全部武将（一路只对上前 5 人，下一路对上剩下兵最多的 5 人）
+    // 守方的全部武将（一路只对上前 MaxSortieGenerals 人，下一路对上剩下兵最多的）
     const dk = cityDefK(T);
     const defs = offs(T).map(o => ({ t: o.troops, k: o.troops > 0 ? powerOf(o) / o.troops : 0, ruler: g.isRuler(o) }));
     let loss = 0, kill = 0, used = [], siege = 0;
@@ -1315,4 +1315,5 @@
   SG.Conquest = Conquest;
   SG.StrategyAI = StrategyAI;
   SG.newBattleSetup = newSetup;
+  SG.powerOf = powerOf;
 })();

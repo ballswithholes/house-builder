@@ -126,7 +126,7 @@ section(1, 'catalogue (tools/gen-titles.js check; js/titles-data.js is current)'
   console.log('  tier value means: ' + means.map(v => v.toFixed(1)).join(' / ') + '  (TITLES §7.8: 7.3 / 12.1 / 20.5 / 32.8 / 52.8)');
   near(means[4], 52.8, 'T5 mean 52.8', 0.06);
   // TITLES §4 table and §5.2 caps
-  eq(D.tiers.map(t => t.reqLevel).join(), '1,2,3,5,7', 'levels 1/2/3/5/7'); eq(D.tiers.map(t => t.reqStat).join(), '0,0,80,80,90', 'attribute > 80 / > 90');
+  eq(D.tiers.map(t => t.reqLevel).join(), '1,6,8,11,15', 'levels 1/6/8/11/15'); eq(D.tiers.map(t => t.reqStat).join(), '0,0,80,80,90', 'attribute > 80 / > 90');
   eq(D.tiers.map(t => t.grantGold).join(), '50,100,200,300,500', 'gifts'); eq(D.tiers.map(t => t.loyGrant).join(), '5,8,12,16,20', 'grant loyalty');
   eq(D.tiers.map(t => t.effLoy).join(), '4,8,12,16,20', 'defection shield'); eq(D.tiers.map(t => t.revokeLoy).join(), '10,14,18,22,26', 'revoke loyalty');
   eq(JSON.stringify(D.rulerRanks.caps), JSON.stringify({ 1: [2, 1, 0, 0, 0], 2: [3, 2, 1, 0, 0], 3: [4, 3, 2, 1, 0], 4: [5, 4, 3, 2, 1], 5: [6, 5, 4, 3, 3] }), 'seat caps');
@@ -178,17 +178,17 @@ section(3, 'eligibility (families on base attributes, level and attribute edges,
   eq([cnt(x => top(x, 'war')), cnt(x => top(x, 'intel')), cnt(x => top(x, 'pol'))].join('/'), '98/39/25', 'classic highest attribute war / intel / pol = 98 / 39 / 25');
   eq([cnt(x => T.families(x).some(f => f === 'war' && x.war > 90)), cnt(x => T.families(x).some(f => f === 'intel' && x.intel > 90)), cnt(x => T.families(x).some(f => f === 'pol' && x.pol > 90))].join('/'), '17/15/4', 'T5-eligible by attribute 17 / 15 / 4');
   const f = g.player, city = g.ruler(f).city;
-  const a80 = mkGen(g, f, city, 80, 40, 40, 3), a81 = mkGen(g, f, city, 81, 40, 40, 3), a90 = mkGen(g, f, city, 90, 40, 40, 7), a91 = mkGen(g, f, city, 91, 40, 40, 7);
+  const a80 = mkGen(g, f, city, 80, 40, 40, 8), a81 = mkGen(g, f, city, 81, 40, 40, 8), a90 = mkGen(g, f, city, 90, 40, 40, 15), a91 = mkGen(g, f, city, 91, 40, 40, 15);
   ok(!T.eligible(a80, 'w3a') && T.eligible(a81, 'w3a'), 'T3 needs attribute > 80 (80 no, 81 yes)');
   ok(!T.eligible(a90, 'w5') && T.eligible(a91, 'w5'), 'T5 needs attribute > 90 (90 no, 91 yes)');
-  setLevel(a91, 6); ok(!T.eligible(a91, 'w5') && T.eligible(a91, 'w4a'), 'T5 needs level 7, T4 level 5'); setLevel(a91, 7);
-  const l1 = mkGen(g, f, city, 60, 40, 40, 1); ok(T.eligible(l1, 'w1') && !T.eligible(l1, 'w2'), 'T1 level 1, T2 level 2');
-  setLevel(l1, 2); ok(T.eligible(l1, 'w2') && !T.eligible(l1, 'w3a'), 'level 2 → T2, not T3 (attribute 60)');
+  setLevel(a91, 14); ok(!T.eligible(a91, 'w5') && T.eligible(a91, 'w4a'), 'T5 needs level 15, T4 level 11'); setLevel(a91, 15);
+  const l1 = mkGen(g, f, city, 60, 40, 40, 1); ok(T.eligible(l1, 'w1') && !T.eligible(l1, 'w2'), 'T1 level 1, T2 level 6');
+  setLevel(l1, 6); ok(T.eligible(l1, 'w2') && !T.eligible(l1, 'w3a'), 'level 6 → T2, not T3 (attribute 60)');
   ok(!T.eligible(l1, 'i1') && !T.eligible(l1, 'p1'), 'other families closed');
   const req = T.requirements(a80, 'i3a', f).filter(r => !r.ok).map(r => r.key);
   ok(req.indexOf('family') >= 0 && req.indexOf('stat') >= 0, 'requirements list family and attribute failures');
   const reqT = T.requirements(mkGen(g, f, city, 95, 40, 40, 4), 'w4a', f).find(r => r.key === 'level');
-  eq(reqT.text, '需 5 级（现 4 级）', 'requirement text (level)');
+  eq(reqT.text, '需 11 级（现 4 级）', 'requirement text (level)');
   ok(!T.eligible(g.ruler(f), 'w1'), 'ruler never eligible');
   SG.Conquest.pendingCaptives.add(a81.id); ok(!T.eligible(a81, 'w3a'), 'pending captive not eligible'); SG.Conquest.pendingCaptives.delete(a81.id);
   a81.dead = true; ok(!T.eligible(a81, 'w3a'), 'dead not eligible'); a81.dead = false;
@@ -254,7 +254,7 @@ section(5, 'grant rules (seats, gift, loyalty once per tier, promotion, lateral,
   cap.gold = 5000;
   forceRank(g, f, 1);
   const W = (war, lv, nm) => mkGen(g, f, cap.id, war, 40, 40, lv, nm);
-  const a = W(85, 3, '甲'), b = W(84, 3, '乙'), c = W(83, 3, '丙'), d = W(70, 1, '丁');
+  const a = W(85, 8, '甲'), b = W(84, 8, '乙'), c = W(83, 8, '丙'), d = W(70, 1, '丁');
   // R1: T1 cap 2, T2 cap 1, T3 locked
   let r = T.canGrant(f, a, 'w3a'); ok(!r.ok && /需位阶/.test(r.why), 'R1: T3 locked (需位阶 …): ' + r.why);
   const l0 = a.loyalty;
@@ -281,7 +281,7 @@ section(5, 'grant rules (seats, gift, loyalty once per tier, promotion, lateral,
   r = T.grant(f, a, 'w2'); ok(r.ok, 'regrant T2'); eq(a.loyalty, l3, 'regrant gives no loyalty (once per tier per faction)');
   // lateral (tied families): 姜维-like 85/85
   g.month++;
-  const tie = mkGen(g, f, cap.id, 85, 85, 40, 2, '戊');
+  const tie = mkGen(g, f, cap.id, 85, 85, 40, 6, '戊');
   forceRank(g, f, 2);
   r = T.grant(f, tie, 'i2'); ok(r.ok, 'tied general takes an intel T2'); g.month++;
   const l4 = tie.loyalty, gold4 = cap.gold;
@@ -289,8 +289,8 @@ section(5, 'grant rules (seats, gift, loyalty once per tier, promotion, lateral,
   // passed over: X gets T3 while three better war officers (merit + 10) hold less
   g.month++;
   forceRank(g, f, 3);
-  const x = W(82, 3, '己');
-  const ys = [W(95, 6, '庚'), W(94, 6, '辛'), W(93, 6, '壬'), W(92, 6, '癸')];
+  const x = W(82, 8, '己');
+  const ys = [W(95, 13, '庚'), W(94, 13, '辛'), W(93, 13, '壬'), W(92, 13, '癸')];
   const ly = ys.map(y => y.loyalty);
   r = T.canGrant(f, x, 'w3a');
   eq(r.passedOver.length, 3, 'passed-over warning: at most 3 generals');
@@ -348,7 +348,7 @@ section(5, 'grant rules (seats, gift, loyalty once per tier, promotion, lateral,
   g.factions[f].ruler = heir.id; T.validate(heir);
   ok(!heir.office, 'became ruler: office cleared');
   // 许官 (promise): +0.05 × tier, granted on success
-  const free = g.generals.find(y => y.faction < 0 && !y.dead && !y.hidden && y.war >= 60) || mkGen(g, -1, cap.id, 70, 40, 40, 2, '子');
+  const free = g.generals.find(y => y.faction < 0 && !y.dead && !y.hidden && y.war >= 60) || mkGen(g, -1, cap.id, 70, 40, 40, 6, '子');
   free.faction = -1; free.city = cap.id; free.hidden = false;
   const pr = T.promiseBonus(f, free);
   ok(pr && pr.add === 0.05 * pr.tier, 'promiseBonus add = 0.05 × tier (' + (pr ? pr.postId + ' +' + pr.add : 'none') + ')');
@@ -359,7 +359,7 @@ section(5, 'grant rules (seats, gift, loyalty once per tier, promotion, lateral,
   // 许官 in the captive dialog: the captive is still in Conquest's pending list right after the hire; the promised office is granted
   {
     const enemyF = g.factions.find(q => q.id !== f && q.alive).id;
-    const cp = mkGen(g, enemyF, cap.id, 75, 40, 40, 2, '俘');
+    const cp = mkGen(g, enemyF, cap.id, 75, 40, 40, 6, '俘');
     SG.Conquest.pendingCaptives.add(cp.id);
     const prc = T.promiseBonus(f, cp);
     ok(!!prc, 'promiseBonus for a captive of another faction (' + (prc ? prc.postId : 'none') + ')');
@@ -379,7 +379,7 @@ section(5, 'grant rules (seats, gift, loyalty once per tier, promotion, lateral,
   ok(T.history(x).length >= 2 && /拜|迁|贬/.test(T.history(x).join()), 'history lines: ' + T.history(x).join(' / '));
   ok(x.officeLog.length <= 8, 'officeLog ≤ 8');
   // lost through defection (phase hook 'defections' → validateAll)
-  const z = W(88, 3, '丑'); ok(T.grant(f, z, 'w1').ok, 'grant for the defection case');
+  const z = W(88, 8, '丑'); ok(T.grant(f, z, 'w1').ok, 'grant for the defection case');
   z.faction = -1; T.validateAll(); ok(!z.office && !z.officeBest, 'defected: office and officeBest cleared');
   // a seat that opens (death, defection) goes to the waiting 虚衔 holder at once (§6.6): the board, the badge and the
   // candidate sheet never offer a seat that grant() would hand back to him
@@ -388,7 +388,7 @@ section(5, 'grant rules (seats, gift, loyalty once per tier, promotion, lateral,
     const f3 = g3.player, c3 = g3.cities[g3.ruler(f3).city];
     c3.gold = 5000;
     forceRank(g3, f3, 3);
-    const A = mkGen(g3, f3, c3.id, 88, 40, 40, 4, '寅'), Bq = mkGen(g3, f3, c3.id, 87, 40, 40, 4, '卯'), Cq = mkGen(g3, f3, c3.id, 86, 40, 40, 4, '辰');
+    const A = mkGen(g3, f3, c3.id, 88, 40, 40, 10, '寅'), Bq = mkGen(g3, f3, c3.id, 87, 40, 40, 10, '卯'), Cq = mkGen(g3, f3, c3.id, 86, 40, 40, 10, '辰');
     ok(T.grant(f3, A, 'w3a').ok && T.grant(f3, Bq, 'w3b').ok, 'two T3 at R3');
     g3.month++; if (g3.month > 12) { g3.month = 1; g3.year++; }
     forceRank(g3, f3, 2);
@@ -403,7 +403,7 @@ section(5, 'grant rules (seats, gift, loyalty once per tier, promotion, lateral,
     const cw = T.candidates(f3, 'w3a').find(q => q.gen === Cq);
     ok(cw && !cw.ok && /名额已满/.test(cw.why), 'candidate sheet: 辰 cannot take w3a (' + (cw && cw.why) + ')');
     // and if the 虚衔 holder is the one who dies, the board stays as it was
-    const Dq = mkGen(g3, f3, c3.id, 85, 40, 40, 4, '巳');
+    const Dq = mkGen(g3, f3, c3.id, 85, 40, 40, 10, '巳');
     g3.month++; if (g3.month > 12) { g3.month = 1; g3.year++; }
     forceRank(g3, f3, 3); ok(T.grant(f3, Dq, 'w3a').ok, 'second T3 again at R3');
     g3.month++; if (g3.month > 12) { g3.month = 1; g3.year++; }
@@ -419,7 +419,7 @@ section(6, 'hooks: §7.1 formulas = hand computation; titles off → identity', 
   const g = newGame('cao', 7, 'classic');
   const f = g.player, ruler = g.ruler(f), c = g.cities[ruler.city];
   c.gold = 5000;
-  const P = mkGen(g, f, c.id, 30, 60, 99, 7, '相'), Q = mkGen(g, f, c.id, 99, 40, 40, 7, '将'), I = mkGen(g, f, c.id, 40, 99, 60, 7, '谋'), I2 = mkGen(g, f, c.id, 40, 95, 90, 7, '使');
+  const P = mkGen(g, f, c.id, 30, 60, 99, 15, '相'), Q = mkGen(g, f, c.id, 99, 40, 40, 15, '将'), I = mkGen(g, f, c.id, 40, 99, 60, 15, '谋'), I2 = mkGen(g, f, c.id, 40, 95, 90, 15, '使');
   put(g, P, 'p5'); put(g, Q, 'w5'); put(g, I, 'i5'); put(g, I2, 'i4b');
   // governor is the ruler → administrator is the best 文官 holder in the city (INTEGRATION §4.6)
   c.governor = ruler.id;
@@ -498,7 +498,7 @@ section(7, 'random-number contract (titles never draw; off = no titles module, s
     T.aiManageAll(); T.startCourt(); T.monthStart();
     for (const x of g.generals) for (const k of Object.keys(D.effects)) T.bonus(x, k);
     const f = g.factions.find(q => q.alive).id, x = g.generals.find(y => y.faction === f && !g.isRuler(y));
-    if (x) { setLevel(x, 7); g.cities[x.city].gold = 9999; for (const p of D.posts) T.canGrant(f, x, p.id); T.grant(f, x, 'w1'); T.revoke(x); }
+    if (x) { setLevel(x, 15); g.cities[x.city].gold = 9999; for (const p of D.posts) T.canGrant(f, x, p.id); T.grant(f, x, 'w1'); T.revoke(x); }
     T.board(f); T.pending(f); T.fillByMerit(f, false); T.rankInfo(f);
   } finally { Object.assign(R, orig); }
   eq(n.v, 0, 'SG.Random calls during aiManageAll / startCourt / monthStart / bonus / grant / revoke / board / fillByMerit');
@@ -562,7 +562,7 @@ section(8, 'AI: deterministic, never revokes, gifts through the purse and above 
     const f4 = g4.player, c4 = g4.ruler(f4).city;
     const hx = mkGen(g4, f4, c4, 72, 40, 40, 1, '午');
     T.hints();                         // first sight: remembered, no hint
-    setLevel(hx, 2);
+    setLevel(hx, 6);
     const lines = T.hints(), rec = T.lastHints.find(h => h.gen === hx.id);
     ok(lines.some(l => /午已可出任七品官/.test(l)), 'hint text: 午已可出任七品官。');
     ok(!!(rec && rec.tier === 2 && rec.postId && POST[rec.postId].tier === 2 && T.eligible(hx, rec.postId)), 'lastHints record { gen, tier 2, postId } (' + JSON.stringify(rec) + ')');
@@ -611,7 +611,7 @@ section(8, 'AI: deterministic, never revokes, gifts through the purse and above 
     } finally { Object.assign(CA, keepAI); }
   }
   // CFG.ai.startCourt (TITLES §8 「also runs once in GameState.newGame」; the purse is empty then, so with gifts nothing could be granted):
-  // the AI factions' opening court is granted without gifts — 九品 only (every general starts at level 1); the player's faction has none
+  // the AI factions' opening court is granted without gifts — 九品 only (every general starts below level 6); the player's faction has none
   {
     const CA = T.CFG.ai, keepSC = CA.startCourt;
     try {
@@ -626,7 +626,7 @@ section(8, 'AI: deterministic, never revokes, gifts through the purse and above 
       eq(offA, 0, 'startCourt off: no offices at newGame (the empty purse pays no gift)');
       const held = gB.generals.filter(x => x.office);
       ok(held.length > 0, 'startCourt: AI offices at newGame ' + held.length);
-      ok(held.every(x => x.office.tier === 1), 'startCourt: only 九品 (every general starts at level 1)');
+      ok(held.every(x => x.office.tier === 1), 'startCourt: only 九品 (every general starts below level 6)');
       ok(held.every(x => x.faction !== gB.player), 'startCourt: none in the player faction');
       let filled = true;
       for (const q of gB.factions) {
@@ -995,7 +995,7 @@ section(13, 'duel: a T5 war office (crit +3 pp, damage +2 %) in an AI mirror mat
   const g = S2.G = S2.GameState.newGame('cao', 'classic');
   const f = g.player;
   const base = { war: 85, intel: 50, pol: 40 };
-  const A = Object.assign({ id: g.generals.length, name: '张辽', faction: f, city: 0, loyalty: 80, troops: 1000, training: 50, dead: false, level: 7, exp: S2.Progress.EXP[7] }, base);
+  const A = Object.assign({ id: g.generals.length, name: '张辽', faction: f, city: 0, loyalty: 80, troops: 1000, training: 50, dead: false, level: 15, exp: S2.Progress.EXP[15] }, base);
   const Bg = Object.assign({}, A, { id: A.id + 1 });
   g.generals.push(A, Bg);
   A.office = { post: 'w5', name: 0, tier: 5, fam: 'war', since: 0, seq: 1, faction: f, month: 0, suspended: false };

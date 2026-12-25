@@ -38,7 +38,7 @@
     return x.war >= x.intel && x.war >= x.pol ? 'war' : x.intel >= x.pol ? 'intel' : 'pol';
   }
   function levelOf(x) { try { return SG.Progress && SG.Progress.expInfo ? SG.Progress.expInfo(x) : { level: x.level || 1, pct: 0 }; } catch (e) { return { level: 1, pct: 0 }; } }
-  function canLearn(x) { try { return !!(SG.Progress && SG.Progress.candidates && SG.Progress.candidates(x, 3).length); } catch (e) { return false; } }
+  function canLearn(x) { return !!(SG.Progress && SG.Progress.toLearn && SG.Progress.toLearn(x)); }
   function officeTier(x) { try { return SG.Titles && SG.Titles.curTier ? SG.Titles.curTier(x) : (x.office ? x.office.tier | 0 : 0); } catch (e) { return 0; } }
   function gearOn() { const g = G(); return !!(SG.Gear && SG.Items && SG.Items.enabled !== false && g && g.items); }
   function effStat(x, k) { if (!gearOn()) return x[k] | 0; try { return SG.Gear.eff(x, k); } catch (e) { return x[k] | 0; } }

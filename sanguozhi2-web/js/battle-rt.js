@@ -1,0 +1,91 @@
+'use strict';
+/* ==========================================================================
+   三国志-霸王的世界 · 网页版 · 即时会战（SG.BattleRT）
+
+   一场攻城战在自己的页面里打（battle/index.html，放在一只 iframe 里）：大地图停下来等，战场独占显卡；打完把结果写回这一局。
+     SG.BattleRT.run(s, playerSide) → Promise       s 与 SG.Conquest.prepare 所得相同；打完写好 s.attackerWon、s.routed、s.progress、各人兵力与军粮，其后照旧 SG.Conquest.apply(s)
+                                                    打不开（超时、浏览器不支持）时抛错，调用者改由电脑结算
+     .warm()                                        行军动画期间先把页面备好，少等几秒
+     .sally(s)                                      电脑的守军出不出城野战（s.open；玩家守城时由玩家自己选）
+     .letter(s, playerSide)  .settle(s, out)        去信与回信（测试用）
+     .on                                            false = 不用（?turns=1 用搁置的回合制战场）
+   一名小兵代表多少人由最大的一支部队定（至多十人一队），所以小仗大仗都看得清，十几万人的会战也不多一个人影。
+   战场页只收发纯数据；收信只认自己开的那一页。
+   ========================================================================== */
+(function () {
+  const SG = window.SG; if (!SG || typeof document === 'undefined') return;
+  const STEP = [50, 100, 150, 200, 250, 300, 400, 500, 750, 1000], DAY = 20;   // 战场上二十秒约抵一日
+  const en = t => { try { return SG.I18n && SG.I18n.isEn() ? SG.I18n.t(t) : t; } catch (e) { return t; } }, names = t => ({ zh: t, en: en(t) }), G = () => SG.G, sum = (L, f) => L.reduce((a, x) => a + f(x), 0), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const hash = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const full = u => { try { return u ? new URL(u, document.baseURI).href : u; } catch (e) { return u; } };
+
+  // -------------------------------------------------------------- 去信：谁带着什么来 --
+  // 兵种：骑 → 骑，弓弩 → 弓；步兵分持盾与持枪两样（同一个人总是同一样）
+  const SORT = { cav: 'horse', arc: 'bow' }, SHIELD = { legion: 1, teng: 1, mengshi: 1 };
+  function troopOf(x) { const A = SG.Arms, d = A && A.enabled !== false && A.def ? A.def(x) : null; if (!d) return x.war >= 75 ? 'horse' : 'spear'; return SORT[d.base] || (SHIELD[d.id] || hash(x.name + '#shield') & 1 ? 'shield' : 'spear'); }
+  // 一名小兵的强弱（1 = 寻常）：训练、主将武力、装备、特技，与自动结算同一把尺
+  function worth(x) { const n = Math.max(1, x.troops); let p = 0; try { p = SG.powerOf ? SG.powerOf(x) : n * (0.55 + x.war / 220) * (0.7 + x.training / 330); } catch (e) { p = n * 0.8; } return clamp(p / n / 0.80, 0.5, 1.9); }
+  function pictures(x) {
+    const P = SG.PaintChar, o = {}; try { if (P && P.has(x)) { o.face = P.face(x, 176); o.art = P.face(x, 512); } else if (SG.Portrait) o.face = SG.Portrait.url(x, { size: 176 }); } catch (e) { /* 没有头像也能打 */ }
+    return o;
+  }
+  const late = u => typeof u === 'string' && u.includes('#ch-');   // 合并发布时头像还在路上
+  async function letter(s, me) {
+    const g = G(), P = SG.Progress, sides = [s.atk, s.def], all = s.atk.concat(s.def), top = Math.max(1, ...all.map(x => x.troops)), men = STEP.find(v => top / v <= 10) || 1000, c = s.target, year = g.year || 208;
+    try { const P = SG.PaintChar, L = all.filter(x => !(P && P.has(x))); if (L.length && SG.Portrait && SG.Portrait.preload) await Promise.race([SG.Portrait.preload(L, { size: 176 }), new Promise(r => setTimeout(r, 6000))]); } catch (e) { /* 先用矢量的 */ }
+    const pic = new Map(all.map(x => [x, pictures(x)])); for (let i = 0; i < 25 && all.some(x => late(pic.get(x).face) || late(pic.get(x).art)); i++) { await new Promise(r => setTimeout(r, 80)); for (const x of all) if (late(pic.get(x).face) || late(pic.get(x).art)) pic.set(x, pictures(x)); }
+    const gens = []; sides.forEach((L, side) => L.forEach((x, i) => {
+      if (!(x.troops > 0)) return; const born = x.born || 0, p = pic.get(x), n = names(x.name); if (P && P.ensure) P.ensure(x);
+      gens.push({ uid: x.id, side, key: SG.PaintChar && SG.PaintChar.WHO ? SG.PaintChar.WHO[x.name] || '' : '', zh: n.zh, en: n.en, war: x.war | 0, intel: x.intel | 0, sex: x.sex === 'f' || x.female ? 'f' : 'm', old: born && year - born > 58 ? 1 : 0, troop: troopOf(x), troops: x.troops, k: +worth(x).toFixed(3),
+        xp: x.exp | 0, bow: SG.Skills4 ? SG.Skills4.who(x).troop : '', r: SG.Skills4 && x.faction === g.player ? SG.Skills4.page(x).r : P && P.ranks ? P.ranks(x) : null, fill: x.faction !== g.player, learn: SG.Mods && SG.Mods.exp ? SG.Mods.exp(x, 1000) / 1000 : 1, face: full(late(p.face) ? '' : p.face), art: full(late(p.art) ? '' : p.art), lead: i === 0, ruler: g.isRuler(x) });
+    }));
+    let set = 'c', level = 2; try { const CL = SG.CityLayout, x = CL.ctxFor(g, c, { coastal: false, river: false }); set = SG.PaintCityView.setOf(x); level = clamp(CL.cityLevel(CL.stages(x)), 1, 4); } catch (e) { /* 汉式城池 */ }
+    const at = sum(s.atk, x => x.troops), days = s.atkFood / Math.max(1, at / SG.Balance.BattleFoodPerTroops), side = f => (f >= 0 ? names(g.factions[f].name) : { zh: '守军', en: 'The garrison' });
+    return { no: 1, scene: s.open ? 'field' : me === 1 ? 'defend' : 'storm', me, men, set, level, season: ((g.month - 1) / 3 | 0) % 4, city: Object.assign(names(c.name), { def: SG.cityDefense(c) }), sides: [side(s.attacker), side(s.defender)], gens, food: Math.round(days * DAY), how: !BattleRT.seen() };
+  }
+
+  // -------------------------------------------------------------- 回信：谁还剩什么 --
+  // 倒下的人不都是死了：胜者收拾战场，三成半的伤兵归队；败者只有一成半
+  function settle(s, o) {
+    const g = G(), P = SG.Progress, by = new Map(o.gens.map(q => [q.uid, q])), win = o.win === 0 ? 0 : 1; s.attackerWon = win === 0; s.progress = []; s.progressDone = true; const at0 = sum(s.atk, x => x.troops);
+    [s.atk, s.def].forEach((L, side) => L.forEach(x => {
+      const q = by.get(x.id); if (!q || q.away) return; const had = x.troops, won = side === win, left = clamp(Math.round(q.troops) || 0, 0, had); x.troops = left + Math.round((had - left) * (won ? 0.35 : s.open && side === 0 ? 0.05 : 0.15)); if (x.troops < 40) x.troops = 0; if (q.down || x.troops <= 0) s.routed.add(x.id);
+      if (!P) return; if (P.note) P.note(x, won, q.gens | 0, q.duels | 0); const from = x.level | 0, r = P.earn ? P.earn(x, q.pay | 0) : P.gain(x, q.pay | 0, 'battle'); if (P.learnRanks && q.r && x.faction === g.player) P.learnRanks(x, q.r); s.progress.push({ gen: x, side, won, exp: r ? r.exp : 0, from, to: x.level | 0, learned: [], shown: x.faction === g.player ? 1 : 0 });
+    }));
+    // 吃掉的军粮：按打了多久
+    s.atkFood = Math.max(0, s.atkFood - Math.ceil(at0 / SG.Balance.BattleFoodPerTroops * (o.t / DAY))); s.summary = `${g.factions[s.attacker].name}军${s.attackerWon ? '攻陷了' : '未能攻下'}${s.target.name}！`; s.realtime = o; try { if (SG.Events) SG.Events.emit('conquest.resolved', s); } catch (e) { console.error(e); } return s;
+  }
+
+  // -------------------------------------------------------------- 战场那一页 --
+  let box = null;
+  function open() {
+    if (box) return box; const el = document.createElement('div'), f = document.createElement('iframe'), b = box = { el, f, say: null, inbox: [] }; el.className = 'sg-rt'; f.className = 'sg-rt-frame'; f.setAttribute('allow', 'autoplay; fullscreen'); f.title = en('会战');
+    f.src = 'battle/index.html?lang=' + (SG.I18n && SG.I18n.isEn() ? 'en' : 'zh'); b.on = e => { if (e.source !== f.contentWindow || !e.data || !e.data.sgBattle) return; if (b.say) b.say(e.data); else b.inbox.push(e.data); }; addEventListener('message', b.on); el.append(f); document.body.append(el); return b;
+  }
+  function shut() { const b = box; if (!b) return; box = null; removeEventListener('message', b.on); b.el.classList.remove('is-on'); setTimeout(() => { b.f.src = 'about:blank'; b.el.remove(); }, 450); }
+  function fight(L) {
+    return new Promise((ok, no) => {
+      const b = open(); let ready = 0, sent = 0, t = setTimeout(() => fail('timeout'), 45000); const fail = w => { clearTimeout(t); shut(); no(new Error('battle: ' + w)); };
+      b.say = m => { if (m.hello && !sent) { sent = 1; b.f.contentWindow.postMessage({ sgSpec: L }, '*'); } if (m.ready) { ready = 1; clearTimeout(t); b.f.focus(); try { b.f.contentWindow.focus(); } catch (e) { /* 另一来源 */ } } if (m.err) { if (!ready) fail(m.err); else console.warn('battle: ' + m.err); } if (m.over) { clearTimeout(t); shut(); ok(m); } };
+      for (const m of b.inbox.splice(0)) b.say(m);
+    });
+  }
+
+  // 守军出城：战力明显占优、又有敢战之将（或君主亲在）；城防越好越不肯出
+  function sally(s) {
+    const pow = L => sum(L, x => (x.troops > 0 ? worth(x) * x.troops : 0)), a = pow(s.atk), d = pow(s.def), bold = Math.max(0, ...s.def.filter(x => x.troops > 0).map(x => x.war | 0)); if (!(a > 0) || d < a * 1.15 || bold < 72) return false;
+    return SG.Random.value() < clamp((d / a - 1) * 0.8 + (bold - 72) / 90 - SG.cityDefense(s.target) / 400, 0.1, 0.7);
+  }
+
+  const BattleRT = {
+    on: !/[?&]turns=1/.test(location.search), letter, settle, sally,
+    seen() { try { return localStorage.getItem('sg-rt-seen') === '1'; } catch (e) { return false; } },
+    warm() { if (this.on) try { open(); } catch (e) { /* 到时再开 */ } }, cool() { if (box && !box.say) shut(); },
+    async run(s, playerSide) {
+      const S = SG.Sfx, html = document.documentElement, was = S ? S.musicOn : false; const L = await letter(s, playerSide), b = open(); html.classList.add('sg-in-battle'); void b.el.offsetWidth; b.el.classList.add('is-on'); if (SG.Game) SG.Game.hold = 1; if (S && was) S.setMusic(false);
+      let o; try { o = await fight(L); try { localStorage.setItem('sg-rt-seen', '1'); } catch (e) { /* 无存储 */ } } finally { if (SG.Game) SG.Game.hold = 0; html.classList.remove('sg-in-battle'); if (S && was) S.setMusic(true); window.focus(); }
+      return settle(s, o);
+    },
+  };
+  SG.BattleRT = BattleRT;
+})();

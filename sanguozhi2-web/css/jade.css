@@ -1221,3 +1221,27 @@ html.sg-cityview .sg-isle-names, html.sg-cityview .sg-isle { display: none; }
 /* 城能容几位武将（js/model.js officerCap） */
 .sg-cap { font: 400 .92rem/1 var(--f-item); color: #b9d8c8; margin-left: -.15rem; cursor: help; } .sg-cc-i b .sg-cap { display: inline; font-size: .88rem; } .sg-cap.is-full { color: #ffb45e; }
 .sg-cap-t { display: flex; gap: .9rem; margin: .45rem 0; } .sg-cap-t > span { display: grid; justify-items: center; opacity: .62; } .sg-cap-t small { font: 400 .8rem/1.2 var(--f-item); } .sg-cap-t b { font: 700 1.1rem/1.2 var(--f-item); color: #fdf3da; } .sg-cap-t .is-on { opacity: 1; } .sg-cap-t .is-on b { color: #8ff0bf; }
+
+/* ---- 即时会战：战场自己的那一页（js/battle-rt.js）。墨色合上，战场打开；打着的时候大地图与界面都停笔 ---- */
+.sg-rt { position: fixed; inset: 0; z-index: 9000; background: #0c0a09; opacity: 0; pointer-events: none; transition: opacity .45s ease; }
+.sg-rt.is-on { opacity: 1; pointer-events: auto; }
+.sg-rt-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.sg-in-battle #app, .sg-in-battle #ui { visibility: hidden; }
+.sg-in-battle #app *, .sg-in-battle #ui * { animation-play-state: paused !important; }
+
+/* ---- 四项技能（即时会战，js/skills4.js） ---- */
+.sg-sk4-i { display: block; flex: none; width: calc(var(--u) * 40); height: calc(var(--u) * 40); background-image: url(../art/skills.webp); background-repeat: no-repeat; border-radius: 14%; box-shadow: 0 2px 7px rgba(0, 0, 0, .5); }
+.sg-sk4-i.big { width: calc(var(--u) * 92); height: calc(var(--u) * 92); }
+.sg-sk4-w { margin-bottom: calc(var(--u) * 18); }
+.sg-sk4-h { display: flex; align-items: center; justify-content: space-between; min-height: 40px; margin-bottom: 8px; font-size: 1.1rem; } .sg-sk4-h > b { color: #ffd98a; font-weight: 600; } .sg-sk4-b { display: flex; gap: 8px; }
+.sg-sk4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.sg-sk4-c { position: relative; display: flex; gap: 14px; align-items: flex-start; padding: 12px 14px; border: 0; border-radius: 12px; background: linear-gradient(150deg, rgba(22, 58, 52, .92), rgba(9, 28, 27, .94)); color: var(--ink); font: inherit; text-align: left; box-shadow: inset 0 0 0 1px rgba(150, 210, 190, .13), 0 6px 18px rgba(0, 0, 0, .28); transition: transform .18s, box-shadow .18s, filter .18s; }
+.sg-sk4-c:disabled { opacity: 1; cursor: default; } .sg-sk4-c.is-off .sg-sk4-i { filter: grayscale(.8) brightness(.62); } .sg-sk4-c.is-off .tx { opacity: .74; }
+.sg-sk4-c .tx { display: flex; flex-direction: column; gap: 5px; min-width: 0; flex: 1; } .sg-sk4-c .nm { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding-right: 26px; } .sg-sk4-c .nm b { font-weight: 600; font-size: 1.16rem; color: #f3ead2; } .sg-sk4-c .nm small { color: var(--ink-2); font-size: .82rem; }
+.sg-sk4-c.k-u .nm b { color: #ffc46a; } .sg-sk4-c.is-evo .nm b { color: #ff9b4a; } .sg-sk4-c p { margin: 0; font-size: .95rem; line-height: 1.42; color: #cfdcd4; } .sg-sk4-c p b { color: #9ff0c4; font-weight: 600; } .sg-sk4-c p s { opacity: .55; }
+.sg-sk4-c .rk { display: flex; align-items: center; gap: 10px; } .sg-sk4-c .rk small { color: var(--ink-2); font-size: .82rem; } .sg-sk4-p { display: inline-flex; gap: 4px; } .sg-sk4-p u { width: 20px; height: 7px; border-radius: 4px; background: rgba(255, 255, 255, .13); } .sg-sk4-p u.f { background: linear-gradient(#ffe2a0, #e0963a); box-shadow: 0 0 7px rgba(255, 178, 80, .5); }
+.sg-sk4-c.can { cursor: pointer; box-shadow: inset 0 0 0 1.5px rgba(255, 205, 120, .55), 0 0 18px rgba(255, 180, 80, .18), 0 6px 18px rgba(0, 0, 0, .28); } .sg-sk4-c.can:hover { transform: translateY(-2px); filter: brightness(1.13); box-shadow: inset 0 0 0 2px rgba(255, 215, 140, .9), 0 0 26px rgba(255, 180, 80, .38), 0 10px 22px rgba(0, 0, 0, .34); } .sg-sk4-c.can .rk small { color: #ffd98a; }
+.sg-sk4-c .up { position: absolute; right: 12px; top: 8px; font: 700 1.5rem/1 var(--f-text, sans-serif); color: #ffd98a; font-style: normal; text-shadow: 0 0 10px rgba(255, 180, 80, .8); }
+.sg-sk4-c.got .sg-sk4-i { animation: sg-sk4-got .6s cubic-bezier(.2, 1.6, .4, 1); } @keyframes sg-sk4-got { 0% { transform: scale(.8); filter: brightness(2.2); } 100% { transform: none; filter: none; } }
+.sg-sk4-m { position: relative; display: inline-block; margin-right: 7px; } .sg-sk4-m b { position: absolute; right: -4px; bottom: -4px; min-width: 17px; padding: 0 3px; border-radius: 9px; background: #10302c; color: #ffd98a; font: 700 12px/17px sans-serif; text-align: center; box-shadow: 0 0 0 1px rgba(255, 215, 140, .4); } .sg-sk4-m.is-off .sg-sk4-i { filter: grayscale(.85) brightness(.6); }
+.sg-hp-skill .sg-sk4-i { width: calc(var(--u) * 66); height: calc(var(--u) * 66); transition: transform .25s; } .sg-hp-skill:hover .sg-sk4-i { transform: scale(1.12); }

@@ -1,0 +1,21 @@
+{
+ "会战": "Battle",
+ "守军": "The garrison",
+ "技能": "Skills",
+ "提升技能": "Raise skills",
+ "可提升技能": "Skills to raise",
+ "{0}{1} 可提升技能": "{0}{1} can raise a skill",
+ "可提升 {0} 次技能": "{0} skill points to use",
+ "两军集结中": "The armies gather",
+ "全选": "Everybody",
+ "君主出征时由君主任主将，否则为列表中最靠前的武将。": "When the ruler marches, the ruler is Commander; otherwise it is the first officer in the list.",
+ "【出征】选择相邻的敌城与至多二十名武将；可亲自指挥战斗或委任电脑。": "[March] Choose an adjacent enemy city and up to twenty officers; command the battle yourself or delegate to the computer.",
+ "【战斗】即时战斗：左键点选或拖框选择部队，右键移动与攻击，G 集合。武将自行施展三项技能，绝技由你按 R 发动，可多人齐发。攻城须破门入城、夺下太守府；守城撑过时限即胜。": "[Battle] In real time: click or drag a box to choose troops, right-click to move and attack, G gathers. Officers use three skills by themselves; you release their ultimates with R, several at once if you like. To take a city, break the gate and seize the palace; a city that holds out until time runs out has won.",
+ "【成长】武将参战获得经验，战后升级，至多二十级。每名武将有四项技能，每项五阶；每升一级得一点，由你决定练哪一项。": "[Growth] Officers gain experience in battle and level up afterwards, to level 20 at most. Each has four skills with five ranks; every level gives one point, and you decide which skill to train.",
+ "据城而守": "Hold the city",
+ "亲自指挥，城墙与箭雨为助": "Command it yourself, with walls and arrows on your side",
+ "出城野战": "Meet them in the field",
+ "亲自指挥，在旷野决战；得胜则敌军溃散": "Command it yourself in the open; win, and hardly any of them get home",
+ "守军出城列阵，在旷野决战": "The garrison comes out: a battle in the open field",
+ "破门入城，夺下太守府": "Break the gate and seize the palace"
+}

@@ -15,10 +15,10 @@ const path = require('path');
 // effLoy：出奔判定时按 忠诚 + effLoy 计；persuadeRes / discordRes：被拉拢成功率、被离间降幅的减免比例。
 const TIERS = [
   { tier: 1, grade: '九品', reqLevel: 1, reqStat: 0, loyGrant: 5, grantGold: 50, effLoy: 4, persuadeRes: 0.10, discordRes: 0.08, revokeLoy: 10, ceremony: 'small' },
-  { tier: 2, grade: '七品', reqLevel: 2, reqStat: 0, loyGrant: 8, grantGold: 100, effLoy: 8, persuadeRes: 0.20, discordRes: 0.16, revokeLoy: 14, ceremony: 'small' },
-  { tier: 3, grade: '五品', reqLevel: 3, reqStat: 80, loyGrant: 12, grantGold: 200, effLoy: 12, persuadeRes: 0.30, discordRes: 0.24, revokeLoy: 18, ceremony: 'medium' },
-  { tier: 4, grade: '三品', reqLevel: 5, reqStat: 80, loyGrant: 16, grantGold: 300, effLoy: 16, persuadeRes: 0.40, discordRes: 0.32, revokeLoy: 22, ceremony: 'medium' },
-  { tier: 5, grade: '一品', reqLevel: 7, reqStat: 90, loyGrant: 20, grantGold: 500, effLoy: 20, persuadeRes: 0.50, discordRes: 0.40, revokeLoy: 26, ceremony: 'grand' },
+  { tier: 2, grade: '七品', reqLevel: 6, reqStat: 0, loyGrant: 8, grantGold: 100, effLoy: 8, persuadeRes: 0.20, discordRes: 0.16, revokeLoy: 14, ceremony: 'small' },
+  { tier: 3, grade: '五品', reqLevel: 8, reqStat: 80, loyGrant: 12, grantGold: 200, effLoy: 12, persuadeRes: 0.30, discordRes: 0.24, revokeLoy: 18, ceremony: 'medium' },
+  { tier: 4, grade: '三品', reqLevel: 11, reqStat: 80, loyGrant: 16, grantGold: 300, effLoy: 16, persuadeRes: 0.40, discordRes: 0.32, revokeLoy: 22, ceremony: 'medium' },
+  { tier: 5, grade: '一品', reqLevel: 15, reqStat: 90, loyGrant: 20, grantGold: 500, effLoy: 20, persuadeRes: 0.50, discordRes: 0.40, revokeLoy: 26, ceremony: 'grand' },
 ];
 
 // ------------------------------------------------------------ 君主位阶 --

@@ -11,10 +11,10 @@
 (function () {
   const RT = window.RT, BP = window.BP, L = BP.L, G = RT.Game.prototype, H = RT.Hud.prototype, SC = RT.SCENES, $ = (q, e) => (e || document).querySelector(q), el = (h, c) => { const d = document.createElement('div'); d.innerHTML = h; const e = d.firstElementChild; if (c) c.append(e); return e; };
   const ME = { n: 0, pic: 'word', name: ['My orders', '亲自指挥'], what: ['Nobody moves until you say so', '无你号令，全军不动'] }, SET = { storm: [
-    { n: 3, pic: 'climb', name: ['Storm', '强攻'], what: ['Ram, ladders and tower go in at once', '冲车、云梯、攻城塔一齐上'] },
+    { n: 3, pic: 'climb', name: ['Storm', '强攻'], what: ['Everything goes in at once: arrows hit less while they are surprised', '冲车、云梯、攻城塔一齐上，攻其不备，箭伤大减'] },
     { n: 7, pic: 'treb', name: ['Breach', '破墙'], what: ['Stones open the weak wall, then everybody goes in', '先以飞石轰开薄弱城墙，再全军突入'] },
     { n: 8, pic: 'tower', name: ['Tower', '塔攻'], what: ['Archers in the tower sweep the wall, ram and ladders follow', '塔上弓手压制城头，冲车云梯随后'] },
-    { n: 9, pic: 'hold', name: ['Siege', '围攻'], what: ['Guard the trebuchets until the gate is down', '护住投石车，直到城门轰开'] },
+    { n: 9, pic: 'hold', name: ['Siege', '围攻'], what: ['Guard the trebuchets until the gate is down and the garrison worn out', '护住投石车，轰开城门，守军疲惫而战力下降'] },
     ME
   ], defend: [
     { n: 1, pic: 'auto', name: ['Own way', '自行守城'], what: ['They hold gate and wall, ride out when it pays and fall back by themselves', '自行守门守城，伺机出击，势危则退'] }, ME

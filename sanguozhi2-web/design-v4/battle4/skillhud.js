@@ -16,7 +16,7 @@
   const rookie = id => ({ xp: LV.xp(LV.start), r: LV.spend({ lv: LV.start, r: [0, 0, 0, 0] }, id).r }), page = id => { const q = book()[id] || rookie(id); return { id, xp: q.xp, lv: LV.of(q.xp), r: q.r }; }, keep = k => { const b = book(); b[k.id] = { xp: Math.floor(k.xp), r: k.r.slice() }; BP.save(KEEP, b); };
   // the level both sides start with: my own generals as they are (and the enemy just as strong), or the one chosen
   const prepare = () => { const v = +BP.read(LEVEL, 0); RT.pick = v >= MIN && v <= LV.max ? v : 0; if (RT.pick) { RT.level = RT.pick; RT.book = null; return; } const b = RT.book = book(), A = RT.ARMY[RT.me].map(q => q[0]).filter(id => K[id]), l = A.map(id => (b[id] ? LV.of(b[id].xp) : LV.start)); RT.level = clamp(round(l.reduce((a, v) => a + v, 0) / l.length), 1, LV.max); for (const id of A) if (!b[id]) b[id] = rookie(id); };
-  const fresh = G.fresh; G.fresh = function () { prepare(); fresh.call(this); this.S.auto[RT.me] = 0; if (this.hud) this.hud.dirty = 1; };
+  const fresh = G.fresh; G.fresh = function () { RT.levels.prepare(); fresh.call(this); this.S.auto[RT.me] = 0; if (this.hud) this.hud.dirty = 1; };
 
   // ================================================================ words ==
   const pct = (k, v) => v < 1.5 && (k === 'a' || k === 'b' || k === 'c' || k === 'e'), num = (k, v) => (pct(k, v) ? round(v * 100) + ' %' : v < 10 && v % 1 ? v.toFixed(1) : round(v).toLocaleString()), lock = (k, i) => (LV.left(k) >= 0 && k.r[i] < 5 ? LV.from(i, k.r[i]) : 0);

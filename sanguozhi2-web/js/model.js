@@ -82,7 +82,7 @@
   function slotKey(slot) { return slot === 'auto' || slot === undefined || slot === null ? SAVE_KEY : SLOT_PREFIX + slot; }
   // 第四版的顶层存档字段（INTEGRATION §6.1）；各模块可再登记（GameState.addSaveKey）
   const SAVE_KEYS = new Set(['items', 'officeSeq', 'engage', 'tourney', 'combos', 'comboSeen', 'comboMastery', 'fxStages', 'aiBudget', 'playMs', 'difficulty']);
-  const CORE_KEYS = new Set(['version', 'scenario', 'year', 'month', 'player', 'tokens', 'seed', 'cities', 'generals', 'factions', 'alliance', 'log']);
+  const CORE_KEYS = new Set(['version', 'scenario', 'year', 'month', 'player', 'tokens', 'seed', 'cities', 'generals', 'factions', 'alliance', 'log', 'lv20']);
   function emit(name, a, b, c) { const E = SG.Events; if (E) E.emit(name, a, b, c); }
   // 当前剧本的键：'classic' | 'world'
   function scenarioId() {
@@ -452,7 +452,7 @@
     toJSON() {
       const o = {
         version: SAVE_VERSION, scenario: this.scenario || 'classic',
-        year: this.year, month: this.month, player: this.player, tokens: this.tokens, seed: this.seed,
+        year: this.year, month: this.month, player: this.player, tokens: this.tokens, seed: this.seed, lv20: 1,
         cities: this.cities.map(c => {
           const o = {};
           for (const k of Object.keys(c)) if (k !== 'links') o[k] = c[k];
@@ -601,6 +601,8 @@
       while (g.alliance.length < n * n) g.alliance.push(0);
       g.log = makeLog(g, Array.isArray(d.log) ? d.log.map(String) : []);
       g.init();
+      if (!d.lv20) for (const x of g.generals) Progress.upgrade20(x);
+      g.lv20 = 1;
       for (const x of g.generals) Progress.ensure(x);
       derived(g, 'migratedFrom', d.version === SAVE_VERSION ? 0 : d.version | 0);
       if (d.version === SAVE_VERSION) {
@@ -1161,19 +1163,23 @@
     // 玩家武将也自动习得（与电脑相同的选择）。升级对话框接好后（第二阶段，strategy-screen.js）设为 false，
     // 玩家武将改为保留空格，由 pending(G.player) / candidates / learn 逐个选择。
     playerAutoLearn: true,
-    MAX_LEVEL: 10,
-    EXP: Object.freeze([0, 0, 80, 200, 360, 560, 800, 1080, 1400, 1760, 2160]),
+    MAX_LEVEL: 20,
+    // 第九版：二十级，与即时会战同一张表（升一级要 200 + 40 × 等级）。UNIT：内政、文会、物品等处写的经验数是老尺子上的，入账时乘它；
+    // 会战的经验已经是新尺子（earn）。存档 lv20 = 1；更早的存档读入时换算（upgrade20）：新等级 = 2 × 旧等级，级内的进度照比例
+    UNIT: 5,
+    EXP10: Object.freeze([0, 0, 80, 200, 360, 560, 800, 1080, 1400, 1760, 2160]),
+    EXP: Object.freeze(Array.from({ length: 21 }, (_, L) => { let s = 0; for (let i = 1; i < L; i++) s += 200 + 40 * i; return s; })),
     BATTLE_CAP: 240,
     SPECIAL_SLOT_WAR: Object.freeze([60, 70, 80, 90]),
     SPECIAL_TIER_WAR: Object.freeze([60, 70, 80, 92]),
-    SPECIAL_SLOT_LEVEL: Object.freeze([2, 4, 6, 8]),
-    SPECIAL_TIER_LEVEL: Object.freeze([2, 4, 6, 8]),
+    SPECIAL_SLOT_LEVEL: Object.freeze([4, 8, 12, 16]),
+    SPECIAL_TIER_LEVEL: Object.freeze([4, 8, 12, 16]),
     TACTIC_SLOT_INT: Object.freeze([50, 60, 70, 80, 90]),
     TACTIC_TIER_INT: Object.freeze([50, 65, 80, 92]),
-    TACTIC_SLOT_LEVEL: Object.freeze([3, 5, 7, 9, 10]),
-    TACTIC_TIER_LEVEL: Object.freeze([3, 5, 7, 9]),
+    TACTIC_SLOT_LEVEL: Object.freeze([6, 10, 14, 18, 20]),
+    TACTIC_TIER_LEVEL: Object.freeze([6, 10, 14, 18]),
     INNATE_TACTICS,
-    VET_PER_LEVEL: 0.04,
+    VET_PER_LEVEL: 0.02,
 
     vetK(gen) {
       if (!Progress.enabled || !gen) return 1;
@@ -1188,6 +1194,18 @@
       return Progress.levelFor(Math.max(0, gen.exp - 0.5 * gen.dexp));
     },
 
+    // 出场时就有的等级：名将 5 级（必杀已成），能手 4 级，其余 3 级；谁也不会低于它
+    startLevel(gen) { const v = Math.max(gen.war | 0, gen.intel | 0); return v >= 85 ? 5 : v >= 70 ? 4 : 3; },
+    // 老存档（1–10 级）→ 二十级：x 级又 f 成 → 2 × (x + f) 级
+    upgrade20(gen) {
+      const up = e => { const T = Progress.EXP10; let L = 1; while (L < 10 && e >= T[L + 1]) L++; const y = 2 * (L + (L < 10 ? (e - T[L]) / (T[L + 1] - T[L]) : 0)), k = Math.min(20, Math.floor(y)); return Math.round(Progress.EXP[k] + (k < 20 ? (y - k) * (Progress.EXP[k + 1] - Progress.EXP[k]) : 0)); };
+      const e = Math.max(0, gen.exp || 0), d = Math.max(0, gen.dexp || 0); gen.exp = up(e); if (d > 0) gen.dexp = Math.round(gen.exp * Math.min(1, d / Math.max(1, e))); gen.level = Progress.levelFor(gen.exp); return gen;
+    },
+    // 四项技能各升到几重（即时会战；gen.rk，只有玩家选过的人才有）。没有 → null：开战时按推荐自动分配
+    ranks(gen) { const r = gen && gen.rk; return Array.isArray(r) && r.length === 4 ? r.map(v => M.clamp(v | 0, 0, 5)) : null; },
+    learnRanks(gen, r) { if (gen && Array.isArray(r) && r.length === 4) gen.rk = r.map(v => M.clamp(v | 0, 0, 5)); return gen; },
+    // 会战所得：已是新尺子、已含装备加成
+    earn(gen, n) { return Progress.gain(gen, n, 'field'); },
     levelFor(exp) {
       let L = 1;
       for (let i = 2; i <= Progress.MAX_LEVEL; i++) if (exp >= Progress.EXP[i]) L = i;
@@ -1213,7 +1231,7 @@
     ensure(gen) {
       if (!gen) return gen;
       if (!(gen.exp >= 0)) gen.exp = 0;
-      gen.exp = Math.min(Math.round(gen.exp), Progress.EXP[Progress.MAX_LEVEL]);
+      gen.exp = Math.max(Progress.EXP[Progress.startLevel(gen)], Math.min(Math.round(gen.exp), Progress.EXP[Progress.MAX_LEVEL]));
       gen.level = Progress.levelFor(gen.exp);
       const Sp = SG.Specials && typeof SG.Specials.byId === 'function' ? SG.Specials : null;
       const Tc = SG.Tactics && typeof SG.Tactics.byId === 'function' ? SG.Tactics : null;
@@ -1353,9 +1371,16 @@
       return out;
     },
     isPlayerGen(gen) { const g = SG.G; return !!(g && g.player >= 0 && gen && gen.faction === g.player); },
+    // 这个人现在有没有可学的：即时会战 = 四项技能还有没用的点数（SG.Skills4）；?turns=1 = 必杀与计策的空格
+    toLearn(gen) {
+      if (!Progress.enabled || !gen || gen.dead) return false;
+      const S4 = SG.Skills4;
+      try { return S4 && S4.on ? S4.left(gen) > 0 : Progress.openings(gen).total > 0 && Progress.candidates(gen, 1).length > 0; } catch (e) { return false; }
+    },
     pending(f) {
       const g = SG.G;
       if (!g) return [];
+      if (SG.Skills4 && SG.Skills4.on) return g.generals.filter(x => x.faction === f && !x.dead && Progress.toLearn(x));
       return g.generals.filter(x => x.faction === f && !x.dead && Progress.openings(x).total > 0 && Progress.candidates(x, 1).length > 0);
     },
     known(gen) {
@@ -1373,16 +1398,17 @@
     gain(gen, amount, why) {
       if (!Progress.enabled || !gen || !(amount > 0)) return null;
       Progress.ensure(gen);
-      const from = gen.level;
+      const from = gen.level, S4 = SG.Skills4 && SG.Skills4.on ? SG.Skills4 : null;
+      if (S4 && Progress.isPlayerGen(gen) && !gen.rk) S4.page(gen);   // 先把现有等级的技能定下来，升级得来的点数留给玩家
       if (SG.Mods && Progress.EXP_MUL_WHY[why || 'battle']) amount = SG.Mods.exp(gen, amount);
-      const add = Math.round(amount);
+      const add = Math.round(why === 'field' ? amount : amount * Progress.UNIT);
       const e0 = gen.exp;
       gen.exp = Math.min(gen.exp + add, Progress.EXP[Progress.MAX_LEVEL]);
-      if (why && why !== 'battle' && gen.exp > e0) gen.dexp = (gen.dexp || 0) + (gen.exp - e0);
+      if (why && why !== 'battle' && why !== 'field' && gen.exp > e0) gen.dexp = (gen.dexp || 0) + (gen.exp - e0);
       gen.level = Progress.levelFor(gen.exp);
       const res = { gen, exp: add, why: why || '', from, to: gen.level, learned: [] };
       const player = Progress.isPlayerGen(gen);
-      if (!player || Progress.playerAutoLearn) res.learned = Progress.autoLearn(gen);
+      if (!player || Progress.playerAutoLearn && !S4) res.learned = Progress.autoLearn(gen);
       if (player && gen.level > from && SG.G && typeof SG.G.addLog === 'function') {
         SG.G.addLog(gen.name + '升至 ' + gen.level + ' 级' + (res.learned.length ? '，习得' + res.learned.map(c => '「' + c.name + '」').join('') : '') + '。');
       }

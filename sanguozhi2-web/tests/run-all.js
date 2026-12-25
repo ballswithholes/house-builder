@@ -46,6 +46,7 @@ const SUITES = [
   ['traits', 'tests/traits.js', [], [], 'V7 特技'],                          // 特技分配、开关、各项效果接进公式
   ['tension', 'tests/tension.js', [], [], 'V7 盛极而衰'],                    // 疆域负担、远方太守叛投、严冬；电脑全局对照
   ['arms', 'tests/arms.js', [], [], 'V7 兵种'],                              // 相克、缺省兵种、改编、战场公式、电脑改编
+  ['battle-rt', 'tests/battle-rt.js', [], [], '即时会战'],                      // 去信、回信、四项技能、二十级与老存档
   ['city-limit', 'tests/city-limit.js', [], ['40'], '城的武将上限'],          // 一至五级 8 / 12 / 15 / 18 / 20；开局、指令、旧存档、全电脑推演
   ['periods', 'tests/periods.js', [], [], '时期与人物'],                      // 中国五个时期、后来的人物、登场、译文、君主难度
   ['domestic-tiers', 'tests/domestic-tiers.js', [], [], 'DOMESTIC-FX'],

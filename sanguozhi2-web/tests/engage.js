@@ -288,7 +288,7 @@ section(2, '规则（表格测试）', () => {
   const e0 = dv.exp, d0 = dv.dexp | 0;
   for (let i = 0; i < 5; i++) SG.Commands.develop(c0, dv, SG.DevKind.Land);
   const got = dv.exp - e0;
-  eq(got, 20, '5 develops in one month: routine exp 6 / 8 each, capped at 20');
+  eq(got, 20 * SG.Progress.UNIT, '5 develops in one month: routine exp 6 / 8 each, capped at 20 (× UNIT on the 20-level scale)');
   eq((dv.dexp | 0) - d0, got, 'domestic exp is non-battle exp (gen.dexp)');
   // 老练：非战斗经验按一半（§4.4）
   const vg = { exp: 1600, dexp: 1000, level: SG.Progress.levelFor(1600) };
@@ -412,7 +412,7 @@ section(2, '规则（表格测试）', () => {
   const sc0 = E.score(g.player);
   const cs = g.citiesOf(g.player);
   const pactsN = E.pacts(g.player).length + g.factions.filter(h => h.alive && h.id !== g.player && g.alliance[g.player * g.factions.length + h.id] > g.monthIndex).length;
-  eq(sc0, Math.round(20 * cs.length + cs.reduce((s2, c) => s2 + c.land + c.industry + c.town, 0) / 100 + g.playerFaction.prestige / 10 + g.generalsOf(g.player).reduce((s2, x) => s2 + (x.level || 1), 0) + 10 * pactsN), 'score formula (§15.5)');
+  eq(sc0, Math.round(20 * cs.length + cs.reduce((s2, c) => s2 + c.land + c.industry + c.town, 0) / 100 + g.playerFaction.prestige / 10 + g.generalsOf(g.player).reduce((s2, x) => s2 + (x.level || 1), 0) / 2 + 10 * pactsN), 'score formula (§15.5)');
   const lb = E.leaderboard();
   ok(lb.length === g.factions.filter(f => f.alive).length && lb[0].rank === 1, 'leaderboard ranks every living faction');
   const wd = E.wangdaoConds(g.player);

@@ -96,7 +96,7 @@
       loyalty: 60, loyaltyVirtueDiv: 5, rulerAdd: 10, loLo: 50, loHi: 95, tributeMonths: 12, declineRel: 5 },
     // §11 羁绊
     bonds: { cityAff: 1, cityAffMax: 60, apartDecay: 0.5, winAff: 4, friendAt: 50, feudAt: -50, friendDrop: 30, feudDrop: -30, oathAt: 70, maxSworn: 3,
-      mentorStat: 80, mentorLevel: 5, mentorGap: 3, mentorMax: 2, perCity: 6, friendLoyMax: 90, feudLoyFloor: 60,
+      mentorStat: 80, mentorLevel: 10, mentorGap: 5, mentorMax: 2, perCity: 6, friendLoyMax: 90, feudLoyFloor: 60,
       atk: { sworn: 0.04, friend: 0.02, spouse: 0.03, rival: 0.03, feud: -0.04 }, def: { sworn: 0.04, feud: -0.04 }, yifen: 0.06, cap: 0.08,
       shield: { sworn: 30, kin: 15, spouse: 15 }, persuadeRes: { sworn: 0.5, kin: 0.3 }, swornFollowP: 0.25, swornLoss: 15, rivalDmg: 0.04, rivalTitleLoss: 5,
       learnP: 0.25, passedOverAff: -10 },
@@ -417,7 +417,7 @@
     if (!P.enabled) return 0;
     let add = amt;
     if (SG.Mods && P.EXP_MUL_WHY && P.EXP_MUL_WHY[why]) add = SG.Mods.exp(gen, add);
-    add = Math.round(add);
+    add = Math.round(add * P.UNIT);
     if (!(add > 0)) return 0;
     if (!(gen.exp >= 0) || !(gen.level >= 1) || !Array.isArray(gen.specials) || !Array.isArray(gen.tactics)) { const r = P.gain(gen, amt, why); return r ? r.exp : 0; }
     const max = P.EXP[P.MAX_LEVEL], e0 = gen.exp, ne = Math.min(e0 + add, max);
@@ -2084,8 +2084,8 @@
       const acad = facHas(F.id, 'academy') && sub('projects') ? W.academy : 0;
       for (const x of gens) {
         const lv = x.level | 0 || 1;
-        const s1 = 0.5 * x.pol + 0.5 * x.intel + 2 * lv + acad + k.nextDouble() * 20;
-        const s2 = 0.7 * x.intel + 0.3 * x.pol + 2 * lv + acad + k.nextDouble() * 30;
+        const s1 = 0.5 * x.pol + 0.5 * x.intel + lv + acad + k.nextDouble() * 20;
+        const s2 = 0.7 * x.intel + 0.3 * x.pol + lv + acad + k.nextDouble() * 30;
         const deb = F.id === g.player ? clamp(o.debate !== undefined ? o.debate : W.autoDebate, -W.debateMax, W.debateMax) : 0;
         const s3 = 0.6 * x.intel + 0.4 * x.pol + 2 * lv + acad + k.nextDouble() * 25 + deb;
         ents.push({ gen: x.id, f: F.id, s: Math.round((s1 + s2 + s3) * 10) / 10, r: [Math.round(s1), Math.round(s2), Math.round(s3)], lv });
@@ -2474,7 +2474,7 @@
     if (!g.factions[f] || !g.factions[f].alive) return 0;
     const cs = g.citiesOf(f);
     const dev = sum(cs, c => c.land + c.industry + c.town) / S.devDiv;
-    const lv = sum(g.generalsOf(f), x => x.level | 0 || 1);
+    const lv = sum(g.generalsOf(f), x => (x.level | 0 || 1) / 2);
     const pacts = live() ? pactsOf(f).length + g.factions.filter(h => h.alive && h.id !== f && g.alliance[f * g.factions.length + h.id] > g.monthIndex).length : 0;
     return Math.round(S.city * cs.length + dev + prestigeOf(f) / S.prestigeDiv + lv + S.pact * pacts);
   }

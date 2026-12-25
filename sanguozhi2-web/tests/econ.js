@@ -345,20 +345,21 @@ section('6 battle-math: capped products, army crit (COMBAT-V4 §2), one random d
   near(cc(50, 1, 1, 70), 0.02, 'war 50 L1 → 2 %');
   near(cc(70, 1, 1, 70), 0.02 + 0.0015 * 20, 'war 70 L1 → 5 %');
   near(cc(100, 1, 1, 70), 0.02 + 0.0015 * 50, 'war 100 L1 → 9.5 %');
-  near(cc(100, 10, 1, 70), 0.02 + 0.0015 * 50 + 0.004 * 9, 'war 100 L10 → 13.1 %');
-  near(cc(100, 10, 5, 95), 0.02 + 0.075 + 0.036 + 0.04 + 0.01, 'war 100 L10 锋矢 morale 95 → 18.1 %');
+  near(cc(100, 10, 1, 70), 0.02 + 0.0015 * 50 + 0.002 * 9, 'war 100 L10 → 11.3 %');
+  near(cc(100, 20, 1, 70), 0.02 + 0.0015 * 50 + 0.002 * 19, 'war 100 L20 → 13.3 %');
+  near(cc(100, 20, 5, 95), 0.02 + 0.075 + 0.038 + 0.04 + 0.01, 'war 100 L20 锋矢 morale 95 → 18.3 %');
   near(cc(30, 1, 0, 70), 0, '方圆 −2 % floors at 0');
   eq(cc(100, 10, 5, 95, 2), 0, 'a confused unit never crits');
   near(inst({ gearCrit: () => 0.05, titleCrit: () => 0.05 }).Mods.critChance(mk(70, 1, 1, 70)), 0.05 + 0.06, 'gear + title crit ≤ +6 pp');
-  near(inst({ gearCrit: () => 0.3 }).Mods.critChance(mk(100, 10, 5, 95)), 0.02 + 0.075 + 0.036 + 0.04 + 0.06 + 0.01, 'best realistic crit 24.1 %');
-  near(inst({ gearCrit: () => 0.3 }).Mods.critChance(mk(130, 10, 5, 95)), 0.25, 'crit chance ≤ 25 %');
+  near(inst({ gearCrit: () => 0.3 }).Mods.critChance(mk(100, 20, 5, 95)), 0.02 + 0.075 + 0.038 + 0.04 + 0.06 + 0.01, 'best realistic crit 24.3 %');
+  near(inst({ gearCrit: () => 0.3 }).Mods.critChance(mk(130, 20, 5, 95)), 0.25, 'crit chance ≤ 25 %');
   near(inst({ gearCritMul: () => 0.5 }).Mods.critK(mk(70, 1, 1, 70)), 1.8, 'crit multiplier ≤ ×1.8');
   near(I.Mods.critK(mk(70, 1, 1, 70)), 1.5, 'crit multiplier ×1.5');
   // vetLevel: domestic exp at half weight
   const d = { war: 80, exp: 800, level: SG.Progress.levelFor(800), dexp: 800, faction: -1, name: 'D' };
   eq(SG.Progress.vetLevel(d), SG.Progress.levelFor(400), 'vetLevel = levelFor(exp − 0.5 × dexp)');
   eq(SG.Progress.vetLevel({ war: 80, exp: 800, level: 6 }), 6, 'vetLevel without dexp = level');
-  near(SG.Mods.critChance({ gen: d, formation: 1, morale: 70 }), 0.02 + 0.0015 * 30 + 0.004 * (SG.Progress.levelFor(400) - 1), 'crit level term uses vetLevel');
+  near(SG.Mods.critChance({ gen: d, formation: 1, morale: 70 }), 0.02 + 0.0015 * 30 + 0.002 * (SG.Progress.levelFor(400) - 1), 'crit level term uses vetLevel');
   // exactly one random draw per rollCrit, crits on or off
   const R = SG.Random; const v0 = R.value; let draws = 0;
   R.value = function () { draws++; return v0.call(R); };
@@ -562,7 +563,7 @@ section('8 StrategyAI.endMonth: phases in INTEGRATION §6.3 order, ctx, discreti
   for (let m = 0; m < 14; m++) { StrategyAI.runAI([]); StrategyAI.endMonth(); }
   eq(g2.aiBudget, undefined, 'no discretionary hooks → no purse state');
   const keys = Object.keys(JSON.parse(JSON.stringify(g2))).join();
-  eq(keys, 'version,scenario,year,month,player,tokens,seed,cities,generals,factions,alliance,log', 'save has only the core keys when every v4 system is off');
+  eq(keys, 'version,scenario,year,month,player,tokens,seed,lv20,cities,generals,factions,alliance,log', 'save has only the core keys when every v4 system is off');
   // the day clock
   const g3 = newGame('liubei', 13, 'classic');
   SG.Clock.monthStart(g3);
@@ -811,7 +812,7 @@ section('13 landed v4 modules vs the core: off = invisible (providers 0, no stat
   }
   eq(loud, 0, `switched off: ${Object.keys(own).length} module providers × 6 argument shapes (${asked} calls) all return 0 / undefined / false`);
   const keysOff = Object.keys(JSON.parse(JSON.stringify(g))).join();
-  eq(keysOff, 'version,scenario,year,month,player,tokens,seed,cities,generals,factions,alliance,log', 'switched off: a new game and 3 months create no module state');
+  eq(keysOff, 'version,scenario,year,month,player,tokens,seed,lv20,cities,generals,factions,alliance,log', 'switched off: a new game and 3 months create no module state');
   // (b) on: a new game gets the modules' state, their providers answer, the core's asserts hold over 2 all-AI years
   switchModules(true);
   try {

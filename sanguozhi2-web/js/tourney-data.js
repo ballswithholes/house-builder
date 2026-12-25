@@ -39,7 +39,7 @@
     AI_RULER_WAR: 85,                   // 电脑君主亲自下场的门槛
     RULER_FIGHTERS: ['康茂德'],
     MIN_ENTRANTS: 4, MAX_DRAW: 128,
-    SEED: { level: 0.6, title: 1.5, titleCap: 3, reigning: 10, drillHall: 5 },
+    SEED: { level: 0.3, title: 1.5, titleCap: 3, reigning: 10, drillHall: 5 },
     COLLISION_W: [0, 16, 8, 4, 2],
     DRAW_TRIES: 24, SWAPS: 400,
     FINAL_BEST_OF: 3,

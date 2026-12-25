@@ -14,7 +14,7 @@
   const M = {
     // who does what: the first foot soldiers push the ram, the second climb, horsemen guard, archers shoot, engineers serve the trebuchets
     host(s) {
-      const U = this.units, A = { gate: [], climb: [], ride: [], bow: [], eng: [], all: [] }; for (const q of this.gens) { if (q.side !== s || this.follow && !q.auto) continue; const L = this.alive(q); if (!L.length) continue; const u = U[q.list[q.list.length - 1]]; if (q.eng) { A.eng.push(q); continue; } A.all.push(q); (u.mount ? A.ride : u.R.far ? A.bow : A.gate.length > A.climb.length ? A.climb : A.gate).push(q); }
+      const U = this.units, A = { gate: [], climb: [], ride: [], bow: [], eng: [], all: [] }; for (const q of this.gens) { if (q.side !== s) continue; if (this.follow && !q.auto) { q.briefed = 0; continue; } const L = this.alive(q); if (!L.length) continue; const u = U[q.list[q.list.length - 1]]; if (q.eng) { A.eng.push(q); continue; } A.all.push(q); (u.mount ? A.ride : u.R.far ? A.bow : A.gate.length > A.climb.length ? A.climb : A.gate).push(q); }
       if (!A.climb.length && A.gate.length) A.climb = A.gate; return A;
     },
     foe(s) {
@@ -22,6 +22,8 @@
       const mode = this.scheme, X = this.W.wallX, A = this.host(s), ids = L => L.flatMap(q => this.alive(q)), idle = L => L.filter(i => U[i].ord.t === 'idle' && U[i].tgt < 0), go = (L, x, z) => { if (L.length) this.order(L, { t: 'amove', x, z, face: PI / 2 }); }, goal = this.W.goal, k = floor(this.n / 45);
       const out = U.filter(u => u.on && u.side !== s && !u.lay && u.x < X + 0.1), op = this.ways.find(w => w.open), up = U.filter(u => u.on && u.side === s && u.lay && !u.cl && !u.ride).length, E = ids(A.eng), foot = A.gate.concat(A.climb !== A.gate ? A.climb : []), C = { s, st, A, ids, idle, go, out, op, up, E, foot, goal, log: st.log, each: (L, f) => { for (const q of L) f(this.alive(q), q); } };
       if (!A.all.length) return;
+      // who joins when the storm is already on (given back to the plan, or just arrived) goes straight to where the others are
+      for (const q of A.all) { if (q.briefed) continue; q.briefed = 1; if (!st.b) continue; const a = this.alive(q), w = this.ways.find(v => v.broke); if (w) go(a, 4.5, w.z * 0.6); else if (A.bow.includes(q)) go(a, -7.2, 2); else if (A.ride.includes(q)) go(a, -13.5, -3); else this.order(a, { t: 'attack', way: 0 }); }
       // nobody stands about for long: a plan that got stuck goes on with the ram and the stones at the gate, or straight in
       if (this.t > (mode === 9 ? 330 : 170) && k % 10 === 0) {
         const w = this.ways.find(q => q.broke), far = ids(A.bow).filter(i => !U[i].ride), men = ids(foot).filter(i => !U[i].ride && !U[i].lay && ['idle', 'scale'].includes(U[i].ord.t) && U[i].tgt < 0);
@@ -40,7 +42,7 @@
     // all their people outside the walls: the one farthest out
     front(out) { return out.reduce((a, u) => (u.x < a.x ? u : a)); },
     foeRush({ s, st, A, ids, idle, go, out, op, up, E, foot, goal, log, each }) {
-      const U = this.units; if (!st.a) { st.a = 1; each(A.all, (a, q) => go(a, -11, q.post[1])); if (E.length) this.order(E, { t: 'aim', men: 1 }); const t = this.scheme & 2 ? this.eng.find(e => e.k === 'tower' && e.side === s && e.st !== 'dead') : null; if (t && A.climb !== A.gate) this.order(this.alive(A.climb[0]), { t: 'man', e: t.i, z: -4.2 }); return; }
+      const U = this.units; if (!st.a) { st.a = 1; each(A.all, (a, q) => go(a, -11, q.post[1])); if (E.length) this.order(E, { t: 'aim', men: 1 }); const t = this.scheme & 2 ? this.eng.find(e => e.k === 'tower' && e.side === s && e.st !== 'dead') : null; if (t && A.climb !== A.gate && A.climb.length) this.order(this.alive(A.climb[0]), { t: 'man', e: t.i, z: -4.2 }); return; }
       if (out.length > 2 && !st.b) { const c = this.front(out); each(A.all, a => go(idle(a), c.x, c.z)); if (this.t < 70) return; }
       if (this.t < (RT.big ? 40 : 26)) return; if (!st.b) { st.b = 1; log.push('storm ' + Math.round(this.t)); this.order(ids(A.gate), { t: 'attack', way: 0 }); if (A.climb !== A.gate && this.scheme & 1) this.order(ids(A.climb).filter(i => U[i].ord.t !== 'crew' && !U[i].ride), { t: 'scale', z: 4.6 }); each(A.bow, a => go(a, -7.2, 2)); A.ride.forEach((q, i) => go(this.alive(q), -13.5, i % 2 ? 5 : -3)); return; }
       if (out.length) { const c = this.front(out); each(A.ride, a => go(idle(a), c.x, c.z)); }
@@ -82,5 +84,8 @@
     }
   };
   for (const k in M) P[k] = M[k];
+  // what a plan is good for. A storm surprises: for the first ninety seconds arrows and stones from the wall hit the besiegers less. A long bombardment wears the garrison down: once the gate has fallen to the stones, its blows are weaker. A tower is seen coming from far away: the garrison is ready for it
+  RT.EDGE = { rush: [0.50, 1], till: 90, worn: [0.88, 1], seen: [1.12, 1] };   // [small, great battles]
+  const hurt = P.hurt; P.hurt = function (u, t, d, k, ...a) { const g = this.W.goal; if (g && d > 0 && t && this.scheme) { if (this.scheme === 3 && t.side !== g.own && this.t < RT.EDGE.till && (k === 'arrow' || k === 'stone')) d *= RT.EDGE.rush[+!!RT.big]; else if (this.scheme === 9 && t.side !== g.own && this.ways[0].broke) d *= RT.EDGE.worn[+!!RT.big]; else if (this.scheme === 8 && t.side !== g.own) d *= RT.EDGE.seen[+!!RT.big]; } return hurt.call(this, u, t, d, k, ...a); };
   const step = P.siegeStep; P.siegeStep = function () { step.call(this); if (this.reliefT && this.t >= this.reliefT && !this.over) this.relieve(); };
 })();

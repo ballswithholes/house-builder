@@ -322,8 +322,7 @@
     _short() { return window.innerHeight < 560; },
     _canLearn(gen) {
       const P = SG.Progress;
-      if (!P || P.enabled === false || typeof P.openings !== 'function') return false;
-      try { return P.openings(gen).total > 0 && P.candidates(gen, 1).length > 0; } catch (e) { return false; }
+      return !!(P && P.toLearn && P.toLearn(gen));
     },
     _goldTip() {
       const g = G();
@@ -434,7 +433,7 @@
       // 3 可习得新招
       const learners = mineGens.filter(x => this._canLearn(x));
       if (learners.length) {
-        add('learn', 3, 'jade', 'level', '可习得新招', '<span class="sg-slip-faces">' + learners.slice(0, 3).map(x => SG.UI.frame(x, { size: 24 })).join('') + '</span>' + (learners.length > 3 ? ' 等 ' + learners.length + ' 人' : ''),
+        add('learn', 3, 'jade', 'level', SG.Skills4 && SG.Skills4.on ? '可提升技能' : '可习得新招', '<span class="sg-slip-faces">' + learners.slice(0, 3).map(x => SG.UI.frame(x, { size: 24 })).join('') + '</span>' + (learners.length > 3 ? ' 等 ' + learners.length + ' 人' : ''),
           '查看', () => { if (SG.CharacterScreen) SG.CharacterScreen.open(learners[0], { list: learners, tab: 'skills' }); });
       }
       // 4 官制空缺

@@ -46,7 +46,7 @@
   {
    "tier": 2,
    "grade": "七品",
-   "reqLevel": 2,
+   "reqLevel": 6,
    "reqStat": 0,
    "loyGrant": 8,
    "grantGold": 100,
@@ -59,7 +59,7 @@
   {
    "tier": 3,
    "grade": "五品",
-   "reqLevel": 3,
+   "reqLevel": 8,
    "reqStat": 80,
    "loyGrant": 12,
    "grantGold": 200,
@@ -72,7 +72,7 @@
   {
    "tier": 4,
    "grade": "三品",
-   "reqLevel": 5,
+   "reqLevel": 11,
    "reqStat": 80,
    "loyGrant": 16,
    "grantGold": 300,
@@ -85,7 +85,7 @@
   {
    "tier": 5,
    "grade": "一品",
-   "reqLevel": 7,
+   "reqLevel": 15,
    "reqStat": 90,
    "loyGrant": 20,
    "grantGold": 500,

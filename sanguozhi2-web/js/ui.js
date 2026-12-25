@@ -1204,6 +1204,9 @@
       const count = el('div', 'sg-count');
       foot.appendChild(count);
       foot.appendChild(el('div', 'sg-spacer'));
+      // 人多时一次全选 / 全不选
+      const can = items.map((it, i) => i).filter(i => isEnabled(items[i])).slice(0, max);
+      if (can.length > 3) UI.button(foot, '全选', () => { const full = can.every(i => sel.has(i)); sel.clear(); if (!full) for (const i of can) sel.add(i); refresh(); });
       const cancel = UI.button(foot, '取消', () => finish(null));
       const ok = UI.button(foot, '确定', () => { if (sel.size > 0) finish(Array.from(sel).sort((a, b) => a - b)); }, { primary: true });
       m.panel.appendChild(foot);

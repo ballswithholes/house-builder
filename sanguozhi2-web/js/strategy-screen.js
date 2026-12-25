@@ -130,7 +130,7 @@
   function canLearn(gen) {
     const P = Prog();
     if (!P || !gen) return false;
-    try { return P.openings(gen).total > 0 && P.candidates(gen, 1).length > 0; } catch (e) { return false; }
+    return P.toLearn(gen);
   }
   function tierText(c) {
     if (c.type === 'special') return SG.Specials && SG.Specials.tierName ? SG.Specials.tierName(c.tier) : c.tier + '阶';
@@ -1231,7 +1231,7 @@
       if (gens.length === 0) { await UI().say('没有可以出征的部队（需有兵力且本月未行动）。'); return; }
       const sel = await UI().chooseMany('出征武将（至多 ' + B.MaxSortieGenerals + ' 名）',
         gens.map(x => item(SG.esc(x.name) + (g.isRuler(x) ? '<span class="sg-tag sg-tag-ruler">君</span>' : ''), `兵${x.troops} 武${x.war} 智${x.intel} 训${x.training}` + (armsOn ? ' ' + AR.chip(x, { small: true }) : ''), true, null, { avatar: x })), B.MaxSortieGenerals,
-        '君主出征时由君主任主将，否则为列表中最靠前的武将；主将败走则全军撤退。');
+        SG.BattleRT && SG.BattleRT.on ? '君主出征时由君主任主将，否则为列表中最靠前的武将。' : '君主出征时由君主任主将，否则为列表中最靠前的武将；主将败走则全军撤退。');
       if (!sel || sel.length === 0) return;
       const squad = sel.map(i => gens[i]);
       const troops = sum(squad, x => x.troops);
@@ -1241,6 +1241,7 @@
       if (food < 0) return;
       this.useToken();
       const setup = SG.Conquest.prepare(g.player, c, target, squad, food, 0);
+      if (SG.BattleRT && setup.def.some(d => d.troops > 0)) SG.BattleRT.warm();
       if (setup.winterLoss > 0) UI().toast(`冒雪行军，冻伤 <b class="sg-bad">${setup.winterLoss}</b> 人`);
       sfx('horn');
       await SG.Game.map.march(c, target, g.playerFaction.color, 1.4);
@@ -1252,6 +1253,7 @@
       const p = SG.mapPos(s.target);
       SG.Game.rig.focusMap(p.x, p.y, 45);
       this.selectCity(s.target.id);
+      if (SG.BattleRT && s.def.some(d => d.troops > 0)) SG.BattleRT.warm();
       await SG.Game.map.march(s.src, s.target, g.factions[s.attacker].color, 1.4);
       await this.alarm(s);
       await this.fight(s, 1);
@@ -1291,12 +1293,17 @@
       // 说明区：双方出阵武将的小头像
       const side = (list, cls, name) => `<span class="${cls}">${name}</span> ` + list.slice(0, 5).map(x => face(x)).join('') + (list.length > 5 ? `<span class="sg-muted">+${list.length - 5}</span>` : '');
       const vs = '<span class="sg-vs-faces">' + side(s.atk, 'sg-side0', '攻') + '<span class="sg-sep">　</span>' + side(s.def, 'sg-side1', '守') + '</span>';
-      const mode = await UI().choose(SG.esc(s.target.name) + '之战', [item('亲自指挥', '在战场上调兵遣将'), item('委任', '由部将自行作战，立即得出结果')], vs, 560);
-      if (mode === 0) {
+      // 即时战斗：守方可据城而守，也可出城野战；电脑的守军自觉占优时也会出城
+      const rt = SG.BattleRT && SG.BattleRT.on;
+      if (rt && playerSide === 0) s.open = SG.BattleRT.sally(s);
+      const own = !rt ? [item('亲自指挥', '在战场上调兵遣将')] : playerSide === 1 ? [item('据城而守', '亲自指挥，城墙与箭雨为助'), item('出城野战', '亲自指挥，在旷野决战；得胜则敌军溃散')] : [item('亲自指挥', s.open ? '守军出城列阵，在旷野决战' : '破门入城，夺下太守府')];
+      const mode = await UI().choose(SG.esc(s.target.name) + '之战', own.concat([item('委任', '由部将自行作战，立即得出结果')]), vs, 560);
+      if (rt && playerSide === 1) s.open = mode === 1;
+      if (mode >= 0 && mode < own.length) {
         this.hud.style.display = 'none';
         this.setMapLabelsVisible(false);
         try {
-          await SG.BattleController.run(s, playerSide);
+          if (SG.BattleRT && SG.BattleRT.on) await SG.BattleRT.run(s, playerSide); else await SG.BattleController.run(s, playerSide);
         } catch (e) {
           // 防御：战斗画面出错时由电脑结算，避免整局卡死
           console.error(e);
@@ -1305,7 +1312,7 @@
         this.hud.style.display = '';
         this.setMapLabelsVisible(true);
         mapMusic();
-      } else Cq.autoResolve(s);
+      } else { if (SG.BattleRT) SG.BattleRT.cool(); Cq.autoResolve(s); }
       Cq.apply(s);
       // 先刷新地图与城池面板（处置俘虏的对话期间显示战后兵力与归属）
       SG.Game.map.refresh(g); this.refreshAll();
@@ -1340,6 +1347,7 @@
       const ours = x => x && x.gen && !x.gen.dead && x.gen.faction === g.player && (!(playerSide >= 0) || x.side === undefined || x.side === playerSide);
       const prog = (s && s.progress ? s.progress : []).filter(ours);
       const ups = prog.filter(x => x.to > x.from);
+      if (s && s.realtime) { this.refreshAll(); return; }   // 即时会战：战报里已经看过升级、选过技能
       try {
         if (ups.length) await this.levelUpNotice(ups, prog.filter(x => !(x.to > x.from) && x.exp > 0), s);
         else if (prog.some(x => x.exp > 0)) {
@@ -1351,6 +1359,7 @@
       const order = [];
       for (const x of ups) if (order.indexOf(x.gen) < 0) order.push(x.gen);
       for (const x of prog) if (order.indexOf(x.gen) < 0) order.push(x.gen);
+      if (SG.Skills4 && SG.Skills4.on) { const L = order.filter(canLearn); if (L.length && SG.CharacterScreen) await SG.CharacterScreen.open(L[0], { list: L, tab: 'skills' }); this.refreshAll(); return; }
       for (const gen of order) {
         if (!canLearn(gen)) continue;
         const r = await this.learnDialog(gen);
@@ -1369,8 +1378,10 @@
         const learn = [];
         const spName = t => (SG.Specials && SG.Specials.tierName ? SG.Specials.tierName(t) : t + '阶');
         const tcName = t => (SG.Tactics && SG.Tactics.TIER_NAME ? SG.Tactics.TIER_NAME[t] : t + '阶');
+        if (SG.Skills4 && SG.Skills4.on) { const n = SG.Skills4.left(gen); if (n) learn.push('可提升 ' + n + ' 次技能'); } else {
         if (op.special > 0) learn.push('可习得新必杀' + (op.special > 1 ? ' ' + op.special + ' 招' : '') + '（' + SG.esc(openTiers(P.specialSlots(gen), spName).text) + '）');
         if (op.tactic > 0) learn.push('可习得新计策' + (op.tactic > 1 ? ' ' + op.tactic + ' 计' : '') + '（' + SG.esc(openTiers(P.tacticSlots(gen), tcName).text) + '）');
+        }
         const learned = (x.learned || []).map(c => '「' + SG.esc(c.name) + '」').join('');
         return '<div class="sg-lvup-row">' + pic + '<div class="sg-lvup-text">' +
           '<div class="sg-lvup-head"><b class="sg-lvup-name">' + SG.esc(gen.name) + '</b> 升至 <b class="sg-lvup-lv">' + e.level + '</b> 级' +
@@ -1384,13 +1395,14 @@
         rest.map(x => '<span class="sg-lvup-who">' + face(x.gen) + SG.esc(x.gen.name) + ' <b>+' + x.exp + '</b></span>').join(' ') + '</div>' : '';
       const pend = ups.some(x => canLearn(x.gen));
       const title = (s && s.target ? SG.esc(s.target.name) + '之战 · ' : '') + '武将成长';
-      return UI().notice(title, '<div class="sg-lvup">' + rows.join('') + tail + '</div>', { ok: pend ? '选择新招' : '确定', width: 640, className: 'sg-lvup-dlg' });
+      return UI().notice(title, '<div class="sg-lvup">' + rows.join('') + tail + '</div>', { ok: pend ? (SG.Skills4 && SG.Skills4.on ? '提升技能' : '选择新招') : '确定', width: 640, className: 'sg-lvup-dlg' });
     }
     // 习得对话框：3 个候选（必杀 / 计策）→ learn；可连续学（同时开了多个格）。「稍后再选」→ 保留空格（武将详情里可再学）
     // → 'learned' | 'later' | 'later-all'（× / Esc：本次战后不再逐个询问其余武将）
     async learnDialog(gen) {
       const P = Prog(), g = G();
       if (!P) return 'later';
+      if (SG.Skills4 && SG.Skills4.on) { if (SG.CharacterScreen) SG.CharacterScreen.open(gen, { tab: 'skills' }); return 'later-all'; }
       let learnedAny = false;
       for (let guard = 0; guard < 10; guard++) {
         const cands = P.candidates(gen, 3);
@@ -1440,7 +1452,7 @@
       const key = g.year * 12 + g.month;
       if (this._growthToldAt === key) return;
       this._growthToldAt = key;
-      UI().toast(list.slice(0, 3).map(x => face(x) + SG.esc(x.name)).join('、') + (list.length > 3 ? ' 等 ' + list.length + ' 人' : '') + ' 可习得新招<span class="sg-muted">（城池面板中点选武将）</span>', 3.2);
+      UI().toast(list.slice(0, 3).map(x => face(x) + SG.esc(x.name)).join('、') + (list.length > 3 ? ' 等 ' + list.length + ' 人' : '') + (SG.Skills4 && SG.Skills4.on ? ' 可提升技能' : ' 可习得新招') + '<span class="sg-muted">（城池面板中点选武将）</span>', 3.2);
     }
 
     // 汇报战果的我方武将：出阵（守城）武将中第一位仍在籍、未被俘的；都不在时为君主；我方已灭亡 → null
@@ -1594,7 +1606,7 @@
         const what = [];
         if (op.special > 0) what.push('必杀 ' + op.special);
         if (op.tactic > 0) what.push('计策 ' + op.tactic);
-        const b = SG.UI.button(box, '习得新招<small>' + what.join('、') + '</small>', () => onLearn(), { primary: true, className: 'sg-geninfo-learn' });
+        const b = SG.UI.button(box, SG.Skills4 && SG.Skills4.on ? '提升技能' : '习得新招<small>' + what.join('、') + '</small>', () => onLearn(), { primary: true, className: 'sg-geninfo-learn' });
         b.title = '从 3 个候选中选择要学的必杀 / 计策';
       }
     }

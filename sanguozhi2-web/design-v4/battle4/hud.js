@@ -16,6 +16,8 @@
   // the page is touched only where something is different from last time; where a box stands is asked for a few times a second, not every frame
   const sty = (e, k, v) => { const c = e._s || (e._s = {}); if (c[k] !== v) { c[k] = v; e.style[k] = v; } }, cls = (e, k, v) => { const c = e._c || (e._c = {}); v = !!v; if (c[k] !== v || e.classList.contains(k) !== v) { c[k] = v; e.classList.toggle(k, v); } }, SPOT = new WeakMap(); RT.sty = sty; RT.cls = cls;
   RT.spot = e => { const t = performance.now(); let q = SPOT.get(e); if (!q || t - q.t > 1500) { const r = e.getBoundingClientRect(); SPOT.set(e, q = { t, left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }); } return q; };
+  // how many men one soldier stands for; the portrait (s) and the big picture (f) of a general. The real game (real.js) brings its own
+  RT.MEN = 1000; RT.pict = (id, k) => `background-image:url(${BP.root}art/ch/${id}-${k}.webp)`; RT.art = id => RT.pict(id, 'f');
   class Hud {
     constructor(G) { this.G = G; G.hud = this; this.root = $('#hud'); { const I = RT.ICONS, r = document.documentElement.style; RT.sheet('--sheet', I.sheet); r.setProperty('--frame', `url(${I.frame})`); r.setProperty('--frame-on', `url(${I.on})`); r.setProperty('--plate', `url(${I.plate})`); const m = RT.ICON = new Image(); m.src = I.sheet; } this.build(); this.keys(); this.pointer(); }
     build() {
@@ -44,7 +46,7 @@
     }
     fresh() { this.du = []; const q = $('.duels'); if (q) q.innerHTML = ''; this.cards(); this.dirty = 1; this.n0 = [0, 1].map(s => this.G.S.units.reduce((a, u) => a + (RT.vs(u.side) === s ? u.hp0 : 0), 0)); }
     name(G) { return G.hero.zh ? L(G.hero.en, G.hero.zh) : G.troop === 'crew' ? L('Engineers', '工兵') : G.town ? L('Townsmen', '乡勇') : L('Captain', '校尉'); }
-    face(id) { return `background-image:url(${BP.root}art/ch/${id}-s.webp)`; }
+    face(id) { return RT.pict(id, 's'); }
     cards() {
       const G = this.G, S = G.S, C = $('.cards'); C.innerHTML = ''; this.cd = []; let n = 0; for (const g of S.gens) { if (RT.vs(g.side)) continue; n++; const real = !!g.hero.look, c = el(`<button class="card"><span class="fc" style="${real ? this.face(g.id) : ''}">${real ? '' : pic(g.troop === 'crew' ? 'crew' : 'captain')}</span><i class="hp"><s></s></i>${g.troop === 'crew' ? '' : `<i class="ty">${pic('t-' + g.troop)}</i>`}<span class="pips">${g.list.slice(1).map(() => '<u></u>').join('')}</span>${n < 10 ? `<kbd>${n}</kbd>` : ''}</button>`, C); tip(c, this.name(g), L(TZ[g.troop][0], TZ[g.troop][1]) + ' · ' + L(TZ[g.troop][2], TT[g.troop]) + this.edges(g.troop)); let last = 0; c.onclick = e => { const t = performance.now(); G.select(g.list, e.shiftKey); if (t - last < 350) this.jump(g.list); last = t; }; this.cd.push([g, c]); }
       const p = tip(el(`<button class="card more">${pic('more')}<i>${svg('plus')}</i></button>`, C), L('One more general', '再来一位武将'), L('With ten thousand men. As many as you like', '带兵一万，人数不限')); p.onclick = () => { const q = G.reinforce(RT.me); this.say(L(`${this.name(q)} joins with 10,000 men`, `${this.name(q)}率一万人来援`)); }; const e = tip(el(`<button class="card more red">${pic('foe')}<i>${svg('plus')}</i></button>`, C), L('One more enemy', '敌方增援'), RT.me ? L('Comes up behind the enemy lines', '从敌军后方赶来') : L('Comes out of the palace', '从宫城出来')); e.onclick = () => { const q = G.reinforce(1 - RT.me); this.say(L(`${this.name(q)} joins the enemy`, `${this.name(q)}为敌军增援`)); };

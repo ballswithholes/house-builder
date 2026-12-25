@@ -62,7 +62,7 @@ section('1 version 4 JSON: core keys only when every system is off; registered k
   const g = game('cao', 3, 8);
   const d = JSON.parse(JSON.stringify(g));
   eq(d.version, 4, 'version 4'); eq(GameState.SAVE_KEY, 'sanguozhi2_save_v4', 'auto slot key (INTEGRATION §6.1)');
-  eq(Object.keys(d).join(), 'version,scenario,year,month,player,tokens,seed,cities,generals,factions,alliance,log', 'no v4 keys without state');
+  eq(Object.keys(d).join(), 'version,scenario,year,month,player,tokens,seed,lv20,cities,generals,factions,alliance,log', 'no v4 keys without state');
   ok(['items', 'officeSeq', 'engage', 'tourney', 'combos', 'aiBudget'].every(k => GameState.saveKeys().indexOf(k) >= 0), 'INTEGRATION §6.1 keys pre-registered');
   g.tourney = { held: 190, count: 0, wins: { 关羽: 1 }, stats: {}, history: [] };
   g.items = { next: 3, inst: { 1: { id: 'qinggang', loc: 'gen', owner: 5 } } };
@@ -106,7 +106,7 @@ section('2 migration order (explicit registration in scrambled order), skips, er
   for (const x of d2.generals) { delete x.exp; delete x.level; delete x.specials; delete x.tactics; delete x.record; }
   const m2 = GameState.fromJSON(JSON.stringify(d2));
   eq(m2.migratedFrom, 2, 'v2 flagged'); eq(log[0], 'm:items:2:true', 'v2 save: migrate after the v3 growth fill');
-  ok(m2.generals.every(x => x.level === 1 && Array.isArray(x.tactics)), 'v2 growth fields filled before the v4 migrators');
+  ok(m2.generals.every(x => x.level === SG.Progress.startLevel(x) && Array.isArray(x.tactics)), 'v2 growth fields filled before the v4 migrators');
   // a switched-off module is skipped; a throwing module is recorded and the rest continue
   MigrateV4.register('titles', mk('titles', { enabled: () => false }));
   MigrateV4.register('engage', mk('engage', { migrate() { throw new Error('boom'); } }));

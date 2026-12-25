@@ -61,7 +61,7 @@
     demote: { base: 4, perTier: 4 },           // §6.4：降 k 品 −(4 + 4k)
     suspendedRevokeK: 0.5,                     // §6.4：罢免虚衔只扣一半（向上取整）
     promisePerTier: 0.05,                      // §6.7：许官 +5 pp × 品阶（登用概率上限 0.95 由 SG.Econ 截断）
-    meritLevelK: 3,                            // §8：功绩 = 家族属性 + 3 × 等级
+    meritLevelK: 1.5,                          // §8：功绩 = 家族属性 + 1.5 × 等级（二十级）
     branch: { warB: 92, warGap: 35, intelPolGap: 8 },   // §8 电脑的分支偏好
     logMax: 8,                                 // §10.4 officeLog 至多 8 条
     aiGuard: 12,                               // 电脑每品阶至多授 12 次（防死循环）

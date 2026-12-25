@@ -232,6 +232,13 @@
       }
       const def = this.units.filter(u => u.side === 1);
       const spots1 = [P(castle.x, castle.y), P(W - 4, castle.y), P(W - 6, castle.y), P(W - 4, castle.y - 1), P(W - 4, castle.y + 1), P(W - 2, castle.y - 1), P(W - 2, castle.y + 1)];
+      // 每方至多 20 将：再多的守军依次布在城池周围（由近及远）
+      if (def.length > 5) {
+        const more = [];
+        for (let x = M.idiv(W, 2) + 2; x < W; x++) for (let y = 0; y < H; y++) if (!spots1.some(q => q.x === x && q.y === y)) more.push(P(x, y));
+        more.sort((a, b) => (Math.abs(a.x - castle.x) + Math.abs(a.y - castle.y)) - (Math.abs(b.x - castle.x) + Math.abs(b.y - castle.y)) || a.x - b.x || a.y - b.y);
+        spots1.push(...more);
+      }
       k = 0;
       for (const u of def) {
         while (k < spots1.length && (!this.passable(spots1[k].x, spots1[k].y) || this.unitAt(spots1[k].x, spots1[k].y) != null)) k++;

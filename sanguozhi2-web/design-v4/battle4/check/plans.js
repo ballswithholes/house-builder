@@ -1,6 +1,6 @@
 // node check/plans.js : the player's army follows a battle plan (S.follow), but never a general who got an order from the player; and nobody can get stuck in a yard without a way out
 const fs = require('fs'), path = require('path'), DIR = path.join(__dirname, '..'); globalThis.window = globalThis; let bad = 0; const ok = (q, t) => { console.log((q ? 'ok   ' : 'BAD  ') + t); if (!q) bad++; };
-for (const f of ['model.js', 'anim.js', 'looks.js', 'ground.js', 'sim.js', 'combat.js', 'siege.js', 'world.js', 'skills.js', 'stance.js', 'wiles.js', 'evolve.js', 'fair.js', 'tally.js', 'foe.js', 'field.js', 'wits.js', 'clock.js', 'legion.js']) (0, eval)(fs.readFileSync(path.join(DIR, f), 'utf8'));
+for (const f of ['model.js', 'anim.js', 'looks.js', 'ground.js', 'sim.js', 'combat.js', 'siege.js', 'world.js', 'calling.js', 'skills.js', 'stance.js', 'wiles.js', 'evolve.js', 'fair.js', 'tally.js', 'foe.js', 'field.js', 'wits.js', 'clock.js', 'legion.js']) (0, eval)(fs.readFileSync(path.join(DIR, f), 'utf8'));
 const RT = globalThis.RT; RT.BLOCKS = JSON.parse(fs.readFileSync(path.join(DIR, 'blocks.json'), 'utf8')); RT.level = 12;
 for (const big of [0, 1]) {
   RT.big = big; const n = big ? 'twenty' : 'five', W = RT.world(), S = RT.muster(new RT.Sim(W, { seed: 114, hard: 1, ai: 1 }));

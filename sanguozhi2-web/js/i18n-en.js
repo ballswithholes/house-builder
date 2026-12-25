@@ -1,7 +1,7 @@
 'use strict';
 /* ==========================================================================
    js/i18n-en.js — 生成文件，请勿手改（node tools/i18n-build.js；源文件在 i18n/en/，说明见 i18n/GLOSSARY.md）
-   英文界面的词典：14060 条整句、1436 个模板、1544 个名字。由 js/i18n.js 使用。
+   英文界面的词典：14076 条整句、1438 个模板、1544 个名字。由 js/i18n.js 使用。
    ========================================================================== */
 (function () {
   const W = typeof window !== 'undefined' ? window : globalThis;
@@ -55,7 +55,7 @@
 "士气高涨":"High morale",
 "委任作战":"Delegated battle",
 "守":"Def",
-"守军":"Garrison",
+"守军":"The garrison",
 "守方":"Defender",
 "守方胜利":"Defender wins",
 "尚未掌握计策":"No tactics learned yet",
@@ -5525,7 +5525,7 @@
 "授官、晋升、罢免（本城武将）":"Grant office, promote, dismiss (officers in this city)",
 "携带军粮":"Carry provisions",
 "收缴其装备后放归（其势力一年内更想报复）":"Confiscate their gear and release them (their faction will want revenge for a year)",
-"攻城失利，全军撤回":"The siege failed; the whole army withdraws",
+"攻城失利，全军撤回":"The siege failed; the whole army withdraws to",
 "攻打何处？":"Attack where?",
 "放其归去":"Let them go",
 "无法习得「":"Cannot learn \"",
@@ -14034,6 +14034,22 @@
 "西域劈":"Western Regions Cleave",
 "拂柳斩":"Willow-Brush Slash",
 "象兵回旋":"Elephant Corps Whirl",
+"会战":"Battle",
+"技能":"Skills",
+"提升技能":"Raise skills",
+"可提升技能":"Skills to raise",
+"两军集结中":"The armies gather",
+"全选":"Everybody",
+"君主出征时由君主任主将，否则为列表中最靠前的武将。":"When the ruler marches, the ruler is Commander; otherwise it is the first officer in the list.",
+"【出征】选择相邻的敌城与至多二十名武将；可亲自指挥战斗或委任电脑。":"[March] Choose an adjacent enemy city and up to twenty officers; command the battle yourself or delegate to the computer.",
+"【战斗】即时战斗：左键点选或拖框选择部队，右键移动与攻击，G 集合。武将自行施展三项技能，绝技由你按 R 发动，可多人齐发。攻城须破门入城、夺下太守府；守城撑过时限即胜。":"[Battle] In real time: click or drag a box to choose troops, right-click to move and attack, G gathers. Officers use three skills by themselves; you release their ultimates with R, several at once if you like. To take a city, break the gate and seize the palace; a city that holds out until time runs out has won.",
+"【成长】武将参战获得经验，战后升级，至多二十级。每名武将有四项技能，每项五阶；每升一级得一点，由你决定练哪一项。":"[Growth] Officers gain experience in battle and level up afterwards, to level 20 at most. Each has four skills with five ranks; every level gives one point, and you decide which skill to train.",
+"据城而守":"Hold the city",
+"亲自指挥，城墙与箭雨为助":"Command it yourself, with walls and arrows on your side",
+"出城野战":"Meet them in the field",
+"亲自指挥，在旷野决战；得胜则敌军溃散":"Command it yourself in the open; win, and hardly any of them get home",
+"守军出城列阵，在旷野决战":"The garrison comes out: a battle in the open field",
+"破门入城，夺下太守府":"Break the gate and seize the palace",
 "语言 Language":"Language",
 "界面文字的语言 · Interface language":"Interface language",
 "中文":"中文 (Chinese)",
@@ -14712,7 +14728,7 @@
 ["与{0}有同盟，不能出征。",
 "has an alliance with {0} and cannot march."],
 ["攻城失利，全军撤回{0}。",
-"The siege failed; the whole army withdraws{0}."],
+"The siege failed; the whole army withdraws to {0}."],
 ["及其周围 {0} 格的敌军",
 "and enemies within {0} tiles around it"],
 ["{0}抵挡不住，四散奔逃！",
@@ -15055,6 +15071,8 @@
 "and confuses them for {0} days"],
 ["与主办的关系 +{0}",
 "Relations with host +{0}"],
+["可提升 {0} 次技能",
+"{0} skill points to use"],
 ["{1}　人口增长加快",
 "{1} population growth quickens"],
 ["{6} 的机会只收回",
@@ -15173,6 +15191,8 @@
 "{0} can now hold the office of {1}."],
 ["按错了 · 该按 {0}",
 "Wrong key · press {0}"],
+["{0}{1} 可提升技能",
+"{0}{1} can raise a skill"],
 ["等级 {0}（已满级）",
 "Level {0} (max)"],
 ["智力不足（需 {0}）",

@@ -24,7 +24,17 @@
 
   // 触屏版：单挑一节改说右下角的按钮（键盘键位对手机无用；正文也短一些，横屏手机一屏放得下）
   const HelpDuelTouch = '【单挑】右下按钮：轻击（连按三段）· 重击（按住蓄力，满蓄破防）· 格挡 · 格开（来招前一瞬轻点，成功后反击 ×1.5 不可挡；冷却 2.5 秒，点空露出破绽）· 绝技（怒气满）。';
-  function helpText() { return SG.isTouch ? HelpText.replace(/【单挑】[^\n]*/, HelpDuelTouch) : HelpText; }
+  // 即时战斗（js/battle-rt.js）：出征、战斗、成长三节
+  const HelpRT = {
+    出征: '选择相邻的敌城与至多二十名武将；可亲自指挥战斗或委任电脑。',
+    战斗: '即时战斗：左键点选或拖框选择部队，右键移动与攻击，G 集合。武将自行施展三项技能，绝技由你按 R 发动，可多人齐发。攻城须破门入城、夺下太守府；守城撑过时限即胜。',
+    成长: '武将参战获得经验，战后升级，至多二十级。每名武将有四项技能，每项五阶；每升一级得一点，由你决定练哪一项。',
+  };
+  function helpText() {
+    let t = SG.isTouch ? HelpText.replace(/【单挑】[^\n]*/, HelpDuelTouch) : HelpText;
+    if (SG.BattleRT && SG.BattleRT.on) for (const k in HelpRT) t = t.replace(new RegExp('【' + k + '】[^\\n]*'), '【' + k + '】' + HelpRT[k]);
+    return t;
+  }
   function UI() { return SG.UI; }
   // 剧本（SG.Scenarios 的键）
   const SCENARIOS = [
@@ -467,6 +477,7 @@
 
     frame(dt) {
       try {
+        if (this.hold) return;               // 即时会战在自己的页面里打（js/battle-rt.js）：地图停笔，显卡让给战场
         const rig = this.rig;
         // 标题的画盖住整个画面时，后面的三维地图不必画（省电、不抢按钮的反应）
         if (this._title && this._title.isConnected && this._title.offsetParent !== null && !(SG.Gfx.topScreen && SG.Gfx.topScreen()) && this._titleN++ > 20) return;

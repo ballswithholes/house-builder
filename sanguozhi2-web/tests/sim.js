@@ -1025,13 +1025,13 @@ try {
   };
   const innate = { 39: '', 40: 'inspire', 55: 'fire,inspire', 65: 'fire,rockfall,inspire', 75: 'fire,rockfall,confuse,inspire' };
   for (const k of Object.keys(innate)) if (mk(50, +k).tactics.join() !== innate[k]) throw new Error('innate tactics for intel ' + k + ': ' + mk(50, +k).tactics.join());
-  // [能力, 等级, 格数, 能力等阶上限, 等级等阶上限, 已解锁格数]；第 k 格最高 k 阶，故未学时 tier = min(…, 1)
-  const slotCase = [[59, 10, 0, 0, 4, 0], [60, 10, 1, 1, 4, 1], [75, 10, 2, 2, 4, 2], [85, 10, 3, 3, 4, 3], [91, 10, 4, 3, 4, 4], [92, 10, 4, 4, 4, 4], [100, 1, 4, 4, 0, 0], [100, 2, 4, 4, 1, 1], [100, 5, 4, 4, 2, 2], [100, 8, 4, 4, 4, 4]];
+  // [能力, 等级, 格数, 能力等阶上限, 等级等阶上限, 已解锁格数]；第 k 格最高 k 阶，故未学时 tier = min(…, 1)（第九版：二十级）
+  const slotCase = [[59, 20, 0, 0, 4, 0], [60, 20, 1, 1, 4, 1], [75, 20, 2, 2, 4, 2], [85, 20, 3, 3, 4, 3], [91, 20, 4, 3, 4, 4], [92, 20, 4, 4, 4, 4], [100, 5, 4, 4, 1, 1], [100, 8, 4, 4, 2, 2], [100, 11, 4, 4, 2, 2], [100, 16, 4, 4, 4, 4]];
   for (const [war, lv, max, st, lt, unl] of slotCase) {
     const s = Pg.specialSlots(mk(war, 30, lv));
     if (s.max !== max || s.statTier !== st || s.levelTier !== lt || s.unlocked !== unl || s.tier !== Math.min(st, lt, 1)) throw new Error(`special slots war ${war} L${lv}: ${JSON.stringify(s)}`);
   }
-  const tacCase = [[49, 10, 0, 0, 4, 0], [50, 10, 1, 1, 4, 1], [64, 10, 2, 1, 4, 2], [65, 10, 2, 2, 4, 2], [80, 10, 4, 3, 4, 4], [95, 10, 5, 4, 4, 5], [95, 2, 5, 4, 0, 0], [95, 3, 5, 4, 1, 1], [95, 9, 5, 4, 4, 4]];
+  const tacCase = [[49, 20, 0, 0, 4, 0], [50, 20, 1, 1, 4, 1], [64, 20, 2, 1, 4, 2], [65, 20, 2, 2, 4, 2], [80, 20, 4, 3, 4, 4], [95, 20, 5, 4, 4, 5], [95, 5, 5, 4, 0, 0], [95, 6, 5, 4, 1, 1], [95, 18, 5, 4, 4, 4]];
   for (const [intel, lv, max, st, lt, unl] of tacCase) {
     const s = Pg.tacticSlots(mk(30, intel, lv));
     if (s.max !== max || s.statTier !== st || s.levelTier !== lt || s.unlocked !== unl || s.tier !== Math.min(st, lt, 1)) throw new Error(`tactic slots intel ${intel} L${lv}: ${JSON.stringify(s)}`);
@@ -1040,7 +1040,7 @@ try {
   const rnd = SG.SeededRandom(77);
   let mixed = 0, total = 0;
   for (let i = 0; i < 300; i++) {
-    const x = mk(40 + rnd.next(61), 40 + rnd.next(61), 1 + rnd.next(10));
+    const x = mk(40 + rnd.next(61), 40 + rnd.next(61), 1 + rnd.next(20));
     for (let step = 0; step < 6; step++) {
       const c1 = Pg.candidates(x), c2 = Pg.candidates(x);
       if (JSON.stringify(c1.map(c => c.id)) !== JSON.stringify(c2.map(c => c.id))) throw new Error('candidates not deterministic');
@@ -1070,7 +1070,7 @@ try {
   }
   if (total && mixed !== total) throw new Error(`mixed openings offered both kinds only ${mixed}/${total}`);
   // 不合格的习得一律拒绝
-  const low = mk(65, 55, 10);
+  const low = mk(65, 55, 20);
   const t4 = SG.Specials.pool().find(sp => sp.tier === 4), tt4 = Tc.learnable().find(t => t.tier === 4);
   if (Pg.learn(low, 'special', t4.id) || Pg.learn(low, 'tactic', tt4.id) || Pg.learn(low, 'tactic', 'fire') || Pg.learn(low, 'special', 'lp:nope')) throw new Error('learn() accepted an ineligible entry');
   // 电脑自动习得；玩家武将：playerAutoLearn = false（升级对话框上线后）保留待选，缺省 true 时与电脑一样自动习得
@@ -1078,9 +1078,9 @@ try {
   const ai = mk(95, 95, 1, 3), me = mk(95, 95, 1, g.player), me2 = mk(95, 95, 1, g.player);
   Pg.playerAutoLearn = false;
   let ra, rm, rm2;
-  try { ra = Pg.gain(ai, Pg.EXP[10]); rm = Pg.gain(me, Pg.EXP[10]); } finally { Pg.playerAutoLearn = true; }
-  rm2 = Pg.gain(me2, Pg.EXP[10]);
-  if (ai.level !== 10 || me.level !== 10 || ai.exp !== Pg.EXP[10]) throw new Error('gain did not reach level 10');
+  try { ra = Pg.gain(ai, Pg.EXP[20]); rm = Pg.gain(me, Pg.EXP[20]); } finally { Pg.playerAutoLearn = true; }
+  rm2 = Pg.gain(me2, Pg.EXP[20]);
+  if (ai.level !== 20 || me.level !== 20 || ai.exp !== Pg.EXP[20]) throw new Error('gain did not reach level 20');
   if (Pg.openings(ai).total !== 0 || ra.learned.length !== 9 || ai.specials.length !== 4 || Pg.learnedTactics(ai).length !== 5) throw new Error('AI auto-learn should fill 4 + 5 slots: ' + JSON.stringify(Pg.openings(ai)) + ' learned ' + ra.learned.length);
   if (rm.learned.length !== 0 || Pg.openings(me).total !== 9) throw new Error('player general should keep openings for the level-up dialog (playerAutoLearn false)');
   if (rm2.learned.length !== 9 || Pg.openings(me2).total !== 0) throw new Error('player general should auto-learn while playerAutoLearn is on: ' + rm2.learned.length);
@@ -1090,7 +1090,7 @@ try {
   // openings 只在有可学计策（载入 tactics-data.js）时计计策格，否则候选为空时 total 不会停在 > 0
   {
     const lone = mk(40, 95, 1, g.player);
-    lone.exp = Pg.EXP[10]; Pg.ensure(lone);
+    lone.exp = Pg.EXP[20]; Pg.ensure(lone);
     const Tsave = SG.Tactics;
     SG.Tactics = undefined;
     try { if (Pg.openings(lone).total !== 0 || Pg.candidates(lone).length !== 0) throw new Error('openings without tactics-data.js: ' + JSON.stringify(Pg.openings(lone))); }
@@ -1127,7 +1127,7 @@ try {
   SG.Random.seed(17);
   const g = SG.G = GameState.newGame('cao');
   for (let i = 0; i < 30; i++) { StrategyAI.runAI([]); StrategyAI.endMonth(); }
-  const grown = g.generals.filter(x => x.level > 1);
+  const grown = g.generals.filter(x => x.level > Pg.startLevel(x));
   if (grown.length < 10) throw new Error('only ' + grown.length + ' generals leveled after 30 AI months');
   const text = JSON.stringify(g);
   const d0 = JSON.parse(text);
@@ -1147,7 +1147,7 @@ try {
   const m = GameState.fromJSON(v2text);
   if (m.migratedFrom !== 2) throw new Error('v2 save not flagged as migrated');
   for (const x of m.generals) {
-    if (x.level !== 1 || x.exp !== 0 || x.specials.length !== 0 || x.tactics.join() !== Pg.innateTactics(x).join() || x.record.battles !== 0) throw new Error('v2 migration wrong for ' + x.name + ': ' + JSON.stringify([x.level, x.exp, x.specials, x.tactics, x.record]));
+    if (x.level !== Pg.startLevel(x) || x.exp !== Pg.EXP[x.level] || x.specials.length !== 0 || x.tactics.join() !== Pg.innateTactics(x).join() || x.record.battles !== 0) throw new Error('v2 migration wrong for ' + x.name + ': ' + JSON.stringify([x.level, x.exp, x.specials, x.tactics, x.record]));
     if (SG.Specials.known(x).length !== 1) throw new Error('migrated general should only have the signature special');
   }
   if (JSON.stringify(GameState.fromJSON(JSON.stringify(m))) !== JSON.stringify(m)) throw new Error('migrated game round trip mismatch');
@@ -1165,7 +1165,7 @@ try {
   const info = GameState.saveInfo();
   if (!info || info.version !== 2 || info.year !== g.year) throw new Error('saveInfo for v2 save: ' + JSON.stringify(info));
   const L = GameState.load();
-  if (!L || L.migratedFrom !== 2 || L.generals.some(x => x.level !== 1)) throw new Error('load() of a v2 save failed: ' + GameState.loadError);
+  if (!L || L.migratedFrom !== 2 || L.generals.some(x => x.level !== Pg.startLevel(x))) throw new Error('load() of a v2 save failed: ' + GameState.loadError);
   SG.G = L;
   if (L.save() !== true || !store[GameState.SAVE_KEY] || store[GameState.V2_SAVE_KEY] !== v2text) throw new Error('save() should write the v4 key and leave the v2 key untouched');
   if (GameState.saveInfo().version !== 4) throw new Error('saveInfo after save should be v4');
@@ -1174,7 +1174,7 @@ try {
   GameState.deleteSave();
   if (GameState.hasSave() || !GameState.hasLegacySave()) throw new Error('deleteSave() should leave only the v1 save');
   delete global.localStorage;
-  console.log(`(7b) save v4 OK: ${text.length} bytes, ${grown.length} generals leveled after 30 months (max L${Math.max(...g.generals.map(x => x.level))}); v2 save migrated (level 1, exp 0, signature only, innate tactics)`);
+  console.log(`(7b) save v4 OK: ${text.length} bytes, ${grown.length} generals leveled after 30 months (max L${Math.max(...g.generals.map(x => x.level))}); v2 save migrated (starting level, signature only, innate tactics)`);
 } catch (e) {
   delete global.localStorage;
   fails++;
@@ -1246,7 +1246,7 @@ try {
   // 每位武将至多一招可习得的暗杀
   {
     const killer = { id: 9701, name: '刺客', war: 95, intel: 60, pol: 50, faction: -1, troops: 3000, training: 70, loyalty: 90 };
-    Pg.ensure(killer); killer.exp = Pg.EXP[10]; Pg.ensure(killer);
+    Pg.ensure(killer); killer.exp = Pg.EXP[20]; Pg.ensure(killer);
     const assnIds = pool.filter(sp => sp.kind === 'assassinate').map(sp => sp.id);
     killer.specials = [assnIds[0]];
     if (Pg.eligible(killer, 'special').some(sp => sp.kind === 'assassinate')) throw new Error('a general should learn at most one pool assassinate');
@@ -1455,7 +1455,8 @@ try {
         const t = SG.Defs.tactics[k % 4];
         const tg = t.kind === SG.TacticKind.Inspire ? u : foes[k % 2];
         if (k % 3 === 0) Mdl.map[tg.x][tg.y] = SG.Terrain.Forest;
-        const r = v === 0 ? useTacticV1(Mdl, u, t, tg) : Mdl.useTactic(u, t, tg);
+        Pg.enabled = false; let r;   // 老版本没有等级：不计老练
+        try { r = v === 0 ? useTacticV1(Mdl, u, t, tg) : Mdl.useTactic(u, t, tg); } finally { Pg.enabled = true; }
         snap.push(JSON.stringify({ r, next: SG.Random.value(), units: Mdl.units.map(x => [x.troops, x.morale, x.confused, x.alive]) }));
       }
       if (snap[0] !== snap[1]) throw new Error('original tactic differs from the v5 reference at case ' + k + '\n' + snap[0] + '\n' + snap[1]);
@@ -1515,14 +1516,14 @@ try {
           for (const x of g.generals) checkCaps(x, '7f');
           const lv = act.map(x => x.level), bt = act.map(x => x.record.battles);
           if (m === 119) {
-            if (!(median(lv) >= 2 && median(lv) <= 6)) throw new Error('median level of active generals at year 10 = ' + median(lv));
-            if (!act.some(x => x.level >= 6)) throw new Error('nobody reached level 6 by year 10');
+            if (!(median(lv) >= 5 && median(lv) <= 13)) throw new Error('median level of active generals at year 10 = ' + median(lv));
+            if (!act.some(x => x.level >= 12)) throw new Error('nobody reached level 12 by year 10');
           }
           lines.push(`  seed ${seed} year ${(m + 1) / 12}: active ${act.length}, battles median ${median(bt)} max ${Math.max(...bt)}, ${levelHist(act)}; learned specials ${act.reduce((a, x) => a + x.specials.length, 0)}, tactics ${act.reduce((a, x) => a + Pg.learnedTactics(x).length, 0)}`);
         }
       }
       owners.push(g.cities.map(c => c.owner).join(','));
-      if (!on && g.generals.some(x => x.exp !== 0 || x.level !== 1)) throw new Error('progression off but generals gained exp');
+      if (!on && g.generals.some(x => x.level !== Pg.startLevel(x))) throw new Error('progression off but generals gained exp');
     }
     if (owners[0] !== owners[1]) throw new Error('seed ' + seed + ': campaign outcome differs with progression on/off (autoResolve must not use levels or randomness)');
   }
@@ -1575,7 +1576,6 @@ try {
     rows.push(`  ${m === 0 ? 'start' : m < 12 ? 'month ' + (m + 1) : 'year ' + (m + 1) / 12} (war≥60 with a learned special ${lrnTxt}): OFF atk win ${(100 * off.w / off.n).toFixed(1)}% days ${(off.days / off.n).toFixed(1)} dmg/battle ${(off.dmg / off.n) | 0} | ON atk win ${(100 * on.w / on.n).toFixed(1)}% days ${(on.days / on.n).toFixed(1)} dmg/battle ${(on.dmg / on.n) | 0}; ` +
       `ON per battle: signature ${(on.sig / on.n).toFixed(2)}, learned specials ${(on.pool / on.n).toFixed(2)}, new tactics ${(on.newTac / on.n).toFixed(2)}, old tactics ${(on.oldTac / on.n).toFixed(2)} (OFF ${(off.oldTac / off.n).toFixed(2)})` +
       (on.pool ? `; learned special dmg / normal attack by tier: ${pr(on)}` : ''));
-    if (m === 0 && on.outcomes.join() !== off.outcomes.join()) throw new Error('opening battles (all level 1) must be identical with progression on/off');
     const dw = Math.abs(on.w / on.n - off.w / off.n);
     if (dw > 0.12) throw new Error('attacker win rate shifted ' + (dw * 100).toFixed(1) + ' points with progression at month ' + m);
     if (Math.abs(on.days / on.n - off.days / off.n) > 3) throw new Error('battle length changed too much with progression');

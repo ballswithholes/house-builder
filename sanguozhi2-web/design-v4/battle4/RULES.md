@@ -217,3 +217,15 @@ What went wrong once must not come back. Each rule: what holds, why, and what ch
 121. **A hidden company takes its surprise along.** In a great battle nobody walks past the wood. Whoever breaks out unseen strikes harder for the first ten seconds (`rush`), and comes out as soon as the lines have met or the enemy sits on the drum hill.
 122. **Nobody waits within range.** Riders who cannot do anything yet stand at least thirteen steps before the wall.
 123. **When only archers are left, they push the ram.**
+124. **Every plan and every size has its own weight.** What a plan can do depends on how long the armies are out in the open; `RT.EDGE` (foe.js) weighs arrows and stones in the first ninety seconds of a storm, the garrison after a long siege, and the garrison that sees a tower coming. Judge on 64 battles or more, by plan and by size, never on one average.
+125. **Whoever comes late is told at once what is going on.** A general given back to the plan, or just arrived, goes straight to where the others fight (`briefed` in foe.js). Without that he stood in the camp while the city fell.
+
+## The battle inside the real game (real.js, calling.js)
+
+126. **The battle knows only its letter.** The game sends plain data (who, how many, how strong, which city), the battle answers with plain data (who is left, who fell, what they learned). Neither reaches into the other; if the battle page does not open within 45 seconds the computer decides the fight as before. *Check:* `node tests/battle-rt.js`.
+127. **One table for levels and skills.** calling.js is loaded by the battle and copied into the game (`node tools/battle-page.js`, run it after every change to a skill). The same person has the same four skills on the sheet and in the field, whatever arms his troops carry now. *Check:* `node tests/battle-rt.js`, all people of all scenarios.
+128. **One soldier stands for as many men as the biggest troop needs** (at most ten soldiers a troop). The report and the counters speak of men, never of soldiers.
+129. **Nobody storms a wall on horseback.** If hardly anyone came on foot, riders get off (then archers take up spears) until two in five can carry a ram and a ladder. Armies in the game are mixed at random; every combination must be able to fight. *Check:* `ARMS=horse,bow node check/real.js 8 0 storm 1`.
+130. **Plans must bear empty rows.** No climbers, no archers, one general: every list of a plan may be empty.
+131. **Measure balance with twins.** Two armies made at random differ so much that 24 battles say nothing. `EQ=1 node check/real.js 16 0 storm 4` lets each army fight its own mirror image.
+132. **What is not shown must still have its picture.** Aims, faces and icons that a scene leaves out (relief, difficulty, "another battle") are left out by the scene, not hidden by deleting functions others call.

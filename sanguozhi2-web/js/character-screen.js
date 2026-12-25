@@ -383,6 +383,9 @@
     { id: 'history', label: '履历', icon: 'history', ro: true },
   ];
   const EXTRA = {};      // registerTab 登记的页签
+  // 即时会战：四项技能取代必杀与计略（SG.Skills4）
+  const S4 = () => (SG.Skills4 && SG.Skills4.on ? SG.Skills4 : null);
+  const shownTabs = () => (S4() ? TABS.filter(t => t.id !== 'tactics').map(t => (t.id === 'skills' ? Object.assign({}, t, { label: '技能' }) : t)) : TABS);
 
   let cur = null;
   let lastVoice = 0;
@@ -402,7 +405,7 @@
       const short = document.documentElement.classList.contains('sg-short');
       const win = st.win = UI().window('char', {
         title: '', width: 'calc(100vw - 16px)', height: 'calc(100vh - 16px)', className: 'sg-char', side: true, foot: true,
-        tabs: TABS.map(t => ({ id: t.id, icon: t.icon, label: t.label })), tabValue: opts.tab || 'overview',
+        tabs: shownTabs().map(t => ({ id: t.id, icon: t.icon, label: t.label })), tabValue: opts.tab || 'overview',
         onTab: id => { st.tab = id; renderTab(); },
         onClose: () => { if (st.stage) st.stage.dispose(); cur = null; resolveP(); try { const ss = SG.Game && SG.Game.strategy; if (ss && ss.hud) ss.refreshAll(); } catch (e) { /* 忽略 */ } },
       });
@@ -485,9 +488,9 @@
         const mine = isMine(x);
         const op = mine && P && P.openings ? P.openings(x) : { special: 0, tactic: 0 };
         st.tabs.setBadge('skills', op.special > 0 ? '新' : 0);
-        st.tabs.setBadge('tactics', op.tactic > 0 ? '新' : 0);
         st.tabs.setBadge('gear', mine && gearHint(x) ? '新' : 0);
-        for (const t of TABS) {
+        if (S4()) st.tabs.setBadge('skills', S4().left(x) || 0); else st.tabs.setBadge('tactics', op.tactic > 0 ? '新' : 0);
+        for (const t of shownTabs()) {
           const b = st.tabs.el.querySelector('[data-tab="' + t.id + '"]');
           if (b) { const off = !mine && !t.ro; b.disabled = off; b.classList.toggle('is-disabled', off); }
         }
@@ -524,7 +527,7 @@
         act('演武', () => { if (SG.DuelGame && SG.DuelGame.practice) run(() => SG.DuelGame.practice(x)); else { st.tabs.set('skills'); if (st.stage) st.stage.setPose('drill'); } }, { kind: 'icon', icon: 'combo' });
         if (titlesOn && x.office && !isR) act('罢免', () => run(() => SG.TitleUI.manage(x)), { icon: 'loyalty', why: busy });
         const P = SG.Progress;
-        if (P && P.candidates && P.candidates(x, 3).length) act('习得新招', () => run(() => ss.learnDialog(x)), { icon: 'special', why: busy }).classList.add('is-hot');
+        if (!S4() && P && P.candidates && P.candidates(x, 3).length) act('习得新招', () => run(() => ss.learnDialog(x)), { icon: 'special', why: busy }).classList.add('is-hot');
       }
       // 动作：用原有指令（模态叠在人物菜单上），结束后重绘
       async function run(fn) {
@@ -630,6 +633,12 @@
       if (Gr) {
         const gear = h('div', 'sg-hp-gear', null, page);
         SG.Items.SLOTS.forEach((sl, i) => gear.appendChild(gearCell(x, sl, Gr.item(x, sl), 104, i, () => { st.sel.slot = sl; st.tabs.set('gear'); })));
+      }
+      // 绝技（即时会战）
+      if (S4()) {
+        const K = S4(), b = h('button', 'sg-hp-skill', K.icon(x, 3) + '<b>' + esc(K.name(x, 3)) + '</b>', page);
+        b.type = 'button'; UI().tip(b, () => K.tip(x, 3)); b.addEventListener('click', () => st.tabs.set('skills'));
+        return;
       }
       // 必杀
       let sp = null;
@@ -770,6 +779,7 @@
     // ---- 武艺 ----
     skills(page, x, st) {
       const g = G(), Cb = SG.Combos;
+      if (S4()) four(page, x, st);
       const top = h('div', 'sg-sk', null, page);
       if (Cb && Cb.describe) {
         let d = null;
@@ -801,6 +811,7 @@
           if (d.hint) h('div', 'sg-note', esc(d.hint), Rr);
         }
       }
+      if (S4()) return;
       // 必杀
       const S = SG.Specials, P = SG.Progress;
       let list = [];
@@ -981,8 +992,24 @@
   // ---- 小部件 ----
   // 招式名小签的悬停说明（第八版）
   const tipA = (name, desc) => desc && SG.UI && SG.UI.tipAttr ? SG.UI.tipAttr('<b>' + esc(name) + '</b><br>' + esc(desc)) : '';
+  // 四项技能的四张卡：图、名、几重、说明；有点数时点一下就升一重
+  function four(page, x, st) {
+    const K = S4(), own = isMine(x), draw = pop => {
+      const k = K.page(x), n = K.left(x); box.innerHTML = '';
+      const hd = h('div', 'sg-sk4-h', n ? '<b>' + esc(K.L(n > 1 ? 'Choose ' + n + ' skills to raise' : 'Choose a skill to raise', '可提升 ' + n + ' 次技能')) + '</b>' : '<span>' + esc(K.L('Level ', '')) + k.lv + esc(K.L('', ' 级')) + '</span>', box);
+      if (own) { const row = h('div', 'sg-sk4-b', null, hd), b = (t, f, hot) => UI().button(row, t, () => { f(); UI().sfx('ui-press-paper'); after(); }, { className: hot ? 'is-hot' : '' }); if (n) b(K.L('Choose for me', '自动选择'), () => K.auto(x), 1); if (k.r.some(Boolean)) b(K.L('Learn anew', '重新修习'), () => K.anew(x)); }
+      const g = h('div', 'sg-sk4', null, box);
+      for (let i = 0; i < 4; i++) {
+        const r = k.r[i], can = own && K.can(x, i), evo = i === 3 && (r > 4 || r === 4 && can), cd = K.wait(x, i), at = r < 5 ? K.from(i, r) : 0;
+        const c = h('button', 'sg-sk4-c k-' + K.of(x).s[i].k + (can ? ' can' : '') + (r ? '' : ' is-off') + (evo ? ' is-evo' : '') + (pop === i ? ' got' : ''), K.icon(x, i, 'big') + '<span class="tx"><span class="nm"><b>' + esc(K.name(x, i)) + '</b><small>' + esc(K.kind(x, i)) + (cd ? ' · ' + K.L(cd + ' s', cd + ' 秒') : '') + '</small></span><p>' + K.text(x, i, can) + '</p><span class="rk">' + K.pips(r) + '<small>' + esc(r > 4 ? K.L('Highest rank', '已满级') : can ? K.L(i === 3 && r === 4 ? 'Evolve' : 'Raise', i === 3 && r === 4 ? '化境' : '提升') : at > k.lv ? K.L('from level ' + at, at + ' 级开启') : '') + '</small></span></span>' + (can ? '<i class="up">＋</i>' : ''), g);
+        c.type = 'button'; c.disabled = !can; c.addEventListener('click', () => { if (K.raise(x, i)) { UI().sfx('ui-press-bronze'); after(i); } });
+      }
+    }, box = h('div', 'sg-sk4-w', null, page), after = i => { draw(i); st.renderHead(); const c = st.tabs; if (c) c.setBadge('skills', K.left(x) || 0); };
+    draw();
+  }
   function movesChips(x, st) {
     const out = [];
+    if (S4()) { const K = S4(), r = K.page(x).r; for (let i = 0; i < 4; i++) out.push('<span class="sg-sk4-m' + (r[i] ? '' : ' is-off') + '"' + (SG.UI.tipAttr ? SG.UI.tipAttr(K.tip(x, i)) : '') + '>' + K.icon(x, i) + '<b>' + r[i] + '</b></span>'); if (K.left(x)) out.push('<span class="sg-chip-m is-open">＋' + K.left(x) + '</span>'); return out.join(''); }
     const S = SG.Specials, T = SG.Tactics, P = SG.Progress;
     try { for (const sp of S ? (S.known ? S.known(x) : [S.of(x)].filter(Boolean)) : []) out.push('<span class="sg-chip-m is-sp"' + tipA('「' + sp.name + '」', sp.desc) + '>' + icon('special', 14) + esc(sp.name) + '</span>'); } catch (e) { /* 忽略 */ }
     try { if (isMine(x) && P && P.openings) { const op = P.openings(x); if (op.special + op.tactic > 0) out.push('<span class="sg-chip-m is-open">＋ 可习得 ' + (op.special + op.tactic) + ' 招</span>'); } } catch (e) { /* 忽略 */ }

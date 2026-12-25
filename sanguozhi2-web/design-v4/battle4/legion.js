@@ -18,7 +18,7 @@
     wangping: ['王平', 'Wang Ping', 'caocao', 0.36, 0, 'caocao zhangfei dianwei caocao', ['The Flying Army', '无当飞军'], ['The Unmatched', '天下无当']],
     pangtong: ['庞统', 'Pang Tong', 'simayi', 0.30, 0, 'zhugeliang zhugeliang zhugeliang zhugeliang', ['Chain the Ships', '连环计'], ['The Young Phoenix Rises', '凤雏展翼']],
     xushu: ['徐庶', 'Xu Shu', 'liubei', 0.28, 0, 'simayi liubei zhugeliang liubei', ['Break the Eight Gates', '破八门金锁'], ['A Friend for Life', '走马荐诸葛']],
-    fazheng: ['法正', 'Fa Zheng', 'simayi', 0.62, 1, 'caocao simayi simayi simayi', ['The Dingjun Plan', '定军奇谋'], ['Every Debt Repaid', '睚眦必报']],
+    fazheng: ['法正', 'Fa Zheng', 'simayi', 0.62, 1, 'caocao simayi simayi simayi', ['The Dingjun Plan', '定军奇谋'], ['Every Debt Repaid', '有仇必报']],
     huojun: ['霍峻', 'Huo Jun', 'xiahoudun', 0.42, 0, 'xiahoudun xiahoudun guanyu dianwei', ['Eight Hundred at Jiameng', '葭萌八百'], ['One Man, One Wall', '一人成城']],
     shamoke: ['沙摩柯', 'Shamoke', 'dianwei', 0.40, 3, 'huangzhong dianwei xiahoudun zhangliao', ['War Cry of Wuxi', '五溪战吼'], ['Ghosts of the Five Streams', '五溪鬼神']],
     wuyi: ['吴懿', 'Wu Yi', 'zhangfei', 0.90, 1, 'liubei zhangfei caocao zhangfei', ['Hold the Pass', '据关死守'], ['The Pass is Shut', '一关当之']],
@@ -39,10 +39,10 @@
   };
   // skills that tell the story of one man get a plain name in the hands of another
   const PLAIN = { guanyu1: ['Swift Cut', '疾斩'], guanyu2: ['Steadfast', '坚毅'], zhangfei1: ['Long Thrust', '长刺'], zhangfei2: ['Hot Blood', '热血'], liubei0: ['Kind Words', '抚慰'], liubei1: ['Twin Blades', '双刃'], liubei2: ['Beloved', '得人心'], zhaoyun0: ['Lunge', '突刺'], zhaoyun1: ['Turn the Blade', '拨挡'], huangzhong2: ['Steady Hand', '稳手'], huangdao0: ['Great Cleave', '大劈'], huangdao2: ['Hardened', '老练'], machao0: ['Iron Charge', '铁骑'], machao2: ['Splendid Riders', '精骑'], zhugeliang1: ['Confusion', '乱心计'], caocao1: ['Rest and Water', '休整'], xiahoudun1: ['Come and Get Me', '挑战'], xiahoudun2: ['Thorns', '反刺'], dianwei2: ['Bodyguard', '护卫'], simayi1: ['Draining Glance', '摄魂'], lubu0: ['Sky Piercer', '横扫'], lubu1: ['Through the Ranks', '穿阵'], lubu2: ['Blood Thirst', '嗜血'], dianwei0: ['Whirlwind', '旋风'], simayi0: ['Bitter Frost', '寒霜'], zhangliao0: ['Raid', '突袭'] };
-  RT.MIX = {}; for (const id in PEOPLE) {
-    const [zh, en, as, hue, tone, mix, ult, evo] = PEOPLE[id], M = RT.MIX[id] = mix.split(' '), B = H[as], C = K[M[3]].col; H[id] = Object.assign({}, B, { zh, en, id, as, hue, tone });
+  RT.MIX = {}; const join = RT.join = (id, [zh, en, as, hue, tone, mix, ult, evo]) => {
+    const M = RT.MIX[id] = mix.split(' '), B = H[as], C = K[M[3]].col; H[id] = Object.assign({}, B, { zh, en, id, as, hue, tone });
     K[id] = { col: C, pref: K[M[0]].pref, mix: M, s: M.map((q, i) => { const p = K[q].s[i], n = i === 3 ? ult : PLAIN[q + i] || p.n, o = Object.assign({}, p, { n }); if (i === 3 && p.evo) o.evo = Object.assign({}, p.evo, { n: evo }); return o; }) }; const Q = K[id], e = Q.s[3].evo; if (e) Q.evo = Object.assign({}, Q, { s: [Q.s[0], Q.s[1], Q.s[2], e] });
-  }
+  }; for (const id in PEOPLE) join(id, PEOPLE[id]); RT.PEOPLE = PEOPLE; RT.PLAIN = PLAIN;
   // whose picture, pose, sound and effect: [id, i]
   RT.fx = (G, i) => { const m = RT.MIX[G.id]; return m ? m[i] : G.sid || G.id; };
 
