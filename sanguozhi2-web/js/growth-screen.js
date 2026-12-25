@@ -25,7 +25,7 @@
     o = o || {}; if (!Gr.on()) { SG.UI.toast('本局没有开启治世。'); return Promise.resolve(); }
     if (tab) S.tab = tab; if (o.gen !== undefined) { S.gen = o.gen; const x = G().generals[o.gen]; if (x && o.city === undefined) o.city = x.city; }
     if (o.city !== undefined) S.city = o.city; if (!cityNow()) { const sel = SG.Shell && SG.Shell._city >= 0 ? G().cities[SG.Shell._city] : null, r = G().ruler(G().player); S.city = sel && sel.owner === G().player ? sel.id : r ? r.city : (mine()[0] || {}).id; }
-    if (o.build) S.build = o.build; if (o.job) S.job = o.job; if (o.mat) S.mat = o.mat; if (o.from !== undefined) { S.from = o.from; S.tr = null; S.rum = 0; }
+    if (o.realm !== undefined) S.realm = o.realm; if (o.build) S.build = o.build; if (o.job) S.job = o.job; if (o.mat) S.mat = o.mat; if (o.from !== undefined) { S.from = o.from; S.tr = null; S.rum = 0; }
     if (S.win && !S.win.closed) { S.win.tabs.set(S.tab, true); draw(); return S.done; }
     if (!mine().length) return Promise.resolve();
     let end; S.done = new Promise(r => { end = r; });
@@ -180,6 +180,7 @@
         el('div', 'gr-pick-h', ic('recruit', 56) + '<div><b>全城征兵</b><small>先补武力高的；空缺的兵器从库中取</small></div>', right);
         const b = Cost.refill(c, {}); if (b.max <= 0) el('div', 'gr-empty', '全军已满员。', right); else costPanel(el('div', null, null, right), b, { label: '征兵', doors: doors(c), onDone: r => done('征得新兵 ' + n0(r.troops) + ' 人。') });
         const dr = offs.filter(o => o.troops > 0 && o.training < 100); if (dr.length) { const t = Math.round(offs.reduce((s, o) => s + o.training * o.troops, 0) / Math.max(1, men)), row = el('div', 'gr-drill', ic('train', 48) + '<span><b>全城操练</b><small>训练 ' + t + '</small></span>' + chip('gold', SG.goldOf(g.player), { need: SG.Commands.COSTS.drill }) + chip('food', SG.foodOf(g.player), { need: SG.Commands.COSTS.drillFood }), right), lead = offs.find(o => !o.moved); const bt = SG.UI.button(row, '操练', () => { const r = SG.Commands.trainCity(c); sfx('march', .5); done(r.text); }, { kind: 'seal' }); if (!lead) bt.setEnabled('城中没有空闲的武将可主持。'); }
+        if (SG.Diplo) { const H = SG.Diplo.hirePlan(c), row = el('div', 'gr-drill', ic('gr.camp', 48) + '<span><b>雇兵</b><small>六个月后散去</small></span>' + chip('troops', '+' + n0(H.n)) + chip('gold', H.gold), right), bt = SG.UI.button(row, '雇来', () => { SG.Diplo.hireCity(c); sfx('march', .5); done('雇得 ' + n0(H.n) + ' 人。'); }, { kind: 'paper' }); if (H.n < 100) bt.setEnabled('雇不到人'); }
         return;
       }
       // 一位武将：兵种一排，当前的 = 征兵，别的 = 改编

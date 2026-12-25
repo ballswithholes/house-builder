@@ -75,7 +75,7 @@
     delegate: 'minor',            // Node / 无设置时的缺省（设置第 51 行 engage.delegate：'minor' 小事委任 · 'ask' 全部询问）
     // §3.3 / §10 邦交
     rel: { attack: -25, conquer: -15, discord: -5, persuade: -8, ally: 10, truce: 15, marriage: 30, tribute: 10, protect: 10, trade: 5, caravan: 3, warMonths: 12, friendly: 60,
-      floors: { marriage: 50, ally: 30, tribute: 20, protect: 20, truce: 20, trade: 20 }, inner: 30, innerEvery: 2, outerEvery: 3, allyMin: -20 },
+      floors: { marriage: 50, ally: 30, tribute: 20, protect: 20, truce: 20, trade: 20, study: 25 }, inner: 30, innerEvery: 2, outerEvery: 3, allyMin: -20 },
     gift: { min: 50, cap: 25, base: 8, perCity: 2, halfMonths: 6 },
     marriage: { months: 48, cost: 300, costPerCity: 50, max: 3, base: 0.20, relDiv: 250, virtueDiv: 400, smaller: 0.10, prestigeDiv: 5000, prestigeMax: 0.10, lo: 0.05, hi: 0.85, minRel: 30, virtueEv: 2 },
     tribute: { months: 12, share: 0.08, shareLo: 0.05, shareHi: 0.20, base: 0.40, relDiv: 300, lo: 0.05, hi: 0.95, breakRel: -20 },
@@ -2687,7 +2687,8 @@
     const g = G(), s = st(), R = s.rel, C = CFG.rel;
     if (sub('diplomacy')) {
       const even = g.monthIndex % C.innerEvery === 0, third = g.monthIndex % C.outerEvery === 0;
-      for (const key of Object.keys(R)) {
+      if (GW() && SG.Growth.relMonth) SG.Growth.relMonth();   // 治世：每月 × 0.975（js/growth-diplo.js）
+      else for (const key of Object.keys(R)) {
         let v = R[key];
         if (v > C.inner) { if (third) v -= 1; } else if (v < -C.inner) { if (third) v += 1; } else if (even) v += v > 0 ? -1 : 1;
         if (v === 0) delete R[key]; else R[key] = v;
@@ -2984,7 +2985,7 @@
     order: c => (c && typeof c.order === 'number' ? c.order : null), orderTarget, prestige: prestigeOf, prestigeName, addPrestige,
     fameBonus: f => (SG.Mods ? SG.Mods.fameBonus(f) : 0), virtueBonus: f => (SG.Mods ? SG.Mods.virtue(f) - SG.Mods.baseVirtue(f) : 0),
     // 邦交
-    rel, addRel, setRel, atWar, pacts: f => (live() ? pactsOf(f) : []), pactOf, noAttack, needK: (f, t) => PROVIDERS.needK(f, t), betrayalCost,
+    rel, addRel, setRel, addPact, atWar, pacts: f => (live() ? pactsOf(f) : []), pactOf, noAttack, needK: (f, t) => PROVIDERS.needK(f, t), betrayalCost,
     chance, canPropose, propose, giftDelta, envoyK, neighbors, power, facInc, capitalOf, shieldOf, protectorOf,
     // 羁绊
     bond: (a, b) => (live() ? bondRec(a, b) : null), bondKind, bondsOf, affinitiesOf, addAff, setKind, battleBonus, isRival, rivalDmg, bondShield,

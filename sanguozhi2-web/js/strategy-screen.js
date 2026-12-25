@@ -345,6 +345,7 @@
         if (G().playerFaction.alive) for (const n of SG.StrategyAI.endMonth()) news.push(n);
         SG.Shell.aiScroll(false);
         game.map.refresh(G());
+        if (SG.Diplo) await SG.Diplo.tellRefuge();
         if (!G().playerFaction.alive) { this.refreshAll(); await this.gameOver(false); return; }
         if (G().cities.every(c => c.owner === G().player)) { this.refreshAll(); await this.gameOver(true); return; }
         // 月名书写 → 黎明（箭筒补满、计数器滚动）→ 本月消息
@@ -1140,6 +1141,7 @@
 
     // ---------------------------------------------------------- 外交 --
     async cmdDiplomacy(c) {
+      if (SG.Diplo && SG.Growth.on() && SG.GrowthScreen) { await SG.GrowthScreen.open('council', { city: c && c.id }); return; }   // 治世：四方
       const g = G(), B = SG.Balance, C = SG.Commands;
       // 第四版 ENGAGEMENT §10.1：「邦交」= 外交画面（邦交表、赠礼、结盟、联姻、通商、纳贡、索贡、停战）；其余三项照 v3
       const eng = !!(SG.EngageScreen && SG.EngageScreen.diplomacyOn && SG.EngageScreen.diplomacyOn());
@@ -1227,7 +1229,7 @@
       };
       const r = pi >= 0 ? pi : await UI().choose('攻打何处？', targets.map(t => item(SG.esc(t.name),
         (t.owner >= 0 ? g.factions[t.owner].name : '空城') + '　武将 ' + g.officersIn(t).length + '　兵 ' + g.troopsIn(t) + '　防 ' + SG.cityDefense(t)
-        + (snow(t) ? `　<span class="sg-bad">严冬 冻伤 ${Math.round(snow(t) * 100)}%</span>` : '') + armMix(t), true, guards(t))));
+        + (snow(t) ? `　<span class="sg-bad">严冬 冻伤 ${Math.round(snow(t) * 100)}%</span>` : '') + armMix(t) + (SG.Diplo ? SG.Diplo.attackLine(g.player, t) : ''), true, guards(t))));
       if (r < 0) return;
       const target = targets[r];
       const gens = this.available(c).filter(x => x.troops > 0);

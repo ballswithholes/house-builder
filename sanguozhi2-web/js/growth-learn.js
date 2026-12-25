@@ -109,7 +109,7 @@
   const before = new Map();
   if (SG.Events) {
     SG.Events.on('conquest.prepare', s => { before.clear(); if (!on() || !s) return; for (const x of (s.atk || []).concat(s.def || [])) if (K(x.faction, 'yanjun')) before.set(x, x.troops); });
-    SG.Events.on('conquest.apply', s => { if (!on() || !s) return; for (const [x, n] of before) if (!x.dead && x.troops > 0 && n > x.troops) x.troops = Math.min(SG.maxTroops(x), Math.round(x.troops + (n - x.troops) * .15)); before.clear(); if (s.attackerWon && s.target && K(s.attacker, 'xinlv') && s.target.order < 60) s.target.order = 60; });
+    SG.Events.on('conquest.apply', s => { if (!on() || !s) return; if (Gr.stripAid) Gr.stripAid(s); for (const [x, n] of before) if (!x.dead && x.troops > 0 && n > x.troops) x.troops = Math.min(SG.maxTroops(x), Math.round(x.troops + (n - x.troops) * .15)); before.clear(); if (s.attackerWon && s.target && K(s.attacker, 'xinlv') && s.target.order < 60) s.target.order = 60; });
   }
   // 灾害：天灾只损一半（赈济）、不伤民心（济民）、疫病不夺命（伤寒论）
   Gr.disasterK = function (c, k, d, id) { const f = c.owner; if (d >= 0 || f < 0) return d; if (k === 'order') return K(f, 'jimin') ? 0 : K(f, 'zhenji') ? d / 2 : d; if (id === 'plague' && (k === 'population' || k === 'troops') && K(f, 'shanghan')) return 0; return K(f, 'zhenji') ? d / 2 : d; };

@@ -442,6 +442,7 @@
     checkFactionDeath(f) {
       if (f < 0 || !this.factions[f].alive) return;
       if (this.cityCount(f) > 0) return;
+      if (SG.Growth && SG.Growth.refuge && SG.Growth.on() && SG.Growth.refuge(f)) return;   // 治世：投奔友邦（js/growth-diplo.js）
       this.factions[f].alive = false;
       for (const gen of this.generalsOf(f)) { gen.faction = -1; gen.troops = 0; gen.loyalty = 0; }
       this.addLog(this.factions[f].name + '势力灭亡了。');

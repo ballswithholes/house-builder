@@ -1249,7 +1249,7 @@ html.sg-en .sg-eng-act b .ico { flex: none; }
 html.sg-short .sg-eng-act { min-height: 48px; }
 html.sg-short .sg-eng-dip-rel { font-size: 1.3rem; }
 `);
-  const PACT_ZH = { marriage: ['婚', 'var(--zhu)', '婚盟'], tribute: ['贡', 'var(--plum)', '岁贡'], protect: ['庇', 'var(--jade)', '庇护'], truce: ['停', 'var(--indigo)', '停战'], trade: ['商', 'var(--ochre)', '通商'] };
+  const PACT_ZH = { marriage: ['婚', 'var(--zhu)', '婚盟'], tribute: ['贡', 'var(--plum)', '岁贡'], protect: ['庇', 'var(--jade)', '庇护'], truce: ['停', 'var(--indigo)', '停战'], trade: ['商', 'var(--ochre)', '通商'], study: ['学', 'var(--indigo)', '学士之约'] };
   const relCol = r => (r >= 30 ? 'var(--good)' : r >= 0 ? 'var(--ochre)' : r > -40 ? 'var(--ember)' : 'var(--bad)');
   const relWord = r => (r >= 60 ? '亲善' : r >= 30 ? '友好' : r >= 0 ? '平平' : r > -40 ? '冷淡' : '敌视');
   function relBar(r) { const w = Math.abs(r) / 2, l = r >= 0 ? 50 : 50 - w; return '<span class="sg-eng-relbar" style="--c:' + relCol(r) + ';--l:' + l + '%;--w:' + w + '%"><i></i></span>'; }
