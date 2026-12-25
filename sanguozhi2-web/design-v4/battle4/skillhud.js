@@ -63,13 +63,13 @@
   };
   const keys = H.keys; H.keys = function () {
     keys.call(this); const G = this.G, off = () => { this.aimU = 0; };
-    addEventListener('keydown', e => { if (G.menu || G.film || e.ctrlKey || e.metaKey) return; if (e.code === 'KeyR' && !e.repeat) { if (!this.gens().length) { this.say(L('Choose generals first', '请先选中武将')); return; } this.aimU = 1; } else if (e.code === 'Escape') off(); });
-    addEventListener('keyup', e => { if (e.code !== 'KeyR' || !this.aimU) return; off(); const p = this.m.in ? G.ground(this.m.x, this.m.y) : null; this.cast(this.gens().map(g => g.lead), p ? { x: p.x, z: p.z } : null); }); addEventListener('blur', off);
+    addEventListener('keydown', e => { if (G.menu || G.film || e.ctrlKey || e.metaKey) return; if (e.code === 'KeyR' && !e.repeat) { if (!this.pool().length) { this.say(L('No ultimate is charged yet', '尚无蓄满的绝技')); BP.sfx('page', 1, 0.4); return; } this.aimU = 1; } else if (e.code === 'Escape') off(); });
+    addEventListener('keyup', e => { if (e.code !== 'KeyR' || !this.aimU) return; off(); const p = this.m.in ? G.ground(this.m.x, this.m.y) : null; this.cast(this.pool().map(g => g.lead), p ? { x: p.x, z: p.z } : null); }); addEventListener('blur', off);
   };
   // while R is held: where each one will strike, and whom
   const marks = G.marks; G.marks = function (dt) {
     marks.call(this, dt); const H = this.hud, S = this.S; if (!H || !H.aimU || this.menu) return; const p = H.m.in ? this.ground(H.m.x, H.m.y) : null, fx = this.fx, L = this.L, t = this.t, set = new Set();
-    for (const g of H.gens()) {
+    for (const g of H.pool()) {
       const u = S.units[g.lead], v = this.fig[g.lead]; if (!S.armed(g) || !u.on) continue; const s = RT.kit(g).s[3], q = s.shape, c = RT.kit(g).col, a = S.target(u, s, p ? { x: p.x, z: p.z } : null); if (!a) { if (v.vis) fx.now(1, v.x, v.y + 0.05, v.z, 2.4, 1, 0.35, 0.28, 0.6, 0, F.ring, 1, 1, 0.4); continue; } for (const e of a.L) set.add(e.i);
       const ring = (x, z, r) => { fx.now(1, x, L.h(x, z) + 0.05, z, r * 2.2, c[0], c[1], c[2], 0.85, t * 0.3, F.dash, 1, 1, 0.55); fx.now(1, x, L.h(x, z) + 0.04, z, r * 2.7, c[0], c[1], c[2], 0.20, 0, F.puff, 1, 1, 0.4); };
       if (q.k === 'line' || q.k === 'dash' || q.k === 'cone') fx.stroke('ult' + g.i, [v.x, v.z], [v.x + sin(a.yaw) * q.l, v.z + cos(a.yaw) * q.l], c, { w: (q.w || 0.6) * 1.6, a: 0.75 }); else if (q.k === 'spot') { ring(a.x, a.z, q.r); fx.stroke('ult' + g.i, [v.x, v.z], [a.x, a.z], c, { w: 0.28, a: 0.6 }); } else ring(v.x, v.z, q.r || q.near || 1.2);

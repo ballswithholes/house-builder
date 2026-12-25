@@ -26,9 +26,9 @@
   };
   // ================================================================ the button ==
   const two = S => ids => [...new Set(ids.map(i => S.units[i].g))].map(g => S.gens[g]).filter(g => RT.KITS[g.id] && g.sk && S.units[g.lead].on);
-  H.turn = function () { const S = this.G.S, A = two(S)(this.G.mine()); if (!A.length) return; const q = S.order(A.map(g => g.lead), { t: 'stance' }); if (!q.length) BP.sfx('click', 1, 0.3); this.dirty = 1; };
-  const build = H.build; H.build = function () { build.call(this); const cm = $('.cmd'), b = el(RT.ab('data-k="stance"', 'st-blade', L('Blade', '大刀'), 'V'), cm); cm.prepend(b); b.dataset.key = 'V'; b.onclick = () => this.turn(); };
-  const keys = H.keys; H.keys = function () { keys.call(this); const G = this.G; addEventListener('keydown', e => { if (e.code === 'KeyV' && !e.repeat && !G.menu && !G.film && !e.ctrlKey && !e.metaKey) this.turn(); }); };
+  H.flip = function () { const S = this.G.S, A = two(S)(this.G.mine()); if (!A.length) return; const q = S.order(A.map(g => g.lead), { t: 'stance' }); if (!q.length) BP.sfx('click', 1, 0.3); this.dirty = 1; };
+  const build = H.build; H.build = function () { build.call(this); const cm = $('.cmd'), b = el(RT.ab('data-k="stance"', 'st-blade', L('Blade', '大刀'), 'V'), cm); cm.prepend(b); b.dataset.key = 'V'; b.onclick = () => this.flip(); };
+  const keys = H.keys; H.keys = function () { keys.call(this); const G = this.G; addEventListener('keydown', e => { if (e.code === 'KeyV' && !e.repeat && !G.menu && !G.film && !e.ctrlKey && !e.metaKey) this.flip(); }); };
   const slow = H.slow; H.slow = function () {
     slow.call(this); const S = this.G.S, A = two(S)(this.G.mine()), b = $('[data-k=stance]'); b.style.display = A.length ? '' : 'none'; if (!A.length) return; const blade = A[0].sid !== 'huangdao'; b.classList.toggle('wait', S.t < (A[0].swT || 0)); if (b.now === blade) return; b.now = blade; const i = $('.pic', b); if (i) i.outerHTML = RT.pic(blade ? 'st-blade' : 'st-bow'); const w = $('em', b); if (w) w.textContent = blade ? L('Blade', '大刀') : L('Bow', '强弓'); b.dataset.tip = blade ? L('Draw the great blade', '换用大刀') : L('Take up the bow', '换用强弓'); b.dataset.sub = blade ? L('For close fighting: other skills, and he can duel. Each weapon\'s skills rest by themselves', '近战：技能随之改变，并可单挑；两套技能各自冷却') : L('For the distance: other skills. Each weapon\'s skills rest by themselves', '远射：技能随之改变；两套技能各自冷却');
   };

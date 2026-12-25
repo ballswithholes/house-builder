@@ -87,7 +87,7 @@ What went wrong once must not come back. Each rule: what holds, why, and what ch
 
 ## E. Working on it
 26. **Measure, change one thing, measure again.** With 32 battles the share of wins still swings by about 8 points; never tune on fewer than 24.
-27. **Before every release:** `node check/ground.js` · `node check/audit.js . 0,1 3` (and 7, 8, 9) · `node check/gate.js` · `node check/newcomer.js "gate palace climb rush" 0,1` · `node check/match.js` · `check/skills.js` · `check/win.sh 1 3 "3 7 8 9"` three times (first battle 0, 3, 6). Each stays under a minute. · `node check/wits.js` (three seeds)
+27. **Before every release:** `node check/ground.js` · `node check/audit.js . 0,1 3` (and 7, 8, 9) · `node check/gate.js` · `node check/newcomer.js "gate palace climb rush" 0,1` · `node check/match.js` · `check/skills.js` · `check/win.sh 1 3 "3 7 8 9"` three times (first battle 0, 3, 6). Each stays under a minute. · `node check/wits.js` (three seeds) · `node check/names.js`
 28. **No step takes long.** The same battle on the same slow test machine, before and after: average 2.5 and 2.0 ms, slowest step 50 and 12 to 14 ms (up to about 20 when the defenders send a whole group up the wall). Every state of gates and breaches is worked out before the battle, and the map of ways grows a few rings a step (`flood`, `CELLS`) only as far as those who ask. *Check:* `node test.js 1 3`.
 29. **Play like somebody who has never seen it.** One or two orders to everybody, then only watch: nobody may stand about, every battle ends, and one click does not win against a living garrison. *Check:* `check/newcomer.js`.
 30. **No remark in the middle of a line of code**: it switches off the rest of the line without an error.
@@ -131,3 +131,8 @@ What went wrong once must not come back. Each rule: what holds, why, and what ch
 58. **Time belongs to the defenders** (`clock.js`). Attackers win by the palace or by the leader of the city; when time is up the city stands. 10, 8 and 7 minutes against weaker, equal and stronger defenders. *Why 8:* with no limit no attack that succeeded took longer than 6:11, half of them 4:08. The limit ends attacks that have stalled, it never cuts off one that is winning. After every change of the balance look again at the slowest victory.
 59. **Never lose a palace that is half won to the clock.** At zero the fight goes on while the bar is not empty or attackers stand on the square.
 60. **Who arrives later must stand on the map.** A deep formation set up near the edge put its last man outside, where he stayed for the whole battle. Looking for free ground must never give up. *Check:* "in walls 0" in `check/field.sh`.
+
+## K. Effects
+61. **The big moments are made from what is already loaded.** The spirit that rises behind a general is his own model with his own painted light and dark, drawn once more, as light and mist; ghost riders, banners and rocks the same way. Ten generals of level 20 in one melee: 4.0 ms a frame against 4.4 before, 72 drawing steps against 68.
+62. **Nothing hides the fight.** Rocks stay below the breast, light on the ground is a touch and not a floodlight, a ring is a broken stroke of a wet brush and never a clean circle.
+63. **A new file never takes a name that is in use.** Files hang their methods on the same three objects; a light for skills overwrote the light of the engines and no siege would start any more. *Check:* `node check/names.js`, and every change is tried in the siege and in the open field.
