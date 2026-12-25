@@ -65,10 +65,10 @@
   // what each sort beats and what beats it (measured: node check/match.js)
   RT.WHEEL = { spear: [['horse', 'bow'], ['shield']], shield: [['spear', 'bow'], ['horse']], horse: [['bow', 'shield'], ['spear']], bow: [[], ['horse', 'shield']] };
   RT.BAL = { vs: { spear: { horse: 1.30 }, horse: { bow: 1.25, spear: 0.95, shield: 0.90 }, bow: { spear: 1.75 } }, brace: 270,   // how much harder one sort hits another; what a set spear does to the horse that runs into it
-    gate: 30000, weak: 42000,                        // what gate and weak wall can take; the ram takes 2150 a blow
-    treb: { top: 250, low: 600, gate: 680, wall: 1500, off: 0.18 },   // a stone in the middle of its mark: on the wall, on the ground, on the gate, on the weak wall; how many near it are thrown off
+    gate: 35000, weak: 48000,                        // what gate and weak wall can take; the ram takes 2150 a blow
+    treb: { top: 250, low: 520, gate: 680, wall: 1500, off: 0.18 },   // a stone in the middle of its mark: on the wall, on the ground, on the gate, on the weak wall; how many near it are thrown off
     wary: [0.25, 0.50, 0.65],                                 // who jumps aside in time: weaker, equal, stronger defenders
-    stone: 1.5, oil: 95, oilT: [15, 10, 10], bow: 2.25, cover: 0.60, firm: 0.72, push: 2.9, home: 1.22,
+    stone: 1.5, oil: 95, oilT: [15, 10, 10], bow: 2.35, cover: 0.60, firm: 0.72, push: 2.9, home: 1.36,
     tower: 0.36, burn: 260, pot: 2100, call: 0.6 };   // stones and oil from the wall, seconds between two pots, arrows from above, cover of the battlements, what gets through to men who stand firm (Hold), seconds to push a ladder off; how much harder the garrison strikes on its own wall and in its own streets; what gets through the breastwork of a rolling tower; how fast a trebuchet burns, what one pot of fire does to it
   // who fights: five generals a side, more can be called at any time
   RT.ARMY = [[['guanyu', 'horse', -25.2, -4.4, 'wedge'], ['zhangfei', 'spear', -23.2, -1.2, 'line'], ['liubei', 'shield', -23.4, 2.6, 'line'], ['zhaoyun', 'horse', -25.2, 6.2, 'wedge'], ['huangzhong', 'bow', -26.4, 0.9, 'line'], ['engineer', 'crew', -21.4, 7.2, 'line', 10]],
