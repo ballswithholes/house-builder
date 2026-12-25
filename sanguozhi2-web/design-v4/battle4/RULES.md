@@ -141,7 +141,26 @@ What went wrong once must not come back. Each rule: what holds, why, and what ch
 
 ## L. The moment of an ultimate, and what a player must see at once
 64. **A skill says what it does, how good it is and which key it has, without a tooltip.** One word on the picture, "Rank 3" with five bars under it, the key in letters one and a half times as big as before. The long sentence stays in the tooltip.
-65. **What is charged burns.** Fire means "ready" everywhere and nothing else: the sign above the portrait (never on the face), the portrait, the general himself on the field, the big R. The flames of the pictures are painted once (sixteen small pictures) and only pushed along, so they cost nothing.
+65. **What is charged burns, quietly.** Fire means "ready" everywhere and nothing else: the sign above the portrait (never on the face), the portrait, the big R; on the field small flames at the feet, a warm light on the ground and along his edges, so that his own colours stay. *Learned:* tongues as high as the horse and a red glow over the whole man hid the general and tired the eye.
+65a. **Moving things of the page are drawn new for every frame** (`flame.js`). A loop of sixteen painted pictures looks like five pictures a second, however fast it runs. One small drawing surface per panel, a rectangle a picture, a soft glow outside; nothing burning, nothing drawn.
 66. **One key, and it never does nothing.** R casts for the chosen generals; with nobody chosen, for everybody who is charged. The R beside the portraits says how many, or how many seconds are left; it beats when the blow would hit somebody now.
 67. **One pause for all who cast together** (`fury.js`): one second, half the light for everything but the casting generals, the wind-up of the blow stretched over it, then full speed. Never for the computer's ultimates and never when the caster is out of the picture: a pause the player did not ask for is a hitch.
 68. **The leader of a city does not ride out with the crowd.** Sent out together with others he stays in with his men and says so; ordered alone he goes. *Why:* "choose all, attack" lost the city after 47 seconds. When he is wounded the player hears and sees it. *Check:* `node check/newcomer2.js "out ring idle" "0,1,2,3"`: nobody loses within two minutes, forming a ring wins most.
+
+## M. Levels, learning, evolved ultimates
+69. **Nobody learns in the middle of a fight.** What a general does is counted (`S.feat`); `RT.spoils` pays when the battle is over: won 320, lost 160, 12 for every 1,000 men, 60 for a general, 150 for one beaten in a duel, more against a stronger enemy. The report brings up each general who rose, with his four skills. About 19 won battles from level 5 to 20. *Check:* `node check/skills.js "points pay group"`.
+70. **Rank five of an ultimate is another ultimate** (`evolve.js`): stronger, a new use, a new look. It must beat the old one in the same fight, or it is no reward. *Check:* `node check/skills.js evolve`.
+71. **Balance at both ends of the ladder.** Good at level 5 says nothing about level 20: with evolved ultimates the city won 93 of 100, and one skill alone did it (Sima Yi, four times the damage of any other). Count who does how much with which skill before turning any screw; then change that one.
+72. **Marks lie on the ground.** Who burns, is frozen, silenced or confused shows it by what is at his feet or drifts round him. Signs over heads make a crowd of signs.
+
+## N. Strategists (`wiles.js`)
+73. **Different by what the skills do, never by more buttons.** Twenty generals a side: three skills work by themselves, the ultimate is on R, for everybody. A system that asks the player to look after one more thing is not built.
+74. **A warrior beats the enemy down, a strategist changes the battlefield.** Hidden fire on the way, soldiers who turn on their own, wind that carries own arrows and stops others, a general who forgets his skills. In a plain fight he is weak.
+75. **The wiser one sees through it.** Now and then a stratagem comes to nothing because somebody cleverer stands near; hot heads are fooled longer. Shown in one word over his head. Decided by `RT.WIT`, so any officer of the game can have it.
+76. **What the enemy hides is hidden from the player too, and the computer does not peek.** Traps of the other side are not drawn and not avoided by its opponent.
+77. **A confused man still belongs to his own army when the battle is judged,** cannot be ordered by anybody and comes back to his old order. Never generals, crews, men on ladders, or the last few.
+78. **One name, one method, in every file.** `check/names.js` now also reads methods given all at once (`Object.assign`, `P[k] = M[k]`); it had missed two of them.
+
+## O. Choosing and pointing
+79. **A general is chosen with a golden star, a soldier with a green circle** (`star.js`). One look says which of the marks is the man that matters. The star is drawn by its own small shader: sharp at every zoom, on the slope of the ground, one call for all.
+80. **The mouse over a soldier shows nothing.** With 200 men on the field everything flickers under the pointer otherwise. Generals, engines, gate and wall answer; a soldier can still be clicked, and the pointer still turns into a sword over an enemy. Under the mouse the star is less than half as bright as when chosen.

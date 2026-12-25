@@ -84,5 +84,4 @@
     const third = $('ul li:nth-child(3)', s); if (RT.me && third && first) third.innerHTML = `<span>${H.mouse ? this.mouse() : ''}${RT.pic('arc')}</span><b>${L('Hold the gate', '守门')}</b><em>${L('a half ring behind it', '门后列半环阵')}</em>`;
     else { const b = el(`<button class="btn soft">${L('Another battle', '另选战场')}</button>`, $('.sheet > .row', s)); b.onclick = () => { G.cheer = 0; this.menu(1); }; }
   };
-  const result = H.result; H.result = function (win) { result.call(this, win); const s = $('#screen'), b = el(`<button class="btn soft">${L('Another battle', '另选战场')}</button>`, $('.sheet > .row', s)); b.onclick = () => { this.G.cheer = 0; this.menu(1); }; };
 })();

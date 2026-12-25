@@ -16,10 +16,10 @@ vec3 pp, pn; void skin() { int row = int( iB.z + 0.5 ), a = int( bone.x + 0.5 ) 
   float s = iB.x, c = iB.y; pp = vec3( pp.x * c + pp.z * s, pp.y, pp.z * c - pp.x * s ) * iA.w + iA.xyz; pn = vec3( pn.x * c + pn.z * s, pn.y, pn.z * c - pn.x * s ); }
 `;
   const VS = SKIN + `
-varying vec3 vN, vW; varying vec2 vU; varying vec4 vM; varying vec3 vC, vT; varying vec2 vF; varying float vH; flat varying float vI, vL; flat varying vec4 vE;
-void main() { skin(); vI = bone.y > 99.0 ? bone.y - 100.0 : -1.0; float e = floor( iC.w + 0.5 ); vL = step( 65535.5, e ); e -= vL * 65536.0; vE = vec4( mod( e, 16.0 ) / 15.0, mod( floor( e / 16.0 ), 16.0 ) / 15.0, mod( floor( e / 256.0 ), 16.0 ) / 7.0 - 1.0, floor( e / 4096.0 ) / 15.0 ); vN = pn; vW = pp; vU = uv; vM = mat; vC = texelFetch( tP, ivec2( int( mat.y + 0.5 ), int( iB.w + 0.5 ) ), 0 ).rgb; vT = texelFetch( tP, ivec2( 3, int( iB.w + 0.5 ) ), 0 ).rgb; vF = iC.xy; vH = position.y; gl_Position = projectionMatrix * viewMatrix * vec4( pp, 1.0 ); }`;
+varying vec3 vN, vW; varying vec2 vU; varying vec4 vM; varying vec3 vC, vT; varying vec2 vF; varying float vH; flat varying float vI, vL, vHt; flat varying vec4 vE;
+void main() { skin(); vI = bone.y > 99.0 ? bone.y - 100.0 : -1.0; float e = floor( iC.w + 0.5 ); vHt = floor( e / 131072.0 ); e -= vHt * 131072.0; vHt /= 7.0; vL = step( 65535.5, e ); e -= vL * 65536.0; vE = vec4( mod( e, 16.0 ) / 15.0, mod( floor( e / 16.0 ), 16.0 ) / 15.0, mod( floor( e / 256.0 ), 16.0 ) / 7.0 - 1.0, floor( e / 4096.0 ) / 15.0 ); vN = pn; vW = pp; vU = uv; vM = mat; vC = texelFetch( tP, ivec2( int( mat.y + 0.5 ), int( iB.w + 0.5 ) ), 0 ).rgb; vT = texelFetch( tP, ivec2( 3, int( iB.w + 0.5 ) ), 0 ).rgb; vF = iC.xy; vH = position.y; gl_Position = projectionMatrix * viewMatrix * vec4( pp, 1.0 ); }`;
   const FS = `
-precision highp sampler2DArray; uniform sampler2DArray tT, tF, tK; uniform vec3 key, sky, gnd, fogC; uniform vec2 fogR; uniform float dim; uniform vec3 sun; varying vec3 vN, vW; varying vec2 vU; varying vec4 vM; varying vec3 vC, vT; varying vec2 vF; varying float vH; flat varying float vI, vL; flat varying vec4 vE; uniform vec4 uF[40]; uniform vec4 uGl[4]; uniform vec3 uGc[4]; uniform float uGn;
+precision highp sampler2DArray; uniform sampler2DArray tT, tF, tK; uniform vec3 key, sky, gnd, fogC; uniform vec2 fogR; uniform float dim; uniform vec3 sun; varying vec3 vN, vW; varying vec2 vU; varying vec4 vM; varying vec3 vC, vT; varying vec2 vF; varying float vH; flat varying float vI, vL, vHt; flat varying vec4 vE; uniform float tm; uniform vec4 uF[40]; uniform vec4 uGl[4]; uniform vec3 uGc[4]; uniform float uGn;
 float hash( vec2 p ) { return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }
 // a painted face that lives: the lids close, the eyes wander, the brows draw together, the mouth opens (vE: lids, mouth, glance, brows). Works in points of the head picture, 512 a side
 vec2 face( vec2 u, out vec4 inn ) {
@@ -48,6 +48,7 @@ void main() {
   col += ( c * 0.75 + 0.20 ) * pow( 1.0 - nv, 3.2 ) * ( 0.25 + 0.75 * max( n.y * 0.5 + 0.5, d ) ) * 0.52 * inn;       // light from the sky round the edge
   float q = dot( col, vec3( 0.30, 0.56, 0.14 ) ); col = max( mix( vec3( q ), col, 1.12 ), 0.0 ); if ( vF.x >= 0.0 ) col = mix( col, vec3( 1.0, 0.93, 0.82 ), vF.x ); else { float hl = min( -vF.x, 1.0 ), dh = vW.y + vF.x + 1.0, on = step( vF.x, -1.0001 ); hl = mix( hl, 0.9 * smoothstep( -1.8, 0.0, dh ) * step( dh, 0.0 ), on ); col += vec3( 0.34, 0.95, 0.66 ) * hl * ( 0.13 + 1.05 * ( 1.0 - nv ) * ( 1.0 - nv ) ); col = mix( col, vec3( 0.86, 1.0, 0.80 ), on * exp( -dh * dh * 60.0 ) * 0.72 ); }
   if ( uGn > 0.5 ) for ( int i = 0; i < 4; i ++ ) { vec3 e = uGl[ i ].xyz - vW; float k = max( 1.0 - dot( e, e ) * uGl[ i ].w, 0.0 ); col += ( c + 0.05 ) * uGc[ i ] * k * k * ( 0.30 + 0.90 * max( dot( n, normalize( e ) ), 0.0 ) ); }
+  if ( vHt > 0.0 ) { float e = 1.0 - nv, w = 0.62 + 0.38 * sin( vW.y * 8.0 - tm * 6.0 + 1.6 * sin( vW.x * 6.0 + vW.z * 5.0 + tm * 2.1 ) ); col += vec3( 1.0, 0.36, 0.05 ) * ( 0.02 + 1.55 * e * e * e ) * w * vHt; }       // his ultimate is charged: warm light runs up his edges
   col = mix( col, fogC, smoothstep( fogR.x, fogR.y, distance( vW, cameraPosition ) ) ); gl_FragColor = vec4( col * ( 1.0 - dim * ( 1.0 - vL ) ), 1.0 );
 }`;
   // the shadow: the figure pressed flat on the ground along the light

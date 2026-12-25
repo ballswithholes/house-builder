@@ -46,5 +46,4 @@
   };
   // one sentence that says how it ended
   RT.why = S => { const w = S.over && S.over.why, me = RT.me, won = S.over && S.over.win === me; return w === 'chief' ? me ? L('Cao Cao has fallen, and the city with him', '曹操战败，全城失守') : L('Cao Cao is beaten, the city surrenders', '曹操兵败，全城归降') : w === 'time' ? won ? L('Time is up, they lift the siege', '时限已到，敌军解围而去') : L('Time is up, the siege has failed', '时限已到，攻城未果') : w === 'palace' ? won ? L('The palace is taken', '宫城已克') : L('They hold the palace', '宫城落入敌手') : ''; };
-  const result = H.result; H.result = function (win) { result.call(this, win); const p = $('#screen .sheet h1'), t = RT.why(this.G.S); if (p && t) { const q = document.createElement('p'); q.className = 'why'; q.textContent = t; p.after(q); } };
 })();

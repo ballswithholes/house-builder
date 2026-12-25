@@ -111,7 +111,7 @@
 
   // ================================================================ what the battle tells ==
   const show = G.show; G.show = function (e) {
-    const k = e.k, S = this.S, fx = this.fx; if (k !== 'spell' && k !== 'strike' && k !== 'smite' && k !== 'heal' && k !== 'leg' && k !== 'bolt' && k !== 'level' && k !== 'learn') { show.call(this, e); if (k === 'shot' && e.big) (this.bigs = this.bigs || []).push(e.s); return; }
+    const k = e.k, S = this.S, fx = this.fx; if (k !== 'spell' && k !== 'strike' && k !== 'smite' && k !== 'heal' && k !== 'leg' && k !== 'bolt') { show.call(this, e); if (k === 'shot' && e.big) (this.bigs = this.bigs || []).push(e.s); return; }
     const u = S.units[e.u], v = e.x === undefined ? 0 : this.loud(e.x, e.z), g = u && S.gens[u.g], sk = g && RT.kit(g), c = sk ? sk.col : W3; e.v = v;
     if (k === 'spell') {
       const f = this.fig[e.u], P = POSE[e.id][e.i] || { c: 'a1' }, y = this.gy(u); f.sk = { clip: clipOf(u, P.c), w: e.w, t0: S.t, spin: P.spin || 0, loop: P.loop, rear: P.rear, turn: 0 }; f.yell = e.i === 3 ? 1.4 : 0.6; const n = e.i === 3 ? 26 : 8; for (let i = 0; i < n; i++) { const a = random() * 7, r = rnd(0.8, e.i === 3 ? 2 : 1.2); fx.p({ from: [u.x + cos(a) * r, y + rnd(0, 1.2), u.z + sin(a) * r], to: [u.x, y + 0.5, u.z], x: 0, y: -9, z: 0, life: e.w * rnd(0.6, 1), size: [0.08], asp: 4, col: lit(c, 0.3), tile: F.streak, mode: 2, a: 0.9, add2: 1 }); }
@@ -123,8 +123,6 @@
     } else if (k === 'heal') { const t = S.units[e.t]; if (e.h > 150) this.motes(t.x, t.z, 0.3, 4, [0.55, 1, 0.62]); else this.motes(t.x, t.z, 0.3, 1, [0.55, 1, 0.62]); this.sum(e.u, t, e.h, 1); }
     else if (k === 'leg') { this.wind(u, 10, lit(c, 0.4), 16); this.lance(u, { l: max(1.2, e.l), w: 0.7, col: c, yaw: e.yaw, T: 0.22 }); if (v > 0.05) BP.snd.play('dash', 0.5 * v, { pitch: 1 + random() * 0.4 }); }
     else if (k === 'bolt') { this.lightning(e.x, max(this.L.h(e.x, e.z), e.y || 0), e.z, [0.72, 0.55, 1]); this.shake = min(1, this.shake + 0.18 * v); if (v > 0.03) BP.snd.play('gate', 0.65 * v, { pitch: 1.5 + random() * 0.4 }); }
-    else if (k === 'level') { const y = this.gy(u); fx.ring(u.x, u.z, 1.3, [1, 0.88, 0.5], 0.7); this.motes(u.x, u.z, 0.45, 16, [1, 0.88, 0.5], { p: { vy: 1.9 } }); if (!RT.vs(g.side)) { this.pops.push({ x: u.x, y: y + 1.05, z: u.z, s: BP.L('Level ', '等级 ') + e.lv, c: '#ffe08a', t: this.t, k: 1 }); BP.snd.play('great', 0.4); } if (this.hud) this.hud.dirty = 1; }
-    else if (k === 'learn') { fx.ring(u.x, u.z, 0.9, c, 0.5); this.motes(u.x, u.z, 0.4, 10, lit(c, 0.3)); BP.snd.play('spark', 0.6); if (this.hud) this.hud.dirty = 1; }
   };
   // one number for one blow, however many it strikes
   G.sum = function (u, t, n, heal) { const M = this.sums || (this.sums = new Map()), k = u * 2 + heal, q = M.get(k); if (q) { q.x += t.x * n; q.z += t.z * n; q.w += n; q.l = this.t; } else M.set(k, { x: t.x * n, z: t.z * n, w: n, t: this.t, l: this.t, heal, side: this.S.units[u].side, y: this.gy(t) + 0.8 }); };

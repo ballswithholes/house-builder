@@ -1,6 +1,7 @@
 'use strict';
 /* ==========================================================================
    Storm the City - generals: levels 1 to 20, four skills each, five ranks a skill. Rules only, no pictures (those are in skillfx.js).
+     Levels stay as they are while the battle lasts; experience is paid afterwards (RT.spoils), and then the player chooses what to learn (report.js).
      One point a level. The ultimate can be raised at levels 5, 9, 13, 17 and 20, the others at 1, 3, 5, 7 and 9: at level 20 everything is full, the way there is free.
      k: 'a' works by itself in a fight as soon as it is ready · 'p' always works · 'u' the ultimate, only when it is called: S.order(ids, { t: 'ult', x, z })
      shape = where it works: cone, ring (round him), line, spot (a place), one (a single enemy), dash (he rides or runs through), pals (friends round him), self
@@ -16,8 +17,12 @@
     left: k => k.lv - k.r[0] - k.r[1] - k.r[2] - k.r[3], from: (i, r) => (i === 3 ? LV.ult : LV.base)[r], can: (k, i) => LV.left(k) > 0 && k.r[i] < 5 && k.lv >= LV.from(i, k.r[i]),
     // the advice: the ultimate whenever it is possible, one point in each of the others, then in the general's own order
     advise: (k, id) => { if (LV.can(k, 3)) return 3; const o = (RT.SKILLS[id] || {}).pref || [0, 1, 2]; for (const i of o) if (!k.r[i] && LV.can(k, i)) return i; for (const i of o) if (LV.can(k, i)) return i; return -1; },
+    // what a battle is worth: half of it for being there, more for a victory, then the deeds of the general and his troops; a general beaten man to man counts most.
+    // At equal strength a victory is about one level at 5 and half a level at 19: some 25 battles from level 5 to 20. Against stronger enemies one learns more, against weaker ones less
+    pay: { won: 320, lost: 160, man: 12, gen: 60, duel: 150 }, odds: (own, foe) => cl(1 + 0.06 * (foe - own), 0.4, 1.6),
     spend: (k, id) => { let i; while ((i = LV.advise(k, id)) >= 0) k.r[i]++; return k; }, body: l => 1 + 0.02 * (l - 5)
   };
+  RT.spoils = (S, G, own) => { const m = G.merit || { gens: 0, duels: 0 }, won = S.over && S.over.win === G.side, W = LV.pay, men = max(0, G.list.reduce((a, i) => a + (S.units[i].kills || 0), 0) - m.gens), L = S.gens.filter(q => q.side !== G.side && q.sk), foe = L.length ? L.reduce((a, q) => a + q.sk.lv, 0) / L.length : own, f = LV.odds(own, foe), one = v => Math.round(v * f), o = { won, men, gens: m.gens, duels: m.duels, f, was: one(won ? W.won : W.lost), forMen: one(men * W.man), forGens: one(m.gens * W.gen), forDuels: one(m.duels * W.duel) }; o.xp = o.was + o.forMen + o.forGens + o.forDuels; return o; };
   RT.kit = G => RT.SKILLS[G.id];   // the page of the skill book that counts now (stance.js knows generals with two)
   const val = RT.skVal = (s, r) => { const o = {}; for (const k in s.v) o[k] = s.v[k][max(0, r - 1)]; return o; };
 
@@ -83,7 +88,7 @@
       { n: ['Bitter Frost', '寒霜计'], k: 'a', cd: up(10, 7), v: { d: up(100, 205) }, shape: { k: 'spot', r: 1.5, far: 6.2 }, min: 2, t: ['Frost bites a whole group: {d} damage, they walk half as fast for 3 s', '寒霜侵袭一片敌军，造成 {d} 伤害，3 秒内行进减半'], do: (S, u, v, a) => { S.each(a.L, t => { S.smite(u, t, v.d, 0.3); S.buff(t, 'spd', 0.5, 3); }); S.zone(u, a, { r: 1.5, T: 1.2, d: 0, n: 1, kind: 'frost' }); } },
       { n: ['Wolf\'s Glance', '狼顾'], k: 'a', cd: up(13, 9), v: { d: up(250, 540) }, shape: { k: 'one', r: 6, any: 1, big: 1 }, wind: 0.4, t: ['Drains one enemy, generals first: {d} damage, half of it heals him', '吸取一名敌军生机，优先敌将，造成 {d} 伤害，其半数化为自身体力'], do: (S, u, v, a) => S.each(a.L, t => { S.smite(u, t, v.d, 0.4); S.heal(u, u, v.d / 2); }) },
       { n: ['Patience', '隐忍'], k: 'p', v: { b: up(0.12, 0.32) }, haste: 0.1, t: ['His own skills are ready again {b} faster', '自身技能恢复加快 {b}'] },
-      { n: ['Wrath of Heaven', '天雷'], k: 'u', cd: up(55, 38), v: { n: [7, 8, 9, 10, 12], d: up(185, 315) }, shape: { k: 'spot', r: 3.2, far: 10, sky: 1 }, wind: 0.5, t: ['{n} bolts of lightning strike among the enemy, {d} damage each, over any wall', '{n} 道天雷劈向敌阵，可越过城墙，每道 {d} 伤害'], do: (S, u, v, a) => { for (let i = 0; i < v.n; i++) S.after(0.15 + i * 0.24, () => S.bolt(u, a, v.d)); S.zone(u, a, { r: 3.2, T: 0.4 + v.n * 0.24, d: 0, n: 1, kind: 'thunder', sky: 1 }); } }] },
+      { n: ['Wrath of Heaven', '天雷'], k: 'u', cd: up(55, 44), v: { n: [7, 7, 8, 8, 9], d: up(168, 205) }, shape: { k: 'spot', r: 3.2, far: 10, sky: 1 }, wind: 0.5, t: ['{n} bolts of lightning strike among the enemy, {d} damage each, over any wall', '{n} 道天雷劈向敌阵，可越过城墙，每道 {d} 伤害'], do: (S, u, v, a) => { for (let i = 0; i < v.n; i++) S.after(0.15 + i * 0.24, () => S.bolt(u, a, v.d)); S.zone(u, a, { r: 3.2, T: 0.4 + v.n * 0.24, d: 0, n: 1, kind: 'thunder', sky: 1 }); } }] },
     lubu: { col: [1, 0.26, 0.36], pref: [0, 2, 1], s: [
       { n: ['Sky Piercer', '方天画戟'], k: 'a', cd: up(10, 7), v: { d: up(120, 240) }, shape: { k: 'cone', r: 2.4, a: 1.5 }, min: 2, t: ['The great halberd mows down all before him: {d} damage', '画戟横扫身前，造成 {d} 伤害'], do: (S, u, v, a) => S.each(a.L, t => S.smite(u, t, v.d, 2.8)) },
       { n: ['Red Hare', '赤兔'], k: 'a', cd: up(11, 8), v: { d: up(110, 220) }, shape: { k: 'dash', l: 5.4 }, min: 1.5, t: ['His horse leaps through the enemy: {d} damage to all in the way', '赤兔飞驰，对沿途敌军造成 {d} 伤害'], do: (S, u, v, a) => S.dash(u, a, { d: v.d }) },
@@ -191,12 +196,9 @@
       for (const q of this.zones) { q.t += DT; if (!q.d) continue; const n = floor(q.t / q.T * q.n); if (n > q.done && q.done < q.n) { q.done++; const u = this.units[q.u]; for (const t of this.foes(u, q.x, q.z, q.r, 1)) if (q.sky || t.wall < 0.8 && !t.cl) { this.smite(Object.assign(Object.create(u), { x: t.x + 0.01, z: t.z + 1 }), t, q.d / q.n, 0); } } }
       if (this.zones.length && this.n % 10 === 0) this.zones = this.zones.filter(q => q.t < q.T);
     },
-    // ---- experience: the one who strikes gets it in full, everybody on his side a little
-    earn(G, x) { const k = G.sk, u = this.units[G.lead]; if (!k || !u.on || k.lv >= LV.max) return; k.xp += x; const l = LV.of(k.xp); while (k.lv < l) { k.lv++; this.grow(G); if (k.auto) LV.spend(k, G.id); this.ev.push({ k: 'level', x: u.x, z: u.z, u: u.i, g: G.i, lv: k.lv }); } },
+    // ---- nobody learns in the middle of a fight: what he does is counted, RT.spoils pays for it when the battle is over
+    feat(G, k) { const m = G.merit || (G.merit = { gens: 0, duels: 0 }); m[k]++; },
     grow(G) { const k = G.sk, u = this.units[G.lead], b = LV.body(k.lv), h = GEN0.hp * b, d = u.R.dmg * GEN0.dmg * b; u.hp = min(h, u.hp + max(0, h - u.hp0) + (k.on ? h * 0.08 : 0)); u.hp0 = h; u.dmg = d; },
-    raise(G, i) { const k = G.sk; if (!k || !LV.can(k, i)) return false; k.r[i]++; this.ev.push({ k: 'learn', u: G.lead, x: this.units[G.lead].x, z: this.units[G.lead].z, g: G.i, i }); return true; },
-    // all points back into the hand; whatever was ready needs a moment again
-    unlearn(G) { const k = G.sk; if (!k) return; k.r = [0, 0, 0, 0]; for (let i = 0; i < 4; i++) k.cd[i] = max(k.cd[i], this.t + (this.t > 1 ? 8 : 0)); }
   };
   for (const k in M) { if (k in P) throw new Error('skills.js: the battle has a ' + k + ' already'); P[k] = M[k]; }
   const GEN0 = { hp: 5200, dmg: 2.3 };
@@ -222,7 +224,7 @@
     if (A && A !== t && A.on && lost > 0) { const l = A.bf && this.has(A, 'leech'); if (l && A.hp < A.hp0) A.hp = min(A.hp0, A.hp + lost * l); const th = B && k !== 'arrow' && k !== 'smite' && k !== 'fire' && this.has(t, 'thorn'); if (th && hypot(A.x - t.x, A.z - t.z) < 2.2) { A.hp -= lost * th; if (A.hp <= 0) this.die(A, t, 'cut', 0.5); } }
   };
   const die = P.die; P.die = function (t, by, k, kick) {
-    if (!t.on) return; t.dash = null; t.cast = 0; die.call(this, t, by, k, kick); if (!this.due) return; const s = 1 - t.side, x = t.gen ? (this.gens[t.g].sk ? 500 : 250) : 100, B = by && by.i >= 0 ? this.units[by.i] : null; for (const G of this.gens) if (G.side === s && G.sk) { this.earn(G, x * (B && B.g === G.i ? 1.15 : 0.15)); const u = this.units[G.lead]; if (u.on) RT.kit(G).s.forEach((q, i) => { if (q.fall && G.sk.r[i] && hypot(u.x - t.x, u.z - t.z) < q.near) q.fall(this, u, val(q, G.sk.r[i])); }); }
+    if (!t.on) return; const D = t.duel; t.dash = null; t.cast = 0; die.call(this, t, by, k, kick); if (!this.due) return; const s = 1 - t.side, B = by && by.i >= 0 ? this.units[by.i] : null; if (t.gen && B && B.side === s) { const A = this.gens[B.g]; this.feat(A, 'gens'); if (D && B.gen && (D.a === B.i || D.b === B.i)) this.feat(A, 'duels'); } for (const G of this.gens) if (G.side === s && G.sk) { const u = this.units[G.lead]; if (u.on) RT.kit(G).s.forEach((q, i) => { if (q.fall && G.sk.r[i] && hypot(u.x - t.x, u.z - t.z) < q.near) q.fall(this, u, val(q, G.sk.r[i])); }); }
   };
   const order = P.order; P.order = function (ids, o) { if (o.t === 'ult') return this.ult(ids, o); return order.call(this, ids, o); };
 })();
