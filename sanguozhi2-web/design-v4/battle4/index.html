@@ -13,5 +13,6 @@
 <script src="evofx.js"></script><script src="wilesfx.js"></script>
 <script src="flame.js"></script><script src="fury.js"></script>
 <script src="report.js"></script><script src="deeds.js"></script><script src="legionhud.js"></script>
+<script src="plans.js"></script>
 <script>(async function () { document.documentElement.lang = BP.lang; const l = document.getElementById('load'); l.firstChild.textContent = BP.L('The armies gather', '两军集结中'); await Promise.race([document.fonts ? document.fonts.ready : 0, new Promise(r => setTimeout(r, 1500))]); const G = window.G = new RT.Game(document.getElementById('cv')); await G.load(); new RT.Hud(G); G.hud.fresh(); G.hud.menu(1); const f = () => { G.frame(); requestAnimationFrame(f); }; f(); l.classList.add('off'); setTimeout(() => l.remove(), 700); window.READY = 1; })();</script>
 </body></html>

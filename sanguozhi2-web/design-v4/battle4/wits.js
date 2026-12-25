@@ -15,7 +15,7 @@
 
   const M = {
     // led by the computer: his own side, whoever is left to his own judgement, and the besiegers when a plan leads them
-    minded(G) { return this.led(G) || this.scheme > 0 && !!this.W.goal && G.side !== this.W.goal.own && G.mode !== 'relief'; },
+    minded(G) { return this.led(G) || this.scheme > 0 && !this.follow && !!this.W.goal && G.side !== this.W.goal.own && G.mode !== 'relief'; },
     // 0 slow, 1 equal, 2 sharp
     sharp(s) { return s !== this.aiSide ? 1 : this.hard > 1.05 ? 2 : this.hard > 0.9 ? 1 : 0; },
     might(L) { let p = 0; for (const u of L) p += u.hp / 1000 * (u.gen ? 2 : 1) * (u.mount ? 1.3 : 1) * (u.R.far ? 0.55 : 1) * (this.gens[u.g].eng ? 0.2 : 1); return p; },

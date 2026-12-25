@@ -59,6 +59,6 @@
 
   // ================================================================ before a battle: my generals ==
   const menu = H.menu; H.menu = function (first) {
-    menu.call(this, first); if (!first) return; const G = this.G, row = $('.lvs', $('#screen')), A = RT.ARMY[RT.me].map(q => q[0]).filter(id => K[id]); if (!row) return; const b = el(`<button class="mine">${A.slice(0, 5).map(id => `<i style="${this.face(id)}"></i>`).join('')}<b>${L('Skills', '技能')}</b>${A.some(id => open(B.page(id))) ? '<u>+</u>' : ''}</button>`, row); b.onclick = () => { BP.sfx('click', 1, 0.4); this.school(A, (A.find(id => open(B.page(id))) || A[0]), () => { G.fresh(); this.menu(1); }); };
+    menu.call(this, first); if (!first) return; const G = this.G, row = $('.lvs', $('#screen')), A = RT.ARMY[RT.me].map(q => q[0]).filter(id => K[id]); if (!row) return; const b = el(`<button class="myskill">${A.slice(0, 5).map(id => `<i style="${this.face(id)}"></i>`).join('')}<b>${L('Skills', '技能')}</b>${A.some(id => open(B.page(id))) ? '<u>+</u>' : ''}</button>`, row); b.onclick = () => { BP.sfx('click', 1, 0.4); this.school(A, (A.find(id => open(B.page(id))) || A[0]), () => { G.fresh(); this.menu(1); }); };
   };
 })();
