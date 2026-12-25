@@ -102,6 +102,7 @@ const DEPS = {
   'js/domestic-tiers.js': ['js/model.js', 'js/data.js'],
   'js/cmd-icons.js': ['js/ui-icons.js', 'js/domestic-tiers.js'],
   'js/domestic-fx.js': ['js/cmd-icons.js', 'js/ui.js', 'js/city-view.js', 'js/music-stings.js'],
+  'js/painted-stage.js': ['js/domestic-fx.js', 'js/paint-city.js', 'js/city-marks.js'],
   'js/battle-controller.js': ['js/battle-model.js', 'js/duel-game.js', 'js/specials.js', 'js/tactics-data.js'],
   'js/menu-screen.js': ['js/ui.js', 'js/settings.js'],
   'js/settings-screen.js': ['js/settings.js', 'js/ui.js'],
