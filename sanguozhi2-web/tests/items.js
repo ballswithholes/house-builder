@@ -376,7 +376,7 @@ section('§2g save / load round trip, v3 migration, items off = v3 (INTEGRATION 
   const v3SG = load({ v4: false });
   const run = (S, on) => {
     if (S.Items) S.Items.enabled = on;
-    for (const n of ['Combos', 'Titles', 'Engage', 'Tourney', 'Traits', 'Tension', 'Arms', 'Debuts']) if (S[n] && 'enabled' in S[n] && typeof S[n].enabled !== 'function') S[n].enabled = false;
+    for (const n of ['Combos', 'Titles', 'Engage', 'Tourney', 'Traits', 'Tension', 'Arms', 'Debuts', 'CityLimit', 'Progress', 'Growth']) if (S[n] && 'enabled' in S[n] && typeof S[n].enabled !== 'function') S[n].enabled = false;
     if (S.Crit) S.Crit.enabled = false;
     S.ScenarioData = S.Scenarios.classic; S.Random.seed(29);
     const gg = S.G = S.GameState.newGame('liubei', 'classic'); gg.player = -1;

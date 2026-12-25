@@ -25,7 +25,7 @@
     o = o || {}; if (!Gr.on()) { SG.UI.toast('本局没有开启治世。'); return Promise.resolve(); }
     if (tab) S.tab = tab; if (o.gen !== undefined) { S.gen = o.gen; const x = G().generals[o.gen]; if (x && o.city === undefined) o.city = x.city; }
     if (o.city !== undefined) S.city = o.city; if (!cityNow()) { const sel = SG.Shell && SG.Shell._city >= 0 ? G().cities[SG.Shell._city] : null, r = G().ruler(G().player); S.city = sel && sel.owner === G().player ? sel.id : r ? r.city : (mine()[0] || {}).id; }
-    if (o.build) S.build = o.build; if (o.job) S.job = o.job; if (o.mat) S.mat = o.mat;
+    if (o.build) S.build = o.build; if (o.job) S.job = o.job; if (o.mat) S.mat = o.mat; if (o.from !== undefined) { S.from = o.from; S.tr = null; S.rum = 0; }
     if (S.win && !S.win.closed) { S.win.tabs.set(S.tab, true); draw(); return S.done; }
     if (!mine().length) return Promise.resolve();
     let end; S.done = new Promise(r => { end = r; });
@@ -215,7 +215,7 @@
       buy(10); buy(50); if (n >= 10) btn(f, 'trade.sell', '卖 ' + Math.min(50, Math.floor(n)) + ' <b class="sg-num">+' + n0(Math.floor(Math.min(50, Math.floor(n)) * Cost.sellPrice(m))) + '</b>', () => { const q = Cost.sellNow(c, m, 50); if (q.ok) { sfx('ui-coins'); draw(); } });
       const far = Cost.linked(c).map(o => ({ o, n: Math.floor(Cost.stock(o.c, m)) })).filter(x => x.n >= 10).sort((a, b) => b.n - a.n).slice(0, 4);
       if (far.length) { el('div', 'gr-sub', '<b>从别城调来</b>', right); const fr = el('div', 'gr-d-f', null, right); for (const x of far) { const k = Math.min(x.n, 100), cost = Cost.sendGold(x.o.c, c, m, k); btn(fr, 'transport', esc(x.o.c.name) + ' <b class="sg-num">' + n0(x.n) + '</b> <small>−' + cost + '</small>', () => { const q = Cost.sendNow(x.o.c, c, m, k); if (!q.ok) SG.UI.toast(q.why, { kind: 'deny', seal: '锁' }); else { sfx('march', .4); draw(); } }); } }
-      void FAR;
+      const H = Gr.fac(g.player).hoard || [], T = SG.Trade; if (T && H.length) { const r2 = T.room(g.player); el('div', 'gr-sub', '<b>外邦货</b><small class="sg-num">' + ic('gr.house', 24) + r2.used + ' / ' + r2.all + '</small>', left); const sh = el('div', 'gr-shelf', null, left); for (const h of H) { const o = g.cities[h.o], t = T.good(o), v = T.hoardPrice(h), b = el('button', 'gr-jar', '<span class="gr-jar-i">' + ic(U.KI[t.k], 72) + '</span><b>' + esc(t.name) + '</b><span class="sg-num">' + nx(h.q) + '</span><em>' + ic('gold', 18) + '+' + n0(v.gold) + '</em>', sh); b.type = 'button'; tip(b, '<b>' + esc(t.name) + '</b><br>' + esc(o.name) + '<br>在' + esc(v.city.name) + '卖出'); b.addEventListener('click', () => SG.UI.confirm('在' + v.city.name + '卖出 ' + t.name + '，得 ' + n0(v.gold) + ' 金？', '卖出', '留着').then(y => { if (y) { T.sellHoard(h.o); sfx('ui-coins'); draw(); } })); } }
     },
   });
 

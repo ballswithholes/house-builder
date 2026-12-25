@@ -107,5 +107,5 @@
     return { el: box, plan: p, go };
   }
 
-  SG.GrowthUI = { el, ic, matIc, chip, delta, pips, stars, face, stat, q100, n0, nx, esc, sfx, solve, costPanel, costLine };
+  SG.GrowthUI = { KI: ['cloth', 'food', 'metal', 'beast', 'spice', 'jewel', 'letters', 'ware'].map(k => 'gr.g.' + k), KN: ['布帛', '酒食', '金铁', '牲畜', '香药', '珠玉', '文房', '器皿'], el, ic, matIc, chip, delta, pips, stars, face, stat, q100, n0, nx, esc, sfx, solve, costPanel, costLine };
 })();

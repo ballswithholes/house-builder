@@ -1536,10 +1536,12 @@
   function defense(c) { if (!live() || !c || !c.eng) return 0; let d = buffSum(c, 'defense'); if (sub('projects')) { if (hasProject(c, 'walls')) d += PROJ().walls.fx.defense; if (hasProject(c, 'beacons')) d += CFG.projects.beaconsDef; } return d; }
 
   // ================================================================ 商队（§9.1）==
-  function caravanLimit(f) { const n = G().cityCount(f); return Math.min(CFG.caravan.max, CFG.caravan.maxBase + Math.floor(n / CFG.caravan.perCities)); }
+  const byTrade = () => !!(SG.Trade && SG.Growth && SG.Growth.on());   // 治世：商队归商路（js/growth-trade.js）管
+  function caravanLimit(f) { if (byTrade()) return G().citiesOf(f).reduce((s, c) => s + SG.Growth.slots(c), 0); const n = G().cityCount(f); return Math.min(CFG.caravan.max, CFG.caravan.maxBase + Math.floor(n / CFG.caravan.perCities)); }
   function investMax(c) { const C = CFG.caravan; return Math.min(C.investMax, C.investBase + C.investPerTier * shopTier(c)); }
   function caravanPass(f, o) { const g = G(); return o < 0 || o === f || g.allied(o, f) || nonAggro(o, f) || pactOf(o, f) || (rel(f, o) >= 0 && !atWar(f, o)); }
   function caravanTargets(c, leader) {
+    if (byTrade()) return [];
     if (!sub('trade') || !c || c.owner < 0) return [];
     const g = G(), f = c.owner, C = CFG.caravan;
     leader = leader || gensIn(c).filter(x => !isRuler(x)).sort((a, b) => b.pol - a.pol || a.id - b.id)[0] || null;
@@ -1588,6 +1590,7 @@
     return out;
   }
   function sendCaravan(c, leader, cityId, invest) {
+    if (byTrade()) return { ok: false, why: '商队由商官带领。' };
     if (!sub('trade')) return { ok: false, why: '商队未开启。' };
     const g = G(), f = c.owner, s = st();
     if (!leader || leader.faction !== f || isRuler(leader) || absent(leader) || leader.city !== c.id) return { ok: false, why: '须派城中的部将领队（君主不行）。' };
@@ -1631,7 +1634,7 @@
     if (isPlayer(f)) { news(lost ? `往${g.cities[cv.to].name}的商队途中遇险，只收回 ${ret} 金。` : `往${g.cities[cv.to].name}的商队归来，得金 ${ret}（利 ${ret - cv.inv}）。`); logEvt('caravan', cv.to, ret - cv.inv, f); }
     if (isPlayer(f) && SG.Commands && typeof SG.Commands.record === 'function') SG.Commands.record('caravan', dest || home, L && !L.dead ? L : null, { ok: !lost, sub: 'return', profit: ret - cv.inv, item, lost, tier: lost ? 'miss' : (ret - cv.inv >= 300 || (item && SG.Items && SG.Items.tier && SG.Items.tier(item) >= 2)) ? 'great' : 'good' });
   }
-  const caravans = f => (live() ? st().caravans.filter(x => x.f === (f === undefined ? G().player : f) && !x.back) : []);
+  const caravans = f => (byTrade() ? SG.Trade.vans(f === undefined ? G().player : f).map(v => ({ id: v.id, f: v.f, from: v.a, to: v.b, leader: v.o, inv: v.cost, until: G().monthIndex + v.left + (v.out ? v.mon : 0) })) : live() ? st().caravans.filter(x => x.f === (f === undefined ? G().player : f) && !x.back) : []);
 
   // ================================================================ 探索（§12）==
   const SITE = () => { const d = D(); if (!d._site) Object.defineProperty(d, '_site', { value: Object.fromEntries(d.sites.map(s => [s.id, s])), enumerable: false }); return d._site; };

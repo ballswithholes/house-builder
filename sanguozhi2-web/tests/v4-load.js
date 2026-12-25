@@ -24,7 +24,7 @@ const RULES = [
   'items-data.js', 'titles-data.js', 'engage-data.js', 'growth-data.js', 'tourney-data.js', 'combo-data.js',
   'econ.js',
   'model.js', 'items.js', 'titles.js', 'engage.js', 'tourney.js', 'combos.js', 'traits.js', 'migrate-v4.js',
-  'strategy-ai.js', 'tension.js', 'arms.js', 'growth.js', 'growth-cost.js', 'growth-city.js', 'growth-ai.js', 'debuts.js', 'difficulty.js', 'battle-math.js', 'battle-model.js',
+  'strategy-ai.js', 'tension.js', 'arms.js', 'growth.js', 'growth-cost.js', 'growth-city.js', 'growth-ai.js', 'growth-trade.js', 'debuts.js', 'difficulty.js', 'battle-math.js', 'battle-model.js',
   'specials-data.js', 'specials.js', 'tactics-data.js',
   'settings.js', 'domestic-tiers.js', 'city-layout.js',
 ];

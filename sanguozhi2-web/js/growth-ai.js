@@ -76,7 +76,7 @@
       const b = Gr.buildBill(c, x.b), al = { move: true, buy: true }, p = SG.Cost.solve(b, 1, al); if (p.state !== 'ok' || p.gold > purse * 1.2) continue;
       if (SG.Cost.pay(b, p, al).ok) { purse -= p.gold; n--; left--; AI.stats.built++; Gr.stat(f, 'dec'); }
     }
-    for (const m of AI.mods) { if (left <= 0) break; left -= m(f, { S, V, k, fear, F, cs }) || 0; }
+    for (const m of AI.mods) { left -= m(f, { S, V, k, fear, F, cs }) || 0; }
     if (SG.now) AI.stats.ms += SG.now() - t0;
   };
   SG.GrowthAI = AI;

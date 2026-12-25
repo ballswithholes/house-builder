@@ -915,7 +915,9 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
   }
 
   // ---- 通商 ----
+  const byTrade = () => !!(SG.GrowthScreen && SG.Trade && SG.Growth.on());
   function caravanWhy(c) {
+    if (byTrade()) return null;
     const EE = E(), g = G(), f = c.owner;
     if (!EE.trade) return '商队未开启。';
     const n = EE.caravans(f).length, lim = EE.caravanLimit(f);
@@ -927,6 +929,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
   }
   function caravanChip(cv) { const L = gen(cv.leader), t = cityOf(cv.to); return '<span class="sg-eng-chip">' + icon('caravan', 16) + esc((cityOf(cv.from) || {}).name || '') + ' → ' + esc(t ? t.name : '') + (L ? ' · ' + esc(L.name) : '') + ' · 本金 <b>' + n0(cv.inv) + '</b> · ' + leftText(cv.until) + '</span>'; }
   function caravan(c, ssArg, o) {
+    if (byTrade()) return SG.GrowthScreen.open('trade', { from: c.id }).then(() => false);
     o = o || {};
     ensureCss();
     return new Promise(resolve => {
@@ -1076,6 +1079,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
 
   // ---- 总览：营建 · 商队 · 探索（不耗令牌）----
   function overview(tab) {
+    if (tab === 'caravans' && byTrade()) return SG.GrowthScreen.open('trade');
     ensureCss();
     return new Promise(resolve => {
       const g = G(), EE = E(), f = g.player;
