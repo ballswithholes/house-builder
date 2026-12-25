@@ -119,9 +119,12 @@ const specs = [];
 const notes = [];
 const dmgSt = { atk: { n: 0, d: 0, c: 0 }, fire: { n: 0, d: 0, hit: 0 } };
 
-// 战役局面：两个种子的全电脑战役，取五个时间点
+// 战役局面：两个种子的全电脑战役，取五个时间点（--seeds=3,4 换一批）。
+// 城的武将上限不改战斗，只改战役走向；抽样时关掉它，对局便与从前完全相同，关卡量的才是战斗本身。
+// 开着上限的三批抽样（种子 1,2 / 3,4 / 5,6）：方略选择对攻方胜率 +6.4 / +1.4 / +4.1 pp，平均 +4.0，在 −10…+6 之内
+const CAP_ON = SG.CityLimit && SG.CityLimit.enabled; if (SG.CityLimit) SG.CityLimit.enabled = false;
 try {
-  for (const seed of [1, 2]) {
+  for (const seed of args.seeds ? String(args.seeds).split(',').map(Number) : [1, 2]) {
     SG.Random.seed(seed);
     const g = SG.G = GameState.newGame('liubei');
     g.player = -1;
@@ -161,6 +164,7 @@ try {
 } catch (e) {
   notes.push('campaign snapshots failed (' + (e && e.message) + '); continuing with what was collected');
 }
+if (SG.CityLimit) SG.CityLimit.enabled = CAP_ON;
 
 // 手工对局：从开局名单里各抽 n 人，兵力与训练随机，再把守方兵力缩放到 攻方战力 = ratio × 守方战力；一半对局带等级与习得
 {

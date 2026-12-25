@@ -59,18 +59,19 @@
   };
   // two of the twenty come later: the relief of a city, the reserves in the open field
   RT.LATE = { relief: ['lubu', 'sakara'], field: [['machao', 'madai'], ['lubu', 'sakara']] };
-  const own = { muster: RT.muster, army: RT.ARMY, farmy: RT.FARMY, eng: RT.ENGINES, relief: RT.RELIEF, fres: RT.FRES };
+  const own = { muster: RT.muster, army: RT.ARMY, farmy: RT.FARMY, eng: RT.ENGINES, relief: RT.RELIEF, fres: RT.FRES, drill: RT.FDRILL };
   const wide = [{ k: 'ram', x: -17.0, z: 0.5 }, { k: 'ladder', x: -17.4, z: -5.2 }, { k: 'ladder', x: -17.4, z: -6.1 }, { k: 'ladder', x: -17.4, z: 3.6 }, { k: 'ladder', x: -17.4, z: 8.4 }, { k: 'ladder', x: -17.4, z: -8.2 }, { k: 'tower', x: -17.2, z: -3.0 }, { k: 'tower', x: -17.2, z: 6.0 }, { k: 'treb', x: -19.4, z: 14.0 }, { k: 'treb', x: -19.4, z: 16.4 }, { k: 'treb', x: -19.4, z: -14.0 }, { k: 'treb', x: -19.4, z: -16.4 }];
   // a great siege has its own weights (check/big.js): four trebuchets hit gate and wall, six groups of bows shoot at one stretch of battlements, so gate and walls take more and shelter whoever stands on them or behind them
-  RT.BIG.bal = { gate: 60000, weak: 80000, home: 1.5, shelter: 0.67 }; const bal = { gate: RT.BAL.gate, weak: RT.BAL.weak, home: RT.BAL.home, shelter: 1 };
+  // slow: in the open field every blow of a great battle does less, or half of four hundred men are down before the player has found his generals
+  RT.BIG.bal = { gate: 60000, weak: 80000, home: 1.5, shelter: 0.66 }; RT.BIG.slow = 0.70; RT.BIG.drill = [1.15, 1]; const bal = { gate: RT.BAL.gate, weak: RT.BAL.weak, home: RT.BAL.home, shelter: 1 };
   const world = RT.world; RT.world = function () { RT.levy(); return world.apply(this, arguments); };
-  const SP = RT.Sim.prototype, hurt = SP.hurt; SP.hurt = function (u, t, d) { const g = this.W.goal; if (g && RT.BAL.shelter < 1 && t && t.side === g.own && (t.lay || t.x > this.W.wallX - 1.2)) arguments[2] = d * RT.BAL.shelter; return hurt.apply(this, arguments); };
+  const SP = RT.Sim.prototype, hurt = SP.hurt; SP.hurt = function (u, t, d) { const g = this.W.goal; if (g && RT.BAL.shelter < 1 && t && t.side === g.own && (t.lay || t.x > this.W.wallX - 1.2)) arguments[2] = d * RT.BAL.shelter; else if (!g && RT.big && this.F) arguments[2] = d * RT.BIG.slow; return hurt.apply(this, arguments); };
   // never the whole garrison: three groups of riders and two on foot go out to burn the trebuchets, the others hold the walls
   const raids = SP.raids; SP.raids = function (gs, ...a) { if (gs.length <= 8) return raids.call(this, gs, ...a); const U = this.units, ride = G => { const L = this.alive(G); return U[L[L.length - 1]].mount; }, out = G => G.mode === 'raid' || G.mode === 'home' || G.mode === 'sally', R = gs.filter(ride).slice(0, 3), F = gs.filter(G => !ride(G) && !G.up).slice(0, 2); return raids.call(this, gs.filter(G => R.includes(G) || F.includes(G) || out(G)), ...a); };
   // which armies count now: before every muster, and for the menu
   RT.levy = () => {
     const field = RT.ground === 'field', b = !!RT.big, D = RT.me === 1 && !field, late = b && (field ? RT.LATE.field.flat() : D ? RT.LATE.relief : []), cut = L => L.filter(q => !late.includes(q[0])); RT.ARMY = b ? (field ? RT.BIG.field : RT.BIG.storm).map(cut) : field && own.farmy ? own.farmy : own.army; if (RT.FARMY) RT.FARMY = b ? RT.BIG.field.map(cut) : own.farmy; RT.ENGINES = b ? wide : own.eng; Object.assign(RT.BAL, b && !field ? RT.BIG.bal : bal);
-    RT.RELIEF = b ? [['lubu', -6], ['sakara', 8]] : own.relief; if (RT.FRES) RT.FRES = b ? [[[45, 'machao', 'horse', 'wedge'], [95, 'madai', 'horse', 'wedge']], [[45, 'lubu', 'horse', 'wedge'], [95, 'sakara', 'horse', 'wedge']]] : own.fres; return RT.ARMY;
+    RT.RELIEF = b ? [['lubu', -6], ['sakara', 8]] : own.relief; if (own.drill) RT.FDRILL = b ? RT.BIG.drill : own.drill; if (RT.FRES) RT.FRES = b ? [[[45, 'machao', 'horse', 'wedge'], [95, 'madai', 'horse', 'wedge']], [[45, 'lubu', 'horse', 'wedge'], [95, 'sakara', 'horse', 'wedge']]] : own.fres; return RT.ARMY;
   };
   RT.muster = S => {
     RT.levy(); own.muster(S); if (!RT.big || S.F) return S; for (const q of RT.ARMY[1]) if (q[6] !== undefined) { const G = S.gens.find(g => g.side === 1 && g.id === q[0]), L = G.list.slice(), at = S.wallPlaces(L.length, q[6], L, 1); L.forEach((i, k) => { const u = S.units[i], p = at[k]; if (!p) return; u.x = u.px = u.px0 = p[0]; u.z = u.pz = u.pz0 = p[1]; u.wall = S.W.wallH; u.lay = u.pl = 1; u.ord = { t: 'hold' }; }); G.up = 1; G.upZ = q[6]; } return S;

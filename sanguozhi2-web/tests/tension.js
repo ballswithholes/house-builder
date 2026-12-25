@@ -116,8 +116,10 @@ console.log('== 电脑全局对照（盛极而衰 开 / 关）');
   };
   const res = { on: [], off: [] };
   const t0 = Date.now();
+  // 只量盛极而衰本身：城的武将上限也拖慢最大的势力（32 局对照：过半的中位数 10.6 → 14.8 年），两样叠在一起量，差别便淹没在种子的起伏里
+  const CL = SG.CityLimit.enabled; SG.CityLimit.enabled = false;
   for (let s = 1; s <= seeds; s++) { res.off.push(camp(false, s)); res.on.push(camp(true, s)); }
-  TN.enabled = true;
+  TN.enabled = true; SG.CityLimit.enabled = CL;
   const avg = (a, k) => a.reduce((x, r) => x + r[k], 0) / a.length;
   const med = (a, k) => { const v = a.map(r => r[k]).sort((x, y) => x - y); return v[v.length >> 1]; };
   for (const k of ['off', 'on']) console.log(`  ${k.padEnd(3)}: top faction share y10 ${(avg(res[k], 'top10') * 100).toFixed(1)}%; first > 50% median ${med(res[k], 'firstHalf')} y; alive y${years} ${avg(res[k], 'alive').toFixed(2)}; revolts/seed ${avg(res[k], 'revolts').toFixed(2)}; winter losses/seed ${Math.round(avg(res[k], 'winter'))}`);
