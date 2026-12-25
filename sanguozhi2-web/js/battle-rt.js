@@ -31,8 +31,8 @@
   }
   const late = u => typeof u === 'string' && u.includes('#ch-');   // 合并发布时头像还在路上
   async function letter(s, me) {
-    const g = G(), P = SG.Progress, sides = [s.atk, s.def], all = s.atk.concat(s.def), top = Math.max(1, ...all.map(x => x.troops)), men = STEP.find(v => top / v <= 10) || 1000, c = s.target, year = g.year || 208;
-    try { const P = SG.PaintChar, L = all.filter(x => !(P && P.has(x))); if (L.length && SG.Portrait && SG.Portrait.preload) await Promise.race([SG.Portrait.preload(L, { size: 176 }), new Promise(r => setTimeout(r, 6000))]); } catch (e) { /* 先用矢量的 */ }
+    letter.late = null; const g = G(), P = SG.Progress, sides = [s.atk, s.def], all = s.atk.concat(s.def), top = Math.max(1, ...all.map(x => x.troops)), men = STEP.find(v => top / v <= 10) || 1000, c = s.target, year = g.year || 208;
+    try { const P = SG.PaintChar, L = all.filter(x => !(P && P.has(x))); if (L.length && SG.Portrait && SG.Portrait.preload) { let done = 0; const all1 = SG.Portrait.preload(L, { size: 176 }).then(() => { done = 1; }); await Promise.race([all1, new Promise(r => setTimeout(r, 4000))]); if (!done) letter.late = all1.then(() => L.map(x => ({ uid: x.id, face: full(pictures(x).face || '') }))); } } catch (e) { /* 先用矢量的 */ }
     const pic = new Map(all.map(x => [x, pictures(x)])); for (let i = 0; i < 25 && all.some(x => late(pic.get(x).face) || late(pic.get(x).art)); i++) { await new Promise(r => setTimeout(r, 80)); for (const x of all) if (late(pic.get(x).face) || late(pic.get(x).art)) pic.set(x, pictures(x)); }
     const gens = []; sides.forEach((L, side) => L.forEach((x, i) => {
       if (!(x.troops > 0)) return; const born = x.born || 0, p = pic.get(x), n = names(x.name); if (P && P.ensure) P.ensure(x);
@@ -40,7 +40,7 @@
         xp: x.exp | 0, bow: SG.Skills4 ? SG.Skills4.who(x).troop : '', r: SG.Skills4 && x.faction === g.player ? SG.Skills4.page(x).r : P && P.ranks ? P.ranks(x) : null, fill: x.faction !== g.player, learn: SG.Mods && SG.Mods.exp ? SG.Mods.exp(x, 1000) / 1000 : 1, face: full(late(p.face) ? '' : p.face), art: full(late(p.art) ? '' : p.art), lead: i === 0, ruler: g.isRuler(x) });
     }));
     let set = 'c', level = 2; try { const CL = SG.CityLayout, x = CL.ctxFor(g, c, { coastal: false, river: false }); set = SG.PaintCityView.setOf(x); level = clamp(CL.cityLevel(CL.stages(x)), 1, 4); } catch (e) { /* 汉式城池 */ }
-    const at = sum(s.atk, x => x.troops), days = s.atkFood / Math.max(1, at / SG.Balance.BattleFoodPerTroops), side = f => (f >= 0 ? names(g.factions[f].name) : { zh: '守军', en: 'The garrison' });
+    const at = sum(s.atk, x => x.troops), days = s.atkFood / Math.max(1, at / SG.Balance.BattleFoodPerTroops), side = f => (f >= 0 ? Object.assign(names(g.factions[f].name), { sign: SG.PaintMap && SG.PaintMap.charOf ? SG.PaintMap.charOf(g.factions[f], g) : g.factions[f].name[0] }) : { zh: '守军', en: 'The garrison', sign: '' });
     return { no: 1, scene: s.open ? 'field' : me === 1 ? 'defend' : 'storm', me, men, set, level, season: ((g.month - 1) / 3 | 0) % 4, city: Object.assign(names(c.name), { def: SG.cityDefense(c) }), sides: [side(s.attacker), side(s.defender)], gens, food: Math.round(days * DAY), how: !BattleRT.seen() };
   }
 
@@ -65,8 +65,8 @@
   function shut() { const b = box; if (!b) return; box = null; removeEventListener('message', b.on); b.el.classList.remove('is-on'); setTimeout(() => { b.f.src = 'about:blank'; b.el.remove(); }, 450); }
   function fight(L) {
     return new Promise((ok, no) => {
-      const b = open(); let ready = 0, sent = 0, t = setTimeout(() => fail('timeout'), 45000); const fail = w => { clearTimeout(t); shut(); no(new Error('battle: ' + w)); };
-      b.say = m => { if (m.hello && !sent) { sent = 1; b.f.contentWindow.postMessage({ sgSpec: L }, '*'); } if (m.ready) { ready = 1; clearTimeout(t); b.f.focus(); try { b.f.contentWindow.focus(); } catch (e) { /* 另一来源 */ } } if (m.err) { if (!ready) fail(m.err); else console.warn('battle: ' + m.err); } if (m.over) { clearTimeout(t); shut(); ok(m); } };
+      const b = open(); let ready = 0, sent = 0, up; b.ready = new Promise(r => { up = r; }); let t = setTimeout(() => fail('timeout'), 60000); const fail = w => { clearTimeout(t); shut(); no(new Error('battle: ' + w)); };
+      b.say = m => { if (m.hello && !sent) { sent = 1; clearTimeout(t); t = setTimeout(() => fail('timeout'), 120000); b.f.contentWindow.postMessage({ sgSpec: L }, '*'); } if (m.ready) { ready = 1; up(); clearTimeout(t); b.f.focus(); try { b.f.contentWindow.focus(); } catch (e) { /* 另一来源 */ } } if (m.err) { if (!ready) fail(m.err); else console.warn('battle: ' + m.err); } if (m.over) { clearTimeout(t); shut(); ok(m); } };
       for (const m of b.inbox.splice(0)) b.say(m);
     });
   }
@@ -82,8 +82,8 @@
     seen() { try { return localStorage.getItem('sg-rt-seen') === '1'; } catch (e) { return false; } },
     warm() { if (this.on) try { open(); } catch (e) { /* 到时再开 */ } }, cool() { if (box && !box.say) shut(); },
     async run(s, playerSide) {
-      const S = SG.Sfx, html = document.documentElement, was = S ? S.musicOn : false; const L = await letter(s, playerSide), b = open(); html.classList.add('sg-in-battle'); void b.el.offsetWidth; b.el.classList.add('is-on'); if (SG.Game) SG.Game.hold = 1; if (S && was) S.setMusic(false);
-      let o; try { o = await fight(L); try { localStorage.setItem('sg-rt-seen', '1'); } catch (e) { /* 无存储 */ } } finally { if (SG.Game) SG.Game.hold = 0; html.classList.remove('sg-in-battle'); if (S && was) S.setMusic(true); window.focus(); }
+      const S = SG.Sfx, html = document.documentElement, was = S ? S.musicOn : false; const L = await letter(s, playerSide), late1 = letter.late, b = open(); html.classList.add('sg-in-battle'); void b.el.offsetWidth; b.el.classList.add('is-on'); if (SG.Game) SG.Game.hold = 1; if (S && was) S.setMusic(false);
+      let o; try { const going = fight(L); if (late1) late1.then(F => { if (box === b) (b.ready || Promise.resolve()).then(() => b.f.contentWindow && b.f.contentWindow.postMessage({ sgFaces: F }, '*')); }).catch(() => 0); o = await going; try { localStorage.setItem('sg-rt-seen', '1'); } catch (e) { /* 无存储 */ } } finally { if (SG.Game) SG.Game.hold = 0; html.classList.remove('sg-in-battle'); if (S && was) S.setMusic(true); window.focus(); }
       return settle(s, o);
     },
   };

@@ -222,10 +222,13 @@ What went wrong once must not come back. Each rule: what holds, why, and what ch
 
 ## The battle inside the real game (real.js, calling.js)
 
-126. **The battle knows only its letter.** The game sends plain data (who, how many, how strong, which city), the battle answers with plain data (who is left, who fell, what they learned). Neither reaches into the other; if the battle page does not open within 45 seconds the computer decides the fight as before. *Check:* `node tests/battle-rt.js`.
+126. **The battle knows only its letter.** The game sends plain data (who, how many, how strong, which city), the battle answers with plain data (who is left, who fell, what they learned). Neither reaches into the other; if the battle page does not open in time the computer decides the fight as before. *Check:* `node tests/battle-rt.js`.
 127. **One table for levels and skills.** calling.js is loaded by the battle and copied into the game (`node tools/battle-page.js`, run it after every change to a skill). The same person has the same four skills on the sheet and in the field, whatever arms his troops carry now. *Check:* `node tests/battle-rt.js`, all people of all scenarios.
 128. **One soldier stands for as many men as the biggest troop needs** (at most ten soldiers a troop). The report and the counters speak of men, never of soldiers.
 129. **Nobody storms a wall on horseback.** If hardly anyone came on foot, riders get off (then archers take up spears) until two in five can carry a ram and a ladder. Armies in the game are mixed at random; every combination must be able to fight. *Check:* `ARMS=horse,bow node check/real.js 8 0 storm 1`.
 130. **Plans must bear empty rows.** No climbers, no archers, one general: every list of a plan may be empty.
 131. **Measure balance with twins.** Two armies made at random differ so much that 24 battles say nothing. `EQ=1 node check/real.js 16 0 storm 4` lets each army fight its own mirror image.
 132. **What is not shown must still have its picture.** Aims, faces and icons that a scene leaves out (relief, difficulty, "another battle") are left out by the scene, not hidden by deleting functions others call.
+133. **Names come from the letter.** The lord's family name on every banner (written as the flags on the map write it), the city's own name on the board over the gate; nothing painted into a texture may name a person or a place that is not there.
+134. **The numbers on the screen are the numbers of the game.** The counters start on the men the letter sent, not on soldiers times a thousand; a soldier who stands for fewer men is born with fewer and cannot be healed beyond them.
+135. **Slow pictures never hold up a battle, and never stay blank.** Faces still being painted when the battle opens are sent after it and put in place.
