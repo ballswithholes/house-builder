@@ -37,6 +37,10 @@ module.exports = [
   { n: 'arc', tone: 'jade', men: [0, 1, 2, 3, 4, 5, 6].map(i => { const a = (i / 6 - 0.5) * PI * 0.98; return { m: i % 2 ? 'rspear' : 'rshield', k: i % 4, p: [Math.sin(a) * 0.92, -Math.cos(a) * 0.80], yaw: -a, g: 1 }; }).concat([{ m: 'spear', p: [0, 0.62], yaw: F, clip: 'a1', t: 0.3 }]), cam: { t: [0, 0.22, -0.06], yaw: 0, pit: 0.62, d: 4.3, fov: 27 } },
   { n: 'auto', tone: 'jade', men: [{ m: 'zhangliao', p: [0, 0], yaw: F + 0.5, clip: 'cheer', t: 0.30, shout: 0.7 }], cam: { t: [-0.04, 0.86, 0], yaw: 0, pit: 0.02, d: 2.9, fov: 27 } },
   { n: 'drum', tone: 'red', drum: [0.10, -0.10, 0.42], men: [{ m: 'rshield', p: [-0.30, 0.28], yaw: F + 0.7, clip: 'a1', t: 0.2, shout: 1 }], cam: { t: [0.02, 0.42, 0], yaw: 0, pit: 0.06, d: 1.75, fov: 27 } },
-  { n: 'relief', tone: 'blue', men: [{ m: 'rhorse', p: [0, -0.5], yaw: F + 0.45, v: 8, ph: 0.12 }, { m: 'rhorse', k: 1, p: [-0.86, 0.35], yaw: F + 0.45, v: 8, ph: 0.4 }, { m: 'rhorse', k: 2, p: [0.72, 0.5], yaw: F + 0.45, v: 8, ph: 0.7 }], cam: { t: [-0.08, 0.72, 0], yaw: 0, pit: 0.05, d: 3.9, fov: 27 } }
+  { n: 'relief', tone: 'blue', men: [{ m: 'rhorse', p: [0, -0.5], yaw: F + 0.45, v: 8, ph: 0.12 }, { m: 'rhorse', k: 1, p: [-0.86, 0.35], yaw: F + 0.45, v: 8, ph: 0.4 }, { m: 'rhorse', k: 2, p: [0.72, 0.5], yaw: F + 0.45, v: 8, ph: 0.7 }], cam: { t: [-0.08, 0.72, 0], yaw: 0, pit: 0.05, d: 3.9, fov: 27 } },
+  // the open field (SCENE=field node run.js ...)
+  { n: 'village', tone: 'amber', bg: 1, soft: 0.4, at: [0, 11.6], men: [], cam: { t: [2.1, 0.85, -1.2], yaw: 2.25, pit: 0.24, d: 5.4, fov: 27 } },
+  { n: 'camp', tone: 'red', bg: 1, soft: 0.4, at: [21.2, -0.6], men: [], cam: { t: [2.5, 1.25, -0.1], yaw: 1.05, pit: 0.16, d: 9.0, fov: 27 } },
+  { n: 'keep', tone: 'blue', bg: 1, soft: 0.4, at: [-21.2, -0.6], men: [], cam: { t: [-2.5, 1.25, -0.1], yaw: -1.05, pit: 0.16, d: 9.0, fov: 27 } }
 ];
 for (const [f, deg] of [['line', 0.62], ['column', 0.62], ['wedge', 0.62], ['square', 0.62], ['ring', 0.62]]) module.exports.push({ n: 'f-' + f, tone: 'blue', form: f });
