@@ -437,9 +437,11 @@
   const facHas = (f, id) => G().cities.some(c => c.owner === f && hasProject(c, id));
   function projFx(c, key) { if (!c || !c.eng || !sub('projects')) return 0; let v = 0; const P = PROJ(); for (const id of c.eng.done) { const p = P[id]; if (p && typeof p.fx[key] === 'number') v += p.fx[key]; } return v; }
   function nextHarvestIdx() { const g = G(), H = B().HarvestMonth; return (g.month <= H ? g.year : g.year + 1) * 12 + H + 1; }
+  const GW = () => !!(SG.Growth && SG.Growth.orderTarget && SG.Growth.on());   // 治世（js/growth-city.js）
   function orderTarget(c) {
     if (c.owner < 0) return CFG.order.targetEmpty;
     const O = CFG.order;
+    if (GW()) return clamp(SG.Growth.orderTarget(c) + buffSum(c, 'orderTarget') + projFx(c, 'orderTarget'), 0, O.targetHi);
     let t = O.base + virtueOf(c.owner) / O.virtueDiv + buffSum(c, 'orderTarget') + projFx(c, 'orderTarget');
     const a = adminOf(c);
     if (a && a.pol >= O.govPol) t += O.govAdd;
@@ -2535,7 +2537,7 @@
       if (c.owner < 0) continue;
       const E = c.eng;
       // 民心向目标移动（+2 / −1）
-      if (onOrder) { const t = orderTarget(c); c.order = c.order < t ? Math.min(Math.round(t), c.order + CFG.order.up) : c.order > t ? c.order - CFG.order.down : c.order; }
+      if (onOrder && GW()) c.order = SG.Growth.orderStep(c, orderTarget(c)); else if (onOrder) { const t = orderTarget(c); c.order = c.order < t ? Math.min(Math.round(t), c.order + CFG.order.up) : c.order > t ? c.order - CFG.order.down : c.order; }
       if (E.buffs.length) E.buffs = E.buffs.filter(b => b.until > g.monthIndex + 1);
       // 疫病蔓延（祠庙之城不受）
       if (E.flags.plague > g.monthIndex) for (const j of c.links) {

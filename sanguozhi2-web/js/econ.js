@@ -168,6 +168,9 @@
         const order = ov !== undefined ? orderTerm(ov) : 0;
         const pct = clamp(titleCity + nat + item + project + pact + order + trait + strain, CAPS.incomeLo, CAPS.incomeHi);
         const ev = Math.max(CAPS.eventIncomeFloor, z(P.eventIncome, c));
+        // 治世（js/growth-city.js）：底税、太守、市场、民心、国大难治另算；旧有加成照旧上限
+        const Gw = SGx.Growth;
+        if (Gw && Gw.cityGold && c.gr && c.owner >= 0 && Gw.on()) { const x = Gw.cityGold(c, clamp(titleCity + nat + item + project + pact + trait + strain, CAPS.incomeLo, CAPS.incomeHi), ev); return { b: x.b, pct: x.pct, ev, gold: x.gold, mods: { title: titleCity + nat, gear: item, project, pact, order: x.parts.order, events: ev, trait, strain, market: x.parts.market + x.parts.house, gov: x.parts.gov, over: x.parts.over } }; }
         const gold = M.roundToInt(b * (1 + pct) * (1 + ev));
         return { b, pct, ev, gold, mods: { title: titleCity + nat, gear: item, project, pact, order, events: ev, trait, strain } };
       },
@@ -181,7 +184,8 @@
         const ov = rep(P.order, c);
         const order = ov !== undefined ? orderTerm(ov) : 0;
         const pct = clamp(title + item + project + events + order + trait, CAPS.harvestLo, CAPS.harvestHi);
-        return { h0, rollRaw: roll, pct, h: M.roundToInt(h0 * (1 + pct)), mods: { title, gear: item, project, events, order, trait } };
+        const Gw = SGx.Growth, gk = Gw && Gw.harvestK && c.gr && c.owner >= 0 && Gw.on() ? Gw.harvestK(c) : 1;
+        return { h0, rollRaw: roll, pct, h: M.roundToInt(h0 * (1 + pct) * gk), mods: { title, gear: item, project, events, order, trait } };
       },
       // 征兵 troops per gold (§4.4): gear of the recruiter or of the administrator (the larger), title of the administrator, projects
       troopsPerGold(c, g) {

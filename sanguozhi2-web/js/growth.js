@@ -92,6 +92,8 @@
     try { if (L) st = L.stages(L.ctxFor(g, c), null, true); } catch (e) { st = null; }
     const b = BUILDS.map(k => { if (k === 'port' && !w) return 0; const s = st ? Math.max(0, st[STAGE[k]]) : 1; return old ? (k === 'camp' ? 1 + (s >> 1) : s + 1) : 1 + (s >> 1); });
     if (!old) while (usedOf(b) > roomOf(c, b) - 1) { let low = -1, v = 9; BUILDS.forEach((k, i) => { if (k === 'house' || b[i] < 2) return; const q = b[i] * 10 + info(c).apt[GROUP[k]]; if (low < 0 || q < v) { low = i; v = q; } }); if (low < 0) break; b[low]--; }
+    // 画面上的样子不因此变矮：z = 开局的阶 − （等级 − 1），画的阶 = 等级 − 1 + z
+    b.z = BUILDS.map((k, i) => (old || k === 'camp' ? 0 : Math.max(0, (st ? Math.max(0, st[STAGE[k]]) : 0) - Math.max(0, b[i] - 1)))).join('');
     return b;
   }
   const usedOf = b => { let s = 0; for (let i = 0; i < 8; i++) s += Math.max(0, b[i] - 1); return s; };
@@ -138,7 +140,7 @@
   }
   function newFac() { return { step: 3, nat: 'mixed', gold: 0, food: 0, tre: 1 }; }
   function newCityState(g, c, old) {
-    const gr = { b: firstLevels(g, c, old), m: {}, st: N.trade.start };
+    const b = firstLevels(g, c, old), gr = { b, z: b.z, m: {}, st: N.trade.start }; delete b.z;
     c.gr = gr;
     const o = matOut(c), k = old ? 12 : 6;
     for (const m in o) gr.m[m] = Math.round(Math.min(Growth.storeRoom(c), o[m] * k));
@@ -176,7 +178,8 @@
     const A = SG.StrategyAI;
     A.on('snapshot', ctx => sweep(ctx.g), { owner: 'growth', when: on, order: 1 });
     A.on('income', ctx => matMonth(ctx.g, ctx), { owner: 'growth', when: on, order: 20 });
-    Growth.parts.forEach(p => p.install && p.install(A));
+    Growth.reinstall();
   };
+  Growth.reinstall = () => { if (Growth.installed) Growth.parts.forEach(p => { if (!p._in && p.install) { p._in = true; p.install(SG.StrategyAI); } }); };
   Growth.install();
 })();

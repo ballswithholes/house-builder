@@ -133,8 +133,11 @@
   // 两城之间是否为海路（剧本 SeaLinks；地图据此画航线、行军沿航线前进）
   SG.linkIsSea = function (a, b) { const g = SG.G; return !!(g && g.seaLinks && g.seaLinks.has(Math.min(a, b) + '-' + Math.max(a, b))); };
   // 第四版：+ 提供者 cityDef（TITLES 驻军 garrison、ENGAGEMENT 城墙 / 地震；无提供者时为 0）
-  SG.cityDefense = function (c) { const d = 20 + M.idiv(c.town, 12); return SG.Mods ? d + SG.Mods.cityDefBonus(c) : d; };
-  SG.maxTroops = function (g) { return Balance.GeneralTroopBase + g.war * Balance.GeneralTroopPerWar; };
+  SG.cityDefense = function (c) { const k = SG.Growth && SG.Growth.wallK && SG.Growth.on() ? SG.Growth.wallK(c) : 1, d = Math.round((20 + M.idiv(c.town, 12)) * k); return SG.Mods ? d + SG.Mods.cityDefBonus(c) : d; };
+  // 治世：任文职者只带三成半的兵（已有的兵不散，只是不再补）
+  SG.maxTroops = function (g) { const m = Balance.GeneralTroopBase + g.war * Balance.GeneralTroopPerWar; return SG.Growth && SG.Growth.job && g.faction >= 0 && SG.Growth.on() && SG.Growth.job(g) !== 'gen' ? Math.round(m * SG.Growth.N.army.civil / 100) * 100 : m; };
+  // 不能再下令的原因（null = 可以）：治世看有没有还没行动的武将，否则看令牌
+  SG.noHands = function () { const g = SG.G; if (SG.Growth && SG.Growth.hands && SG.Growth.on()) return SG.Growth.hands(g.player).length ? null : '本月已没有空闲的武将——点「结束本月」进入下个月。'; return g.tokens > 0 ? null : '本月令牌已用完——点「结束本月」进入下个月。'; };
   // 一国的金、粮：治世（js/growth.js）开着时在国库，否则是各城之和
   const realmOf = f => (SG.Growth && SG.Growth.on() ? SG.Growth.fac(f) : null);
   SG.goldOf = function (f) { const r = realmOf(f); if (r) return r.gold; let s = 0; for (const c of SG.G.cities) if (c.owner === f) s += c.gold; return s; };
@@ -803,7 +806,13 @@
 
   // 战略指令（玩家与电脑共用）
   const costOn = () => !!(SG.Cost && SG.Growth && SG.Growth.on());
+  // 治世：差事要一位还没行动的武将，办完这个月就不能再动；各有花费
+  const GWon = () => !!(SG.Growth && SG.Growth.busy && SG.Growth.on());
+  const take = g => { if (g && GWon()) g.moved = true; };
+  const COSTS = { search: 15, hire: 60, drill: 40, drillFood: 100, talk: 100 };
+  const charge = (c, n) => { if (!GWon()) return true; if (c.gold < n) return false; c.gold -= n; return true; };
   const Commands = {
+    COSTS,
     searchFound: null,
     // 第四版：最近一条指令的结果记录（DOMESTIC-FX §3.2；INTEGRATION §4.7 的 Econ 字段）
     lastResult: null,
@@ -829,6 +838,7 @@
       const before = c[key];
       c[key] = Math.min(Balance.StatMax, before + r.gain);
       const gain = c[key] - before;
+      take(g);
       finish('develop', c, g, { ok: true, kind: key, roll, before, after: c[key], gain, cost: Balance.DevelopCost, g0: r.g0, pct: r.pct, mods: r.mods });
       const n = Commands.devName(kind);
       return `${g.name}主持${n}开发，${n} +${gain}。`;
@@ -916,15 +926,20 @@
     },
     trainCity(c) {
       let gens = 0;
-      for (const o of G().officersIn(c)) if (o.troops > 0 && o.training < 100) { Commands.train(o); gens++; }
+      const offs = G().officersIn(c), was = offs.map(o => o.moved), lead = GWon() ? offs.filter(o => !o.moved).sort((a, b) => b.war - a.war)[0] : null;
+      if (GWon() && (!lead || !charge(c, COSTS.drill))) return { gens: 0, text: lead ? '金不足，无法操练。' : '城中没有空闲的武将可主持操练。' };
+      if (GWon()) c.food = Math.max(0, c.food - COSTS.drillFood);
+      for (const o of offs) if (o.troops > 0 && o.training < 100) { Commands.train(o, true); gens++; }
+      if (GWon()) { offs.forEach((o, i) => { o.moved = was[i]; }); lead.moved = true; }
       return { gens, text: gens ? `${c.name}全城操练：${gens} 支部队训练度提高。` : '城中没有需要操练的部队。' };
     },
 
     // ---------------------------------------------------------- 训练 --
-    train(g) {
+    train(g, all) {
       const c = G().cities[g.city];
       if (g.troops <= 0) { finish('train', c, g, { ok: false, reason: 'troops' }); return g.name + '麾下无兵，无法训练。'; }
       const before = g.training;
+      if (!all) take(g);
       const roll = R(0, 4);
       g.training = Math.min(100, g.training + econ().trainGain(g, roll, c));
       const tm = econ().trainMods(g, c);
@@ -936,6 +951,7 @@
     // ---------------------------------------------------------- 搜索 --
     search(c, g) {
       Commands.searchFound = null;
+      take(g); if (!charge(c, COSTS.search)) { finish('search', c, g, { ok: false, outcome: 'none', value: 0, p: 0, reason: 'gold' }); return '金不足，无法派人寻访。'; }
       const hidden = G().generals.filter(x => x.city === c.id && x.hidden && SG.isFree(x));
       const p = econ().searchP(c, g);
       const mods = econ().searchMods(c, g);
@@ -970,6 +986,7 @@
       const via = opts.via || (target.faction >= 0 ? 'captive' : Commands.searchFound === target ? 'search' : 'hire');
       const cityObj = G().cities[city] || null;
       const mods = econ().hireMods(target, recruiter, opts.promise);
+      if (via === 'hire' && recruiter && cityObj && cityObj.owner === faction) { take(recruiter); if (!charge(cityObj, COSTS.hire)) { finish('hire', cityObj, recruiter, { ok: false, p, target: target.id, via, mods, reason: 'gold' }); return false; } }
       const at = G().placeFor(faction, city);   // 本城住满则安置到最近的有空位的城；处处都满便登用不得
       if (!at) { finish('hire', cityObj, recruiter, { ok: false, p, target: target.id, via, mods, reason: 'full' }); return false; }
       if (SG.Random.value() > p) { finish('hire', cityObj, recruiter, { ok: false, p, target: target.id, via, mods }); return false; }
@@ -1084,7 +1101,7 @@
     allyChance(f, target, gift, envoy) { return econ().allyP(f, target, gift, envoy || null); },
     ally(from, f, target, gift, envoy) {
       gift = Math.min(gift, from.gold);
-      from.gold -= gift;
+      from.gold -= gift; take(envoy);
       const p = Commands.allyChance(f, target, gift, envoy);
       const rec = { gift, target, p, targetCities: G().cityCount(target), ourCities: G().cityCount(f), envoy: envoy ? envoy.id : null, mods: econ().allyMods(f, target, envoy || null) };
       if (SG.Random.value() < p) {
@@ -1098,7 +1115,7 @@
     },
 
     discord(agent, target) {
-      const c = G().cities[agent.city];
+      const c = G().cities[agent.city]; take(agent);
       if (G().isRuler(target)) { finish('discord', c, agent, { ok: false, target: target.id, d: 0, loyaltyAfter: target.loyalty, p: 0, reason: 'ruler' }); return '离间君主是不可能的。'; }
       const p = econ().discordP(agent, target);
       const mods = econ().discordMods(agent, target);
@@ -1112,7 +1129,7 @@
 
     persuadeChance(agent, target, f) { return econ().persuadeP(agent, target, f); },
     persuade(agent, target, f) {
-      const c0 = G().cities[agent.city];
+      const c0 = G().cities[agent.city]; take(agent);
       const p = Commands.persuadeChance(agent, target, f);
       const mods = econ().persuadeMods(agent, target);
       if (SG.Random.value() > p) { finish('persuade', c0, agent, { ok: false, target: target.id, surrendered: false, p, mods }); return `${target.name}拒绝了劝诱。`; }

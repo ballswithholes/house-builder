@@ -241,6 +241,8 @@
     const b = BY_ID[id];
     if (!b) throw new Error('SG.CityLayout.stageOf: unknown building ' + id);
     if (b.only && !b.only(ctx)) return -1;
+    // 治世：九座建筑的阶 = 所建的等级 − 1（js/growth-city.js）
+    if (SG.Growth && SG.Growth.drawnStage && !ctx.local && ctx.c.gr && SG.Growth.on()) { const v = SG.Growth.drawnStage(id, ctx.c); if (v !== undefined) return v; }
     // 五座核心建筑：规则表（城级与 ENGAGEMENT、ITEMS 同数）。城防被外部改写（测试）时走本地门槛。
     if (b.core && SG.Econ && SG.Econ.stageOf && CL() && !ctx.local) return SG.Econ.stageOf(id, ctx.c, prev !== undefined && prev >= 0 ? prev : undefined);
     const t = b.t();

@@ -416,7 +416,8 @@
       };
       // 0 各势力本月总收入（乘成之前，钱袋按它的 22 % 计）
       for (const f of g.factions) ctx.gross[f.id] = 0;
-      for (const c of g.cities) if (c.owner >= 0) ctx.gross[c.owner] += c.industry * Balance.GoldPerIndustry + c.town * Balance.GoldPerTown;
+      const gwB = SG.Growth && SG.Growth.taxBase && SG.Growth.on() ? SG.Growth.taxBase : null;
+      for (const c of g.cities) if (c.owner >= 0) ctx.gross[c.owner] += gwB ? gwB(c) : c.industry * Balance.GoldPerIndustry + c.town * Balance.GoldPerTown;
       runPhase('snapshot', ctx);
       // 1 收入、秋收、俸禄、军粮、金 < 0、人口
       StrategyAI.phaseIncome(g, ctx);
@@ -937,8 +938,9 @@
   }
 
   function planFaction(f, playerBattles, news) {
-    const g = G();
-    let tokens = g.tokensFor(f);
+    const g = G(), GW = SG.Growth && SG.Growth.hands && SG.Growth.on() ? SG.Growth : null;   // 治世：官职与建筑先办，军令 = 旧数 + 1，不超过还没行动的武将
+    if (GW && SG.GrowthAI) SG.GrowthAI.month(f);
+    let tokens = GW ? Math.min(g.tokensFor(f) + 1, GW.hands(f).length) : g.tokensFor(f);
     if (tokens <= 0) return;
     const St = AI.stats;
     const fa = g.factions[f];
@@ -1203,9 +1205,10 @@
       if (tokens <= 0) break;
       const list = offs(c);
       if (!list.length) continue;
-      const gov = c.governor >= 0 && list.some(o => o.id === c.governor) ? g.generals[c.governor] : list[0];
+      if (GW && !list.some(o => !o.moved)) continue;
+      const gov = GW ? list.filter(o => !o.moved).sort((a, b) => (GW.job(a) === 'gen' ? 0 : 1) - (GW.job(b) === 'gen' ? 0 : 1) || b.intel - a.intel)[0] : c.governor >= 0 && list.some(o => o.id === c.governor) ? g.generals[c.governor] : list[0];
       const free = g.placeFor(f, c.id) ? Seq.first(g.freeFoundIn(c.id)) : null;
-      if (free != null) { const tk = x => x.intel + (SG.Traits && SG.Traits.has(x, '辩才') ? 15 : 0); const best = list.slice().sort((a, b) => tk(b) - tk(a))[0]; if (Commands.hire(free, best, f, c.id)) { St.hires++; reindex(); } spend(false); continue; }
+      if (free != null) { const tk = x => x.intel + (SG.Traits && SG.Traits.has(x, '辩才') ? 15 : 0); const best = list.filter(o => !GW || !o.moved).sort((a, b) => tk(b) - tk(a))[0]; if (Commands.hire(free, best, f, c.id)) { St.hires++; reindex(); } spend(false); continue; }
       const low = list.filter(o => !g.isRuler(o) && o.loyalty < AI.rewardBelow).sort((a, b) => a.loyalty - b.loyalty)[0];
       if (low && canPay(c, Balance.RewardGold) && (low.loyalty < 45 + (SG.Tension && SG.Tension.rewardBoost ? SG.Tension.rewardBoost(c) : 0) || low.war + low.intel + low.pol >= 170)) { Commands.reward(c, low); spare -= Balance.RewardGold; St.rewards++; spend(false); continue; }
       if (SG.Random.value() < aiSearchP(c, f) && g.generals.some(x => x.city === c.id && x.hidden && SG.isFree(x))) {
@@ -1283,7 +1286,7 @@
       const order = my.map(c => {
         const list = offs(c);
         let pol = 0, who = null;
-        for (const o of list) if (o.pol > pol) { pol = o.pol; who = o; }
+        for (const o of list) if (o.pol > pol && !(GW && (o.moved || GW.job(o) !== 'gen'))) { pol = o.pol; who = o; }
         return { c, who, pol, front: isFront(c) };
       }).filter(x => x.who).sort((a, b) => (b.pol + (b.front ? 0 : 15)) - (a.pol + (a.front ? 0 : 15)));
       let guard = 0;
@@ -1294,9 +1297,9 @@
           const c = x.c;
           // 前线：有令牌先练兵
           if (x.front && (guard === 1)) {
-            if (offs(c).some(o => o.troops > 800 && o.training < AI.trainBelow)) { Commands.trainCity(c); St.trains++; spend(false); did = true; continue; }
+            if (offs(c).some(o => o.troops > 800 && o.training < AI.trainBelow) && !(GW && !offs(c).some(o => !o.moved))) { Commands.trainCity(c); St.trains++; spend(false); did = true; continue; }
           }
-          if (!canPay(c, Balance.DevelopCost)) continue;
+          if (!canPay(c, Balance.DevelopCost) || (GW && (!x.who || x.who.moved))) continue;
           const cap = Balance.StatMax;
           let k;
           if (fm < 14 && c.land < cap) k = DevKind.Land;
