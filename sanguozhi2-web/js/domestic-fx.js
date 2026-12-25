@@ -2198,6 +2198,7 @@ html.sg-short .dfx-skiphint, .dfx-root.is-phone .dfx-skiphint { display: none; }
     const g = G();
     if (!g || res.f !== g.player || g.player < 0 || AUTO_SKIP[cmd]) return;
     if (Fx.mute && Fx.mute[cmd]) return;          // 调用方自己演（如登用结果的大场面 UI.recruitFx）
+    if (cmd === 'recruit' && SG.Growth && SG.Growth.on()) return;   // 治世：在整军页、常令里征兵，窗口自己有回话，不再盖一幕
     if (inMonthEnd) { (monthMoments = monthMoments || []).push(res); return; }
     pend.push(res);
     if (!pendTimer) pendTimer = setTimeout(flushPending, 0);

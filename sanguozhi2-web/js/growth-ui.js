@@ -49,6 +49,7 @@
   }
   function bump(btn) { try { if (!(SG.Motion && SG.Motion.reduced)) btn.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.05)' }, { transform: 'scale(1)' }], { duration: 260 }); } catch (e) { /* 无动画 */ } }
 
+  const tipRep = b => SG.UI.tip(b, '变成常令：每月自己办，留底的金粮不动用。再点一次撤去。');
   // onDone(res, p)：付清之后；doors：{ smith() , market() } 缺铺子 / 缺金时的去处
   function costPanel(parent, bill, o) {
     o = o || {}; parent.textContent = '';
@@ -71,6 +72,7 @@
     const say = el('div', 'gr-cost-say', null, box); say.setAttribute('aria-live', 'polite');
     const rows = el('div', 'gr-rows', null, box), ways = el('div', 'gr-ways', null, box), foot = el('div', 'gr-cost-foot', null, box), info = el('div', 'gr-cost-info', null, foot);
     const go = SG.UI.button(foot, '', confirm, { kind: 'seal' }); go.classList.add('gr-go');
+    const rep = el('button', 'gr-rep', ic('month', 26) + '<span>每月照办</span>', foot); rep.type = 'button'; tipRep(rep); rep.addEventListener('click', () => { const R = SG.GrowthMonth && SG.GrowthMonth.repeat(bill, q); if (!R) return; if (R.on) SG.GrowthOrders.remove(G().player, R.has.id); else { const z = SG.GrowthOrders.add(G().player, R.spec); if (!z.ok) { SG.UI.deny(rep, z.why); return; } } sfx('ui-stamp'); draw(); });
     function set(v) { q = Math.max(0, Math.min(top, v)); if (slider) slider.set(q); draw(); }
     function step(d) { set(d > 0 && q % st ? Math.ceil(q / st) * st : q + d * st); }
     function draw() {
@@ -86,6 +88,7 @@
         else if (w.k === 'wait') el('span', 'gr-wait', ic('calendar', 22) + '<span>再等 ' + w.months + ' 个月就够</span>', ways);
       }
       go.setLabel((o.label || bill.title || '办理') + (multi && q ? ' <b class="sg-num">' + n0(q) + '</b>' : ''));
+      const R = SG.GrowthMonth && SG.GrowthMonth.repeat(bill, q); rep.hidden = !R || (bill.kind === 'craft' && !q); rep.classList.toggle('is-on', !!(R && R.on)); rep.setAttribute('aria-pressed', R && R.on ? 'true' : 'false');
       go.setEnabled(q > 0 && p.state === 'ok' ? true : q > 0 ? Cost.why(bill, p) || '还办不了' : '先选个数');
     }
     function confirm() {

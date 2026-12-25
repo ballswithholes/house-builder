@@ -76,7 +76,7 @@
  "learning":{"zh":"学府","en":"Seat of learning","main":"acad","kin":"temple","fedBy":["granary","emporium"]},
  "forge":{"zh":"百工","en":"Forge","main":"smith","kin":"camp","fedBy":["harbour","learning"]},
  "stronghold":{"zh":"雄关","en":"Stronghold","main":"wall","kin":"smith","fedBy":["forge","granary"]},
- "harbour":{"zh":"海港","en":"Harbour","main":"port","kin":"market","fedBy":["emporium","forge"]}},
+ "harbour":{"zh":"海港","en":"Harbor","main":"port","kin":"market","fedBy":["emporium","forge"]}},
 "gear":{"slots":{"weapon":{"bar":1,"shaft":1},
  "offhand":{"bar":1,"hide":1},
  "armour":{"bar":2,"hide":1},

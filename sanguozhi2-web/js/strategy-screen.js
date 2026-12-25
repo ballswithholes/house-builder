@@ -352,7 +352,7 @@
         try { if (SG.Clock) SG.Clock.setPhase('day'); } catch (e) { /* 无时钟 */ }
         this.refreshAll();
         await this.itemReveals();
-        if (news.length > 0) await this.sayNews(news);
+        if (SG.GrowthMonth && SG.GrowthMonth.on()) { try { await SG.GrowthMonth.start(news, news.length ? this.pickNews(news) : ''); } catch (e) { console.error(e); } } else if (news.length > 0) await this.sayNews(news);   // 治世：月报（要定夺的才打开）
         if (SG.TitleUI) { try { await SG.TitleUI.flush(); } catch (e) { console.error(e); } }   // 第四版：玩家的晋位仪式（TITLES §9.6）
         if (SG.EngageScreen && SG.EngageScreen.monthStart) { try { await SG.EngageScreen.monthStart(this); } catch (e) { console.error(e); } }   // 第四版 ENGAGEMENT：月初的功业、胜利与事件卡
         // 月初自动记录（设置第 25 行；UI-V4 §6：「自动」档）
