@@ -59,9 +59,11 @@
     marks.call(this, dt); const S = this.S, C = this.cine; let k = 0;
     if (C) { if (!this.menu && !(this.paused && C.t >= C.T)) C.t += dt; const e = C.T + C.w * 0.6; k = ss(0, 0.10, C.t) * (1 - ss(e, e + 0.6, C.t)); const d = max(this.dk || 0, DARK * k); BP.U.uDim.value = d / 0.72; this.C.U.dim.value = d; if (C.t >= C.T && C.ui !== 1) { C.ui = 1; document.body.classList.remove('cine'); } if (C.t > e + 0.6) { for (const i of C.L) this.fig[i].lit = 0; this.cine = null; if (this.hud) for (const [, c] of this.hud.cd || []) c.classList.remove('cast'); } }
     if (this.film || this.menu) return; const fx = this.fx, t = this.t;
+    // many fires at once: fewer flames each
+    let fires = 0; for (const g of S.gens) if (!RT.vs(g.side) && g.sk && this.fig[g.lead] && this.fig[g.lead].hot > 0.03) fires++; const thin = this.load > 1 ? 0.35 : fires > 6 ? 0.6 : 1;
     for (const g of S.gens) {
       if (RT.vs(g.side) || !g.sk) continue; const v = this.fig[g.lead], u = v.u; if (!u) continue; const want = v.lit && C ? 1.55 : hot(S, g) ? 1 : 0; v.hot = v.hot === undefined ? want : v.hot + (want - v.hot) * min(1, dt * 5); if (v.hot < 0.03 || !v.vis || !u.on) continue;
-      const a = v.hot, big = max(0, a - 1) * 1.8, yaw = v.yaw || 0, s = sin(yaw), c = cos(yaw), M = u.mount, n = M ? 16 : 9, rx = M ? 0.30 : 0.27, rz = M ? 0.66 : 0.27, y = v.y + (v.hop || 0), fl = 0.94 + 0.06 * sin(t * 9 + u.i) * sin(t * 5.3);
+      const a = v.hot, big = max(0, a - 1) * 1.8, yaw = v.yaw || 0, s = sin(yaw), c = cos(yaw), M = u.mount, n = ceil((M ? 16 : 9) * thin), rx = M ? 0.30 : 0.27, rz = M ? 0.66 : 0.27, y = v.y + (v.hop || 0), fl = 0.94 + 0.06 * sin(t * 9 + u.i) * sin(t * 5.3);
       fx.now(1, v.x, y + 0.045, v.z, (M ? 3.0 : 2.0) * fl * (1 + big * 0.4), 1, 0.34, 0.05, 0.85 * min(1, a), 0, F.puff, 1, 1, 0.45);
       for (let i = 0; i < n; i++) { const p = t * (1.05 + 0.25 * sin(i * 7.3)) + i * 0.618, m = floor(p), q = p - m, b = (i + 0.35 * sin(m * 3.7 + i)) / n * 2 * PI, w = 1 - 0.15 * q, X = sin(b) * rx * w, Z = cos(b) * rz * w, z = (0.40 + 0.09 * sin(i * 3.3 + m)) * (1 - 0.45 * q) * (1 + big), h = z * 0.42 + q * 0.26 * (1 + big * 1.6), o = min(1, q * 6) * min(1, (1 - q) * 1.8) * min(1, a);
         fx.now(0, v.x + X * c + Z * s, y + h, v.z - X * s + Z * c, z, 1, 0.66 - 0.42 * q, 0.18 - 0.14 * q, o, 0.22 * sin(p * 7 + i), F.flame, 0, 1.5, 0.4);

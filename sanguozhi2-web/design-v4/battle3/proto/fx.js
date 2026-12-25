@@ -48,14 +48,14 @@ void main() { float md = floor( a2.y / 32.0 ), tl = a2.y - md * 32.0; vec2 q = p
       this.strokes = new Map(); this.later = []; this.t = 0;
     }
     // one particle: pos, vel, g (gravity), life, size [from, to], col, a, tile, mode 0 card 1 flat 2 along its way, rot, spin, asp, add, ground(0/1 layer)
-    p(o) { const s = this.sets[o.gnd ? 0 : 1]; if (s.live.length >= s.n) s.live.shift(); o.t = -(o.delay || 0); o.vx = o.vx || 0; o.vy = o.vy || 0; o.vz = o.vz || 0; o.rot = o.rot || 0; s.live.push(o); return o; }
+    p(o) { const s = this.sets[o.gnd ? 0 : 1]; const top = s.cap || s.n; while (s.live.length >= top) s.live.shift(); o.t = -(o.delay || 0); o.vx = o.vx || 0; o.vy = o.vy || 0; o.vz = o.vz || 0; o.rot = o.rot || 0; s.live.push(o); return o; }
     // things that are drawn anew each frame (rings under units, zones)
     now(gnd, x, y, z, size, r, g, b, a, rot, tile, mode, asp, add) { const s = this.sets[gnd ? 0 : 1]; s.now.push([x, y, z, size, r, g, b, a, rot, tile + 32 * mode, asp || 1, add || 0]); }
     at(delay, fn) { this.later.push([this.t + delay, fn]); }
     update(t, dt) {
       this.t += dt; for (let i = this.later.length - 1; i >= 0; i--) if (this.later[i][0] <= this.t) { const f = this.later.splice(i, 1)[0][1]; f(); }
       for (const s of this.sets) {
-        let n = 0; const [A, B, C] = s.at.map(a => a.array), put = (x, y, z, w, r, g, b, a, rot, tl, asp, add) => { if (n >= s.n) return; const k = n++ * 4; A[k] = x; A[k + 1] = y; A[k + 2] = z; A[k + 3] = w; B[k] = r; B[k + 1] = g; B[k + 2] = b; B[k + 3] = a; C[k] = rot; C[k + 1] = tl; C[k + 2] = asp; C[k + 3] = add; };
+        let n = 0; const top = s.cap || s.n, [A, B, C] = s.at.map(a => a.array), put = (x, y, z, w, r, g, b, a, rot, tl, asp, add) => { if (n >= top) return; const k = n++ * 4; A[k] = x; A[k + 1] = y; A[k + 2] = z; A[k + 3] = w; B[k] = r; B[k + 1] = g; B[k + 2] = b; B[k + 3] = a; C[k] = rot; C[k + 1] = tl; C[k + 2] = asp; C[k + 3] = add; };
         for (const q of s.now) put(...q); s.now.length = 0; let w = 0;
         for (const o of s.live) {
           o.t += dt; if (o.t >= o.life) { if (o.end) o.end(o); continue; } s.live[w++] = o; if (o.t < 0) continue; const k = o.t / o.life; let yaw = o.rot, pit = o.add || 0, al = (o.a === undefined ? 1 : o.a) * (o.fade === 'hold' ? 1 - BP.sm(0.7, 1, k) : o.fade === 'in' ? Math.sin(Math.min(1, k * 1.15) * PI * 0.87 + 0.13 * PI) : 1 - k * k);

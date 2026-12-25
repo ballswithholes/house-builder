@@ -178,3 +178,16 @@ What went wrong once must not come back. Each rule: what holds, why, and what ch
 88. **What is lost must be found again.** The damage in the books is exactly the life the other side lost, to the last man. *Check:* `node check/tally.js 4` and `node check/tally.js 2 field`.
 89. **Extra damage and damage kept away belong to the one whose skill caused it,** not to the one who struck or was struck. Of several effects at once each gets its share.
 90. **The report answers with pictures first:** one colour for each kind of deed (struck down, healed, struck harder, kept away, held fast), the picture of the skill with how often it was used, a bar for the whole. Exact numbers and words appear when the pointer rests on them.
+
+## R. Great battles: twenty generals against twenty (`legion.js`, `ink.js`, `check/big.js`)
+91. **Twenty generals a side are the most, everywhere:** at the start, with the reserves, with the drum and in every city. *Check:* `node check/big.js` counts them all the time.
+92. **Four keys instead of twenty.** Generals stand in the bar sorted by troop (shields, horse, spears, bows), one key each; skills work by themselves, and one R releases every ultimate that is ready among those chosen.
+93. **What is right for five is not right for twenty.** Trebuchets and bows add up, a gateway does not get wider. A great siege has its own weights (`RT.BIG.bal`): stronger gate and wall, and shelter for whoever stands behind the battlements. *Learned:* with the small weights the attackers won 12 of 12; stronger blows from the wall changed nothing, shelter did.
+94. **Never the whole garrison.** Three groups of riders and two on foot go out to burn the trebuchets; the rest holds the wall. *Learned:* half of the defenders fell in the open within one minute.
+
+## S. Forty ultimates at once, on a weak machine
+95. **Pictures behind CSS variables must be short addresses,** never the picture itself as text: with a sheet of icons written into the variable every change of a button cost 7 ms. `RT.sheet` makes the short address.
+96. **Write to the page only what changed,** and never ask the page for a size in the middle of writing: `RT.sty`, `RT.cls`, `RT.spot`. Clocks in small pictures move in sixtieths.
+97. **Words in the air are pictures, drawn once.** Numbers are put together from ten figures, names of ultimates are drawn ahead, one a frame. At most 14 names at once: the player's own first, then what is nearest to the middle.
+98. **Far figures have thin bodies** (a third of the triangles; nobody sees it from there), men at rest are looked at every third step as long as nobody walks near them, the fallen keep their pose.
+99. **Too slow? Give up what is seen least, in this order:** sharpness, sparks, the rhythm of far figures; last of all time itself, which then runs a little slower. The picture never freezes. `G.load` 0, 1, 2 says how far it has come.

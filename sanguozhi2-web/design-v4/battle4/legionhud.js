@@ -30,6 +30,8 @@
   };
   // the engineers stand with their engines
   const fresh = H.fresh; H.fresh = function () { fresh.call(this); const E = $('.engs'); if (this.crewT && this.sq && this.sq.length && E) for (const [, c] of this.crewT) E.append(c); };
+  // the bar makes room for the panel on the right
+  const slow = H.slow; H.slow = function () { slow.call(this); if (this.sq && this.sq.length) $('.cards').classList.toggle('tight', $('.right').classList.contains('on')); };
   // nobody may bring more than twenty
   const re = G.reinforce; G.reinforce = function (side) { if (this.S.gens.filter(g => g.side === side && g.sk).length >= RT.MOST) { this.hud.say(L('Twenty generals are the most', '每方最多二十名武将')); return this.S.gens.find(g => g.side === side); } return re.call(this, side); };
 })();
