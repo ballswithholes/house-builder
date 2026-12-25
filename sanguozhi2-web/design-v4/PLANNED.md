@@ -17,6 +17,11 @@ Agreed with the player, not built yet. The order below is the working order; eac
 
 ## 2. New battle screen: 2D turns and 3D real time in one fight
 
+> **Decision (25 December 2026): fighting in turns is shelved.** It is true to the original, but boring. Battles are fought in real time. The mode is kept for later, in case an idea turns up that makes going back and forth between real time and turns seamless *and* fun.
+> - Where it is: `battle4`, switched off by `RT.TURNS` (`game.js`). `index.html?turns=1` brings everything back: the switch, the button on the start screen, the eight-second turns. Both modes run on the same rules (`sim.js`), so whatever is improved in real time is there in turns too.
+> - The real game still fights in turns until the real-time battle replaces it: `js/battle-*.js` stays until then and is then switched off, not deleted.
+> - What a new idea would have to answer: why does the player *want* to stop the clock at that moment, and what can be done then that cannot be done while it runs?
+
 - **First step: a small playable prototype**, before the real screen is built. The same fight, the same Shu officers in living ink, in two versions to compare: (a) full 3D with a camera the player turns freely, (b) a fixed view from above, in the manner of arena and classic real-time strategy games. The player tries both and picks the one that feels better.
 - One battle, two ways to play it. The player can switch at any moment between the painted 2D view with turns and a 3D real-time view played like a real-time strategy or arena game.
 - The switch must be seamless: same units, places, health, morale and facing on both sides, no loading, no jump.

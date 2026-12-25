@@ -7,11 +7,12 @@
   const RT = window.RT, BP = window.BP, { clamp, mix, ease } = BP, PI = Math.PI, FS = RT.FS, wrap = BP.wrap, T = () => BP.FXT, TEAM = [0x2f7fe0, 0xd23c2a], TC = [[0.45, 0.80, 1.0], [1.0, 0.45, 0.34]];
   const HS = 1.18, LEN = { spear: 1.46, lance: 2.09, glaive: 2.09, serpent: 2.04, skypiercer: 1.95, halberd: 1.98, sword: 0.97, dao: 1.0, hatchet: 1.0 };
   RT.TURN = 8; RT.HARD = [0.78, 1.0, 1.25];
+  RT.TURNS = /[?&]turns=1/.test(location.search);   // fighting in turns is shelved, not deleted (design-v4/PLANNED.md): ?turns=1 brings back its switch, its button on the start screen and the eight-second turns
   class Game {
     constructor(cv) {
       RT.game = this;
       this.cv = cv; const R = this.R = BP.renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: !BP.lean, powerPreference: 'high-performance', preserveDrawingBuffer: !!BP.query.get('shot') }); R.outputColorSpace = THREE.LinearSRGBColorSpace; if (window.SG) SG.Gfx = { renderer: R }; this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(36, 1.6, 0.25, 190); BP.U.tN.value = BP.noise(); BP.U.uCamD = { value: 0 };
-      this.c = { x: -20, z: 0.6, yaw: -0.10, pit: 0.80, d: 18, y: 0 }; this.g = Object.assign({}, this.c); this.t = 0; this.q = 1; this.acc = 0; this.speed = 1; this.paused = 1; this.mode = BP.read('rt-mode', 'rt'); this.left = 0; this.sel = new Set(); this.groups = {}; this.shake = 0; this.trail = []; this.size(); addEventListener('resize', () => this.size());
+      this.c = { x: -20, z: 0.6, yaw: -0.10, pit: 0.80, d: 18, y: 0 }; this.g = Object.assign({}, this.c); this.t = 0; this.q = 1; this.acc = 0; this.speed = 1; this.paused = 1; this.mode = RT.TURNS ? BP.read('rt-mode', 'rt') : 'rt'; this.left = 0; this.sel = new Set(); this.groups = {}; this.shake = 0; this.trail = []; this.size(); addEventListener('resize', () => this.size());
     }
     size() { const w = this.w = this.cv.clientWidth || innerWidth, h = this.h = this.cv.clientHeight || innerHeight; this.R.setPixelRatio(clamp(Math.min(window.devicePixelRatio || 1, BP.lean ? 1 : 2) * this.q, 0.55, 2)); this.R.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); BP.U.uRes.value.set(w, h); if (this.ov) { this.dpr = Math.min(window.devicePixelRatio || 1, 2); this.ov.width = w * this.dpr; this.ov.height = h * this.dpr; } }
     async load() {
@@ -187,7 +188,7 @@
     form(f) { const gs = new Set(this.mine().map(i => this.S.units[i].g)); for (const g of gs) this.S.gens[g].form = f; if (gs.size) this.command({ t: 'gather' }); if (this.hud) this.hud.dirty = 1; }
     // Turns: let the next seconds run
     play() { if (this.mode === 'turn') { if (this.left <= 0) { this.left = RT.TURN; this.paused = 0; BP.sfx('drum', 1); if (this.hud) this.hud.turn(); } } else { this.paused = this.paused ? 0 : 1; if (this.hud) this.hud.dirty = 1; } }
-    setMode(m) { this.mode = m; BP.save('rt-mode', m); this.left = 0; this.paused = 0; if (this.hud) { this.hud.dirty = 1; this.hud.turn(); } }
+    setMode(m) { if (RT.TURNS) BP.save('rt-mode', m); else m = 'rt'; this.mode = m; this.left = 0; this.paused = 0; if (this.hud) { this.hud.dirty = 1; this.hud.turn(); } }
   }
   RT.Game = Game;
 })();
