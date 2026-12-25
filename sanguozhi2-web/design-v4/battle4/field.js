@@ -21,15 +21,15 @@
     // 0 grass, 1 wood, 2 slope, 3 stream, 4 bridge
     kind(x, z) { const b = F.bridge; if (abs(x - b.x) < b.w && abs(z - b.z) < b.l) return 4; if (abs(z - F.stream(x)) < F.half(x)) return 3; for (const q of F.woods) if (hypot(x - q[0], (z - q[1]) * 1.15) < q[2] + 0.25 * sin(x * 2.1 + z * 1.7)) return 1; return F.rise(x, z) > 0.12 ? 2 : 0; }
   };
-  RT.FBAL = { soft: 0.72, up: 1.09, down: 0.96, wet: 1.18, leaves: 0.62, ambush: 2, rush: 10, drum: 1.04, burnt: 0.88, rear: 1.3, many: 7, mass: 0.1,   // no wall to rest behind: every blow a little weaker, so that there is time to think; blows downhill, uphill, on men in the stream, arrows into a wood, the first blows out of a hiding place, with the drum, with a burnt camp, from behind; many = so many times more volunteers between great armies; mass = so much of drum and height counts there, where a few percent decide everything
+  RT.FBAL = { ease: +(G0.EASE || 0.98), soft: 0.72, up: 1.09, down: 0.96, wet: 1.18, leaves: 0.62, ambush: 2, rush: 10, drum: 1.04, burnt: 0.88, rear: 1.3, many: 7, mass: 0.1,   // no wall to rest behind: every blow a little weaker, so that there is time to think; blows downhill, uphill, on men in the stream, arrows into a wood, the first blows out of a hiding place, with the drum, with a burnt camp, from behind; many = so many times more volunteers between great armies; mass = so much of drum and height counts there, where a few percent decide everything
     pace: { wet: [0.60, 0.66], wood: [0.86, 0.50] }, climb: 0.26,                                   // how fast on foot, on horseback; what a slope takes
     take: 6, camp: 9, every: 11, folk: 12, heal: 0.022, near: 2.6 };                                // seconds to take a place, a camp; seconds between two companies of volunteers, how many a village has; what a second in camp heals; from where one sees a man in the wood
   // who fights: the same sorts on both sides
   RT.FARMY = [[['guanyu', 'horse', -19.4, -7.4, 'wedge'], ['zhangfei', 'spear', -17.6, -3.4, 'line'], ['liubei', 'shield', -17.6, 1.2, 'line'], ['zhaoyun', 'horse', -19.0, 8.6, 'wedge'], ['huangzhong', 'bow', -19.6, -1.0, 'line']],
     [['xiahoudun', 'horse', 19.4, -7.4, 'wedge'], ['zhangliao', 'spear', 17.6, -3.4, 'line'], ['dianwei', 'shield', 17.6, 1.2, 'line'], ['caocao', 'horse', 19.0, 8.6, 'wedge'], ['simayi', 'bow', 19.6, -1.0, 'line']]];
 
-  // Wei's soldiers are better drilled, Shu's generals are the better fighters: together an even match (node check/field.js)
-  RT.FDRILL = [1, +(G0.DRILL || 1.13)];
+  // drilled alike. (Wei's men used to hit 13 % harder to make up for Shu's generals: right between two computers, but the player stood on the other side of it and lost, node check/newfield.js)
+  RT.FDRILL = [1, +(G0.DRILL || 1)];
   // the reserves: they come in through the own camp, as long as it stands
   RT.FRES = [[[45, 'machao', 'horse', 'wedge'], [95, 'captain', 'shield', 'line']], [[45, 'lubu', 'horse', 'wedge'], [95, 'captain', 'shield', 'line']]];
 
@@ -50,7 +50,7 @@
     if (this.F && sp > 0 && !u.atk) { const B = RT.FBAL, k = soil(this, u.x, u.z); if (k === 3) sp *= B.pace.wet[u.mount]; else if (k === 1) sp *= B.pace.wood[u.mount]; else if (k === 2) { const e = (high(this, u.x + dx * 0.4, u.z + dz * 0.4) - high(this, u.x - dx * 0.1, u.z - dz * 0.1)) * 2; sp *= 1 - cl(e, -0.35, 1) * B.climb; } }
     return move.call(this, u, dx, dz, sp, face); };
   const hurt = P.hurt; P.hurt = function (u, t, d, k, kick, block) {
-    const M = this.F; if (M && d > 0) { const B = RT.FBAL, a = this.units[u.i], kt = soil(this, t.x, t.z), dh = high(this, a ? a.x : u.x, a ? a.z : u.z) - high(this, t.x, t.z); d *= B.soft; const half = RT.big ? B.mass : 1; if (dh > 0.28) d *= 1 + (B.up - 1) * half; else if (dh < -0.28) d *= 1 + (B.down - 1) * half; if (kt === 3) d *= B.wet; if (kt === 1 && k === 'arrow') d *= B.leaves; if (M.places[0].own === u.side) d *= 1 + (B.drum - 1) * half; if (M.burnt[u.side]) d *= B.burnt; if (a && !a.gen) d *= RT.FDRILL[a.side]; if (a && a.amb > this.t) d *= B.ambush; if (a && !FAR[k] && !t.duel) { const x = a.x - t.x, z = a.z - t.z; if (x * sin(t.yaw) + z * cos(t.yaw) < -0.35 * hypot(x, z)) d *= B.rear; } }
+    const M = this.F; if (M && d > 0) { const B = RT.FBAL, a = this.units[u.i], kt = soil(this, t.x, t.z), dh = high(this, a ? a.x : u.x, a ? a.z : u.z) - high(this, t.x, t.z); d *= B.soft; const half = RT.big ? B.mass : 1; if (dh > 0.28) d *= 1 + (B.up - 1) * half; else if (dh < -0.28) d *= 1 + (B.down - 1) * half; if (kt === 3) d *= B.wet; if (kt === 1 && k === 'arrow') d *= B.leaves; if (M.places[0].own === u.side) d *= 1 + (B.drum - 1) * half; if (M.burnt[u.side]) d *= B.burnt; if (a && !a.gen) d *= RT.FDRILL[a.side]; if (a && a.side === this.aiSide && !this.auto[1 - a.side]) d *= B.ease; if (a && a.amb > this.t) d *= B.ambush; if (a && !FAR[k] && !t.duel) { const x = a.x - t.x, z = a.z - t.z; if (x * sin(t.yaw) + z * cos(t.yaw) < -0.35 * hypot(x, z)) d *= B.rear; } }
     return hurt.call(this, u, t, d, k, kick, block); };
 
   // ================================================================ hiding ==

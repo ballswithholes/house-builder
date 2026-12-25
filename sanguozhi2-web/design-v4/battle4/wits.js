@@ -49,11 +49,15 @@
       }
     },
     // nobody looks on while a friend fights beside him: whoever stands idle within reach of the fight goes in, as long as there is room at the enemy
+    // (in the open field the player's men do so too, unless he told them to hold: he has five groups to look after, and nobody understands why his spearmen watch their friends die)
     help(s) {
-      const U = this.units, W = this.W, X = W.wallX, city = !!W.goal, hold = city && W.goal.own === s, can = u => u.on && !u.lay && !u.cl && !u.ride && !u.duel && !(u.down > 0), F = U.filter(u => can(u) && u.side === s && u.at > 0 && u.tgt >= 0 && !u.R.far && can(U[u.tgt]) && hypot(U[u.tgt].x - u.x, U[u.tgt].z - u.z) < 1.8).map(u => U[u.tgt]); if (!F.length) return;
+      const own = !!this.F && s !== this.aiSide && !G0.NOHELP;
+      const U = this.units, W = this.W, X = W.wallX, city = !!W.goal, hold = city && W.goal.own === s, can = u => u.on && !u.lay && !u.cl && !u.ride && !u.duel && !(u.down > 0), F = U.filter(u => can(u) && u.side === s && u.at > 0 && u.tgt >= 0 && !u.R.far && can(U[u.tgt]) && hypot(U[u.tgt].x - u.x, U[u.tgt].z - u.z) < 1.8).map(u => U[u.tgt]); if (!F.length && !own) return;
       for (const G of this.gens) {
-        if (G.side !== s || G.eng || G.up || !this.minded(G) || G.mode === 'home' || G.mode === 'raid' || this.t < (G.hlT || 0)) continue; const L = this.alive(G).map(i => U[i]).filter(u => can(u) && !u.R.far && u.tgt < 0 && !u.esc && !u.lull && u.v < 0.3 && (u.ord.t === 'idle' || u.ord.t === 'hold') && !(G.fled !== undefined && u.gen)); if (!L.length) continue; const l = L[0]; let b = null, bd = G.reserve > 100 ? 3.4 : 5.6;
-        for (const e of F) { if (e.foes >= (e.mount ? 5 : e.gen ? 6 : 3) || city && (e.x > X) !== (l.x > X)) continue; const d = hypot(e.x - l.x, e.z - l.z); if (d < bd && (G.reserve <= 100 || !G.reserve || hypot(e.x - W.goal.x, e.z - W.goal.z) < 4.5)) { bd = d; b = e; } } if (!b) continue;
+        if (G.side !== s || G.eng || G.up || !(own || this.minded(G)) || G.mode === 'home' || G.mode === 'raid' || this.t < (G.hlT || 0)) continue; const men = this.alive(G), L = men.map(i => U[i]).filter(u => can(u) && (!u.R.far || own) && u.tgt < 0 && !u.esc && !u.lull && u.v < 0.3 && (u.ord.t === 'idle' || u.ord.t === 'hold' && !own) && !(G.fled !== undefined && u.gen)); if (!L.length) continue; const l = L[0]; let b = null, bd = G.reserve > 100 ? 3.4 : 5.6;
+        for (const e of F) { if (e.foes >= (e.mount ? 5 : e.gen ? 6 : 3) || city && (e.x > X) !== (l.x > X)) continue; const d = hypot(e.x - l.x, e.z - l.z); if (d < bd && (G.reserve <= 100 || !G.reserve || hypot(e.x - W.goal.x, e.z - W.goal.z) < 4.5)) { bd = d; b = e; } } 
+        // sent to fight, arrived, nobody there: on to the next enemy in sight. Never given an order at all: some seconds after the fight has begun he goes too
+        const none = !G.said && F.length > 2; if (!b && own && (none || G.said === 'amove' || G.said === 'attack') && L.length >= men.length * 0.6) { if (!G.rest) G.rest = this.t; bd = RT.big ? 16 : 10; if (this.t > G.rest + (none ? 6 : 1.5)) for (const e of U) { if (!e.on || e.side === s || e.hid) continue; const d = hypot(e.x - l.x, e.z - l.z); if (d < bd) { bd = d; b = e; } } } else if (own) G.rest = 0; if (!b) continue; G.rest = 0;
         if (hold && l.x < X && this.might(U.filter(u => can(u) && u.side !== s && hypot(u.x - b.x, u.z - b.z) < 5)) > this.might(U.filter(u => can(u) && u.side === s && hypot(u.x - b.x, u.z - b.z) < 6)) * 1.6) continue; G.hlT = this.t + 2; this.order(L.map(u => u.i), { t: 'amove', x: b.x, z: b.z, face: atan2(b.x - l.x, b.z - l.z) }); G.wait = max(G.wait || 0, this.t + 1.5); G.at = -1; }
     },
     // out of the fire. How long it takes them to notice: by the opponent's strength, every man a little different
@@ -63,6 +67,10 @@
         let b = null, bs = 1e9; const a0 = atan2(u.x - q.x, u.z - q.z); for (let k = 0; k < 8; k++) { const a = a0 + (k & 1 ? -1 : 1) * ((k + 1) >> 1) * PI / 4, x = q.x + sin(a) * (q.r + 0.75), z = q.z + cos(a) * (q.r + 0.75); if (this.wall(x, z, 0) || !this.clear(u.x, u.z, x, z, 1, 0)) continue; const v = hypot(x - u.x, z - u.z) + (this.zones.some(w => w !== q && w.d > 0 && this.units[w.u].side === o && hypot(w.x - x, w.z - z) < w.r) ? 5 : 0); if (v < bs) { bs = v; b = [x, z]; } } if (b) u.esc = [b[0], b[1], t ? 0 : this.t + q.T - q.t, q, this.t + 2.5]; } }
     }
   };
+  // what a plain click on the ground means: towards the enemy "go there and fight", away from him "get out". (To walk into the enemy without striking back was never meant by anybody: with it a newcomer won 16 battles of 100, with the attack-move 75)
+  M.meant = function (ids, o) {
+    if (o.t !== 'move' || o.x === undefined || !ids.length) return o; let x = 0, z = 0; for (const i of ids) { x += this.units[i].x / ids.length; z += this.units[i].z / ids.length; } const s = this.units[ids[0]].side, at = { x: o.x, z: o.z, wall: 0 }; let g = 99, n = 99;
+    for (const u of this.units) if (u.on && u.side !== s && !u.hid && !u.lay && !this.across(u, at)) { g = min(g, hypot(u.x - o.x, u.z - o.z)); n = min(n, hypot(u.x - x, u.z - z)); } return g < 5.5 && g < n + 1 ? Object.assign({}, o, { t: 'amove' }) : o; };
   for (const k in M) P[k] = M[k];
   // ---- on the way out he does nothing else; outside he waits until the flames are gone, if his way leads through them
   const act = P.act; P.act = function (u) {
@@ -70,6 +78,6 @@
     else if (u.lull) { const q = u.lull; if (q.t >= q.T - 0.15 || u.tgt >= 0 || u.duel || u.down > 0 || u.stun > 0 || u.cl) u.lull = null; else { u.think -= RT.STEP; if (u.think <= 0) { u.think = 0.3; this.think1(u); } this.move(u, 0, 0, 0, atan2(q.x - u.x, q.z - u.z)); return; } }
     act.call(this, u);
   };
-  const order = P.order; P.order = function (ids, o) { for (const i of ids) { const u = this.units[i]; if (u && u.lull) u.lull = null; } return order.call(this, ids, o); };
-  const step = P.step; P.step = function () { const e = step.call(this); if (!this.over) { if (this.n % 15 === 9) for (const s of [0, 1]) if (s === this.aiSide || this.gens.some(G => G.auto && G.side === s) || this.scheme > 0 && this.W.goal && s !== this.W.goal.own) { this.wits(s); if (this.n % 30 === 9) this.help(s); } if (this.n % 6 === 2) this.heat(); } return e; };
+  const order = P.order; P.order = function (ids, o) { for (const i of ids) { const u = this.units[i]; if (u && u.lull) u.lull = null; if (u && o.t !== 'ult') { const G = this.gens[u.g]; G.said = o.t; G.rest = 0; } } return order.call(this, ids, o); };
+  const step = P.step; P.step = function () { const e = step.call(this); if (!this.over) { if (this.n % 15 === 9) for (const s of [0, 1]) if (s === this.aiSide || this.gens.some(G => G.auto && G.side === s) || this.scheme > 0 && this.W.goal && s !== this.W.goal.own) { this.wits(s); if (this.n % 30 === 9) this.help(s); } if (this.F && this.n % 30 === 24 && this.aiSide < 2) this.help(1 - this.aiSide); if (this.n % 6 === 2) this.heat(); } return e; };
 })();
