@@ -103,11 +103,12 @@
   Object.assign(Gr, { MAIN, KIN, FED });
   // 供应线：直接相连、己方或有盟约之邦、其定位在 fedBy 之中；至多两条
   const friend = (a, b) => a >= 0 && b >= 0 && (a === b || G().allied(a, b) || (Gr.pact && Gr.pact(a, b)));
-  Gr.linesOf = function (c, call) { const k = call || c.gr.call; if (!k) return []; const out = []; for (const j of c.links) { const n = G().cities[j]; if (n.gr && n.gr.call && FED[k].includes(n.gr.call) && friend(c.owner, n.owner)) out.push(n); } return out; };
+  Gr.linesOf = function (c, call) { const k = call || c.gr.call; if (!k) return []; const out = []; for (const j of Gr.knows(c.owner, 'shuiqu') ? new Set(c.links.concat(Gr.riverNext(c))) : c.links) { const n = G().cities[j]; if (n.gr && n.gr.call && FED[k].includes(n.gr.call) && friend(c.owner, n.owner)) out.push(n); } return out; };
   Gr.lines = (c, call) => Math.min(N.fit.lineMax, Gr.linesOf(c, call).length);
   // 某组建筑在此城的成效：星 ×（属于本城定位：1.5 × (1 + 每条供应线 1/4)）
-  const bare = c0 => N.fit.stars[c0];
-  Gr.fit = function (c, group) { const s = bare(Gr.stars(c, group)); return c.gr && c.gr.call === group ? s * N.fit.calling * (1 + N.fit.line * (c.gr.ln || 0)) : s; };
+  const bare = v => { const s = N.fit.stars, i = Math.min(3, Math.floor(v)), u = Math.min(3, v) - i; return u ? s[i] + (s[i + 1] - s[i]) * u : s[i]; };
+  Gr.starPlus = Gr.starPlus || (() => 0);
+  Gr.fit = function (c, group) { const s = bare(Gr.stars(c, group) + Gr.starPlus(c, group)); return c.gr && c.gr.call === group ? s * N.fit.calling * (1 + N.fit.line * (c.gr.ln || 0)) : s; };
   const fitB = (c, b) => (GROUP[b] ? Gr.fit(c, GROUP[b]) : 1);
   Gr.fitB = fitB;
   function relines(g) { for (const c of g.cities) if (c.gr && c.gr.call) { const n = Gr.lines(c); if (n > (c.gr.ln || 0) && n > (c.gr.lb || 0) && c.owner >= 0) { c.gr.lb = n; Gr.star(c.owner, N.star.line, 0, 'line', c); } c.gr.ln = n; } }
@@ -115,6 +116,8 @@
   Gr.star = Gr.star || function () {};
   Gr.yieldOf = Gr.yieldOf || (() => 1);
   Gr.perk = Gr.perk || (() => 0);
+  Gr.knows = Gr.knows || (() => false);    // 知不知某门技艺（js/growth-learn.js）
+  Gr.eatOf = Gr.eatOf || (c => G().troopsIn(c) / N.army.food);
   Gr.tech = Gr.tech || (() => 0);          // 某一派所得技艺的分量
 
   const slots = c => N.trade.slots[0] + (Gr.level(c, 'market') >= N.trade.slots[1] ? 1 : 0) + (Gr.level(c, 'port') >= N.trade.slots[2] ? 1 : 0) + (c.gr && c.gr.call === 'emporium' ? N.trade.slots[3] : 0) + (Gr.info(c).giftFx === 'caravan' ? Gr.info(c).giftV : 0);
@@ -122,12 +125,12 @@
 
   // ---------------------------------------------------------------- 营建 --
   Gr.topLevel = function (c, b) { if (b === 'house') return 5; const k = c.gr.call; return !k ? B.cap[0] : b === MAIN[k] ? B.cap[2] : b === KIN[k] ? B.cap[1] : B.cap[0]; };
-  Gr.buildCost = function (c, b, L) { const k = Math.max(.5, 1 - B.smithCost * (Gr.level(c, 'smith') - 1) - .02 * Gr.tech(c.owner, 1)) * (b === 'house' ? B.houseDear : 1), x = B['cost' + L]; return { gold: Math.round(x[0] * k), wood: Math.round(x[1] * k), ore: Math.round(x[2] * k) }; };
-  Gr.siteWork = function (c) {   // 本月落在此城工地上的工
+  Gr.buildCost = function (c, b, L) { const k = Math.max(.5, 1 - B.smithCost * (Gr.level(c, 'smith') - 1) - .02 * Gr.tech(c.owner, 1)) * (b === 'house' ? B.houseDear : 1), x = B['cost' + L], f = c.owner, h = (b === 'farm' && Gr.knows(f, 'marib')) || (b === 'port' && Gr.knows(f, 'clinker')) ? .5 : 1; return { gold: Math.round(x[0] * k * h), wood: (b === 'house' || b === 'wall') && Gr.knows(f, 'concrete') ? 0 : Math.round(x[1] * k * h), ore: Math.round(x[2] * k * h) }; };
+  Gr.siteWork = function (c, b) {   // 本月落在此城工地上的工
     const f = c.owner, eng = Gr.staff(f, 'eng').filter(x => !x.moved), sites = G().citiesOf(f).filter(x => x.gr.site).length + (c.gr.site ? 0 : 1), w = sum(eng, x => B.workRate[0] + Gr.civ(x, 'pol') / B.workRate[1]), gov = governor(c);
-    return w * Gr.yieldOf(f) / Math.max(1, Math.min(sites, eng.length + 1)) + (gov ? 4 + Gr.civ(gov, 'pol') / 20 : 2);
+    return (w * Gr.yieldOf(f) / Math.max(1, Math.min(sites, eng.length + 1)) + (gov ? 4 + Gr.civ(gov, 'pol') / 20 : 2)) * ((b || (c.gr.site && c.gr.site.b)) === 'wall' && Gr.knows(f, 'gongcheng') ? 2 : 1);
   };
-  Gr.siteMonths = (c, left) => Math.max(1, Math.ceil(left / Math.max(1, Gr.siteWork(c))));
+  Gr.siteMonths = (c, left, b) => Math.max(1, Math.ceil(left / Math.max(1, Gr.siteWork(c, b))));
   Gr.canBuild = function (c, b) {
     const L = Gr.level(c, b) + 1, r = Gr.room(c), top = Gr.topLevel(c, b);
     const no = why => ({ ok: false, why, L, max: L > top });
@@ -140,7 +143,7 @@
   };
   Gr.buildBill = function (c, b) {
     const can = Gr.canBuild(c, b), L = Gr.level(c, b) + 1, cost = L <= 5 ? Gr.buildCost(c, b, L) : {};
-    return SG.Cost.plain(c, cost, { kind: 'build', b, L, title: D.BUILDING[b].name, icon: 'gr.' + b, limits: () => [{ ok: can.ok, text: can.why }], months: () => Gr.siteMonths(c, B.work[L]), after: () => Gr.gains(c, b, L),
+    return SG.Cost.plain(c, cost, { kind: 'build', b, L, title: D.BUILDING[b].name, icon: 'gr.' + b, limits: () => [{ ok: can.ok, text: can.why }], months: () => Gr.siteMonths(c, B.work[L], b), after: () => Gr.gains(c, b, L),
       run: () => { c.gr.site = { b, L, left: B.work[L], all: B.work[L], paid: cost }; if (SG.Events) SG.Events.emit('growth:site', c); return L; } });
   };
   // 停工：还没动工的全数退还，否则退六成
@@ -210,16 +213,16 @@
   Gr.taxBase = taxBase;
   const governor = c => { const x = c.governor >= 0 ? G().generals[c.governor] : null; return x && x.faction === c.owner && x.city === c.id && present(x) ? x : null; };
   Gr.governor = governor;
-  const over = f => { const r = N.tax.rule; return cl((G().cityCount(f) - r[0]) * r[1] - .012 * Gr.tech(f, 3), 0, r[2]); };
+  const over = f => { const r = N.tax.rule; return cl((G().cityCount(f) - r[0] - (Gr.knows(f, 'zhiji') ? 1 : 0)) * r[1] - .012 * Gr.tech(f, 3), 0, r[2]) * (Gr.knows(f, 'lingdian') ? .5 : 1); };
   Gr.over = over;
   // 各项加成（治世的部分；装备、官爵、营建工程等旧有的加成由 SG.Econ 另加）
   Gr.taxParts = function (c) {
     const gov = governor(c);
-    return { market: B.market * (Gr.level(c, 'market') - 1) * Gr.fit(c, 'emporium'), house: B.house * (Gr.level(c, 'house') - 1), gov: gov ? N.tax.govPol * Gr.civ(gov, 'pol') / 100 : N.tax.noGov, tech: N.learn.school[2] * Gr.tech(c.owner, 2), order: ((c.order === undefined ? 60 : c.order) - 60) / N.tax.order, over: -over(c.owner) };
+    return { market: B.market * (Gr.level(c, 'market') - 1) * Gr.fit(c, 'emporium'), house: B.house * (Gr.level(c, 'house') - 1), gov: gov ? N.tax.govPol * Gr.civ(gov, 'pol') / 100 : N.tax.noGov, tech: N.learn.school[2] * Gr.tech(c.owner, 2) + (Gr.knows(c.owner, 'qianfa') ? .1 : 0), order: ((c.order === undefined ? 60 : c.order) - 60) / N.tax.order, over: -over(c.owner) };
   };
   // SG.Econ.cityGold 在治世中：b 底税，extra 旧有加成（已截到 ±），ev 事件
   Gr.cityGold = function (c, extra, ev) { const p = Gr.taxParts(c), b = taxBase(c), pct = Math.max(.2, 1 + p.market + p.house + p.gov + p.tech + p.order + p.over + extra) * Gr.yieldOf(c.owner) - 1; return { b, pct, parts: p, gold: Math.round(b * (1 + pct) * (1 + ev)) }; };
-  Gr.harvestK = c => (1 + B.farm * (Gr.level(c, 'farm') - 1) * Gr.fit(c, 'granary') + N.learn.school[0] * Gr.tech(c.owner, 0) + (Gr.info(c).giftFx === 'harvest' ? Gr.info(c).giftV : 0)) * Gr.yieldOf(c.owner);
+  Gr.harvestK = c => (1 + B.farm * (Gr.knows(c.owner, 'niugeng') ? 1.1 : 1) * (Gr.level(c, 'farm') - 1) * Gr.fit(c, 'granary') + N.learn.school[0] * Gr.tech(c.owner, 0) + (Gr.info(c).giftFx === 'harvest' ? Gr.info(c).giftV : 0)) * Gr.yieldOf(c.owner);
   // 全国：税外的收支 { port, students, pass, pacts, houses, keep, pay, total }
   Gr.realm = function (f) {
     const g = G(), cs = g.citiesOf(f), o = { port: 0, students: 0, pass: 0, gift: 0, pacts: 0, houses: 0, keep: 0, pay: 0 }; let men = 0;
@@ -231,7 +234,7 @@
       o.keep -= B.keep * Gr.room(c).used; men += g.troopsIn(c);
     }
     if (Gr.tradeIncome) Object.assign(o, Gr.tradeIncome(f));
-    const P = N.army.pay; o.men = men; o.pay = -Math.max(0, men - P[0] - P[1] * cs.length) / 1000 * P[2];
+    const P = N.army.pay; o.men = men; o.pay = -Math.max(0, men - P[0] - P[1] * cs.length) / 1000 * P[2] * (Gr.knows(f, 'zizhong') ? 2 / 3 : 1);
     o.total = Math.round(o.port + o.students + o.pass + o.gift + o.pacts + o.houses + o.keep + o.pay); return o;
   };
   // 预计每月净收入（税 + 税外 − 俸禄）
@@ -241,9 +244,9 @@
   // ================================================================ 民心 --
   Gr.orderTarget = function (c) {
     const f = c.owner, v = SG.Mods && SG.Mods.virtue ? SG.Mods.virtue(f) : G().factions[f].virtue, n = G().cityCount(f), i = Gr.info(c);
-    return 64 + B.templeOrder * (Gr.level(c, 'temple') - 1) + 1.3 * Gr.tech(f, 3) + (v - 55) / 8 - Math.max(0, n - 6) * .8 - (c.gr.tk !== undefined && G().monthIndex - c.gr.tk < 24 ? 8 : 0) + (i.giftFx === 'order' ? i.giftV : 0);
+    return 64 + B.templeOrder * (Gr.level(c, 'temple') - 1) + 1.3 * Gr.tech(f, 3) + (Gr.knows(f, 'changping') ? 2 : 0) + (v - 55) / 8 - Math.max(0, n - 6) * .8 - (c.gr.tk !== undefined && G().monthIndex - c.gr.tk < 24 ? 8 : 0) + (i.giftFx === 'order' ? i.giftV : 0);
   };
-  Gr.orderStep = (c, target) => { const d = target - c.order; if (Math.abs(d) < 1) return c.order; return cl(c.order + Math.sign(d) * Math.max(1, Math.round(Math.abs(d) * .06)), 0, 100); };
+  Gr.orderStep = (c, target) => { const d = target - c.order; if (Math.abs(d) < 1) return c.order; return cl(c.order + Math.sign(d) * Math.max(1, Math.round(Math.abs(d) * .06)) * (d > 0 && Gr.knows(c.owner, 'liyue') ? 2 : 1), 0, d > 0 ? target : 100); };
 
   // ================================================================ 月末 --
   // 太守所办：城的用心（focus），否则最有用的一项；粮紧时先垦田
@@ -252,7 +255,7 @@
     const w = { industry: c.industry < 999 ? 1 : 0, town: c.town < 999 ? .55 : 0, land: c.land < 999 ? (foodMonths < 10 ? 2 : .55) : 0 };
     let b = null; for (const x of ['industry', 'town', 'land']) if (w[x] > 0 && (!b || w[x] > w[b])) b = x; return b;
   };
-  Gr.foodMonths = function (f) { const eat = sum(G().citiesOf(f), c => G().troopsIn(c)) / N.army.food; return SG.foodOf(f) / Math.max(1, eat); };
+  Gr.foodMonths = function (f) { const eat = sum(G().citiesOf(f), Gr.eatOf); return SG.foodOf(f) / Math.max(1, eat); };
   const grow = (c, k, v) => { const F = c.gr.fr || (c.gr.fr = {}), x = (F[k] || 0) + v, n = Math.floor(x); F[k] = Math.round((x - n) * 100) / 100; const b = c[k]; c[k] = Math.min(999, c[k] + n); return c[k] - b; };
   function month(ctx) {
     const g = ctx.g, st = g.growth; relines(g); sweepJobs(g);
@@ -266,7 +269,7 @@
         const gov = governor(c), i = Gr.info(c);
         if (gov && !gov.moved && F.gold >= N.officer.grow[2]) { const k = Gr.wants(c, fm); if (k) { F.gold -= N.officer.grow[2]; const d = grow(c, k, (N.officer.grow[0] + Gr.civ(gov, 'pol') / N.officer.grow[1]) * Y); if (rep && d) rep.grew.push([c.id, k, d]); } }
         if (c.town < 999) grow(c, 'town', .25 * Gr.level(c, 'farm'));
-        know += B.acad * (Gr.level(c, 'acad') - 1) * Gr.fit(c, 'learning') + (i.giftFx === 'scholar' ? 2 * i.giftV : 0);
+        know += (Gr.level(c, 'acad') > 1 && Gr.knows(f, 'junxue') ? 1 : 0) + B.acad * (Gr.level(c, 'acad') - 1) * Gr.fit(c, 'learning') + (i.giftFx === 'scholar' ? 2 * i.giftV : 0);
         cult += B.temple * (Gr.level(c, 'temple') - 1) * Gr.fit(c, 'learning') * (i.giftFx === 'culture' ? i.giftV : 1);
         if (c.gr.site) { const s = c.gr.site; s.left = r1(s.left - Gr.siteWork(c)); if (s.left <= 0) done(g, c, s, ctx, rep); }
       }
@@ -276,11 +279,11 @@
         else if (j === 'sea') seek(g, f, x, F, rep, ctx);
         if (j !== 'gen' && Gr.exp) Gr.exp(x, j === 'mer' ? 2 : 1);
       }
-      const k = Y + Gr.perk(f, 'learn'); know *= k; cult *= k; F.know = r1((F.know || 0) + know); F.cult = r1((F.cult || 0) + cult); if (rep) { rep.know = r1(know); rep.cult = r1(cult); }
+      const k = Y + Gr.perk(f, 'learn'); know *= k; F.kr = r1(know); cult *= k * (Gr.knows(f, 'wenzhi') ? 1.2 : 1); F.know = r1((F.know || 0) + know); F.cult = r1((F.cult || 0) + cult); if (rep) { rep.know = r1(know); rep.cult = r1(cult); }
       // 粮：存足十八个月以上的自行出售；不足三个月时买入
-      const eat = sum(cs, c => g.troopsIn(c)) / N.army.food, keep = eat * 18 + 3000;
-      if (F.food > keep) { const n = Math.floor((F.food - keep) * .25); F.food -= n; F.gold += Math.round(n * N.tax.foodSell); if (rep) rep.food = [-n, Math.round(n * N.tax.foodSell)]; }
-      else if (F.food < eat * 3 && F.gold > 300) { const n = Math.floor(Math.min(eat * 3, F.gold * .4 / N.tax.foodBuy)); F.food += n; F.gold -= Math.round(n * N.tax.foodBuy); if (rep) rep.food = [n, -Math.round(n * N.tax.foodBuy)]; }
+      const eat = sum(cs, Gr.eatOf), sell = N.tax.foodSell * (Gr.knows(f, 'shuidui') ? 1.5 : 1), buy = N.tax.foodBuy * (Gr.knows(f, 'changping') ? .7 : 1), keep = eat * 18 + 3000;
+      if (F.food > keep) { const n = Math.floor((F.food - keep) * .25); F.food -= n; F.gold += Math.round(n * sell); if (rep) rep.food = [-n, Math.round(n * sell)]; }
+      else if (F.food < eat * 3 && F.gold > 300) { const n = Math.floor(Math.min(eat * 3, F.gold * .4 / buy)); F.food += n; F.gold -= Math.round(n * buy); if (rep) rep.food = [n, -Math.round(n * buy)]; }
       // 国库装不下的：赈施
       const cap = Gr.chest(f), x = F.gold - cap; if (x > 0) { F.gold = cap; if (SG.Engage && SG.Engage.addPrestige) SG.Engage.addPrestige(f, x * N.tax.alms[0], 'alms'); const d = Math.min(1, x * N.tax.alms[1] / cs.length); for (const c of cs) if (c.order < 80 && d >= .5) c.order++; Gr.stat(f, 'alms', Math.round(x)); if (rep) { rep.alms = Math.round(x); ctx.news.push(`国库已满，${Math.round(x)} 金散作赈施。`); } }
     }

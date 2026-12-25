@@ -28,6 +28,7 @@
   function fresh() { const g = G(); if (hopG === g) return; hopG = g; hop = []; caches.clear(); WAT = g.cities.map(() => []); const put = (l, sea) => { for (const [a, b, u] of l) { const x = g.cityByKey(a), y = g.cityByKey(b); if (!x || !y) continue; const w = sea ? T.road + u / T.sea : u / T.river; WAT[x.id].push([y.id, w, sea]); WAT[y.id].push([x.id, w, sea]); } }; put(D.RIVER, 0); put(D.SEA, 1); }
   // 两城相隔几条路（不论归谁）
   Trade.hops = function (a, b) { fresh(); let h = hop[a]; if (!h) { const C = G().cities; h = hop[a] = new Uint8Array(C.length).fill(250); h[a] = 0; let q = [a]; while (q.length) { const n = []; for (const i of q) for (const j of C[i].links) if (h[j] === 250) { h[j] = h[i] + 1; n.push(j); } q = n; } } return h[b]; };
+  const K = (f, id) => Gr.knows(f, id);   // 知不知某门技艺（js/growth-learn.js）
   const pact = (f, o) => !!(E() && E().isOn() && E().pactOf(f, o, 'trade'));
   const bound = (f, o) => { const e = E(); return G().allied(f, o) || !!(e && e.isOn() && e.pactOf(f, o)); };
   const rel = (f, o) => (E() && E().isOn() ? E().rel(f, o) : 0);
@@ -40,45 +41,49 @@
   const during = (f, fn) => { if (hold && hold.f === f) return fn(); const was = hold; hold = null; hold = { f, r: cache(f) }; try { return fn(); } finally { hold = was; } };
   function cache(f) {
     if (hold && hold.f === f) return hold.r;
-    fresh(); const g = G(), st = Gr.st(); let k = g.monthIndex + '|' + (st.rv || 0) + '|'; for (const c of g.cities) k += c.owner + (c.gr.la ? 'x' : ',') + (c.owner === f ? Gr.level(c, 'port') + (c.gr.po ? '' : '') : ''); for (const fa of g.factions) if (fa.alive && fa.id !== f) k += Trade.passes(f, { owner: fa.id }) ? 1 : 0; k += Gr.tech(f, 2);
+    fresh(); const g = G(), st = Gr.st(); let k = g.monthIndex + '|' + (st.rv || 0) + '|'; for (const c of g.cities) k += c.owner + (c.gr.la ? 'x' : ',') + (c.owner === f ? Gr.level(c, 'port') + (c.gr.po ? '' : '') : ''); for (const fa of g.factions) if (fa.alive && fa.id !== f) k += Trade.passes(f, { owner: fa.id }) ? 1 : 0; k += Gr.tech(f, 2) + (((Gr.fac(f) || {}).kn && Object.keys(Gr.fac(f).kn).length) || '');
     let r = caches.get(f); if (!r || r.k !== k) { r = { k, reach: new Map(), sees: null }; caches.set(f, r); } return r;
   }
   // 从 a 出发到各城：月数、几程、几处要缴路税、几处匪寨、从哪来（prev）与走法（way 0 陆 1 河 2 海）；open：当作处处可过、有船可乘
   Trade.reach = function (f, a, open) {
     const R = cache(f), key = a.id + (open ? 'o' : ''); let r = R.reach.get(key); if (r) return r;
-    const C = G().cities, n = C.length, mon = new Float32Array(n).fill(99), hp = new Uint8Array(n), toll = new Uint8Array(n), lair = new Uint8Array(n), prev = new Int16Array(n).fill(-1), way = new Uint8Array(n), done = new Uint8Array(n);
-    const m = G().monthIndex % 12, cold = m === 11 || m < 2, NORTH = cold ? new Set(['hebei', 'northeast', 'steppe', 'north', 'west']) : null, sp = 1 - .03 * Gr.tech(f, 2), ship = open || Gr.level(a, 'port') >= T.slots[2]; mon[a.id] = 0; const front = [a.id];
+    const C = G().cities, n = C.length, mon = new Float32Array(n).fill(99), hp = new Uint8Array(n), toll = new Uint8Array(n), lair = new Uint8Array(n), prev = new Int16Array(n).fill(-1), way = new Uint8Array(n), done = new Uint8Array(n), wet = new Uint8Array(n);
+    const ship0 = open || Gr.level(a, 'port') >= T.slots[2], m = G().monthIndex % 12, cold = (m === 11 || m < 2) && !K(f, 'ondol'), NORTH = cold ? new Set(['hebei', 'northeast', 'steppe', 'north', 'west']) : null, all = (1 - .03 * Gr.tech(f, 2)) * (K(f, 'zhinan') ? .9 : 1), sp = all * (K(f, 'yizhan') ? .8 : 1), rv = K(f, 'zhinan') ? .9 : 1, sv = rv * (K(f, 'guanxing') ? .8 : 1) * (K(f, 'monsoon') ? .5 : 1), ship = ship0; mon[a.id] = 0; const front = [a.id];
     while (front.length) {
       let i = 0; for (let j = 1; j < front.length; j++) if (mon[front[j]] < mon[front[i]]) i = j; const u = front[i]; front[i] = front[front.length - 1]; front.pop(); if (done[u]) continue; if (mon[u] > 5) break; done[u] = 1; const cu = C[u];
       if (!open && u !== a.id && !Trade.passes(f, cu)) continue; const w0 = cold && NORTH.has(info(cu).region) ? 1.25 : 1;
-      const go = (v, w, k) => { if (mon[u] + w < mon[v] - 1e-6) { mon[v] = mon[u] + w; hp[v] = hp[u] + 1; prev[v] = u; way[v] = k; const o = C[v].owner; toll[v] = toll[u] + (o >= 0 && o !== f && !bound(f, o) ? 1 : 0); lair[v] = lair[u] + (C[v].gr.la ? 1 : 0); front.push(v); } };
-      for (const v of cu.links) go(v, T.road * sp * w0, 0); if (ship) for (const [v, w, s] of WAT[u]) go(v, s ? w : w * w0, s ? 2 : 1);
+      const go = (v, w, k) => { if (mon[u] + w < mon[v] - 1e-6) { mon[v] = mon[u] + w; hp[v] = hp[u] + 1; wet[v] = wet[u] + (k ? 1 : 0); prev[v] = u; way[v] = k; const o = C[v].owner; toll[v] = toll[u] + (o >= 0 && o !== f && !bound(f, o) ? 1 : 0); lair[v] = lair[u] + (C[v].gr.la ? 1 : 0); front.push(v); } };
+      for (const v of cu.links) go(v, T.road * sp * w0, 0); if (ship) for (const [v, w, s] of WAT[u]) go(v, s ? w * sv : w * w0 * rv, s ? 2 : 1);
     }
-    r = { mon, hop: hp, toll, lair, prev, way }; R.reach.set(key, r); return r;
+    r = { mon, hop: hp, wet, toll, lair, prev, way }; R.reach.set(key, r); return r;
   };
   // 一程一程：[{ a, b, way, why: null | 'shut' | 'war' | 'lair' | 'port' }]
   Trade.path = function (f, a, b, open) { const r = Trade.reach(f, a, open), out = []; let u = b.id, port = Gr.level(a, 'port') >= T.slots[2]; for (let i = 0; i < 60 && u !== a.id && u >= 0; i++) { const p = r.prev[u]; if (p < 0) return []; const c = G().cities[u], w = Trade.why(f, c); out.unshift({ a: p, b: u, way: r.way[u], why: w || (r.way[u] && !port ? 'port' : c.gr.la ? 'lair' : null) }); u = p; } return out; };
   // 行情看得见的城：自己的、有商号的、有约之邦的、离自己三条路以内的
   Trade.sees = function (f, c) {
-    const R = cache(f); if (!R.sees) { const g = G(), s = R.sees = new Uint8Array(g.cities.length); let q = g.citiesOf(f).map(x => x.id); for (const i of q) s[i] = 1; for (let h = 0; h < T.info; h++) { const n = []; for (const i of q) for (const j of g.cities[i].links) if (!s[j]) { s[j] = 1; n.push(j); } q = n; } for (const x of g.cities) if (x.owner >= 0 && x.owner !== f && bound(f, x.owner)) s[x.id] = 1; }
+    const R = cache(f); if (!R.sees) { const g = G(), s = R.sees = new Uint8Array(g.cities.length); let q = g.citiesOf(f).map(x => x.id); for (const i of q) s[i] = 1; for (let h = 0; h < T.info + (K(f, 'yiguan') ? 1 : 0); h++) { const n = []; for (const i of q) for (const j of g.cities[i].links) if (!s[j]) { s[j] = 1; n.push(j); } q = n; } for (const x of g.cities) if (x.owner >= 0 && x.owner !== f && bound(f, x.owner)) s[x.id] = 1; }
     return !!R.sees[c.id] || !!(c.gr.po && c.gr.po.includes(f));
   };
 
   // ================================================================ 价 --
   Trade.glut = (c, k) => (c.gr.gl && c.gr.gl[k]) || 0;
-  const addGlut = (c, k, v) => { const o = c.gr.gl || (c.gr.gl = {}); o[k] = r2(Math.min(T.glut[2], (o[k] || 0) + v)); };
+  const addGlut = (c, k, v, f) => { v *= glutK(f); const o = c.gr.gl || (c.gr.gl = {}); o[k] = r2(Math.min(T.glut[2], (o[k] || 0) + v)); };
   // 一箱货的价，拆成四段：底价 × 远近 × 需求 × 近来卖过多少（画面照列）
   const own0 = f => { const h = hold && hold.f === f ? hold : null; if (h && h.own) return h.own; const x = (1 + N.learn.school[2] * Gr.tech(f, 2) + N.learn.school[1] * Gr.tech(f, 1)) * (1 + Gr.perk(f, 'trade')) * Gr.yieldOf(f); if (h) h.own = x; return x; };
+  // 技艺让哪些货更值钱
+  const goodK = (f, k, o, c) => (k === 'cloth' ? (K(f, 'lingji') ? 1.12 : 1) : k === 'ware' ? (K(f, 'qingci') ? 1.12 : 1) * (K(f, 'nanci') && info(o).culture !== info(c).culture ? 1.2 : 1) : (k === 'food' || k === 'metal') && K(f, 'yantie') ? 1.08 : 1);
   Trade.priceParts = function (o, c, k, v, f, cr) {
     const base = T.value[v], far = 1 + T.distance[0] * Math.min(T.distance[1], Trade.hops(o.id, c.id)), hit = cr && cr.k === k, need = hit ? cr.m : info(c).kind === k ? T.home : T.plain, sold = 1 - Trade.glut(c, k);
-    const own = own0(f) * (c.gr.po && c.gr.po.includes(f) ? 1 + T.house[3] : 1);
+    const own = own0(f) * goodK(f, k, o, c) * (c.gr.po && c.gr.po.includes(f) ? 1 + T.house[3] : 1);
     return { base, far, need, sold, own, hit: !!hit, price: base * far * need * sold * own };
   };
-  Trade.price = (o, c, k, v, f, cr) => T.value[v] * (1 + T.distance[0] * Math.min(T.distance[1], Trade.hops(o.id, c.id))) * (cr && cr.k === k ? cr.m : info(c).kind === k ? T.home : T.plain) * (1 - Trade.glut(c, k)) * own0(f) * (c.gr.po && c.gr.po.includes(f) ? 1 + T.house[3] : 1);
-  const bulk = (q, y) => q * y * (1 - q * T.glut[0] / 2);
+  Trade.price = (o, c, k, v, f, cr) => T.value[v] * (1 + T.distance[0] * Math.min(T.distance[1], Trade.hops(o.id, c.id))) * (cr && cr.k === k ? cr.m : info(c).kind === k ? T.home : T.plain) * (1 - Trade.glut(c, k)) * own0(f) * goodK(f, k, o, c) * (c.gr.po && c.gr.po.includes(f) ? 1 + T.house[3] : 1);
+  const glutK = f => (K(f, 'liutong') ? .25 : K(f, 'quanqi') ? .5 : 1), escortGold = f => T.escort[0] * (K(f, 'hushang') ? .5 : 1);
+  Trade.escortGold = escortGold; const wetK = f => (K(f, 'jianghai') ? 1 : K(f, 'louchuan') ? .5 : 0);
+  const bulk = (q, y, f) => q * y * (1 - q * T.glut[0] * glutK(f) / 2);
 
   // ================================================================ 商队 --
-  Trade.load = c => { const l = T.load, p = Gr.level(c, 'port'); return l[0] + l[1] * (Gr.level(c, 'market') - 1) + (p > 1 ? l[2] * (p - 1) : 0) + (c.gr.call === 'emporium' || c.gr.call === 'harbour' ? l[3] : 0); };
+  Trade.load = c => { const l = T.load, p = Gr.level(c, 'port'); return Math.round((K(c.owner, 'duliang') ? 1.1 : 1) * (l[0] + l[1] * (Gr.level(c, 'market') - 1) + (p > 1 ? l[2] * (p - 1) : 0) + (c.gr.call === 'emporium' || c.gr.call === 'harbour' ? l[3] : 0))); };
   Trade.vans = f => (Gr.st().van || []).filter(v => f === undefined || v.f === f);
   const usedBy = c => Trade.vans(c.owner).filter(v => v.a === c.id).length;
   Trade.free = c => Gr.slots(c) - usedBy(c);
@@ -93,9 +98,9 @@
   };
   // 一趟：cr = 相信那边缺什么；p = 有几分把握
   Trade.trip = function (f, a, b, L, cr, p, r) {
-    const C = G().cities, mon = Math.max(1, Math.ceil(r.mon[b.id] - 1e-6)), o = C[L.src], q = L.q, sell = x => bulk(q, Trade.price(o, b, L.k, L.v, f, x)), rev = p >= 1 || !cr ? sell(cr) : p * sell(cr) + (1 - p) * sell(null);
-    const s = good(b), q2 = q * .75, y2 = Trade.price(b, a, s.k, s.v, f, a.gr.cr), back = Math.max(0, bulk(q2, y2) - q2 * T.value[s.v] * 1.04);
-    const risk = cl((T.risk[0] * r.hop[b.id] + T.risk[1] * r.lair[b.id]) * 2 * (1 - .05 * Gr.tech(f, 2)), 0, .6), toll = Math.min(.5, T.toll * r.toll[b.id]), cost = Math.round((q - L.own) * T.value[L.v] * 1.04 + T.wages);
+    const C = G().cities, mon = Math.max(1, Math.ceil(r.mon[b.id] - 1e-6)), o = C[L.src], q = L.q, sell = x => bulk(q, Trade.price(o, b, L.k, L.v, f, x), f), rev = p >= 1 || !cr ? sell(cr) : p * sell(cr) + (1 - p) * sell(null);
+    const s = good(b), q2 = q * .75, y2 = Trade.price(b, a, s.k, s.v, f, a.gr.cr), back = Math.max(0, bulk(q2, y2, f) - q2 * T.value[s.v] * 1.04);
+    const risk = cl((T.risk[0] * (r.hop[b.id] - r.wet[b.id] * wetK(f)) + T.risk[1] * r.lair[b.id]) * 2 * (1 - .05 * Gr.tech(f, 2)), 0, .6), toll = K(f, 'zhubi') ? 0 : Math.min(.5, T.toll * r.toll[b.id]), cost = Math.round((q - L.own) * T.value[L.v] * 1.04 + T.wages);
     const net = (rev * (1 - toll) + back) * (1 - risk * T.risk[2]) - cost - L.own * T.value[L.v] * (L.from < 0 ? .8 : .3);
     return { a: a.id, b: b.id, L, q, mon, risk, toll, lair: r.lair[b.id], cost, rev: Math.round(rev), back: Math.round(back), net: Math.round(net), v: net / (2 * mon), cr: cr && cr.k === L.k ? cr : null };
   };
@@ -138,13 +143,13 @@
   // o = { a, b, L, gen, escort, rum }（a b 是城的编号，L 出自 loads）
   Trade.sendWhy = function (f, o) {
     const g = G(), a = g.cities[o.a], b = g.cities[o.b]; if (!a || a.owner !== f) return '不是自己的城'; if (Trade.free(a) <= 0) return `${a.name}的商队都在路上`;
-    if (!(o.gen || Trade.merchants(f)[0])) return Trade.vans(f).length ? '商官都在路上' : '还没有商官'; const r = Trade.reach(f, a); if (r.mon[b.id] > 5 || !Trade.passes(f, b)) return '路途不通'; const t = Trade.goals(f, a, { only: b, loads: [o.L] })[0]; if (!t) return '路途不通'; if (Gr.fac(f).gold < t.cost + (o.escort ? T.escort[0] : 0)) return `金不足（需 ${t.cost + (o.escort ? T.escort[0] : 0)}）`; return null;
+    if (!(o.gen || Trade.merchants(f)[0])) return Trade.vans(f).length ? '商官都在路上' : '还没有商官'; const r = Trade.reach(f, a); if (r.mon[b.id] > 5 || !Trade.passes(f, b)) return '路途不通'; const t = Trade.goals(f, a, { only: b, loads: [o.L] })[0]; if (!t) return '路途不通'; if (Gr.fac(f).gold < t.cost + (o.escort ? escortGold(f) : 0)) return `金不足（需 ${t.cost + (o.escort ? escortGold(f) : 0)}）`; return null;
   };
   Trade.send = function (f, o) {
     const why = Trade.sendWhy(f, o); if (why) return { ok: false, why }; const g = G(), st = Gr.st(), F = Gr.fac(f), a = g.cities[o.a], b = g.cities[o.b], L = Trade.loads(f, a).find(x => x.src === o.L.src && x.from === o.L.from) || o.L, r = Trade.reach(f, a), t = Trade.trip(f, a, b, L, Trade.sees(f, b) ? b.gr.cr : null, 1, r);
-    const gen = o.gen || Trade.merchants(f).sort((x, y) => skill(y) - skill(x) || x.id - y.id)[0], esc = o.escort ? 1 : 0; F.gold -= t.cost + (esc ? T.escort[0] : 0);
+    const gen = o.gen || Trade.merchants(f).sort((x, y) => skill(y) - skill(x) || x.id - y.id)[0], esc = o.escort ? 1 : 0; F.gold -= t.cost + (esc ? escortGold(f) : 0);
     if (L.from < 0) { const h = F.hoard.find(x => x.o === L.src); h.q = r1(h.q - L.own); if (h.q < 3) F.hoard = F.hoard.filter(x => x !== h); if (!F.hoard.length) delete F.hoard; } else { const c = g.cities[L.from]; c.gr.st = r1(c.gr.st - L.own); }
-    const v = { id: st.vid = (st.vid || 0) + 1, f, o: gen.id, a: a.id, b: b.id, src: L.src, k: L.k, v: L.v, out: 1, left: t.mon, mon: t.mon, risk: r2(t.risk * (esc ? T.escort[1] : 1)), toll: r2(t.toll), q: L.q, cost: t.cost + (esc ? T.escort[0] : 0), got: 0, esc };
+    const v = { id: st.vid = (st.vid || 0) + 1, f, o: gen.id, a: a.id, b: b.id, src: L.src, k: L.k, v: L.v, out: 1, left: t.mon, mon: t.mon, risk: r2(t.risk * (esc ? T.escort[1] : 1)), toll: r2(t.toll), q: L.q, cost: t.cost + (esc ? escortGold(f) : 0), got: 0, esc };
     if (o.rum) v.rum = o.rum; else if (f === g.player) { const u = (st.rum || []).find(x => x.c === b.id && x.k === L.k && !x.lead); if (u && !Trade.sees(f, b)) v.rum = u.id; }
     if (Trade.sees(f, b)) v.see = 1; (st.van || (st.van = [])).push(v); Gr.stat(f, 'sent'); if (SG.Events) SG.Events.emit('growth:van', v); return { ok: true, van: v, trip: t };
   };
@@ -161,15 +166,15 @@
   // 仓：外邦货留着等人缺
   Trade.room = f => { const F = Gr.fac(f); return { used: Math.round(sum(F.hoard || [], h => h.q)), all: T.keep[0] + T.keep[1] * sum(G().citiesOf(f), c => Gr.level(c, 'market') - 1) }; };
   Trade.homeOffers = () => (Gr.st().home || []).map(h => Object.assign({ gold: Math.round(homeGold(h)) }, h));
-  function homeGold(h) { const g = G(), a = g.cities[h.a], b = g.cities[h.o], s = good(b); return bulk(h.q, Trade.price(b, a, s.k, s.v, h.f, a.gr.cr)) * h.sk; }
+  function homeGold(h) { const g = G(), a = g.cities[h.a], b = g.cities[h.o], s = good(b); return bulk(h.q, Trade.price(b, a, s.k, s.v, h.f, a.gr.cr), h.f) * h.sk; }
   Trade.settle = function (id, keep) {
     const st = Gr.st(), h = (st.home || []).find(x => x.id === id); if (!h) return { ok: false, why: '这批货已经处置了' }; const F = Gr.fac(h.f), b = G().cities[h.o], s = good(b);
     if (keep) { const r = Trade.room(h.f); if (r.used + h.q > r.all) return { ok: false, why: '仓里放不下了' }; const l = F.hoard || (F.hoard = []), x = l.find(y => y.o === h.o); if (x) x.q = r1(x.q + h.q); else l.push({ o: h.o, q: h.q }); }
-    else { const n = Math.round(homeGold(h)); F.gold += n; addGlut(G().cities[h.a], s.k, h.q * T.glut[0]); gain(h.f, n); }
+    else { const n = Math.round(homeGold(h)); F.gold += n; addGlut(G().cities[h.a], s.k, h.q * T.glut[0], h.f); gain(h.f, n); }
     st.home = st.home.filter(x => x !== h); if (!st.home.length) delete st.home; return { ok: true, gold: keep ? 0 : Math.round(homeGold(h)) };
   };
-  Trade.hoardPrice = function (h) { const g = G(), f = g.player, b = g.cities[h.o], s = good(b); let e = null; for (const c of g.citiesOf(f)) { const n = bulk(h.q, Trade.price(b, c, s.k, s.v, f, c.gr.cr)); if (!e || n > e.gold) e = { gold: Math.round(n), city: c }; } return e; };
-  Trade.sellHoard = function (o) { const F = Gr.fac(G().player), h = (F.hoard || []).find(x => x.o === o); if (!h) return { ok: false }; const v = Trade.hoardPrice(h); F.gold += v.gold; addGlut(v.city, good(G().cities[o]).k, h.q * T.glut[0]); gain(G().player, v.gold); F.hoard = F.hoard.filter(x => x !== h); if (!F.hoard.length) delete F.hoard; return { ok: true, gold: v.gold }; };
+  Trade.hoardPrice = function (h) { const g = G(), f = g.player, b = g.cities[h.o], s = good(b); let e = null; for (const c of g.citiesOf(f)) { const n = bulk(h.q, Trade.price(b, c, s.k, s.v, f, c.gr.cr), f); if (!e || n > e.gold) e = { gold: Math.round(n), city: c }; } return e; };
+  Trade.sellHoard = function (o) { const F = Gr.fac(G().player), h = (F.hoard || []).find(x => x.o === o); if (!h) return { ok: false }; const v = Trade.hoardPrice(h); F.gold += v.gold; addGlut(v.city, good(G().cities[o]).k, h.q * T.glut[0], G().player); gain(G().player, v.gold); F.hoard = F.hoard.filter(x => x !== h); if (!F.hoard.length) delete F.hoard; return { ok: true, gold: v.gold }; };
   // 商路所得（大业里「富甲天下」与统计都看它）
   function gain(f, n) { const F = Gr.fac(f); F.profit = Math.round((F.profit || 0) + n); F.ty = Math.round((F.ty || 0) + n); if (E() && E().cnt && E().isOn()) E().cnt(f, 'tradeProfit', Math.round(n)); }
 
@@ -177,7 +182,7 @@
   Trade.houses = f => G().cities.filter(c => c.gr.po && c.gr.po.includes(f));
   Trade.houseWhy = function (f, c) { if (c.owner < 0) return '空城，没有生意可做'; if (c.owner === f) return '自己的城不用设商号'; const p = c.gr.po || []; if (p.includes(f)) return '已有商号'; if (p.length >= T.house[4]) return '城里的铺面已满'; if (Trade.houses(f).length >= T.house[5]) return `至多 ${T.house[5]} 家`; if (rel(f, c.owner) < T.houseRel && !bound(f, c.owner)) return '交情还不够'; return null; };
   Trade.houseBill = function (f, c) { const g = G(), home = g.citiesOf(f).slice().sort((a, b) => Trade.hops(a.id, c.id) - Trade.hops(b.id, c.id))[0]; return SG.Cost.plain(home, { gold: T.house[0], wood: T.house[1] }, { title: '商号', blocked: Trade.houseWhy(f, c) || undefined, run: () => { (c.gr.po || (c.gr.po = [])).push(f); if (E() && E().isOn()) E().addRel(f, c.owner, 3); if (SG.Events) SG.Events.emit('growth:house', f, c); return { city: c.id }; } }); };
-  const houseGold = f => T.house[2] * (1 + .06 * Gr.tech(f, 2)) * (1 + Gr.perk(f, 'trade'));
+  const houseGold = f => T.house[2] * (1 + .06 * Gr.tech(f, 2)) * (1 + Gr.perk(f, 'trade')) * (K(f, 'hanghui') ? 1.25 : 1);
   Trade.houseGold = houseGold;
   Gr.tradeIncome = function (f) { let n = 0, guests = 0, p = 0; for (const c of G().cities) { const l = c.gr.po; if (!l) continue; if (l.includes(f)) n++; if (c.owner === f) guests += l.length; } for (const fa of G().factions) if (fa.alive && fa.id !== f && pact(f, fa.id)) p++; return { houses: Math.round(n * houseGold(f) + guests * T.house[2] * .5), pacts: p * N.deal.tradeGold }; };
   Gr.pact = (a, b) => bound(a, b); Gr.pactCount = f => { let n = 0; for (const fa of G().factions) if (fa.alive && fa.id !== f && bound(f, fa.id)) n++; return n; };
@@ -187,7 +192,7 @@
   Trade.huntWhy = function (f, c, gen) { if (!c.gr.la) return '这里没有匪寨'; const near = x => x.city === c.id && c.owner === f || c.links.includes(x.city), l = G().generalsOf(f).filter(x => !x.dead && !x.moved && near(x) && (!x.away || x.away.until <= G().monthIndex)); if (gen ? !l.includes(gen) : !l.length) return '近旁没有空闲的武将'; const w = gen ? [gen] : l; return w.some(x => x.troops >= HUNT) ? null : `需带兵 ${HUNT} 以上`; };
   Trade.hunters = (f, c) => G().generalsOf(f).filter(x => !Trade.huntWhy(f, c, x)).sort((a, b) => b.war - a.war);
   Trade.hunt = function (gen, c) {
-    const f = gen.faction, w = Trade.huntWhy(f, c, gen); if (w) return { ok: false, why: w }; const lost = Math.round(gen.troops * .015); gen.troops -= lost; gen.moved = true; delete c.gr.la; Gr.st().rv = (Gr.st().rv || 0) + 1; Gr.fac(f).gold += 80;
+    const f = gen.faction, w = Trade.huntWhy(f, c, gen); if (w) return { ok: false, why: w }; const lost = K(f, 'shuijun') ? 0 : Math.round(gen.troops * .015); gen.troops -= lost; gen.moved = true; delete c.gr.la; Gr.st().rv = (Gr.st().rv || 0) + 1; Gr.fac(f).gold += 80;
     if (E() && E().isOn()) { E().addPrestige(f, 6, 'lair'); if (c.owner >= 0 && c.owner !== f) E().addRel(f, c.owner, 8); } Gr.star(f, N.star.lair, 1, 'lair', c); if (Gr.exp) Gr.exp(gen, 6); Gr.stat(f, 'lairs'); return { ok: true, lost, gold: 80 };
   };
 
@@ -224,7 +229,7 @@
       if (q.la && --q.la <= 0) delete q.la;
       if (q.cr) { if (--q.cr.l <= 0) delete q.cr; else if (k.next() < .1) addGlut(c, q.cr.k, .14); }
       else { const x = k.next(), gr = T.great; if (x < T.craveP) q.cr = { k: other(c, k), m: r2(lerp(T.crave, k.next())), l: T.craveLen[0] + k.int(T.craveLen[1] - T.craveLen[0]), g: 0 }; else if (x < T.craveP + gr[4]) q.cr = { k: other(c, k), m: r2(lerp(gr, k.next())), l: gr[2] + k.int(gr[3] - gr[2] + 1), g: 1, r: k.int(4) }; }
-      if (c.owner >= 0) { const top = T.store[0] + T.store[1] * (Gr.level(c, 'market') - 1); q.st = r1(Math.min(top, (q.st || 0) + N.build.crates[0] + c.industry / N.build.crates[1] + N.build.crates[2] * (Gr.level(c, 'market') - 1) * Gr.fit(c, 'emporium'))); }
+      if (c.owner >= 0) { const top = T.store[0] + T.store[1] * (Gr.level(c, 'market') - 1) + (K(c.owner, 'dizhan') ? 12 : 0), cloth = info(c).kind === 'cloth'; q.st = r1(Math.min(top, (q.st || 0) + (cloth && K(c.owner, 'sangma') ? 1 : 0) + (cloth && K(c.owner, 'canfang') ? 2 : 1) * (N.build.crates[0] + c.industry / N.build.crates[1] + N.build.crates[2] * (Gr.level(c, 'market') - 1) * Gr.fit(c, 'emporium')))); }
       if (q.po) { q.po = q.po.filter(f => g.factions[f].alive && c.owner >= 0 && c.owner !== f && rel(f, c.owner) >= -35); if (!q.po.length) delete q.po; }
     }
     if (k.next() < T.lairs[0] * k38) { const c = k.pick(g.cities); if (!c.gr.la) { c.gr.la = T.lairs[1]; st.rv = (st.rv || 0) + 1; } }
@@ -239,7 +244,7 @@
       const f = v.f, F = Gr.fac(f), a = C[v.a], b = C[v.b], x = g.generals[v.o]; if (!g.factions[f].alive || !F) { v.done = 1; continue; } if (--v.left > 0) continue;
       const k = Gr.rng('van', v.id), lost = k.next() < v.risk / 2 ? 1 - T.risk[2] : 1, mine = rep && f === me, sk = x && !x.dead && x.faction === f ? skill(x) : 1; if (lost < 1) Gr.stat(f, 'lost');
       if (v.out) {
-        v.out = 0; v.left = v.mon; const cr = b.gr.cr, hit = !!(cr && cr.k === v.k), p = Trade.price(C[v.src], b, v.k, v.v, f, cr) * (hit && !v.see ? Q.first : 1), n = Math.round(bulk(v.q, p) * lost * sk * (1 - v.toll)); F.gold += n; v.got = n; addGlut(b, v.k, v.q * T.glut[0]);
+        v.out = 0; v.left = v.mon; const cr = b.gr.cr, hit = !!(cr && cr.k === v.k), p = Trade.price(C[v.src], b, v.k, v.v, f, cr) * (hit && !v.see ? Q.first : 1), n = Math.round(bulk(v.q, p, f) * lost * sk * (1 - v.toll)); F.gold += n; v.got = n; addGlut(b, v.k, v.q * T.glut[0], f);
         if (f === me && v.rum) { const r = (st.rum || []).find(y => y.id === v.rum); if (r) { if (!r.sure) mark(r, hit); st.rum = st.rum.filter(y => y !== r); if (!st.rum.length) delete st.rum; } delete v.rum; }
         if (hit) { Gr.star(f, cr.g ? N.star.great : N.star.crave, 0, 'crave', b); if (E() && E().isOn()) E().addPrestige(f, cr.g ? 8 : 3, 'trade'); if (--cr.l <= 0) delete b.gr.cr; if (b.owner === f && b.order < 97) b.order += 3; if (cr.g && Gr.exp && x) Gr.exp(x, 6); Gr.stat(f, 'crave'); }
         if (b.owner >= 0 && b.owner !== f) { const H = Gr.fac(b.owner); if (H) H.gold += Math.round(n * .04); if (E() && E().isOn()) E().addRel(f, b.owner, hit ? 3 : 1); if (Gr.wishLoad && lost === 1) Gr.wishLoad(f, b.owner, v.k); }
@@ -248,7 +253,7 @@
         v.done = 1; const s = good(b), q = r1(v.q2 * lost); gain(f, v.got - v.buy - v.cost); Gr.stat(f, 'trips'); if (E() && E().isOn()) { E().cnt(f, 'caravans'); if (info(b).culture !== info(a).culture) E().cnt(f, 'caravansForeign'); } if (x && Gr.exp) Gr.exp(x, 2 + 2 * v.mon);
         const home = a.owner === f ? a : g.citiesOf(f)[0]; if (!home || q < 1) continue;
         if (f === me && !(F.au && F.au.sell)) { (st.home || (st.home = [])).push({ id: v.id, f, a: home.id, o: b.id, q, sk: r2(sk), w: 2 }); rep && rep.push(['home', v.b, s.k, v.got - v.buy - v.cost, 0, lost < 1 ? 1 : 0, v.o, v.id]); }
-        else { const n = Math.round(bulk(q, Trade.price(b, home, s.k, s.v, f, home.gr.cr)) * sk); F.gold += n; gain(f, n); addGlut(home, s.k, q * T.glut[0]); if (mine) rep.push(['back', v.b, s.k, v.got - v.buy - v.cost + n, 0, lost < 1 ? 1 : 0, v.o]); }
+        else { const n = Math.round(bulk(q, Trade.price(b, home, s.k, s.v, f, home.gr.cr), f) * sk); F.gold += n; gain(f, n); addGlut(home, s.k, q * T.glut[0], f); if (mine) rep.push(['back', v.b, s.k, v.got - v.buy - v.cost + n, 0, lost < 1 ? 1 : 0, v.o]); }
       }
     }
     st.van = st.van.filter(v => !v.done); if (!st.van.length) delete st.van;

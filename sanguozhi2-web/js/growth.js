@@ -99,7 +99,7 @@
   const usedOf = b => { let s = 0; for (let i = 0; i < 8; i++) s += Math.max(0, b[i] - 1); return s; };
   const roomOf = (c, b) => N.build.room[0] + N.build.room[1] * (b[BI.house] - 1) + (c.industry + c.land + c.town > 2100 ? N.build.room[2] : 0);
   Growth.level = (c, b) => (c.gr ? c.gr.b[BI[b]] : 1);
-  Growth.room = c => ({ used: usedOf(c.gr.b), all: roomOf(c, c.gr.b) });
+  Growth.room = c => ({ used: usedOf(c.gr.b), all: roomOf(c, c.gr.b) + (Growth.knows && Growth.knows(c.owner, 'yingzao') ? 1 : 0) });
 
   // ---------------------------------------------------------------- 物料 --
   const MAT = SG.GrowthData ? Object.keys(SG.GrowthData.MATERIAL) : [];
@@ -110,7 +110,7 @@
   // 每月产出（与月末同一段代码）
   function matOut(c) {
     const i = info(c), k = 1 + N.build.camp * (Growth.level(c, 'camp') - 1) * Growth.fit(c, 'forge'), o = {};
-    for (const m in i.mark) if (i.mark[m]) o[m] = r1(i.mark[m] * D().MATERIAL[m].perMark * (m === 'wood' || m === 'ore' ? k * (1 + Growth.giftShare(c, m)) : 1));
+    for (const m in i.mark) if (i.mark[m]) o[m] = r1(i.mark[m] * D().MATERIAL[m].perMark * (m === 'wood' || m === 'ore' ? k * (1 + Growth.giftShare(c, m)) : m === 'horse' && Growth.knows && Growth.knows(c.owner, 'liangma') ? 1.3 : 1));
     return o;
   }
   Growth.matOut = matOut;

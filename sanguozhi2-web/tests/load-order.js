@@ -45,7 +45,7 @@ const DEPS = {
   'js/growth-data.js': ['js/core.js', 'js/engage-data.js'],
   'js/growth.js': ['js/growth-data.js', 'js/engage.js', 'js/items.js', 'js/arms.js', 'js/strategy-ai.js'],
   'js/growth-cost.js': ['js/growth.js', 'js/arms.js'],
-  'js/growth-city.js': ['js/growth-cost.js'], 'js/growth-ai.js': ['js/growth-city.js'], 'js/growth-war.js': ['js/growth-ai.js'], 'js/growth-trade.js': ['js/growth-ai.js'], 'js/growth-orders.js': ['js/growth-trade.js', 'js/growth-war.js'],
+  'js/growth-city.js': ['js/growth-cost.js'], 'js/growth-ai.js': ['js/growth-city.js'], 'js/growth-war.js': ['js/growth-ai.js'], 'js/growth-trade.js': ['js/growth-ai.js'], 'js/growth-orders.js': ['js/growth-trade.js', 'js/growth-war.js'], 'js/growth-learn.js': ['js/growth-orders.js'],
   'js/debuts.js': ['js/people-data.js', 'js/periods-data.js', 'js/strategy-ai.js'],   // 后起之秀：到了年份出仕（月末 news 相）
   'js/difficulty.js': ['js/data.js', 'js/model.js'],                              // 君主难度
   'js/migrate-v4.js': ['js/model.js', 'js/items.js', 'js/titles.js', 'js/engage.js', 'js/tourney.js', 'js/combos.js'],
@@ -115,7 +115,7 @@ const DEPS = {
   'js/game.js': ['js/strategy-screen.js'],
 };
 // 第四版的规则层文件：不得引用 THREE / document（Node 可载入）
-const V4_RULE_FILES = ['registry.js', 'econ.js', 'migrate-v4.js', 'battle-math.js', 'items-data.js', 'titles-data.js', 'engage-data.js', 'growth-data.js', 'growth.js', 'growth-cost.js', 'growth-city.js', 'growth-ai.js', 'growth-war.js', 'growth-trade.js', 'growth-orders.js', 'tourney-data.js', 'combo-data.js',
+const V4_RULE_FILES = ['registry.js', 'econ.js', 'migrate-v4.js', 'battle-math.js', 'items-data.js', 'titles-data.js', 'engage-data.js', 'growth-data.js', 'growth.js', 'growth-cost.js', 'growth-city.js', 'growth-ai.js', 'growth-war.js', 'growth-trade.js', 'growth-orders.js', 'growth-learn.js', 'tourney-data.js', 'combo-data.js',
   'items.js', 'titles.js', 'engage.js', 'tourney.js', 'combos.js', 'traits.js', 'tension.js', 'arms.js', 'people-data.js', 'periods-data.js', 'debuts.js', 'difficulty.js', 'settings.js', 'domestic-tiers.js', 'city-layout.js', 'data.js', 'model.js', 'strategy-ai.js'];
 
 const scripts = indexScripts();

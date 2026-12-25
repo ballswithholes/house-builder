@@ -21,6 +21,7 @@
       case 'build': return { ic: ic('gr.smith', 46), t: o.c >= 0 ? `${cn(o.c)}照星营建` : '各城照星营建' };
       case 'move': return { ic: matIc(o.m, 46), t: `${cn(o.a)}运${mat(o.m)}往${cn(o.b)}` };
       case 'gift': return { ic: g.ruler(o.t) ? face(g.ruler(o.t), 46) : ic('gift', 46), t: `与${g.factions[o.t].name}交好`, n: '♥ ' + o.n };
+      case 'learn': return { ic: ic('gr.know', 46), t: '供养学士' };
       default: return { ic: ic('caravan', 46), t: '商官自行上路' };
     }
   }

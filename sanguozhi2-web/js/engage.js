@@ -401,6 +401,7 @@
     const s = st(), g = G();
     if (!s.xp || s.xp.m === undefined) s.xp = { m: g.monthIndex, u: {} };
     const cap = (SG.Mods && SG.Mods.CAPS && SG.Mods.CAPS.routineCap) || CFG.exp.routineCap;
+    if (GW() && SG.Growth.knows(gen.faction, 'jiupin') && SG.Growth.job && SG.Growth.job(gen)) amt = Math.round(amt * 12) / 10;   // 九品中正
     const add0 = SG.Mods ? SG.Mods.exp(gen, amt) : amt;          // 装备经验加成在上限之前乘（INTEGRATION §3.4）
     const used = s.xp.u[gen.id] || 0;
     const add = Math.min(add0, cap - used);
@@ -594,6 +595,7 @@
         let d = amount(o, c, ctx.k, c[k]);
         if (d < 0 && k === 'food' && ctx.disaster && hasProject(c, 'granary')) d *= 0.5;
         if (d < 0 && ctx.costing && ctx.costK) d *= ctx.costK;
+        if (d < 0 && ctx.disaster && !ctx.costing && GW()) d = SG.Growth.disasterK(c, k, d, ctx.ev.id);
         const before = c[k];
         if (k === 'gold' && d < 0 && ctx.costing) { spendGold(ctx, -d); val += valueOf('gold', c.gold - before, c); continue; }
         const cap = k === 'land' || k === 'industry' || k === 'town' ? B().StatMax : k === 'population' ? 2000000 : Infinity;
@@ -601,11 +603,11 @@
         val += valueOf(k, c[k] - before, c);
       } else if (k === 'order') {
         if (!sub('order')) continue;
-        const d = amount(o, c, ctx.k, 0);
+        let d = amount(o, c, ctx.k, 0); if (d < 0 && ctx.disaster && GW()) d = SG.Growth.disasterK(c, k, d, ctx.ev.id);
         const cs = o.all ? g.citiesOf(ctx.f) : [c];
         for (const cc of cs) { cc.order = clamp(Math.round(cc.order + d), 0, 100); val += valueOf('order', d, cc); }
       } else if (k === 'troops') {
-        for (const x of gensIn(c)) { const d = Math.round(x.troops * (o.pct || 0)); x.troops = Math.max(0, x.troops + d); val += valueOf('troops', d, c); }
+        for (const x of gensIn(c)) { let d = Math.round(x.troops * (o.pct || 0)); if (d < 0 && ctx.disaster && GW()) d = Math.round(SG.Growth.disasterK(c, k, d, ctx.ev.id)); x.troops = Math.max(0, x.troops + d); val += valueOf('troops', d, c); }
       } else if (k === 'training') {
         const cs = o.where === 'capital' ? [capitalOf(ctx.f)].filter(Boolean) : [c];
         for (const cc of cs) for (const x of gensIn(cc)) if (x.troops > 0) x.training = clamp(x.training + (o.add || 0), 0, 100);
@@ -876,7 +878,7 @@
         for (const c of cities) {
           const last = c.eng.cd[id];
           if (last !== undefined && last + cd > mi) continue;
-          if (dis && mi - c.eng.lastDis < E.disasterGap) continue;
+          if (dis && (mi - c.eng.lastDis < E.disasterGap || (id === 'drought' && GW() && SG.Growth.knows(f, 'karez')))) continue;
           if (x.city && !cityOK(ev, c, mi)) continue;
           const w = weightOf(ev, c, f, ff, projOn); if (w > 0) cands.push({ ev, c, w });
         }
@@ -1497,7 +1499,7 @@
     const g = G(), pr = c.eng.proj; if (!pr) return;
     const p = PROJ()[pr.id], sup = pr.sup >= 0 ? g.generals[pr.sup] : null;
     const here = sup && present(sup, c.owner) && sup.city === c.id;
-    pr.work += here ? CFG.projects.base + sup.pol / CFG.projects.polDiv : CFG.projects.absent;
+    pr.work += (here ? CFG.projects.base + sup.pol / CFG.projects.polDiv : CFG.projects.absent) * (GW() && SG.Growth.knows(c.owner, 'kofun') ? 4 / 3 : 1);
     if (here) routineExp(sup, CFG.exp.supervisor);
     if (pr.work < p.work) return;
     c.eng.done.push(pr.id); c.eng.proj = null; c.eng.newAt = g.monthIndex;
@@ -2546,7 +2548,7 @@
       if (E.flags.plague > g.monthIndex) for (const j of c.links) {
         const n = g.cities[j];
         if (n.owner < 0 || n.eng.flags.plague > g.monthIndex || hasProject(n, 'temple') || n.eng.flags.plagueImmune > g.monthIndex) continue;
-        if (rngAt(g.monthIndex, 'spread', c.id, j).nextDouble() < CFG.events.spreadP) { n.eng.flags.plague = g.monthIndex + CFG.events.spreadMonths; n.population = Math.round(n.population * (1 - CFG.events.spreadPop)); n.order = Math.max(0, n.order - CFG.events.spreadOrder); }
+        if (rngAt(g.monthIndex, 'spread', c.id, j).nextDouble() < CFG.events.spreadP) { n.eng.flags.plague = g.monthIndex + CFG.events.spreadMonths; n.population = Math.round(n.population * (1 - (GW() && SG.Growth.knows(n.owner, 'shanghan') ? 0 : CFG.events.spreadPop))); n.order = Math.max(0, n.order - CFG.events.spreadOrder); }
       }
       for (const k in E.flags) if (E.flags[k] <= g.monthIndex) delete E.flags[k];
       // 政绩：太守（主政者）每月 +3（民心 ≥ 50），≥ 75 再 +1

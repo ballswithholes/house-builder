@@ -87,7 +87,8 @@
       if (s.def.length === 0 || s.def.every(d => d.troops <= 0)) { s.attackerWon = true; s.summary = s.target.name + '无人防守，不战而下。'; emit('conquest.resolved', s); return; }
       // 第五版：城防 ÷ 200（原 ÷ 160；町开发到顶时守方 ×1.64，后期谁也攻不动）；分出高下就收兵（见下）
       const defK = StrategyAI.legacy ? 1 + SG.cityDefense(s.target) / 160 : cityDefK(s.target);
-      let pa = Seq.sum(s.atk, powerOf), pd = Seq.sum(s.def, powerOf) * defK;
+      const atkP = x => powerOf(x, { siege: true });
+      let pa = Seq.sum(s.atk, atkP), pd = Seq.sum(s.def, x => powerOf(x)) * defK;
       for (let round = 0; round < 12; round++) {
         const ra = pa / Math.max(1, pa + pd);
         for (const d of s.def) {
@@ -99,7 +100,7 @@
           a.troops = Math.max(0, a.troops - M.roundToInt(a.troops * 0.16 * (1 - ra) * 2 * SG.Random.rangeFloat(0.7, 1.3)));
         }
         for (const x of s.atk.concat(s.def)) if (x.troops < 80) { x.troops = 0; s.routed.add(x.id); }
-        pa = Seq.sum(s.atk, powerOf); pd = Seq.sum(s.def, powerOf) * defK;
+        pa = Seq.sum(s.atk, atkP); pd = Seq.sum(s.def, x => powerOf(x)) * defK;
         if (pa <= 1 || pd <= 1) break;
         // 第五版：打满 3 轮后，守方不支（城破）或攻方不支（撤兵）即止——原先无论胜负都打满 12 轮，胜者也要把败者磨到近乎全灭、
         // 自己再折三成，势均力敌的一战双方各剩一成，于是谁也不敢出征
@@ -284,7 +285,8 @@
   function power(gen) { return gen.troops * (0.55 + gen.war / 220) * (0.7 + gen.training / 330); }
   // 第四版：自动结算的战力可由提供者 autoPower 改写（ITEMS 的装备；缺省 = 上面 v3 的 power）
   // 第七版：特技的自动结算加成（勇猛、铁壁、统率……各约 +3–8%，见 js/traits.js 的 auto）
-  function powerOf(gen) { const Mo = SG.Mods; const tk = Mo ? 1 + Mo.z('trait', gen, 'auto') : 1; if (Mo) { const v = Mo.autoPower(gen); if (v !== undefined) return v * tk; } return power(gen) * tk; }
+  function powerOf(gen, o) { const k = SG.Growth && SG.Growth.warK && SG.Growth.on() ? SG.Growth.warK(gen, o) : 1; return k === 1 ? power0(gen) : power0(gen) * k; }
+  function power0(gen) { const Mo = SG.Mods; const tk = Mo ? 1 + Mo.z('trait', gen, 'auto') : 1; if (Mo) { const v = Mo.autoPower(gen); if (v !== undefined) return v * tk; } return power(gen) * tk; }
   function emit(name, a, b, c) { const E = SG.Events; if (E) E.emit(name, a, b, c); }
   // 第四版的电脑钩子（无提供者时：false / 0 / 0.15，与 v3 相同）
   function noAttack(o, f) { return o >= 0 && !!SG.Mods && SG.Mods.noAttack(o, f); }
@@ -346,7 +348,7 @@
         c.gold += M.roundToInt(c.industry * Balance.GoldPerIndustry + c.town * Balance.GoldPerTown);
         c.gold -= offs.length * Balance.SalaryPerGeneral;
         const troops = Seq.sum(offs, o => o.troops);
-        c.food -= M.idiv(troops, Balance.TroopsPerFood);
+        c.food -= SG.Growth && SG.Growth.on() ? Math.floor(SG.Growth.eatOf(c)) : M.idiv(troops, Balance.TroopsPerFood);
         if (g.month === Balance.HarvestMonth) {
           const harvest = M.roundToInt(c.land * Balance.FoodPerLand * SG.Random.rangeFloat(0.85, 1.15));
           c.food += harvest;
@@ -354,7 +356,7 @@
         }
         if (c.food < 0) {
           c.food = 0;
-          for (const o of offs) o.troops = M.idiv(o.troops * 9, 10);
+          if (!(SG.Growth && SG.Growth.on() && SG.Growth.knows(c.owner, 'juntun'))) for (const o of offs) o.troops = M.idiv(o.troops * 9, 10);
           if (c.owner === g.player) news.push(c.name + '粮草断绝，士兵逃亡！');
         }
         if (c.gold < 0) {
@@ -461,7 +463,7 @@
         if (c.owner === g.player) ctx.cityGold.push({ city: c.id, gold: gi.gold, b: gi.b, pct: gi.pct, ev: gi.ev, mods: gi.mods });
         c.gold -= offs.length * Balance.SalaryPerGeneral;
         const troops = Seq.sum(offs, o => o.troops);
-        c.food -= M.idiv(troops, Balance.TroopsPerFood);
+        c.food -= SG.Growth && SG.Growth.on() ? Math.floor(SG.Growth.eatOf(c)) : M.idiv(troops, Balance.TroopsPerFood);
         if (g.month === Balance.HarvestMonth) {
           const rollRaw = SG.Random.rangeFloat(0.85, 1.15);
           const hr = E.harvest(c, rollRaw);
@@ -474,14 +476,14 @@
         }
         if (c.food < 0) {
           c.food = 0;
-          for (const o of offs) o.troops = M.idiv(o.troops * 9, 10);
+          if (!(SG.Growth && SG.Growth.on() && SG.Growth.knows(c.owner, 'juntun'))) for (const o of offs) o.troops = M.idiv(o.troops * 9, 10);
           if (c.owner === g.player) news.push(c.name + '粮草断绝，士兵逃亡！');
         }
         if (c.gold < 0) {
           c.gold = 0;
           for (const o of offs) if (!g.isRuler(o)) o.loyalty = Math.max(0, o.loyalty - 3);
         }
-        c.population = Math.min(2000000, c.population + M.roundToInt(c.population * c.town * Balance.PopGrowthPerTown / 100 * Mo.popK(c)));
+        c.population = Math.min(2000000, c.population + M.roundToInt(c.population * c.town * Balance.PopGrowthPerTown / 100 * Mo.popK(c) * (SG.Growth && SG.Growth.on() && SG.Growth.knows(c.owner, 'beitang') ? 1.25 : 1)));
       }
     },
     // 伤病到期（INTEGRATION §6.4 的统一记录 gen.injury = { until, war, away }）：先列出下个月不再受伤的武将（ctx.healed，
@@ -788,7 +790,7 @@
   // 一座城一次出征拿得出的战力（至多 MaxSortieGenerals 人）
   function strike(c) {
     const ps = [];
-    for (const o of offs(c)) if (o.troops > 0) ps.push(powerOf(o));
+    for (const o of offs(c)) if (o.troops > 0) ps.push(powerOf(o, { siege: true }));
     ps.sort((a, b) => b - a);
     let s = 0;
     for (let i = 0; i < ps.length && i < Balance.MaxSortieGenerals; i++) s += ps[i];

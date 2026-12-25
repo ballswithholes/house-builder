@@ -34,6 +34,7 @@
         const r = SG.Mods.unitPreview(x, { model: { commander: () => U[0], units: U } }); if (r.atkMul > 0 && r.defMul > 0) { o.a = r.atkMul; o.d = r.defMul; }
       }
     } catch (e) { /* 没有这些模块也能打 */ }
+    const Gw = SG.Growth; if (Gw && Gw.warK && Gw.on()) q *= Gw.warK(x);   // 治世：兵学、精装与兵种技艺
     o.k = clamp(q * o.a * o.d, 0.5, 2.2); return o;
   }
   function pictures(x) {

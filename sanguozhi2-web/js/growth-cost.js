@@ -19,6 +19,8 @@
   const wt = m => (ANIMAL[m] ? HEAVY : 1);
   const matName = m => (m === 'treasure' ? '宝材' : MAT[m].name);
 
+  const rec = (c, m) => (Gr.recipe && c ? Gr.recipe(c.owner, m) : REC[m]);   // 各国所学不同，用料也不同（js/growth-learn.js）
+  const cartK = c => (!Gr.knows || !c ? 1 : Gr.knows(c.owner, 'tongyi') ? 0 : Gr.knows(c.owner, 'muniu') ? .5 : 1);
   const Cost = { CART, stats: { solves: 0, pays: 0 } };
   Cost.name = matName;
 
@@ -53,10 +55,10 @@
     const oth = allow.move && own ? b._oth || (b._oth = linked(c)) : [], O = {};
     const far = (o, m) => { const k = o.c.id + m; if (O[k] === undefined) O[k] = Math.max(0, Math.floor((o.c.gr.m[m] || 0) - Cost.keepMin(o.c, m))); return O[k]; };
     const moves = [];
-    const bring = (m, n) => { let got = 0; for (const o of oth) { if (got >= n) break; const t = Math.min(n - got, far(o, m)); if (t <= 0) continue; O[o.c.id + m] -= t; got += t; cart += t * wt(m) * o.d * CART; const e = moves.find(x => x.from === o.c.id && x.m === m); if (e) e.n += t; else moves.push({ from: o.c.id, m, n: t }); } return got; };
+    const bring = (m, n) => { let got = 0; for (const o of oth) { if (got >= n) break; const t = Math.min(n - got, far(o, m)); if (t <= 0) continue; O[o.c.id + m] -= t; got += t; cart += t * wt(m) * o.d * CART * cartK(c); const e = moves.find(x => x.from === o.c.id && x.m === m); if (e) e.n += t; else moves.push({ from: o.c.id, m, n: t }); } return got; };
     // 打一件 m（缺的零件先打）：成了就从 L 里扣料，不成一概不动
     const one = (m, uses, depth) => {
-      const r = REC[m]; if (!r || depth > 4 || sm < r.smithy || work + r.work > wf + 1e-9) return false;
+      const r = rec(c, m); if (!r || depth > 4 || sm < r.smithy || work + r.work > wf + 1e-9) return false;
       const sv = Object.assign({}, L), w0 = work, u0 = Object.assign({}, uses), mv = moves.map(x => Object.assign({}, x)), o0 = Object.assign({}, O), ct0 = cart;
       work += r.work;
       for (const p in r.from) for (let i = 0; i < r.from[p]; i++) {
@@ -133,7 +135,7 @@
     if (allow.buy) out.push({ k: 'buy', on: true }); else { const w = p.short ? t('buy', { buy: true }) : null; if (w) out.push(w); }
     if (allow.keep) out.push({ k: 'keep', on: true }); else if (p.touched || p.short) { const w = t('keep', { keep: true }); if (w) out.push(w); }
     if (p.short && c && c.gr) {
-      const s = p.rows.find(r => r.short && REC[r.m]); if (s && (Gr.level(c, 'smith') < REC[s.m].smithy || p.workFree - p.work < REC[s.m].work)) out.push({ k: 'smith', m: s.m });
+      const s = p.rows.find(r => r.short && REC[r.m]); if (s && (Gr.level(c, 'smith') < rec(c, s.m).smithy || p.workFree - p.work < rec(c, s.m).work)) out.push({ k: 'smith', m: s.m });
       const o = Gr.matOut(c); let mo = 0; for (const r of p.rows) if (r.short) { const y = o[r.m]; mo = y ? Math.max(mo, Math.ceil(r.short / y)) : 99; } if (mo && mo <= 12) out.push({ k: 'wait', months: mo });
     }
     if (p.state === 'poor') { const inc = Gr.income ? Gr.income(c ? c.owner : G().player) : 0; if (inc > 0) { const mo = Math.ceil((p.gold - p.purse) / inc); if (mo <= 12) out.push({ k: 'wait', months: mo }); } }
@@ -170,7 +172,7 @@
   Cost.convert = function (c, gen, id, o) {
     o = o || {}; const from = unitOf(armOf(gen)), to = unitOf(id), k = sets(gen.troops), A = SG.Arms;
     return { kind: 'convert', title: '改编', icon: 'troops', city: c, gen, arm: id, step: gen.troops || 1, min: gen.troops, max: gen.troops, reserve: o.reserve || 0,
-      need: q => (q ? times(to.needs, k) : {}), back: q => { const r = {}; if (q) for (const m in from.needs) r[m] = from.needs[m] * k * (ANIMAL[m] ? D.CONVERT.animalsBack : D.CONVERT.back); return r; }, gold: () => 0,
+      need: q => (q ? times(to.needs, k) : {}), back: q => { const r = {}; if (q) for (const m in from.needs) r[m] = from.needs[m] * k * (Gr.knows && Gr.knows(c.owner, 'guiju') ? 1 : ANIMAL[m] ? D.CONVERT.animalsBack : D.CONVERT.back); return r; }, gold: () => 0,
       limits: () => { const w = A.canChange(gen, id, c, true); return [{ ok: w.ok, text: w.why }]; },
       after: () => [{ icon: 'train', from: gen.training, to: Math.max(20, gen.training - D.CONVERT.trainLoss) }],
       run: () => { gen.eq = 0; return A.convert(gen, id); } };
@@ -184,7 +186,7 @@
   };
   // 打造物料（长枪、铠甲……）：q 件
   Cost.craft = function (c, m) {
-    const r = REC[m], per = r.makes;
+    const r = rec(c, m), per = r.makes;
     return { kind: 'craft', title: matName(m), icon: 'gr.' + m, city: c, m, step: per, min: per, max: 60 * per, need: q => times(r.from, Math.ceil(q / per)), gold: () => 0, work: q => r.work * Math.ceil(q / per),
       limits: () => [{ ok: Gr.level(c, 'smith') >= r.smithy, text: `铁匠铺需 ${r.smithy} 级`, way: 'smith' }],
       after: q => [{ icon: 'gr.' + m, from: Math.floor(Cost.stock(c, m)), to: Math.floor(Cost.stock(c, m)) + q }], run: p => { Gr.addStock(c, m, p.q); return p.q; } };
@@ -208,7 +210,7 @@
   Cost.buyNow = function (c, m, n) { n = Math.min(n, Math.floor(Cost.marketFree(c) / wt(m))); const F = Gr.fac(c.owner), g = Math.ceil(n * MAT[m].buy); if (n <= 0) return { ok: false, why: '市面上这个月的货已买空' }; if (F.gold < g) return { ok: false, why: `金不足（需 ${g}）` }; F.gold -= g; Gr.addStock(c, m, n); use(c, 0, n * wt(m)); if (SG.Events) SG.Events.emit('growth:stock', c); return { ok: true, n, gold: g }; };
   Cost.sellNow = function (c, m, n) { n = Math.min(n, Math.floor(Cost.stock(c, m))); if (n <= 0) return { ok: false, why: '没有可卖的' }; const g = Math.floor(n * MAT[m].sell); Gr.fac(c.owner).gold += g; Gr.addStock(c, m, -n); if (SG.Events) SG.Events.emit('growth:stock', c); return { ok: true, n, gold: g }; };
   // 己方相连两城之间调货（当月送到，付脚钱）
-  Cost.sendGold = (a, b, m, n) => { const o = linked(a).find(x => x.c === b); return o ? Math.ceil(n * wt(m) * o.d * CART) : -1; };
+  Cost.sendGold = (a, b, m, n) => { const o = linked(a).find(x => x.c === b); return o ? Math.ceil(n * wt(m) * o.d * CART * cartK(a)) : -1; };
   Cost.sendNow = function (a, b, m, n) { n = Math.min(n, Math.floor(Cost.stock(a, m)), Math.floor(Gr.storeRoom(b) - Cost.stock(b, m))); if (n <= 0) return { ok: false, why: '没有可运的，或对方仓库已满' }; const g = Cost.sendGold(a, b, m, n); if (g < 0) return { ok: false, why: '两城不相连' }; const F = Gr.fac(a.owner); if (F.gold < g) return { ok: false, why: `金不足（需 ${g}）` }; F.gold -= g; Gr.addStock(a, m, -n); Gr.addStock(b, m, n); if (SG.Events) SG.Events.emit('growth:stock', a); return { ok: true, n, gold: g }; };
   SG.Cost = Cost;
 })();

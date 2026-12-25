@@ -4,6 +4,7 @@
    常令：每月自己做的事，月末（snapshot 相）按次序办。永不动用留底（金 300 + 每将 5、粮 6 个月）。办不成时说一次原因，原因没了自己接着办。
      refill 征兵补员 { c 城（−1 全国）| gen 武将 }      keep 常备物料 { c, m, n 到多少, g 每月至多花多少金 }
      build  照 ★ 营建 { c（−1 全国）}                    move 定期转运 { a, b, m, n 甲城留多少 }
+     learn  供养学士 { g 每月至多花多少金 }（js/growth-learn.js）
      gift   常通礼好 { t 势力, n 好感到多少, g 每月礼金 }  trade 商官自行上路（与 Trade.auto 同一开关）
      F.od = [{ id, k, …, off 停用, why 眼下的原因, did 上月所办 }]   F.rs = { g 金留底, r 粮留底月数, all 月报全看 }
    月报：F.rp = 上月的账（ctx.growth 的一份）→ digest() = { need: [≤3], went, stopped, rest, news }
@@ -14,7 +15,7 @@
   if (!Gr || !C || !SG.GrowthData) return;
   const G = () => SG.G, on = Gr.on, sum = (a, f) => { let s = 0; for (const x of a) s += f(x); return s; };
   const Od = { needs: [] }, F = f => Gr.fac(f === undefined ? G().player : f);
-  Od.KINDS = ['refill', 'keep', 'build', 'move', 'gift', 'trade'];
+  Od.KINDS = ['refill', 'keep', 'build', 'move', 'gift', 'learn', 'trade'];
 
   // ================================================================ 常令 --
   Od.reserve = function (f) { f = f === undefined ? G().player : f; const r = F(f).rs || {}; return { gold: r.g === undefined ? 300 + 5 * G().generalsOf(f).length : r.g, food: r.r === undefined ? 6 : r.r }; };
@@ -71,6 +72,7 @@
       if (spare(f) < o.g) return { why: 'gold' }; const last = g.factions[f].eng && g.factions[f].eng.lastGift ? g.factions[f].eng.lastGift[o.t] : undefined; if (last !== undefined && g.monthIndex - last < 2) return {};
       const r = E.propose('gift', f, o.t, { gold: o.g, free: true }); return r && r.ok ? { g: o.g } : { why: 'away' };
     },
+    learn(f, o) { const L = SG.Learn; if (!L) return {}; const most = L.patronMax(f); if (!most) return Gr.staff(f, 'sch').length ? {} : { why: 'scholar' }; const p = SG.GrowthData.N.learn.patron[0], n = Math.min(most, Math.floor(Math.min(spare(f), o.g || 1e9) / p)); if (n < 1) return { why: 'gold' }; const r = L.patron(f, n); return r.ok ? { n: r.n, g: r.gold } : {}; },
   };
   // 别的常令要求留在这座城的
   const held = (f, c, m) => (F(f).od || []).reduce((s, o) => (o.k === 'keep' && !o.off && o.c === c.id && o.m === m ? Math.max(s, o.n) : s), 0);
@@ -83,7 +85,7 @@
     }
     if (!x.od.length) delete x.od; if (rep) rep.od = lines;
   };
-  Od.WHY = { gold: '余钱不够，已到留底', food: '存粮不足', stock: '物料不够', room: '对方仓库已满', road: '两城不相连', away: '眼下办不了' };
+  Od.WHY = { gold: '余钱不够，已到留底', food: '存粮不足', stock: '物料不够', room: '对方仓库已满', road: '两城不相连', away: '眼下办不了', scholar: '还没有学士' };
 
   // ================================================================ 月报 --
   Od.needs.push(function war(g) { return Gr.threats ? Gr.threats().map(t => ({ id: 'war' + t.f + ':' + t.c.id, w: 100 - t.months * 5, icon: 'attack', hot: true, face: g.ruler(t.f), title: `${g.factions[t.f].name}将攻${t.c.name}`, vs: [t.men, t.def], months: t.months, city: t.c.id, go: '备战', to: ['muster', { city: t.c.id }] })) : []; });

@@ -1,4 +1,6 @@
 'use strict';
+/* OUT OF DATE: techniques.json is now the source of truth (its rules were rewritten when they were built into the game). Do not run this. */
+if (!process.argv.includes('--force')) { console.log('techniques.json is edited by hand now'); process.exit(0); }
 /* Writes techniques.json: 62 techniques and 18 insights. Source of truth is the table below; run  node build-techniques.js  after a change.
    Line: id | 中文 | English | effect keys (see "Effect keys" in IMPLEMENTATION.md) | 规则 | rule in English | needs (optional) */
 const fs = require('fs'), path = require('path');

@@ -34,7 +34,7 @@
   };
   // 开局多久没人来打：按玩家的难易（坦途 3 … 绝境 30 个月）× 难度
   Gr.grace = function () { const g = G(), F = g.player >= 0 ? Gr.fac(g.player) : null; return Math.round(N.start.grace[cl((F ? F.step : 3) - 1, 0, 4)] * pick(1.5, 1, .6)); };
-  Gr.warned = () => pick(3, 2, 1);
+  Gr.warned = () => pick(3, 2, 1) + (Gr.knows(G().player, 'fengsui') ? 1 : 0);
 
   // ---------------------------------------------------------------- 兴兵之念 --
   AI.warChance = function (f) {

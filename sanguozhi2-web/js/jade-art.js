@@ -134,6 +134,11 @@
     'gr.farm': 1, 'gr.market': 20, 'gr.acad': 100, 'gr.temple': 23, 'gr.smith': 2, 'gr.wall': 43, 'gr.house': 3, 'gr.granary': 0, 'gr.emporium': 20, 'gr.learning': 100, 'gr.forge': 2, 'gr.stronghold': 67,
     'gr.gov': 7, 'gr.eng': 26, 'gr.mer': 27, 'gr.sch': 61, 'gr.env': 8, 'gr.sea': 69, 'gr.gen': 37, 'gr.fgt': 46, 'gr.rumour': 99, 'gr.lair': 90, 'gr.wish': 29, 'gr.favour': 49, 'gr.league': 38, 'gr.fair': 77, 'gr.book': 95, 'gr.work': 104 });
   ICO2['gr.harbour'] = ICO2['gr.port'];
+  // 百家之学：每门技艺一张现成的画（数字 = icons.webp 的一格，g.* = goods.webp，其余 = art/it 的一件器物）
+  const TK = { tuntian: 93, niugeng: 0, fanche: 1, shuiqu: 11, shuidui: 'g.food', changping: 9, xuanzhong: 17, beitang: 79, sangma: 'g.cloth', shanghan: 'c18', shuipai: 'd4', lingji: 'd9', bailian: 2, qingci: 'g.ware', qizuo: 'c1', guiju: 'tip', muniu: 'c10', yingzao: 26, liannu: 'b10', louchuan: 'a15',
+    yizhan: 60, quanqi: 34, duliang: 16, zhubi: 18, yantie: 'g.metal', hanghui: 20, guanxing: 40, hushang: 44, dizhan: 3, yiguan: 69, jiupin: 21, xinlv: 61, junxue: 100, zhiji: 63, huji: 74, xingren: 8, liyue: 108, zhenji: 49, chaju: 7, xiushi: 64,
+    bingfa: 47, mashi: 't12', qiangnu: 'u5', chongche: 'a7', fengsui: 77, liangma: 't13', zizhong: 91, jiafang: 't10', bazhen: 54, shuijun: 90, zhinan: 'd5', ondol: 'b19', kofun: 'd2', zhushuicao: 'c7', karez: 83, wootz: 'a14', cataphract: 'c11', marib: 82, nilometer: 88, concrete: 43, clinker: 'port', monsoon: 105 };
+  for (const k in TK) { const v = TK[k]; if (typeof v === 'number') ICO['gr.t.' + k] = v; else if (ICO2['gr.' + v] !== undefined) ICO2['gr.t.' + k] = ICO2['gr.' + v]; }
   SG.JadeArt = {
     COLS, ROWS, ICO, ITEMS,
     has(id) { return id in ICO || id in ICO2; },
@@ -147,6 +152,7 @@
       const c = n % COLS, r = (n / COLS) | 0;
       return '<svg x="0" y="0" width="64" height="64" viewBox="' + c * 64 + ' ' + r * 64 + ' 64 64" overflow="hidden"><image href="' + base() + 'icons.webp" width="' + COLS * 64 + '" height="' + ROWS * 64 + '" preserveAspectRatio="none"/></svg>';
     },
+    techUrl(id) { const v = TK[id]; return typeof v === 'string' && ICO2['gr.' + v] === undefined ? base() + 'it/' + v + '.webp' : ''; },
     picture(id, slot) { return BY[id] || SLOT[slot] || 't15'; },
     itemUrl(id, slot) { return base() + 'it/' + SG.JadeArt.picture(id, slot) + '.webp'; },
     // 同一张图配给几件装备时略调色相与明暗，神品、天宝保持原色

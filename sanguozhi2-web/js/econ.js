@@ -185,7 +185,8 @@
         const order = ov !== undefined ? orderTerm(ov) : 0;
         const pct = clamp(title + item + project + events + order + trait, CAPS.harvestLo, CAPS.harvestHi);
         const Gw = SGx.Growth, gk = Gw && Gw.harvestK && c.gr && c.owner >= 0 && Gw.on() ? Gw.harvestK(c) : 1;
-        return { h0, rollRaw: roll, pct, h: M.roundToInt(h0 * (1 + pct) * gk), mods: { title, gear: item, project, events, order, trait } };
+        let h1 = h0 * (1 + pct); if (gk !== 1 || (Gw && Gw.on && Gw.on())) { const f = c.owner, lo = f < 0 ? 0 : Gw.knows(f, 'nilometer') ? 1 : Gw.knows(f, 'xuanzhong') ? .9 : 0; h1 = Math.max(h1, c.land * Bb.FoodPerLand * lo); }   // 区种、水尺：收成有个底
+        return { h0, rollRaw: roll, pct, h: M.roundToInt(h1 * gk), mods: { title, gear: item, project, events, order, trait } };
       },
       // 征兵 troops per gold (§4.4): gear of the recruiter or of the administrator (the larger), title of the administrator, projects
       troopsPerGold(c, g) {
@@ -193,7 +194,8 @@
         const gear = Math.max(z(P.gearRecruit, g), a ? z(P.gearRecruit, a) : 0);
         const title = a ? z(P.titleCity, a, 'recruit') : 0, project = z(P.project, c, 'recruit');
         const trait = Math.max(z(P.trait, g, 'recruit'), a ? z(P.trait, a, 'recruit') : 0);
-        return B().TroopsPerGold * (1 + Math.min(CAPS.recruit, gear + title + project + trait));
+        const Gw = SGx.Growth;
+        return B().TroopsPerGold * (1 + Math.min(CAPS.recruit, gear + title + project + trait)) * (Gw && Gw.knows && Gw.on() && Gw.knows(c.owner, 'huji') ? 1.1 : 1);
       },
       recruitMods(c, g) {
         const a = admin(c);
@@ -204,7 +206,8 @@
       },
       trainGain(g, roll, c) {
         const bonus = Math.min(CAPS.train, z(P.gearTrain, g) + z(P.titleTrain, g) + (c ? z(P.project, c, 'train') : 0) + z(P.trait, g, 'train'));
-        return B().TrainBase + M.idiv(eff(g, 'war'), 10) + roll + bonus;
+        const Gw = SGx.Growth;
+        return (B().TrainBase + M.idiv(eff(g, 'war'), 10) + roll + bonus) * (Gw && Gw.knows && Gw.on() && Gw.knows(g.faction, 'bingfa') ? 2 : 1);
       },
       trainMods(g, c) {
         const gear = z(P.gearTrain, g), title = z(P.titleTrain, g), project = c ? z(P.project, c, 'train') : 0, trait = z(P.trait, g, 'train');
