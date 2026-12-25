@@ -129,8 +129,11 @@
         }
         s.target.owner = A;
         g.rehomeStrays();   // 第四版：守方在城里外出 / 伤病的武将（不参战、不被俘）回到本势力最近的城（INTEGRATION §6.4）
-        s.target.gold = M.idiv(s.target.gold, 2) + s.atkGold;
-        s.target.food = M.idiv(s.target.food, 2) + s.atkFood;
+        if (SG.Growth && SG.Growth.on()) s.spoils = SG.Growth.spoils(s, A, D);   // 一国一库：败方国库的一份
+        else {
+          s.target.gold = M.idiv(s.target.gold, 2) + s.atkGold;
+          s.target.food = M.idiv(s.target.food, 2) + s.atkFood;
+        }
         for (const a of s.atk) if (!s.routed.has(a.id) || a.troops > 0) a.city = s.target.id;
         for (const a of s.atk) if (s.routed.has(a.id) && a.troops <= 0) a.city = s.src.id;
         s.target.governor = -1;
@@ -949,7 +952,9 @@
     // ---- 钱：每城留一份保留金；自由支出（官爵、装备、营建、节庆）的钱袋不动 ----
     const reserveOf = c => AB.ReserveBase + AB.ReservePerOfficer * offs(c).length;
     let spare = -(AIB && AIB.purseOf ? AIB.purseOf(f) || 0 : 0);
-    for (const c of my) spare += c.gold - reserveOf(c);
+    const pool = !!(SG.Growth && SG.Growth.on());   // 一国一库：金粮不必调运
+    if (pool) spare += SG.goldOf(f);
+    for (const c of my) spare += (pool ? 0 : c.gold) - reserveOf(c);
     const canPay = (c, amt) => amt > 0 && c.gold - amt >= reserveOf(c) && spare >= amt;
     const room = c => Math.floor(Math.max(0, Math.min(c.gold - reserveOf(c), spare)));
     // 家底：库里的余金够把全军重征几遍（0–3）。越富越不惜兵——兵折了能补，城打下来是长久的
@@ -989,7 +994,7 @@
     const econKeep = nCities >= 3 ? 1 + M.idiv(tokens, 4) : tokens >= 3 ? 1 : 0;   // 留给内政的令牌
     let milTokens = tokens - econKeep;
     const spend = mil => { tokens--; if (mil) milTokens--; };
-    const facFood = () => { let fd = 0, tr = 0; for (const c of my) { fd += c.food; tr += troopsAt(c); } return fd / Math.max(1, tr / Balance.TroopsPerFood); };
+    const facFood = () => { let fd = pool ? SG.foodOf(f) : 0, tr = 0; for (const c of my) { if (!pool) fd += c.food; tr += troopsAt(c); } return fd / Math.max(1, tr / Balance.TroopsPerFood); };
 
     // 给 c 全城征兵（一枚令牌；Commands.recruitCity：先补武力高的，花到保留金为止）→ 是否补了
     const recruitAt = c => {
@@ -1163,7 +1168,7 @@
       // 前线缺金而后方有余：送金（每月 1–3 趟：税收各归各城，前线的金花得快，后方的金用不上）
       if (order.length) {
         const lack = c => { let n = 0; for (const o of offs(c)) n += Math.max(0, SG.maxTroops(o) * AI.fillTo - o.troops); return Math.ceil(n / Balance.TroopsPerGold); };   // 补满还差多少金
-        const maxSend = nCities >= 8 ? 3 : nCities >= 4 ? 2 : 1;
+        const maxSend = pool ? 0 : nCities >= 8 ? 3 : nCities >= 4 ? 2 : 1;
         const got = new Set();
         for (let n = 0; n < maxSend && tokens > 1; n++) {
           const poor = order.find(x => !got.has(x.c) && lack(x.c) > 100 && x.c.gold - reserveOf(x.c) < lack(x.c) * 0.6);
@@ -1260,12 +1265,12 @@
     }
 
     // ---- 6 粮：缺粮的城先调后买；粮多金少时卖一些 ----
-    for (const c of my) {
+    for (const c of pool ? my.slice(0, 1) : my) {
       if (tokens <= 0) break;
-      const eat = Math.max(1, troopsAt(c) / Balance.TroopsPerFood);
+      const eat = Math.max(1, (pool ? Seq.sum(my, troopsAt) : troopsAt(c)) / Balance.TroopsPerFood);
       if (c.food / eat >= AI.foodMonthsMin) continue;
       let donor = null, dv = 0;
-      for (const r of g.routesFrom(c, f)) { const d = r.city; const e2 = Math.max(1, troopsAt(d) / Balance.TroopsPerFood); const v = d.food - e2 * AI.foodMonthsKeep; if (v > dv) { dv = v; donor = d; } }
+      if (!pool) for (const r of g.routesFrom(c, f)) { const d = r.city; const e2 = Math.max(1, troopsAt(d) / Balance.TroopsPerFood); const v = d.food - e2 * AI.foodMonthsKeep; if (v > dv) { dv = v; donor = d; } }
       const needFood = Math.ceil(eat * 8);
       if (donor && dv >= needFood * 0.5) { Commands.transport(donor, c, 0, Math.min(dv, needFood * 2)); St.transports++; spend(false); continue; }
       const gold = Math.min(room(c), Math.ceil(needFood * Commands.buyPrice(c) / 100));

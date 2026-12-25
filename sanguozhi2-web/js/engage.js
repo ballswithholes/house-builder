@@ -1288,7 +1288,7 @@
     const g = G(), cs = g.citiesOf(f), K = CFG.missions.weakK;
     switch (m.weight) {
       case 'devRoom': return cs.some(c => Math.min(c.land, c.industry, c.town) < 600) ? K : 1;
-      case 'lowFood': { const cons = Math.max(1, Math.floor(sum(cs, c => g.troopsIn(c)) / B().TroopsPerFood)); return sum(cs, c => c.food) < cons * 6 ? K : 1; }
+      case 'lowFood': { const cons = Math.max(1, Math.floor(sum(cs, c => g.troopsIn(c)) / B().TroopsPerFood)); return SG.foodOf(f) < cons * 6 ? K : 1; }
       case 'fewGens': return g.generalsOf(f).length < cs.length * 3 ? K : 1;
       case 'lowOrder': return avg(cs.map(c => c.order)) < 60 ? K : 1;
       case 'threat': return cs.some(c => threatened(f, c)) ? K : 1;
@@ -1352,7 +1352,7 @@
     const g = G(), c = g.cities[m.city], t = MIS()[m.id], P = t.params, i = m.tier - 1, s = m.start;
     switch (t.goal) {
       case 'cityStatGain': return { cur: c.owner === f ? c[s.statKey] - s.stat : 0, need: P.delta[i] };
-      case 'foodMonths': { const cons = Math.max(1, Math.floor(sum(g.citiesOf(f), x => g.troopsIn(x)) / B().TroopsPerFood)); return { cur: sum(g.citiesOf(f), x => x.food), need: cons * P.months[i] + 2000 }; }
+      case 'foodMonths': { const cons = Math.max(1, Math.floor(sum(g.citiesOf(f), x => g.troopsIn(x)) / B().TroopsPerFood)); return { cur: SG.foodOf(f), need: cons * P.months[i] + 2000 }; }
       case 'hires': return { cur: getCnt(f, 'hires') - s.hires, need: P.n[i] };
       case 'drilled': return { cur: g.generalsOf(f).filter(x => x.troops >= P.troops && x.training >= P.training).length, need: P.n[i] };
       case 'minOrder': { const cs = g.citiesOf(f); return { cur: cs.filter(x => x.order >= P.order[i]).length, need: cs.length }; }
@@ -2507,7 +2507,7 @@
     let genOfYear = null;
     if (ys && ys.exp) { let best = -1; for (const x of g.generalsOf(f)) { const d = x.exp - (ys.exp[x.id] || 0); if (d > best) { best = d; genOfYear = { gen: x.id, exp: d }; } } }
     const fe = festivalOf(f);
-    return { year: g.year - 1, cities: g.cityCount(f), income: facInc(f), food: sum(g.citiesOf(f), c => c.food), prestige: prestigeOf(f), prestigeGained: ys ? prestigeOf(f) - ys.prestige : null,
+    return { year: g.year - 1, cities: g.cityCount(f), income: facInc(f), food: SG.foodOf(f), prestige: prestigeOf(f), prestigeGained: ys ? prestigeOf(f) - ys.prestige : null,
       order: Math.round(avg(g.citiesOf(f).map(c => c.order))), moments, genOfYear, missionsDone: logs.filter(e => e.kind === 'mission').length,
       calendar: [{ month: 1, what: '武林大会', on: !!(SG.Tourney && SG.Tourney.enabled !== false) }, { month: 3, what: '庙会', on: !!(SG.Items && SG.Items.enabled !== false) }, { month: 7, what: '秋收', on: true }, { month: 9, what: '文会', on: sub('wenhui') }, fe ? { month: fe.month, what: fe.name, on: sub('festivals') } : null].filter(Boolean).sort((a, b) => a.month - b.month),
       offers: s.mOffers.length };

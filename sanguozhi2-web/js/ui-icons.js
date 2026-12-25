@@ -227,7 +227,7 @@
       default: return '';
     }
   }
-  function realId(id) { return DEFS[id] ? id : ALIAS[id] && DEFS[ALIAS[id]] ? ALIAS[id] : null; }
+  function realId(id) { return DEFS[id] ? id : ALIAS[id] && DEFS[ALIAS[id]] ? ALIAS[id] : /^gr\./.test(id) && SG.JadeArt && SG.JadeArt.has(id) ? id : null; }
 
   const UIIcons = {
     PAL, ALIAS,

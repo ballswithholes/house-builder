@@ -31,9 +31,9 @@
    ========================================================================== */
 (function () {
   const SG = window.SG;
-  const ORDER = Object.freeze(['items', 'titles', 'engage', 'tourney', 'combat', 'domestic']);
-  const RANK = Object.freeze({ items: 1, titles: 2, engage: 3, tourney: 4, combat: 5, domestic: 5 });
-  const DISCOVER = Object.freeze({ items: 'Items', titles: 'Titles', engage: 'Engage', tourney: 'Tourney', combat: 'Combos', domestic: 'DomesticFx' });
+  const ORDER = Object.freeze(['items', 'titles', 'engage', 'growth', 'tourney', 'combat', 'domestic']);
+  const RANK = Object.freeze({ items: 1, titles: 2, engage: 3, tourney: 4, combat: 5, domestic: 5, growth: 6 });
+  const DISCOVER = Object.freeze({ items: 'Items', titles: 'Titles', engage: 'Engage', growth: 'Growth', tourney: 'Tourney', combat: 'Combos', domestic: 'DomesticFx' });
   const mods = new Map();   // id → def
   let seq = 0;
 

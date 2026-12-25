@@ -382,7 +382,7 @@ html.sg-short .sg-eng-res { gap: 5px; }
   // 结算前后的账（定期卡没有 effects：自己比一比）
   function ledgerOf(f) {
     const g = G(), cs = g.citiesOf(f);
-    return { gold: cs.reduce((s, c) => s + c.gold, 0), food: cs.reduce((s, c) => s + c.food, 0), prestige: E().prestige(f), cities: cs.length, gens: g.generalsOf(f).length,
+    return { gold: SG.goldOf(f), food: SG.foodOf(f), prestige: E().prestige(f), cities: cs.length, gens: g.generalsOf(f).length,
       order: cs.length ? Math.round(cs.reduce((s, c) => s + (c.order || 0), 0) / cs.length) : 0 };
   }
   const LEDGER_ZH = { gold: '金', food: '粮', order: '民心', prestige: '声望', cities: '城', gens: '武将' };

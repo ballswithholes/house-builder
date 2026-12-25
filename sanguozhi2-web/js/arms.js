@@ -191,11 +191,13 @@
     const train = Math.max(0, (gen.training | 0) - Math.max(TRAIN_FLOOR, (gen.training | 0) - RETRAIN));
     return { gold, train };
   }
-  function canChange(gen, id, city) {
+  const costOn = () => !!(SG.Cost && SG.Growth && SG.Growth.on());
+  function canChange(gen, id, city, bare) {
     if (!on()) return { ok: false, why: '兵种未开启' };
     if (!DEFS[id]) return { ok: false, why: '没有这个兵种' };
     if (of(gen) === id) return { ok: false, why: '已是' + DEFS[id].name };
     if (available(gen, city).indexOf(id) < 0) return { ok: false, why: '此地招不到' + DEFS[id].name };
+    if (costOn()) { if (bare || !city) return { ok: true, why: '' }; const b = SG.Cost.convert(city, gen, id), s = SG.Cost.solve(b, b.max, SG.Cost.allowFor(city)); return { ok: s.state === 'ok', why: SG.Cost.why(b, s) }; }
     const c = cost(gen, id);
     if (city && c.gold > (city.gold | 0)) return { ok: false, why: `马匹需 ${c.gold} 金（城中 ${city.gold | 0}）` };
     return { ok: true, why: '' };
@@ -203,7 +205,12 @@
   function change(gen, id, city) {
     const ck = canChange(gen, id, city);
     if (!ck.ok) return ck.why;
-    const c = cost(gen, id), from = def(gen);
+    if (costOn() && city) { const b = SG.Cost.convert(city, gen, id), al = SG.Cost.allowFor(city), r = SG.Cost.pay(b, SG.Cost.solve(b, b.max, al), al); return r.ok ? r.res : r.why; }
+    return convert(gen, id, city);
+  }
+  // 换装（账已付清）
+  function convert(gen, id, city) {
+    const c = cost(gen, id), from = def(gen); if (costOn()) c.gold = 0;
     if (city && c.gold) city.gold -= c.gold;
     gen.training = Math.max(0, (gen.training | 0) - c.train);
     gen.arm = id;
@@ -297,7 +304,7 @@
   Object.assign(Arms, {
     DEFS, IDS, BASES, BASE_NAME, BEAT, BEATEN, HAND, SPECIAL, RETRAIN, HORSE_PER,
     of, def, defaultOf, available, cultureOf, cityCulture, match, kAt, ckAt, mods, move, fireK, atkK, defK, counterOf,
-    cost, costText, canChange, change, chip, line, aiAdapt, install, rough, fort,
+    cost, costText, canChange, change, convert, chip, line, aiAdapt, install, rough, fort,
     stats: { changes: 0, aiChanges: 0 },
   });
   SG.Arms = Arms;

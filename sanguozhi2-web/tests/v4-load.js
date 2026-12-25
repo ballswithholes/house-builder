@@ -8,7 +8,7 @@
    const SG = load({ v4: true })           // 第四版全套规则（有的都载入）
    const SG = load({ v4: false })          // 只载入第三版的规则文件（core、data、model、strategy-ai、battle-model …）
    const SG = load({ files: [...] })       // 指定文件（按给出的次序）
-   选项：extra: [file]（另加，按 index.html 次序插入）、skip: [file]、global: true（载入到 global 而非新上下文）、
+   选项：growth: true（打开治世，缺省关）、extra: [file]（另加，按 index.html 次序插入）、skip: [file]、global: true（载入到 global 而非新上下文）、
          alt: dir（同名文件优先从 alt 目录读，用于与旧版本对照）
    ========================================================================== */
 const fs = require('fs');
@@ -21,10 +21,10 @@ const JS = path.join(ROOT, 'js');
 // 规则层文件（Node 可载入）。新工作流的纯逻辑文件也在这里登记（INTEGRATION §11 的前四行 + 战斗规则 + 必杀 / 计策数据）。
 const RULES = [
   'core.js', 'registry.js', 'world-geo.js', 'data.js', 'world-data.js', 'people-data.js', 'periods-data.js',
-  'items-data.js', 'titles-data.js', 'engage-data.js', 'tourney-data.js', 'combo-data.js',
+  'items-data.js', 'titles-data.js', 'engage-data.js', 'growth-data.js', 'tourney-data.js', 'combo-data.js',
   'econ.js',
   'model.js', 'items.js', 'titles.js', 'engage.js', 'tourney.js', 'combos.js', 'traits.js', 'migrate-v4.js',
-  'strategy-ai.js', 'tension.js', 'arms.js', 'debuts.js', 'difficulty.js', 'battle-math.js', 'battle-model.js',
+  'strategy-ai.js', 'tension.js', 'arms.js', 'growth.js', 'growth-cost.js', 'debuts.js', 'difficulty.js', 'battle-math.js', 'battle-model.js',
   'specials-data.js', 'specials.js', 'tactics-data.js',
   'settings.js', 'domestic-tiers.js', 'city-layout.js',
 ];
@@ -68,6 +68,8 @@ function load(opts) {
     if (ctx) vm.runInContext(src, ctx, { filename: f }); else vm.runInThisContext(src, { filename: f });
   }
   const SG = ctx ? ctx.SG : global.SG;
+  // 治世（js/growth.js）：原有各测试断言的是没有它时的规则；要它时 load({ growth: true })
+  if (SG.Growth) SG.Growth.enabled = !!opts.growth;
   Object.defineProperty(SG, '__files', { value: files, enumerable: false, configurable: true });
   Object.defineProperty(SG, '__ctx', { value: ctx, enumerable: false, configurable: true });
   return SG;

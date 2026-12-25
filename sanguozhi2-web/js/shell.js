@@ -289,7 +289,7 @@
       // ---- 金 · 粮 · 城 ----
       const mine = g.citiesOf(g.player);
       let gold = 0, food = 0;
-      for (const c of mine) { gold += c.gold; food += c.food; }
+      gold = SG.goldOf(g.player); food = SG.foodOf(g.player);
       this.counters.gold.set(gold, { delta: !first, instant: first && reduced() });
       this.counters.food.set(food, { delta: !first });
       this.counters.city.set(mine.length, { delta: !first });
@@ -329,11 +329,12 @@
       const mine = g.citiesOf(g.player);
       let inc = 0;
       try { for (const c of mine) inc += SG.Econ && SG.Econ.cityGold ? SG.Econ.cityGold(c).gold : 0; } catch (e) { inc = 0; }
-      const rows = mine.slice(0, 8).map(c => esc(c.name) + ' ' + n0(c.gold)).join('　');
+      const pool = SG.Growth && SG.Growth.on(), per = c => { try { return SG.Econ.cityGold(c).gold; } catch (e) { return 0; } };   // 一国一库：各城列的是每月所入
+      const rows = mine.slice(0, 8).map(c => esc(c.name) + ' ' + (pool ? '+' + n0(per(c)) : n0(c.gold))).join('　');
       const b = this.el.beam;
-      const folded = b && b.classList.contains('fit-8') ? '<br><b>粮 ' + n0(mine.reduce((s, c) => s + c.food, 0)) + '</b>' : '';
+      const folded = b && b.classList.contains('fit-8') ? '<br><b>粮 ' + n0(SG.foodOf(g.player)) + '</b>' : '';
       const cityLine = b && b.classList.contains('fit-3') ? '　城 ' + mine.length : '';
-      return '<b>金 ' + n0(mine.reduce((s, c) => s + c.gold, 0)) + '</b>' + (inc ? '　<span class="sg-good">每月约 +' + n0(inc) + '</span>' : '') + cityLine + folded + '<br>' + rows + (mine.length > 8 ? ' …' : '');
+      return '<b>金 ' + n0(SG.goldOf(g.player)) + '</b>' + (inc ? '　<span class="sg-good">每月约 +' + n0(inc) + '</span>' : '') + cityLine + folded + '<br>' + rows + (mine.length > 8 ? ' …' : '');
     },
     _foodTip() {
       const g = G();
@@ -341,7 +342,7 @@
       const B = SG.Balance;
       let h = 0;
       for (const c of mine) h += c.land * (B.FoodPerLand || 0);
-      return '<b>粮 ' + n0(mine.reduce((s, c) => s + c.food, 0)) + '</b>' + (h ? '<br>七月秋收约 +' + n0(h) : '') + '<br>' + mine.slice(0, 8).map(c => esc(c.name) + ' ' + n0(c.food)).join('　');
+      return '<b>粮 ' + n0(SG.foodOf(g.player)) + '</b>' + (h ? '<br>七月秋收约 +' + n0(h) : '') + '<br>' + mine.slice(0, 8).map(c => esc(c.name) + ' ' + (SG.Growth && SG.Growth.on() ? '−' + n0(Math.floor(g.troopsIn(c) / (B.TroopsPerFood || 40))) : n0(c.food))).join('　');
     },
     _renderCal(g) {
       const E = this.el;

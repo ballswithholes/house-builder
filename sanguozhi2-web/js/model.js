@@ -135,6 +135,10 @@
   // 第四版：+ 提供者 cityDef（TITLES 驻军 garrison、ENGAGEMENT 城墙 / 地震；无提供者时为 0）
   SG.cityDefense = function (c) { const d = 20 + M.idiv(c.town, 12); return SG.Mods ? d + SG.Mods.cityDefBonus(c) : d; };
   SG.maxTroops = function (g) { return Balance.GeneralTroopBase + g.war * Balance.GeneralTroopPerWar; };
+  // 一国的金、粮：治世（js/growth.js）开着时在国库，否则是各城之和
+  const realmOf = f => (SG.Growth && SG.Growth.on() ? SG.Growth.fac(f) : null);
+  SG.goldOf = function (f) { const r = realmOf(f); if (r) return r.gold; let s = 0; for (const c of SG.G.cities) if (c.owner === f) s += c.gold; return s; };
+  SG.foodOf = function (f) { const r = realmOf(f); if (r) return r.food; let s = 0; for (const c of SG.G.cities) if (c.owner === f) s += c.food; return s; };
   SG.isFree = function (g) { return g.faction < 0 && !g.dead; };
   SG.factionColor = function (f) { return f.color; };
 
@@ -455,7 +459,7 @@
         year: this.year, month: this.month, player: this.player, tokens: this.tokens, seed: this.seed, lv20: 1,
         cities: this.cities.map(c => {
           const o = {};
-          for (const k of Object.keys(c)) if (k !== 'links') o[k] = c[k];
+          for (const k of Object.keys(c)) if (k !== 'links') o[k] = (k === 'gold' || k === 'food') && this.growth && c.gr ? SG.Growth.share(this, c, k) : c[k];
           return o;
         }),
         generals: this.generals.map(g => Object.assign({}, g)),
@@ -709,6 +713,7 @@
     const ruler = f && f.ruler >= 0 ? gens[f.ruler] : null;
     let nc = 0, gold = 0, ng = 0;
     for (const c of cities) if (f && c.owner === f.id) { nc++; gold += c.gold | 0; }
+    if (f && d.growth && d.growth.f && d.growth.f[f.id]) gold = d.growth.f[f.id].gold | 0;
     for (const x of gens) if (f && x.faction === f.id && !x.dead) ng++;
     return {
       slot, scenario: d.scenario || 'classic', factionKey: f ? f.key : '', factionName: f ? f.name : '', ruler: ruler ? ruler.name : '',
@@ -797,6 +802,7 @@
   }
 
   // 战略指令（玩家与电脑共用）
+  const costOn = () => !!(SG.Cost && SG.Growth && SG.Growth.on());
   const Commands = {
     searchFound: null,
     // 第四版：最近一条指令的结果记录（DOMESTIC-FX §3.2；INTEGRATION §4.7 的 Econ 字段）
@@ -835,9 +841,28 @@
       const gold = Math.min(c.gold, Balance.RecruitGoldMax);
       const byGold = tpg === Balance.TroopsPerGold ? gold * Balance.TroopsPerGold : Math.floor(gold * tpg);
       const byPop = M.idiv(c.population, 10);
+      if (costOn()) return Math.max(0, Math.min(room, byPop)) && SG.Cost.most(SG.Cost.recruit(c, g), SG.Cost.allowFor(c));   // 治世：还要有兵器
       return Math.max(0, Math.min(room, Math.min(byGold, byPop)));
     },
+    // 治世：人口与带兵上限许可的人数（不问钱与兵器）
+    recruitRoom(c, g) { return Math.max(0, Math.min(SG.maxTroops(g) - g.troops, M.idiv(c.population, 10))); },
+    // 治世：账已付清，新兵入伍（SG.Cost.recruit / refill 的 run）
+    enlist(c, g, n, cost) {
+      const before = g.troops, trainingBefore = g.training, cityBefore = G().troopsIn(c), total = before + n, rm = econ().recruitMods(c, g);
+      c.population -= n;
+      g.training = M.idiv(g.training * g.troops + (30 + zMod('recruitDrill', c)) * n, Math.max(1, total));
+      if (g.eq) g.eq = Math.round(g.eq * before / total * 100) / 100;
+      g.troops = total;
+      finish('recruit', c, g, { ok: true, n, cost, before, after: total, max: SG.maxTroops(g), cityBefore, cityAfter: G().troopsIn(c),
+        trainingBefore, trainingAfter: g.training, tpg: econ().troopsPerGold(c, g), g0: n, pct: rm.pct, mods: { gear: rm.gear, title: rm.title, project: rm.project } });
+      return `${g.name}征得新兵 ${n} 人（花费 ${cost} 金）。`;
+    },
     recruit(c, g, troops) {
+      if (costOn()) {
+        const b = SG.Cost.recruit(c, g), al = SG.Cost.allowFor(c), q = Math.min(troops, SG.Cost.most(b, al)), r = q > 0 ? SG.Cost.pay(b, SG.Cost.solve(b, q, al), al) : null;
+        if (r && r.ok) return r.res;
+        finish('recruit', c, g, { ok: false, n: 0, reason: 'limit' }); return '无法征兵（金、兵器、人口或带兵上限不足）。';
+      }
       troops = Math.min(troops, Commands.recruitMax(c, g));
       if (troops <= 0) { finish('recruit', c, g, { ok: false, n: 0, reason: 'limit' }); return '无法征兵（金、人口或带兵上限不足）。'; }
       const tpg = econ().troopsPerGold(c, g);
@@ -858,6 +883,7 @@
     //   recruitCityPlan(c, budget?) → { list: [{ gen, troops, cost }], gens, troops, cost }（只算不动）
     //   recruitCity(c, budget?) → { gens, troops, cost, text }      trainCity(c) → { gens, text }
     recruitCityPlan(c, budget) {
+      if (costOn()) { const o = budget == null ? {} : { reserve: Math.max(0, c.gold - budget) }, b = SG.Cost.refill(c, o), al = SG.Cost.allowFor(c), q = SG.Cost.most(b, al), s = SG.Cost.solve(b, q, al), l = b.split(q); return { list: l.map(x => ({ gen: x.gen, troops: x.n, cost: Math.round(s.gold * x.n / Math.max(1, q)) })), gens: l.length, troops: q, cost: s.gold }; }
       const tpg0 = Balance.TroopsPerGold;
       let gold = Math.max(0, Math.floor(budget === undefined || budget === null ? c.gold : Math.min(budget, c.gold)));
       let pop = M.idiv(c.population, 10);
@@ -878,6 +904,7 @@
       return { list, gens: list.length, troops, cost };
     },
     recruitCity(c, budget) {
+      if (costOn()) { const r = SG.Cost.refillNow(c, budget == null ? {} : { reserve: Math.max(0, c.gold - budget) }); return Object.assign(r, { text: r.gens ? `${c.name}全城征兵：${r.gens} 位武将共征得新兵 ${r.troops} 人（花费 ${r.cost} 金）。` : '无法征兵（金、兵器、人口或带兵上限不足）。' }); }
       const plan = Commands.recruitCityPlan(c, budget);
       let troops = 0, cost = 0, gens = 0;
       for (const x of plan.list) {

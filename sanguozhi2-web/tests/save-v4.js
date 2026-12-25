@@ -88,7 +88,7 @@ section('2 migration order (explicit registration in scrambled order), skips, er
     load(G, data) { log.push('l:' + id + ':' + (data && data.version)); },
   }, extra || {});
   for (const id of ['tourney', 'domestic', 'items', 'combat', 'engage', 'titles']) MigrateV4.register(id, mk(id));
-  eq(MigrateV4.list().join(), 'items,titles,engage,tourney,domestic,combat', 'sorted by rank (COMBAT / DOMESTIC share rank 5, registration order)');
+  eq(MigrateV4.list().join(), 'items,titles,engage,tourney,domestic,combat,growth', 'sorted by rank (COMBAT / DOMESTIC share rank 5, registration order; GROWTH last)');
   const prevG = SG.G;
   const g = game('liubei', 4, 0);
   eq(log.filter(x => x[0] === 'i').join(), 'i:items:true,i:titles:true,i:engage:true,i:tourney:true,i:domestic:true,i:combat:true', 'newGame: init in order with SG.G = the new game');

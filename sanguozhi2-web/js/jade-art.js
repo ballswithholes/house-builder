@@ -127,13 +127,23 @@
   const SLOT = { weapon: 't0', offhand: 'u3', armour: 't10', helmet: 'b14', mount: 't12', treasure: 't15' };
   const hash = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
   const base = () => (SG.ART_BASE || 'art/');
+  // 治世（和平玩法）的物料、货物、城的定位：art/goods.webp（10 × 2，design-v4/growth2/icons 雕成实物再拍照上色）；已有手绘图的直接沿用
+  const GOODS = ['wood', 'ore', 'hide', 'rattan', 'bar', 'shaft', 'tip', 'spear', 'xbow', 'rarmour', 'harness', 'elephant', 'g.cloth', 'g.food', 'g.metal', 'g.spice', 'g.ware', 'camp', 'port'], GROWS = 2;
+  const ICO2 = {}; GOODS.forEach((k, i) => { ICO2['gr.' + k] = i; });
+  Object.assign(ICO, { 'gr.horse': 60, 'gr.camel': 27, 'gr.bow': 62, 'gr.armour': 58, 'gr.g.beast': 60, 'gr.g.jewel': 31, 'gr.g.letters': 65, 'gr.treasure': 107, 'gr.know': 63, 'gr.cult': 68, 'gr.star': 50,
+    'gr.farm': 1, 'gr.market': 20, 'gr.acad': 100, 'gr.temple': 23, 'gr.smith': 2, 'gr.wall': 43, 'gr.house': 3, 'gr.granary': 0, 'gr.emporium': 20, 'gr.learning': 100, 'gr.forge': 2, 'gr.stronghold': 67,
+    'gr.gov': 7, 'gr.eng': 26, 'gr.mer': 27, 'gr.sch': 61, 'gr.env': 8, 'gr.sea': 69, 'gr.gen': 37, 'gr.fgt': 46, 'gr.rumour': 99, 'gr.lair': 90, 'gr.wish': 29, 'gr.favour': 49, 'gr.league': 38, 'gr.fair': 77, 'gr.book': 95, 'gr.work': 104 });
+  ICO2['gr.harbour'] = ICO2['gr.port'];
   SG.JadeArt = {
     COLS, ROWS, ICO, ITEMS,
-    has(id) { return id in ICO; },
+    has(id) { return id in ICO || id in ICO2; },
     // 图标的内容：64 × 64 视窗里只露出大图的一格
     inner(id) {
       const n = ICO[id];
-      if (n === undefined) return '';
+      if (n === undefined) {
+        const m = ICO2[id]; if (m === undefined) return '';
+        return '<svg x="0" y="0" width="64" height="64" viewBox="' + m % COLS * 64 + ' ' + ((m / COLS) | 0) * 64 + ' 64 64" overflow="hidden"><image href="' + base() + 'goods.webp" width="' + COLS * 64 + '" height="' + GROWS * 64 + '" preserveAspectRatio="none"/></svg>';
+      }
       const c = n % COLS, r = (n / COLS) | 0;
       return '<svg x="0" y="0" width="64" height="64" viewBox="' + c * 64 + ' ' + r * 64 + ' 64 64" overflow="hidden"><image href="' + base() + 'icons.webp" width="' + COLS * 64 + '" height="' + ROWS * 64 + '" preserveAspectRatio="none"/></svg>';
     },
