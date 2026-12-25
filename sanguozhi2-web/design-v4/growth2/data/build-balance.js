@@ -95,7 +95,7 @@ suits | 0.5 | share of rumours about goods the player can bring
 sources | [0.25, 0.4, 0.55, 0.7, 0.85] | hidden reliability of the five kinds of source, dealt anew each campaign
 life | [4, 7] | months a rumour is told
 check | [40, 1] | gold and months to have one checked by an informant
-lead | 0.12 | share of rumours that lead to a treasure, an officer or a place of legend instead of a market`,
+lead | 0.3 | share of rumours that lead to a treasure, an officer or a place of legend instead of a market`,
 learn: `Techniques
 cost | [55, 15] | knowledge: 55 + 15 per technique known
 wide | 0.08 | dearer per city beyond the third
@@ -133,7 +133,7 @@ food | 40 | men per food a month (as today)
 far | [0.03, 0.25] | attack strength lost per city beyond the 6th (long supply), at most
 wear | [0.22, 0.45] | losses of an attack: won, lost
 home | [0.93, 0.12, 21000] | defender behind walls: base factor, more for the last two cities, most men in one city
-war | [0.075, 0.014, 0.28, 0.10] | chance a month to look for a war: conquering ruler, others, conquering player, balanced player
+war | [0.105, 0.021, 0.28, 0.10] | chance a month to look for a war: conquering ruler, others, conquering player, balanced player
 tactics | [1, 0.9, 1.1, 1.34, 1.48] | in the sim only: how well the player fights the battles (idle, random, casual, careful, expert); half of it when defending
 submit | [0.08, 2.2, 0.03] | from the second milestone of arms on, a neighbour with one or two cities gives in: chance a month, how much stronger you must be, chance at the first milestone
 hate | 12 | relations lost with everybody after an attack without just cause`,

@@ -116,7 +116,7 @@
         const L = Gr.level(c, k), none = k === 'port' && !L, site = c.gr.site && c.gr.site.b === k ? c.gr.site : null, can = Gr.canBuild(c, k), main = c.gr.call && Gr.MAIN[c.gr.call] === k, nxt = (c.gr.next || []).indexOf(k);
         const b = el('button', 'gr-b' + (S.build === k ? ' is-on' : '') + (none ? ' is-none' : '') + (main ? ' is-main' : '') + (site ? ' is-site' : '') + (!can.ok && !site ? ' is-lock' : ''), '<span class="gr-b-i">' + ic('gr.' + k, 72) + (site ? '<svg class="gr-ring" viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" pathLength="100" stroke-dasharray="' + Math.round((1 - site.left / site.all) * 100) + ' 100"/></svg><em>' + Gr.siteMonths(c, site.left) + '</em>' : '') + (k === best && !site ? '<i class="gr-best">' + ic('gr.star', 26) + '</i>' : '') + '</span><b>' + bName(k) + '</b>' + (none ? '<small>没有水路</small>' : pips(L, Gr.topLevel(c, k))) + (nxt >= 0 ? '<i class="gr-next">' + (nxt + 1) + '</i>' : ''), grid);
         b.type = 'button'; b.disabled = none; b.addEventListener('click', () => { S.build = k; S.call = null; sfx('ui-press-wood', .6); draw(); });
-        tip(b, '<b>' + bName(k) + ' ' + L + ' 级</b><br>' + D.BUILDING[k].gives + (k === best ? '<br><span class="sg-muted">眼下最划算</span>' : ''));
+        tip(b, '<b>' + bName(k) + '</b> <span class="sg-muted">' + L + ' 级</span><br>' + D.BUILDING[k].gives + (k === best ? '<br><span class="sg-muted">眼下最划算</span>' : ''));
       }
       const pick = S.call ? null : S.build || (c.gr.site ? c.gr.site.b : best) || 'market';
       if (S.call) callBox(right, c, S.call); else buildBox(right, c, pick);

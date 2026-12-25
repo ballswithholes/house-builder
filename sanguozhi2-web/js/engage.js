@@ -2648,6 +2648,7 @@
       const ev = EV()[h.event];
       for (const key of h.cityKeys) {
         const c = g.cityByKey(key); if (!c || c.owner < 0) continue;
+        const rec = g.factions[c.owner].eng.recent[ev.id]; if (rec !== undefined && rec !== g.monthIndex && g.monthIndex - rec < E.recentMonths) continue;   // R6：半年内已有同一件事，史书所记就是那一件
         if ((c.eng.cd[ev.id] === undefined ? -999 : c.eng.cd[ev.id]) + ev.cd > g.monthIndex) continue;
         if (ev.disaster && g.monthIndex - c.eng.lastDis < E.disasterGap) continue;
         if (rngAt(g.monthIndex + 1, 'hist', h.id, key).nextDouble() >= h.p) continue;

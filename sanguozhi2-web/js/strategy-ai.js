@@ -839,6 +839,7 @@
   // 难度（g.difficulty：'easy' | 'normal' | 'hard'；缺省 normal）
   function diff() { const g = G(); return g.difficulty === 'easy' || g.difficulty === 'hard' ? g.difficulty : 'normal'; }
   function graceMonths() {
+    if (SG.Growth && SG.Growth.grace && SG.Growth.on()) return SG.Growth.grace();   // 治世：按开局的难易
     const v = AI.grace[diff()], g = G();
     let m = v === undefined ? Balance.PlayerGraceMonths : v;
     if (g && g.player >= 0 && g.cityCount(g.player) <= 1) m += AI.smallGrace[diff()] || 0;
@@ -930,11 +931,11 @@
         const hold = w.pa * e.a * dk;
         let value = worth - loss / lossDiv + kill / 14000;
         if (foeStrike > 0 && hold < foeStrike * 0.5) value -= 0.8;
-        return { T, waves: used, win: true, value, loss, rounds: e.rounds };
+        return { T, waves: used, win: true, value, loss, rounds: e.rounds, pf: Seq.sum(used, x => x.pa), pt: Seq.sum(used, x => x.tr), pd: garrison(T) };
       }
       for (const d of top) d.t *= e.d;
     }
-    return { T, waves: used, win: false, value: 0, loss, siege, pa: waves[0].pa, pd: garrison(T) };
+    return { T, waves: used, win: false, value: 0, loss, siege, pa: waves[0].pa, pf: Seq.sum(used, x => x.pa), pt: Seq.sum(used, x => x.tr), pd: garrison(T) };
   }
 
   function planFaction(f, playerBattles, news) {
@@ -1118,6 +1119,7 @@
     }
 
     // ---- 2 攻：取 价值 − 损失 最好的一战；打完重排（上一战的结果会改变局面）----
+    const war = GW && SG.GrowthAI && SG.GrowthAI.war ? SG.GrowthAI.war(f, news) : null;   // 治世：有没有兴兵之念（js/growth-war.js）
     let objective = null;   // 本月打不下的最好目标（下一步在它旁边集结）
     let attackedPlayer = false, attacks = 0, sieges = 0;
     const maxSieges = Math.max(1, milTokens >> 1);   // 围攻至多用一半军令，余下的留给征兵
@@ -1129,11 +1131,12 @@
       let best = null, bestSiege = null; objective = null;
       const foodOk = facFood() > 3;
       const opening = g.monthIndex < ScenarioData.StartYear * 12 + ScenarioData.StartMonth + (AI.opening[diff()] || 0);   // 开局：只取空城
-      const resting = opening || (fa.aiWon !== undefined && g.monthIndex - fa.aiWon < AI.rest[diff()]);   // 整顿中：只取空城
+      const resting = opening || (fa.aiWon !== undefined && g.monthIndex - fa.aiWon < AI.rest[diff()]) || (war && !war.go);   // 整顿中：只取空城
       for (const [T, sources] of targets) {
         if (T.owner === g.player && attackedPlayer) continue;
         const op = planTarget(f, T, sources, P, leader);
         if (!op) continue;
+        if (war && !op.empty && !resting && !war.may(T, op)) { if (!objective) objective = { T, S: op.waves[0].S, k: 0 }; continue; }
         if (op.win) { if (resting && !op.empty) { if (!objective) objective = { T, S: op.waves[0].S, k: 0 }; continue; } if (op.value > 0.35 && (!best || op.value > best.value)) best = op; }
         else if (op.pd > 0) {
           const k = op.pa / op.pd * (cityWorth(T) + 0.6); if (!objective || k > objective.k) objective = { T, S: op.waves[0].S, k };
@@ -1142,7 +1145,9 @@
       }
       // 围攻：没有拿得下的城，但家大业大、对手补不过来——轮番攻打，耗到城破
       if (!best && bestSiege && sieges < maxSieges && foodOk) { best = bestSiege; best.waves = best.waves.slice(0, 1); sieges++; St.sieges++; }
+      if (war && war.mass && targets.has(war.mass)) { const l = targets.get(war.mass); objective = { T: war.mass, S: l.slice().sort((a, b) => strike(b) - strike(a))[0], k: 0 }; }
       if (!best || (!foodOk && !best.empty)) break;
+      if (war && !best.empty && !war.aim(best.T, best)) { objective = { T: best.T, S: best.waves[0].S, k: 0 }; continue; }   // 要打玩家：先集结，有探马来报
       const w = best.waves[0];
       let sum = 0; for (const o of w.squad) sum += o.troops;
       const food = Math.min(M.idiv(w.S.food, 2), M.idiv(sum, 8) + 200);
