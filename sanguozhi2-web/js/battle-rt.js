@@ -23,8 +23,19 @@
   // 兵种：骑 → 骑，弓弩 → 弓；步兵分持盾与持枪两样（同一个人总是同一样）
   const SORT = { cav: 'horse', arc: 'bow' }, SHIELD = { legion: 1, teng: 1, mengshi: 1 };
   function troopOf(x) { const A = SG.Arms, d = A && A.enabled !== false && A.def ? A.def(x) : null; if (!d) return x.war >= 75 ? 'horse' : 'spear'; return SORT[d.base] || (SHIELD[d.id] || hash(x.name + '#shield') & 1 ? 'shield' : 'spear'); }
-  // 一名小兵的强弱（1 = 寻常）：训练、主将武力、装备、特技，与自动结算同一把尺
-  function worth(x) { const n = Math.max(1, x.troops); let p = 0; try { p = SG.powerOf ? SG.powerOf(x) : n * (0.55 + x.war / 220) * (0.7 + x.training / 330); } catch (e) { p = n * 0.8; } return clamp(p / n / 0.80, 0.5, 1.9); }
+  // 一名小兵的强弱（1 = 寻常）：训练、主将武力，再乘战斗公式里的攻与防（装备、官职与主将、羁绊、光环、特技、兵种；js/battle-math.js，人物菜单上的数字与它同源）。
+  // host：同一方出战的人（主将在前）；都算在一处，羁绊与光环才数得到
+  function might(x, host) {
+    const o = { k: 1, a: 1, d: 1 }; let q = (0.55 + (x.war || 0) / 220) * (0.7 + (x.training || 0) / 330) / 0.80;
+    try { const E = SG.Mods && SG.Mods.eff; if (E) q = (0.55 + E(x, 'war') / 220) * (0.7 + (x.training || 0) / 330) / 0.80; } catch (e) { /* 用本来的武力 */ }
+    try {
+      if (SG.Mods && SG.Mods.unitPreview) {
+        const U = (host && host.length ? host : [x]).map((y, i) => ({ gen: y, side: 0, alive: true, formation: y.formation | 0, morale: 70, confused: 0, commander: i === 0, troops: y.troops, troops0: y.troops, x: 0, y: 0 }));
+        const r = SG.Mods.unitPreview(x, { model: { commander: () => U[0], units: U } }); if (r.atkMul > 0 && r.defMul > 0) { o.a = r.atkMul; o.d = r.defMul; }
+      }
+    } catch (e) { /* 没有这些模块也能打 */ }
+    o.k = clamp(q * o.a * o.d, 0.5, 2.2); return o;
+  }
   function pictures(x) {
     const P = SG.PaintChar, o = {}; try { if (P && P.has(x)) { o.face = P.face(x, 176); o.art = P.face(x, 512); } else if (SG.Portrait) o.face = SG.Portrait.url(x, { size: 176 }); } catch (e) { /* 没有头像也能打 */ }
     return o;
@@ -35,8 +46,8 @@
     try { const P = SG.PaintChar, L = all.filter(x => !(P && P.has(x))); if (L.length && SG.Portrait && SG.Portrait.preload) { let done = 0; const all1 = SG.Portrait.preload(L, { size: 176 }).then(() => { done = 1; }); await Promise.race([all1, new Promise(r => setTimeout(r, 4000))]); if (!done) letter.late = all1.then(() => L.map(x => ({ uid: x.id, face: full(pictures(x).face || '') }))); } } catch (e) { /* 先用矢量的 */ }
     const pic = new Map(all.map(x => [x, pictures(x)])); for (let i = 0; i < 25 && all.some(x => late(pic.get(x).face) || late(pic.get(x).art)); i++) { await new Promise(r => setTimeout(r, 80)); for (const x of all) if (late(pic.get(x).face) || late(pic.get(x).art)) pic.set(x, pictures(x)); }
     const gens = []; sides.forEach((L, side) => L.forEach((x, i) => {
-      if (!(x.troops > 0)) return; const born = x.born || 0, p = pic.get(x), n = names(x.name); if (P && P.ensure) P.ensure(x);
-      gens.push({ uid: x.id, side, key: SG.PaintChar && SG.PaintChar.WHO ? SG.PaintChar.WHO[x.name] || '' : '', zh: n.zh, en: n.en, war: x.war | 0, intel: x.intel | 0, sex: x.sex === 'f' || x.female ? 'f' : 'm', old: born && year - born > 58 ? 1 : 0, troop: troopOf(x), troops: x.troops, k: +worth(x).toFixed(3),
+      if (!(x.troops > 0)) return; const born = x.born || 0, p = pic.get(x), n = names(x.name), mt = might(x, L); if (P && P.ensure) P.ensure(x);
+      gens.push({ uid: x.id, side, key: SG.PaintChar && SG.PaintChar.WHO ? SG.PaintChar.WHO[x.name] || '' : '', zh: n.zh, en: n.en, war: x.war | 0, intel: x.intel | 0, sex: x.sex === 'f' || x.female ? 'f' : 'm', old: born && year - born > 58 ? 1 : 0, troop: troopOf(x), troops: x.troops, k: +mt.k.toFixed(3), a: +mt.a.toFixed(3), d: +mt.d.toFixed(3),
         xp: x.exp | 0, bow: SG.Skills4 ? SG.Skills4.who(x).troop : '', r: SG.Skills4 && x.faction === g.player ? SG.Skills4.page(x).r : P && P.ranks ? P.ranks(x) : null, fill: x.faction !== g.player, learn: SG.Mods && SG.Mods.exp ? SG.Mods.exp(x, 1000) / 1000 : 1, face: full(late(p.face) ? '' : p.face), art: full(late(p.art) ? '' : p.art), lead: i === 0, ruler: g.isRuler(x) });
     }));
     let set = 'c', level = 2; try { const CL = SG.CityLayout, x = CL.ctxFor(g, c, { coastal: false, river: false }); set = SG.PaintCityView.setOf(x); level = clamp(CL.cityLevel(CL.stages(x)), 1, 4); } catch (e) { /* 汉式城池 */ }
@@ -73,11 +84,12 @@
 
   // 守军出城：战力明显占优、又有敢战之将（或君主亲在）；城防越好越不肯出
   function sally(s) {
-    const pow = L => sum(L, x => (x.troops > 0 ? worth(x) * x.troops : 0)), a = pow(s.atk), d = pow(s.def), bold = Math.max(0, ...s.def.filter(x => x.troops > 0).map(x => x.war | 0)); if (!(a > 0) || d < a * 1.15 || bold < 72) return false;
+    const pow = L => sum(L, x => (x.troops > 0 ? might(x, L).k * x.troops : 0)), a = pow(s.atk), d = pow(s.def), bold = Math.max(0, ...s.def.filter(x => x.troops > 0).map(x => x.war | 0)); if (!(a > 0) || d < a * 1.15 || bold < 72) return false;
     return SG.Random.value() < clamp((d / a - 1) * 0.8 + (bold - 72) / 90 - SG.cityDefense(s.target) / 400, 0.1, 0.7);
   }
 
   const BattleRT = {
+    might,
     on: !/[?&]turns=1/.test(location.search), letter, settle, sally,
     seen() { try { return localStorage.getItem('sg-rt-seen') === '1'; } catch (e) { return false; } },
     warm() { if (this.on) try { open(); } catch (e) { /* 到时再开 */ } }, cool() { if (box && !box.say) shut(); },

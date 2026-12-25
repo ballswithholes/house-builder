@@ -23,7 +23,14 @@ const RT = B.RT;
   console.log('== 2 the letter');
   let g = game('liubei', 5); const me = g.player, c = g.citiesOf(me)[0], t = c.links.map(i => g.cities[i]).find(q => q.owner !== me && g.officersIn(q).some(x => x.troops > 0)); ok(t, 'a neighbour to fight');
   for (const x of g.officersIn(c)) { x.troops = SG.maxTroops(x); } c.food = 9000; const s = Conquest.prepare(me, c, t, g.officersIn(c).slice(0, 5), 2000, 0), L = await BattleRT.letter(s, 0);
-  ok(JSON.stringify(L).length > 200 && JSON.stringify(JSON.parse(JSON.stringify(L))) === JSON.stringify(L), 'plain data'); eq(L.gens.length, s.atk.length + s.def.filter(x => x.troops > 0).length, 'everybody with troops is in it'); ok(L.gens.every(q => Math.ceil(q.troops / L.men - 0.02) <= 10), 'at most ten men a troop'); ok(L.gens.every(q => ['spear', 'shield', 'bow', 'horse'].includes(q.troop) && q.k >= 0.5 && q.k <= 1.9), 'arms and strength in range'); ok(L.gens.filter(q => !q.side).every(q => q.r && q.r.some(Boolean)), 'our own bring their skills'); eq(L.gens.filter(q => q.lead).length, 2, 'one leader a side');
+  ok(JSON.stringify(L).length > 200 && JSON.stringify(JSON.parse(JSON.stringify(L))) === JSON.stringify(L), 'plain data'); eq(L.gens.length, s.atk.length + s.def.filter(x => x.troops > 0).length, 'everybody with troops is in it'); ok(L.gens.every(q => Math.ceil(q.troops / L.men - 0.02) <= 10), 'at most ten men a troop'); ok(L.gens.every(q => ['spear', 'shield', 'bow', 'horse'].includes(q.troop) && q.k >= 0.5 && q.k <= 2.2 && q.a > 0.5 && q.a <= 1.6 && q.d > 0.5 && q.d <= 1.6), 'arms and strength in range'); ok(L.gens.filter(q => !q.side).every(q => q.r && q.r.some(Boolean)), 'our own bring their skills'); eq(L.gens.filter(q => q.lead).length, 2, 'one leader a side');
+  {   // what a general wears, the office he holds and the friends beside him go along to the battle
+    const f = BattleRT.might; ok(typeof f === 'function', 'might is there'); const p = s.atk[0], k0 = f(p, s.atk); ok(k0.k > 0 && k0.a > 0 && k0.d > 0, 'a strength of his own');
+    const of = p.office, gear = p.gear, P0 = SG.Mods.P, tA = P0.titleAtk, gD = P0.gearDef, bA = P0.bondAtk; let seen = 0;
+    P0.titleAtk = y => (y === p ? 0.1 : 0); const k1 = f(p, s.atk); P0.titleAtk = tA; ok(k1.a > 1 && k1.k >= k0.k, 'an office makes the troops hit harder');
+    P0.gearDef = y => (y === p ? 0.3 : 0); const k2 = f(p, s.atk); P0.gearDef = gD; ok(k2.d > 1, 'armour protects');
+    P0.bondAtk = (u, m) => { if (u.gen === p) seen = m.units.length; return 0; }; f(p, s.atk); P0.bondAtk = bA; eq(seen, s.atk.length, 'bonds see everybody who came along'); ok(p.office === of && p.gear === gear, 'nothing about him was changed');
+  }
   console.log('== 3 the answer');
   for (const win of [0, 1]) {
     g = game('liubei', 5); const c1 = g.cities[c.id], t1 = g.cities[t.id]; for (const x of g.officersIn(c1)) x.troops = SG.maxTroops(x); c1.food = 9000; const q = Conquest.prepare(me, c1, t1, g.officersIn(c1).slice(0, 5), 2000, 0), P = await BattleRT.letter(q, 0), had = new Map(P.gens.map(x => [x.uid, x.troops])), lv = new Map(P.gens.map(x => [x.uid, g.generals[x.uid].level])), food = q.atkFood;

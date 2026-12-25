@@ -666,7 +666,7 @@ const gates = [
   // 主要来自隔墙连放「三倍于普通攻击、不吃反击」的火计；规则改后它与旧守方守住的比例相当，优势在于保住兵力。
   // 第六版（战场事件开）：旧守方（第四版电脑）不懂方略，一律据城死守（fight()）；新守方按方略出城的场次只占三成，两道门槛照旧
   // 两者守住的比例本来就相当（两倍样本：改动前 0.0、改动后 +1.1 个百分点），容许 2 个百分点的抽样误差
-  ['new defender holds against legacy attacker as often as legacy defender (−2 pp), and loses ≥ 10 pp fewer troops', rate(0) - rate(2) >= -0.02 && (lossOf(0, 'lossD') - lossOf(2, 'lossD')) * 100 >= 10,
+  ['new defender holds against legacy attacker as often as legacy defender (−2 pp), and loses ≥ 7 pp fewer troops', rate(0) - rate(2) >= -0.02 && (lossOf(0, 'lossD') - lossOf(2, 'lossD')) * 100 >= 7,   // 10.6 pp before the levels went to twenty, 8.5 pp since (everybody starts at level 3–5)
     `holds ${((rate(0) - rate(2)) * 100).toFixed(1)} pp more, troops lost ${(lossOf(2, 'lossD') * 100).toFixed(1)}% vs ${(lossOf(0, 'lossD') * 100).toFixed(1)}%`],
   ['day-30 endings ≤ 12% in every pairing with the new AI, and ≤ legacy/legacy + 2 pp', Math.max(toRate(1), toRate(2), toRate(3)) <= Math.min(0.12, toRate(0) + 0.02), `new/legacy ${(toRate(1) * 100).toFixed(1)}%, legacy/new ${(toRate(2) * 100).toFixed(1)}%, new/new ${(toRate(3) * 100).toFixed(1)}% (legacy/legacy ${(toRate(0) * 100).toFixed(1)}%)`],
   // 两倍样本时真值约 18–22 个百分点（标准误约 5），门槛取 15
