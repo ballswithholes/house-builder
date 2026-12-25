@@ -2,7 +2,7 @@
 /* ==========================================================================
    After the battle: what everybody did, the experience it brings, and the lessons.
      G.end      pays the experience (RT.spoils) into the player's own generals, kept in the browser. Trials at a fixed level count for them too
-     H.result   the report: each general with his picture, his deeds, a bar that fills
+     H.result   the report: title, toll and pages; its first page is review.js, the others are in deeds.js
      H.school   a general who has risen steps forward and learns: four skills, what the next rank brings, keys 1 to 4. Also reached before a battle ("My generals")
    Levels never change during a battle, so nobody has to stop fighting to choose.
    ========================================================================== */
@@ -18,27 +18,31 @@
 
   // ================================================================ the report ==
   H.result = function (win) {
-    const G = this.G, S = G.S, s = $('#screen'), me = RT.me, won = win === me, P = G.pay || [], lost = q => RT.account(S)[q].lost, best = P.reduce((a, p) => (!a || p.o.men + p.o.gens * 4 > a.o.men + a.o.gens * 4 ? p : a), null), why = RT.why(S); G.menu = 1;
-    s.className = 'on end rep' + (won ? ' won' : ' lost') + (P.length > 8 ? ' many20' : ''); s.innerHTML = `<div class="sheet"><img class="bg" src="${RT.PIX || ''}icons/scene-${RT.scene}.webp" alt=""><h1>${L(...RT.scn()[won ? 'won' : 'lost'])}</h1><p>${why ? why + ' · ' : ''}${Math.floor(S.t / 60)}:${String(Math.floor(S.t % 60)).padStart(2, '0')}</p>
-<div class="toll"><b>${lost(me) >= 50 ? men(lost(me)) : 0}</b><em>${L('men lost', '我军折损')}</em><i>${RT.pic('amove')}</i><em>${L('enemies beaten', '歼敌')}</em><b>${men(lost(1 - me))}</b></div>
-<div class="merits${P.length > 8 ? ' many' : ''}">${P.map((p, n) => `<button class="merit${best === p && p.o.men ? ' best' : ''}" data-n="${n}" style="--n:${n}"><i class="art" style="${art(p.id)}"></i><b class="lv">${p.l0}</b><b class="nm">${title(p.id)}</b><span class="deeds"><u>${RT.pic('amove')}${men(p.o.men * 1000)}</u>${p.o.duels ? `<u class="g">${RT.pic('duel')}${p.o.duels}</u>` : ''}${p.o.gens - p.o.duels > 0 ? `<u>${RT.pic('captain')}${p.o.gens - p.o.duels}</u>` : ''}</span><i class="xb"><s style="width:${LV.part(p.x0) * 100}%"></s></i><em>+<q>0</q></em>${best === p && p.o.men ? `<span class="rib">${L('Hero of the battle', '首功')}</span>` : ''}</button>`).join('')}</div><div class="row"></div></div>`;
-    $$('.merit', s).forEach(c => { const p = P[+c.dataset.n], o = p.o; c.dataset.tip = title(p.id); c.dataset.sub = [[o.won ? L('Victory', '胜利') : L('Defeat', '战败'), o.was], [L('Struck down by his troops', '本部歼敌'), o.forMen], [L('Generals beaten', '击败敌将'), o.forGens], [L('Beaten in a duel', '单挑取胜'), o.forDuels]].filter(q => q[1]).map(q => `${q[0]} <b class="n">+${nf(q[1])}</b>`).join('<br>') + (abs1(o.f) ? `<br>${o.f > 1 ? L('Stronger enemy', '敌强我弱') : L('Weaker enemy', '敌弱我强')} ×${o.f.toFixed(1)}` : ''); c.onclick = () => { if (open(B.page(p.id))) this.school(P.map(q => q.id), p.id, () => this.result2(P)); }; });
-    this.result2(P); const T0 = performance.now(), T = this.G.manual ? 1 : 1500, step = () => { if (!s.classList.contains('rep')) return; const t = min(1, max(0, performance.now() - T0 - (T > 1 ? 650 : 0)) / T), e = 1 - (1 - t) * (1 - t); $$('.merit', s).forEach(c => { const p = P[+c.dataset.n], x = p.x0 + (p.x1 - p.x0) * e, l = LV.of(x); $('q', c).textContent = nf(p.o.xp * e); $('.xb s', c).style.width = LV.part(x) * 100 + '%'; const b = $('.lv', c); if (+b.textContent !== l) { b.textContent = l; c.classList.remove('rise'); void c.offsetWidth; c.classList.add('rise', 'up'); BP.snd.play('great', 0.7); } }); if (t < 1) requestAnimationFrame(step); }; step();
+    const G = this.G, S = G.S, s = $('#screen'), me = RT.me, won = win === me, P = G.pay || [], lost = q => RT.account(S)[q].lost, why = RT.why(S), toll = q => (q === me && lost(q) < 50 ? 0 : round(lost(q) * RT.MEN / 1000)); G.menu = 1;
+    s.className = 'on end rep more' + (won ? ' won' : ' lost'); s.innerHTML = `<div class="sheet"><img class="bg" src="${RT.PIX || ''}icons/scene-${RT.scene}.webp" alt=""><header><div class="ttl"><h1>${L(...RT.scn()[won ? 'won' : 'lost'])}</h1><p>${why ? why + ' · ' : ''}${Math.floor(S.t / 60)}:${String(Math.floor(S.t % 60)).padStart(2, '0')}</p></div>
+<div class="toll"><span><b data-v="${toll(me)}">0</b><em>${L('men lost', '我军折损')}</em></span><i>${RT.pic('amove')}</i><span><b data-v="${toll(1 - me)}">0</b><em>${L('enemies beaten', '歼敌')}</em></span></div></header><div class="merits rv"></div><div class="row"></div></div>`;
+    this.review(P, win); this.result2(P);
   };
-  const abs1 = f => Math.abs(f - 1) > 0.04;
   // what is still to be learned, and the way on
   H.result2 = function (P) {
     const G = this.G, s = $('#screen'), r = $('.sheet > .row', s), A = P.filter(p => open(B.page(p.id))), n = A.reduce((a, p) => a + LV.left(B.page(p.id)), 0); if (!r) return; s.classList.add('on'); r.innerHTML = '';
     if (n) { const b = el(`<button class="btn big hotb"><span>${L('Choose skills', '修习技能')}${n > 1 ? ' ×' + n : ''}</span></button>`, r); b.onclick = () => this.school(P.map(q => q.id), A[0].id, () => this.result2(P)); }
     const a = el(`<button class="btn${n ? ' soft' : ' big'}">${L('Again', '再来一次')}</button>`, r), o = el(`<button class="btn soft">${L('Another battle', '另选战场')}</button>`, r); a.onclick = () => { G.menu = 0; G.cheer = 0; s.className = ''; G.fresh(); Object.assign(G.g, RT.scn().home); G.setMode(G.mode); }; o.onclick = () => { G.cheer = 0; G.fresh(); this.menu(1); };
-    $$('.merit', s).forEach(c => c.classList.toggle('pt', open(B.page(P[+c.dataset.n].id))));
+    $$('.who[data-p]', s).forEach(c => c.classList.toggle('pt', open(B.page(P[+c.dataset.p].id)))); if (this.rv) this.rv.again();
   };
 
   // ================================================================ the lessons ==
   const pct = (k, v) => v < 1.5 && (k === 'a' || k === 'b' || k === 'c' || k === 'e'), num = (k, v) => (pct(k, v) ? round(v * 100) + ' %' : v < 10 && v % 1 ? v.toFixed(1) : nf(v));
   // the skill as it is with the next rank: at rank five the ultimate is another one
+  // the window under the mouse, over the report and the lessons: the picture of what is there, its numbers, what it does. A tap shows it on a touch screen
+  { const bub = el('<div class="tip scr"></div>', document.body); let on = null, off = 0; const hide = () => { on = null; bub.classList.remove('on'); };
+    const show = t => { on = t; const p = t.querySelector('.fa, .pic'), W = innerWidth, H1 = innerHeight; bub.innerHTML = `${p && !t.closest('.tabs') ? `<span class="tpi">${p.outerHTML}</span>` : ''}<div><b>${t.dataset.tip}</b>${t.dataset.sub ? `<div class="tbd">${t.dataset.sub}</div>` : ''}</div>`; bub.classList.add('on'); const r = t.getBoundingClientRect(), w = bub.offsetWidth, h = bub.offsetHeight, up = r.top - h - 10 > 6 || r.top > H1 - r.bottom; bub.style.left = max(8, min(W - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; bub.style.top = max(8, min(H1 - h - 8, up ? r.top - h - 10 : r.bottom + 10)) + 'px'; };
+    const find = e => e.target.closest && e.target.closest('#screen [data-tip], #school [data-tip]'); addEventListener('pointerover', e => { if (e.pointerType === 'touch') return; const t = find(e); if (t === on) return; if (t) show(t); else if (on) hide(); }); addEventListener('click', e => { const t = find(e); clearTimeout(off); if (!t) { hide(); return; } if (e.pointerType === 'touch' || on === t) { if (t.isConnected) show(t); else hide(); } if (e.pointerType === 'touch') off = setTimeout(hide, 3200); });
+    new MutationObserver(() => { if (on && !on.isConnected) hide(); }).observe(document.getElementById('screen'), { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); }
   const next = (id, i, r) => { const s = K[id].s[i]; return i === 3 && r > 3 && s.evo || s; };
   const text = (id, i, r) => { const s = next(id, i, r), full = r > 4, a = r ? RT.skVal(s, r) : null, b = full ? a : RT.skVal(s, r + 1), same = s === K[id].s[i], was = (k, u) => (a && !full && same && num(k, a[k]) !== num(k, b[k]) ? `<s>${num(k, a[k])}</s>` : '') + `<b>${num(k, b[k])}</b>`, cd = s.cd ? s.cd[full ? 4 : r] : 0, c0 = s.cd && r && !full && same ? s.cd[r - 1] : 0; return `<p>${L(...s.t).replace(/\{(\w)\}/g, (_, k) => was(k))}</p>${cd ? `<p class="cd">${L('every ', '每 ')}${c0 && c0 !== cd ? `<s>${round(c0 * 10) / 10}</s>` : ''}<b>${round(cd * 10) / 10}</b>${L(' s', ' 秒')}</p>` : ''}`; };
+  // what a skill does at its rank, in plain numbers
+  RT.skillText = (id, i, r) => { const s = next(id, i, r), a = RT.skVal(s, max(1, r)); return L(...s.t).replace(/\{(\w)\}/g, (_, k) => `<b>${num(k, a[k])}</b>`); };
   H.school = function (ids, at, done) {
     let q = $('#school'); if (q) q.remove(); q = el('<div id="school"></div>', document.body); let id = at || ids[0], busy = 0; const G = this.G, leave = () => { q.classList.add('off'); setTimeout(() => q.remove(), 260); removeEventListener('keydown', key, true); cancelAnimationFrame(raf); this.tip(''); if (done) done(); };
     // an evolved ultimate burns at the edge of its card
