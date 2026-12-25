@@ -668,12 +668,13 @@
       let eng = '';
       try { eng = SG.EngageScreen && SG.EngageScreen.ledgerLine ? SG.EngageScreen.ledgerLine(c, mine) : ''; } catch (e) { eng = ''; }
       L.innerHTML = '<div class="sg-dv">' + dev + '</div><div class="sg-chips">' + chips + '</div>' + eng +
-        '<div class="sg-gh">武将 ' + offs.length + (free.length ? '<span class="sg-gh-free">在野 ' + free.length + '</span>' : '') + (adm ? '<span class="sg-gh-free sg-cp-admin">' + adm + '</span>' : '') + '<i class="sg-brushline"></i><span class="sg-gr-st is-head">' + icon('war') + icon('intel') + icon('pol') + '</span></div><div class="sg-gl"></div>';
+        '<div class="sg-gh">武将 ' + offs.length + (c.owner >= 0 ? '<span class="sg-cap' + (g.roomIn(c) <= 0 ? ' is-full' : '') + '">/ ' + g.officerCap(c) + '</span>' : '') + (free.length ? '<span class="sg-gh-free">在野 ' + free.length + '</span>' : '') + (adm ? '<span class="sg-gh-free sg-cp-admin">' + adm + '</span>' : '') + '<i class="sg-brushline"></i><span class="sg-gr-st is-head">' + icon('war') + icon('intel') + icon('pol') + '</span></div><div class="sg-gl"></div>';
       // 金粮兵防的说明
       const tips = { 金: () => '<b>金 ' + n0(c.gold) + '</b>' + (SG.Econ && SG.Econ.cityGold ? '<br>每月约 +' + n0(SG.Econ.cityGold(c).gold) : ''), 粮: () => '<b>粮 ' + n0(c.food) + '</b><br>七月秋收', 兵: () => '<b>兵 ' + n0(troops) + '</b><br>城中武将的兵力合计', 防: () => '<b>城防 ' + def + '</b><br>町越大城防越高' };
       const DD = { 土地: '七月秋收的多少，看这一项。', 产业: '工坊与矿冶：兵甲、器械。', 町: '每月的金，看这一项。', 民心: '民心高则人口增、少变乱。' };
       L.querySelectorAll('.sg-dv-i').forEach(x => SG.UI.tip(x, '<b>' + x.dataset.k + '</b>　' + x.dataset.v + ' / ' + x.dataset.m + '<br><span class="sg-muted">' + DD[x.dataset.k] + '</span>'));
       L.querySelectorAll('.sg-chip-i').forEach(x => SG.UI.tip(x, tips[x.dataset.tip]));
+      const cap = L.querySelector('.sg-cap'); if (cap) SG.UI.tip(cap, () => { const lv = SG.Econ.cityLevel(c), CO = SG.Balance.CityOfficers; return '<b>驻城武将 ' + offs.length + '<span> / ' + CO[lv] + '</span></b><span class="sg-cap-t">' + CO.map((n, i) => '<span class="' + (i === lv ? 'is-on' : '') + '"><small>' + '一二三四五'[i] + '级</small><b>' + n + '</b></span>').join('') + '</span>扩建城池，可以容纳更多武将。'; });
       // 「武将 n」= 武将录（只看这座城）
       const gh = L.querySelector('.sg-gh');
       if (gh && mine && SG.GeneralsScreen) { gh.classList.add('is-link'); gh.setAttribute('role', 'button'); gh.title = '武将录（' + c.name + '）'; gh.addEventListener('click', () => { if (!this.ss.busy && !SG.UI.anyModal()) SG.GeneralsScreen.open({ city: c.id }); }); }

@@ -62,7 +62,7 @@
   const own = { muster: RT.muster, army: RT.ARMY, farmy: RT.FARMY, eng: RT.ENGINES, relief: RT.RELIEF, fres: RT.FRES };
   const wide = [{ k: 'ram', x: -17.0, z: 0.5 }, { k: 'ladder', x: -17.4, z: -5.2 }, { k: 'ladder', x: -17.4, z: -6.1 }, { k: 'ladder', x: -17.4, z: 3.6 }, { k: 'ladder', x: -17.4, z: 8.4 }, { k: 'ladder', x: -17.4, z: -8.2 }, { k: 'tower', x: -17.2, z: -3.0 }, { k: 'tower', x: -17.2, z: 6.0 }, { k: 'treb', x: -19.4, z: 14.0 }, { k: 'treb', x: -19.4, z: 16.4 }, { k: 'treb', x: -19.4, z: -14.0 }, { k: 'treb', x: -19.4, z: -16.4 }];
   // a great siege has its own weights (check/big.js): four trebuchets hit gate and wall, six groups of bows shoot at one stretch of battlements, so gate and walls take more and shelter whoever stands on them or behind them
-  RT.BIG.bal = { gate: 60000, weak: 80000, home: 1.5, shelter: 0.69 }; const bal = { gate: RT.BAL.gate, weak: RT.BAL.weak, home: RT.BAL.home, shelter: 1 };
+  RT.BIG.bal = { gate: 60000, weak: 80000, home: 1.5, shelter: 0.67 }; const bal = { gate: RT.BAL.gate, weak: RT.BAL.weak, home: RT.BAL.home, shelter: 1 };
   const world = RT.world; RT.world = function () { RT.levy(); return world.apply(this, arguments); };
   const SP = RT.Sim.prototype, hurt = SP.hurt; SP.hurt = function (u, t, d) { const g = this.W.goal; if (g && RT.BAL.shelter < 1 && t && t.side === g.own && (t.lay || t.x > this.W.wallX - 1.2)) arguments[2] = d * RT.BAL.shelter; return hurt.apply(this, arguments); };
   // never the whole garrison: three groups of riders and two on foot go out to burn the trebuchets, the others hold the walls

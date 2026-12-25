@@ -662,14 +662,14 @@
       } else if (k === 'defect') {
         const s = ctx.subject; if (!s || s.faction < 0 || s.dead) continue;
         const of = s.faction, oc = g.cities[s.city];
-        s.faction = ctx.f; s.city = c.id; s.troops = Math.round(s.troops * (o.troopsK || 0.5)); s.loyalty = clamp(55 + Math.round(virtueOf(ctx.f) / 5), 40, 95); s.moved = true;
+        s.faction = ctx.f; s.city = g.homeFor(ctx.f, c.id).id; s.troops = Math.round(s.troops * (o.troopsK || 0.5)); s.loyalty = clamp(55 + Math.round(virtueOf(ctx.f) / 5), 40, 95); s.moved = true;
         dirtyIdx();
-        g.autoGovernor(oc); g.autoGovernor(c);
+        g.autoGovernor(oc); g.autoGovernor(g.cities[s.city]);
         if (g.officersIn(oc).length === 0) { oc.owner = -1; dirtyIdx(); if (g.rehomeStrays) g.rehomeStrays(); g.checkFactionDeath(of); }
         cnt(ctx.f, 'hires');
       } else if (k === 'separate') {
         const x = ctx.b || ctx.a; if (!x) continue;
-        const dest = g.citiesOf(ctx.f).filter(cc => cc.id !== x.city).sort((p, q) => hopsBetween(x.city, p.id, 9) - hopsBetween(x.city, q.id, 9) || p.id - q.id)[0];
+        const dest = g.citiesOf(ctx.f).filter(cc => cc.id !== x.city && g.roomIn(cc) > 0).sort((p, q) => hopsBetween(x.city, p.id, 9) - hopsBetween(x.city, q.id, 9) || p.id - q.id)[0];
         if (dest && !isRuler(x)) { const from = g.cities[x.city]; x.city = dest.id; dirtyIdx(); g.autoGovernor(from); g.autoGovernor(dest); }
       } else if (k === 'plan') { applyPlan(ctx); cnt(ctx.f, 'plans'); }
       else if (k === 'projectDiscount') { const dd = st().disc; (dd[ctx.f] = dd[ctx.f] || {})[o.project] = o.v; }
@@ -1976,9 +1976,9 @@
     const g = G();
     delete x.away; dirtyIdx();
     const k = rng('hostage', x.id);
-    if (k.nextDouble() < 0.5) { const cap = capitalOf(x.faction); if (cap) x.city = cap.id; return; }   // 放还
+    if (k.nextDouble() < 0.5) { const cap = capitalOf(x.faction); if (cap) x.city = g.homeFor(x.faction, cap.id).id; return; }   // 放还
     if (k.nextDouble() < 0.5) { x.dead = true; x.troops = 0; const of = x.faction; x.faction = -1; dirtyIdx(); g.addLog(x.name + '作为质子被处斩。'); for (const c of g.cities) if (c.governor === x.id) g.autoGovernor(c); emit('captive.executed', x, { faction: of, wasRuler: false }); }
-    else { x.faction = t; const cap = capitalOf(t); if (cap) x.city = cap.id; x.loyalty = 50; x.troops = 0; dirtyIdx(); }
+    else { x.faction = t; const cap = capitalOf(t); if (cap) x.city = g.homeFor(t, cap.id).id; x.loyalty = 50; x.troops = 0; dirtyIdx(); }
   }
 
   // ================================================================ 节庆（§5.3）==
@@ -2752,7 +2752,7 @@
           for (const y of swornGroup(t)) {
             if (y.faction !== of || isRuler(y) || y.dead) continue;
             y.loyalty = Math.max(0, y.loyalty - CFG.bonds.swornLoss);
-            if (k.nextDouble() < CFG.bonds.swornFollowP && g.officersIn(g.cities[y.city]).length > 1) { const oc = g.cities[y.city]; y.faction = f; y.city = t.city; y.loyalty = 65; y.troops = Math.round(y.troops / 2); y.moved = true; dirtyIdx(); g.autoGovernor(oc); Engage.stats.defectFollow++; }
+            if (k.nextDouble() < CFG.bonds.swornFollowP && g.officersIn(g.cities[y.city]).length > 1) { const oc = g.cities[y.city]; y.faction = f; y.city = g.homeFor(f, t.city).id; y.loyalty = 65; y.troops = Math.round(y.troops / 2); y.moved = true; dirtyIdx(); g.autoGovernor(oc); Engage.stats.defectFollow++; }
           }
         }
         break;

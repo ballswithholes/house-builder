@@ -959,6 +959,7 @@
       const msg = C.search(c, who);
       const found = C.searchFound;
       await this.report(who, msg, '搜索', { mood: found ? 'win' : undefined });
+      if (found && !G().placeFor(G().player, c.id)) { await UI().say(found.name + '愿意相投，可惜各城的武将都已住满。扩建城池，再来登用。', found, null, { sub: genSub(found) }); return; }
       if (found) {
         // 第四版：许以官职（TITLES §6.7：登用、搜索所得、俘虏三处都可许官）
         const pr = SG.Titles && SG.Titles.enabled ? SG.Titles.promiseBonus(G().player, found) : null;
@@ -991,7 +992,7 @@
       if (UI().recruitFx) await UI().recruitFx(target, ok);
       else sfx(ok ? 'win' : 'fx-miss', 0.5);
       if (ok) {
-        await UI().say(target.name + '：久闻明公大名，愿效犬马之劳！\n（' + target.name + '加入了我军）', target, CINNABAR, { mood: 'win', sub: genSub(target) });
+        await UI().say(target.name + '：久闻明公大名，愿效犬马之劳！\n（' + target.name + (target.city === c.id ? '加入了我军）' : '加入了我军，驻' + G().cities[target.city].name + '）'), target, CINNABAR, { mood: 'win', sub: genSub(target) });
         if (hired && hired.office && SG.TitleUI) await SG.TitleUI.ceremony(hired.office);
       } else {
         await UI().say(target.name + '：在下另有志向，请回吧。\n' + faces(`（${recruiter.name}登用未成）`), target, GREY_SPEAKER, { mood: 'angry', sub: genSub(target) });
@@ -1069,7 +1070,7 @@
         if (preset.moved || preset.city !== c.id) { await UI().say(SG.esc(preset.name) + '本月已行动。'); return; }
         const rts = C.moveTargets(c);
         const k = await UI().choose(SG.esc(preset.name) + ' · 移往何处？', rts.map(rt => item(SG.esc(rt.city.name),
-          routeText(rt) + '　武将 ' + g.officersIn(rt.city).length + '　兵 ' + g.troopsIn(rt.city), true, viaText(g, rt))), '经由己方城池相连即可前往（1 枚令牌）');
+          routeText(rt) + '　武将 ' + g.officersIn(rt.city).length + '/' + g.officerCap(rt.city) + '　兵 ' + g.troopsIn(rt.city), g.roomIn(rt.city) > 0, g.roomIn(rt.city) > 0 ? viaText(g, rt) : '武将已满')), '经由己方城池相连即可前往（1 枚令牌）');
         if (k < 0) return;
         this.useToken();
         C.move(preset, rts[k].city);
@@ -1078,13 +1079,13 @@
       }
       const routes = C.moveTargets(c);
       const r = await UI().choose('移往何处？', routes.map(rt => item(SG.esc(rt.city.name),
-        routeText(rt) + '　武将 ' + g.officersIn(rt.city).length + '　兵 ' + g.troopsIn(rt.city), true, viaText(g, rt))),
+        routeText(rt) + '　武将 ' + g.officersIn(rt.city).length + '/' + g.officerCap(rt.city) + '　兵 ' + g.troopsIn(rt.city), g.roomIn(rt.city) > 0, g.roomIn(rt.city) > 0 ? viaText(g, rt) : '武将已满')),
         '经由己方城池相连即可前往，不必相邻（1 枚令牌）');
       if (r < 0) return;
       const rt = routes[r], dest = rt.city;
       const gens = this.available(c);
       if (gens.length === 0) { await UI().say('本月已无可调动的武将。'); return; }
-      const sel = await UI().chooseMany('调动武将至' + dest.name + '（' + routeText(rt) + '）', gens.map(x => item(SG.esc(x.name) + (g.isRuler(x) ? '<span class="sg-tag sg-tag-ruler">君</span>' : ''), `兵 ${x.troops}　武${x.war} 智${x.intel}`, true, null, { avatar: x })), 10, '可一次调动多名武将（消耗 1 枚令牌）');
+      const sel = await UI().chooseMany('调动武将至' + dest.name + '（' + routeText(rt) + '）', gens.map(x => item(SG.esc(x.name) + (g.isRuler(x) ? '<span class="sg-tag sg-tag-ruler">君</span>' : ''), `兵 ${x.troops}　武${x.war} 智${x.intel}`, true, null, { avatar: x })), Math.min(10, g.roomIn(dest)), '可一次调动多名武将（消耗 1 枚令牌）');
       if (!sel || sel.length === 0) return;
       this.useToken();
       await this.marchRoute(rt.path, g.playerFaction.color);
@@ -1183,6 +1184,7 @@
         if (x.owner >= 0 && x.owner !== g.player) for (const o of g.officersIn(x)) if (!g.isRuler(o)) targets.push(o);
       }
       if (targets.length === 0) { await UI().say('邻近城池中没有可以下手的敌将。'); return; }
+      if (r !== 1 && !g.placeFor(g.player, agent.city)) { await UI().say('各城的武将都已住满，拉拢来的人无处安置。先扩建城池，或调开几位武将。'); return; }
       let target;
       if (r === 1) target = await this.pickGeneral('离间哪位敌将？', targets, x => g.factions[x.faction].name + '·' + g.cities[x.city].name + '　智' + x.intel + '　忠诚 ' + x.loyalty);
       else target = await this.pickGeneral('拉拢哪位敌将？', targets, x => g.factions[x.faction].name + '·' + g.cities[x.city].name + '　忠诚 ' + x.loyalty + '　成功率约 ' + pct(C.persuadeChance(agent, x, g.player)));
@@ -1479,13 +1481,14 @@
         const isRuler = info.wasRuler;
         const lostF = cap.faction < 0 && info.faction >= 0 ? g.factions[info.faction] : null;
         const sub = lostF ? `<span class="sg-muted">原属</span><span style="color:${lifted(lostF.color)}">${SG.esc(lostF.name)}</span>${isRuler ? '·<wbr>君主' : ''}<span class="sg-muted">（已灭）</span>` : genSub(cap);
+        const room = !!g.placeFor(g.player, holderCity.id);   // 处处住满：收不得降将
         const choices = [
-          item('登用', isRuler ? '君主不会投降' : '成功率约 ' + pct(C.hireChance(cap, recruiter, g.player)), !isRuler),
+          item('登用', isRuler ? '君主不会投降' : !room ? '各城武将已满' : '成功率约 ' + pct(C.hireChance(cap, recruiter, g.player)), !isRuler && room),
           item('释放', '放其归去'),
           item('处斩', '以绝后患'),
         ].concat(SG.Items && SG.Items.enabled && cap.gear && SG.Items.SLOTS.some(sl => cap.gear[sl] != null) ? [item('缴械释放', '收缴其装备后放归（其势力一年内更想报复）')] : []);
         // 第四版：许以官职登用（TITLES §6.7；成功即授官，失败不付礼金）
-        const pr = !isRuler && SG.Titles && SG.Titles.enabled ? SG.Titles.promiseBonus(g.player, cap) : null;
+        const pr = !isRuler && room && SG.Titles && SG.Titles.enabled ? SG.Titles.promiseBonus(g.player, cap) : null;
         const iPromise = pr ? choices.length : -1;
         if (pr) choices.push(item('许以' + SG.esc(pr.name) + '登用', '成功率约 ' + pct(C.hireChance(cap, recruiter, g.player, pr.add)) + '（礼金 ' + pr.cost + ' 金）'));
         const r = await UI().choose('俘虏：' + SG.esc(cap.name) + (isRuler ? '（君主）' : ''), choices, genCard(cap, { sub: sub + (cap.faction >= 0 && !isRuler ? `　忠诚 ${cap.loyalty}` : ''), mood: 'hurt' }));

@@ -44,6 +44,7 @@ const MODULES = [   // switch objects of the v4 systems (INTEGRATION §1.2)
   ['Items', 'items.js'], ['Titles', 'titles.js'], ['Engage', 'engage.js'], ['Tourney', 'tourney.js'], ['Combos', 'combos.js'], ['Crit', 'battle-math.js'],
   ['Traits', 'traits.js'], ['Tension', 'tension.js'], ['Arms', 'arms.js'],   // 第七版
   ['Debuts', 'debuts.js'],   // 后起之秀
+  ['CityLimit', 'model.js'],   // 城的武将上限
 ];
 function setSwitches(SG, on) {
   const set = [];
@@ -328,7 +329,7 @@ function protoGates() {
 //   W5's patch, INTEGRATION request 1) but reads the real singleton.
 const PIPE_ENGAGE = [   // design-v4/engage/engage-proto.js (read through the child's fs proxy)
   ["for (const f of ['core.js', 'world-geo.js', 'data.js', 'world-data.js']) load(f);",
-   "for (const f of ['core.js', 'registry.js', 'world-geo.js', 'data.js', 'world-data.js', 'econ.js']) load(f);"],
+   "for (const f of ['core.js', 'registry.js', 'world-geo.js', 'data.js', 'world-data.js', 'econ.js']) load(f); global.SG.CityLimit = { enabled: false };   // 原型里没有城的武将上限"],
   ["for (const f of ['battle-model.js', 'specials-data.js', 'specials.js', 'tactics-data.js']) load(f);",
    "for (const f of ['battle-math.js', 'battle-model.js', 'specials-data.js', 'specials.js', 'tactics-data.js']) load(f);"],
   ['  const month = g.month;\n  const base = g.cities.map(c => (c.owner >= 0 ? inc(c) : 0));\n  const popB = g.cities.map(c => c.population);\n  const foodB = g.cities.map(c => c.food);',

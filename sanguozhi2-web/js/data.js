@@ -59,6 +59,7 @@
     FoodPerLand: 9,         // 秋收（7 月）粮收入 = 土地 × 系数
     HarvestMonth: 7,
     TroopsPerFood: 40,      // 每月每 40 兵消耗 1 粮
+    CityOfficers: [8, 12, 15, 18, 20],   // 一至五级城各能容几位武将（一战每方至多二十将）
     SalaryPerGeneral: 2,
     PopGrowthPerTown: 0.0006,
 

@@ -21,7 +21,7 @@
     const it = (i, l, v) => '<span class="sg-cc-i">' + i + '<span><small>' + l + '</small><b>' + v + '</b></span></span>';
     return '<div class="sg-cc-h">' + (f ? '<i class="sg-cc-flag" style="--fc:' + f.color + '" lang="zh" data-no-i18n>' + esc(SG.PaintMap.charOf(f, g)) + '</i>' : '') + '<div><b class="sg-cc-n">' + esc(c.name) + '</b><small class="sg-cc-lv">' + esc(lvl) + '</small></div></div>' +
       '<div class="sg-cc-p">' + (ru ? who(ru, '君主', true) : '<div class="sg-cc-who"><b>空城</b></div>') + (gov && gov !== ru ? who(gov, '太守', false) : '') + '</div>' +
-      '<div class="sg-cc-g">' + it(icon('develop.town') || icon('city'), '人口', Math.round(c.population / 10000) + '万人') + it(icon('troops'), '兵', n0(g.troopsIn(c))) + it(icon('gold'), '金', n0(c.gold)) + it(icon('food'), '粮', n0(c.food)) + it(icon("generals"), "众将", off.length) + it(icon('shield'), '防', SG.cityDefense ? SG.cityDefense(c) : 0) + '</div>';
+      '<div class="sg-cc-g">' + it(icon('develop.town') || icon('city'), '人口', Math.round(c.population / 10000) + '万人') + it(icon('troops'), '兵', n0(g.troopsIn(c))) + it(icon('gold'), '金', n0(c.gold)) + it(icon('food'), '粮', n0(c.food)) + it(icon("generals"), "众将", off.length + (f ? '<small class="sg-cap' + (g.roomIn(c) <= 0 ? ' is-full' : '') + '"> / ' + g.officerCap(c) + '</small>' : '')) + it(icon('shield'), '防', SG.cityDefense ? SG.cityDefense(c) : 0) + '</div>';
   }
   function at(id, dt) {
     const g = G(), hud = SG.Shell && SG.Shell.hud;

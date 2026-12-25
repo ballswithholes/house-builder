@@ -1217,3 +1217,7 @@ html.sg-short .sg-office-seat { min-width: 44px; min-height: 44px; }
 .sg-isle { width: 17rem; text-align: center; } .sg-isle-pic { margin: -.2rem 0 .3rem; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .55)); } .sg-isle-pic canvas { display: block; width: 100%; height: auto; }
 .sg-isle .sg-cc-n { display: block; white-space: normal; } .sg-isle p { margin: .35rem 0 .5rem; font: 400 1.08rem/1.4 var(--f-item); color: #fdf3da; text-wrap: balance; } .sg-isle small { font: 400 .92rem/1.2 var(--f-item); color: #c9b8f2; }
 html.sg-cityview .sg-isle-names, html.sg-cityview .sg-isle { display: none; }
+
+/* 城能容几位武将（js/model.js officerCap） */
+.sg-cap { font: 400 .92rem/1 var(--f-item); color: #b9d8c8; margin-left: -.15rem; cursor: help; } .sg-cc-i b .sg-cap { display: inline; font-size: .88rem; } .sg-cap.is-full { color: #ffb45e; }
+.sg-cap-t { display: flex; gap: .9rem; margin: .45rem 0; } .sg-cap-t > span { display: grid; justify-items: center; opacity: .62; } .sg-cap-t small { font: 400 .8rem/1.2 var(--f-item); } .sg-cap-t b { font: 700 1.1rem/1.2 var(--f-item); color: #fdf3da; } .sg-cap-t .is-on { opacity: 1; } .sg-cap-t .is-on b { color: #8ff0bf; }

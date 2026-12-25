@@ -57,7 +57,7 @@
       const f = o.faction, kin = e.join.some(j => isKin(e.name, j) && byName.has(j) && byName.get(j).faction === f);
       if (!kin && g.generalsOf(f).length >= CFG.base + CFG.perCity * g.cityCount(f)) continue;
       const at = home.owner === f ? home : g.cities[o.city] && g.cities[o.city].owner === f ? g.cities[o.city] : g.citiesOf(f)[0];
-      if (at) return { f, city: at.id, kin };
+      const room = at && (g.placeFor(f, at.id) || (kin ? at : null)); if (room) return { f, city: room.id, kin };   // 住得下才来；亲属总有一席
     }
     return { f: -1, city: home.id, kin: false };
   }

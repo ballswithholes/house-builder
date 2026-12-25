@@ -53,5 +53,20 @@
  "从自动记录与三份手动记录里挑一份读取": "Load the autosave or one of the three manual records",
  "看看已达成的功业、见过的名将与宝物": "Review your feats, and the famous officers and treasures you have met",
  "画面、声音、操作习惯与界面语言": "Graphics, sound, controls and interface language",
- "镜头、指令、快捷键与一局的流程": "Camera, commands, shortcuts and how a campaign unfolds"
+ "镜头、指令、快捷键与一局的流程": "Camera, commands, shortcuts and how a campaign unfolds",
+ "{0}的武将已满，住不下了。扩建城池可以容纳更多武将。": "{0} has no room for more officers. Build the city up to house more.",
+ "武将已满": "Officers full",
+ "住不下这么多武将": "Not enough room for so many officers",
+ "各城武将已满": "Every city is full",
+ "{0}愿意相投，可惜各城的武将都已住满。扩建城池，再来登用。": "{0} is willing to join, but every city is full of officers. Build up a city, then try again.",
+ "各城的武将都已住满，拉拢来的人无处安置。先扩建城池，或调开几位武将。": "Every city is full of officers, so there is no room for anyone you win over. Build up a city or move some officers first.",
+ "扩建城池，可以容纳更多武将。": "Build the city up to house more officers.",
+ "（{0}加入了我军，驻{1}）": "({0} has joined us and is stationed in {1})",
+ "（{0}加入了我军，驻{1}{2}": "({0} has joined us and is stationed in {1}{2}",
+ "武将 {0}/{1}": "Officers {0}/{1}",
+ "武将 {0} / {1}": "Officers {0} / {1}",
+ "{0}　武将 {1}/{2}　兵 {3}": "{0}   Officers {1}/{2}   Troops {3}",
+ "驻城武将 {0}": "Officers {0}",
+ "驻城武将": "Officers",
+ "驻城武将 {0} / {1}": "Officers {0} / {1}"
 }

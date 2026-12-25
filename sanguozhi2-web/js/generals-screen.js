@@ -387,7 +387,7 @@
           const bl = C.moveBlocked(c);
           if (bl) { await UI().say(bl); return; }
           const rts = C.moveTargets(c);
-          const k = await UI().choose('调动 ' + mv.length + ' 人移往何处？', rts.map(rt => UI().item(esc(rt.city.name), '武将 ' + gg.officersIn(rt.city).length, true)), '经由己方城池相连即可前往（1 枚令牌）');
+          const k = await UI().choose('调动 ' + mv.length + ' 人移往何处？', rts.map(rt => UI().item(esc(rt.city.name), '驻城武将 ' + gg.officersIn(rt.city).length + '/' + gg.officerCap(rt.city), gg.roomIn(rt.city) >= mv.length, gg.roomIn(rt.city) >= mv.length ? null : '住不下这么多武将')), '经由己方城池相连即可前往（1 枚令牌）');
           if (k < 0) return;
           ss.useToken();
           for (const x of mv) C.move(x, rts[k].city);

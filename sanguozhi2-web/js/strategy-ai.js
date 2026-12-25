@@ -119,8 +119,9 @@
       Conquest.pendingCaptives.clear();
       if (s.attackerWon) {
         // 守军撤退或被俘
-        const retreatTo = D >= 0 ? Seq.first(s.target.links.map(i => g.cities[i]), c => c.owner === D) : null;
+        const near = D >= 0 ? s.target.links.map(i => g.cities[i]).filter(c => c.owner === D) : [], retreat0 = near[0] || null;
         for (const d of g.officersIn(s.target)) {
+          const retreatTo = retreat0 && (near.find(c => g.roomIn(c) > 0) || g.cities.find(c => c.owner === D && c !== s.target && g.roomIn(c) > 0) || retreat0);   // 退到还住得下的城
           const routed = s.routed.has(d.id) || d.troops <= 0;
           if (d.dead) continue;   // 第四版 ITEMS §8.2：阵斩的君主不再被俘
           if (retreatTo != null && (!routed || SG.Random.value() < 0.5)) { d.city = retreatTo.id; }
@@ -134,7 +135,7 @@
         for (const a of s.atk) if (s.routed.has(a.id) && a.troops <= 0) a.city = s.src.id;
         s.target.governor = -1;
         g.autoGovernor(s.target);
-        if (retreatTo != null) g.autoGovernor(retreatTo);
+        for (const c of near) g.autoGovernor(c);
         g.autoGovernor(s.src);
         g.addLog(`${g.factions[A].name}攻陷${s.target.name}。`);
         if (D >= 0) { Conquest.handleRulerLoss(D); g.checkFactionDeath(D); }
@@ -231,7 +232,7 @@
       Conquest.pendingCaptives.delete(c.id);
       const oldF = c.faction;
       const wasRuler = oldF >= 0 && g.factions[oldF].ruler === c.id;
-      const home = oldF >= 0 ? Seq.first(g.citiesOf(oldF)) : null;
+      const home = oldF >= 0 ? Seq.first(g.citiesOf(oldF), x => g.roomIn(x) > 0) || Seq.first(g.citiesOf(oldF)) : null;
       if (home != null) { c.city = home.id; g.autoGovernor(home); }
       else { c.faction = -1; c.loyalty = 0; }
       if (wasRuler && home == null) g.checkFactionDeath(oldF);
@@ -666,7 +667,7 @@
     const weak = weakList.length ? Seq.orderBy(weakList, o => o.troops)[0] : null;
     if (weak != null && c.gold > 220) { Commands.recruit(c, weak, Commands.recruitMax(c, weak)); used++; if (used >= 2) return used; }
     // 3. 搜索 / 登用
-    const free = Seq.first(g.freeFoundIn(c.id));
+    const free = g.placeFor(f, c.id) ? Seq.first(g.freeFoundIn(c.id)) : null;
     if (free != null) { Commands.hire(free, gov, f, c.id); return used + 1; }
     if (SG.Random.value() < aiSearchP(c, f) && g.generals.some(x => x.city === c.id && x.hidden && SG.isFree(x))) {
       Commands.search(c, gov);
@@ -687,7 +688,7 @@
     if (threat(c, f) <= 0 && offs.length > 1) {
       // 路程 ≤ 2 的己方城（第二版 §4F：经由己方城池调动；电脑只看两步之内）
       const fronts = Commands.aiMoveTargets(c, f);
-      const front = fronts.length ? Seq.orderByDesc(fronts, n => threat(n, f))[0] : null;
+      const open = fronts.filter(n => g.roomIn(n) > 0), front = open.length ? Seq.orderByDesc(open, n => threat(n, f))[0] : null;
       if (front != null && threat(front, f) > 0) {
         const movers = offs.filter(o => !g.isRuler(o) && o.id !== c.governor);
         const mover = movers.length ? Seq.orderByDesc(movers, o => o.troops)[0] : null;
@@ -1005,6 +1006,7 @@
     //   urgent：救急，只看 4 步之内的城；否则不限路程（后方再远也该上前线——原先只看 4 步，天下将定时大半武将闲在后方）
     //   后方城至少留一人，留理政最好的（开发靠他）；前线城不动太守
     const reinforce = (to, onlyRear, urgent) => {
+      if (g.roomIn(to) <= 0) return false;   // 住满了
       let best = null, bp = 0;
       for (const r of g.routesFrom(to, f)) {
         const c = r.city;
@@ -1102,7 +1104,7 @@
         const ruler = g.ruler(f);
         if (tokens > 0 && ruler.city === h.c.id && !ruler.moved && nCities > 1 && garrison(h.c) < h.dg * 0.5) {
           let safe = null, sv = 0;
-          for (const r of g.routesFrom(h.c, f)) { const dg2 = danger(r.city, f); const v = dg2 <= 0 ? 9 : garrison(r.city) / dg2; if (v > sv && v > 1) { sv = v; safe = r.city; } }
+          for (const r of g.routesFrom(h.c, f)) { if (g.roomIn(r.city) <= 0) continue; const dg2 = danger(r.city, f); const v = dg2 <= 0 ? 9 : garrison(r.city) / dg2; if (v > sv && v > 1) { sv = v; safe = r.city; } }
           if (safe && offs(h.c).length > 1) { Commands.move(ruler, safe); St.moves++; reindex(); spend(true); }
         }
       }
@@ -1197,7 +1199,7 @@
       const list = offs(c);
       if (!list.length) continue;
       const gov = c.governor >= 0 && list.some(o => o.id === c.governor) ? g.generals[c.governor] : list[0];
-      const free = Seq.first(g.freeFoundIn(c.id));
+      const free = g.placeFor(f, c.id) ? Seq.first(g.freeFoundIn(c.id)) : null;
       if (free != null) { const tk = x => x.intel + (SG.Traits && SG.Traits.has(x, '辩才') ? 15 : 0); const best = list.slice().sort((a, b) => tk(b) - tk(a))[0]; if (Commands.hire(free, best, f, c.id)) { St.hires++; reindex(); } spend(false); continue; }
       const low = list.filter(o => !g.isRuler(o) && o.loyalty < AI.rewardBelow).sort((a, b) => a.loyalty - b.loyalty)[0];
       if (low && canPay(c, Balance.RewardGold) && (low.loyalty < 45 + (SG.Tension && SG.Tension.rewardBoost ? SG.Tension.rewardBoost(c) : 0) || low.war + low.intel + low.pol >= 170)) { Commands.reward(c, low); spare -= Balance.RewardGold; St.rewards++; spend(false); continue; }
@@ -1227,7 +1229,7 @@
             if (g.isRuler(x)) continue;
             const worth = 0.5 + powerOf(x) / 4000 + (x.intel + x.pol) / 400;
             const p = Commands.persuadeChance(agent, x, f);
-            if (p >= AI.plotP && p * worth > pv) { pv = p * worth; pt = x; }
+            if (p >= AI.plotP && p * worth > pv && g.placeFor(f, agent.city)) { pv = p * worth; pt = x; }
             if (x.loyalty > 45 && x.loyalty < 92) { const dp = discordChance(agent, x); if (dp >= 0.45 && dp * worth > dv) { dv = dp * worth; dt = x; } }
           }
         }

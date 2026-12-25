@@ -67,6 +67,7 @@
   // 当前剧本（选择剧本时 game.js 替换 SG.ScenarioData，这里始终读取最新的那一份）
   const ScenarioData = new Proxy({}, { get: (t, k) => SG.ScenarioData[k] });
   const Seq = SG.Seq;
+  SG.CityLimit = SG.CityLimit || { enabled: true };   // 城的武将上限（officerCap）；测试里可与其他新系统一起关掉
 
   const SAVE_KEY = 'sanguozhi2_save_v4';        // 第四版：自动档（INTEGRATION §6.1）
   const V3_SAVE_KEY = 'sanguozhi2_save_v3';     // 第三版存档：只读，读取时迁移（SG.MigrateV4.run）
@@ -228,6 +229,7 @@
       for (const gen of g.generals) if (gen.faction >= 0) g.cities[gen.city].owner = gen.faction;
       g.init();
       for (const c of g.cities) g.autoGovernor(c);
+      g.settle();
       g.player = g.factionByKey(playerFactionKey).id;
       const n = g.factions.length;
       for (let i = 0; i < n * n; i++) g.alliance.push(0);
@@ -319,6 +321,28 @@
       }
       return Seq.first(this.citiesOf(f)) || null;
     }
+    // ---- 城能容几位武将：一级 8、二级 12、三级 15、四级 18、五级 20（一战每方至多二十将，城也不出此数）。
+    // 已经住满或超出的（旧存档、开局时的都城、城降了级）一个也不赶走，只是不能再进人
+    officerCap(c) { return SG.CityLimit.enabled && SG.Econ && SG.Econ.cityLevel ? Balance.CityOfficers[SG.Econ.cityLevel(c)] : 99; }
+    roomIn(c) { return this.officerCap(c) - (c.owner < 0 ? 0 : this.officersIn(c).length); }
+    // 势力 f 离 fromId 最近（含本身）而还住得下的城；都满了为 null
+    placeFor(f, fromId) {
+      if (f < 0) return null; const ok = c => c && c.owner === f && this.roomIn(c) > 0; if (ok(this.cities[fromId])) return this.cities[fromId];
+      const seen = new Set([fromId]); let q = this.cities[fromId] ? [fromId] : [];
+      while (q.length) { const next = []; for (const id of q) for (const j of this.cities[id].links) { if (seen.has(j)) continue; seen.add(j); if (ok(this.cities[j])) return this.cities[j]; next.push(j); } q = next; }
+      return this.citiesOf(f).find(ok) || null;
+    }
+    // 开局：都城住不下的人分到最近的己方城去（君主与太守不动，才能最低的先走）；没有别处可去的留下
+    settle() {
+      if (!SG.CityLimit.enabled) return; const G0 = SG.G; SG.G = this;   // 城级要看城防，城防的提供者问的是当前这一局
+      try { for (const c of this.cities) {
+        let over = -this.roomIn(c); if (over <= 0) continue; const k = x => Math.max(x.war, x.intel, x.pol) + (x.war + x.intel + x.pol) / 300, L = this.officersIn(c).filter(x => !this.isRuler(x) && x.id !== c.governor).sort((a, b) => k(a) - k(b) || b.id - a.id), to = new Set();
+        for (const x of L) { if (over <= 0) break; const at = this.placeFor(c.owner, c.id); if (!at) break; x.city = at.id; to.add(at); over--; }
+        for (const d of to) this.autoGovernor(d);
+      } } finally { SG.G = G0; }
+    }
+    // 无处可去的人总得有个家：先找住得下的，都满了便挤在最近的城里
+    homeFor(f, fromId) { return this.placeFor(f, fromId) || this.nearestCityOf(f, fromId); }
     // 第四版（INTEGRATION §6.4）：不在城中的武将（外出、伤病不能行动；或 list 给出的刚回来的武将）所在的城已不归本势力
     // （被攻陷、出奔后成了空城、拉拢献城……）时，回到本势力最近的城；本势力已无城时下野。俘虏中的武将不动。
     // 攻城结算、出奔、献城与伤病 / 外出到期时调用；没有这样的武将时什么也不做（第三版不变，不取随机数）。→ 被安置的武将
@@ -331,7 +355,7 @@
         const c = this.cities[x.city];
         if (c && c.owner === x.faction) continue;
         if (C && typeof C.isCaptive === 'function' && C.isCaptive(x)) continue;
-        const home = this.nearestCityOf(x.faction, x.city);
+        const home = this.homeFor(x.faction, x.city);
         if (home) x.city = home.id;
         else { x.faction = -1; x.troops = 0; x.loyalty = 0; }
         out.push(x);
@@ -917,8 +941,10 @@
       const via = opts.via || (target.faction >= 0 ? 'captive' : Commands.searchFound === target ? 'search' : 'hire');
       const cityObj = G().cities[city] || null;
       const mods = econ().hireMods(target, recruiter, opts.promise);
+      const at = G().placeFor(faction, city);   // 本城住满则安置到最近的有空位的城；处处都满便登用不得
+      if (!at) { finish('hire', cityObj, recruiter, { ok: false, p, target: target.id, via, mods, reason: 'full' }); return false; }
       if (SG.Random.value() > p) { finish('hire', cityObj, recruiter, { ok: false, p, target: target.id, via, mods }); return false; }
-      target.faction = faction; target.city = city; target.hidden = false;
+      target.faction = faction; target.city = at.id; target.hidden = false;
       target.loyalty = M.clamp(60 + M.idiv(virtueOf(faction), 4) + R(-5, 10), 40, 100);
       target.training = 40;
       target.moved = true;
@@ -981,6 +1007,7 @@
       // 只能经由己方城池移往己方城（不可达时不做任何改变）
       const path = G().routeBetween(from, to, g.faction);
       if (!path) { finish('move', from, g, { ok: false, to: to.id, reason: 'route' }); return `${to.name}与${from.name}之间没有己方城池相连，${g.name}无法移驻。`; }
+      if (to !== from && G().roomIn(to) <= 0) { finish('move', from, g, { ok: false, to: to.id, reason: 'full' }); return `${to.name}的武将已满，住不下了。扩建城池可以容纳更多武将。`; }
       g.city = to.id; g.moved = true;
       G().autoGovernor(from); G().autoGovernor(to);
       finish('move', from, g, { ok: true, gens: 1, ids: [g.id], troops: g.troops, hops: path.length - 1, to: to.id, frontline: borderEnemy(to, g.faction), ruler: G().isRuler(g) });
@@ -1075,8 +1102,8 @@
         finish('persuade', c0, agent, { ok: true, target: target.id, surrendered: true, cityId: oldCity.id, p, from: oldF, mods });
         return `${target.name}献城归降！${oldCity.name}归入我方。`;
       }
-      target.city = agent.city; target.troops = M.idiv(target.troops, 2); target.moved = true;
-      g.autoGovernor(oldCity); g.autoGovernor(g.cities[agent.city]);
+      target.city = g.homeFor(f, agent.city).id; target.troops = M.idiv(target.troops, 2); target.moved = true;
+      g.autoGovernor(oldCity); g.autoGovernor(g.cities[target.city]);
       finish('persuade', c0, agent, { ok: true, target: target.id, surrendered: false, p, from: oldF, mods });
       return `${target.name}率部来投！`;
     },
