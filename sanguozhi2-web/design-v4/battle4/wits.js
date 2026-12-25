@@ -7,7 +7,7 @@
    S.wits(side) twice a second. How quick they are depends on the strength of the opponent.
    ========================================================================== */
 (function () {
-  const G0 = typeof window !== 'undefined' ? window : globalThis, RT = G0.RT, P = RT.Sim.prototype, { sin, cos, atan2, hypot, max, min, PI, abs, floor } = Math;
+  const G0 = typeof window !== 'undefined' ? window : globalThis, RT = G0.RT, P = RT.Sim.prototype, { sin, cos, atan2, max, min, PI, abs, floor } = Math, hypot = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c);
   // ---- who was hit from afar, and by whom. What is handed over may be the arrow itself, so ask where the archer stands
   const note = (S, u, t) => { const s = u && S.units[u.i]; if (!s || !t || !t.on || !s.R.far || s.side === t.side || hypot(s.x - t.x, s.z - t.z) < 3.4) return; const G = S.gens[t.g]; if (S.minded(G)) (G.hit || (G.hit = [])).push([S.t, u.i, t.i]); };
   const hurt = P.hurt; P.hurt = function (u, t, d, k, kick, block) { if (k === 'arrow') note(this, u, t); return hurt.call(this, u, t, d, k, kick, block); };

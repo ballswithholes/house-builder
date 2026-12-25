@@ -8,7 +8,7 @@
    Places: the drum (own men strike harder), the village (sends volunteers), the camps (wounded recover there; a camp held by the enemy burns).
    ========================================================================== */
 (function () {
-  const G0 = typeof window !== 'undefined' ? window : globalThis, RT = G0.RT, P = RT.Sim.prototype, { hypot, min, max, abs, cos, sin, exp, floor, round, atan2, PI } = Math, cl = (v, a, b) => (v < a ? a : v > b ? b : v), sm = t => (t = cl(t, 0, 1), t * t * (3 - 2 * t));
+  const G0 = typeof window !== 'undefined' ? window : globalThis, RT = G0.RT, P = RT.Sim.prototype, { min, max, abs, cos, sin, exp, floor, round, atan2, PI } = Math, hypot = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c), cl = (v, a, b) => (v < a ? a : v > b ? b : v), sm = t => (t = cl(t, 0, 1), t * t * (3 - 2 * t));
   RT.ground = RT.ground || 'siege';
   const W = 51, H = 34, cx = 25, cz = 16.5;
   const F = RT.FLD = {

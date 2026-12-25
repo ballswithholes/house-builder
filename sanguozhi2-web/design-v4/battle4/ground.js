@@ -6,7 +6,7 @@
    Bodies are circles: a man one, a horse three in a row, so that its head and its tail stay out of the wall too (RT.BODIES).
    ========================================================================== */
 (function () {
-  const RT = (typeof window !== 'undefined' ? window : globalThis).RT, { min, max, abs, hypot, floor, ceil } = Math, CF = 0.125, FAR = 1.25;
+  const RT = (typeof window !== 'undefined' ? window : globalThis).RT, { min, max, abs, floor, ceil } = Math, hypot = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c), CF = 0.125, FAR = 1.25;
   RT.BODIES = { foot: [[0, 0.17]], horse: [[0.48, 0.14], [0.20, 0.18], [-0.05, 0.20], [-0.32, 0.20]] };   // along the body, radius
   RT.ROOM = { foot: 0.13, horse: 0.23, stand: 0.27, park: 0.64 };                       // the least a way must be wide (half), and how far from a wall one comes to rest
   RT.Solid = class {

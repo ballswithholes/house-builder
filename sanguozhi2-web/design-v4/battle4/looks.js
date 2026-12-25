@@ -25,7 +25,10 @@
   };
   // sashes: colour, second colour, how many ribbons, how long
   const SASH = { guanyu: [0xc8281c, 0x3c7a4c, 4, .95], zhangfei: [0xd0281a, 0x8c1c14, 4, .85], zhaoyun: [0x4f9ad8, 0xe8eef4, 5, 1.0], machao: [0xf0521a, 0xf2e8d8, 5, .95], huangzhong: [0xb8501e, 0xf0941a, 4, .90], liubei: [0x2f7a4c, 0xd8a838, 4, .95], zhugeliang: [0x2a9486, 0xf0ece2, 6, 1.15], caocao: [0xa01e24, 0x3a3c48, 4, .95], xiahoudun: [0x3a4a9c, 0x2a3468, 4, .95], zhangliao: [0x3c62a4, 0x5a6478, 4, .90], simayi: [0x6a4488, 0x8c8794, 5, 1.05], dianwei: [0x3c4c94, 0x6a6058, 4, .80], lubu: [0xc8283a, 0x7a1c2c, 5, 1.05] };
-  RT.heroPal = (h, team) => RT.palette(Object.assign({}, h.col, { mane: SASH[h.id][0], tack: SASH[h.id][1] }), team);
+  // somebody in the body of another (h.as): his cloths and ribbons in colours of his own, turned by h.hue round the colour wheel
+  const turn = (c, h) => { const a = h * 2 * Math.PI, k = Math.cos(a), s = Math.sin(a) * 0.57735, o = (1 - k) / 3, r = c >> 16, g = c >> 8 & 255, b = c & 255, q = v => Math.max(0, Math.min(255, Math.round(v))); return q(r * (k + o) + g * (o - s) + b * (o + s)) << 16 | q(r * (o + s) + g * (k + o) + b * (o - s)) << 8 | q(r * (o - s) + g * (o + s) + b * (k + o)); };
+  RT.tint = h => Math.min(62, Math.round((h.hue || 0) * 64)) * 4 + (h.tone || 0);
+  RT.heroPal = (h, team) => { const q = SASH[h.as || h.id], t = h.as ? c => turn(c, h.hue) : c => c; return RT.palette(Object.assign({}, h.col, { mane: t(q[0]), tack: t(q[1]) }, h.as ? { cloth: t(h.col.cloth), dark: h.col.dark === undefined ? undefined : t(h.col.dark), gem: h.col.gem === undefined ? undefined : t(h.col.gem) } : 0), team); };
   Object.keys(H).forEach(id => { const h = H[id]; h.sash = SASH[id]; h.id = id; h.look = Object.assign({ hero: 1, art: id, weapon: h.weapon, off: h.off, ride: h.horse, sash: h.sash }, h.look); });
   RT.RESERVE = [['machao', 'zhugeliang'], ['lubu']];                 // who is called when one more general is wanted; after them nameless captains
   // common soldiers: painted like the generals (one shared picture, skin/men.js); hd: whose head, so a troop is not ten twins

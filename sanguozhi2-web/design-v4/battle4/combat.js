@@ -5,7 +5,7 @@
    A blow is decided when it starts (u.fate), so that the other one lifts his weapon in time.
    ========================================================================== */
 (function () {
-  const RT = (typeof window !== 'undefined' ? window : globalThis).RT, { sin, cos, abs, min, max, hypot, atan2, sqrt, floor, PI, exp } = Math, P = RT.Sim.prototype, DT = RT.STEP, wrap = RT.wrap, cl = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const RT = (typeof window !== 'undefined' ? window : globalThis).RT, { sin, cos, abs, min, max, atan2, sqrt, floor, PI, exp } = Math, hypot = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c), P = RT.Sim.prototype, DT = RT.STEP, wrap = RT.wrap, cl = (v, a, b) => (v < a ? a : v > b ? b : v);
   const WAR = { lubu: 100, zhangfei: 98, guanyu: 97, machao: 97, zhaoyun: 96, dianwei: 95, huangzhong: 93, zhangliao: 92, xiahoudun: 90, liubei: 76, caocao: 74, simayi: 60, zhugeliang: 40 };
   // how often a blow from the front is caught with the weapon
   const PAR = { spear: 0.16, glaive: 0.20, sword: 0.20, dual: 0.24, bow: 0, fan: 0 }, GCD = 0.95;

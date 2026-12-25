@@ -8,7 +8,7 @@
      v = the numbers of the five ranks, {name} in the text shows them.   Adds to RT.Sim.
    ========================================================================== */
 (function () {
-  const RT = (typeof window !== 'undefined' ? window : globalThis).RT, { sin, cos, abs, min, max, hypot, atan2, floor, PI } = Math, P = RT.Sim.prototype, DT = RT.STEP, wrap = RT.wrap, cl = (v, a, b) => (v < a ? a : v > b ? b : v), up = (a, b) => [0, 1, 2, 3, 4].map(i => a + (b - a) * i / 4), HIT = 0.62;
+  const RT = (typeof window !== 'undefined' ? window : globalThis).RT, { sin, cos, abs, min, max, atan2, floor, PI } = Math, hypot = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c), P = RT.Sim.prototype, DT = RT.STEP, wrap = RT.wrap, cl = (v, a, b) => (v < a ? a : v > b ? b : v), up = (a, b) => [0, 1, 2, 3, 4].map(i => a + (b - a) * i / 4), HIT = 0.62;
   // ================================================================ levels and points ==
   const LV = RT.LV = {
     max: 20, ult: [5, 9, 13, 17, 20], base: [1, 3, 5, 7, 9], need: l => 200 + 40 * l, start: 5,
@@ -162,8 +162,8 @@
     cool(k, i) { return max(0, k.cd[i] - this.t); },
     cast(u, i, a) {
       const G = this.gens[u.g], k = G.sk, s = RT.kit(G).s[i], r = k.r[i], v = val(s, r), w = s.wind || 0.30; if (s.shape.k !== 'ring' && s.shape.k !== 'pals' && s.shape.k !== 'self') u.cy = a.yaw; else u.cy = u.yaw; u.cast = w + 0.24; u.at = 0; u.atk = 0; u.sw = 0; u.cmb = 0; u.chg = 0; u.pass = 0; u.out = null; k.len[i] = s.cd[r - 1]; k.cd[i] = this.t + s.cd[r - 1]; k.hush = this.t + w + (i === 3 ? 1.6 : 1.1); k.n[i]++;
-      const e = { k: 'spell', x: u.x, z: u.z, u: u.i, id: G.sid || G.id, i, r, w, yaw: u.cy, tx: a.x, tz: a.z, L: a.L.map(t => t.i), side: u.side }; this.ev.push(e); const was = this.src; this.src = { u: u.i, i, id: G.sid || G.id, t: this.t, done: 0 };
-      this.after(w, () => { if (!u.on) return; const b = Object.assign({}, a); if (s.shape.k === 'ring' || s.shape.k === 'cone' || s.shape.k === 'pals' || s.shape.k === 'line' && !s.wind) { const n = this.target(u, s, a); if (n) { b.L = n.L; b.x = n.x; b.z = n.z; } } else if (s.shape.k === 'spot' && s.shape.r < 3) b.L = this.foes(u, b.x, b.z, s.shape.r, s.shape.sky); this.ev.push({ k: 'strike', x: u.x, z: u.z, u: u.i, id: G.sid || G.id, i, r, yaw: u.cy, tx: b.x, tz: b.z, L: b.L.map(t => t.i), side: u.side }); s.do(this, u, v, b); }); this.src = was;
+      const e = { k: 'spell', x: u.x, z: u.z, u: u.i, id: RT.fx ? RT.fx(G, i) : G.sid || G.id, i, r, w, yaw: u.cy, tx: a.x, tz: a.z, L: a.L.map(t => t.i), side: u.side }; this.ev.push(e); const was = this.src; this.src = { u: u.i, i, id: G.sid || G.id, t: this.t, done: 0 };
+      this.after(w, () => { if (!u.on) return; const b = Object.assign({}, a); if (s.shape.k === 'ring' || s.shape.k === 'cone' || s.shape.k === 'pals' || s.shape.k === 'line' && !s.wind) { const n = this.target(u, s, a); if (n) { b.L = n.L; b.x = n.x; b.z = n.z; } } else if (s.shape.k === 'spot' && s.shape.r < 3) b.L = this.foes(u, b.x, b.z, s.shape.r, s.shape.sky); this.ev.push({ k: 'strike', x: u.x, z: u.z, u: u.i, id: RT.fx ? RT.fx(G, i) : G.sid || G.id, i, r, yaw: u.cy, tx: b.x, tz: b.z, L: b.L.map(t => t.i), side: u.side }); s.do(this, u, v, b); }); this.src = was;
     },
     // is it worth it now? (the skills that work by themselves)
     useful(u, s, a) {

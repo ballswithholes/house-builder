@@ -40,7 +40,7 @@
 
   // the fire behind the pictures: the charged general's card, the sign above it, the big R; the ultimate in the panel (flame.js)
   const draw = H.draw; H.draw = function (dt, gd) {
-    draw.call(this, dt, gd); if (!this.hth) this.hth = [new RT.Hearth($('.cards'), '.card.hot:not(.dead):not(.gone),.card.hot:not(.dead):not(.gone) .ul,.cue.hot kbd', e => (e.className === 'ul' || e.classList.contains('ul') ? { r: 0.5, s: 0.95 } : e.tagName === 'KBD' ? { r: 0.22, s: 1.5 } : { r: 0.10, s: 0.8, k: 0.8 })), new RT.Hearth($('.own'), '.ab.sk.ku.ready .pic', { r: 0.10, s: 1.0 })]; for (const q of this.hth) q.draw(min(0.05, dt));
+    draw.call(this, dt, gd); if (!this.hth) this.hth = [new RT.Hearth($('.cards'), '.cards:not(.many) .card.hot:not(.dead):not(.gone),.cards:not(.many) .card.hot:not(.dead):not(.gone) .ul,.cue.hot kbd', e => (e.className === 'ul' || e.classList.contains('ul') ? { r: 0.5, s: 0.95 } : e.tagName === 'KBD' ? { r: 0.22, s: 1.5 } : { r: 0.10, s: 0.8, k: 0.8 })), new RT.Hearth($('.own'), '.ab.sk.ku.ready .pic', { r: 0.10, s: 1.0 })]; for (const q of this.hth) q.draw(min(0.05, dt));
   };
 
   // ================================================================ one second in which the world holds its breath ==

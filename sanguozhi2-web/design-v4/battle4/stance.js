@@ -7,7 +7,7 @@
      The computer, and a general on his own judgement: the blade when they are upon him, the bow when he has air again.
    ========================================================================== */
 (function () {
-  const RT = (typeof window !== 'undefined' ? window : globalThis).RT, { sin, cos, min, max, hypot, atan2 } = Math, P = RT.Sim.prototype, DT = RT.STEP, K = RT.SKILLS, up = (a, b) => [0, 1, 2, 3, 4].map(i => a + (b - a) * i / 4);
+  const RT = (typeof window !== 'undefined' ? window : globalThis).RT, { sin, cos, min, max, atan2 } = Math, hypot = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c), P = RT.Sim.prototype, DT = RT.STEP, K = RT.SKILLS, up = (a, b) => [0, 1, 2, 3, 4].map(i => a + (b - a) * i / 4);
   RT.KITS = { huangzhong: ['huangzhong', 'huangdao'] }; RT.ARMS = { huangzhong: 'bow', huangdao: 'glaive' };
   K.huangdao = { col: [1, 0.56, 0.24], pref: [0, 2, 1], of: 'huangzhong', s: [
     { n: ['Dingjun Cleave', '定军斩'], k: 'a', cd: up(14, 9.5), v: { d: up(115, 225) }, shape: { k: 'cone', r: 2.25, a: 1.25 }, min: 2, t: ['The great blade cuts through all before him: {d} damage, they reel', '大刀横斩身前敌军，造成 {d} 伤害并使其踉跄'], do: (S, u, v, a) => S.each(a.L, t => { S.smite(u, t, v.d, 2.2); S.daze(t, 0.5); }) },

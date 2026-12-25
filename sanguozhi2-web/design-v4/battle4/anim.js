@@ -8,7 +8,7 @@
    A weapon has a shaft direction d and an EDGE direction e. The edge always leads the swing and looks away from the one who holds it.
    ========================================================================== */
 (function () {
-  const RT = window.RT, { sin, cos, abs, min, max, sqrt, hypot, pow, PI, exp, sign, floor } = Math, D = PI / 180, HB = RT.HB, QB = RT.QB, HJ = RT.HJ, QJ = RT.QJ;
+  const RT = window.RT, { sin, cos, abs, min, max, sqrt, pow, PI, exp, sign, floor } = Math, hypot = (a, b, c = 0, d = 0) => Math.sqrt(a * a + b * b + c * c + d * d), D = PI / 180, HB = RT.HB, QB = RT.QB, HJ = RT.HJ, QJ = RT.QJ;
   const cl = (v, a, b) => (v < a ? a : v > b ? b : v), mix = (a, b, t) => a + (b - a) * t, sm = (a, b, v) => { v = cl((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }; HB.str = 24; HB.arr = 25; HJ[24] = [0, 0, 0]; HJ[25] = [0, 0, 0]; RT.NB = 26;
 
   // ---- small maths on flat arrays: 3 x 3 matrices, row by row

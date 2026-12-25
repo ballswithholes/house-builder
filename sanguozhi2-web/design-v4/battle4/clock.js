@@ -6,7 +6,7 @@
    for those who only stand there). Measured with: SEC=700 check/win.sh 1 8 "3 7 8 9"
    ========================================================================== */
 (function () {
-  const G0 = typeof window !== 'undefined' ? window : globalThis, RT = G0.RT, P = RT.Sim.prototype, { max, hypot } = Math;
+  const G0 = typeof window !== 'undefined' ? window : globalThis, RT = G0.RT, P = RT.Sim.prototype, { max } = Math, hypot = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c);
   RT.LIMIT = { storm: [600, 480, 420], hold: 480, over: 90 };        // weaker, equal, stronger defenders; when a person holds the city
   RT.CHIEF = 'caocao';
   Object.assign(P, {

@@ -8,7 +8,7 @@
    Rules only; runs without a page as well.
    ========================================================================== */
 (function () {
-  const RT = (typeof window !== 'undefined' ? window : globalThis).RT, { sin, cos, min, max, hypot, atan2, floor } = Math, P = RT.Sim.prototype, DT = RT.STEP, K = RT.SKILLS, HIT = 0.62;
+  const RT = (typeof window !== 'undefined' ? window : globalThis).RT, { sin, cos, min, max, atan2, floor } = Math, hypot = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c), P = RT.Sim.prototype, DT = RT.STEP, K = RT.SKILLS, HIT = 0.62;
   const at = (u, t) => Object.assign(Object.create(u), { x: t.x + 0.01, z: t.z + 1 });   // a blow from above: no push to a side
 
   // ================================================================ the thirteen, and the blade of Huang Zhong ==

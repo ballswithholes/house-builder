@@ -9,7 +9,7 @@
    Also here: the relief that comes for a city that has held out long enough.
    ========================================================================== */
 (function () {
-  const G = typeof window !== 'undefined' ? window : globalThis, RT = G.RT, P = RT.Sim.prototype, PI = Math.PI, { max, min, abs, hypot, floor, sin } = Math;
+  const G = typeof window !== 'undefined' ? window : globalThis, RT = G.RT, P = RT.Sim.prototype, PI = Math.PI, { max, min, abs, floor, sin } = Math, hypot = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c);
   RT.PLANS = [[3, 3, 1, 7], [3, 7, 8, 9], [7, 8, 9, 9]];                                  // which ones the weaker, the equal, the stronger attackers choose from
   const M = {
     // who does what: the first foot soldiers push the ram, the second climb, horsemen guard, archers shoot, engineers serve the trebuchets

@@ -11,7 +11,7 @@
    In a plain fight a strategist is weak: less strength, weaker blows. Rules only (pictures: wilesfx.js).
    ========================================================================== */
 (function () {
-  const RT = (typeof window !== 'undefined' ? window : globalThis).RT, { sin, cos, min, max, hypot, atan2 } = Math, P = RT.Sim.prototype, K = RT.SKILLS, cl = (v, a, b) => (v < a ? a : v > b ? b : v), up = (a, b) => [0, 1, 2, 3, 4].map(i => a + (b - a) * i / 4);
+  const RT = (typeof window !== 'undefined' ? window : globalThis).RT, { sin, cos, min, max, atan2 } = Math, hypot = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c), P = RT.Sim.prototype, K = RT.SKILLS, cl = (v, a, b) => (v < a ? a : v > b ? b : v), up = (a, b) => [0, 1, 2, 3, 4].map(i => a + (b - a) * i / 4);
   RT.WIT = { zhugeliang: 100, simayi: 96, caocao: 91, zhangliao: 78, zhaoyun: 76, guanyu: 75, liubei: 74, huangzhong: 60, xiahoudun: 58, machao: 44, captain: 42, dianwei: 35, zhangfei: 30, lubu: 26 };
   const wit = id => RT.WIT[id] || 45, Z = K.zhugeliang.s, Y = K.simayi.s, set = (o, q) => Object.assign(o, q);
 

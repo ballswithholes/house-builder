@@ -7,7 +7,7 @@
      u.ride the tower a man stands on, u.up 0 at the foot of its ladder, 1 on the deck; the tower goes where it is told: steer(e, { x, z } | { land: z })
    ========================================================================== */
 (function () {
-  const RT = (typeof window !== 'undefined' ? window : globalThis).RT, { sin, cos, abs, min, max, hypot, atan2, sqrt, floor, PI } = Math, P = RT.Sim.prototype, DT = RT.STEP, wrap = RT.wrap, cl = (v, a, b) => (v < a ? a : v > b ? b : v), ease = t => t * t * (3 - 2 * t);
+  const RT = (typeof window !== 'undefined' ? window : globalThis).RT, { sin, cos, abs, min, max, atan2, sqrt, floor, PI } = Math, hypot = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c), P = RT.Sim.prototype, DT = RT.STEP, wrap = RT.wrap, cl = (v, a, b) => (v < a ? a : v > b ? b : v), ease = t => t * t * (3 - 2 * t);
   RT.SLOTS.ladder = [[0.90, 0.27], [-0.90, -0.27]]; RT.SLOTS.tower = [[0.31, 0.33], [0.31, -0.33], [0.02, 0.35], [0.02, -0.35], [-0.27, 0.33], [-0.27, -0.33]]; RT.SLOTS.treb = [[0.98, -0.20], [0.98, 0.20], [1.36, -0.20], [1.36, 0.20]];
   // the places of the tower are on its deck: six men ride up there, archers shoot from it
   // the bodies of the engines: from, to along their length, half width
