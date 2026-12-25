@@ -40,6 +40,7 @@
   const U = BP.U = {
     uUn: { value: Array.from({ length: 14 }, () => new THREE.Vector4()) }, uT: { value: 0 }, uPm: { value: 0 }, uSun: { value: new THREE.Vector3(-0.46, 0.72, 0.52).normalize() }, uSunC: { value: new THREE.Color(1.10, 1.00, 0.80) }, uAmb: { value: new THREE.Color(0.55, 0.58, 0.66) }, uGnd: { value: new THREE.Color(0.40, 0.36, 0.32) },
     uFog: { value: new THREE.Color(0.80, 0.86, 0.90) }, uFogR: { value: new THREE.Vector2(26, 62) }, tN: { value: null }, uDim: { value: 0 }, uRes: { value: new THREE.Vector2(1280, 720) }, uPap: { value: new THREE.Vector4(0, 0, 14, 11) },
+    uGl: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) }, uGc: { value: Array.from({ length: 4 }, () => new THREE.Vector3()) }, uGn: { value: 0 },      // up to four lights of spells and fires: place and 1 / reach², colour; how many are lit
   };
   // a small tiling noise picture: four different clouds in one
   BP.noise = () => {
@@ -48,7 +49,7 @@
     const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
   };
   BP.COM = `
-uniform float uT, uPm, uDim; uniform vec3 uSun, uSunC, uAmb, uGnd, uFog; uniform vec2 uFogR, uRes; uniform sampler2D tN; uniform vec4 uPap;
+uniform float uT, uPm, uDim; uniform vec3 uSun, uSunC, uAmb, uGnd, uFog; uniform vec2 uFogR, uRes; uniform sampler2D tN; uniform vec4 uPap; uniform vec4 uGl[4]; uniform vec3 uGc[4]; uniform float uGn;
 vec3 lite( vec3 c, vec3 n, float ao, float sh ) { float l = max( dot( n, uSun ), 0.0 ); return c * ( mix( uGnd, uAmb, n.y * 0.5 + 0.5 ) * ao + uSunC * l * sh ); }
 // ink and colour wash on paper. k = how strongly the thing itself turns into a painting
 vec3 wash( vec3 c, vec2 fc, float k ) {
@@ -56,7 +57,7 @@ vec3 wash( vec3 c, vec2 fc, float k ) {
   vec3 w = mix( ink, c * 1.12 + 0.05, 0.72 ); w *= 0.955 + 0.09 * g; return mix( c, w, uPm * k );
 }
 vec3 tall( vec3 w, float y0 ) { vec3 f = normalize( vec3( - viewMatrix[0][2], 0.0, - viewMatrix[2][2] ) + vec3( 1e-4, 0.0, 0.0 ) ); float d = clamp( viewMatrix[1][2], 0.0, 1.0 ); return w + f * max( w.y - y0, 0.0 ) * d * d * 0.55; }      // seen from above, people lean back a little so that their faces stay in view
-vec3 haze( vec3 c, vec3 w ) { float d = distance( w, cameraPosition ); c = mix( c, uFog, smoothstep( uFogR.x, uFogR.y, d ) * ( 1.0 - uPm ) ); return c * ( 1.0 - uDim * 0.72 ); }
+vec3 haze( vec3 c, vec3 w ) { float d = distance( w, cameraPosition ); if ( uGn > 0.5 ) { vec3 s = vec3( 0.0 ); for ( int i = 0; i < 4; i ++ ) { vec3 e = w - uGl[ i ].xyz; float k = max( 1.0 - dot( e, e ) * uGl[ i ].w, 0.0 ); s += uGc[ i ] * k * k; } c += ( c + 0.03 ) * s; } c = mix( c, uFog, smoothstep( uFogR.x, uFogR.y, d ) * ( 1.0 - uPm ) ); return c * ( 1.0 - uDim * 0.72 ); }
 `;
   BP.mat = (vs, fs, u, o) => new THREE.ShaderMaterial(Object.assign({ vertexShader: BP.COM + vs, fragmentShader: BP.COM.replace(/vec3 tall[^\n]*\n/, '') + fs, uniforms: Object.assign({}, U, u || {}), transparent: true, blending: THREE.NoBlending }, o || {}));      // everything goes into one list, drawn strictly by renderOrder: ground, city, marks on the ground, people, air
   BP.BLEND = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation };

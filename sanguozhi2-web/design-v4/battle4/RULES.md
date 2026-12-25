@@ -87,7 +87,7 @@ What went wrong once must not come back. Each rule: what holds, why, and what ch
 
 ## E. Working on it
 26. **Measure, change one thing, measure again.** With 32 battles the share of wins still swings by about 8 points; never tune on fewer than 24.
-27. **Before every release:** `node check/ground.js` · `node check/audit.js . 0,1 3` (and 7, 8, 9) · `node check/gate.js` · `node check/newcomer.js "gate palace climb rush" 0,1` · `node check/match.js` · `check/skills.js` · `check/win.sh 1 3 "3 7 8 9"` three times (first battle 0, 3, 6). Each stays under a minute.
+27. **Before every release:** `node check/ground.js` · `node check/audit.js . 0,1 3` (and 7, 8, 9) · `node check/gate.js` · `node check/newcomer.js "gate palace climb rush" 0,1` · `node check/match.js` · `check/skills.js` · `check/win.sh 1 3 "3 7 8 9"` three times (first battle 0, 3, 6). Each stays under a minute. · `node check/wits.js` (three seeds)
 28. **No step takes long.** The same battle on the same slow test machine, before and after: average 2.5 and 2.0 ms, slowest step 50 and 12 to 14 ms (up to about 20 when the defenders send a whole group up the wall). Every state of gates and breaches is worked out before the battle, and the map of ways grows a few rings a step (`flood`, `CELLS`) only as far as those who ask. *Check:* `node test.js 1 3`.
 29. **Play like somebody who has never seen it.** One or two orders to everybody, then only watch: nobody may stand about, every battle ends, and one click does not win against a living garrison. *Check:* `check/newcomer.js`.
 30. **No remark in the middle of a line of code**: it switches off the rest of the line without an error.
@@ -110,3 +110,24 @@ What went wrong once must not come back. Each rule: what holds, why, and what ch
 43. **A retreat needs a head start and a sting.** The men outside turn home before the riders are upon them, and their general uses his skills on the way. *Why:* Xiahou Dun and ten men died in 15 seconds without one blow.
 44. **A lost man must never tie up the plan.** The wounded general outside goes home with his men. *Why:* he stood alone before the open gate for minutes, and because "somebody is still coming home" the garrison never tried another sortie. When a plan waits for something, ask what happens if it never comes.
 45. **After repairing the attackers, measure the balance again.** Rule 38 alone moved the defenders from 70 to about 45 %. When both sides stop making mistakes the numbers have to be found anew. And look at what each general brings: the attackers' skills did four times as much as the defenders'.
+
+## H. The computer's common sense (`wits.js`), in every kind of battle
+46. **Nobody stands and dies under arrows.** Whoever is hit from out of reach answers within seconds: he charges the archers (riders first, idle neighbours with him) if they are weak enough together with their guards, goes home through the gate, or moves to where fewer bows reach him. *Why:* a man who was hit by an arrow did nothing, groups looked only 7 fields far and a bow reaches 7.6; besiegers round their trebuchets took 56 of 75 arrows standing still. *Check:* `node check/wits.js [seed] v` (`PART=0/4` … `3/4` to share the work): 16 situations, at most one arrow in six may hit somebody who just stands there.
+47. **An arrow is not its archer.** What reports a hit may hand over the arrow (its place is always beside the victim). Ask where the archer stands before you measure how far away he is.
+48. **A part of a group is a group.** Men shut out while their general is inside, archers fallen from the wall: whoever is hit decides together with those round him on the same side of the wall, not with the average of all. For a few of the own the gate opens, if no enemy stands ready to slip in.
+49. **A gathering that is shot at is over.** If the men who gather for a sortie come under fire, they go at once.
+50. **Nobody waits in the fire.** Out of flames, storm and arrow rain by the shortest free way, and not back through them; how soon depends on the strength of the opponent. Who is in the middle of a fight stays: hold them with blades and burn them, that is what a strategist is for. The player's idle men step out by themselves.
+51. **Both minds get the same sense.** Improve the garrison alone and it wins 12 of 12. A new sense goes to besiegers, garrison and field army on the same day, then rule 45.
+
+## I. Holding a city, two ways to fight, the open field
+52. **Every plan of the enemy can be read and answered.** Five plans of attack; none may win more than half of its battles against an equal garrison, and none may be hopeless.
+53. **A second way to fight is a second set of skills, not a bonus.** Huang Zhong with the bow and with the blade: each weapon has its own skills and its own rests, changing takes a moment, and neither is better everywhere. *Check:* `node check/stance.js`.
+54. **An open field needs reasons to be somewhere.** Drum hill, village, camps, woods and a stream: each gives something one can see at once. Without them two armies meet in the middle and that is all.
+55. **Mirror the battle before you believe it.** Every battle in the open is played twice with sides changed; left and right must win equally often before the armies are compared. *Check:* `check/field.sh 5`.
+56. **Fresh troops come from where they can be stopped.** Reserves ride in through their own camp, and do not come if it burns.
+
+## J. Time
+57. **Nobody looks on while a friend fights beside him.** Idle men within 5 fields go in, as long as there is room at the enemy; duels are left alone, the last guard of the palace stays. *Check:* `node check/idle.js 50 2 siege 7`, `… field`: below 1 % of the time. This alone was worth 9 points of balance.
+58. **Time belongs to the defenders** (`clock.js`). Attackers win by the palace or by the leader of the city; when time is up the city stands. 10, 8 and 7 minutes against weaker, equal and stronger defenders. *Why 8:* with no limit no attack that succeeded took longer than 6:11, half of them 4:08. The limit ends attacks that have stalled, it never cuts off one that is winning. After every change of the balance look again at the slowest victory.
+59. **Never lose a palace that is half won to the clock.** At zero the fight goes on while the bar is not empty or attackers stand on the square.
+60. **Who arrives later must stand on the map.** A deep formation set up near the edge put its last man outside, where he stayed for the whole battle. Looking for free ground must never give up. *Check:* "in walls 0" in `check/field.sh`.

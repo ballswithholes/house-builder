@@ -14,7 +14,7 @@
     this.gl = RT.scn().goals.map((q, i) => { const b = document.createElement('button'); b.className = 'goal'; b.innerHTML = `${RT.pic(q.k)}<i><s></s></i>`; b.dataset.tip = L(...q.name); b.dataset.sub = L(...q.what); b.onclick = () => { const [x, z, d] = q.go(G.S); G.goto(x, z, Math.min(G.g.d, d)); BP.sfx('click', 1, 0.4); }; box.append(b); return b; });
   };
   const slow = H.slow; H.slow = function () {
-    slow.call(this); const S = this.G.S; if (RT.me || RT.scn().field) { RT.scn().slow(this, S); return; } let open = 0; RT.scn().goals.forEach((q, i) => { const v = q.at(S), b = this.gl[i], done = v >= 1 || i === 0 && S.units.some(u => u.on && !RT.vs(u.side) && !u.lay && u.x > 0.5); if (!i) open = done; $('i s', b).style.width = (done ? 100 : v * 100) + '%'; b.classList.toggle('done', done); b.classList.toggle('now', i ? !!open : !done); b.classList.toggle('take', i === 1 && v > 0.01 && v > (this.gv || 0) - 1e-6); if (i) this.gv = v; });
+    slow.call(this); const S = this.G.S; if (RT.me || RT.scn().field) { RT.scn().slow(this, S); return; } let open = 0; RT.scn().goals.forEach((q, i) => { const v = q.at(S), b = this.gl[i], done = v >= 1 || i === 0 && S.units.some(u => u.on && !RT.vs(u.side) && !u.lay && u.x > 0.5); if (!i) open = done; $('i s', b).style.width = (done ? 100 : v * 100) + '%'; b.classList.toggle('done', done); b.classList.toggle('now', i ? !!open : !done); b.classList.toggle('take', i === 1 && v > 0.01 && v > (this.gv || 0) - 1e-6); if (i === 1) this.gv = v; });
   };
 
   // ================================================================ the flight over the city ==
