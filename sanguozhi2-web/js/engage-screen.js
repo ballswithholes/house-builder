@@ -768,7 +768,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
 
   // ================================================================ 指令：营建 · 通商 · 探索（§8、§9、§12）==
   const strat = ss => ss || (SG.Game && SG.Game.strategy) || null;
-  const noTokWhy = () => (G().tokens > 0 ? null : '本月令牌已用完——点「结束本月」进入下个月。');
+  const noTokWhy = () => SG.noHands();
   function spendToken(ss) { const s = strat(ss); if (s && typeof s.useToken === 'function') s.useToken(); else G().tokens = Math.max(0, G().tokens - 1); }
   function refreshAll(ss) { const s = strat(ss); try { if (s && s.refreshAll) s.refreshAll(); else if (SG.Shell && SG.Shell.refresh) SG.Shell.refresh(); } catch (e) { /* 忽略 */ } }
   const PROJ_ICO = { irrigation: 'ev-wave-breach', tuntian: 'harvest', market: 'market', roads: 'caravan', academy: 'book', drill: 'train', walls: 'gate', temple: 'ev-lantern', granary: 'food', forge: 'develop.industry', harbour: 'transport', beacons: 'ev-roof-flame', wonder: 'stageUp' };

@@ -226,9 +226,10 @@
         const g = SG.G;
         // the news / dawn of a new month end by themselves once the player spends a token (the screen normally calls
         // setPhase('day') when the news closes; this keeps the clock right if it does not)
-        if ((phase === 'news' || phase === 'dawn') && g && total > 0 && (g.tokens | 0) < total) phase = 'day';
+        if ((phase === 'news' || phase === 'dawn') && g && total > 0 && !(SG.Growth && SG.Growth.on && SG.Growth.on()) && (g.tokens | 0) < total) phase = 'day';
         if (phase === 'ai' || phase === 'news') return Clock.NIGHT;
         if (phase === 'dawn') return Clock.DAWN;
+        if (g && SG.Growth && SG.Growth.on && SG.Growth.on()) { let n = 0, m = 0; for (const x of g.generalsOf(g.player)) if (!x.dead) { n++; if (x.moved) m++; } return Clock.DAY_START + Clock.DAY_LEN * Math.min(1, m / Math.max(1, Math.min(n, 10))); }   // 治世：办了差事的武将越多，天色越晚
         if (!g || total <= 0) return Clock.DAY_START;
         const used = Math.max(0, Math.min(total, total - (g.tokens | 0)));
         return Clock.DAY_START + Clock.DAY_LEN * used / total;

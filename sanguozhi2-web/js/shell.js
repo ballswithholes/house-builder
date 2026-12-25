@@ -111,6 +111,7 @@
       const ib = (ic, label, key, fn) => SG.UI.button(nav, '', fn, { kind: 'icon', icon: ic, label, hotkey: key });
       const ia = (ic, label, key, fn) => SG.UI.button(acts, '', fn, { kind: 'icon', icon: ic, label, hotkey: key });
       if (SG.CityList) E.bCities = ib('city', '城池', 'B', () => SG.CityList.toggle());
+      if (SG.GrowthScreen && SG.Growth && SG.Growth.on && SG.Growth.on()) E.bGrowth = ib('gr.gov', '治世', 'Y', () => this.ss.do(() => SG.GrowthScreen.open()));
       E.bGenerals = ib('generals', '众将', 'G', () => this.openGenerals());
       E.bTitles = ib('titles', '官制', 'T', () => this.openTitles());
       E.bFactions = ib('factions', '群雄', 'P', () => this.ss.do(() => this.ss.factionInfo()));
@@ -275,16 +276,17 @@
       // ---- 年历签 ----
       this._renderCal(g);
       // ---- 令箭筒 ----
-      const total = Math.max(1, g.tokensFor ? g.tokensFor(g.player) : g.tokens), left = Math.max(0, g.tokens);
+      const grow = SG.Growth && SG.Growth.on && SG.Growth.on(), hands = grow ? SG.Growth.hands(g.player).length : 0, total = grow ? Math.max(1, g.generalsOf(g.player).filter(x => !x.dead).length) : Math.max(1, g.tokensFor ? g.tokensFor(g.player) : g.tokens), left = grow ? hands : Math.max(0, g.tokens);
       const qKey = total + '|' + left;
       if (E.quiver._key !== qKey) {
         const was = E.quiver._key;
         E.quiver._key = qKey;
-        E.quiver.innerHTML = '<span class="sg-pearls">' + Array.from({ length: Math.min(10, total) }, (_, i) => '<i class="arrow' + (i < left ? '' : ' spent') + '"></i>').join('') + '</span><span class="sg-quiver-n sg-num">' + left + '<small>/' + total + '</small></span>';
+        if (grow) { E.quiver.innerHTML = '<button type="button" class="sg-hands' + (left ? '' : ' is-0') + '" aria-label="可用的武将">' + icon('generals') + '<span>' + left + '<small>/' + total + '</small></span></button>'; E.quiver.firstChild.addEventListener('click', () => { if (SG.GrowthScreen) this.ss.do(() => SG.GrowthScreen.open('posts')); }); }
+        else E.quiver.innerHTML = '<span class="sg-pearls">' + Array.from({ length: Math.min(10, total) }, (_, i) => '<i class="arrow' + (i < left ? '' : ' spent') + '"></i>').join('') + '</span><span class="sg-quiver-n sg-num">' + left + '<small>/' + total + '</small></span>';
         E.quiver.classList.toggle('is-empty', left <= 0);
         const nCities = g.cityCount(g.player);
-        SG.UI.tip(E.quiver, '<b>本月令牌 ' + left + ' / ' + total + '</b><br>城 ' + nCities + ' → 每 2 城 +1 枚（上限 10）');
-        if (was && left === total && was !== qKey && !first) this._refillAnim();
+        SG.UI.tip(E.quiver, grow ? '<b>可用的武将 ' + left + ' / ' + total + '</b><br>每位武将每月办一件差事；其余的事不占人手' : '<b>本月令牌 ' + left + ' / ' + total + '</b><br>城 ' + nCities + ' → 每 2 城 +1 枚（上限 10）');
+        if (!grow && was && left === total && was !== qKey && !first) this._refillAnim();
       }
       // ---- 金 · 粮 · 城 ----
       const mine = g.citiesOf(g.player);
@@ -724,10 +726,10 @@
       const row = h('div', 'sg-strip-row', null, S);
       if (ownAdj.length && !allied) {
         const from = ownAdj.slice().sort((a, b) => g.troopsIn(b) - g.troopsIn(a))[0];
-        SG.UI.button(row, '出征', () => { this.ss.selectCity(from.id); this.ss.do(() => this.ss.cmdAttack(from, c)); }, { kind: 'tile', icon: 'attack', why: g.tokens > 0 ? null : '本月令牌已用完。' });
+        SG.UI.button(row, '出征', () => { this.ss.selectCity(from.id); this.ss.do(() => this.ss.cmdAttack(from, c)); }, { kind: 'tile', icon: 'attack', why: SG.noHands() });
       }
       const cap = g.cities[g.ruler(g.player).city];
-      SG.UI.button(row, '外交', () => this.ss.do(() => this.ss.cmdDiplomacy(cap)), { kind: 'tile', icon: 'diplomacy', why: g.tokens > 0 ? null : '本月令牌已用完。' });
+      SG.UI.button(row, '外交', () => this.ss.do(() => this.ss.cmdDiplomacy(cap)), { kind: 'tile', icon: 'diplomacy', why: SG.noHands() });
       if (SG.ShopScreen && SG.Items && SG.Items.enabled !== false && g.items) SG.UI.button(row, allied && ownAdj.length ? '市场 ×1.15' : '市场', () => this.openMarket(c), { icon: 'market', kind: 'tile' });
     },
 
@@ -759,7 +761,8 @@
           }
           for (const [name, ic, tok] of cmds) {
             const hot = DOCK_KEYS[k++];
-            const b = SG.UI.button(D, name, e => this._runTile(b, e), { kind: 'tile', icon: ic, token: !!tok, hotkey: hot, sound: 'none' });
+            const lab = name === '开发' && SG.GrowthScreen && SG.Growth && SG.Growth.on && SG.Growth.on() ? '治城' : name;
+            const b = SG.UI.button(D, lab, e => this._runTile(b, e), { kind: 'tile', icon: ic, token: !!tok, hotkey: hot, sound: 'none' });
             b.classList.add('sg-tile');
             b.style.setProperty('--gc', gcol);
             b.style.setProperty('--br', (6 + ((k * 2.618) % 3)).toFixed(2) + 's');     // 呼吸周期 6–9 秒（按格错开）
@@ -768,7 +771,7 @@
             b._ic = ic; b._tok = !!tok;
             h('i', 'sg-tile-glow', null, b).setAttribute('aria-hidden', 'true');
             b.addEventListener('pointerdown', ev => { if (ev.button === 0 || ev.button === undefined) { this.lastTile = b; this._pressSound(b); } });
-            SG.UI.tip(b, () => '<b>' + name + '</b>' + (hot && !SG.isTouch ? '　<span class="sg-muted">' + hot + '</span>' : '') + '<br>' + (b._why ? b._why : CMD_DESC[name] || ''));
+            SG.UI.tip(b, () => '<b>' + lab + '</b>' + (hot && !SG.isTouch ? '　<span class="sg-muted">' + hot + '</span>' : '') + '<br>' + (b._why ? b._why : (lab !== name ? '定位、扩建、太守' : CMD_DESC[name]) || ''));
             D._tiles.set(name, b);
           }
         }
@@ -780,7 +783,7 @@
       this.layoutRing();
       if (prevKey === key && !this.ss.busy) return;
       D._key = key;
-      const noTok = g.tokens <= 0;
+      const noTok = !!SG.noHands();
       for (const [name, b] of D._tiles) {
         const e = this.cmds.get(name);
         let why = e ? e.why : (MISSING[name] || '此指令尚未开放。');
@@ -825,6 +828,7 @@
 
     // ================================================================ 令箭 --
     spendToken() {
+      if (SG.Growth && SG.Growth.on && SG.Growth.on()) return;
       const from = this.el.quiver, to = this.lastTile && this.lastTile.isConnected ? this.lastTile : null;
       sfx('ui-token');
       if (!from || !to || reduced() || !document.body.animate) return;
@@ -934,6 +938,7 @@
         if (up === 'H') { e.preventDefault(); this.ss.do(() => this.ss.chronicle()); return; }
         if (up === 'O') { e.preventDefault(); this.openSettings(); return; }
         if (up === 'L') { e.preventDefault(); this.toggleView(); return; }
+        if (up === 'Y' && SG.GrowthScreen && this.el.bGrowth) { e.preventDefault(); this.ss.do(() => SG.GrowthScreen.open()); return; }
         if (up === 'B' && SG.CityList) { e.preventDefault(); SG.CityList.toggle(); return; }
         if (up === 'R' && SG.CityList) { e.preventDefault(); SG.CityList.home(); return; }
         if (k === 'Escape') {

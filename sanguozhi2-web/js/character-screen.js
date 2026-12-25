@@ -506,7 +506,7 @@
         const c = g.cities[x.city];
         if (!mine) {
           const found = x.faction < 0 && g.freeFoundIn && c && g.freeFoundIn(c.id).indexOf(x) >= 0 && c.owner === g.player;
-          if (found) act('登用', () => run(() => ss.cmdHire(c)), { kind: 'icon', icon: 'hire', why: busy || (g.tokens > 0 ? null : '本月令牌已用完。') });
+          if (found) act('登用', () => run(() => ss.cmdHire(c)), { kind: 'icon', icon: 'hire', why: busy || SG.noHands() });
           h('div', 'sg-note', x.faction >= 0 ? '他国武将：只能查看' : '在野武将：只能查看', A);
           return;
         }
@@ -519,7 +519,7 @@
         if (itemsOn) act('赐宝物', () => run(() => SG.ShopScreen.gift(x)), { kind: 'icon', icon: 'gift',
           why: busy || (isR ? '君主无需赏赐。' : !SG.Items.armoury(g.player).length ? '府库里没有可赐的宝物。' : null) });
         const C = SG.Commands;
-        let mvWhy = busy || (x.moved ? '本月已行动。' : g.tokens > 0 ? null : '本月令牌已用完。');
+        let mvWhy = busy || (x.moved ? '本月已行动。' : SG.noHands());
         if (!mvWhy && C && C.moveBlocked) mvWhy = C.moveBlocked(c);
         act('移动', () => run(() => ss.cmdMove(c, x)), { kind: 'icon', icon: 'move', why: mvWhy });
         const titlesOn = !!(SG.TitleUI && SG.Titles && SG.Titles.enabled !== false);
@@ -883,9 +883,9 @@
       const ss = SG.Game && SG.Game.strategy;
       if (isMine(x) && c && c.owner === g.player && ss && ss.hud) {
         const row = h('div', 'sg-army-btns', null, L);
-        const busy = ss.busy || ss.endMonth ? '指令执行中，请稍候。' : g.tokens > 0 ? null : '本月令牌已用完。';
-        UI().button(row, '征兵（' + esc(c.name) + '）', () => st.run(() => ss.cmdRecruit(c)), { kind: 'icon', icon: 'recruit', why: busy });
-        UI().button(row, '训练（' + esc(c.name) + '）', () => st.run(() => ss.cmdTrain(c)), { kind: 'icon', icon: 'train', why: busy });
+        const busy = ss.busy || ss.endMonth ? '指令执行中，请稍候。' : SG.Growth && SG.Growth.on && SG.Growth.on() ? null : SG.noHands();
+        UI().button(row, '征兵（' + esc(c.name) + '）', () => st.run(() => ss.cmdRecruit(c, x)), { kind: 'icon', icon: 'recruit', why: busy });
+        UI().button(row, '训练（' + esc(c.name) + '）', () => st.run(() => ss.cmdTrain(c, x)), { kind: 'icon', icon: 'train', why: busy });
       }
       // 战场与单挑
       const D = CharSheet.derive(x);

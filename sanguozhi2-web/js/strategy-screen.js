@@ -313,7 +313,7 @@
       // 从标题 / 读档进入时直接切到都城（世界地图上从中原飞到罗马要好几秒，城池面板却已打开）
       game.rig.focusMap(p.x, p.y, 48, true);
       this.selectCity(cap.id);
-      try { if (SG.Clock) { SG.Clock.monthStart(G(), G().tokensFor(G().player)); SG.Clock.setPhase('day'); } } catch (e) { /* 无时钟 */ }
+      try { if (SG.Clock) { SG.Clock.monthStart(G(), SG.Growth && SG.Growth.on && SG.Growth.on() ? 0 : G().tokensFor(G().player)); SG.Clock.setPhase('day'); } } catch (e) { /* 无时钟 */ }
       // 一天一个时钟（UI-V4 §3.8、INTEGRATION §10.7）：地图的光照跟随 SG.Clock（月初 07:00 → 用完令牌 20:00，电脑回合入夜）；
       // 设置「昼夜光影」关时地图停在缺省的午后
       const followClock = on => { try { const mv = game.map; if (!mv) return; if (on && mv.followClock) mv.followClock(true); else if (!on && mv.setMood) mv.setMood(null); } catch (e) { /* 地图无氛围 */ } };
@@ -702,15 +702,15 @@
       const C = SG.Commands;
       const free = g.freeFoundIn(c.id);
       const busy = this.busy ? (this.endMonth ? '诸侯行动中，请稍候。' : '指令执行中，请稍候。') : null;
-      const noTok = g.tokens > 0 ? null : '本月令牌已用完——点「结束本月」进入下个月。';
+      const noTok = SG.noHands(), grow = SG.Growth && SG.Growth.on && SG.Growth.on();
       const first = (...whys) => { for (const w of whys) if (w) return w; return null; };
       // 第四版：出征目标与电脑同一套条件（SG.Conquest.attackBlocked：己方城、同盟、武林大会东道主停战 cityProtected）
       const blockedWhy = t => (SG.Conquest.attackBlocked ? SG.Conquest.attackBlocked(g.player, t) : (t.owner === g.player || g.allied(t.owner, g.player) ? '×' : null));
       const canAttack = c.links.some(i => !blockedWhy(g.cities[i]));
       Sh.beginDock();
-      this.addCmd('开发', first(busy, noTok), () => this.do(() => this.cmdDevelop(c)));
-      this.addCmd('征兵', first(busy, noTok), () => this.do(() => this.cmdRecruit(c)));
-      this.addCmd('训练', first(busy, noTok), () => this.do(() => this.cmdTrain(c)));
+      this.addCmd('开发', first(busy, grow ? null : noTok), () => this.do(() => this.cmdDevelop(c)));
+      this.addCmd('征兵', first(busy, grow ? null : noTok), () => this.do(() => this.cmdRecruit(c)));
+      this.addCmd('训练', first(busy, grow ? null : noTok), () => this.do(() => this.cmdTrain(c)));
       this.addCmd('搜索', first(busy, noTok), () => this.do(() => this.cmdSearch(c)));
       this.addCmd('登用', first(busy, free.length > 0 ? null : '城中没有已发现的在野人才——先用「搜索」寻访。', noTok), () => this.do(() => this.cmdHire(c)));
       this.addCmd('移动', first(busy, C.moveBlocked(c), noTok), () => this.do(() => this.cmdMove(c)));
@@ -815,13 +815,13 @@
         try { await this.moveTip(gainedNow); } catch (e) { console.error(e); }
       }
     }
-    useToken() { G().tokens = Math.max(0, G().tokens - 1); SG.Shell.spendToken(); }
+    useToken() { if (SG.Growth && SG.Growth.on && SG.Growth.on()) return; G().tokens = Math.max(0, G().tokens - 1); SG.Shell.spendToken(); }
 
     // 结束本月（UI-V4 §5.7）：还有令牌时询问（列出还有未行动武将的城；「不再询问」= 设置第 26 行）；朱印盖下
     async confirmEnd() {
       const g = G();
       const ask = !SG.UISettings || SG.UISettings.get('ui.endConfirm') !== 'never';
-      if (g.tokens > 0 && ask) {
+      if (g.tokens > 0 && ask && !(SG.Growth && SG.Growth.on && SG.Growth.on())) {
         const idle = g.citiesOf(g.player).filter(c => g.officersIn(c).some(x => !x.moved));
         const body = (idle.length ? '<div class="sg-endq">尚有武将未行动：' + idle.slice(0, 6).map(c => '<b>' + SG.esc(c.name) + '</b>').join('、') + (idle.length > 6 ? ' 等 ' + idle.length + ' 城' : '') + '</div>' : '') +
           '<label class="sg-noask"><input type="checkbox" class="sg-noask-cb"> 不再询问（可在 设置 → 游戏 改回）</label>';
@@ -861,6 +861,7 @@
     // ---------------------------------------------------------- 内政 --
     // kind：城中点了某处建筑来开发（田 → 土地、铁匠铺 → 产业、民居 → 町），不必再选
     async cmdDevelop(c, kind) {
+      if (SG.GrowthScreen && SG.Growth && SG.Growth.on && SG.Growth.on()) return SG.GrowthScreen.open('city', { city: c.id, build: { [SG.DevKind.Land]: 'granary', [SG.DevKind.Industry]: 'smith', [SG.DevKind.Town]: 'house' }[kind] });
       const B = SG.Balance, K = SG.DevKind, C = SG.Commands;
       const kinds = [K.Land, K.Industry, K.Town];
       const desc = ['增加秋收的粮食', '增加每月的金收入', '增加人口与城防'];
@@ -875,7 +876,8 @@
       await this.report(who, C.develop(c, who, kinds[r]), '开发');
     }
 
-    async cmdRecruit(c) {
+    async cmdRecruit(c, x) {
+      if (SG.GrowthScreen && SG.Growth && SG.Growth.on && SG.Growth.on()) return SG.GrowthScreen.open('muster', { city: c.id, gen: x ? x.id : -1 });
       const B = SG.Balance, C = SG.Commands;
       // 第五版：全城征兵（一枚令牌为城中所有未满编的武将补兵；两人以上可补时列在最前）
       const offs = G().officersIn(c);
@@ -905,7 +907,8 @@
       await this.report(who, C.recruit(c, who, n), '征兵');
     }
 
-    async cmdTrain(c) {
+    async cmdTrain(c, x) {
+      if (SG.GrowthScreen && SG.Growth && SG.Growth.on && SG.Growth.on()) return SG.GrowthScreen.open('muster', { city: c.id, gen: x ? x.id : -1 });
       // 第五版：全城操练（一枚令牌操练城中所有部队；两支以上可练时列在最前）
       // 第七版：选将之后可改编兵种（SG.Arms：训练 −20、改成骑兵类另付马匹），所以兵种开着时人人可选
       const offs = G().officersIn(c);

@@ -356,7 +356,7 @@
           const isR = gg.isRuler(x);
           UI().button(A, '', () => run(() => ss.cmdReward(c, x)), { kind: 'icon', label: '赏赐', icon: 'reward', why: busy || (isR ? '君主无需赏赐。' : x.loyalty >= 100 ? '忠诚已满。' : null) });
           UI().button(A, '', () => SG.CharacterScreen.open(x, { list: st.list.slice(), tab: 'gear' }).then(() => { if (!st.win.closed) refresh(); }), { kind: 'icon', label: '装备', icon: 'armour', why: gearOn() ? null : '装备系统未开启。' });
-          UI().button(A, '', () => run(() => ss.cmdMove(c, x)), { kind: 'icon', label: '移动', icon: 'move', why: busy || (x.moved ? '本月已行动。' : gg.tokens > 0 ? null : '本月令牌已用完。') });
+          UI().button(A, '', () => run(() => ss.cmdMove(c, x)), { kind: 'icon', label: '移动', icon: 'move', why: busy || (x.moved ? '本月已行动。' : SG.noHands()) });
         }
       }
       function renderBatch() {
@@ -392,7 +392,7 @@
           ss.useToken();
           for (const x of mv) C.move(x, rts[k].city);
           UI().toast(mv.length + ' 名武将移驻' + esc(rts[k].city.name), 2.4);
-        }), { kind: 'plaque', icon: 'move', why: busy || (!mv.length ? '选中的武将本月都已行动。' : gg.tokens > 0 ? null : '本月令牌已用完。') });
+        }), { kind: 'plaque', icon: 'move', why: busy || (!mv.length ? '选中的武将本月都已行动。' : SG.noHands()) });
         UI().button(B, '清除选择', () => { st.multi.clear(); refresh(); }, { kind: 'ghost' });
       }
       refresh();

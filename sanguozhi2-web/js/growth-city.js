@@ -83,6 +83,7 @@
     const front = new Set(cs.filter(c => c.links.some(j => { const w = g.cities[j].owner; return w >= 0 && w !== f && !g.allied(w, f); })).map(c => c.id));
     const nGen = Math.max(1, Math.round(all.length * S.gen)) - (o.keep ? all.filter(x => was[x.id] === 'gen').length - left.length : 0);
     const gens = []; for (let i = 0; i < nGen && left.length > cs.length; i++) { const x = take(() => true, y => y.war - .3 * y.pol + (front.has(y.city) ? 14 : 0)); if (x) gens.push(x); }
+    if (f === g.player) for (const x of left.slice().sort((a, b) => b.war - a.war)) if (x.war >= 80 && x.war > Math.max(x.intel, x.pol) + 8 && left.length > cs.length) { left.splice(left.indexOf(x), 1); gens.push(x); }   // 玩家的猛将不去算账
     const rich = cs.slice().sort((a, b) => b.industry + b.town - a.industry - a.town);
     for (const c of rich) { if (o.keep && c.governor >= 0 && g.generals[c.governor].faction === f && g.generals[c.governor].city === c.id) continue; const x = take(y => y.city === c.id, y => civ(y, 'pol')); if (x) c.governor = x.id; }
     const put = (x, j, to) => { st.job[x.id] = to >= 0 ? [j, f, to] : [j, f]; };
@@ -155,10 +156,10 @@
       case 'farm': add('food', n => Math.round(N.tax.land * c.land * B.farm * d(n) * k * Y), '七月'); break;
       case 'market': add('gold', n => Math.round(base * B.market * d(n) * k * Y), '月'); add('gr.g.ware', n => r1(B.crates[0] + c.industry / B.crates[1] + B.crates[2] * d(n) * k), '月'); if (L === N.trade.slots[1]) o.push({ icon: 'gr.emporium', from: slots(c), to: slots(c) + 1, u: '商队' }); break;
       case 'acad': add('gr.know', n => r1(B.acad * d(n) * k * Y), '月'); add('gold', n => Math.round(B.students * d(n) * k), '月'); add('gr.sch', n => n, '席'); break;
-      case 'temple': add('gr.cult', n => r1(B.temple * d(n) * k * Y), '月'); add('order', n => Math.round(B.templeOrder * d(n) * 10) / 10, '民心'); break;
+      case 'temple': add('gr.cult', n => r1(B.temple * d(n) * k * Y), '月'); add('loyalty', n => Math.round(B.templeOrder * d(n) * 10) / 10, '民心'); break;
       case 'smith': add('gr.forge', n => r1((B.smithBase + B.smith * d(n) * k) * Y), '工'); break;
       case 'camp': { const i = Gr.info(c); add('gr.wood', n => r1(i.wood * B.wood * (1 + B.camp * d(n) * k)), '月'); add('gr.ore', n => r1(i.ore * B.ore * (1 + B.camp * d(n) * k)), '月'); break; }
-      case 'wall': add('defense', n => Math.round(baseDef(c) * (1 + B.wall * d(n) * (.5 + k / 2))), '城防'); if (c.gr.call === 'stronghold') add('gold', n => Math.round(B.pass * d(n) * k / N.fit.calling), '月'); break;
+      case 'wall': add('shield', n => Math.round(baseDef(c) * (1 + B.wall * d(n) * (.5 + k / 2))), '城防'); if (c.gr.call === 'stronghold') add('gold', n => Math.round(B.pass * d(n) * k / N.fit.calling), '月'); break;
       case 'port': add('gold', n => Math.round(B.port * d(n) * k), '月'); if (L === N.trade.slots[2]) o.push({ icon: 'gr.ship', from: slots(c), to: slots(c) + 1, u: '商队' }); break;
       case 'house': add('gr.house', n => B.room[0] + B.room[1] * d(n), '余地'); add('gold', n => Math.round(base * B.house * d(n) * Y), '月'); break;
     }
