@@ -1,7 +1,7 @@
 'use strict';
 /* ==========================================================================
    js/i18n-en.js — 生成文件，请勿手改（node tools/i18n-build.js；源文件在 i18n/en/，说明见 i18n/GLOSSARY.md）
-   英文界面的词典：14076 条整句、1438 个模板、1544 个名字。由 js/i18n.js 使用。
+   英文界面的词典：14077 条整句、1440 个模板、1544 个名字。由 js/i18n.js 使用。
    ========================================================================== */
 (function () {
   const W = typeof window !== 'undefined' ? window : globalThis;
@@ -14045,11 +14045,12 @@
 "【战斗】即时战斗：左键点选或拖框选择部队，右键移动与攻击，G 集合。武将自行施展三项技能，绝技由你按 R 发动，可多人齐发。攻城须破门入城、夺下太守府；守城撑过时限即胜。":"[Battle] In real time: click or drag a box to choose troops, right-click to move and attack, G gathers. Officers use three skills by themselves; you release their ultimates with R, several at once if you like. To take a city, break the gate and seize the palace; a city that holds out until time runs out has won.",
 "【成长】武将参战获得经验，战后升级，至多二十级。每名武将有四项技能，每项五阶；每升一级得一点，由你决定练哪一项。":"[Growth] Officers gain experience in battle and level up afterwards, to level 20 at most. Each has four skills with five ranks; every level gives one point, and you decide which skill to train.",
 "据城而守":"Hold the city",
-"亲自指挥，城墙与箭雨为助":"Command it yourself, with walls and arrows on your side",
 "出城野战":"Meet them in the field",
-"亲自指挥，在旷野决战；得胜则敌军溃散":"Command it yourself in the open; win, and hardly any of them get home",
 "守军出城列阵，在旷野决战":"The garrison comes out: a battle in the open field",
 "破门入城，夺下太守府":"Break the gate and seize the palace",
+"城墙与箭雨为助":"Walls and arrows on your side",
+"旷野决战，得胜则敌军溃散":"No walls, but few of them would get home",
+"俘虏":"Captives",
 "语言 Language":"Language",
 "界面文字的语言 · Interface language":"Interface language",
 "中文":"中文 (Chinese)",
@@ -15535,6 +15536,8 @@
 "· back in {0} months"],
 ["严冬 冻伤 {0}%",
 "Winter frostbite {0}%"],
+["俘虏：{0}（君主）",
+"Captive: {0} (Ruler)"],
 ["：{0} 与敌接壤",
 ": {0} borders the enemy"],
 ["怒气满时「{1}」",
@@ -16643,6 +16646,8 @@
 "Training {0}"],
 ["对比 {0}",
 "vs {0}"],
+["俘虏：{0}",
+"Captive: {0}"],
 ["{0}之战",
 "Battle of {0}"],
 ["{0}之阵",

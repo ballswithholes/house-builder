@@ -3539,6 +3539,7 @@ html.sg-motion-off .sg-slot.epic::after, html.sg-motion-off .sg-slot.legend::aft
 /* 有窗口 / 对话 / 全屏场景盖着时（SG.UI 给 html 加 sg-modal-open），外壳与地图标签的环境动画全部暂停（UI-V4 §5.8；§13.4 窗口里另计 ≤ 6） */
 html.sg-modal-open .sg-shell *, html.sg-modal-open .sg-shell *::before, html.sg-modal-open .sg-shell *::after,
 html.sg-modal-open .sg-labels *, html.sg-modal-open .sg-labels *::before, html.sg-modal-open .sg-labels *::after { animation-play-state: paused !important; }
+html.sg-modal-open .sg-cp-name.is-write { animation: none; }   /* 暂停在第 0 帧会把城名整个藏住 */
 html.sg-noflash .sg-flash, html.sg-noflash .sg-ink-burst { display: none !important; }
 html.sg-sub-solid .sg-subtitle, html.sg-sub-solid .sg-voice-sub { background: rgba(7, 20, 19, .92) !important; }
 html.sg-touch-big .sg-btn { min-height: 52px; }

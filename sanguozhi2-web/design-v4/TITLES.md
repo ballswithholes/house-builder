@@ -69,7 +69,7 @@ family(g)      = families(g)[0]                                                 
 eligible(g, post) =
      Titles.enabled && !g.dead && g.faction ≥ 0 && !G.isRuler(g) && !Conquest.isCaptive(g)
   && families(g).includes(post.family)
-  && g.level ≥ tier(post).reqLevel                        // 1 / 2 / 3 / 5 / 7
+  && g.level ≥ tier(post).reqLevel                        // 1 / 6 / 8 / 11 / 15
   && base(g, post.family) > tier(post).reqStat            // 0 / 0 / 80 / 80 / 90   (strictly greater: 81+, 91+)
 ```
 
