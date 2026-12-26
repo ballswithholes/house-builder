@@ -1,7 +1,7 @@
 'use strict';
 /* ==========================================================================
    js/i18n-en.js — 生成文件，请勿手改（node tools/i18n-build.js；源文件在 i18n/en/，说明见 i18n/GLOSSARY.md）
-   英文界面的词典：15871 条整句、1769 个模板、1544 个名字。由 js/i18n.js 使用。
+   英文界面的词典：15873 条整句、1769 个模板、1544 个名字。由 js/i18n.js 使用。
    ========================================================================== */
 (function () {
   const W = typeof window !== 'undefined' ? window : globalThis;
@@ -15577,7 +15577,7 @@
 "薛州":"Xue Zhou",
 "206 年，曹操遣乐进、李典击破海贼管承，管承逃入海岛。":"In 206 Cao Cao sent Yue Jin and Li Dian against the pirate Guan Cheng, who fled to the islands.",
 "广陵的海贼薛州聚众万户，后来归服太守陈登。":"The pirate Xue Zhou of Guangling led ten thousand households before he submitted to Governor Chen Deng.",
-"132 年，海贼曾旌劫掠会稽沿海，杀句章、鄞、鄮三县的长官。":"In 132 the pirate Zeng Jing raided the coast of Kuaiji and killed the magistrates of three counties.",
+"132 年，海贼曾旌劫掠会稽沿海，连杀三县的长官。":"In 132 the pirate Zeng Jing raided the coast of Kuaiji and killed the magistrates of three counties.",
 "《汉书》说，南海航路上的船家也做买卖，也劫财杀人。":"The Book of Han says that crews on the southern sea road traded, but also robbed and killed.",
 "《三国史记》说，倭人屡次渡海侵扰新罗，208 年又犯边境。":"The Samguk Sagi tells of raiders from Wa who crossed to Silla again and again, once more in 208.",
 "挹娄人乘船抄掠，沃沮人每到夏天便躲进山洞，冰封之后才下山。":"The Yilou raided by boat. The people of Okjeo hid in caves all summer and came down only when the sea froze.",
@@ -15593,7 +15593,7 @@
 "47 年，甘纳斯库斯率考肯人驾轻舟劫掠高卢海岸。":"In 47 Gannascus led the Chauci in light ships against the coast of Gaul.",
 "这里没有海寇":"No pirates here",
 "离我方海港太远":"Too far from our harbours",
-"需二级港口":"Needs a level 2 port",
+"需二级港口":"Needs a level 2 Harbor",
 "港中没有空闲的武将":"No free officer in port",
 "已经打点过了":"Already paid",
 "我方没有海港":"We have no seaport",
@@ -15613,7 +15613,9 @@
 "真遇上时":"If attacked",
 "迎战的胜算":"Chance to win a fight",
 "轻快，海寇难追":"Quick and hard to catch",
-"装得多，走得慢，海寇最爱":"Large and slow. Pirates love it",
+"装得多、人手足；走得慢，海寇最爱":"Large hold and a strong crew, but slow. Pirates love it",
+"点开去扩建":"Click to build it",
+"多半赔钱":"Likely a loss",
 "太远，走不到":"Too far for this ship",
 "不带人":"No guard",
 "省钱。遇上海寇时胜算最低。":"Cheapest. Weakest in a fight.",
@@ -15635,7 +15637,7 @@
 "声势":"Strength",
 "一船":"per ship",
 "外洋港":"Overseas port",
-"出海要有像样的港口":"Going to sea needs a proper port",
+"出海要有像样的港口":"Going to sea needs a proper Harbor",
 "海路不通":"No way by sea",
 "这位武将走不开":"This officer cannot leave",
 "最合用":"Best for",
@@ -16250,6 +16252,8 @@
 "{0} loses two levels, and no new calling for eighteen months."],
 ["{0}的父老遣人来说：愿归附于你。",
 "The elders of {0} send word: they wish to join you."],
+["{0}的港口升到二级，就能造大舶",
+"Unlocked by a level 2 Harbor in {0}"],
 ["兵力不及{3}的诸侯也不敢来攻",
 "and lords weaker than {3} will not dare attack us"],
 ["{0}击溃{1}：缴获军粮 {2}、金 {3}、战马（机动 +1）、「{4}」。",
@@ -17526,8 +17530,6 @@
 "Needs level {0} (now {1})"],
 ["{0}遣兵 {1} 助守{2}。",
 "{0} sends {1} men to help defend {2}."],
-["一船 {0} 箱 · {1} 金",
-"{0} crates · {1} gold per voyage"],
 ["民心 +{0}、声望 +{1}",
 "Support +{0}, Prestige +{1}"],
 ["{0}遣使至{1}，愿{2}。",

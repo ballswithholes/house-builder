@@ -21,7 +21,7 @@
   const cl = (x, a, b) => (x < a ? a : x > b ? b : x), r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100, sum = (a, f) => { let s = 0; for (const x of a) s += f(x); return s; };
   const lerp = (a, x) => a[0] + (a[1] - a[0]) * x;
   const Trade = {}, info = Gr.info, at = id => (id >= 1000 ? (Trade.sea ? Trade.sea.over(id) : undefined) : G().cities[id]);
-  Trade.at = at;
+  Trade.at = at; Trade.pays = t => !!t && t.net >= T.minNet;   // 值不值得走：预计的净利够不够；不够的从不推荐
   const good = c => { const i = info(c); return { k: i.kind, v: i.value, name: i.good }; };
   Trade.good = good; Trade.KIND = D.KIND;
 
@@ -177,10 +177,10 @@
   Trade.homeOffers = () => (Gr.st().home || []).map(h => Object.assign({ gold: Math.round(homeGold(h)) }, h));
   function homeGold(h) { const g = G(), a = g.cities[h.a], b = at(h.o), s = good(b); return bulk(h.q, Trade.price(b, a, s.k, s.v, h.f, a.gr.cr), h.f) * h.sk; }
   Trade.settle = function (id, keep) {
-    const st = Gr.st(), h = (st.home || []).find(x => x.id === id); if (!h) return { ok: false, why: '这批货已经处置了' }; const F = Gr.fac(h.f), b = at(h.o), s = good(b);
+    const st = Gr.st(), h = (st.home || []).find(x => x.id === id); if (!h) return { ok: false, why: '这批货已经处置了' }; const F = Gr.fac(h.f), b = at(h.o), s = good(b); let n = 0;
     if (keep) { const r = Trade.room(h.f); if (r.used + h.q > r.all) return { ok: false, why: '仓里放不下了' }; const l = F.hoard || (F.hoard = []), x = l.find(y => y.o === h.o); if (x) x.q = r1(x.q + h.q); else l.push({ o: h.o, q: h.q }); }
-    else { const n = Math.round(homeGold(h)); F.gold += n; addGlut(G().cities[h.a], s.k, h.q * T.glut[0], h.f); gain(h.f, n); }
-    st.home = st.home.filter(x => x !== h); if (!st.home.length) delete st.home; return { ok: true, gold: keep ? 0 : Math.round(homeGold(h)) };
+    else { n = Math.round(homeGold(h)); F.gold += n; addGlut(G().cities[h.a], s.k, h.q * T.glut[0], h.f); gain(h.f, n); }
+    st.home = st.home.filter(x => x !== h); if (!st.home.length) delete st.home; return { ok: true, gold: n };
   };
   Trade.hoardPrice = function (h) { const g = G(), f = g.player, b = at(h.o), s = good(b); let e = null; for (const c of g.citiesOf(f)) { const n = bulk(h.q, Trade.price(b, c, s.k, s.v, f, c.gr.cr), f); if (!e || n > e.gold) e = { gold: Math.round(n), city: c }; } return e; };
   Trade.sellHoard = function (o) { const F = Gr.fac(G().player), h = (F.hoard || []).find(x => x.o === o); if (!h) return { ok: false }; const v = Trade.hoardPrice(h); F.gold += v.gold; addGlut(v.city, good(at(o)).k, h.q * T.glut[0], G().player); gain(G().player, v.gold); F.hoard = F.hoard.filter(x => x !== h); if (!F.hoard.length) delete F.hoard; return { ok: true, gold: v.gold }; };

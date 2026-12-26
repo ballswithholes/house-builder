@@ -21,19 +21,19 @@
   const D = SG.GrowthData, N = Gr.N, NT = N.trade, G = () => SG.G, E = () => SG.Engage, on = Gr.on, info = Gr.info, K = (f, id) => Gr.knows(f, id);
   const cl = (x, a, b) => (x < a ? a : x > b ? b : x), r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100, r3 = x => Math.round(x * 1000) / 1000, lerp = (a, x) => a[0] + (a[1] - a[0]) * x;
   const Z = {
-    // 船：装几倍 · 一月走多远 · 置办的金 · 遇上海寇的机会 × · 弃货脱身丢几成 · 要几级港
-    ship: [{ id: 'swift', name: '快船', load: 1.1, speed: 135, cost: 50, shy: .5, drop: .35, port: 1 }, { id: 'great', name: '大舶', load: 2, speed: 100, cost: 110, shy: 1, drop: .55, port: 2 }],
+    // 船：装几倍 · 一月走多远 · 置办的金 · 遇上海寇的机会 × · 弃货脱身丢几成 · 迎战时人手多几成 · 要几级港
+    ship: [{ id: 'swift', name: '快船', load: 1.1, speed: 135, cost: 50, shy: .5, drop: .35, crew: 0, port: 1 }, { id: 'great', name: '大舶', load: 2, speed: 100, cost: 110, shy: 1, drop: .55, crew: .08, port: 2 }],
     ready: .3, step: 15, reach: 17, pass: 20, near: 85, max: 4.6,       // 装卸的月数 · 多远算一条路（价） · 猎场半径 · 穿过多长算满 · 出兵能到多远 · 单程至多几个月
     hunt: [.05, .055], cap: .55, guard: [1, .55, .45], pilot: .06,        // 遇袭的机会 = (a + b × 声势) × 船 × 护送 × 领航
-    fight: [.2, .5, .32, 170, .075], pay: .4,                              // 迎战的成算：无护送 / 护兵 / 武将底数 + (武 − 60) / 170；每级声势 −；买路 = 货价的几成
-    start: [1.1, 2.7], grow: .035, fed: [.18, .3, .3], top: 5, calm: 30, // 开局的声势 · 每月坐大 · 弃货、交钱、战败各添多少 · 平定后几个月不起
+    fight: [.3, .55, .36, 150, .06], prize: [60, 40], pay: [.2, .05],      // 迎战的成算：无护送 / 护兵 / 武将底数 + (武 − 60) / 150；每级声势 −；缴获 = a + b × 声势；买路 = 货价的 a + b × 声势
+    start: [1.1, 2.7], grow: .035, fed: [.18, .3, .3], top: 5, calm: 30, // 开局的声势 · 每月坐大（越大越慢）· 弃货、交钱、战败各添多少 · 平定后几个月不起
     men: [2000, 2000], loss: .025, loot: [60, 50], toll: [40, 30, 12],     // 剿：要多少兵、折多少、起出多少金；买路钱（一年）
   };
   // 贼巢。人名只写史书上有的，till 之后的年份不再提他
   const HAVEN = {
     donglai: { name: '东莱外岛', chief: '管承', till: 206, say: '206 年，曹操遣乐进、李典击破海贼管承，管承逃入海岛。' },
     yuzhou: { name: '郁洲', r: 24, chief: '薛州', till: 199, say: '广陵的海贼薛州聚众万户，后来归服太守陈登。' },
-    yongdong: { name: '甬东', say: '132 年，海贼曾旌劫掠会稽沿海，杀句章、鄞、鄮三县的长官。' },
+    yongdong: { name: '甬东', say: '132 年，海贼曾旌劫掠会稽沿海，连杀三县的长官。' },
     zhanghai: { name: '涨海诸屿', say: '《汉书》说，南海航路上的船家也做买卖，也劫财杀人。' },
     haixia: { name: '海峡诸岛', say: '《三国史记》说，倭人屡次渡海侵扰新罗，208 年又犯边境。' },
     yilou: { name: '挹娄海岸', say: '挹娄人乘船抄掠，沃沮人每到夏天便躲进山洞，冰封之后才下山。' },
@@ -112,8 +112,10 @@
     return { by, p: 1 - miss, P: 1 - miss * miss };
   };
   // 迎战的成算
-  Sea.fight = (guard, gen, n) => r2(cl((guard === 2 && gen ? Z.fight[2] + (gen.war - 60) / Z.fight[3] + (gen.troops >= 2000 ? .1 : 0) : Z.fight[guard === 1 ? 1 : 0]) - Z.fight[4] * (n - 2), .05, .95));
-  const worst = (ship, guard, gen, n) => Math.min(Z.ship[ship].drop, Z.pay, 1 - Sea.fight(guard, gen, n));
+  Sea.fight = (guard, gen, n, ship) => r2(cl((ship ? Z.ship[ship].crew : 0) + (guard === 2 && gen ? Z.fight[2] + (gen.war - 60) / Z.fight[3] + (gen.troops >= 2000 ? .1 : 0) : Z.fight[guard === 1 ? 1 : 0]) - Z.fight[4] * (n - 2), .05, .95));
+  // 买路钱要货价的几成：小股的海寇好打发，大股的贪
+  const share = n => r2(Z.pay[0] + Z.pay[1] * n), slow = s => cl(1.3 - s / 5, .3, 1.1); Sea.share = share;
+  const worst = (ship, guard, gen, n) => Math.min(Z.ship[ship].drop, share(n), 1 - Sea.fight(guard, gen, n, ship));
 
   // ================================================================ 一趟 --
   Sea.kinds = (f, a) => Z.ship.map((s, i) => i).filter(i => Gr.level(a, 'port') >= Z.ship[i].port);
@@ -130,7 +132,7 @@
     const s = T.good(b), q2 = q * .75, back = Math.max(0, T.bulk(q2, o.yb || T.price(b, a, s.k, s.v, f, a.gr.cr), f) - q2 * NT.value[s.v] * 1.04), od = Sea.odds(f, a.id, b.id, ship, guard), mon = Sea.months(f, a.id, b.id, ship), n = od.by.reduce((m, x) => Math.max(m, Sea.level(x[0])), 1);
     const bo = b.owner, toll = K(f, 'zhubi') || bo < 0 || bo === f || T.bound(f, bo) ? 0 : NT.toll, cost = Math.round((q - L.own) * NT.value[L.v] * 1.04 + Z.ship[ship].cost + guardGold(f, guard)), hurt = od.p * worst(ship, guard, o.gen, n);
     const net = (rev * (1 - toll) + back) * (1 - hurt) - cost - L.own * NT.value[L.v] * (L.from < 0 ? .8 : .3);
-    return { a: a.id, b: b.id, L, q, mon, risk: od.P, toll, lair: 0, cost, rev: Math.round(rev), back: Math.round(back), net: Math.round(net), v: net / (2 * mon), cr: cr && cr.k === L.k ? cr : null, sea: { k: ship, g: guard, P: od.P, by: od.by, lose: Math.round(rev * (1 - toll) * Math.min(Z.ship[ship].drop, Z.pay)) } };
+    return { a: a.id, b: b.id, L, q, mon, risk: od.P, toll, lair: 0, cost, rev: Math.round(rev), back: Math.round(back), net: Math.round(net), v: net / (2 * mon), cr: cr && cr.k === L.k ? cr : null, sea: { k: ship, g: guard, P: od.P, by: od.by, lose: Math.round(rev * (1 - toll) * Math.min(Z.ship[ship].drop, share(n))) } };
   };
   // 哪种船、带不带护兵最合算
   Sea.best = function (f, a, b, L, cr, p, purse, o) {
@@ -165,8 +167,8 @@
   Sea.danger = v => { if (!full(v)) return 0; const m = (v.by || []).reduce((s, [h, p]) => (live(h, v.f) ? s * (1 - p) : s), 1); return 1 - (v.out ? m * m : m); };
   Sea.threat = (f, k) => T.vans(f).filter(v => v.w && full(v) && live(k, f) && v.by.some(b => b[0] === k));
   Sea.choices = function (v) {
-    const c = cargo(v), S = Z.ship[v.sk], x = mate(v), n = v.hit.n, guard = v.gd === 2 && !x ? 0 : v.gd, w = Sea.fight(guard, x, n), F = Gr.fac(v.f), gold = Math.max(10, Math.round(c.gold * Z.pay / 5) * 5), l = [
-      { id: 'fight', p: w, keep: 1, lose: 0, gold: Z.loot[0] + 20 * n, ev: w + (Z.loot[0] + 20 * n) * w / Math.max(60, c.gold), ok: true },
+    const c = cargo(v), S = Z.ship[v.sk], x = mate(v), n = v.hit.n, guard = v.gd === 2 && !x ? 0 : v.gd, w = Sea.fight(guard, x, n, v.sk), prize = Z.prize[0] + Z.prize[1] * n, F = Gr.fac(v.f), gold = Math.max(10, Math.round(c.gold * share(n) / 5) * 5), l = [
+      { id: 'fight', p: w, keep: 1, lose: 0, gold: prize, ev: w + prize * w / Math.max(60, c.gold), ok: true },
       { id: 'drop', p: 1, keep: 1 - S.drop, ev: 1 - S.drop, ok: true },
       { id: 'pay', p: 1, keep: 1, pay: gold, ev: 1 - gold / Math.max(1, c.gold) - .02, ok: F.gold >= gold }];
     const e = l.filter(o => o.ok).sort((p, q) => q.ev - p.ev)[0]; e.rec = true; return l;
@@ -177,9 +179,9 @@
     if (o.id === 'fight') {
       res.ok = Gr.rng('boarding', v.id, v.out).next() < o.p; res.p = o.p;
       if (res.ok) { res.gold = o.gold; F.gold += o.gold; h.s = r2(Math.max(.5, h.s - .6)); h.l = Math.max(0, (h.l || 0) - o.gold); if (E() && E().isOn()) E().addPrestige(v.f, 3, 'lair'); if (x && Gr.exp) Gr.exp(x, 'lair'); if (x) x.troops = Math.round(x.troops * .97); }
-      else { res.keep = 0; h.s = Math.min(Z.top, h.s + Z.fed[2]); h.l = (h.l || 0) + Math.round(c.gold * .5); if (x) { const d = Math.round(x.troops * .1); x.troops -= d; res.men = d; } }
-    } else if (o.id === 'drop') { h.s = Math.min(Z.top, h.s + Z.fed[0]); h.l = (h.l || 0) + Math.round(c.gold * (1 - o.keep) * .5); }
-    else { F.gold = Math.max(0, F.gold - o.pay); res.gold = -o.pay; h.s = Math.min(Z.top, h.s + Z.fed[1]); h.l = (h.l || 0) + o.pay; }
+      else { res.keep = 0; h.s = Math.min(Z.top, h.s + Z.fed[2] * slow(h.s)); h.l = (h.l || 0) + Math.round(c.gold * .5); if (x) { const d = Math.round(x.troops * .1); x.troops -= d; res.men = d; } }
+    } else if (o.id === 'drop') { h.s = Math.min(Z.top, h.s + Z.fed[0] * slow(h.s)); h.l = (h.l || 0) + Math.round(c.gold * (1 - o.keep) * .5); }
+    else { F.gold = Math.max(0, F.gold - o.pay); res.gold = -o.pay; h.s = Math.min(Z.top, h.s + Z.fed[1] * slow(h.s)); h.l = (h.l || 0) + o.pay; }
     h.s = r2(h.s); res.lost = Math.round(c.gold * (1 - res.keep)); if (res.keep < 1) Gr.stat(v.f, 'lost'); else Sea.stats.kept++; v.keep = res.keep; delete v.hit; return res;
   };
   // 要玩家拿主意的：被围住的船
@@ -205,13 +207,13 @@
   };
   Sea.tollGold = k => Z.toll[0] + Z.toll[1] * Sea.level(k);
   Sea.payWhy = function (f, k) { if (!Sea.level(k)) return '这里没有海寇'; if (Sea.paid(f, k)) return '已经打点过了'; if (!G().citiesOf(f).some(Sea.port)) return '我方没有海港'; const n = Sea.tollGold(k); return Gr.fac(f).gold < n ? `金不足（需 ${n}）` : null; };
-  Sea.pay = function (f, k) { const why = Sea.payWhy(f, k); if (why) return { ok: false, why }; const n = Sea.tollGold(k), h = st().h[k]; Gr.fac(f).gold -= n; (h.p || (h.p = {}))[f] = mi() + Z.toll[2]; h.s = r2(Math.min(Z.top, h.s + Z.fed[1])); h.l = (h.l || 0) + n; Gr.st().rv = (Gr.st().rv || 0) + 1; return { ok: true, gold: n, months: Z.toll[2] }; };
+  Sea.pay = function (f, k) { const why = Sea.payWhy(f, k); if (why) return { ok: false, why }; const n = Sea.tollGold(k), h = st().h[k]; Gr.fac(f).gold -= n; (h.p || (h.p = {}))[f] = mi() + Z.toll[2]; h.s = r2(Math.min(Z.top, h.s + Z.fed[1] * slow(h.s))); h.l = (h.l || 0) + n; Gr.st().rv = (Gr.st().rv || 0) + 1; return { ok: true, gold: n, months: Z.toll[2] }; };
 
   // ================================================================ 每月 --
   const say = t => { const s = st(); (s.n || (s.n = [])).push(t); };
   function month(ctx) {
     const g = ctx.g, s = st(), k = Gr.rng('sea'), me = g.player, near = h => me >= 0 && g.citiesOf(me).some(c => Sea.port(c) && Sea.reach(c.id, h) <= Z.near * 1.6);
-    for (const h in s.h) { const x = s.h[h]; if (x.q) { if (x.q <= g.monthIndex) { delete x.q; x.s = 1; if (near(h)) say(`${HAVEN[h].name}又聚起了海寇。`); } } else if (x.s < Z.top) { const was = Math.ceil(x.s); x.s = r3(Math.min(Z.top, x.s + Z.grow * (.6 + .8 * k.next()))); if (Math.ceil(x.s) > was && was >= 3 && near(h)) say(`${HAVEN[h].name}的海寇声势更大了。`); } if (x.p) { for (const f in x.p) if (x.p[f] <= g.monthIndex) delete x.p[f]; if (!Object.keys(x.p).length) delete x.p; } }
+    for (const h in s.h) { const x = s.h[h]; if (x.q) { if (x.q <= g.monthIndex) { delete x.q; x.s = 1; if (near(h)) say(`${HAVEN[h].name}又聚起了海寇。`); } } else if (x.s < Z.top) { const was = Math.ceil(x.s); x.s = r3(Math.min(Z.top, x.s + Z.grow * slow(x.s) * (.6 + .8 * k.next()))); if (Math.ceil(x.s) > was && was >= 3 && near(h)) say(`${HAVEN[h].name}的海寇声势更大了。`); } if (x.p) { for (const f in x.p) if (x.p[f] <= g.monthIndex) delete x.p[f]; if (!Object.keys(x.p).length) delete x.p; } }
     // 外洋港的行情，与城里同一套
     const kr = Gr.rng('seamarket'); for (const c of Sea.overs()) { const q = c.gr, x = kr.next(); if (q.gl) { for (const i in q.gl) { q.gl[i] = r2(q.gl[i] * NT.glut[1]); if (q.gl[i] < .02) delete q.gl[i]; } if (!Object.keys(q.gl).length) delete q.gl; } if (q.cr) { if (--q.cr.l <= 0) delete q.cr; } else if (x < NT.craveP * 1.5) { let kd = kr.int(8); if (kd === info(c).kind) kd = (kd + 3) % 8; q.cr = { k: kd, m: r2(lerp(NT.crave, kr.next())), l: NT.craveLen[0] + kr.int(NT.craveLen[1] - NT.craveLen[0]), g: 0 }; } }
   }

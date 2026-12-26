@@ -127,3 +127,12 @@ with open(ROOT + '/js/growth-sea-data.js', 'w') as f:
         o = out[sc]; f.write("    %s: { overseas: %s, havens: %s,\n      ports: %s,\n      legs: [\n" % (sc, j(o['overseas']), j(o['havens']), j(o['ports']))); f.write(',\n'.join('        ' + j(l) for l in o['legs'])); f.write('\n      ] },\n')
     f.write('  };\n})();\n')
 print(os.path.getsize(ROOT + '/js/growth-sea-data.js'), 'bytes')
+
+# 查验用的水面图（tests/sea.js）：每格 0.8，有水算水；一行 = 陆、水、陆…… 交替的格数（36 进制，空格隔开）
+def b36(n): s = ''; n = int(n); return '0' if not n else (lambda f: f(f, n))(lambda f, v: (f(f, v // 36) if v >= 36 else '') + '0123456789abcdefghijklmnopqrstuvwxyz'[v % 36])
+mask = {}
+for sc in out:
+    m, wd = land(CFG[sc]['map']); H, Wd = wd.shape; w = (wd[:H // 2 * 2, :Wd // 2 * 2] < 0).reshape(H // 2, 2, Wd // 2, 2).any(axis=(1, 3)); rows = []
+    for l in w: e = np.flatnonzero(np.diff(np.r_[0, l.astype(int)])); rows.append(' '.join(b36(v) for v in np.diff(np.r_[0, e])))
+    mask[sc] = {'r': m['r'] * 2, 'x0': m['x0'], 'y1': m['z1'], 'rows': rows}
+json.dump(mask, open(ROOT + '/tests/sea-mask.json', 'w'), separators=(',', ':'))

@@ -3,7 +3,8 @@
    三国志-霸王的世界 · 治世窗口里的小地图（SG.GrowthMap）
      const m = SG.GrowthMap.make(parent, { onCity(id), mark(c) → { ic, hot, cls } | null })
      m.show(legs, { focus: [城编号…], ghost: [legs…] })     legs = SG.Trade.path 的一程一程
-     m.vans([{ legs, t 0…1, ic }])  在路上的商队          m.fit([城编号…])      m.destroy()
+     m.vans([{ legs, t 0…1, ic, pic? }])  在路上的商队与船    m.fit([城编号…])      m.destroy()
+     海路：onHaven(巢)、hv 选中的贼巢；猎场是一团只染水面的暗红，航线穿过猎场的那一段画成橙色
    底图是把游戏里画成的大地照相缩成的一张图（art/map-china.webp、art/map-world.webp；范围见 PIC）；路用地图自己的路与航线。
    拖动平移、滚轮 / 双指缩放；静止时不重画。
    ========================================================================== */
