@@ -155,7 +155,8 @@
     // ================================================================ one step ==
     step() {
       this.t += DT; this.n++; this.budget = CELLS * (this.gens.length > 14 ? 3 : 1.5); const U = this.units; if (this.n % 6 === 0) this.count(); this.hash(); if (this.n % 15 === 4) this.squeeze();
-      for (const u of U) { u.px = u.x; u.pz = u.z; u.pyaw = u.yaw; if (u.on) this.act(u); else if (u.dead < 30) { u.dead += DT; if (u.dead < 1.6 && (u.kx || u.kz || u.hy > 0)) this.tumble(u); } }
+      const back = this.W.open && this.n & 1, nu = U.length;      // in the open the two armies take turns in who moves first: whoever always did won three forest battles in five
+      for (let i = 0; i < nu; i++) { const u = U[back ? nu - 1 - i : i]; u.px = u.x; u.pz = u.z; u.pyaw = u.yaw; if (u.on) this.act(u); else if (u.dead < 30) { u.dead += DT; if (u.dead < 1.6 && (u.kx || u.kz || u.hy > 0)) this.tumble(u); } }
       this.push(); this.fightStep(); this.siegeStep(); for (const s of this.shots) if (!s.done) { s.t += DT; if (!s.cast) this.fly(s); else if (s.t >= s.T) this.land(s); } if (this.n % 30 === 0) this.shots = this.shots.filter(s => !s.done);
       if (this.n % 45 === 0) this.brain(); if (this.n % 45 === 20) this.closed(); if (this.n % 15 === 0) this.judge(); if (this.n % 10 === 0 && this.plans.length) this.planned(); return this.ev;
     }
@@ -213,13 +214,14 @@
     // go somewhere: straight if one can see it, else along the way round the walls
     // whoever goes far need not know the exact spot yet: everybody bound for the same corner of the field shares one map of ways. Never across a wall
     share(x, z, d) { for (const s of d > 12 ? [3, 2, 1] : d > 7 ? [2, 1] : [1]) { const X = round(x / s) * s, Z = round(z / s) * s; if (!this.sol[this.cell(X, Z, 0)] && this.clear(X, Z, x, z, 0, 0)) return [X, Z]; } return [round(x), round(z)]; }
-    // wedged: he presses for two and a half seconds and does not get on, though nobody stands in front of him. The middle of every cell on his way is free, so he is eased to the next one
+    // wedged: he presses for two and a half seconds and does not get on, though nobody stands in front of him. The middle of every cell on his way is free, so he is eased to the next one.
+    // A horse in the angle of two tents is pushed back at once: it is led from cell to cell until it is out of there: u.lead, a slow walk that slide() does without asking the walls
     squeeze() {
       const { nx, W, N } = this; for (const u of this.units) {
         if (u.on && !u.lay && !u.duel && !u.cl && !u.ride && !(u.down > 0) && this.t - (u.goT || -9) < 0.2) { const p = this.ashore(u.x, u.z, u.mount); if (p) { const l = hypot(p[0] - u.x, p[1] - u.z) || 1, q = min(1, 0.4 / l); u.x += (p[0] - u.x) * q; u.z += (p[1] - u.z) * q; this.eased = (this.eased || 0) + 1; continue; } }
         if (!u.on || u.lay || u.duel || u.cl || u.ride || u.down > 0 || u.stun > 0 || u.lost || this.t - (u.goT || -9) > 0.2 || hypot(u.x - (u.wx || 0), u.z - (u.wz || 0)) > 0.16) { u.wn = 0; u.wx = u.x; u.wz = u.z; continue; } if (++u.wn < 5 || u.dir || !u.f) continue; const D = u.f.D, sol = u.mount ? this.solH : this.sol; let k = this.cell(u.x, u.z, 0);
         for (let s = 0; s < 2; s++) { let b = k, bd = sol[k] ? 1e8 : D[k]; for (const d of [1, -1, nx, -nx, nx + 1, nx - 1, -nx + 1, -nx - 1]) if (k + d >= 0 && k + d < N && !sol[k + d] && D[k + d] < bd) { bd = D[k + d]; b = k + d; } if (b === k) break; k = b; }
-        const x = W.x0 + (k % nx + 0.5) * CS, z = W.z0 + (floor(k / nx) + 0.5) * CS, l = hypot(x - u.x, z - u.z); if (l < 0.05 || l > 0.8) continue; let full = 0; this.around(x, z, 0.5, t => { if (t !== u && t.on && !t.lay && hypot(t.x - x, t.z - z) < (u.r + t.r) * 0.8) full = 1; }, 0); if (full) continue; const q = min(1, 0.22 / l); u.x += (x - u.x) * q; u.z += (z - u.z) * q; u.wx = 0; this.eased = (this.eased || 0) + 1; u.wn = 3;
+        const x = W.x0 + (k % nx + 0.5) * CS, z = W.z0 + (floor(k / nx) + 0.5) * CS, l = hypot(x - u.x, z - u.z); if (l < 0.05 || l > 0.8) continue; let full = 0; this.around(x, z, 0.5, t => { if (t !== u && t.on && !t.lay && hypot(t.x - x, t.z - z) < (u.r + t.r) * 0.8) full = 1; }, 0); if (full) continue; if (u.mount) { const P = []; k = this.cell(u.x, u.z, 0); for (let s = 0; s < 9; s++) { let b = k, bd = sol[k] ? 1e8 : D[k]; for (const d of [1, -1, nx, -nx, nx + 1, nx - 1, -nx + 1, -nx - 1]) if (k + d >= 0 && k + d < N && !sol[k + d] && D[k + d] < bd) { bd = D[k + d]; b = k + d; } if (b === k) break; k = b; P.push([W.x0 + (k % nx + 0.5) * CS, W.z0 + (floor(k / nx) + 0.5) * CS]); } if (P.length > 2) { u.lead = P; u.wn = 0; this.freed = (this.freed || 0) + 1; continue; } } const q = min(1, 0.22 / l); u.x += (x - u.x) * q; u.z += (z - u.z) * q; u.wx = 0; this.eased = (this.eased || 0) + 1; u.wn = 3;
       }
     }
     go(u, x, z, d, sp, face, l) {
@@ -253,7 +255,7 @@
     }
     // a step, but nobody's body goes into a wall: it is pushed out along the wall, and a horse turns its head away from it
     slide(u, x, z) {
-      if (u.cl || u.ride) return; let X = u.x + x, Z = u.z + z; if (u.lay) { if (!this.wall(X, Z, 1)) { u.x = X; u.z = Z; } else if (u.hy > 0.05 && this.offWall(u, X)) return; else if (!this.wall(X, u.z, 1)) u.x = X; else if (!this.wall(u.x, Z, 1)) u.z = Z; else { u.v *= 0.5; if (this.wall(u.x, u.z, 1)) { const q = this.free(u.x, u.z, 1); u.x += (q[0] - u.x) * 0.3; u.z += (q[1] - u.z) * 0.3; } } return; }
+      if (u.cl || u.ride) return; if (u.lead) { const p = u.lead[0], a = p[0] - u.x, b = p[1] - u.z, l = hypot(a, b) || 1, s = min(l, 0.03); u.x += a / l * s; u.z += b / l * s; u.yaw = wrap(u.yaw + cl(wrap(atan2(a, b) - u.yaw), -0.06, 0.06)); if (l < 0.05) u.lead.shift(); if (!u.lead.length || u.down > 0 || u.atk) u.lead = null; return; } let X = u.x + x, Z = u.z + z; if (u.lay) { if (!this.wall(X, Z, 1)) { u.x = X; u.z = Z; } else if (u.hy > 0.05 && this.offWall(u, X)) return; else if (!this.wall(X, u.z, 1)) u.x = X; else if (!this.wall(u.x, Z, 1)) u.z = Z; else { u.v *= 0.5; if (this.wall(u.x, u.z, 1)) { const q = this.free(u.x, u.z, 1); u.x += (q[0] - u.x) * 0.3; u.z += (q[1] - u.z) * 0.3; } } return; }
       const Q = this.solid, B = u.mount ? RT.BODIES.horse : RT.BODIES.foot, o = this.o2 || (this.o2 = [0, 0]); if (Q.at(X, Z) < (u.mount ? 0.66 : 0.18)) { let tq = 0; for (let k = 0; k < 2; k++) for (const [a, r] of B) { const s = sin(u.yaw) * a, c = cos(u.yaw) * a, d = Q.at(X + s, Z + c); if (d >= r) continue; Q.out(X + s, Z + c, o); const p = min(r - d, 0.09); X += o[0] * p; Z += o[1] * p; if (a) tq += (o[0] * cos(u.yaw) - o[1] * sin(u.yaw)) * p / a; } if (tq) { u.yaw = wrap(u.yaw + cl(tq * 0.5, -0.05, 0.05)); u.tb = tq < 0 ? -1 : 1; u.tn = this.n; }
         if (Q.at(X, Z) < 0.03) { if (Q.at(u.x, u.z) >= 0.03) return; const q = this.free(u.x, u.z, 0, u.mount); X = u.x + (q[0] - u.x) * 0.3; Z = u.z + (q[1] - u.z) * 0.3; } } u.x = X; u.z = Z;
     }

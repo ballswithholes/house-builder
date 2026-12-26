@@ -249,3 +249,28 @@ What went wrong once must not come back. Each rule: what holds, why, and what ch
 150. **A tier is a promise.** Strength comes from tier and rank only, and the bands do not touch: the weakest rare is about 1.6 times the best uncommon in its slot. Inside a tier ranks I to III differ by up to a fifth. *Check:* `tests/items.js` refuses the catalogue otherwise.
 151. **Both sides with equal gear must not move the balance.** Health and defense grow about as much as damage, otherwise well-armed sieges would end in a minute or never. In the field that was enough (12 to 16 in 28 battles). In a siege it was not: walls, towers and gates wear no gear, and the attackers won half instead of a third. So the garrison's own gear also strengthens its walls (`RT.GARRISON`, 17 % for every 100 strength points a defender wears on average): 27 of 40 held, with gear and without. *Check:* `EQ=1 REL=0.6 GEAR=3 node check/real.js 10 0 storm 6` against the same without `GEAR`.
 152. **A general's health is a stat of its own** (0 to 100), not a by-product of War. It decides 60 to 112 % of the base; levels and gear come on top.
+
+## Battlefields that match the map (`lands.js`, `landsfx.js`, `../../js/battle-ground.js`)
+
+| Ground | What it does |
+|---|---|
+| Farmland | paddies slow everybody, dikes and roads stay dry |
+| River crossing | bridge dry but narrow, fords wide but slow, bows reach across |
+| Mountain pass | gap for riders, saddle for whoever wants to strike from above, hidden gully on foot |
+| Forest | men on foot hide, arrows fail, clearings are for bows, tracks for riders |
+| Open plain | riders are faster and charge harder, shallow hollows, few places to hide |
+| Desert | soft sand slows, firm ground between the dunes, crests give height |
+| Shore or marsh | reeds hide, mud slows, a firm bank in the middle |
+
+153. **One plan for rules and picture.** `RT.lands({k, seed, ...})` works out soil, height, trees, stones, houses and everything solid; the simulation and the drawing both read that plan and neither adds anything of its own. *Check:* in the browser `G.L.built` against `G.L.blocks`: nothing big on the field without a solid circle.
+154. **Everything that decides a battle is mirrored, everything that only looks is not.** Ways, hills, woods, village and drum are the same for left and right (equal walking time to every place, at most 12 % apart); tufts, stones, colours and the north side differ with the place. *Check:* `node check/lands.js 0`.
+155. **The road avoids what makes a ground.** Roads on the map run round mountains and woods, so points on the road alone gave farmland everywhere. The classifier also looks 1.5 units to both sides, and weighs what share of the way is river, rock, wood, sand or shore. *Check:* all roads of both maps, count the kinds: every kind that exists in the region must turn up.
+156. **Both directions, one ground.** Whoever marches from A to B or from B to A fights at the same place; only a landing from the sea always takes the shore of the target. The seed comes from the two names, never from the date or the armies.
+157. **Riders have ways of their own.** Woods, sand and mud cost a horse more than a man, turf less (`costH`), so riders go round and men on foot go through without anyone telling them. One shared table made riders walk through woods at half speed.
+158. **"Stuck" is measured from the order, not from the last step.** The first measure counted the time a man had stood waiting on purpose, and the old ground looked as bad as the worst new one. The clock starts when he has an order and nobody to fight. *Check:* `SAY=1 PLACES=0 node check/lands.js 40` names every one.
+159. **A horse in the angle of two tents is led out.** Easing it into the next cell did not help, the tents pushed it back in the same step; some stood there for half a minute. It is led from cell to cell until it is out (`u.lead`). Also right for sieges and for the old ground.
+160. **An archer needs a bank, not a ford.** Whoever shoots stays on his own side of the water; only when nobody is in reach does he cross. Otherwise the bows stood in the water, slow and hit harder.
+161. **The camera opens on one's own men.** Whoever rides out of his city stands on the right; opening camera and film are mirrored for him.
+162. **Before the battle: one picture of this very ground, three details, at most six words each.** The pictures are taken by the running scene, so they can never show another place. If the sheet is too high for the screen, the picture gives way, never the button.
+163. **The land round a city changes nothing in a siege.** Trees keep their places and only change their kind; crops can be walked through; water, farms and boats lie beyond the edge of the field. So the balance of sieges cannot move with the place. *Check:* `G.L.h` is never below zero inside the field.
+164. **Snow is a colour, not a thing.** Ground, trees and roofs change their colour in the shader or use the snowy sheet of the same size; no extra triangle, no falling flakes.

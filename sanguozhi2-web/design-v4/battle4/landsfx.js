@@ -25,8 +25,8 @@
 
   // ================================================================ under the pointer ==
   const HIDE = 'Men on foot who stand here are hidden, and strike much harder when they break out. ', TIP = {
-    1: [['Wood', '树林'], [HIDE + 'No ground for riders', '步卒立于林中可隐蔽，突袭时伤害大增；骑兵难行']], 2: [['High ground', '高处'], ['From above blows hit harder', '居高临下，攻势更猛']], 3: [['Shallow water', '浅水'], ['Whoever wades is slow and is hit harder', '涉水者行动迟缓，更易受创']],
-    5: [['Soft sand', '软沙'], ['Slow going, worst for riders', '行动迟缓，骑兵尤甚']], 6: [['Reeds', '芦苇'], [HIDE + 'No ground for riders', '步卒立于其中可隐蔽，突袭时伤害大增；骑兵难行']], 7: [['Mud', '泥地'], ['Slow going, worst for riders', '行动迟缓，骑兵尤甚']], 8: [['Open ground', '旷野'], ['Riders are faster here and charge harder', '骑兵在此更快，冲锋更猛']]
+    1: [['Wood', '树林'], [HIDE + 'Riders are slow here and strike weakly', '步卒立于林中可隐蔽，突袭时伤害大增；骑兵迟缓而无力']], 2: [['High ground', '高处'], ['From above blows hit harder. Too steep for riders to charge well', '居高临下，攻势更猛；坡陡，骑兵冲锋无力']], 3: [['Shallow water', '浅水'], ['Whoever wades is slow and is hit harder', '涉水者行动迟缓，更易受创']],
+    5: [['Soft sand', '软沙'], ['Slow going, worst for riders', '行动迟缓，骑兵尤甚']], 6: [['Reeds', '芦苇'], [HIDE + 'Riders are slow here and strike weakly', '步卒立于其中可隐蔽，突袭时伤害大增；骑兵迟缓而无力']], 7: [['Mud', '泥地'], ['Slow going, worst for riders', '行动迟缓，骑兵尤甚']], 8: [['Open ground', '旷野'], ['Riders are faster here and charge harder', '骑兵在此更快，冲锋更猛']]
   }, DEEP = [['Deep water', '深水'], ['Nobody gets through. Arrows fly across', '人马不能通过，箭矢可越']], ROCK = [['Rock', '山岩'], ['No way over it', '无路可越']], PADDY = [['Paddy', '水田'], TIP[7][1]];
   RT.soilTip = (x, z, k) => (F.crag && F.crag(x, z) > 0.6 ? ROCK : k === 3 && F.wet(x, z) > 0.55 ? DEEP : k === 7 && F.k === 'fields' ? PADDY : k === 2 && F.rise(x, z) < 0.35 ? null : TIP[k] || null);
 
