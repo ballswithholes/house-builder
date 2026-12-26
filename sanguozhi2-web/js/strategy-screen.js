@@ -849,6 +849,7 @@
       return r >= 0 ? gens[r] : null;
     }
     available(c) { return G().officersIn(c).filter(g => !g.moved); }
+    hands(c) { return SG.Growth && SG.Growth.on && SG.Growth.on() ? this.available(c) : G().officersIn(c); }   // 治世：差事只能交给还空着的人
     // 武将汇报：以该武将的头像说话，文中提到的其他武将带小头像。cmd：指令名（姓名下的小字）；opts：{ mood }
     report(who, text, cmd, opts) {
       opts = opts || {};
@@ -1007,7 +1008,7 @@
       const C = SG.Commands;
       const target = await this.pickGeneral('登用哪位在野人才？', G().freeFoundIn(c.id), g => `武${g.war} 智${g.intel} 政${g.pol}`);
       if (!target) return;
-      const who = await this.pickGeneral('派谁前去？', G().officersIn(c), g => `智力 ${g.intel}　成功率约 ${pct(C.hireChance(target, g, G().player))}`);
+      const who = await this.pickGeneral('派谁前去？', this.hands(c), g => `智力 ${g.intel}　成功率约 ${pct(C.hireChance(target, g, G().player))}`);
       if (!who) return;
       // 第四版：许以官职（此刻能授给他的最高官职，登用成功率 +5 pp × 品阶）
       let promise = false;

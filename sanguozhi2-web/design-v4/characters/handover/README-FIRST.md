@@ -5,6 +5,8 @@ This folder has everything needed to paint the remaining characters in the same 
 - **1,217 people** are still to paint.
 - **31 finished pictures** should be painted again with your four points: bigger weapons, more directions, more poses, closer to Guan Yu. These are the 26 samples and five early test pictures (Cao Cao, Dian Wei, Zhang Liao, Xiahou Dun, Sima Yi).
 
+> **On GitHub this folder holds the texts, lists and tools only.** The reference pictures (`1-put-in-project/REF-01 … REF-09`, `3-more-references`) come with the zip `GPT-HANDOVER.zip`.
+
 ## Set up the project (once)
 
 1. Make a new project in ChatGPT.

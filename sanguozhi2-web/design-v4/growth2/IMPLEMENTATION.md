@@ -1257,3 +1257,11 @@ The game follows this document except for the points below. Where they disagree,
 
 **Events (step 13)**
 - The 22 cards are for the player only. They use the existing event window: at most one random card a month, the same card not within three years, none during the Year of Trial. Amounts grow with the square root of the number of cities, up to four times.
+
+**Balance in the real game (step 14)**
+- `tests/growth-styles.js` plays whole campaigns on the real rules with scripted players (conqueror, trader, scholar, diplomat, mixed, idle). They take the ★ like a careful player and use the Council once a month.
+- 120 campaigns on the China map of 190 (six rulers, five styles, 20 years): conqueror 67 %, trader 79 %, scholar 50 %, diplomat 63 %, mixed 71 % won, on average in year 12–17; 2 % destroyed; 11–13 of 18 realms alive after ten years; the largest realm holds about a third of the map then. A player who only ends the month loses in five of six games.
+- Treasury limit: Σ (2,500 + 1,500 × market level) × cities^(0.65 − 1). It always has room for 1.25 × the gold of the next milestone or trial.
+- Kingly Way: 1 / 8 / 18 favours, 45 / 70 % of the votes, order 70 / 78, prestige 650 / 1,500; a ruler has a new wish with 9 % a month.
+- Very strong starts (expectation above 1.65): trade profit and the merits of the Restoration are asked by (expectation ÷ 1.65) times more again, and the Restoration asks for up to 55 % of the known cities. Without this the giants of 208–257 had won after five years; now it is 9–13.
+- The realm table of §11.7 is *All cities* in the City page. *Let the governor build* is the standing order "Build by the star" for the whole realm, not a switch per city.

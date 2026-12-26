@@ -187,6 +187,8 @@ bindPrestige | [0, 650, 1500] | prestige
 join | [200, 62, 50, 0.012] | a neighbouring city asks to join: prestige, own order, its order below, chance a month (twice for one taken by force in the last three years)
 bindStake | 4000 | the Assembly: gold
 both | [0.27, 2, 0.5] | Restoration: share of the known world's cities that follow you, milestone of one peaceful road, how much a treaty partner's city counts
+bothWide | [0.35, 0.55] | strong starts: the share asked grows by this much of what the world expects above 1, up to this most
+large | 1.65 | where the world expects more than this, trade profit and merits are asked by (expects ÷ this) times more again: large realms gather both faster
 bothMerit | [8, 14] | merits of war and of peace needed (merits are the stars of good judgement, counted by side)
 bothStake | 6000 | the Restoration: gold
 hold | [12, 15, 12, 12] | months of trial: trade, learning, kingly, restoration
