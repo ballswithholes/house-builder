@@ -32,7 +32,7 @@
       case 'smith': return B.smith * V.set * .3 + B.smithCost * 50;
       case 'camp': return B.camp * (i.wood * B.wood * 1.6 + i.ore * B.ore * 3) * .7;
       case 'wall': return V.def * 7 * (1 + fear) + (c.gr.call === 'stronghold' ? B.pass / 1.5 : 0);
-      case 'port': return B.port + V.merch * (N.trade.load[2] * val * .1 + (Gr.level(c, 'port') === 1 ? 14 : 3));
+      case 'port': return B.port + V.merch * (N.trade.load[2] * val * .1 + (Gr.level(c, 'port') === 1 ? 14 : 3)) + (SG.Trade && SG.Trade.sea && SG.Trade.sea.port(c) ? V.merch * (Gr.level(c, 'port') === 1 ? 5 : 2) : 0);
       default: return 0;
     }
   };

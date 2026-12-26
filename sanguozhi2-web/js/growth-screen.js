@@ -25,11 +25,11 @@
     o = o || {}; if (!Gr.on()) { SG.UI.toast('本局没有开启治世。'); return Promise.resolve(); }
     if (tab) S.tab = tab; if (o.gen !== undefined) { S.gen = o.gen; const x = G().generals[o.gen]; if (x && o.city === undefined) o.city = x.city; }
     if (o.city !== undefined) S.city = o.city; if (!cityNow()) { const sel = SG.Shell && SG.Shell._city >= 0 ? G().cities[SG.Shell._city] : null, r = G().ruler(G().player); S.city = sel && sel.owner === G().player ? sel.id : r ? r.city : (mine()[0] || {}).id; }
-    if (o.realm !== undefined) S.realm = o.realm; for (const k of ['road', 'test', 'boon', 'join']) if (o[k]) S[k] = o[k]; if (o.build) S.build = o.build; if (o.job) S.job = o.job; if (o.mat) S.mat = o.mat; if (o.from !== undefined) { S.from = o.from; S.tr = null; S.rum = 0; }
+    if (o.realm !== undefined) S.realm = o.realm; for (const k of ['road', 'test', 'boon', 'join']) if (o[k]) S[k] = o[k]; if (o.build) S.build = o.build; if (o.job) S.job = o.job; if (o.mat) S.mat = o.mat; if (o.from !== undefined) { S.from = o.from; S.tr = null; S.rum = 0; } if (o.hv !== undefined) S.hv = o.hv; if (o.rum !== undefined) { S.rum = o.rum; S.tr = null; }
     if (S.win && !S.win.closed) { S.win.tabs.set(S.tab, true); draw(); return S.done; }
     if (!mine().length) return Promise.resolve();
     let end; S.done = new Promise(r => { end = r; });
-    S.win = SG.UI.window('growth', { title: '治世', className: 'sg-gr', width: 1240, height: 760, tabs: Screen.tabs.map(t => ({ id: t.id, icon: t.icon, label: t.label })), tabValue: S.tab, onTab: id => { S.tab = id; draw(); }, onClose: () => { S.win = null; end(); } });
+    S.win = SG.UI.window('growth', { title: '治世', className: 'sg-gr', width: '77.5rem', height: '47.5rem', tabs: Screen.tabs.map(t => ({ id: t.id, icon: t.icon, label: t.label })), tabValue: S.tab, onTab: id => { S.tab = id; draw(); }, onClose: () => { S.win = null; end(); } });
     S.win.onKey = (k, e) => { const t = Screen.tabs.find(x => x.id === S.tab); if (t && t.key && t.key(k, S, e)) return true; if (k === 'PageDown' || k === 'PageUp') { const l = mine(), i = l.indexOf(cityNow()); S.city = l[(i + (k === 'PageDown' ? 1 : -1) + l.length) % l.length].id; S.build = S.call = null; draw(); return true; } return false; };
     draw(); return S.done;
   };

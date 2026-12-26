@@ -167,7 +167,7 @@
       case 'smith': add('gr.forge', n => r1((B.smithBase + B.smith * d(n) * k) * Y), '工'); break;
       case 'camp': { const i = Gr.info(c); add('gr.wood', n => r1(i.wood * B.wood * (1 + B.camp * d(n) * k)), '月'); add('gr.ore', n => r1(i.ore * B.ore * (1 + B.camp * d(n) * k)), '月'); break; }
       case 'wall': add('shield', n => Math.round(baseDef(c) * (1 + B.wall * d(n) * (.5 + k / 2))), '城防'); if (c.gr.call === 'stronghold') add('gold', n => Math.round(B.pass * d(n) * k / N.fit.calling), '月'); break;
-      case 'port': add('gold', n => Math.round(B.port * d(n) * k), '月'); if (L === N.trade.slots[2]) o.push({ icon: 'gr.ship', from: slots(c), to: slots(c) + 1, u: '商队' }); break;
+      case 'port': add('gold', n => Math.round(B.port * d(n) * k), '月'); if (L === N.trade.slots[2]) o.push({ icon: 'gr.ship', from: slots(c), to: slots(c) + 1, u: '商队' }); { const S = SG.Trade && SG.Trade.sea; if (S && S.port(c)) { const h = S.holds(c, L); if (h[1] > h[0]) o.push({ icon: 'gr.g.ware', from: h[0], to: h[1], u: '一船' }); } } break;
       case 'house': add('gr.house', n => B.room[0] + B.room[1] * d(n), '余地'); add('gold', n => Math.round(base * B.house * d(n) * Y), '月'); break;
     }
     return o;

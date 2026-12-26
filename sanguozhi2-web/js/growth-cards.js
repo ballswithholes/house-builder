@@ -25,7 +25,7 @@
     const g = G(), cs = g.citiesOf(f).filter(c => c.gr), any = () => k.pick(cs), at = (b, n) => { const c = top(f, b); return c && Gr.level(c, b) >= n ? c : null; };
     switch (need) {
       case undefined: return any();
-      case 'van': { const v = T.vans(f).filter(y => y.out && g.cities[y.b].owner >= 0 && g.cities[y.b].owner !== f && g.ruler(g.cities[y.b].owner))[0]; if (!v) return null; x.van = v.id; x.q = g.cities[v.b]; x.t = x.q.owner; return g.cities[v.a].owner === f ? g.cities[v.a] : any(); }
+      case 'van': { const v = T.vans(f).filter(y => y.out && !y.w && g.cities[y.b].owner >= 0 && g.cities[y.b].owner !== f && g.ruler(g.cities[y.b].owner))[0]; if (!v) return null; x.van = v.id; x.q = g.cities[v.b]; x.t = x.q.owner; return g.cities[v.a].owner === f ? g.cities[v.a] : any(); }
       case 'acad2': return at('acad', 2); case 'smith2': return at('smith', 2); case 'smith3': return at('smith', 3); case 'port2': return at('port', 2); case 'camp2': return at('camp', 2); case 'market2': return at('market', 2); case 'house3': return at('house', 3);
       case 'plagueNear': { const l = []; for (const o of near(f)) for (const c of g.citiesOf(o)) if (c.eng && c.eng.cd && c.eng.cd.plague !== undefined && g.monthIndex - c.eng.cd.plague < 6) l.push(c); if (!l.length) return null; x.q = k.pick(l); x.t = x.q.owner; return any(); }
       case 'river': { const l = cs.filter(c => Gr.riverNext && Gr.riverNext(c).length); return l.length ? k.pick(l) : null; }
