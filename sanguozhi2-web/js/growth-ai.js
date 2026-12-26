@@ -58,7 +58,7 @@
   AI.star = function (c) { if (c.gr.site) return null; const S = Gr.fac(c.owner).goal ? Gr.styleOf(c.owner) : FACE, l = AI.options(c, S.v, AI.fear(c.owner), c.gr.call || null); return l[0] ? l[0].b : null; };
 
   // ---------------------------------------------------------------- 一国的一个月 --
-  AI.reserve = f => 150 + 8 * G().generalsOf(f).length;
+  AI.reserve = f => 150 + 8 * G().generalsOf(f).length + ((Gr.fac(f) || {}).sv || 0);   // sv：要昭告天下的国家在攒钱
   AI.month = function (f) {
     const g = G(), F = Gr.fac(f), cs = g.citiesOf(f); if (!F || !cs.length || f === g.player) return;
     const t0 = SG.now ? SG.now() : 0, S = Gr.styleOf(f), V = S.v, k = Gr.rng('ai', f), fear = AI.fear(f);

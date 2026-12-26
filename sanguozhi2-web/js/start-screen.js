@@ -81,9 +81,11 @@
 
         // 难度：五粒 + 一个词 + 一句缘由
         const pips = n => '<i class="sg-pips" style="--k:' + n + '">' + '<u></u>'.repeat(n) + '<s></s>'.repeat(5 - n) + '</i>';
+        // 治世：开局越有利，天下期望越高（大业门槛的倍数，js/growth-roads.js）
+        const expect = r => { const q = SG.GrowthData && SG.Growth && SG.Growth.enabled !== false && !(o.tutorial) ? SG.GrowthData.N.road.expect : null; return q ? '<span class="sg-start-ex">' + icon('eye', 22) + '天下期望 <b class="sg-num">×' + q[r.step - 1] + '</b></span>' : ''; };
         function rate(f) {
           const r = SG.Difficulty && SG.Difficulty.of(g, f.id);
-          return r ? '<div class="sg-start-rate" data-step="' + r.step + '">' + pips(r.step) + '<b>' + esc(r.name) + '</b><span>' + esc(r.reason) + '</span></div>' : '';
+          return r ? '<div class="sg-start-rate" data-step="' + r.step + '">' + pips(r.step) + '<b>' + esc(r.name) + '</b><span>' + esc(r.reason) + '</span>' + expect(r) + '</div>' : '';
         }
 
         function pick(f, quiet) {
@@ -96,7 +98,7 @@
             '<div class="sg-start-ct"><span>' + icon('city', 30) + '<b>' + g.cityCount(f.id) + '</b></span><span>' + icon('generals', 30) + '<b>' + g.generalsOf(f.id).length + '</b></span><span>' + icon('loyalty', 30) + '<b>' + f.virtue + '</b></span><span>' + icon('prestige', 30) + '<b>' + f.fame + '</b></span></div>' +
             rate(f) + (fi.note ? '<p class="sg-start-note">' + esc(fi.note) + '</p>' : '');
           const rt = info.querySelector('.sg-start-rate');
-          if (rt) UI().tip(rt, () => '难度：由这位君主的武将、城池、钱粮、四邻的强弱与好恶推算');
+          if (rt) UI().tip(rt, () => '难度：由这位君主的武将、城池、钱粮、四邻的强弱与好恶推算' + (rt.querySelector('.sg-start-ex') ? '<br><br><b>天下期望</b><br>开局越有利，天下期望越高：通商、文化、人情、声望的门槛都乘以这个数。' : ''));
           const ct = info.querySelector('.sg-start-ct').children, tips = ['城池', '武将', '德：越高越易登用人才', '人望：决定战场上的行动力'];
           for (let i = 0; i < 4; i++) UI().tip(ct[i], () => tips[i]);
           const nt = info.querySelector('.sg-start-note');

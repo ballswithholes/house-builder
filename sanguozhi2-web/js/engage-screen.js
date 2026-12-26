@@ -1590,6 +1590,13 @@ html.sg-short .sg-eng-vic .sg-eng-illo { min-height: 120px; }
     wangdao: { name: '王道', title: '王道既成', icon: 'singing-scroll', C: CAT.people, text: '不恃兵威而天下归心：四境晏然，百姓安乐，诸侯遣使来朝，共尊{ruler}为天下之主。' },
     tianming: { name: '天命', title: '天命所归', icon: 'yellow-edict', C: CAT.court, text: '玉玺在握，旧都在手，德望并隆。汉帝筑坛禅位，{ruler}受命于天，改元称制。' },
     wanguo: { name: '万国来朝', title: '万国来朝', icon: 'camel-bale', C: CAT.offer, text: '驼铃与海舶络绎于途，四方之国皆与{faction}有约。万国衣冠会于一堂，共奉{ruler}为盟主。' },
+    'road.arms': { name: '一统', title: '一统天下', icon: 'raised-spears', C: CAT.court, text: '天下三分，{faction}已有其二。余者望风而降，四海之内，再无二主。' },
+    'road.trade': { name: '富甲天下', title: '富甲天下', icon: 'camel-bale', C: CAT.offer, text: '驼铃帆影不绝于道，四方之货汇于{faction}。百姓丰足，诸侯仰给，天下的财路都从{ruler}手中过。' },
+    'road.learn': { name: '文治之世', title: '文治之世', icon: 'singing-scroll', C: CAT.people, text: '学宫弦歌不辍，技艺日新。后人说起这一代，都称它是{ruler}的文治之世。' },
+    'road.bind': { name: '王道', title: '王道既成', icon: 'two-seals', C: CAT.people, text: '不恃兵威而天下归心：四境晏然，诸侯会盟，共推{ruler}为天下之主。' },
+    'road.both': { name: '中兴', title: '中兴之业', icon: 'yellow-edict', C: CAT.court, text: '武能定乱，文能安邦。乱世将尽，天下人都说：{ruler}中兴了这片山河。' },
+    'road.heaven': { name: '天命', title: '天命所归', icon: 'yellow-edict', C: CAT.court, text: '玉玺在握，旧都在手，德望并隆。汉帝筑坛禅位，{ruler}受命于天，改元称制。' },
+    'road.tribute': { name: '万国来朝', title: '万国来朝', icon: 'camel-bale', C: CAT.offer, text: '驼铃与海舶络绎于途，四方之国皆与{faction}有约。万国衣冠会于一堂，共奉{ruler}为盟主。' },
     scoreGame: { name: '三十年之约', title: '三十年之约', icon: 'scroll-map', C: CAT.society, text: '三十年期满，史官论定功过。' },
   };
   function condRows(kind, v) {
@@ -1638,11 +1645,11 @@ html.sg-short .sg-eng-vic .sg-eng-illo { min-height: 120px; }
     return '<svg class="sg-eng-spark" viewBox="0 0 ' + w + ' ' + hh + '" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke="var(--zhu)" stroke-width="2" stroke-linejoin="round"/></svg>';
   }
   function hall(tab, o) {
-    o = o || {};
+    o = o || {}; if (tab === 'victory' && live() && SG.Roads && SG.Roads.on() && SG.GrowthScreen) return SG.GrowthScreen.open('roads');
     ensureCss(); ensureIcons();
     return new Promise(resolve => {
       const inGame = live() && !o.fromTitle;
-      const tabs = inGame ? [{ id: 'feats', label: '功业', icon: 'level' }, { id: 'board', label: '天下榜', icon: 'prestige' }, { id: 'review', label: '年鉴', icon: 'calendar' }, { id: 'codex', label: '图鉴', icon: 'dossier' }, { id: 'victory', label: '胜利之路', icon: 'trophy' }]
+      const tabs = inGame ? [{ id: 'feats', label: '功业', icon: 'level' }, { id: 'board', label: '天下榜', icon: 'prestige' }, { id: 'review', label: '年鉴', icon: 'calendar' }, { id: 'codex', label: '图鉴', icon: 'dossier' }].concat(SG.Roads && SG.Roads.on() ? [] : [{ id: 'victory', label: '胜利之路', icon: 'trophy' }])   // 治世：大业在治世窗口里（js/growth-roads-ui.js）
         : [{ id: 'feats', label: '功业', icon: 'level' }, { id: 'codex', label: '图鉴', icon: 'dossier' }];
       if (!tabs.some(t => t.id === tab)) tab = 'feats';
       const win = UI().window('engage-hall', { title: '功业堂', seal: '功', info: '', width: 'min(1160px, calc(100vw - 16px))', height: 'min(740px, calc(100vh - 16px))', className: 'sg-eng sg-eng-hall', tabs, tabValue: tab, onTab: t => draw(t), onClose: () => resolve() });

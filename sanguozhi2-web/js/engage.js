@@ -2464,6 +2464,7 @@
     };
     const wc = wangdaoConds(f);
     for (const k of Object.keys(wc)) if (wc[k] && v['first:' + k] === undefined) v['first:' + k] = g.monthIndex - s.start;
+    if (SG.Roads && SG.Roads.on()) return;   // 治世：这几条路都要经过天下大考（js/growth-roads.js）
     run('wangdao', wc);
     if (china(g)) run('tianming', tianmingConds(f));
     if (g.scenario === 'world') run('wanguo', wanguoConds(f));

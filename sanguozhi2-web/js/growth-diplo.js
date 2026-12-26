@@ -132,8 +132,8 @@
   // 谁会来助守 c 城：[{ f, n, fav }]
   Dp.aid = function (d, c, not) {
     const g = G(); if (!on() || d < 0) return []; const own = g.troopsIn(c), out = [];
-    for (const o of g.factions) { const t = o.id; if (!o.alive || t === d || t === not || t === g.player || !(g.allied(t, d) || E().pactOf(t, d, 'marriage') || E().pactOf(t, d, 'protect')) || rel(t, d) <= 45 || (not >= 0 && g.allied(t, not))) continue; if (!g.citiesOf(t).some(y => T.hops(y.id, c.id) <= 4)) continue; const fav = Dp.favour(d, t) > 0 ? 1 : 0, n = sum(g.generalsOf(t), x => x.troops) * W.aid[0] * (1 + (fav ? W.favourAid : 0)); if (n >= 100) out.push({ f: t, n: Math.round(n), fav }); }
-    out.sort((a, b) => b.n - a.n).splice(W.aid[2]); const all = sum(out, x => x.n), top = own * W.aid[4]; if (all > top) for (const x of out) x.n = Math.round(x.n * top / all); return out.filter(x => x.n >= 50);
+    for (const o of g.factions) { const t = o.id; const lg = !!SG.Roads && SG.Roads.league(d).includes(t); if (!o.alive || t === d || t === not || t === g.player || !(lg || g.allied(t, d) || E().pactOf(t, d, 'marriage') || E().pactOf(t, d, 'protect')) || rel(t, d) <= 45 || (not >= 0 && g.allied(t, not))) continue; if (!g.citiesOf(t).some(y => T.hops(y.id, c.id) <= 4)) continue; const fav = Dp.favour(d, t) > 0 ? 1 : 0, n = sum(g.generalsOf(t), x => x.troops) * W.aid[lg ? 1 : 0] * (1 + (fav ? W.favourAid : 0)); if (n >= 100) out.push({ f: t, n: Math.round(n), fav, lg }); }
+    out.sort((a, b) => b.n - a.n).splice(W.aid[out.some(x => x.lg) ? 3 : 2]); const all = sum(out, x => x.n), top = own * W.aid[4]; if (all > top) for (const x of out) x.n = Math.round(x.n * top / all); return out.filter(x => x.n >= 50);
   };
   let aid = null;
   function join(s) {

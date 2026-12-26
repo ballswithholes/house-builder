@@ -25,7 +25,7 @@
     o = o || {}; if (!Gr.on()) { SG.UI.toast('本局没有开启治世。'); return Promise.resolve(); }
     if (tab) S.tab = tab; if (o.gen !== undefined) { S.gen = o.gen; const x = G().generals[o.gen]; if (x && o.city === undefined) o.city = x.city; }
     if (o.city !== undefined) S.city = o.city; if (!cityNow()) { const sel = SG.Shell && SG.Shell._city >= 0 ? G().cities[SG.Shell._city] : null, r = G().ruler(G().player); S.city = sel && sel.owner === G().player ? sel.id : r ? r.city : (mine()[0] || {}).id; }
-    if (o.realm !== undefined) S.realm = o.realm; if (o.build) S.build = o.build; if (o.job) S.job = o.job; if (o.mat) S.mat = o.mat; if (o.from !== undefined) { S.from = o.from; S.tr = null; S.rum = 0; }
+    if (o.realm !== undefined) S.realm = o.realm; for (const k of ['road', 'test', 'boon', 'join']) if (o[k]) S[k] = o[k]; if (o.build) S.build = o.build; if (o.job) S.job = o.job; if (o.mat) S.mat = o.mat; if (o.from !== undefined) { S.from = o.from; S.tr = null; S.rum = 0; }
     if (S.win && !S.win.closed) { S.win.tabs.set(S.tab, true); draw(); return S.done; }
     if (!mine().length) return Promise.resolve();
     let end; S.done = new Promise(r => { end = r; });
@@ -34,9 +34,11 @@
     draw(); return S.done;
   };
   Screen.close = () => { if (S.win) S.win.close(); };
+  // 树大招风：富过四邻又守备空虚，就有眼睛盯着（安稳时不显示）
+  function envy(f) { const Rd = SG.Roads, v = Rd && Rd.on() ? Rd.envy(f) : null; if (!v || v.p < .03) return ''; const hot = v.p >= .06; return '<span class="gr-chip gr-envy' + (hot ? ' is-bad' : '') + '"' + SG.UI.tipAttr('<b>' + (hot ? '很多人盯着你的钱' : '有人留意你的富庶') + '</b><br>每月 ' + Math.round(v.p * 100) + '% 会遭盗匪夜劫。多驻兵、修城墙，盯的人就少。') + '>' + ic('eye', hot ? 30 : 26) + '</span>'; }
   function head() {
     const g = G(), f = g.player, F = Gr.fac(f), inc = Gr.income(f), idle = Gr.idle(f).length;
-    S.win.setInfo(chip('gold', n0(F.gold) + (inc ? ' <small class="' + (inc >= 0 ? 'up' : 'down') + '">' + (inc > 0 ? '+' : '') + n0(inc) + '</small>' : ''), { tip: '国库 · 每月净收入' }) + chip('food', Math.min(99, Math.round(Gr.foodMonths(f))), { u: '个月', tip: '存粮够吃多久' }) + chip('gr.know', F.know || 0, { tip: '学问' }) + chip('gr.cult', F.cult || 0, { tip: '文化' }) + (F.tre ? chip('gr.treasure', F.tre, { tip: '宝材' }) : '') + chip('generals', idle, { tip: '空闲的武将', cls: idle ? 'is-hot' : '' }));
+    S.win.setInfo(chip('gold', n0(F.gold) + (inc ? ' <small class="' + (inc >= 0 ? 'up' : 'down') + '">' + (inc > 0 ? '+' : '') + n0(inc) + '</small>' : ''), { tip: '国库 · 每月净收入' }) + envy(f) + chip('food', Math.min(99, Math.round(Gr.foodMonths(f))), { u: '个月', tip: '存粮够吃多久' }) + chip('gr.know', F.know || 0, { tip: '学问' }) + chip('gr.cult', F.cult || 0, { tip: '文化' }) + (F.tre ? chip('gr.treasure', F.tre, { tip: '宝材' }) : '') + chip('generals', idle, { tip: '空闲的武将', cls: idle ? 'is-hot' : '' }));
     for (const t of Screen.tabs) if (t.badge) S.win.tabs.setBadge(t.id, t.badge(S));
   }
   function draw() {
