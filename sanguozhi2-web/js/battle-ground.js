@@ -65,5 +65,8 @@
     const dry = +(C.dry * 0.6 + mean(v => v.sand) * 0.4).toFixed(2); return { seed: hash(p.x * 4, p.y * 4) % 997, dry, snow: C.snow, trees: C.trees, lush: C.dry < 0.2 && C.cold < 0.42 ? 1 : 0, hills: +clamp(0.3 + mean(v => Math.max(0, v.h - 0.7)) * 0.75 + mean(v => v.slope) * 2.2, 0.3, 2.6).toFixed(2), wood: +clamp(0.35 + mean(v => v.forest) * 1.5 - C.dry * 0.5, 0.12, 1.7).toFixed(2), farm: C.dry < 0.45 && mean(v => v.farm) > 0.12 ? 1 : 0, paddy: C.cold < 0.37 && C.dry < 0.24 ? 1 : 0, water };
   }
 
-  SG.BattleGround = { field, outside, read, road, clime, SAY, region };
+  // 海寇的岛：图上那一处的草木、干湿与雪
+  async function haven(v, n) { const L = await region(), C = clime(L, v.x, v.y, 1, season()); return { k: 'haven', n, seed: 1 + hash(Math.round(v.x * 4), Math.round(v.y * 4)) % 9973, trees: C.trees, dry: C.dry, snow: C.snow, wet: C.cold < 0.37 && C.dry < 0.24 ? 1 : 0, kind: 'haven' }; }
+
+  SG.BattleGround = { field, outside, haven, read, road, clime, SAY, region };
 })();

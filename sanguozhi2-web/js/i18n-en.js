@@ -1,7 +1,7 @@
 'use strict';
 /* ==========================================================================
    js/i18n-en.js — 生成文件，请勿手改（node tools/i18n-build.js；源文件在 i18n/en/，说明见 i18n/GLOSSARY.md）
-   英文界面的词典：15890 条整句、1769 个模板、1544 个名字。由 js/i18n.js 使用。
+   英文界面的词典：15910 条整句、1773 个模板、1544 个名字。由 js/i18n.js 使用。
    ========================================================================== */
 (function () {
   const W = typeof window !== 'undefined' ? window : globalThis;
@@ -15657,6 +15657,26 @@
 "出海要有像样的港口":"Going to sea needs a proper Harbor",
 "海路不通":"No way by sea",
 "这位武将走不开":"This officer cannot leave",
+"交给众将":"Leave it to them",
+"稳操胜券":"You should win",
+"旗鼓相当":"An even fight",
+"胜算不大":"Risky",
+"难以取胜":"Too few men",
+"请选出战的武将":"Choose who sails",
+"扬帆出海":"Setting sail",
+"战场打不开，改由众将自己去。":"The battle could not open, so your officers go on their own.",
+"海寇也折了元气。":"The pirates are weaker too.",
+"在岛上亲自指挥这一仗：财货多五成，武将得到战场经验，伤兵大多能带回来。":"Command the battle on the island: half as much loot again, battle experience for your officers, and most of the wounded come home.",
+"不必亲自动手，一定能剿平。":"No battle to play: they always succeed.",
+"胜算看几位武将、武力、等级与兵力。指挥得当还能更高。":"Your chance depends on how many generals sail, their war, their level and their men. Good orders raise it further.",
+"寇首":"Pirate Chief",
+"独眼":"One-Eye",
+"断桅":"Broken Mast",
+"海夜叉":"Sea Fiend",
+"老鲨":"Old Shark",
+"红巾":"Red Kerchief",
+"翻江鳄":"River Croc",
+"夜潮":"Night Tide",
 "最合用":"Best for",
 "眼下没有人用得上":"Nobody needs it now",
 "一铺一次造一件":"One piece at a time",
@@ -16577,6 +16597,8 @@
 "{0} won three titles and was granted a vajra"],
 ["{0}三度夺魁，获赐金刚杵。",
 "{0} won three titles and was granted a vajra."],
+["船上只坐得下 {0} 位武将",
+"The ships carry only {0} officers"],
 ["落败的一方部队溃散{5}。",
 "The losing side's unit is routed{5}."],
 ["{0}帐下的雇兵期满散去。",
@@ -16689,6 +16711,8 @@
 "A new calling in {0} months"],
 ["{0}入盟，从此守望相助。",
 "{0} joins your league. From now on you stand together."],
+["贼巢已破！{0}从此太平。",
+"The haven has fallen! {0} is quiet at last."],
 ["{0}视我军如囊中之物。",
 "{0} treats us as a thing in its pocket."],
 ["同阵加成合计至多 {1}",
@@ -17673,6 +17697,8 @@
 "{0}'s men are now {1}."],
 ["税与货价 +{0} %",
 "Taxes and goods +{0}%"],
+["{0}等人退回{1}。",
+"{0} and the others are back in {1}."],
 ["· {0} 原地格挡",
 "· {0} Block in place"],
 ["一城民心 ≥ {0}",
@@ -17891,6 +17917,8 @@
 "{0} earned from trade"],
 ["各项所得 {0}",
 "All income {0}"],
+["至少带兵 {0}",
+"Bring at least {0} men"],
 ["驻城武将 {0}",
 "Officers {0}"],
 ["{0}举州归附",

@@ -7,7 +7,7 @@
    ========================================================================== */
 (function () {
   const RT = window.RT, BP = window.BP, L = BP.L, F = RT.FLD, H = RT.Hud.prototype, $ = (q, e) => (e || document).querySelector(q), el = (h, c) => { const d = document.createElement('div'); d.innerHTML = h; const e = d.firstElementChild; if (c) c.append(e); return e; }, SC = RT.SCENES.field, cap = t => t[0].toUpperCase() + t.slice(1);
-  const Q = k => BP.query.get(k); if (Q('land') && RT.LANDS[Q('land')]) { RT.scene = 'field'; RT.me = 0; RT.terrain({ k: Q('land'), seed: +(Q('seed') || 1), dry: +(Q('dry') || (Q('land') === 'desert' ? 0.8 : 0)), snow: +(Q('snow') || 0), wet: +(Q('wet') || 1), lake: +(Q('lake') || 0), yurts: +(Q('yurts') || 0), trees: (Q('trees') || '0,1,2,9').split(',').map(Number) }); }
+  const Q = k => BP.query.get(k); if (Q('land') && RT.LANDS[Q('land')]) { RT.scene = 'field'; RT.me = 0; RT.terrain({ k: Q('land'), seed: +(Q('seed') || 1), dry: +(Q('dry') || (Q('land') === 'desert' ? 0.8 : 0)), snow: +(Q('snow') || 0), wet: +(Q('wet') || 1), lake: +(Q('lake') || 0), yurts: +(Q('yurts') || 0), n: +(Q('n') || 3), trees: (Q('trees') || '0,1,2,9').split(',').map(Number) }); }
   if (Q('out')) try { RT.outside = JSON.parse(Q('out')); } catch (e) { /* ?scene=storm&out={"dry":0.8,"trees":[10,19],"hills":2,"water":"river"}: the land round the city */ }
 
   // ================================================================ names ==

@@ -71,18 +71,21 @@
     let set = 'c', level = 2; try { const CL = SG.CityLayout, x = CL.ctxFor(g, c, { coastal: false, river: false }); set = SG.PaintCityView.setOf(x); level = clamp(CL.cityLevel(CL.stages(x)), 1, 4); } catch (e) { /* 汉式城池 */ }
     const at = sum(s.atk, x => x.troops), days = s.atkFood / Math.max(1, at / SG.Balance.BattleFoodPerTroops), side = f => (f >= 0 ? Object.assign(names(g.factions[f].name), { sign: SG.PaintMap && SG.PaintMap.charOf ? SG.PaintMap.charOf(g.factions[f], g) : g.factions[f].name[0] }) : { zh: '守军', en: 'The garrison', sign: '' });
     // 在哪里打：野战取两城之间那条路上的地形，攻守城取城外四野（js/battle-ground.js）；取不到就用寻常的地形
-    let land = null, place = null; if (SG.BattleGround) try { land = await Promise.race([s.open ? SG.BattleGround.field(s) : SG.BattleGround.outside(c), new Promise(r => setTimeout(r, 6000, null))]); if (land && s.open) { const [a, b] = land.place.map(names); place = b ? { zh: `${a.zh}与${b.zh}之间`, en: `Between ${a.en} and ${b.en}` } : { zh: `${a.zh}城外`, en: `Outside ${a.en}` }; } } catch (e) { console.warn(e); land = null; }
+    let land = null, place = null; if (s.haven) { try { land = SG.BattleGround ? await SG.BattleGround.haven(s.haven, s.level) : null; } catch (e) { console.warn(e); } if (!land) land = { k: 'haven', n: s.level, seed: 7, trees: [0, 1, 2, 9], dry: 0.1, snow: 0 }; place = names(s.haven.name); } else if (SG.BattleGround) try { land = await Promise.race([s.open ? SG.BattleGround.field(s) : SG.BattleGround.outside(c), new Promise(r => setTimeout(r, 6000, null))]); if (land && s.open) { const [a, b] = land.place.map(names); place = b ? { zh: `${a.zh}与${b.zh}之间`, en: `Between ${a.en} and ${b.en}` } : { zh: `${a.zh}城外`, en: `Outside ${a.en}` }; } } catch (e) { console.warn(e); land = null; }
     return { no: 1, scene: s.open ? 'field' : me === 1 ? 'defend' : 'storm', land, place, me, men, set, level, season: ((g.month - 1) / 3 | 0) % 4, city: Object.assign(names(c.name), { def: SG.cityDefense(c) }), sides: [side(s.attacker), side(s.defender)], gens, food: Math.round(days * DAY), how: !BattleRT.seen() };
   }
 
   // -------------------------------------------------------------- 回信：谁还剩什么 --
   // 倒下的人不都是死了：胜者收拾战场，三成半的伤兵归队；败者只有一成半
   const medic = x => { try { return SG.Gear.battle.heal(x) || 0; } catch (e) { return 0; } };   // 良医良药（青囊书、盖伦 …）：战后多救回一些
+  // 伤兵归队 share 成；所得经验与战报里选好的技能写回这个人 → [原来的等级, 所得]
+  const back = (x, q, share) => { const had = x.troops, left = clamp(Math.round(q.troops) || 0, 0, had); x.troops = left + Math.round((had - left) * Math.min(0.75, share + medic(x))); if (x.troops < 40) x.troops = 0; };
+  const grow = (x, q, won) => { const P = SG.Progress; if (P.note) P.note(x, won, q.gens | 0, q.duels | 0); const from = x.level | 0, r = P.earn ? P.earn(x, q.pay | 0) : P.gain(x, q.pay | 0, 'battle'); if (P.learnRanks && q.r && x.faction === G().player) P.learnRanks(x, q.r); return [from, r]; };
   function settle(s, o) {
     const g = G(), P = SG.Progress, by = new Map(o.gens.map(q => [q.uid, q])), win = o.win === 0 ? 0 : 1; s.attackerWon = win === 0; s.progress = []; s.progressDone = true; const at0 = sum(s.atk, x => x.troops);
     [s.atk, s.def].forEach((L, side) => L.forEach(x => {
-      const q = by.get(x.id); if (!q || q.away) return; const had = x.troops, won = side === win, left = clamp(Math.round(q.troops) || 0, 0, had); x.troops = left + Math.round((had - left) * Math.min(0.75, (won ? 0.35 : s.open && side === 0 ? 0.05 : 0.15) + medic(x))); if (x.troops < 40) x.troops = 0; if (q.down || x.troops <= 0) { s.routed.add(x.id); if (q.by !== undefined && g.generals[q.by]) (s.routedBy || (s.routedBy = {}))[x.id] = q.by; }
-      if (!P) return; if (P.note) P.note(x, won, q.gens | 0, q.duels | 0); const from = x.level | 0, r = P.earn ? P.earn(x, q.pay | 0) : P.gain(x, q.pay | 0, 'battle'); if (P.learnRanks && q.r && x.faction === g.player) P.learnRanks(x, q.r); s.progress.push({ gen: x, side, won, exp: r ? r.exp : 0, from, to: x.level | 0, learned: [], shown: x.faction === g.player ? 1 : 0 });
+      const q = by.get(x.id); if (!q || q.away) return; const won = side === win; back(x, q, won ? 0.35 : s.open && side === 0 ? 0.05 : 0.15); if (q.down || x.troops <= 0) { s.routed.add(x.id); if (q.by !== undefined && g.generals[q.by]) (s.routedBy || (s.routedBy = {}))[x.id] = q.by; }
+      if (!P) return; const [from, r] = grow(x, q, won); s.progress.push({ gen: x, side, won, exp: r ? r.exp : 0, from, to: x.level | 0, learned: [], shown: x.faction === g.player ? 1 : 0 });
     }));
     // 吃掉的军粮：按打了多久
     s.atkFood = Math.max(0, s.atkFood - Math.ceil(at0 / SG.Balance.BattleFoodPerTroops * (o.t / DAY))); s.summary = `${g.factions[s.attacker].name}军${s.attackerWon ? '攻陷了' : '未能攻下'}${s.target.name}！`; s.realtime = o; try { if (SG.Events) SG.Events.emit('conquest.resolved', s); } catch (e) { console.error(e); } return s;
@@ -116,11 +119,23 @@
     warm() { if (this.on) try { open(); } catch (e) { /* 到时再开 */ } }, cool() { if (box && !box.say) shut(); },
     // 上场打一回：tweak 可以改信。返回战场的回信
     async stage(s, playerSide, tweak) {
-      const S = SG.Sfx, html = document.documentElement, was = S ? S.musicOn : false; const L = await letter(s, playerSide); if (tweak) tweak(L); const late1 = letter.late, b = open(); html.classList.add('sg-in-battle'); void b.el.offsetWidth; b.el.classList.add('is-on'); if (SG.Game) SG.Game.hold = 1; if (S && was) S.setMusic(false);
+      const S = SG.Sfx, html = document.documentElement, was = S ? S.musicOn : false; const L = await letter(s, playerSide); if (tweak) await tweak(L); const late1 = letter.late, b = open(); html.classList.add('sg-in-battle'); void b.el.offsetWidth; b.el.classList.add('is-on'); if (SG.Game) SG.Game.hold = 1; if (S && was) S.setMusic(false);
       let o; try { const going = fight(L); if (late1) late1.then(F => { if (box === b) (b.ready || Promise.resolve()).then(() => b.f.contentWindow && b.f.contentWindow.postMessage({ sgFaces: F }, '*')); }).catch(() => 0); o = await going; try { localStorage.setItem('sg-rt-seen', '1'); } catch (e) { /* 无存储 */ } } finally { if (SG.Game) SG.Game.hold = 0; html.classList.remove('sg-in-battle'); if (S && was) S.setMusic(true); window.focus(); }
       return o;
     },
     async run(s, playerSide) { return settle(s, await this.stage(s, playerSide)); },
+    // 出海破贼巢：k 哪一处，a 从哪座港，L 哪几位（js/growth-haven.js）。胜者伤兵抬回船上，六成归队；败者一成半。贼寇不是局中人，什么也不写回。打不开时抛错，由调用者改作交给众将
+    HOME: [0.6, 0.15],
+    async haven(k, a, L) {
+      const Sea = SG.Sea, f = G().player, v = Sea.haven(k), B = Sea.band(k), foe = new Map(B.map(x => [x.id, x.foe])), s = { atk: L, def: B, open: true, attacker: f, defender: -1, target: a, atkFood: 1e6, haven: v, level: v.n };
+      const o = await this.stage(s, 0, m => { m.food = 1e4; m.city = Object.assign(names(v.name), { def: 0 }); m.sides[1] = { zh: '海寇', en: 'Pirates', sign: '寇' }; for (const q of m.gens) { const e = foe.get(q.uid); if (e) Object.assign(q, { look: e.look, war: e.war, intel: e.intel, troop: e.troop, troops: e.troops, k: e.k, a: e.a, d: e.d, xp: e.xp, r: e.r, late: e.late, lead: e.lead, ruler: false, fill: true, learn: 1, relics: [], st: undefined, kit: '' }); } });
+      return this.landed(k, a, L, B, o);
+    },
+    landed(k, a, L, B, o) {
+      const by = new Map(o.gens.map(q => [q.uid, q])), win = o.win === 0, had = sum(L, x => x.troops), all = sum(B, x => x.troops), left = sum(B, x => { const q = by.get(x.id); return !q || q.away ? x.troops : clamp(q.troops | 0, 0, x.troops); }), up = [];
+      for (const x of L) { const q = by.get(x.id); if (!q || q.away) continue; back(x, q, this.HOME[win ? 0 : 1]); if (SG.Progress) { const [from] = grow(x, q, win); if ((x.level | 0) > from) up.push(x); } }
+      return Object.assign(SG.Sea.stormed(G().player, k, a, L, { win, killed: 1 - left / Math.max(1, all), freed: o.freed }), { lost: had - sum(L, x => x.troops), freed: !!o.freed, quit: o.why === 'quit', up });
+    },
     // 大阅：自家的将军分两队比试，人人同样的六名军士；不死人、不损兵，什么也不写回（js/growth-exp.js 记经验）
     async review(T, c) {
       const f = G().player, mk = L => L.map(x => Object.assign(Object.create(x), { troops: 3000, training: 80 })), s = { atk: mk(T[0]), def: mk(T[1]), open: true, attacker: f, defender: f, target: c, atkFood: 1e6, review: 1 };

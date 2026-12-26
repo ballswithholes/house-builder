@@ -27,7 +27,7 @@
     hunt: [.05, .055], cap: .55, guard: [1, .55, .45], pilot: .06,        // 遇袭的机会 = (a + b × 声势) × 船 × 护送 × 领航
     fight: [.3, .55, .36, 150, .06], prize: [60, 40], pay: [.2, .05],      // 迎战的成算：无护送 / 护兵 / 武将底数 + (武 − 60) / 150；每级声势 −；缴获 = a + b × 声势；买路 = 货价的 a + b × 声势
     start: [1.1, 2.7], grow: .035, fed: [.18, .3, .3], top: 5, calm: 30, // 开局的声势 · 每月坐大（越大越慢）· 弃货、交钱、战败各添多少 · 平定后几个月不起
-    men: [2000, 2000], loss: .025, loot: [60, 50], toll: [40, 30, 12],     // 剿：要多少兵、折多少、起出多少金；买路钱（一年）
+    men: [2000, 2000], loss: .025, lossMe: .10, loot: [60, 50], toll: [40, 30, 12],     // 剿：要多少兵、折多少、起出多少金；买路钱（一年）
   };
   // 贼巢。人名只写史书上有的，till 之后的年份不再提他
   const HAVEN = {
@@ -192,18 +192,27 @@
   Sea.need = n => Z.men[0] + Z.men[1] * n;
   Sea.reach = function (a, k) { build(); const ka = key(a), p = net.d.havens[k]; if (!ka || !p) return 1e9; const s = from(ka); let e = 1e9; for (const u in s.len) { const q = net.lead[u][0], d = s.len[u] + Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < e && Math.hypot(q[0] - p[0], q[1] - p[1]) < 60) e = d; } return e; };
   // 从哪座港、派哪几位：人越少越好 → { a, gens, men, need } 或 null
+  // 港中闲着、有兵、能上船的人：兵多的在前
+  Sea.idle = (f, a) => { const g = G(); return g.generalsOf(f).filter(x => !x.dead && !x.moved && x.city === a.id && x.troops >= 800 && !(x.away && x.away.until > g.monthIndex) && !(x.injury && x.injury.away && x.injury.until > g.monthIndex)).sort((x, y) => y.troops - x.troops || y.war - x.war); };
   Sea.party = function (f, k) {
     const n = Sea.level(k), need = Sea.need(n), g = G(); let e = null; if (!n) return null;
-    for (const a of g.citiesOf(f)) { if (!Sea.port(a) || Gr.level(a, 'port') < 2 || Sea.reach(a.id, k) > Z.near) continue; const l = g.generalsOf(f).filter(x => !x.dead && !x.moved && x.city === a.id && x.troops >= 800 && !(x.away && x.away.until > g.monthIndex) && !(x.injury && x.injury.away && x.injury.until > g.monthIndex)).sort((x, y) => y.troops - x.troops || y.war - x.war), w = []; let men = 0; for (const x of l) { if (men >= need || w.length >= 4) break; w.push(x); men += x.troops; } const q = { a, gens: w, men, need, ok: men >= need }; if (!e || (q.ok && !e.ok) || (q.ok === e.ok && (q.ok ? w.length < e.gens.length : men > e.men))) e = q; }
+    for (const a of g.citiesOf(f)) { if (!Sea.port(a) || Gr.level(a, 'port') < 2 || Sea.reach(a.id, k) > Z.near) continue; const l = Sea.idle(f, a), w = []; let men = 0; for (const x of l) { if (men >= need || w.length >= 4) break; w.push(x); men += x.troops; } const q = { a, gens: w, men, need, ok: men >= need }; if (!e || (q.ok && !e.ok) || (q.ok === e.ok && (q.ok ? w.length < e.gens.length : men > e.men))) e = q; }
     return e;
   };
   Sea.clearWhy = function (f, k) { if (!Sea.level(k)) return '这里没有海寇'; const g = G(), cs = g.citiesOf(f).filter(c => Sea.port(c) && Sea.reach(c.id, k) <= Z.near); if (!cs.length) return '离我方海港太远'; if (!cs.some(c => Gr.level(c, 'port') >= 2)) return '需二级港口'; const p = Sea.party(f, k); if (!p || !p.gens.length) return '港中没有空闲的武将'; return p.ok ? null : `港中需有兵 ${p.need}`; };
   Sea.clear = function (f, k) {
-    const why = Sea.clearWhy(f, k); if (why) return { ok: false, why }; const p = Sea.party(f, k), n = Sea.level(k), h = st().h[k], F = Gr.fac(f), v = Sea.haven(k); let lost = 0;
-    for (const x of p.gens) { const d = Math.round(x.troops * Z.loss * (K(f, 'shuijun') ? .4 : 1) * (.6 + .2 * n)); x.troops -= d; lost += d; x.moved = true; if (Gr.exp) Gr.exp(x, 'lair'); }
-    const gold = Z.loot[0] + Z.loot[1] * n + Math.round((h.l || 0) * .8); F.gold += gold; h.s = 1; h.l = 0; h.q = mi() + Z.calm; delete h.p; Gr.stat(f, 'lairs'); Gr.stat(f, 'havens'); Sea.stats.clears++;
-    if (E() && E().isOn()) { E().addPrestige(f, 4 + 2 * n, 'lair'); const seen = new Set(); for (const id of net.list) { const c = T.at(id), o = c.owner; if (o < 0 || o === f || seen.has(o) || Math.hypot(net.lead[key(id)][0][0] - v.x, net.lead[key(id)][0][1] - v.y) > 45) continue; seen.add(o); E().addRel(f, o, 6); } }
-    Gr.star(f, N.star.lair, 1, 'lair', p.a); Gr.st().rv = (Gr.st().rv || 0) + 1; if (SG.Events) SG.Events.emit('growth:sea', 'clear', { h: k, f, a: p.a.id }); return { ok: true, lost, gold, gens: p.gens, a: p.a, n };
+    const why = Sea.clearWhy(f, k); if (why) return { ok: false, why }; const p = Sea.party(f, k), n = Sea.level(k), loss = f === G().player ? Z.lossMe : Z.loss; let lost = 0;
+    for (const x of p.gens) { const d = Math.round(x.troops * loss * (K(f, 'shuijun') ? .4 : 1) * (.6 + .2 * n)); x.troops -= d; lost += d; x.moved = true; if (Gr.exp) Gr.exp(x, 'lair'); }
+    return Object.assign(Sea.razed(f, k, p.a), { lost, gens: p.gens });
+  };
+  // 交给众将大约折损多少
+  Sea.clearLoss = (f, k) => { const p = Sea.party(f, k), n = Sea.level(k); return p ? p.gens.reduce((m, x) => m + Math.round(x.troops * (f === G().player ? Z.lossMe : Z.loss) * (K(f, 'shuijun') ? .4 : 1) * (.6 + .2 * n)), 0) : 0; };
+  Sea.spoils = (k, more) => { const h = st().h[k]; return Math.round((Z.loot[0] + Z.loot[1] * Sea.level(k) + Math.round((h.l || 0) * .8)) * (more || 1)); };
+  // 贼巢已破：财货、声望、邻近各港的好感，太平若干月。more：亲自打下来的多得几成财货；fame：另加的声望
+  Sea.razed = function (f, k, a, more, fame) {
+    const n = Sea.level(k), h = st().h[k], F = Gr.fac(f), v = Sea.haven(k), gold = Sea.spoils(k, more); F.gold += gold; h.s = 1; h.l = 0; h.q = mi() + Z.calm; delete h.p; Gr.stat(f, 'lairs'); Gr.stat(f, 'havens'); Sea.stats.clears++;
+    if (E() && E().isOn()) { E().addPrestige(f, 4 + 2 * n + (fame || 0), 'lair'); const seen = new Set(); for (const id of net.list) { const c = T.at(id), o = c.owner; if (o < 0 || o === f || seen.has(o) || Math.hypot(net.lead[key(id)][0][0] - v.x, net.lead[key(id)][0][1] - v.y) > 45) continue; seen.add(o); E().addRel(f, o, 6); } }
+    Gr.star(f, N.star.lair, 1, 'lair', a); Gr.st().rv = (Gr.st().rv || 0) + 1; if (SG.Events) SG.Events.emit('growth:sea', 'clear', { h: k, f, a: a.id }); return { ok: true, gold, a, n };
   };
   Sea.tollGold = k => Z.toll[0] + Z.toll[1] * Sea.level(k);
   Sea.payWhy = function (f, k) { if (!Sea.level(k)) return '这里没有海寇'; if (Sea.paid(f, k)) return '已经打点过了'; if (!G().citiesOf(f).some(Sea.port)) return '我方没有海港'; const n = Sea.tollGold(k); return Gr.fac(f).gold < n ? `金不足（需 ${n}）` : null; };
