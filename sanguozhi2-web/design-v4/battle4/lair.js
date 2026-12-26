@@ -11,7 +11,7 @@
 (function () {
   const G0 = typeof window !== 'undefined' ? window : globalThis, RT = G0.RT, F = RT.FLD, P = RT.Sim.prototype, { min, max, abs, sin, cos, round, PI } = Math, hypot = (a, b) => Math.sqrt(a * a + b * b), cl = (v, a, b) => (v < a ? a : v > b ? b : v), sm = t => (t = cl(t, 0, 1), t * t * (3 - 2 * t)), mix = (a, b, t) => a + (b - a) * t;
   // seconds between two volleys, logs in one, seconds between two of them; how fast they start and get; half as wide as the road; what a blow takes from a company and from a general (shares of their full strength); the man with the axe needs so long after somebody has come onto the road; how long the men in the stockade keep still if nobody comes
-  const LR = RT.LAIR = { every: 11, n: 3, gap: 0.42, v0: 2.2, v1: 7.2, wide: 1.2, hit: 0.20, gen: 0.05, first: 3, rest: 120 };
+  const LR = RT.LAIR = { every: 11, n: 3, gap: 0.42, v0: 2.2, v1: 7.2, wide: 1.2, hit: 0.17, gen: 0.05, first: 4.5, rest: 120 };
 
   RT.LANDS.lair = { name: ['Bandit stronghold', '山寨'], tell: [['drum', ['Log pile', '滚木'], ['their logs roll down the road until you take it', '贼人由此放滚木，夺下即止']], ['village', ['Stolen goods', '赃物'], ['take them, and the bandits come down for them', '夺了赃物，贼人必下山来抢']], ['wood', ['Thicket', '密林'], ['birds in the air: somebody lies in wait', '鸟起者，伏也']]] };
   RT.SPOTS.lair = [['the log pile', '滚木'], ['the stolen goods', '赃物']]; RT.KINDS.lair = 9;
