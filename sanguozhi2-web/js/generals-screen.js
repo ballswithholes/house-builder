@@ -28,7 +28,7 @@
   }
   // 行高随字号变（设置里的「字号」与窗口大小都会改根字号）；虚拟滚动按 st.rowH 定位
   function rowHeight(short) { const fs = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16; return Math.max(short ? 46 : 52, Math.round(fs * 3 + 10)) + 4; }
-  const SORTS = [['war', '武力'], ['intel', '智力'], ['pol', '政治'], ['level', '等级'], ['troops', '兵力'], ['loyalty', '忠诚'], ['office', '官品'], ['name', '姓名']];
+  const SORTS = [['war', '武力'], ['intel', '智力'], ['pol', '政治'], ['health', '生命'], ['level', '等级'], ['troops', '兵力'], ['loyalty', '忠诚'], ['office', '官品'], ['name', '姓名']];
   const STATUS = [['ready', '可行动'], ['learn', '可习得'], ['nooffice', '无官'], ['lowloy', '低忠'], ['away', '外出']];
   // 会话内保留的筛选与排序
   const session = { tab: 'mine', fam: 'all', status: {}, city: -1, sort: 'war', dir: -1, view: 'list', q: '' };
@@ -176,6 +176,7 @@
       }
       function sortKey(x) {
         const k = session.sort;
+        if (k === 'health') return SG.Skills4 && SG.Skills4.vital ? SG.Skills4.vital(x) : x.war | 0;
         if (k === 'level') return levelOf(x).level * 1e6 + (x.exp | 0);
         if (k === 'office') return G().isRuler(x) ? 99 : officeTier(x);
         if (k === 'name') return x.name;

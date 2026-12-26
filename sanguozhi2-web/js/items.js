@@ -414,16 +414,35 @@
   }
   const capOf = k => { const sk = D && D.statKeys[k]; return sk && typeof sk.cap === 'number' ? sk.cap : Infinity; };
   // 某属性在全部装备上的合计（物品单位：% / pp / + / s / m），按 statKeys 的上限截断
+  // 旧规则（单挑、治理、棋盘战）问的键，由新的 24 样属性推出：[哪一样, 乘几, 至多, 取整]（定义：design-v4/items/STATS.md）
+  const FROM = {
+    dHp: ['hp', 0.3, 10, 1], dDmg: ['atk', 0.15, 3], dSpd: ['haste', 0.2, 4], dGuard: ['block', 0.3, 6, 1], dParry: ['block', 0.001, 0.01], dGuardBreak: ['pierce', 0.3, 12], dMove: ['move', 0.4, 10], critRes: ['def', 0.1, 5],
+    critA: ['crit', 0.15, 4], critB: ['critDmg', 0.4, 30], first: ['charge', 0.5, 40], counterGuard: ['block', 0.8, 35], counter: ['block', 0.5, 40], armorBreak: ['pierce', 0.6, 25], awe: ['morale', 0.2, 15, 1], mob: ['move', 0.07, 2, 1], tacHit: ['cool', 0.3, 12],
+    heal: ['regen', 0.5, 30], exp: ['teach', 1, 40], train: ['teach', 0.3, 10, 1], recruit: ['teach', 0.6, 40], land: ['works', 1, 60], ind: ['works', 1, 60], town: ['works', 1, 60], dip: ['talk', 1, 25], hire: ['talk', 0.6, 20], discord: ['talk', 0.6, 20], persuade: ['talk', 0.6, 20], search: ['talk', 0.5, 15],
+    fame: ['renown', 1, 20, 1], virtue: ['renown', 0.6, 12, 1], reward: ['loyal', 1, 10, 1], calmed: ['loyal', 0.34, 3, 1],
+  };
   function raw(x, k) {
-    const c = calc(x);
+    const c = calc(x), q = FROM[k];
+    if (q) { const v = Math.min(q[2], (c.sums[q[0]] || 0) * q[1]); return q[3] ? Math.round(v) : v; }
     if (k === 'escape') return Math.min(100, c.escape);
     const v = c.sums[k] || 0;
-    if (k === 'mob') return clamp(v, -1, 2);
-    if (k === 'dSpd') return clamp(v, CFG.duel.spdLo, CFG.duel.spdHi);
     const cap = capOf(k);
     return v > cap ? cap : v;
   }
   const abil = (x, t) => calc(x).byT[t] || [];
+  // 上阵用的各项合计 { atk: 24, crit: 9.5 … }（带上限）；没有就是 null。即时战（js/battle-rt.js）、人物菜单、估值都读它
+  // it = 换上这一件之后会怎样（同一格换下来；换成双手兵器时盾也放下）
+  function sheet(x, it) { const s = it ? sumsWith(x, it) : calc(x).sums, o = {}; let any = 0; if (D) for (const k in s) { const q = D.statKeys[k]; if (q && q.scope === 'battle' && s[k] > 0) { o[k] = Math.min(q.cap, Math.round(s[k] * 10) / 10); any = 1; } } return any ? o : null; }
+  function sumsWith(x, it) {
+    const c = calc(x), o = {}, style = it.slot === 'weapon' ? styleOf(it) : c.style;
+    for (const y of c.list.filter(q => q.slot !== it.slot).map(q => q.item).concat(it.stats ? it : [])) { const rs = reqState(x, y, style); if (rs === 'none' || rs === 'polOnly') continue; for (const k in y.stats) if (typeof y.stats[k] === 'number') o[k] = (o[k] || 0) + y.stats[k] * (rs === 'half' ? 0.5 : 1); }
+    return o;
+  }
+  // 一件东西的强度（10–120，各装备位可比；同品级分三阶）：品级与阶位说了算
+  const strength = it => { const M = SG.RTK && SG.RTK.SHEET && SG.RTK.SHEET.MIGHT, t = it ? TIER[it.rarity] : undefined; return M && M[t] && it.rank ? M[t][it.rank - 1] : 0; };
+  const pointsOf = st => { let v = 0; for (const k in st) { const q = D.statKeys[k]; if (q && typeof st[k] === 'number') v += st[k] * q.w; } return v; };
+  // 一身装备让一名武将强多少（1 = 赤手）；武力智力另计（eff）
+  function worth(x, it) { const o = sheet(x, it); if (!o) return 1; delete o.war; delete o.intel; return Math.exp(0.0035 * pointsOf(o)); }
   const maxOf = (list, f, d) => { let m = d === undefined ? 0 : d; for (const e of list) { const v = typeof f === 'function' ? f(e) : e[f]; if (typeof v === 'number' && v > m) m = v; } return m; };
   const cmdK = (x, cmd, kind) => { let v = 0; for (const e of abil(x, 'cmd')) if (e.cmd === cmd && (!kind || !e.kind || e.kind === kind)) v = Math.max(v, e.k || 0); return v; };
   function eff(x, k) {
@@ -438,10 +457,10 @@
   function critAbil(x, key, conds) { let v = 0; for (const e of abil(x, 'crit')) if (!e.cond || (conds && conds[e.cond])) v = Math.max(v, e[key] || 0); return v; }
   function stat(x, key) {
     switch (key) {
-      case 'critArmy': return Math.min(0.04, (raw(x, 'crit') + critAbil(x, 'crit')) / 100);
-      case 'critDuel': return Math.min(CFG.duel.critPP / 100, (raw(x, 'crit') + maxOf(abil(x, 'dCrit'), 'crit')) / 100);
-      case 'critMulArmy': return Math.min(CFG.duel.critMul, (raw(x, 'critDmg') + critAbil(x, 'critDmg')) / 100);
-      case 'critMulDuel': return Math.min(CFG.duel.critMul, (raw(x, 'critDmg') + maxOf(abil(x, 'dCrit'), 'critDmg')) / 100);
+      case 'critArmy': return Math.min(0.04, (raw(x, 'critA') + critAbil(x, 'crit')) / 100);
+      case 'critDuel': return Math.min(CFG.duel.critPP / 100, (raw(x, 'critA') + maxOf(abil(x, 'dCrit'), 'crit')) / 100);
+      case 'critMulArmy': return Math.min(CFG.duel.critMul, (raw(x, 'critB') + critAbil(x, 'critDmg')) / 100);
+      case 'critMulDuel': return Math.min(CFG.duel.critMul, (raw(x, 'critB') + maxOf(abil(x, 'dCrit'), 'critDmg')) / 100);
       default: return raw(x, key);
     }
   }
@@ -473,7 +492,7 @@
     const wr = x && x.gear ? instRec(x.gear.weapon) : null, w = wr && ITEM.get(wr.id);
     const weapon = w && w.duel ? { key: w.duel.key, style: w.duel.style, reach: w.duel.reach, pow: w.duel.pow, item: w.id, newKey: !!w.duel.newKey } : null;
     const baseReach = weapon && D.duelWeapons[weapon.key] ? D.duelWeapons[weapon.key].reach : (weapon ? weapon.reach : 1.8);
-    const dReach = Math.min(capOf('dReach'), raw(x, 'dReach')) + maxOf(abil(x, 'dReach'), 'm');
+    const dReach = 0 + maxOf(abil(x, 'dReach'), 'm');
     const reachK = Math.min(d.reachK, dReach / Math.max(0.1, baseReach));
     // 伤害项：装备 + 官职 dmgDuel + 宿敌（ENGAGEMENT），合计 ≤ 6 %，装备 ≤ 3 %
     const gearDmg = Math.min(d.dmg, raw(x, 'dDmg') + maxOf(abil(x, 'dDmgK'), 'k') * 100);
@@ -542,7 +561,7 @@
   function autoPower(x) {
     const Mo = SG.Mods;
     const war = Mo ? Mo.eff(x, 'war') : eff(x, 'war');
-    let k = 1 + (Math.min(40, raw(x, 'atk')) + Math.min(45, raw(x, 'def'))) / 250;
+    let k = 1 + 0.6 * (worth(x) - 1);   // 武将自己约占一支部队六成的力
     if (sortie && sortie.def && sortie.def.indexOf(x) >= 0) k *= (1 + defendCityK(sortie.target)) * (1 + maxOf(abil(x, 'castle'), 'def'));
     return x.troops * (0.55 + war / 220) * (0.7 + x.training / 330) * k;
   }
@@ -596,7 +615,7 @@
   function itemLoyAura(c) {
     const g = G(), Mo = SG.Mods, a = Mo ? Mo.admin(c) : null;
     let v = 0;
-    if (a) { for (const e of abil(a, 'loyalAura')) if (!e.factionWide && plainAura(e)) v = Math.max(v, e.n); v = Math.max(v, raw(a, 'loyal')); }
+    if (a) { for (const e of abil(a, 'loyalAura')) if (!e.factionWide && plainAura(e)) v = Math.max(v, e.n); v = Math.max(v, raw(a, 'calmed')); }
     if (c.owner >= 0) { const r = g.ruler(c.owner); if (r) for (const e of abil(r, 'loyalAura')) if (e.factionWide && plainAura(e)) v = Math.max(v, e.n); }
     return Math.min(CFG.itemLoyCap, v);
   }
@@ -966,7 +985,7 @@
     slots(x) { const o = {}; for (const sl of SLOTS) o[sl] = x && x.gear && x.gear[sl] != null ? instView(x.gear[sl]) : null; return o; },
     item(x, sl) { const u = x && x.gear ? x.gear[sl] : null; const r = u != null ? instRec(u) : null; return r ? ITEM.get(r.id) : null; },
     equipped(x) { return calc(x).list.slice(); },
-    raw, stat, eff, duelWar, duelMods, abilityHp,
+    raw, stat, eff, sheet, worth, pointsOf, duelWar, duelMods, abilityHp,
     abilities(x, t) { return t ? abil(x, t).slice() : calc(x).abil.slice(); },
     has(x, t) { return abil(x, t).length > 0; },
     canEquip,
@@ -1086,8 +1105,8 @@
     },
     tac(x) { return Math.min(40, raw(x, 'tac') + maxOf(abil(x, 'tacAmp'), 'power') * 100) / 100; },
     tacHit(x) { return Math.min(12, raw(x, 'tacHit') + maxOf(abil(x, 'tacAmp'), 'hit') * (maxOf(abil(x, 'tacAmp'), 'hit') < 1 ? 100 : 1)) / 100; },
-    fireWeak(x) { return raw(x, 'fireWeak') / 100 + maxOf(abil(x, 'dmgTaken'), 'fire'); },
-    antiHorse(x) { return raw(x, 'antiHorse') / 100; },
+    fireWeak(x) { return maxOf(abil(x, 'dmgTaken'), 'fire'); },
+    antiHorse(x) { return 0; },
     heal(x) { return Math.min(30, raw(x, 'heal') + maxOf(abil(x, 'medic'), 'k') * 100) / 100; },
     counter(x) { return raw(x, 'counter') / 100 + maxOf(abil(x, 'counterUp'), 'k'); },
     counterGuard(x) { return Math.min(35, raw(x, 'counterGuard') + maxOf(abil(x, 'counterGuard'), 'k') * 100) / 100; },
@@ -1116,8 +1135,8 @@
     //   critAt = 此刻的装备会心（仍 ≤ 0.04 / ≤ 0.30）；critAdd / critMulAdd = 比无条件的 stat('critArmy' / 'critMulArmy') 多出的部分
     critAt(x, ctx) {
       const c = ctx || {};
-      const crit = Math.min(0.04, (raw(x, 'crit') + critAbil(x, 'crit', c)) / 100);
-      const critMul = Math.min(CFG.duel.critMul, (raw(x, 'critDmg') + critAbil(x, 'critDmg', c) + (c.outnumbered ? maxOf(abil(x, 'outnumbered'), 'critDmg') : 0)) / 100);
+      const crit = Math.min(0.04, (raw(x, 'critA') + critAbil(x, 'crit', c)) / 100);
+      const critMul = Math.min(CFG.duel.critMul, (raw(x, 'critB') + critAbil(x, 'critDmg', c) + (c.outnumbered ? maxOf(abil(x, 'outnumbered'), 'critDmg') : 0)) / 100);
       return { crit, critMul };
     },
     critAdd(x, ctx) { return Math.max(0, Gear.battle.critAt(x, ctx).crit - stat(x, 'critArmy')); },
@@ -1130,7 +1149,7 @@
     antiHorseK(x, adjacentFoes) {
       const mt = mountType(x);
       if (!mt || mt === 'camel' || mt === 'elephant' || !Array.isArray(adjacentFoes)) return 1;
-      let m = 0; for (const y of adjacentFoes) if (y && y.gear) m = Math.max(m, raw(y, 'antiHorse'));
+      let m = 0; for (const y of adjacentFoes) if (y && y.gear) m = Math.max(m, 0);
       return 1 - m / 100;
     },
     // 坐镇守城（defendCity，§7.2）：城中本势力武将的最大值；守方部队防御 × (1 + k)，自动结算守方战力 × (1 + k)
@@ -1302,12 +1321,14 @@
   }
 
   // ================================================================ 武将估值与电脑（§13）==
+  // 一样属性对这种人有几分用处（× statKeys[].w = 强弱分）；没写的：上阵的 0.35，治理的 0.05
   const W = {
-    war: { war: 3, atk: 2.0, def: 1.8, crit: 2.5, critDmg: 0.5, charge: 0.6, first: 0.5, counter: 0.5, counterGuard: 0.8, armorBreak: 1.0, morale: 0.5, awe: 0.6, mob: 12, escape: 0.15, dHp: 0.6, dDmg: 1.5, dGuard: 0.8, critRes: 1.5 },
-    intel: { intel: 3, tac: 1.5, tacHit: 2.5, def: 1.0, atk: 0.6, search: 1.0, discord: 1.0, persuade: 1.0 },
-    pol: { pol: 3, land: 1.2, ind: 1.2, town: 1.2, recruit: 0.8, train: 1.5, hire: 1.5, trade: 1.0, dip: 1.5, loyal: 10, reward: 2, heal: 0.5 },
-    ruler: { fame: 4, virtue: 3, dip: 2, hire: 1 },
+    war: { war: 1.2, atk: 1, crit: 1, critDmg: 1, haste: 1, pierce: 1, charge: 1, hp: 1, def: 1, block: 1, regen: 1, move: 1, morale: 1, tac: 0.6, cool: 0.7, intel: 0.4, escape: 0.3, teach: 0.4 },
+    intel: { intel: 1.2, tac: 1.1, cool: 1.1, regen: 1, hp: 1, def: 1, atk: 0.9, crit: 0.8, critDmg: 0.8, block: 0.8, move: 0.9, morale: 0.9, pierce: 0.7, haste: 0.4, charge: 0.4, war: 0.2, escape: 0.3, teach: 0.5, talk: 0.4, pol: 0.3 },
+    pol: { pol: 1.2, works: 1.1, talk: 1, trade: 1, teach: 1, loyal: 1, renown: 0.1, escape: 0.4, intel: 0.5 },
+    ruler: { renown: 1.2, talk: 0.3, loyal: 0.3 },
   };
+  const useOf = (w, k) => (w[k] !== undefined ? w[k] : D.statKeys[k] && D.statKeys[k].scope === 'battle' ? 0.35 : 0.05), POWER = [0, 0, 8, 28, 40];
   const SCOPE_BY_ROLE = { war: ['battle', 'duel'], intel: ['tactic'], pol: ['domestic'], ruler: ['world'] };
   // 太守（政治 ≥ 70）算 'pol'。只有政治 ≥ 70 而不高于智力的人才要查是不是太守（其余的角色不受太守影响），每次照查：
   // 以前按月缓存，太守在月中换了（电脑的回合、战后）缓存就过时，结果取决于本月第一次问的时刻（读档后的一局会走岔）
@@ -1338,12 +1359,13 @@
     let s = 0;
     for (const [k, v] of Object.entries(it.stats || {})) {
       if (typeof v !== 'number') continue;
-      s += (w[k] || 0) * v;
-      if (ruler) s += (W.ruler[k] || 0) * v;
+      const q = D.statKeys[k]; if (!q) continue;
+      s += useOf(w, k) * q.w * v;
+      if (ruler) s += (W.ruler[k] || 0) * q.w * v;
     }
     if (it.ability) {
       const sc = abilityScope(it);
-      s += 6 * TIER[it.rarity] + (SCOPE_BY_ROLE[rl].some(q => sc.has(q)) || (ruler && sc.has('world')) ? 4 : 0);
+      s += POWER[TIER[it.rarity]] * (SCOPE_BY_ROLE[rl].some(q => sc.has(q)) || (ruler && sc.has('world')) ? 1 : 0.6);
     }
     return s;
   }
@@ -1913,7 +1935,7 @@
   // 礼物价值倍数（§6.6）：这件东西自己的 gift 属性 ×「以之赏赐」giftK × 送礼者（givers：君主、使者）身上「以宝物赏赐」giftK 的最大值
   function giftK(id, givers) {
     const it = ITEM.get(id); if (!it) return 1;
-    let k = (it.stats && it.stats.gift) || 1;
+    let k = it.gift || 1;
     if (it.ability) for (const e of it.ability.effects) if (e.t === 'giftK' && !e.holder) k *= e.k || 1;
     let h = 1;
     for (const y of [].concat(givers || [])) if (y && y.gear) for (const e of abil(y, 'giftK')) if (e.holder && e.item !== id) h = Math.max(h, e.k || 1);
@@ -2245,6 +2267,9 @@
       if (SC[sid]) for (const ck of SC[sid].cities) if (!data.shops[sid][ck]) P.push(sid + ' city without a shop row: ' + ck);
       if (SC[sid]) for (const s of T.signature) if (!SC[sid].gens.has(s.holder)) P.push(sid + ' signature holder not in scenario: ' + s.holder);
     }
+    // 强弱（STATS.md）：同一装备位（宝物按用途），低一品的最强也不及高一品的最弱；主属性也是
+    const band = {}; for (const it of items) { if (!(it.rank >= 1 && it.rank <= 3)) P.push('no rank: ' + it.id); let v = 0; for (const k in it.stats) { const q = data.statKeys[k]; if (q) v += it.stats[k] * q.w; if (!(it.stats[k] > 0)) P.push('a stat must help: ' + it.id + ' ' + k); } const t = data.types[it.type] || {}, main = Object.keys(it.stats)[0]; if (!t.lean || t.lean[0] !== main) P.push('main stat of ' + it.id + ' is ' + main); for (const [g, w] of [[it.slot, v], [it.slot + ' ' + main, it.stats[main]]]) { const b = band[g] || (band[g] = []), n = TIER[it.rarity], q = b[n] || (b[n] = { lo: w, hi: w, a: it.id, b: it.id }); if (w < q.lo) { q.lo = w; q.a = it.id; } if (w > q.hi) { q.hi = w; q.b = it.id; } } }
+    for (const g in band) { let u = null; for (const b of band[g]) { if (!b) continue; if (u && u.hi >= b.lo) P.push(`${g}: ${u.b} (${u.hi}) is as strong as ${b.a} (${b.lo}) of a higher tier`); u = b; } }
     const clava = byId.get('clava');
     if (!clava || clava.availability.classic) P.push('赫拉克勒斯之棍 must be world-only');
     // 起始装备表：每个文化的盔甲、轻甲都有；kits 指向的都是凡品
@@ -2278,7 +2303,7 @@
     decide(k, v) { if (v === undefined) delete OVR[k]; else OVR[k] = v; bump(); return dec(k); },
     get data() { return D; },
     setData(d) { setData(d); bump(); },
-    get, all: () => (D ? D.items : []), tier: tierOf, isShield, styleOf, displayName, valueOf, giftK,
+    get, all: () => (D ? D.items : []), strength, tier: tierOf, isShield, styleOf, displayName, valueOf, giftK,
     rarityInfo: r => (D ? D.rarities[r] : null),
     price: id => { const it = ITEM.get(id); return it ? basePrice(it) : 0; },
     shopCities: (id, sid) => (SHOP_CITIES[sid || sidOf(G())].get(id) || []).slice(),

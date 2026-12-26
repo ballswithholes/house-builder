@@ -50,6 +50,8 @@ Figure and portrait are enough to put a person into the game. The game keeps its
 | `3-more-references` | every Shu officer and every sample as a single picture |
 | `4-finished` | empty, for the results, with the progress table |
 
+Two more zips, `full-picture-sets-shu-33` and `full-picture-sets-samples-26`, hold all five pictures of every finished character: figure, portrait, four views, parts, battle poses (Bardaisan has no battle poses yet).
+
 ## Good to know
 
 - 131 famous Chinese officers had no background text in the game. Those texts are new and marked **(new text)**.

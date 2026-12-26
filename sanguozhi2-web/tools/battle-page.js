@@ -19,13 +19,14 @@ fs.mkdirSync(path.join(WEB, 'battle'), { recursive: true }); fs.writeFileSync(pa
 
 // ---- the skills for the rest of the game: js/rt-skills.js (calling.js and the table, without what only soldiers need) and their pictures, art/skills.webp ----
 const vm = require('vm'), ctx = vm.createContext({ Math, console, performance }); vm.runInContext('globalThis.window = globalThis', ctx); const src = f => fs.readFileSync(path.join(B4, f), 'utf8'), load = f => vm.runInContext(src(f), ctx, { filename: f });
-for (const f of ['model', 'anim', 'looks', 'ground', 'sim', 'combat', 'siege', 'world', 'calling', 'skills', 'stance', 'wiles', 'evolve', 'fair', 'tally', 'foe', 'field', 'wits', 'clock', 'legion']) load(f + '.js'); load('icons/icons-skills.js');
+for (const f of ['sheet', 'model', 'anim', 'looks', 'ground', 'sim', 'combat', 'siege', 'world', 'calling', 'skills', 'stance', 'wiles', 'evolve', 'fair', 'tally', 'foe', 'field', 'wits', 'clock', 'legion']) load(f + '.js'); load('icons/icons-skills.js');
 const K = ctx.RT.SKILLS, I = ctx.RT.ICONS_SK, PEOPLE = ctx.RT.PEOPLE, T = {}, keep = q => ({ n: q.n, k: q.k, cd: q.cd && q.cd.map(v => Math.round(v * 100) / 100), v: q.v && Object.fromEntries(Object.entries(q.v).map(([k, l]) => [k, l.map(v => Math.round(v * 1000) / 1000)])), t: q.t });
 for (const id in K) if (!PEOPLE[id] && I.n.includes(id + '0')) T[id] = { pref: K[id].pref, s: K[id].s.map(q => Object.assign(keep(q), q.evo ? { evo: keep(q.evo) } : {})) };
 const people = Object.fromEntries(Object.entries(PEOPLE).map(([id, p]) => [id, [p[5], p[6], p[7]]]));   // whose skills, the name of the ultimate, of the evolved one
 fs.writeFileSync(path.join(WEB, 'js/rt-skills.js'), `/* made by tools/battle-page.js from design-v4/battle4 (calling.js, skills.js, evolve.js, legion.js); do not edit */
 (function (SG) {
 const window = { RT: {} };
+${src('sheet.js').replace("'use strict';\n", '').replace(/typeof window !== 'undefined' \? window : globalThis/g, 'window')}
 ${src('calling.js').replace("'use strict';\n", '')}
 const RT = window.RT; RT.SKILLS = ${JSON.stringify(T)};
 RT.PEOPLE = ${JSON.stringify(people)};

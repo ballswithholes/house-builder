@@ -10,7 +10,7 @@
   const SI = { weapon: 'guandao', offhand: 'shield', armour: 'armour', helmet: 'helmet', mount: 'horse', treasure: 'book' }, COL = { uncommon: 'uncommon', rare: 'rare', epic: 'epic', legendary: 'legend' };
   const pic = (id, n) => (SG.ItemArt ? SG.ItemArt.icon(id, n) : ''), rc = g => 'var(--rt-' + COL[Ge.GRADES[g]] + ')', SN = { weapon: '兵器', offhand: '弓盾', armour: '铠甲', helmet: '头盔', mount: '坐骑', treasure: '秘宝' }, slotN = s => SN[s], stats = o => SG.ShopScreen.statsText({ stats: o });
   // 数值一行一个；长处加出来的那几项点亮
-  function rows(it) { const p = Ge.parse(it.id), add = Ge.trait(it.slot, p.t).stats; return Object.keys(it.stats).filter(k => it.stats[k]).map(k => '<span class="' + (add[k] ? 'is-add' : '') + '">' + esc(stats({ [k]: it.stats[k] })) + '</span>').join(''); }
+  function rows(it) { const p = Ge.parse(it.id), add = Ge.trait(it.slot, p.t).stats; return SG.ShopScreen.statList(it).map(q => '<span class="' + (add[q.k] ? 'is-add' : '') + '"><b>' + q.text + '</b> <span>' + esc(q.name) + '</span></span>').join(''); }
 
   Gr.smithUI = function (c, o) {
     o = o || {}; const S = { slot: o.slot || 'weapon', g: o.grade === undefined ? 0 : o.grade, i: -1 }; if (o.grade === undefined) for (let g = 3; g > 0; g--) if (Ge.open(c, g) && Gr.fac(me()).gold >= Ge.grade(g).gold) { S.g = g; break; }
@@ -28,7 +28,7 @@
       const cards = Ge.cards(c, S.slot, S.g).map(x => Object.assign(x, { b: o.gen ? fit(o.gen, x.id) : Ge.best(me(), x.id) })); if (S.i < 0) S.i = cards.reduce((a, x, i) => ((x.b ? x.b.d : 0) > (cards[a].b ? cards[a].b.d : 0) ? i : a), 0);
       const cs = el('div', 'gr-sm-cs', null, mid);
       cards.forEach((x, i) => {
-        const t = Ge.trait(S.slot, x.trait), b = el('button', 'gr-sm-c' + (S.i === i ? ' is-on' : ''), '<div class="gr-sm-p">' + pic(x.id, 108) + '</div><b class="gr-sm-n">' + esc(x.item.name) + '</b><span class="gr-sm-t"><b>' + t.name + '</b></span><div class="gr-sm-st">' + rows(x.item) + '</div><div class="gr-sm-w">' + (x.b ? face(x.b.gen, 40) + '<span><small>最合用</small><b>' + esc(x.b.gen.name) + '</b></span>' : '<span><small>眼下没有人用得上</small></span>') + '</div>', cs);
+        const t = Ge.trait(S.slot, x.trait), b = el('button', 'gr-sm-c' + (S.i === i ? ' is-on' : ''), '<div class="gr-sm-p">' + pic(x.id, 108) + '</div><b class="gr-sm-n">' + esc(x.item.name) + '</b><span class="gr-sm-t"><b>' + t.name + '</b></span><span class="gr-sm-w8"><span>强度</span> <b class="sg-num">' + I.strength(x.item) + '</b></span><div class="gr-sm-st">' + rows(x.item) + '</div><div class="gr-sm-w">' + (x.b ? face(x.b.gen, 40) + '<span><small>最合用</small><b>' + esc(x.b.gen.name) + '</b></span>' : '<span><small>眼下没有人用得上</small></span>') + '</div>', cs);
         b.type = 'button'; b.style.setProperty('--c', rc(S.g)); b.style.setProperty('--i', i); b.setAttribute('aria-pressed', S.i === i ? 'true' : 'false'); b.addEventListener('click', () => { S.i = i; sfx('ui-press-wood', .6); draw(); });
       });
       const r = el('div', 'gr-sm-r', '<div class="gr-sm-h">' + pips(L, 5) + '<small>一铺一次造一件</small></div>', box), x = cards[S.i];

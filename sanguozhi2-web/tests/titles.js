@@ -192,17 +192,17 @@ section(3, 'eligibility (families on base attributes, level and attribute edges,
   ok(!T.eligible(g.ruler(f), 'w1'), 'ruler never eligible');
   SG.Conquest.pendingCaptives.add(a81.id); ok(!T.eligible(a81, 'w3a'), 'pending captive not eligible'); SG.Conquest.pendingCaptives.delete(a81.id);
   a81.dead = true; ok(!T.eligible(a81, 'w3a'), 'dead not eligible'); a81.dead = false;
-  // gear never changes eligibility: a fan (智力 +4) lifts a 70 / 68 / 40 general's effective 智力 above his 武力 — he stays 武官
+  // gear never changes eligibility: a fan (智力 +2) lifts a 70 / 69 / 40 general's effective 智力 above his 武力 — he stays 武官
   if (SG.Items && SG.Gear && SG.ItemsData) {
     modules(true, true);
     const g2 = newGame('cao', 5, 'classic');
     const f2 = g2.player, c2 = g2.ruler(f2).city;
-    const tw = mkGen(g2, f2, c2, 70, 68, 40, 3, '试扇');
+    const tw = mkGen(g2, f2, c2, 70, 69, 40, 3, '试扇');
     if (!tw.gear) tw.gear = Object.fromEntries((SG.Items.SLOTS || []).map(sl => [sl, null]));   // Items gives gear slots at init; a test general gets them here
     const uid = g2.items ? SG.Items.award(tw, 'han_fan_he') : null;
     const r = uid != null ? SG.Gear.equip(tw, uid, {}) : null;
     ok(!!(r && r.ok), 'test fan equipped (' + (r ? r.why || 'ok' : 'no instance') + ')');
-    console.log(`  gear: 试扇 70 / 68 / 40 with 羽扇 → eff 智力 ${Mods.eff(tw, 'intel')}; families ${T.families(tw).join('+')}`);
+    console.log(`  gear: 试扇 70 / 69 / 40 with 羽扇 → eff 智力 ${Mods.eff(tw, 'intel')}; families ${T.families(tw).join('+')}`);
     ok(Mods.eff(tw, 'intel') > tw.war, `gear lifts the effective 智力 above 武力 (${Mods.eff(tw, 'intel')} > ${tw.war})`);
     eq(T.families(tw).join(), 'war', 'families read base attributes only (gear-lifted 智力 does not open 谋臣)');
     ok(T.eligible(tw, 'w1') && !T.eligible(tw, 'i1'), 'eligibility follows the base family, not eff()');

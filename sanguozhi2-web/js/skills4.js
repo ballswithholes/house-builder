@@ -33,7 +33,11 @@
   const at = (x, i, r) => { const s = of(x).s[i]; return i === 3 && r > 4 && s.evo ? s.evo : s; };
   const html = (s, r, up) => { const a = R.skVal(s, Math.max(1, r)), b = up ? R.skVal(s, up) : null, v = k => (b && num(k, a[k]) !== num(k, b[k]) ? '<s>' + num(k, a[k]) + '</s> <b>' + num(k, b[k]) + '</b>' : '<b>' + num(k, a[k]) + '</b>'); return esc(L2(s.t)).replace(/\{(\w)\}/g, (_, k) => v(k)); };
 
-  const Skills4 = SG.Skills4 = {
+  // 生命：vital = 天生的底子（0–100），health = 上阵时的点数（算等级与装备；bare = 不算装备）。规则：design-v4/battle4/sheet.js
+  const H = R.SHEET, vital = x => H.vital({ zh: x.name, war: x.war | 0 }), kit = x => { try { return SG.Items && SG.Items.enabled !== false && SG.Gear && SG.Gear.sheet ? SG.Gear.sheet(x) : null; } catch (e) { return null; } };
+  const health = (x, bare) => { const h = H.health({ zh: x.name, war: x.war | 0 }, LV.body(Math.max(1, x.level | 0))); return bare ? h : H.view(kit(x), { hp: h })[0].v; };
+  const sheet = (x, st) => H.view(st === undefined ? kit(x) : st, { hp: health(x, 1) });
+  const Skills4 = SG.Skills4 = { vital, health, sheet, kit,
     get on() { return !!(SG.BattleRT && SG.BattleRT.on && SG.Progress && SG.Progress.enabled !== false); }, who, of, page, left, L,
     can: (x, i) => Skills4.on && mine(x) && LV.can(page(x), i), from: (i, r) => LV.from(i, r),
     raise(x, i) { const k = page(x); if (!mine(x) || !LV.can(k, i)) return false; k.r[i]++; keep(x, k); return true; }, auto(x) { if (!mine(x)) return; const k = page(x); spend(k, x); keep(x, k); }, anew(x) { if (!mine(x)) return; const k = page(x); k.r = [0, 0, 0, 0]; keep(x, k); },

@@ -584,6 +584,8 @@
 
   // 五项（都是 0–100）：武力、智力、政治、训练、忠诚
   const FIVE = [['war', '武力', 'war', '战场与单挑的杀伤，也决定能带多少兵。'], ['intel', '智力', 'intel', '计策的成败与威力；搜索也更有收获。'], ['pol', '政治', 'pol', '开发、营建、征兵都更有成效。'], ['training', '训练', 'training', '部队越熟练，攻防与士气越高。'], ['loyalty', '忠诚', 'loyalty', '低了便可能被别家挖走；赏赐可以提高。']];
+  // 左边那一列：五项之外多一项生命（天生的底子，0–100；提示里是上阵时的点数）
+  const HEALTH = ['health', '生命', 'gr.health', '在战场上能挨多少打；升级与装备都会加。'];
   // 发光的五角
   function pentagon(V) {
     const at = (i, r) => { const a = i / 5 * Math.PI * 2 - Math.PI / 2; return [150 + Math.cos(a) * r, 150 + Math.sin(a) * r]; };
@@ -611,13 +613,15 @@
       const V = FIVE.map(([k]) => Math.max(0, Math.min(100, k === 'loyalty' ? (isR ? 100 : x.loyalty | 0) : x[k] | 0)));
       const add = FIVE.map(([k], i) => { if (i > 2 || !Gr) return 0; try { return Gr.eff(x, k) - (x[k] | 0); } catch (e) { return 0; } });
       const srcOf = k => eq.filter(e => e.item && e.item.stats && e.item.stats[k]).map(e => '<br><span class="sg-good">' + (e.item.stats[k] > 0 ? '+' : '') + e.item.stats[k] + '</span> ' + esc(itemName(e.item))).join('');
-      const col = h('div', 'sg-hp-stats', null, page);
-      FIVE.forEach(([k, zh, ic, tip], i) => {
-        const el = h('div', 'sg-hp-st', '<span class="sg-hp-ring">' + icon(ic) + '</span><span class="sg-hp-tx"><b>' + V[i] + '</b><small>/100</small>' + (add[i] ? '<sup>' + (add[i] > 0 ? '+' : '') + add[i] + '</sup>' : '') + '<em>' + zh + '</em></span>', col);
-        el.style.cssText = '--v:' + (V[i] / 100) + ';--n:' + i + ';--tc:' + UI().quality(V[i]);
-        UI().tip(el, () => '<b>' + zh + '</b>　<span style="color:' + UI().quality(V[i]) + '">' + V[i] + ' · ' + UI().qualityName(V[i]) + '</span>' + srcOf(k) + '<br><span class="sg-muted">' + tip + '</span>');
+      const col = h('div', 'sg-hp-stats', null, page), K4 = SG.Skills4 && SG.Skills4.vital ? SG.Skills4 : null, SIX = FIVE.map((f, i) => [f, V[i], add[i]]), pts = K4 ? K4.health(x) : 0, more = K4 ? pts - K4.health(x, 1) : 0;
+      if (K4) SIX.splice(3, 0, [HEALTH, K4.vital(x), 0]);
+      col.classList.toggle('is-six', SIX.length > 5);
+      SIX.forEach(([[k, zh, ic, tip], v, plus], i) => {
+        const hp = k === 'health', el = h('div', 'sg-hp-st', '<span class="sg-hp-ring">' + icon(ic) + '</span><span class="sg-hp-tx"><b>' + v + '</b><small>/100</small>' + (plus ? '<sup>' + (plus > 0 ? '+' : '') + plus + '</sup>' : '') + '<em>' + zh + '</em></span>', col);
+        el.style.cssText = '--v:' + (v / 100) + ';--n:' + i + ';--tc:' + UI().quality(v);
+        UI().tip(el, () => '<b>' + zh + '</b>　<span style="color:' + UI().quality(v) + '">' + v + ' · ' + UI().qualityName(v) + '</span>' + (hp ? '<br>上阵时　<b class="sg-num">' + n0(pts) + '</b>' + (more > 0 ? '　<span class="sg-good">+' + n0(more) + '</span> <span>来自装备</span>' : '') : srcOf(k)) + '<br><span class="sg-muted">' + tip + '</span>');
       });
-      if (!reduced()) Array.from(col.querySelectorAll('b')).forEach((b, i) => { const t0 = performance.now(), v = V[i]; const f = t => { if (!b.isConnected) return; const p = Math.min(1, Math.max(0, (t - t0 - 250 - i * 90) / 600)); b.textContent = Math.round(v * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+      if (!reduced()) Array.from(col.querySelectorAll('b')).forEach((b, i) => { const t0 = performance.now(), v = SIX[i][1]; const f = t => { if (!b.isConnected) return; const p = Math.min(1, Math.max(0, (t - t0 - 250 - i * 90) / 600)); b.textContent = Math.round(v * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
       const pen = h('div', 'sg-hp-pent', pentagon(V), page);
       UI().tip(pen, () => '<b>' + esc(x.name) + '</b>' + FIVE.map(([, zh], i) => '<span class="sg-hp-m" style="--v:' + V[i] + '%;--tc:' + UI().quality(V[i]) + '"><span>' + zh + '</span><i></i><b>' + V[i] + '</b></span>').join(''));
       // 特技与兵种：小牌，说明在提示里
@@ -659,7 +663,7 @@
         return;
       }
       const mine = isMine(x);
-      const box = h('div', 'sg-gear', null, page);
+      const box = h('div', 'sg-gear', null, page); box.dataset.tipDock = '1';
       const L = h('div', 'sg-gear-l', null, box), R = h('div', 'sg-gear-r', null, box);
       const grid = h('div', 'sg-gear-doll', null, L);
       const SL = Iv.SLOTS;
@@ -678,7 +682,15 @@
       const sum = h('div', 'sg-gear-sum', null, L);
       const sc = (lb, v) => h('div', 'sg-ov-card', '<small>' + lb + '</small><b class="sg-num">' + v + '</b>', sum);
       sc('攻击', '×' + D.atkK.toFixed(2)); sc('防御', '×' + D.defK.toFixed(2)); sc('会心', Math.round(D.crit * 1000) / 10 + '%'); sc('单挑体力', String(D.duelHp));
-      const delta = h('div', 'sg-gear-delta sg-muted', '', L);
+      // 上阵时：装备加在一起之后的战力；指着一件候选时，每一行写出会变成多少
+      const K4 = SG.Skills4 && SG.Skills4.sheet ? SG.Skills4 : null, bt = K4 ? h('div', 'sg-gear-bt', null, box) : null, nm = q => (SG.I18n && SG.I18n.isEn && SG.I18n.isEn() ? q.n[0] : q.n[1]), LOW = { ward: 1, menWard: 1, cool: 1 };
+      const war = it => {
+        if (!bt) return; const A = K4.sheet(x), B = it ? K4.sheet(x, Gr.sheet(x, it)) : A, num = q => (q.k === 'hp' ? n0(q.v) : q.v) + (q.u === '/s' ? '' : q.u);
+        const g0 = Math.round((Gr.worth(x) - 1) * 100), g1 = it ? Math.round((Gr.worth(x, it) - 1) * 100) : g0;
+        bt.innerHTML = '<div class="sg-gear-bth"><b>上阵时</b>' + (g1 > 0 || g0 > 0 ? '<span class="sg-gear-bw' + (g1 > g0 ? ' is-up' : g1 < g0 ? ' is-down' : '') + '"><b class="sg-num">+' + g1 + '%</b> <span>装备带来的战力</span></span>' : '') + '</div>' + A.map((q, i) => { const w = B[i], d = Math.round((w.v - q.v) * 10) / 10, good = LOW[q.k] ? d < 0 : d > 0, on = q.d !== 0;
+          return '<div class="sg-gear-br' + (d ? (good ? ' is-up' : ' is-down') : on ? ' is-on' : '') + '"><span data-no-i18n>' + esc(nm(q)) + '</span><b class="sg-num">' + num(w) + '</b><i class="sg-num">' + (d ? (d > 0 ? '+' : '−') + (q.k === 'hp' ? n0(Math.abs(d)) : Math.abs(d)) : on ? (q.d > 0 ? '+' : '−') + Math.abs(q.d) + '%' : '') + '</i></div>'; }).join('');
+      };
+      war();
       // 神兵之能
       let ab = [];
       try { ab = Gr.summary(x).abilities || []; } catch (e) { ab = []; }
@@ -704,33 +716,19 @@
           const from = c.from === 'shop' ? esc(g.cities[c.city].name) + '市' : c.from === 'general' ? esc(g.generals[c.holder].name) + '佩' : c.from === 'vault' ? '城库' : '府库';
           const right = c.from === 'shop' ? '<b class="sg-num">' + n0(c.price) + ' 金</b>' : !c.ok ? '<span class="sg-bad">' + esc(c.why) + '</span>' : c.delta > 0 ? '<span class="sg-good">✓</span>' : '—';
           const row = h('button', 'sg-cand' + (c.ok ? '' : ' is-off') + (c.delta > 0 ? ' is-up' : c.delta < 0 ? ' is-down' : ''), (SG.ItemArt ? SG.ItemArt.icon(it.id, 104) : UI().slot(it, { size: 104, slot: sl })) +
-            '<span class="sg-cand-m"><b style="color:' + rarityColor(it.rarity) + '">' + esc(itemName(it)) + '</b><span>' + esc(SG.ShopScreen ? SG.ShopScreen.statsText(it) : '') + '</span></span>' +
+            '<span class="sg-cand-m"><b style="color:' + rarityColor(it.rarity) + '">' + esc(itemName(it)) + '</b><span>' + (SG.ShopScreen ? SG.ShopScreen.gradeHtml(it) : '') + '</span></span>' +
             '<span class="sg-cand-r"><small>' + from + '</small>' + right + '</span>', list);
           row.type = 'button';
           if (SG.ShopScreen && SG.ShopScreen.tipCard) UI().tip(row, () => SG.ShopScreen.tipCard(it, { gen: x }));
-          row.addEventListener('pointerenter', () => { delta.classList.remove('sg-muted'); delta.innerHTML = cmpHtml(x, it, cur0); });
+          row.addEventListener('pointerenter', () => war(it)); row.addEventListener('pointerleave', () => war());
           row.addEventListener('click', () => pick(c));
         }
         if (cur0) {
-          const un = UI().button(R, '卸下', () => doUnequip(sl), { kind: 'ghost', small: true, className: 'sg-cand-un' });
+          const un = UI().button(R.querySelector('.sg-sec-r') || R, '卸下', () => doUnequip(sl), { kind: 'ghost', small: true, className: 'sg-cand-un' });
           let bound = false;
           try { bound = !!(x.gear && x.gear[sl] != null && Iv.inst(x.gear[sl]).bound); } catch (e) { bound = false; }
           if (bound) un.setEnabled('专属兵器不能卸下。');
         }
-      }
-      function cmpHtml(gen, it, curIt) {
-        const K = Iv.data && Iv.data.statKeys ? Iv.data.statKeys : {};
-        const keys = new Set(Object.keys(it.stats || {}).concat(Object.keys((curIt && curIt.stats) || {})));
-        const out = [];
-        for (const k of keys) {
-          const a = curIt && curIt.stats && typeof curIt.stats[k] === 'number' ? curIt.stats[k] : 0, b = typeof (it.stats || {})[k] === 'number' ? it.stats[k] : 0;
-          const d = Math.round((b - a) * 100) / 100;
-          if (!d) continue;
-          const good = k === 'fireWeak' ? d < 0 : d > 0;
-          const sk = K[k] || {};
-          out.push('<span class="' + (good ? 'sg-good' : 'sg-bad') + '">' + esc(sk.name || k) + ' ' + (d > 0 ? '+' : '') + d + (sk.unit === '%' ? '%' : '') + (good ? ' ▲' : ' ▼') + '</span>');
-        }
-        return '<b>' + esc(itemName(it)) + '</b> 对比 ' + (curIt ? '「' + esc(itemName(curIt)) + '」' : '空位') + '：' + (out.length ? out.join(' · ') : '数值相同');
       }
       async function pick(c) {
         if (!c.ok) { UI().deny(null, esc(c.why || '不能装备')); return; }

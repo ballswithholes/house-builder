@@ -1282,3 +1282,11 @@ Item effects that were marked "not yet effective" are now wired: escape, decoy, 
 - 122 pieces have an effect in the real-time battle (`design-v4/items/relic-rt.js` → `ability.rt` → `BattleRT` letter field `relics` → `design-v4/battle4/relics.js`, pictures in `relicfx.js`). Who does not meet the requirement "half" gets half of every number.
 - Healing books now bring back more of the wounded after a battle the general's side has won (`medic` in `js/battle-rt.js`, at most 75 %).
 - `ability.old` in `design-v4/items.json` keeps the text of the battles in turns in case they come back; it is not shipped with the game.
+
+**Stats on gear (24 instead of 48)**
+- Table, limits, weights and the general's Health: `design-v4/battle4/sheet.js` (`RT.SHEET`, in the game `SG.RTK.SHEET`). Rules for items: `design-v4/items/STATS.md`.
+- `js/items.js` `FROM` translates the old stat names, so unique powers and saved games that still use them keep working. `Items.strength(it)` is the number shown as Strength; `Gear.worth(x)` how much stronger the general is with the gear on.
+- `js/skills4.js`: `vital(x)` Health 0 to 100, `health(x)` points in battle, `sheet(x)` the gear stats and `kit(x)` the best piece for the battle letter (`st`, `kit`).
+- The character screen shows Health as sixth ring and, on the gear tab, the whole "In battle" table, which changes while a piece is hovered.
+- The smithy makes rank I pieces only; ranks II, III and the powers belong to named pieces.
+- After changing a number: `node design-v4/items/balance.js && node tools/gen-items.js && node tools/battle-page.js && node tools/i18n-build.js`.

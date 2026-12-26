@@ -469,7 +469,7 @@
       '<div class="sg-gtip-role"><span class="sg-gtip-off">' + E(off) + '</span>' + (f ? '<span class="sg-gtip-fac"><i></i>' + E(f.name) + '</span>' : '') + (c ? '<span class="sg-gtip-city">' + E(c.name) + '</span>' : '') + '</div>' +
       (role ? '<div class="sg-gtip-bio">' + E(role) + '</div>' : '') +
       '</div></div>';
-    h += '<div class="sg-gtip-stats">' + ring('武力', 'war', gen.war | 0) + ring('智力', 'intel', gen.intel | 0) + ring('政治', 'pol', gen.pol | 0) + ring('训练', 'training', gen.training | 0) + (isR ? '' : ring('忠诚', 'loyalty', gen.loyalty | 0)) + '</div>';
+    h += '<div class="sg-gtip-stats">' + ring('武力', 'war', gen.war | 0) + ring('智力', 'intel', gen.intel | 0) + ring('政治', 'pol', gen.pol | 0) + (SG.Skills4 && SG.Skills4.vital ? ring('生命', 'gr.health', SG.Skills4.vital(gen)) : '') + ring('训练', 'training', gen.training | 0) + (isR ? '' : ring('忠诚', 'loyalty', gen.loyalty | 0)) + '</div>';
     const rec = gen.record || {};
     h += '<div class="sg-gtip-meta"><span>' + iconHtml('troops') + '<b class="sg-num">' + ((gen.troops | 0).toLocaleString('en-US')) + '</b></span>' + (rec.battles ? '<span>战绩 <b class="sg-num">' + (rec.wins | 0) + '/' + (rec.battles | 0) + '</b></span>' : '') + '</div>';
     // 必杀、计策、装备
@@ -1722,13 +1722,19 @@
     const t = tipEl = el('div', 'sg-tip' + (cls ? ' ' + cls : ''), body);
     t.setAttribute('role', 'tooltip');
     L.toasts.appendChild(t);
-    const r = target.getBoundingClientRect(), tw = t.offsetWidth, th = t.offsetHeight;
-    const vw = window.innerWidth, vh = window.innerHeight;
-    let x = Math.min(vw - tw - 6, Math.max(6, r.left + r.width / 2 - tw / 2));
-    let y = r.bottom + 10;
-    if (y + th > vh - 6) y = Math.max(6, r.top - th - 10);
-    t.style.left = x + 'px'; t.style.top = y + 'px';
-    t.style.setProperty('--tx', Math.max(10, Math.min(tw - 10, r.left + r.width / 2 - x)) + 'px');
+    // 译文是稍后才换进去的，换完可能更高：下一帧再摆一次
+    const place = () => {
+      if (tipEl !== t || !target.isConnected) return;
+      const r = target.getBoundingClientRect(), tw = t.offsetWidth, th = t.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+      let x = Math.min(vw - tw - 6, Math.max(6, r.left + r.width / 2 - tw / 2));
+      let y = r.bottom + 10;
+      const dock = target.closest('[data-tip-dock]'), dl = dock ? dock.getBoundingClientRect().left : 0;
+      if (dock && dl >= tw + 14) { x = dl - tw - 10; y = Math.max(6, Math.min(vh - th - 6, r.top - 40)); }   // 停在一旁：目标与它周围的数都看得见
+      else if (y + th > vh - 6) { y = r.top - th - 10; if (y < 6) { y = Math.max(6, Math.min(vh - th - 6, r.top - 20)); if (r.right + tw + 16 <= vw) x = r.right + 10; else if (r.left - tw - 10 >= 6) x = r.left - tw - 10; } }
+      t.style.left = x + 'px'; t.style.top = y + 'px';
+      t.style.setProperty('--tx', Math.max(10, Math.min(tw - 10, r.left + r.width / 2 - x)) + 'px');
+    };
+    place(); requestAnimationFrame(() => { place(); requestAnimationFrame(place); });
   }
   UI.tip = function (target, html) {
     if (!target) return target;

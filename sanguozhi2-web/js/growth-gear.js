@@ -12,28 +12,26 @@
   const SG = window.SG, Gr = SG.Growth, I = SG.Items, D = SG.GrowthData; if (!Gr || !I || !D || !D.GEAR) return;
   const W = D.GEAR, N = Gr.N.gearmake, G = () => SG.G, on = Gr.on, C = () => SG.Cost, F = f => Gr.fac(f);
   const GRADES = ['uncommon', 'rare', 'epic', 'legendary'], MARK = ['精工', '百炼', '神工', '天工'], SLOTS = ['weapon', 'offhand', 'armour', 'helmet', 'mount', 'treasure'];
-  // 长处：名字与它加的数（× N.trait[品级]）
+  // 长处：名字与它带来的那一样属性（排在主属性之后；数值由品级定，与目录里同一套规矩：design-v4/items/STATS.md）
   const TRAIT = {
-    weapon: { sharp: ['锋利', { atk: 2 }], keen: ['会心', { crit: 1.5 }], pierce: ['破甲', { armorBreak: 4 }], answer: ['反击', { counter: 4 }], dash: ['冲阵', { charge: 3 }], fit: ['趁手', { war: 1 }] },
-    offhand: { first: ['先发', { first: 3 }], guard: ['护身', { counterGuard: 4 }], hard: ['坚实', { def: 3 }], keen: ['会心', { crit: 1.5 }] },
-    armour: { hard: ['坚实', { def: 3 }], broad: ['厚重', { dHp: 3 }], awe: ['威仪', { awe: 3 }], calm: ['沉稳', { critRes: 3 }] },
-    helmet: { hard: ['坚实', { def: 2 }], heart: ['鼓气', { morale: 3 }], awe: ['威仪', { awe: 2 }], wise: ['明慧', { intel: 1 }] },
-    mount: { dash: ['冲阵', { charge: 4 }], away: ['脱身', { escape: 8 }], swift: ['疾驰', { dMove: 2 }], hard: ['坚实', { def: 2 }] },
-    treasure: { wise: ['智略', { intel: 1, tac: 1 }], rule: ['治理', { pol: 1.5 }], fame: ['声望', { fame: 3 }], voice: ['口才', { dip: 3 }], heart: ['鼓气', { morale: 3 }], teach: ['教习', { train: 2 }] },
+    weapon: { sharp: ['锋利', 'war'], keen: ['会心', 'crit'], pierce: ['破甲', 'pierce'], answer: ['格架', 'block'], dash: ['冲阵', 'charge'], fit: ['趁手', 'haste'] },
+    offhand: { first: ['先发', 'charge'], guard: ['护身', 'hp'], hard: ['坚实', 'def'], keen: ['会心', 'critDmg'] },
+    armour: { hard: ['坚实', 'def'], broad: ['厚重', 'block'], awe: ['威仪', 'morale'], calm: ['沉稳', 'regen'] },
+    helmet: { hard: ['坚实', 'hp'], heart: ['鼓气', 'morale'], awe: ['威仪', 'crit'], wise: ['明慧', 'tac'] },
+    mount: { dash: ['冲阵', 'charge'], away: ['脱身', 'escape'], swift: ['疾驰', 'haste'], hard: ['坚实', 'hp'] },
+    treasure: { wise: ['智略', 'intel'], rule: ['治理', 'pol'], fame: ['声望', 'renown'], voice: ['口才', 'talk'], heart: ['鼓气', 'morale'], teach: ['教习', 'teach'] },
   };
-  const KEEP = new Set(['mob', 'ease', 'hard', 'fireWeak', 'reward']);   // 不随品级放大的
   const Ge = Gr.gear = { GRADES, SLOTS, TRAIT, MARK, stats: {} };
   Ge.parse = id => { const p = String(id).split(':'); return p[0] === 'mk' && p.length === 4 ? { g: +p[1], t: p[2], base: p[3] } : null; };
   Ge.id = (g, t, base) => 'mk:' + g + ':' + t + ':' + base;
-  // 由编号推出一件
+  // 由编号推出一件。打造的总是该品级里的第一阶：有名的神兵（二、三阶，又有特技）仍要去寻
   function make(id) {
     const p = Ge.parse(id), b = p && I.get(p.base); if (!b || !(p.g >= 0 && p.g < 4)) return null; const tr = (TRAIT[b.slot] || {})[p.t]; if (!tr) return null;
-    const st = {}, r = v => (v > 0 ? Math.max(1, Math.round(v)) : Math.round(v)); for (const k in b.stats || {}) { const v = b.stats[k]; st[k] = typeof v !== 'number' || KEEP.has(k) || v < 0 || Math.abs(v) < 1 ? v : r(v * N.mult[p.g]); }
-    for (const k in tr[1]) st[k] = (typeof st[k] === 'number' ? st[k] : 0) + r(tr[1][k] * N.trait[p.g]);
-    return Object.assign({}, b, { id, name: MARK[p.g] + '·' + b.name, rarity: GRADES[p.g], stats: st, req: null, unique: false, bound: false, price: null, value: N.value[p.g], ability: null, availability: {}, made: p.g, base: p.base, trait: p.t });
+    const H = SG.RTK && SG.RTK.SHEET, own = Object.keys(b.stats || {}), lean = ((SG.ItemsData.types[b.type] || {}).lean || []).slice(1), st = H ? H.build(b.slot, p.g + 1, 1, [...new Set([own[0], tr[1]].concat(own.slice(1), lean))]) : Object.assign({}, b.stats);
+    return Object.assign({}, b, { id, name: MARK[p.g] + '·' + b.name, rarity: GRADES[p.g], stats: st, rank: 1, req: null, unique: false, bound: false, price: null, value: N.value[p.g], ability: null, availability: {}, made: p.g, base: p.base, trait: p.t });
   }
   I.maker(make);
-  Ge.trait = (slot, t) => { const x = (TRAIT[slot] || {})[t]; return x ? { name: x[0], stats: x[1] } : null; };
+  Ge.trait = (slot, t) => { const x = (TRAIT[slot] || {})[t]; return x ? { name: x[0], stats: { [x[1]]: 1 } } : null; };
   Ge.grade = g => W.grades[GRADES[g]];
   Ge.open = (c, g) => Gr.level(c, 'smith') + (Gr.knows(c.owner, 'bailian') ? 1 : 0) >= Ge.grade(g).smithy;
 

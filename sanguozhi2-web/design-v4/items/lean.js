@@ -1,0 +1,28 @@
+'use strict';
+// What each kind of gear is good for (STATS.md, rule 4): the main stat, then what suits it, the most fitting first. of: what a treasure is for
+module.exports = {
+  dao: { main: 'atk', more: ['crit', 'war', 'critDmg', 'haste', 'pierce'] }, sword: { main: 'atk', more: ['haste', 'crit', 'block', 'war', 'critDmg'] }, spear: { main: 'atk', more: ['pierce', 'charge', 'crit', 'war', 'haste'] },
+  ji: { main: 'atk', more: ['block', 'war', 'crit', 'pierce', 'charge'] }, poleblade: { main: 'atk', more: ['critDmg', 'war', 'crit', 'charge', 'pierce'] }, axe: { main: 'atk', more: ['pierce', 'critDmg', 'war', 'hp', 'charge'] },
+  mace: { main: 'atk', more: ['pierce', 'war', 'hp', 'critDmg', 'def'] }, shortji: { main: 'atk', more: ['crit', 'charge', 'haste', 'war', 'pierce'] }, twinsword: { main: 'atk', more: ['haste', 'crit', 'block', 'critDmg', 'war'] },
+  twindao: { main: 'atk', more: ['haste', 'critDmg', 'crit', 'war', 'charge'] }, twinji: { main: 'atk', more: ['haste', 'pierce', 'war', 'crit', 'block'] }, fan: { main: 'atk', more: ['tac', 'intel', 'cool', 'regen', 'morale'] },
+  staff: { main: 'atk', more: ['intel', 'tac', 'morale', 'regen', 'cool'] }, club: { main: 'atk', more: ['pierce', 'hp', 'critDmg', 'war', 'def'] }, ge: { main: 'atk', more: ['block', 'charge', 'war', 'crit', 'pierce'] },
+  bigblade: { main: 'atk', more: ['critDmg', 'war', 'crit', 'pierce', 'haste'] }, handaxe: { main: 'atk', more: ['crit', 'pierce', 'haste', 'war', 'critDmg'] }, bian: { main: 'atk', more: ['pierce', 'haste', 'war', 'crit', 'block'] },
+  trident: { main: 'atk', more: ['block', 'crit', 'pierce', 'war', 'charge'] }, lance: { main: 'atk', more: ['charge', 'pierce', 'war', 'critDmg', 'move'] }, tachi: { main: 'atk', more: ['crit', 'haste', 'critDmg', 'war', 'charge'] },
+  spatha: { main: 'atk', more: ['charge', 'crit', 'war', 'haste', 'critDmg'] }, ankusha: { main: 'atk', more: ['morale', 'charge', 'war', 'pierce', 'hp'] }, khanda: { main: 'atk', more: ['critDmg', 'pierce', 'war', 'crit', 'haste'] },
+  falx: { main: 'atk', more: ['pierce', 'critDmg', 'war', 'crit', 'haste'] },
+  gladius: { main: 'atk', more: ['block', 'haste', 'def', 'crit', 'war'] }, vajra: { main: 'atk', more: ['crit', 'tac', 'intel', 'critDmg', 'cool'] },
+  bow: { main: 'crit', more: ['critDmg', 'haste', 'charge', 'cool', 'atk'] }, crossbow: { main: 'crit', more: ['pierce', 'charge', 'critDmg', 'atk', 'cool'] }, longbow: { main: 'crit', more: ['critDmg', 'pierce', 'charge', 'atk', 'haste'] }, throw: { main: 'crit', more: ['charge', 'pierce', 'critDmg', 'atk', 'haste'] },
+  shield: { main: 'block', more: ['def', 'hp', 'regen', 'morale', 'charge'] }, bigshield: { main: 'block', more: ['hp', 'def', 'morale', 'regen', 'pierce'] }, buckler: { main: 'block', more: ['haste', 'crit', 'def', 'move', 'regen'] },
+  lamellar: { main: 'hp', more: ['def', 'regen', 'morale', 'crit', 'block'] }, scale: { main: 'hp', more: ['def', 'block', 'regen', 'morale', 'charge'] }, cuirass: { main: 'hp', more: ['def', 'morale', 'charge', 'block', 'regen'] },
+  leather: { main: 'hp', more: ['move', 'haste', 'crit', 'def', 'regen'] }, robe: { main: 'hp', more: ['tac', 'cool', 'intel', 'regen', 'move'] }, rattan: { main: 'hp', more: ['block', 'move', 'haste', 'def', 'regen'] },
+  hide: { main: 'hp', more: ['morale', 'regen', 'crit', 'war', 'move'] }, cloth: { main: 'hp', more: ['regen', 'cool', 'move', 'haste', 'tac'] }, cataphract: { main: 'hp', more: ['charge', 'def', 'block', 'pierce', 'morale'] },
+  segmentata: { main: 'hp', more: ['def', 'block', 'regen', 'morale', 'charge'] }, mail: { main: 'hp', more: ['def', 'block', 'regen', 'crit', 'move'] },
+  helm: { main: 'def', more: ['hp', 'block', 'regen', 'crit', 'charge'] }, crest: { main: 'def', more: ['morale', 'hp', 'crit', 'charge', 'critDmg'] }, capInt: { main: 'def', more: ['tac', 'intel', 'cool', 'regen', 'teach'] },
+  capPol: { main: 'def', more: ['pol', 'works', 'talk', 'intel', 'loyal'] }, crown: { main: 'def', more: ['renown', 'pol', 'morale', 'talk', 'loyal'] }, mask: { main: 'def', more: ['morale', 'critDmg', 'crit', 'haste', 'charge'] },
+  horse: { main: 'move', more: ['charge', 'haste', 'escape', 'hp', 'crit'] }, warhorse: { main: 'move', more: ['charge', 'def', 'hp', 'escape', 'pierce'] }, pony: { main: 'move', more: ['escape', 'regen', 'haste', 'hp', 'crit'] },
+  camel: { main: 'move', more: ['regen', 'hp', 'escape', 'morale', 'def'] }, elephant: { main: 'move', more: ['hp', 'morale', 'def', 'pierce', 'charge'] }, chariot: { main: 'move', more: ['charge', 'morale', 'def', 'hp', 'pierce'] },
+  milbook: { of: 'mind', main: 'tac', more: ['intel', 'cool', 'teach', 'morale', 'crit'] }, medicine: { of: 'mind', main: 'regen', more: ['hp', 'intel', 'teach', 'tac', 'cool'] }, music: { of: 'mind', main: 'regen', more: ['morale', 'cool', 'loyal', 'intel', 'tac'] },
+  banner: { of: 'war', main: 'morale', more: ['atk', 'def', 'charge', 'hp', 'war'] }, drum: { of: 'war', main: 'morale', more: ['charge', 'haste', 'atk', 'cool', 'crit'] }, amulet: { of: 'war', main: 'hp', more: ['crit', 'regen', 'escape', 'teach', 'def'] },
+  relic: { of: 'war', main: 'morale', more: ['renown', 'regen', 'def', 'hp', 'tac'] }, jewel: { of: 'war', main: 'critDmg', more: ['crit', 'renown', 'talk', 'trade', 'tac'] },
+  civbook: { of: 'city', main: 'pol', more: ['works', 'loyal', 'trade', 'teach', 'talk'] }, seal: { of: 'city', main: 'pol', more: ['talk', 'renown', 'loyal', 'works', 'intel'] }, tool: { of: 'city', main: 'works', more: ['trade', 'pol', 'talk', 'teach', 'loyal'] },
+};

@@ -42,9 +42,9 @@ const ACT = {
 };
 const act = (a, cd, name) => ({ act: a, cd, name }), J = (...L) => [L.map(x => x[0]).join('、'), L.map(x => x[1]).join(', '), ...L.map(x => x[2])], keep = null, only = fx => ({ only: fx }), zhen = (zh, en, ...fx) => [zh, en, ...fx];
 const N = {
-  chitu: [J(T.spd(0.18)), J(T.charge(0.5), T.melee(0.12)), act(ACT.dash(620, 6)), keep, keep],
-  chuanguoxi: [keep, keep, keep, keep, act(ACT.both(0.15, 0.1, 12, 1))],
-  vajra: [act(ACT.bolts(5, 150, 2.4)), T.spark(0.2, 110), keep], clava: [T.grow(0.06, 0.36), act(ACT.strike(1300)), keep],
+  chitu: [J(T.spd(0.22)), J(T.charge(0.7), T.melee(0.18)), act(ACT.dash(950, 7)), keep, keep],
+  chuanguoxi: [keep, keep, keep, keep, act(ACT.both(0.2, 0.15, 14, 1))],
+  vajra: [act(ACT.bolts(6, 220, 2.6)), T.spark(0.25, 150), keep], clava: [T.grow(0.08, 0.48), act(ACT.strike(1800)), keep],
   qinglong: [act(ACT.strike(950)), T.captain(0.1), keep, keep], fangtian: [T.splash(0.35), act(ACT.whirl(5, 65)), keep], shemao: [T.mire(0.2, 2.8), T.dread(0.08, 4.5), act(ACT.pierce(250, 5)), keep],
   wugetengjia: [T.armour(0.25), T.fire(1), keep], kusanagi: [keep, T.fire(-0.8), act(ACT.fire(260)), keep], sheri: [keep, act(ACT.snipe(1000, 9.5)), keep], tianfuyin: [act(ACT.rally(0.12, 240, 8), 55, ['Three Seals', '三印']), keep],
   jinglu: [keep, act(ACT.rally(0.18, 200, 8)), keep], hundiangong: [act(ACT.snipe(900, 9.5)), T.start(0.05), keep], pishamen: [zhen('守城之战，接战之初 20 秒全体敌军伤害 −8%', 'when defending, all enemies strike 8% weaker for the first 20 s of fighting', { t: 'start', b: -0.08, s: 20, home: 1 }), act(ACT.shield(0.25, 8)), keep],

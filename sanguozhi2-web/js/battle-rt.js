@@ -23,9 +23,14 @@
   // 兵种：骑 → 骑，弓弩 → 弓；步兵分持盾与持枪两样（同一个人总是同一样）
   const SORT = { cav: 'horse', arc: 'bow' }, SHIELD = { legion: 1, teng: 1, mengshi: 1 };
   function troopOf(x) { const A = SG.Arms, d = A && A.enabled !== false && A.def ? A.def(x) : null; if (!d) return x.war >= 75 ? 'horse' : 'spear'; return SORT[d.base] || (SHIELD[d.id] || hash(x.name + '#shield') & 1 ? 'shield' : 'spear'); }
-  // 一名小兵的强弱（1 = 寻常）：训练、主将武力，再乘战斗公式里的攻与防（装备、官职与主将、羁绊、光环、特技、兵种；js/battle-math.js，人物菜单上的数字与它同源）。
+  // 一名小兵的强弱（1 = 寻常）：训练、主将武力，再乘战斗公式里的攻与防（官职与主将、羁绊、光环、特技、兵种；js/battle-math.js，人物菜单上的数字与它同源）。
   // host：同一方出战的人（主将在前）；都算在一处，羁绊与光环才数得到
-  function might(x, host, siege) {
+  // 装备另行带去（gear），这里不算它
+  const bare = f => { const I = SG.Items, e = I && I.enabled; if (!I) return f(); I.enabled = false; try { return f(); } finally { I.enabled = e; } };
+  const gear = x => { try { return SG.Gear.sheet(x) || undefined; } catch (e) { return undefined; } };   // 身上各项合计（攻击 +12 …），规则在 design-v4/battle4/gear.js
+  const kit = x => { try { const L = SG.Gear.equipped(x).slice().sort((a, b) => TIER.indexOf(b.item.rarity) - TIER.indexOf(a.item.rarity)), it = L.length && L[0].item; return it && SG.ItemArt && SG.ItemArt.url ? SG.ItemArt.url(it.base || it.id) : ''; } catch (e) { return ''; } }, TIER = ['common', 'uncommon', 'rare', 'epic', 'legendary'];   // 他最好的一件的图
+  const might = (x, host, siege) => bare(() => might0(x, host, siege));
+  function might0(x, host, siege) {
     const o = { k: 1, a: 1, d: 1 }; let q = (0.55 + (x.war || 0) / 220) * (0.7 + (x.training || 0) / 330) / 0.80;
     try { const E = SG.Mods && SG.Mods.eff; if (E) q = (0.55 + E(x, 'war') / 220) * (0.7 + (x.training || 0) / 330) / 0.80; } catch (e) { /* 用本来的武力 */ }
     try {
@@ -61,7 +66,7 @@
     const gens = []; sides.forEach((L, side) => L.forEach((x, i) => {
       if (!(x.troops > 0)) return; const born = x.born || 0, p = pic.get(x), n = names(x.name), mt = might(x, L, side === 0 && !s.open); if (P && P.ensure) P.ensure(x);
       gens.push({ uid: x.id, side, key: SG.PaintChar && SG.PaintChar.WHO ? SG.PaintChar.WHO[x.name] || '' : '', zh: n.zh, en: n.en, war: x.war | 0, intel: x.intel | 0, sex: x.sex === 'f' || x.female ? 'f' : 'm', old: born && year - born > 58 ? 1 : 0, troop: troopOf(x), troops: x.troops, k: +mt.k.toFixed(3), a: +mt.a.toFixed(3), d: +mt.d.toFixed(3),
-        xp: x.exp | 0, bow: SG.Skills4 ? SG.Skills4.who(x).troop : '', r: SG.Skills4 && x.faction === g.player ? SG.Skills4.page(x).r : P && P.ranks ? P.ranks(x) : null, fill: x.faction !== g.player, learn: SG.Mods && SG.Mods.exp ? SG.Mods.exp(x, 1000) / 1000 : 1, face: full(late(p.face) ? '' : p.face), art: full(late(p.art) ? '' : p.art), lead: i === 0, ruler: g.isRuler(x), relics: relics(x) });
+        xp: x.exp | 0, bow: SG.Skills4 ? SG.Skills4.who(x).troop : '', r: SG.Skills4 && x.faction === g.player ? SG.Skills4.page(x).r : P && P.ranks ? P.ranks(x) : null, fill: x.faction !== g.player, learn: SG.Mods && SG.Mods.exp ? SG.Mods.exp(x, 1000) / 1000 : 1, face: full(late(p.face) ? '' : p.face), art: full(late(p.art) ? '' : p.art), lead: i === 0, ruler: g.isRuler(x), relics: relics(x), st: gear(x), kit: kit(x) });
     }));
     let set = 'c', level = 2; try { const CL = SG.CityLayout, x = CL.ctxFor(g, c, { coastal: false, river: false }); set = SG.PaintCityView.setOf(x); level = clamp(CL.cityLevel(CL.stages(x)), 1, 4); } catch (e) { /* 汉式城池 */ }
     const at = sum(s.atk, x => x.troops), days = s.atkFood / Math.max(1, at / SG.Balance.BattleFoodPerTroops), side = f => (f >= 0 ? Object.assign(names(g.factions[f].name), { sign: SG.PaintMap && SG.PaintMap.charOf ? SG.PaintMap.charOf(g.factions[f], g) : g.factions[f].name[0] }) : { zh: '守军', en: 'The garrison', sign: '' });

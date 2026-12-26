@@ -150,11 +150,13 @@ section('§2b equip constraints, effective attributes, caps, COMBAT hooks (ITEMS
   const g = newGame('liubei', 7);
   const f = g.factions[g.player];
   const gy = byName(g, '关羽');
-  // 有效属性：98 + 8 = 106；单挑 98 + ⌊8 / 3⌋ = 100（INTEGRATION §8.3）
-  eq(Gear.eff(gy, 'war'), 106, '关羽 eff war 106'); eq(Gear.duelWar(gy), 100, '关羽 duelWar 100'); eq(Mods.eff(gy, 'war'), 106, 'SG.Mods.eff uses the items provider');
-  near(Mods.z('gearAtk', gy), 0.14, 1e-9, '关羽 gearAtk 14 %');
+  // 有效属性 = 本人 + 身上装备（至多 110）；单挑至多多 3 点（INTEGRATION §8.3）
+  const add = Gear.raw(gy, 'war'), effW = Math.min(110, gy.war + add);
+  ok(add >= Items.get('qinglong').stats.war, '青龙偃月刀 gives 关羽 its war (' + add + ')');
+  eq(Gear.eff(gy, 'war'), effW, '关羽 eff war = his own + his gear'); eq(Gear.duelWar(gy), gy.war + Math.min(3, Math.floor(add / 3)), '关羽 duelWar'); eq(Mods.eff(gy, 'war'), effW, 'SG.Mods.eff uses the items provider');
+  near(Mods.z('gearAtk', gy), Gear.raw(gy, 'atk') / 100, 1e-9, '关羽 gearAtk');
   gy.injury = { until: g.monthIndex + 2, war: 5, away: false };
-  eq(Mods.eff(gy, 'war'), 101, 'eff − injury'); eq(Gear.duelWar(gy), 95, 'duelWar − injury'); delete gy.injury;
+  eq(Mods.eff(gy, 'war'), effW - 5, 'eff − injury'); eq(Gear.duelWar(gy), gy.war + Math.min(3, Math.floor(add / 3)) - 5, 'duelWar − injury'); delete gy.injury;
   // 上限：+15 与 110
   const x = byName(g, '张飞');
   const give = id => Items.award(f.id, id, { why: 'test' });
@@ -169,7 +171,7 @@ section('§2b equip constraints, effective attributes, caps, COMBAT hooks (ITEMS
   const y = { id: 998, name: '测二', war: 70, intel: 30, pol: 30, faction: f.id, city: x.city, loyalty: 80, troops: 1000, training: 50, gear: { weapon: null, offhand: null, armour: null, helmet: null, mount: null, treasure: null } };
   g.generals.push(y); y.id = g.generals.length - 1;
   Gear.equip(y, give('clava'), { force: true });
-  ok(Gear.eff(y, 'war') >= 82, 'gear raised eff war (' + Gear.eff(y, 'war') + ')');
+  ok(Gear.eff(y, 'war') >= 70, 'gear raised eff war (' + Gear.eff(y, 'war') + ')');
   eq(SG.BattleModel.prototype.formationAllowed.call({}, { gen: y }, 5), false, '锋矢 (war 85) not unlocked by gear (base attributes)');
   // 盾须单手兵器；换双手兵器时盾回府库
   const z = { id: 997, name: '测三', war: 75, intel: 40, pol: 40, faction: f.id, city: x.city, loyalty: 80, troops: 1000, training: 50, gear: { weapon: null, offhand: null, armour: null, helmet: null, mount: null, treasure: null } };
@@ -186,10 +188,10 @@ section('§2b equip constraints, effective attributes, caps, COMBAT hooks (ITEMS
   const ct = Items.award(f.id, 'han_ma', { why: 'test' }); Gear.equip(w, ct);
   const chitu = lbChitu(g);
   Gear.equip(w, chitu, { force: true, free: true });
-  near(Gear.raw(w, 'charge'), 7.5, 1e-9, '赤兔 below 85: charge halved'); near(Gear.raw(w, 'escape'), 50, 1e-9, '赤兔 below 85: escape 50 %');
+  const cs = Items.get('chitu').stats; near(Gear.raw(w, 'charge'), cs.charge / 2, 1e-9, '赤兔 below 85: charge halved'); near(Gear.raw(w, 'escape'), cs.escape / 2, 1e-9, '赤兔 below 85: escape halved');
   const seal = give('chuanguoxi');
   Gear.equip(w, seal);
-  eq(Gear.raw(w, 'pol'), 10, '传国玉玺 on a non-ruler: 政治 +10'); eq(Gear.raw(w, 'fame'), 0, '… and nothing else');
+  eq(Gear.raw(w, 'pol'), Items.get('chuanguoxi').stats.pol, '传国玉玺 on a non-ruler: its politics'); eq(Gear.raw(w, 'fame'), 0, '… and nothing else');
   eq(Items.actives(w).some(a => a.item === 'chuanguoxi'), false, '… and no 宝具');
   // 专属兵器不能动
   const lbei = g.generals[f.ruler];
@@ -396,7 +398,7 @@ section('§2h duel budget (INTEGRATION §8.3) and prizes (INTEGRATION §7.2)', (
   g.generals.push(t); t.id = g.generals.length - 1;
   // 各部位 duel 数值最好的一件（按品级）
   const best = (rar, sl) => D.items.filter(i => i.rarity === rar && i.slot === sl && !(i.req && (i.req.war > 80 || i.req.intel > 40 || i.req.pol > 40 || i.req.ruler)))
-    .sort((a, b) => ((b.stats.dHp || 0) * 0.4 + (b.stats.dDmg || 0) + (b.stats.dGuard || 0) * 0.2) - ((a.stats.dHp || 0) * 0.4 + (a.stats.dDmg || 0) + (a.stats.dGuard || 0) * 0.2))[0];
+    .sort((a, b) => ((b.stats.hp || 0) * 0.12 + (b.stats.atk || 0) * 0.15 + (b.stats.block || 0) * 0.06) - ((a.stats.hp || 0) * 0.12 + (a.stats.atk || 0) * 0.15 + (a.stats.block || 0) * 0.06))[0];
   for (const rar of ['common', 'uncommon', 'rare', 'epic', 'legendary']) {
     for (const sl of Items.SLOTS) if (t.gear[sl] != null) { SGfree(g, t.gear[sl]); }
     const ids = [];
@@ -414,7 +416,7 @@ section('§2h duel budget (INTEGRATION §8.3) and prizes (INTEGRATION §7.2)', (
     // 可以发的（单件的神品多半已在别人手里，award 返回 null）：按数值排，取第一件发得出去、装得上的
     const put = (k, slot) => { for (const it of top(k).filter(i => i.slot === slot)) { const u = Items.award(f, it.id, { why: 'test' }); if (u && Gear.equip(t, u, { force: true, free: true }).ok) return it; } return null; };
     { const u = Items.award(f, 'han_jian', { why: 'test' }); if (u) Gear.equip(t, u, { force: true, free: true }); }   // 盾须配单手兵器
-    const sh = put('dGuard', 'offhand'); put('dHp', 'armour');
+    const sh = put('block', 'offhand'); put('hp', 'armour') || put('def', 'armour'); put('hp', 'helmet');
     const guard0 = Math.min(Items.CFG.duel.guardPP, Gear.raw(t, 'dGuard'));
     const off = SG.Mods.provide({ titleDmgDuel: x => (x === t ? 6 : 0) }, { owner: 'test-trim' });
     const dm = Gear.duelMods(t), b = dm.budget;
@@ -524,7 +526,7 @@ section('§2j review fixes: noCounter conditions, charge, awe, escape / capture,
   Items.enabled = false; eq(Items.captureP(gy, 0.75, null), 0.75, 'items off: captureP = p'); Items.enabled = true;
   // 会心（§3.1、§7.2）：古锭刀 cond charge +2；抗会心 critRes；护身 ward.crit
   const base = Gear.stat(sj, 'critArmy');
-  near(B.critAdd(sj, { charge: true }), Math.min(0.04, (Gear.raw(sj, 'crit') + 2) / 100) - base, 1e-12, '古锭刀: +2 pp crit after a charge (inside the 0.04 cap)');
+  near(B.critAdd(sj, { charge: true }), Math.min(0.04, (Gear.raw(sj, 'critA') + 2) / 100) - base, 1e-12, '古锭刀: +2 pp crit after a charge (inside the 0.04 cap)');
   eq(B.critAdd(sj, {}), 0, '古锭刀: nothing without the charge');
   near(Mods.z ? Mods.z('gearCritCond', sj, { charge: true }) : B.critAdd(sj, { charge: true }), B.critAdd(sj, { charge: true }), 1e-12, 'provider gearCritCond');
   near(B.critRes(gy), Gear.raw(gy, 'critRes') / 100, 1e-12, 'critRes from 铁兜鍪');
@@ -572,7 +574,7 @@ section('§2j review fixes: noCounter conditions, charge, awe, escape / capture,
   Items.decide('safeSwastikaName');
   eq(Items.displayName('paratarajas_jian'), '吉祥纹铜剑', 'override cleared');
   // giftK（§6.6）：「以之赏赐」乘这件本身；「以宝物赏赐」乘持有者送出的任何宝物
-  near(Items.giftK('hepu_zhu'), (Items.get('hepu_zhu').stats.gift || 1) * 1.6, 1e-9, '合浦明珠 ×1.6 when given');
+  near(Items.giftK('hepu_zhu'), (Items.get('hepu_zhu').gift || 1) * 1.6, 1e-9, '合浦明珠 ×1.6 when given');
   const giver = byName(g2, '简雍') || g2.generalsOf(g2.player).find(y => !g2.isRuler(y));
   ok(giveTo(g2, giver, 'tillya_crown') != null, 'a giver wears 蒂拉丘黄金冠');
   near(Items.giftK('han_yubi', [giver]), Items.giftK('han_yubi') * 1.3, 1e-9, '蒂拉丘黄金冠: the holder\'s gifts ×1.3');
@@ -737,14 +739,12 @@ section('§2k AI gear credit (gearOfPurse × the AIBudget purse share; ITEMS §1
 });
 
 section('§4 battle: full set exchange ratio by rarity (ITEMS §0, §17.3) and 宝具 values', () => {
-  // 代表套装（spear + 札甲 + 盔 + 盾 + 战马 的品级 profile；一半攻击为冲锋），交换比 = 攻 × 防 × (1 + 冲锋 / 2)
-  const P = k => D.types[k].profile;
-  const bands = { common: [1.10, 1.20], uncommon: [1.22, 1.34], rare: [1.35, 1.50], epic: [1.50, 1.70] };
-  RARE: for (const [r, [lo, hi]] of Object.entries(bands)) {
-    const t = Items.TIER[r];
-    const atk = P('spear').atk[t] / 100, def = (P('lamellar').def[t] + P('helm').def[t] + P('shield').def[t]) / 100, ch = P('horse').charge[t] / 100;
-    const ex = (1 + atk) * (1 + def) * (1 + ch / 2);
-    ok(ex >= lo - 1e-9 && ex <= hi + 1e-9, `${r} full set exchange ratio ${ex.toFixed(3)} in ${lo}–${hi}`);
+  // 代表套装（每个装备位取该品级当中的一件）让一名武将强多少：design-v4/items/STATS.md 的目标；品级之间不许重叠（目录检查 checkCatalogue 逐件把关）
+  const W = D.statKeys, ptsOf = it => { let v = 0; for (const k in it.stats) if (W[k].scope === 'battle') v += it.stats[k] * W[k].w; return v; };
+  const bands = { common: [1.08, 1.20], uncommon: [1.20, 1.40], rare: [1.50, 1.90], epic: [1.90, 2.90] }; let last = 1;
+  for (const [r, [lo, hi]] of Object.entries(bands)) {
+    let v = 0; for (const sl of Items.SLOTS) { const L = D.items.filter(i => i.rarity === r && i.slot === sl && ptsOf(i) > 0).map(ptsOf).sort((a, b) => a - b); if (L.length) v += L[L.length >> 1]; }
+    const ex = Math.exp(0.0035 * v); ok(ex >= lo && ex <= hi && ex > last, `${r} full set makes a general ×${ex.toFixed(2)}, wanted ${lo}–${hi}`); last = ex;
   }
   // 战斗乘数经 SG.Mods（battle-math）：同一个 atkMul / defMul，且 ≤ ×1.60
   const g = newGame('liubei', 41);

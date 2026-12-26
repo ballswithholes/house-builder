@@ -81,21 +81,14 @@
     return '<span class="sg-shop-icon r-' + it.rarity + '" data-item="' + esc(id) + '" style="--sz:' + (size || 44) + 'px;--c1:' + c[0] + ';--c2:' + (c[2] || c[1] || c[0]) +
       ';--rc:' + rarityColor(it.rarity) + (ic.glow ? ';--glow:' + ic.glow : '') + '">' + esc(glyph) + '</span>';
   }
-  function statsText(it, opts) {
-    const K = D().statKeys;
-    const parts = [];
-    for (const [k, v] of Object.entries(it.stats || {})) {
-      const sk = K[k];
-      if (Array.isArray(v)) { parts.push((sk ? sk.name : k) + ' ' + v.join('/')); continue; }
-      if (typeof v !== 'number') continue;
-      if (k === 'gift' && v === 1) { parts.push('宜作礼物'); continue; }   // 馈赠倍率 ×1：珍玩本身就是礼物（价值按原价算）
-      const u = !sk ? '' : sk.unit === '%' ? '%' : sk.unit === 's' ? ' 秒' : sk.unit === 'm' ? ' 米' : '';
-      const val = sk && sk.unit === 'x' ? '×' + v : (v > 0 ? '+' : '') + v;
-      // 脱身要等战后俘虏的规则接上 SG.Items.captureP 才起作用（SG.Items.captureWired）；之前标明，免得玩家为它掏钱
-      parts.push((sk ? sk.name : k) + ' ' + val + u + (k === 'escape' && !I().captureWired ? '（暂未生效）' : ''));
-    }
-    return parts.join(opts && opts.sep ? opts.sep : ' · ') || '—';
-  }
+  // 一样属性写成一行：名字、带正负号的数（等待时间越短越好，写成减号）
+  const amount = (k, v) => { const q = D().statKeys[k] || {}, less = q.less ? -v : v; return (less > 0 ? '+' : '−') + Math.abs(Math.round(v * 10) / 10) + (q.unit === '%' ? '%' : ''); };
+  const statList = it => Object.entries(it.stats || {}).filter(([k, v]) => typeof v === 'number' && v && D().statKeys[k]).map(([k, v]) => ({ k, v, name: D().statKeys[k].name, text: amount(k, v), note: D().statKeys[k].note }));
+  function statsText(it, opts) { return statList(it).map(q => q.name + ' ' + q.text).join(opts && opts.sep ? opts.sep : ' · ') || '—'; }
+  const statsHtml = it => statList(it).map(q => '<span class="sg-nw"><b>' + esc(q.text) + '</b> <span>' + esc(q.name) + '</span></span>').join(' ');
+  // 品级一行：品级 + 阶位（Ⅰ–Ⅲ），右边是强度（10–120，一眼比高下）
+  const RANK = ['', 'I', 'II', 'III'];
+  const gradeHtml = it => { const w = I().strength ? I().strength(it) : 0; return '<span class="sg-gr-n" style="color:' + rarityColor(it.rarity) + '"><span>' + esc((D().rarities[it.rarity] || {}).name || '') + '</span>' + (it.rank ? '<b data-no-i18n> ' + RANK[it.rank] + '</b>' : '') + '</span>' + (w ? '<span class="sg-gr-w"><span>强度</span> <b class="sg-num">' + w + '</b></span>' : ''); };
   function reqText(gen, it) {
     const r = it.req; if (!r) return '';
     const nm = { war: '武力', intel: '智力', pol: '政治' };
@@ -117,7 +110,7 @@
     let h = '<div class="sg-shop-card r-' + it.rarity + (opts.bought ? ' is-bought' : '') + '" style="--rc:' + R.color + '">';
     h += '<div class="sg-shop-chead">' + icon(id, 56) + '<div><div class="sg-shop-cname">' + esc(I().displayName(it)) + (it.orig ? ' <small class="sg-muted" style="font-size:.7em">' + esc(it.orig) + '</small>' : '') +
       '</div><div class="sg-shop-csub">' + esc(sub) + '</div></div></div>';
-    h += '<div class="sg-shop-stats">' + esc(statsText(it)) + '</div>';
+    h += '<div class="sg-shop-grade">' + gradeHtml(it) + '</div><div class="sg-shop-stats">' + statsHtml(it) + '</div>';
     const rq = reqText(opts.gen, it); if (rq) h += '<div class="sg-shop-req">' + rq + '</div>';
     if (opts.gen && opts.compare !== false) h += compareHtml(opts.gen, it);
     if (it.ability) h += '<div class="sg-shop-ability"><b>「' + esc(it.ability.name) + '」</b>' + esc(it.ability.desc) + '</div>';
@@ -138,23 +131,13 @@
     if (!def) return '';
     const it = x && typeof x === 'object' && x.stats ? x : def;
     const rar = def.rarity in RT_GLOW ? def.rarity : 'common';
-    const R = D().rarities[rar] || {}, T = D().types[def.type] || {};
+    const T = D().types[def.type] || {};
     const sub = [(D().slots[def.slot] || {}).name, T.name, (D().cultures[def.culture] || {}).name].filter(Boolean).join(' · ');
-    const K = D().statKeys, rows = [];
-    for (const [k, v] of Object.entries(it.stats || {})) {
-      const sk = K[k];
-      if (Array.isArray(v)) { rows.push('<span><i>' + esc(sk ? sk.name : k) + '</i><b>' + esc(v.join('/')) + '</b></span>'); continue; }
-      if (typeof v !== 'number') continue;
-      if (k === 'gift' && v === 1) { rows.push('<span><i>宜作礼物</i><b></b></span>'); continue; }
-      const u = !sk ? '' : sk.unit === '%' ? '%' : sk.unit === 's' ? ' 秒' : sk.unit === 'm' ? ' 米' : '';
-      const val = sk && sk.unit === 'x' ? '×' + v : (v > 0 ? '+' : '') + v;
-      const bad = k === 'fireWeak' ? v > 0 : v < 0;
-      rows.push('<span><i>' + esc(sk ? sk.name : k) + '</i><b class="' + (bad ? 'is-bad' : 'is-good') + '">' + esc(val + u) + '</b></span>');
-    }
+    const rows = statList(it).map(q => '<span><b class="is-good">' + esc(q.text) + '</b><i>' + esc(q.name) + '</i></span>'); if ((def.gift || 1) > 1) rows.push('<span><b class="is-good">×' + def.gift + '</b><i>馈赠价值</i></span>');
     let h = '<div class="sg-itip r-' + rar + '" style="--rc:' + rarityColor(rar) + ';--rg:' + RT_GLOW[rar] + '">';
     h += '<div class="sg-itip-main"><div class="sg-itip-ic">' + icon(id, 68) + '</div><div class="sg-itip-body">' +
       '<div class="sg-itip-name">' + esc(I().displayName ? I().displayName(it) : def.name) + '</div>' +
-      '<div class="sg-itip-rar">' + esc(R.name || '') + '</div>' +
+      '<div class="sg-itip-rar">' + gradeHtml(it) + '</div>' +
       '<div class="sg-itip-sub">' + esc(sub) + '</div></div></div>';
     if (rows.length) h += '<div class="sg-itip-stats">' + rows.join('') + '</div>';
     if (def.ability) h += '<div class="sg-itip-ab"><b>「' + esc(def.ability.name) + '」</b>' + esc(def.ability.desc) + '</div>';
@@ -168,17 +151,16 @@
   function compareHtml(gen, it) {
     const cur = Gr().item(gen, it.slot);
     if (cur && cur.id === it.id) return '<div class="sg-shop-delta sg-muted">' + esc(gen.name) + '正佩着此物</div>';
-    const K = D().statKeys, keys = new Set(Object.keys(it.stats || {}).concat(Object.keys((cur && cur.stats) || {})));
-    const bad = new Set(['fireWeak']);
+    const keys = new Set(Object.keys(it.stats || {}).concat(Object.keys((cur && cur.stats) || {}))), up = I().score ? I().score(gen, it.id) - (cur ? I().score(gen, cur.id) : 0) : 0;
     const out = [];
     for (const k of keys) {
       const a = (cur && cur.stats && typeof cur.stats[k] === 'number') ? cur.stats[k] : 0, b = typeof it.stats[k] === 'number' ? it.stats[k] : 0;
-      const d = Math.round((b - a) * 1000) / 1000;
-      if (!d) continue;
-      const good = bad.has(k) ? d < 0 : d > 0;
-      const sk = K[k] || {}, u = sk.unit === '%' ? '%' : '';
-      out.push('<span class="' + (good ? 'up' : 'down') + '">' + esc(sk.name || k) + (d > 0 ? ' +' : ' ') + d + u + '</span>');
+      const d = Math.round((b - a) * 10) / 10, sk = D().statKeys[k];
+      if (!d || !sk) continue;
+      out.push([d * sk.w, '<span class="' + (d > 0 ? 'up' : 'down') + '"><b>' + amount(k, d) + '</b> <em>' + esc(sk.name) + '</em></span>']);
     }
+    out.sort((a, b) => b[0] - a[0]); for (let i = 0; i < out.length; i++) out[i] = out[i][1];
+    if (Math.abs(up) > 1) out.unshift('<span class="sg-shop-vd ' + (up > 0 ? 'up' : 'down') + '">' + (up > 0 ? '更适合他' : '不如现在这件') + '</span>');
     return '<div class="sg-shop-delta"><span class="sg-shop-vs">对比 ' + (cur ? esc(I().displayName(cur)) : '空位') + '</span>' + (out.length ? out.join('') : '<span class="sg-muted">数值相同</span>') + '</div>';
   }
 
@@ -391,12 +373,12 @@
   }
   // 台上的那件：大图、名字、几行属性、与现有的差别
   function showcase(id, opts) {
-    const it = I().get(id), R = D().rarities[it.rarity] || {}, T = D().types[it.type] || {};
+    const it = I().get(id), T = D().types[it.type] || {};
     const rq = reqText(opts.gen, it), pend = I().pendingEffects ? I().pendingEffects(it) : [];
     return '<div class="sg-shop-card r-' + it.rarity + (opts.bought ? ' is-bought' : '') + '" style="--rc:' + rarityColor(it.rarity) + '">' +
       '<div class="sg-shop-big"><i class="halo"></i><i class="floor"></i>' + icon(id, 230) + '</div>' +
-      '<div class="sg-shop-cname">' + esc(I().displayName(it)) + '</div><div class="sg-shop-csub">' + esc([R.name, T.name || it.type].filter(Boolean).join(' · ')) + '</div>' +
-      '<div class="sg-shop-stats">' + esc(statsText(it)) + '</div>' +
+      '<div class="sg-shop-cname">' + esc(I().displayName(it)) + '</div><div class="sg-shop-grade">' + gradeHtml(it) + '</div><div class="sg-shop-csub">' + esc(T.name || it.type) + '</div>' +
+      '<div class="sg-shop-stats">' + statsHtml(it) + '</div>' +
       (it.ability ? '<div class="sg-shop-ability"><b>' + esc(it.ability.name) + '</b></div>' : '') +
       (opts.gen ? compareHtml(opts.gen, it) : '') +
       (rq && /sg-bad/.test(rq) ? '<div class="sg-shop-req">' + rq + '</div>' : '') +
@@ -568,7 +550,7 @@
   };
   ShopScreen.icon = icon;
   ShopScreen.card = card;
-  ShopScreen.statsText = statsText;
+  ShopScreen.statsText = statsText; ShopScreen.statList = statList; ShopScreen.amount = amount; ShopScreen.gradeHtml = gradeHtml;
   ShopScreen.tipCard = tipCard;
   ShopScreen.giftMsg = giftMsg;      // 测试与人物菜单用：赐宝物结果的文字（换装代价与赏赐所得分开）
   ShopScreen.shieldOff = shieldOff;  // 换上双手兵器会卸下的盾（没有则 null）
