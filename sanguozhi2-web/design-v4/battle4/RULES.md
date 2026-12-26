@@ -298,3 +298,4 @@ A landing on an island: beach and ships on the left, the den before the cliff on
 181. A steep rock is never a bump in the ground: the height picture is too coarse and makes cones of it. Rocks in the sea are bodies of their own (`RT.stacks`), with beds, clefts and a turf cap, inside the mesh of the ground, over a shoal just below the water.
 182. Moored ships have their sails down, and a ship that lands lowers them; nothing tall may hide a place that is fought for.
 183. Lists at the edge of the screen (duels) start below the strength bars at every window size.
+184. What looks solid is solid. The bars of the pen were only a picture and men walked through them (`B.pen`); and who is set free comes out of the gate (`place.door`), not out of the middle of the ring.
