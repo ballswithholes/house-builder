@@ -38,6 +38,8 @@
 
   // 这条船眼下该在哪一点：被围住的在离贼巢最近的水面上
   const goal = (v, r, u) => { const h = v.hit && Sea.haven(v.hit.h), d = h ? nearest(r, h) : 0; return h ? (v.out ? d : 2 * r.all - d) : (v.out ? 0 : r.all) + u * r.all; };
+  // 追上该在的地方：起步与收步都是慢慢来的（临界阻尼，一秒至多 25 格），月末目标一跳，船也不跳
+  const glide = (q, go, dt, time) => { const w = 2 / time, x = w * dt, e = 1 / (1 + x + .48 * x * x + .235 * x * x * x), c = clamp(q.d - go, -25 * time, 25 * time), to = q.d - c, k = ((q.v || 0) + w * c) * dt; q.v = ((q.v || 0) - w * k) * e; q.d = to + (c + k) * e; };
   // 遇袭的场面：船已在近旁，最后一小段驶进埋伏
   const near = v => { const r = line(v), q = S && S.pos.get(v.id); if (!r || !q) return; const d = goal(v, r, 1), e = d - q.d; if (Math.abs(e) > 2.5) q.d = d - Math.sign(e) * 2.5; };
   const where = v => { const r = line(v); if (!r) return null; const d = goal(v, r, clamp((v.mon - v.left + .3) / v.mon, 0, 1)); return spotOf(r, d > r.all ? 2 * r.all - d : d); };
@@ -60,11 +62,11 @@
     const seen = new Set();
     for (const v of g.growth.van || []) {
       if (!v.w) continue; const r = line(v); if (!r) continue; seen.add(v.id); const mine = v.f === me, go = goal(v, r, clamp((v.mon - v.left + crawl * .94) / v.mon, 0, 1));
-      let q = s.pos.get(v.id); if (!q) s.pos.set(v.id, q = { d: go, a: 0 }); q.d += (go - q.d) * (1 - Math.exp(-dt * 1.1)); q.a = Math.min(1, q.a + dt * 1.6); const back = q.d > r.all, d = back ? 2 * r.all - q.d : q.d, p = spotOf(r, d), sg = back ? -1 : 1, f = o.dir(p[2] * sg, p[3] * sg);
+      let q = s.pos.get(v.id); if (!q) s.pos.set(v.id, q = { d: go, a: 0 }); glide(q, go, dt, v.hit && busy() ? .7 : 1.7); q.a = Math.min(1, q.a + dt * 1.6); const back = q.d > r.all, d = back ? 2 * r.all - q.d : q.d, p = spotOf(r, d), sg = back ? -1 : 1, W0 = size(v.sk ? 2.15 : 1.6, mine ? 30 : 17), e0 = spotOf(r, d - 2 - W0), e1 = spotOf(r, d + 2 + W0); p[2] = e1[0] - e0[0]; p[3] = e1[1] - e0[1]; const f = o.dir(p[2] * sg, p[3] * sg);
       if (q.f === undefined) q.f = f; else if (q.f !== f) { q.w = (q.w || 0) + dt; if (q.w > .5) { q.f = f; q.w = 0; } } else q.w = 0;   // 航向稍稍摆动时不来回翻面
-      const big = v.sk ? 2.15 : 1.6, w = size(big, mine ? 30 : 17), hl = Math.hypot(p[2], p[3]) || 1, off = ((v.id * 7) % 5 - 2) * .2 * w * Math.min(1, d / 6, (r.all - d) / 6); p[0] -= p[3] / hl * off; p[1] += p[2] / hl * off; const al = q.a * Math.min(1, d / 1.4 + .15, (r.all - d) / 1.4 + .15) * (mine ? 1 : .92 * far); boat(p[0], p[1], w, ship(T.at(v.a), v.sk), al, q.f, v.id * 2.1);
+      const w = W0, hl = 4 + 2 * W0, off = ((v.id * 7) % 5 - 2) * .2 * w * Math.min(1, d / 6, (r.all - d) / 6); p[0] -= p[3] / hl * off; p[1] += p[2] / hl * off; const al = q.a * Math.min(1, d / 1.4 + .15, (r.all - d) / 1.4 + .15) * (mine ? 1 : .92 * far); boat(p[0], p[1], w, ship(T.at(v.a), v.sk), al, q.f, v.id * 2.1);
       if (mine) ships.push({ v, x: p[0], y: p[1], w });
-      if (v.hit) { const lk = look(v.hit.h), n = Math.min(3, 1 + (v.hit.n >> 1)), hot = brawl && brawl.id === v.id ? smooth(0, .8, t - brawl.t) : 0; for (let i = 0; i < n; i++) { const a = t * .34 + i * 6.283 / n + .6, R = w * (1.05 - .4 * hot) + Math.sin(t * 9 + i * 2) * .05 * w * hot; boat(p[0] + Math.cos(a) * R, p[1] + Math.sin(a) * R * .62, w * .8, 'pir-' + lk, al, o.dir(-Math.sin(a), Math.cos(a)), i * 2 + 1); if (hot) puffs(p[0] + Math.cos(a) * R * .6, p[1] + Math.sin(a) * R * .4, w, hot, i); } }
+      if (v.hit) { const lk = look(v.hit.h), n = Math.min(3, 1 + (v.hit.n >> 1)), hot = brawl && brawl.id === v.id ? smooth(0, .8, t - brawl.t) : 0; for (let i = 0; i < n; i++) { const a = t * .34 + i * 6.283 / n + .6, R = w * (1.4 - .6 * hot) + Math.sin(t * 9 + i * 2) * .05 * w * hot; boat(p[0] + Math.cos(a) * R, p[1] + Math.sin(a) * R * .66, w * .8, 'pir-' + lk, al, o.dir(-Math.sin(a), Math.cos(a)), i * 2 + 1); if (hot) puffs(p[0] + Math.cos(a) * R * .6, p[1] + Math.sin(a) * R * .4, w, hot, i); } }
     }
     function puffs(x, y, w, al, i) { for (let j = 0; j < 2; j++) { const f = (t * 1.1 + i * .37 + j * .5) % 1; put(x + (j - .5) * w * .3, .2 + f * w * .6, y, w * (.35 + f * .55), 'puff', Math.sin(f * 3.14) * .75 * al, j ? 1 : -1, .3, .008, -.5); } }
     gone = gone.filter(q => t - q.t < 5); for (const q of gone) { const f = (t - q.t) / 5; for (let i = 0; i < q.n; i++) { const a = i * 6.283 / q.n + .9, R = 1.9 + f * 5; boat(q.x + Math.cos(a) * R, q.y + Math.sin(a) * R * .62, 1.7, 'pir-' + q.lk, 1 - smooth(.35, 1, f), o.dir(Math.cos(a), Math.sin(a)), i); } if (q.hard) puffs(q.x, q.y, 2.2, 1 - smooth(0, .6, f), 1); }

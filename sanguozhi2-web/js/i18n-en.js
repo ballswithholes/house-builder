@@ -1,7 +1,7 @@
 'use strict';
 /* ==========================================================================
    js/i18n-en.js — 生成文件，请勿手改（node tools/i18n-build.js；源文件在 i18n/en/，说明见 i18n/GLOSSARY.md）
-   英文界面的词典：15873 条整句、1769 个模板、1544 个名字。由 js/i18n.js 使用。
+   英文界面的词典：15874 条整句、1769 个模板、1544 个名字。由 js/i18n.js 使用。
    ========================================================================== */
 (function () {
   const W = typeof window !== 'undefined' ? window : globalThis;
@@ -15635,6 +15635,7 @@
 "等你拿主意":"Awaiting your decision",
 "被海寇围住了":"Surrounded by pirates",
 "声势":"Strength",
+"描绘山河":"Painting the land",
 "一船":"per ship",
 "外洋港":"Overseas port",
 "出海要有像样的港口":"Going to sea needs a proper Harbor",
