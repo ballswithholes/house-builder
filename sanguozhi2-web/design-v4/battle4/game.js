@@ -36,7 +36,7 @@
 
     // ================================================================ every frame ==
     frame(ms) {
-      const now = performance.now(); let dt = Math.min(0.1, (now - (this.last || now)) / 1000); this.last = now; if (this.manual) return; this.tick(dt); this.adapt(dt);
+      const now = performance.now(); let dt = Math.min(0.1, (now - (this.last || now)) / 1000); this.last = now; if (this.manual) return; this.adapt(dt); this.tick(dt);
     }
     adapt(dt) { if (document.hidden) return; this.fa = mix(this.fa || 0.016, dt, 0.05); { const a = this.fa, l = this.load || 0; this.load = a > 0.038 ? 2 : a > 0.029 ? Math.max(1, l > 1 && a > 0.031 ? 2 : 1) : l && a > 0.025 ? 1 : 0; if (l !== this.load && this.fx) this.fx.sets[1].cap = [0, 1300, 700][this.load]; } this.fc = (this.fc || 0) + dt; if (this.fc > 2) { this.fc = 0; const q = this.q; if (this.fa > 0.030 && q > 0.6) this.q = Math.max(0.6, q - 0.15); else if (this.fa < 0.0175 && q < 1) this.q = Math.min(1, q + 0.08); if (Math.abs(q - this.q) > 0.01) this.size(); } }
     tick(dt) {

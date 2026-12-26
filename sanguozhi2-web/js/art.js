@@ -547,6 +547,7 @@ void main() {
 
     render() {
       if (!this.renderer) return;
+      if (this._worse) { this._worse = false; this.degrade(); }   // 改画布大小会清空画面：只在画之前改，否则闪一帧空白
       this.time = (performance.now() - this._t0) / 1000;
       shared.time.value = this.time;
       if (SG.LP) SG.LP.setTime(this.time);
@@ -579,8 +580,8 @@ void main() {
         p.acc += Math.min(dt, 1000); p.n++;
         p.slow = ((p.slow || 0) << 1 | (dt > 150 ? 1 : 0)) & 0xff;
         let k = 0; for (let b = p.slow; b; b >>= 1) k += b & 1;
-        if (k >= 5) { this.degrade(); p.slow = 0; p.acc = 0; p.n = 0; }
-        else if (p.n >= 120) { if (p.acc / p.n > 28) this.degrade(); p.acc = 0; p.n = 0; }
+        if (k >= 5) { this._worse = true; p.slow = 0; p.acc = 0; p.n = 0; }
+        else if (p.n >= 120) { if (p.acc / p.n > 28) this._worse = true; p.acc = 0; p.n = 0; }
       }
       p.last = now;
     },
