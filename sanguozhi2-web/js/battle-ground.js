@@ -24,7 +24,7 @@
   // 图上一处的气候：多干、长什么树、眼下有没有雪
   function clime(L, x, y, sd, q) {
     const n = {}, T = []; for (let i = 0; i < 12; i++) { let k; try { k = SG.Land.flora(L, x, y, (i + 0.5) / 12, i % 4 === 0 ? Math.min(sd, 1.4) : 5)[1]; } catch (e) { k = [0, 1, 2, 9][i % 4]; } n[k] = (n[k] || 0) + 1; T.push(k); }
-    const tall = T.filter(k => k !== 8 && k !== 19), dry = clamp(L.at('c', 0, x, y), 0, 1), typ = L.at('c', 1, x, y), sn = L.at('c', 2, x, y);
+    const dry = clamp(L.at('c', 0, x, y), 0, 1), typ = L.at('c', 1, x, y), sn = L.at('c', 2, x, y), tall = T.filter(k => k !== 8 && k !== 19 && !(k === 14 && sn > 0.42));      // no evergreen giants of the south where it freezes
     return { trees: (tall.length ? tall : T).sort((a, b) => a - b), dry: +dry.toFixed(2), typ, cold: sn, snow: +(sn > 0.56 ? 1 : q === 3 ? clamp((sn - 0.13) * 3.4, 0, 1) : 0).toFixed(2) };
   }
 
