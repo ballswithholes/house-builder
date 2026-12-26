@@ -2040,6 +2040,12 @@
     if (!img) img = '<span class="sg-frame-glyph">' + SG.esc(gg && gg.name ? gg.name.charAt(0) : '?') + '</span>';
     return '<span class="sg-frame r' + rank + (opts.round ? ' round' : '') + (opts.cls ? ' ' + opts.cls : '') + '" style="--s:' + Math.round(size) + 'px">' + img + '</span>';
   };
+  // 一家的小旗：绸旗上写着主君的姓（与地图上的旗同一个字，任何语言都写汉字）
+  UI.flag = function (f, cls) {
+    const g = SG.G, F = g && g.factions ? (typeof f === 'object' && f ? f : g.factions[f]) : null; if (!F) return '';
+    const ch = SG.PaintMap && SG.PaintMap.charOf ? SG.PaintMap.charOf(F, g) : '';
+    return '<i class="sg-fflag' + (cls ? ' ' + cls : '') + '" style="--fc:' + F.color + '" lang="zh" data-no-i18n>' + SG.esc(ch) + '</i>';
+  };
   const RARITY = ['common', 'uncommon', 'rare', 'epic', 'legend'];
   const SLOT_ICON = { weapon: 'guandao', offhand: 'shield', armour: 'armour', helmet: 'helmet', mount: 'horse', treasure: 'book' };
   const SLOT_ZH = { weapon: '兵器', offhand: '副手', armour: '铠甲', helmet: '头盔', mount: '坐骑', treasure: '宝物' };

@@ -55,7 +55,7 @@
   const sfx = (name, vol) => { try { UI().sfx(name, vol); } catch (e) { /* 无音频 */ } };
   const reduced = () => !!(SG.Motion && (SG.Motion.reduced || SG.Motion.level === 'off'));
   const facName = f => { const F = fac(f); return F ? F.name : '—'; };
-  const flag = f => { const F = fac(f); return F ? '<i class="sg-flag" style="--fc:' + F.color + '"></i>' : ''; };
+  const flag = f => { const F = fac(f); return F ? UI().flag(F) : ''; };
   // 画面自己记的东西（已看过的胜利、见过的人与城）：存在 G.engage.ui 里，随存档走；规则不读它
   function uiState() { const s = G().engage; if (!s.ui || typeof s.ui !== 'object') s.ui = {}; const u = s.ui; u.vic = u.vic || {}; u.met = u.met || []; u.held = u.held || []; return u; }
 

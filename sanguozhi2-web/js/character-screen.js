@@ -790,13 +790,13 @@
           const keys = (Cb.KEYS && Cb.KEYS[preset]) || { L: 'J', M: 'K', H: 'L' };
           const L = h('div', 'sg-sk-l', null, top);
           sec(L, '招式谱 · 五式连段', esc(keys.L + ' 轻 · ' + keys.M + ' 中 · ' + keys.H + ' 重'));
-          const row = h('div', 'sg-combo', null, L);
+          const row = h('div', 'sg-combo', null, L), COMBO_ART = { L: 'a12', M: 'a2', H: 'a7' };   // 轻：短剑，中：大刀，重：战锤
           d.steps.forEach((s, i) => {
             const t = s.type;
             const fin = i === d.steps.length - 1;
             const tag = s.tags.length ? s.tags[s.tags.length - 1] === '可被看破' && s.tags.length > 1 ? s.tags[0] : s.tags[0] : '';
             const el = h('div', 'sg-cstep t-' + (t === '?' ? 'u' : t) + (fin ? ' is-fin' : ''), '<kbd>' + (s.known ? esc(keys[t] || '') : '？') + '</kbd>' +
-              '<span class="sg-cseal">' + esc(s.glyph) + '</span><small>' + (s.known ? ({ L: '轻', M: '中', H: '重' }[t]) + ' ' + s.dmgPct + '%' : '未见识') + '</small>' +
+              '<span class="sg-cseal' + (COMBO_ART[t] ? ' is-art" style="background-image:url(' + SG.JadeArt.it(COMBO_ART[t]) + ')">' : '">' + esc(s.glyph)) + '</span><small>' + (s.known ? ({ L: '轻', M: '中', H: '重' }[t]) + ' ' + s.dmgPct + '%' : '未见识') + '</small>' +
               (fin ? '<span class="sg-ctag is-fin">终结</span>' : tag ? '<span class="sg-ctag">' + esc(tag) + '</span>' : ''), row);
             UI().tip(el, () => s.known ? '第 ' + s.i + ' 式 · ' + esc(s.tags.join(' · ') || '终结技') : '在单挑中见识过的招式会记下来');
             if (!fin) h('i', 'sg-carrow', '›', row);

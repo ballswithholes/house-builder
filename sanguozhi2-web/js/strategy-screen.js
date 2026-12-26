@@ -192,7 +192,7 @@
   // C# 的 {0:N0}
   function n0(v) { return Math.round(v).toLocaleString('en-US'); }
   function sum(list, fn) { let s = 0; for (const x of list) s += fn(x); return s; }
-  function swatch(color) { return `<span class="sg-dot" style="color:${color}">■</span>`; }
+  const swatch = f => UI().flag(f) + ' ';
   // 深色势力色作为文字时提亮，保证在漆黑面板上可读（标记 ■● 仍用原色）
   function readable(hex) {
     const c = SG.hexToRgb(hex);
@@ -1154,7 +1154,7 @@
       if (eng) { if (r === 0) { await SG.EngageScreen.diplomacy({ city: c, ss: this }); return; } r--; }
       if (r === 0) {
         const fs = g.factions.filter(f => f.alive && f.id !== g.player);
-        const grp = groupedFactions(fs, f => item(swatch(f.color) + SG.esc(g.ruler(f.id).name) + (regionsOf() && f.name !== g.ruler(f.id).name ? `<small class="sg-faction-name">${SG.esc(f.name)}</small>` : ''),
+        const grp = groupedFactions(fs, f => item(swatch(f) + SG.esc(g.ruler(f.id).name) + (regionsOf() && f.name !== g.ruler(f.id).name ? `<small class="sg-faction-name">${SG.esc(f.name)}</small>` : ''),
           g.allied(f.id, g.player) ? '已同盟' : '城 ' + g.cityCount(f.id) + '　成功率约 ' + pct(C.allyChance(g.player, f.id, B.AllianceGift)),
           !g.allied(f.id, g.player), null, { avatar: g.ruler(f.id) }));
         const p = UI().choose('与谁结盟？', grp.items);
@@ -1668,7 +1668,7 @@
       const fs = g.factions.filter(f => f.alive).map((f, i) => ({ f, n: g.cityCount(f.id), i }))
         .sort((a, b) => (b.n - a.n) || (a.i - b.i)).map(o => o.f);
       const grp = groupedFactions(fs, f => item(
-        swatch(f.color) + SG.esc(g.ruler(f.id).name) + (f.name !== g.ruler(f.id).name && regionsOf() ? `<small class="sg-faction-name">${SG.esc(f.name)}</small>` : '') +
+        swatch(f) + SG.esc(g.ruler(f.id).name) + (f.name !== g.ruler(f.id).name && regionsOf() ? `<small class="sg-faction-name">${SG.esc(f.name)}</small>` : '') +
         (f.id === g.player ? '（我方）' : g.allied(f.id, g.player) ? '（同盟）' : ''),
         `城 ${g.cityCount(f.id)}　将 ${g.generalsOf(f.id).length}　兵 ${sum(g.citiesOf(f.id), c => g.troopsIn(c))}`, true, null, { avatar: g.ruler(f.id) }));
       const pr = UI().choose('天下势力', grp.items, regionsOf() ? '按地域分组（我方所在地域在前，其余由近及远）；点选势力，镜头飞往其都城。' : null, 760);
