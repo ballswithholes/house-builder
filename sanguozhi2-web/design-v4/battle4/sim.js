@@ -36,12 +36,12 @@
     constructor(W, o) {
       o = o || {}; this.W = W; this.t = 0; this.n = 0; this.units = []; this.gens = []; this.ev = []; this.shots = []; this.eng = []; this.duels = []; this.plans = []; this.drops = []; this.fires = []; this.over = null; this.seed = this.seed0 = o.seed || 1; this.hard = o.hard || 0.66; this.aiSide = o.ai === undefined ? 1 : o.ai; this.ways = W.ways.map(w => Object.assign({ hp0: w.hp, open: 0 }, w));
       if (!W.tight) tight(W); const nx = this.nx = Math.ceil(W.w / CS), nz = this.nz = Math.ceil(W.h / CS), N = this.N = nx * nz; this.solid = new RT.Solid(W); this.sol = new Uint8Array(N * 2); this.solH = new Uint8Array(N * 2); this.cost = new Uint8Array(N * 2).fill(10); this.base = new Uint8Array(N * 2).fill(1); this.near = new Uint8Array(N * 2); this.links = []; this.rolls = [];
-      for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = W.x0 + (i + 0.5) * CS, z = W.z0 + (j + 0.5) * CS, k = j * nx + i; this.base[k] = this.solid.at(x, z) < 0 ? 1 : 0; this.cost[k] = cl(round(10 * (W.cost ? W.cost(x, z) : 1)), 6, 60); if (W.walk && W.walk(x, z)) this.base[N + k] = 0; } for (const l of W.links || []) this.addLink(l); this.foresee();
+      for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = W.x0 + (i + 0.5) * CS, z = W.z0 + (j + 0.5) * CS, k = j * nx + i; this.base[k] = this.solid.at(x, z) < 0 ? 1 : 0; this.cost[k] = cl(round(10 * (W.cost ? W.cost(x, z) : 1)), 6, 60); if (W.costH) (this.costH || (this.costH = this.cost.slice()))[k] = cl(round(10 * W.costH(x, z)), 6, 60); if (W.walk && W.walk(x, z)) this.base[N + k] = 0; } for (const l of W.links || []) this.addLink(l); this.foresee();
     }
     rnd() { this.seed = (this.seed + 0x6D2B79F5) | 0; let t = Math.imul(this.seed ^ (this.seed >>> 15), 1 | this.seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
     // walls and closed ways; "near" = steps to the next wall, so that people keep a little away from it
     regrid() {
-      const M = this.mem || (this.mem = {}), bits = this.ways.map(w => (w.open ? 1 : 0)).join(''), Q = this.solid; let m = M[bits]; if (!m) { this.sol = new Uint8Array(this.N * 2); this.solH = new Uint8Array(this.N * 2); this.near = new Uint8Array(this.N * 2); this.grid(); this.weigh(); m = M[bits] = { sol: this.sol, solH: this.solH, near: this.near, wt: this.wt, D: Q.D.slice() }; } this.sol = m.sol; this.solH = m.solH; this.near = m.near; this.wt = m.wt; Q.D = m.D; this.fields = new Map(); this.relink();
+      const M = this.mem || (this.mem = {}), bits = this.ways.map(w => (w.open ? 1 : 0)).join(''), Q = this.solid; let m = M[bits]; if (!m) { this.sol = new Uint8Array(this.N * 2); this.solH = new Uint8Array(this.N * 2); this.near = new Uint8Array(this.N * 2); this.grid(); this.weigh(); m = M[bits] = { sol: this.sol, solH: this.solH, near: this.near, wt: this.wt, wtH: this.wtH, D: Q.D.slice() }; } this.sol = m.sol; this.solH = m.solH; this.near = m.near; this.wt = m.wt; this.wtH = m.wtH; Q.D = m.D; this.fields = new Map(); this.relink();
     }
     // the one great piece of ground everybody can get to when all gates are open, for people and for horses: between two trees there may be a yard a man gets out of, but no horse
     mainland(sol) {
@@ -60,7 +60,7 @@
     // is the middle of a body in something solid here? On the wall: off the walkway
     wall(x, z, l) { return l ? this.sol[this.cell(x, z, 1)] : this.solid.at(x, z) < 0.05; }
     // what a step on each cell costs: ground, and a little more close to walls
-    weigh() { const { cost, near } = this, w = this.wt = new Float64Array(cost.length); for (let k = 0; k < w.length; k++) w[k] = cost[k] * 0.1 * (near[k] < 2 ? 3.2 : near[k] < 3 ? 1.6 : 1); return w; }
+    weigh() { const { near } = this, go = cost => { const w = new Float64Array(cost.length); for (let k = 0; k < w.length; k++) w[k] = cost[k] * 0.1 * (near[k] < 2 ? 3.2 : near[k] < 3 ? 1.6 : 1); return w; }; this.wtH = this.costH ? go(this.costH) : null; return (this.wt = go(this.cost)); }      // wood and mud cost riders more (costH)
     // can one walk straight from a to b?
     clear(ax, az, bx, bz, fat, l, m) { const sol = m && !l ? this.solH : this.sol; if (l && fat) fat = 1; const d = hypot(bx - ax, bz - az), n = Math.ceil(d / 0.16); if (!n) return true; for (let i = 1; i <= n; i++) { const t = i / n, k = this.cell(ax + (bx - ax) * t, az + (bz - az) * t, l); if (sol[k] || fat && i < n && this.near[k] < fat) return false; } return true; }
     // the next place where one can come to rest without touching anything; riders need room all round
@@ -79,7 +79,7 @@
     }
     // the next few rings of cells. Buckets as wide as the cheapest step: no sorting needed; a ring of 256 of them, chained in two long lists
     flood(f) {
-      const { nx, wt } = this, { D, H, kind } = f, sol = kind ? this.sol : this.solH, N = this.NB || (this.NB = [1, -1, nx, -nx, nx + 1, nx - 1, -nx + 1, -nx - 1]); let { K, X, c, left } = f, n = 0; const put = (k, e) => { if (c >= K.length) { const a = new Int32Array(c * 2), b = new Int32Array(c * 2); a.set(K); b.set(X); K = f.K = a; X = f.X = b; } const i = (e * BW | 0) & 255; K[c] = k; X[c] = H[i]; H[i] = c++; left++; };
+      const { nx } = this, { D, H, kind } = f, wt = kind || !this.wtH ? this.wt : this.wtH, sol = kind ? this.sol : this.solH, N = this.NB || (this.NB = [1, -1, nx, -nx, nx + 1, nx - 1, -nx + 1, -nx - 1]); let { K, X, c, left } = f, n = 0; const put = (k, e) => { if (c >= K.length) { const a = new Int32Array(c * 2), b = new Int32Array(c * 2); a.set(K); b.set(X); K = f.K = a; X = f.X = b; } const i = (e * BW | 0) & 255; K[c] = k; X[c] = H[i]; H[i] = c++; left++; };
       let qi = f.qi; for (const end = qi + 6; left > 0 && qi < end; qi++) for (let h = H[qi & 255]; h >= 0; h = H[qi & 255]) { H[qi & 255] = X[h]; left--; const k = K[h], d = D[k]; if ((d * BW | 0) !== qi) continue; n++; if (kind) { const lk = this.lk.get(k); if (lk) for (const [q, a] of lk) if (q.side < 0 || q.side === kind - 1) { const o = q.c[1 - a], e = Math.fround(d + q.cost); if (e < D[o]) { D[o] = e; put(o, e); } } } for (let i = 0; i < 8; i++) { const q = k + N[i]; if (sol[q]) continue; if (i > 3 && (sol[k + (i & 1 ? -1 : 1)] || sol[k + (i < 6 ? nx : -nx)])) continue; const e = Math.fround(d + (i > 3 ? 1.4142 : 1) * wt[q]); if (e < D[q]) { D[q] = e; put(q, e); } } }
       f.qi = qi; f.c = c; f.left = left; this.budget -= n + 20; if (left <= 0) { f.done = 1; f.K = f.X = f.H = null; }
     }
