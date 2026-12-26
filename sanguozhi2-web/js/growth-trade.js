@@ -193,7 +193,7 @@
   Trade.hunters = (f, c) => G().generalsOf(f).filter(x => !Trade.huntWhy(f, c, x)).sort((a, b) => b.war - a.war);
   Trade.hunt = function (gen, c) {
     const f = gen.faction, w = Trade.huntWhy(f, c, gen); if (w) return { ok: false, why: w }; const lost = K(f, 'shuijun') ? 0 : Math.round(gen.troops * .015); gen.troops -= lost; gen.moved = true; delete c.gr.la; Gr.st().rv = (Gr.st().rv || 0) + 1; Gr.fac(f).gold += 80;
-    if (E() && E().isOn()) { E().addPrestige(f, 6, 'lair'); if (c.owner >= 0 && c.owner !== f) E().addRel(f, c.owner, 8); } Gr.star(f, N.star.lair, 1, 'lair', c); if (Gr.exp) Gr.exp(gen, 6); Gr.stat(f, 'lairs'); return { ok: true, lost, gold: 80 };
+    if (E() && E().isOn()) { E().addPrestige(f, 6, 'lair'); if (c.owner >= 0 && c.owner !== f) E().addRel(f, c.owner, 8); } Gr.star(f, N.star.lair, 1, 'lair', c); if (Gr.exp) Gr.exp(gen, 'lair'); Gr.stat(f, 'lairs'); return { ok: true, lost, gold: 80 };
   };
 
   // ================================================================ 传闻 --
@@ -246,11 +246,11 @@
       if (v.out) {
         v.out = 0; v.left = v.mon; const cr = b.gr.cr, hit = !!(cr && cr.k === v.k), p = Trade.price(C[v.src], b, v.k, v.v, f, cr) * (hit && !v.see ? Q.first : 1), n = Math.round(bulk(v.q, p, f) * lost * sk * (1 - v.toll)); F.gold += n; v.got = n; addGlut(b, v.k, v.q * T.glut[0], f);
         if (f === me && v.rum) { const r = (st.rum || []).find(y => y.id === v.rum); if (r) { if (!r.sure) mark(r, hit); st.rum = st.rum.filter(y => y !== r); if (!st.rum.length) delete st.rum; } delete v.rum; }
-        if (hit) { Gr.star(f, cr.g ? N.star.great : N.star.crave, 0, 'crave', b); if (E() && E().isOn()) E().addPrestige(f, cr.g ? 8 : 3, 'trade'); if (--cr.l <= 0) delete b.gr.cr; if (b.owner === f && b.order < 97) b.order += 3; if (cr.g && Gr.exp && x) Gr.exp(x, 6); Gr.stat(f, 'crave'); }
+        if (hit) { Gr.star(f, cr.g ? N.star.great : N.star.crave, 0, 'crave', b); if (E() && E().isOn()) E().addPrestige(f, cr.g ? 8 : 3, 'trade'); if (--cr.l <= 0) delete b.gr.cr; if (b.owner === f && b.order < 97) b.order += 3; if (cr.g && Gr.exp && x) Gr.exp(x, 'crave'); Gr.stat(f, 'crave'); }
         if (b.owner >= 0 && b.owner !== f) { const H = Gr.fac(b.owner); if (H) H.gold += Math.round(n * .04); if (E() && E().isOn()) E().addRel(f, b.owner, hit ? 3 : 1); if (Gr.wishLoad && lost === 1) Gr.wishLoad(f, b.owner, v.k); }
         const s = good(b), q2 = r1(v.q * .75 * lost); v.buy = Math.round(q2 * T.value[s.v] * 1.04); v.q2 = q2; F.gold = Math.max(0, F.gold - v.buy); F.goods = s.k; if (mine) rep.push(['out', v.b, v.k, n, hit ? cr.g ? 2 : 1 : 0, lost < 1 ? 1 : 0, v.o]);
       } else {
-        v.done = 1; const s = good(b), q = r1(v.q2 * lost); gain(f, v.got - v.buy - v.cost); Gr.stat(f, 'trips'); if (E() && E().isOn()) { E().cnt(f, 'caravans'); if (info(b).culture !== info(a).culture) E().cnt(f, 'caravansForeign'); } if (x && Gr.exp) Gr.exp(x, 2 + 2 * v.mon);
+        v.done = 1; const s = good(b), q = r1(v.q2 * lost); gain(f, v.got - v.buy - v.cost); Gr.stat(f, 'trips'); if (E() && E().isOn()) { E().cnt(f, 'caravans'); if (info(b).culture !== info(a).culture) E().cnt(f, 'caravansForeign'); } if (x && Gr.exp) Gr.exp(x, 'trip', 2 * v.mon);
         const home = a.owner === f ? a : g.citiesOf(f)[0]; if (!home || q < 1) continue;
         if (f === me && !(F.au && F.au.sell)) { (st.home || (st.home = [])).push({ id: v.id, f, a: home.id, o: b.id, q, sk: r2(sk), w: 2 }); rep && rep.push(['home', v.b, s.k, v.got - v.buy - v.cost, 0, lost < 1 ? 1 : 0, v.o, v.id]); }
         else { const n = Math.round(bulk(q, Trade.price(b, home, s.k, s.v, f, home.gr.cr), f) * sk); F.gold += n; gain(f, n); addGlut(home, s.k, q * T.glut[0], f); if (mine) rep.push(['back', v.b, s.k, v.got - v.buy - v.cost + n, 0, lost < 1 ? 1 : 0, v.o]); }

@@ -252,6 +252,7 @@
  "job.sch": ["学士","Scholar"],
  "job.env": ["使者","Envoy"],
  "job.sea": ["访贤","Searcher"],
+ "job.dri": ["教头","Drill master"],
  "job.gen": ["将军","General"],
  "job.none": ["待命","Free"],
  "job.auto": ["替我安排","Assign for me"],

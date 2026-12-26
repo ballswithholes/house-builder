@@ -94,10 +94,18 @@
     on: !/[?&]turns=1/.test(location.search), letter, settle, sally,
     seen() { try { return localStorage.getItem('sg-rt-seen') === '1'; } catch (e) { return false; } },
     warm() { if (this.on) try { open(); } catch (e) { /* 到时再开 */ } }, cool() { if (box && !box.say) shut(); },
-    async run(s, playerSide) {
-      const S = SG.Sfx, html = document.documentElement, was = S ? S.musicOn : false; const L = await letter(s, playerSide), late1 = letter.late, b = open(); html.classList.add('sg-in-battle'); void b.el.offsetWidth; b.el.classList.add('is-on'); if (SG.Game) SG.Game.hold = 1; if (S && was) S.setMusic(false);
+    // 上场打一回：tweak 可以改信。返回战场的回信
+    async stage(s, playerSide, tweak) {
+      const S = SG.Sfx, html = document.documentElement, was = S ? S.musicOn : false; const L = await letter(s, playerSide); if (tweak) tweak(L); const late1 = letter.late, b = open(); html.classList.add('sg-in-battle'); void b.el.offsetWidth; b.el.classList.add('is-on'); if (SG.Game) SG.Game.hold = 1; if (S && was) S.setMusic(false);
       let o; try { const going = fight(L); if (late1) late1.then(F => { if (box === b) (b.ready || Promise.resolve()).then(() => b.f.contentWindow && b.f.contentWindow.postMessage({ sgFaces: F }, '*')); }).catch(() => 0); o = await going; try { localStorage.setItem('sg-rt-seen', '1'); } catch (e) { /* 无存储 */ } } finally { if (SG.Game) SG.Game.hold = 0; html.classList.remove('sg-in-battle'); if (S && was) S.setMusic(true); window.focus(); }
-      return settle(s, o);
+      return o;
+    },
+    async run(s, playerSide) { return settle(s, await this.stage(s, playerSide)); },
+    // 大阅：自家的将军分两队比试，人人同样的六名军士；不死人、不损兵，什么也不写回（js/growth-exp.js 记经验）
+    async review(T, c) {
+      const f = G().player, mk = L => L.map(x => Object.assign(Object.create(x), { troops: 3000, training: 80 })), s = { atk: mk(T[0]), def: mk(T[1]), open: true, attacker: f, defender: f, target: c, atkFood: 1e6, review: 1 };
+      const o = await this.stage(s, 0, L => { L.men = 500; L.food = 1e4; L.sides = [Object.assign(names('青龙队'), { sign: '青' }), Object.assign(names('朱雀队'), { sign: '朱' })]; for (const q of L.gens) q.learn = (q.learn || 1) * .6; });
+      const v = q => (q.gens | 0) * 3 + (q.duels | 0) * 4 + (q.kills | 0) * .2 + ((o.gens.indexOf(q) >= 0 && T[o.win === 0 ? 0 : 1].some(x => x.id === q.uid)) ? 5 : 0), best = o.gens.slice().sort((a, b) => v(b) - v(a))[0]; return { win: o.win === 0 ? 0 : 1, best: best ? best.uid : T[0][0].id, quit: o.why === 'quit', gens: o.gens };
     },
   };
   SG.BattleRT = BattleRT;

@@ -182,7 +182,7 @@
     for (const t of tl.t) {
       if (t.res !== undefined) continue; if (!warned(tl, t)) break; if (me && tl.age === Math.max(1, t.at - X.warn)) news(ctx, `大考将至：${Rd.TEST[t.k]}，${Math.max(0, t.at - tl.age)} 个月之后。`);
       if (!me && k.next() < .6) for (const w of ['favour', 'gold', 'tre']) { if (Rd.score(f, tl, t) >= t.need * 1.02) break; if (!Rd.helpWhy(f, t, w)) { Rd.help(f, t, w); break; } }
-      if (tl.age < t.at) continue; const s = Rd.score(f, tl, t), ok = s >= t.need; t.res = ok ? 1 : 0; t.got = s; if (t.by !== undefined && Gr.exp && g.generals[t.by]) Gr.exp(g.generals[t.by], ok ? 12 : 6);
+      if (tl.age < t.at) continue; const s = Rd.score(f, tl, t), ok = s >= t.need; t.res = ok ? 1 : 0; t.got = s; if (t.by !== undefined && Gr.exp && g.generals[t.by]) Gr.exp(g.generals[t.by], 'test', ok ? 1 : .5);
       if (ok) { Rd.stats.passed++; Gr.star(f, .5, t.k === 'siege' || t.k === 'roads' ? 1 : 0, 'test'); if (me) news(ctx, `大考过了一关：${Rd.TEST[t.k]}。`); }
       else { Rd.stats.failed++; const lose = Math.round(x.gold * .1); x.gold -= lose; tl.left += X.delay; if (me) news(ctx, `大考未过：${Rd.TEST[t.k]}。延长 ${X.delay} 个月，损失 ${lose} 金。`); if (++tl.fails >= X.fails) { lost('两次未过'); return; } }
       if (me) (tl.nw || (tl.nw = [])).push(t.k);

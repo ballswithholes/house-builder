@@ -132,7 +132,7 @@
   const ICO2 = {}; GOODS.forEach((k, i) => { ICO2['gr.' + k] = i; });
   Object.assign(ICO, { 'gr.horse': 60, 'gr.camel': 27, 'gr.bow': 62, 'gr.armour': 58, 'gr.g.beast': 60, 'gr.g.jewel': 31, 'gr.g.letters': 65, 'gr.treasure': 107, 'gr.know': 63, 'gr.cult': 68, 'gr.star': 50,
     'gr.farm': 1, 'gr.market': 20, 'gr.acad': 100, 'gr.temple': 23, 'gr.smith': 2, 'gr.wall': 43, 'gr.house': 3, 'gr.granary': 0, 'gr.emporium': 20, 'gr.learning': 100, 'gr.forge': 2, 'gr.stronghold': 67,
-    'gr.gov': 7, 'gr.eng': 26, 'gr.mer': 27, 'gr.sch': 61, 'gr.env': 8, 'gr.sea': 69, 'gr.gen': 37, 'gr.fgt': 46, 'gr.rumour': 99, 'gr.lair': 90, 'gr.wish': 29, 'gr.favour': 103, 'gr.league': 38, 'gr.fair': 77, 'gr.book': 95, 'gr.work': 104 });
+    'gr.gov': 7, 'gr.eng': 26, 'gr.mer': 27, 'gr.sch': 61, 'gr.env': 8, 'gr.sea': 69, 'gr.gen': 37, 'gr.dri': 5, 'gr.fgt': 46, 'gr.rumour': 99, 'gr.lair': 90, 'gr.wish': 29, 'gr.favour': 103, 'gr.league': 38, 'gr.fair': 77, 'gr.book': 95, 'gr.work': 104 });
   ICO2['gr.harbour'] = ICO2['gr.ship'] = ICO2['gr.port']; Object.assign(ICO, { orders: 36, titles: 21, map: 28, defense: 57 });
   // 百家之学：每门技艺一张现成的画（数字 = icons.webp 的一格，g.* = goods.webp，其余 = art/it 的一件器物）
   const TK = { tuntian: 93, niugeng: 0, fanche: 1, shuiqu: 11, shuidui: 'g.food', changping: 9, xuanzhong: 17, beitang: 79, sangma: 'g.cloth', shanghan: 'c18', shuipai: 'd4', lingji: 'd9', bailian: 2, qingci: 'g.ware', qizuo: 'c1', guiju: 'tip', muniu: 'c10', yingzao: 26, liannu: 'b10', louchuan: 'a15',

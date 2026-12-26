@@ -45,7 +45,6 @@
         if (x.moved && x.away) continue; let t = Dp.target(x); if (t < 0 || (!me && mi % 12 === f % 12 && k.next() < .6)) { t = Dp.pick(f, x, me ? null : k); if (t < 0) continue; Dp.aim(x, t); }
         let lv = me ? Dp.gift(f, t) : x0.gold > 2500 ? 2 : x0.gold > 300 ? 1 : 0; const due = Math.round(Dp.GIFT[lv] / 4); if (x0.gold < due + (me ? 0 : 120)) lv = 0; else x0.gold -= due;
         const n = Dp.gain(x, t, lv) * (seen[t] ? .5 : 1); seen[t] = 1; const d = Math.floor(n) + (k.next() < n % 1 ? 1 : 0); if (d) E().addRel(f, t, d); if (me && ctx.growth) (ctx.growth.env || (ctx.growth.env = [])).push([t, d, x.id]);
-        if (Gr.exp) Gr.exp(x, 1);
         const w = (Gr.st().wi || {})[t]; if (!me && w && x0.gold > 420 && k.next() < .4) { const c = Dp.wishWay(f, t); if (c.ok && w.k !== 'tre' && w.k !== 'peace') Dp.grant(f, t); }
       }
     }

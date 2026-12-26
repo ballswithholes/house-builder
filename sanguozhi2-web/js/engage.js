@@ -285,7 +285,7 @@
   function addPact(a, b, kind, months, extra) {
     const g = G();
     const p = Object.assign({ a, b, kind, since: g.monthIndex, until: g.monthIndex + months }, extra || {});
-    st().pacts.push(p); pactVer++;
+    st().pacts.push(p); pactVer++; emit('engage.pact', a, b, kind);
     Engage.stats.pacts[kind] = (Engage.stats.pacts[kind] || 0) + 1;
     return p;
   }
@@ -2554,10 +2554,10 @@
       for (const k in E.flags) if (E.flags[k] <= g.monthIndex) delete E.flags[k];
       // 政绩：太守（主政者）每月 +3（民心 ≥ 50），≥ 75 再 +1
       const gov = c.governor >= 0 ? g.generals[c.governor] : null;
-      if (gov && present(gov, c.owner) && c.order >= CFG.exp.governorOrder) routineExp(gov, CFG.exp.governor + (c.order >= CFG.exp.governorOrderHi ? CFG.exp.governorHi : 0));
+      if (!GW() && gov && present(gov, c.owner) && c.order >= CFG.exp.governorOrder) routineExp(gov, CFG.exp.governor + (c.order >= CFG.exp.governorOrderHi ? CFG.exp.governorHi : 0));
       // 书院：智力 ≥ 60 的武将 +2；在野隐士 3 % / 月被发现
       if (onProj && E.done.length && hasProject(c, 'academy')) {
-        for (const x of gensIn(c)) if (x.intel >= CFG.exp.academyIntel) routineExp(x, CFG.exp.academy);
+        if (!GW()) for (const x of gensIn(c)) if (x.intel >= CFG.exp.academyIntel) routineExp(x, CFG.exp.academy);   // 治世：各职自有经验（js/growth-exp.js）
         if (!hidFree) hidFree = g.generals.filter(x => x.hidden && SG.isFree(x));
         const hid = hidFree.filter(x => x.hidden && (x.city === c.id || c.links.indexOf(x.city) >= 0));
         if (hid.length && rngAt(g.monthIndex, 'acad', c.id).nextDouble() < P.academy.fx.revealP) { hid[0].hidden = false; if (MEMO) MEMO.hid = null; cnt(c.owner, 'revealed'); if (isPlayer(c.owner)) news(`${c.name}学宫的士子荐举了隐士${hid[0].name}。`); }

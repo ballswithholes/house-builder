@@ -207,6 +207,26 @@ delay | 3 | months lost by a failed test
 fails | 2 | failed tests that end the trial
 spokes | [0, 0, 0, 4, 5] | in the sim: spokes of the readiness wheel (of 7) a player waits for before proclaiming (idle, random, casual, careful, expert)
 again | 18 | months before another try`,
+exp: `Generals grow: one level, one purse of experience (../../LEVELS.md, ../levels.js; the battle has its own table in battle4/skills.js)
+post | 40 | every month in any post × fit
+fit | [0.75, 200] | fit = this + talent / that
+idle | 0.5 | share for a general without a post
+build | [130, 300] | a building reaches a level / level 4 or 5: engineer of the city, else the governor
+trip | 45 | a month on the road with a caravan
+crave | 150 | a great craving satisfied
+treaty | 200 | a treaty (once a year with the same ruler)
+favour | 120 | a wish fulfilled
+tech | 70 | a technique learned, for every scholar (three and more share two shares)
+insight | 240 | an insight, the same
+lair | 170 | bandits driven off
+find | 90 | an officer or a treasure found
+test | 170 | a test of the Year of Trial passed (half if failed)
+review | [130, 340] | grand review: taking part / best of all
+teach | [25, 3] | a month as scholar or drill master with somebody this many levels below in the city
+behind | [0.08, 0.8] | more for every level behind the three best of the realm, at most
+step | 0.1 | computer rulers: ± this at the ends of the five steps of difficulty
+join | 3 | who joins late starts at the average of the realm less this
+drill | [5, 20] | drill master: training a month for the garrison = this + War / that`,
 rival: `Rivals (Normal)
 turn | [96, 0.12] | in the sim: from this month on an expert changes to another road that is this much nearer
 first | 90 | months before any rival may proclaim

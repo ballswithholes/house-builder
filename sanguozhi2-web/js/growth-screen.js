@@ -126,11 +126,11 @@
   });
 
   // ================================================================ 官职 --
-  const JOBI = { gov: 'gr.gov', eng: 'gr.eng', mer: 'gr.mer', sch: 'gr.sch', env: 'gr.env', sea: 'gr.sea', gen: 'gr.gen' };
-  const JOBN = { gov: '太守', eng: '工官', mer: '商官', sch: '学士', env: '使者', sea: '访贤', gen: '将军' };
-  const JOBK = { gov: ['pol'], eng: ['pol'], mer: ['intel', 'pol'], sch: ['intel'], env: ['pol'], sea: ['intel'], gen: ['war'] };
-  const JOBT = { gov: '税收与地力', eng: '城中的营建', mer: '带一支商队', sch: '学问与文化', env: '与别国往来', sea: '寻访人才宝材', gen: '带满兵马，也可办差事' };
-  const yieldOf = (x, j) => { const c = Gr.civ(x, 'pol'), i = Gr.civ(x, 'intel'), O = D.N.officer; return j === 'gov' ? ['develop', O.grow[0] + c / O.grow[1]] : j === 'eng' ? ['gr.work', D.N.build.workRate[0] + c / D.N.build.workRate[1]] : j === 'sch' ? ['gr.know', i / O.know] : j === 'env' ? ['loyalty', O.envoy[0] + c / O.envoy[1]] : j === 'sea' ? ['gr.sea', Math.round((O.search[1] + i / O.search[2]) * 100) + '%'] : j === 'mer' ? ['gold', Math.round((i + c - 120) / 6) + '%'] : ['troops', SG.Balance.GeneralTroopBase + x.war * SG.Balance.GeneralTroopPerWar]; };
+  const JOBI = { gov: 'gr.gov', eng: 'gr.eng', mer: 'gr.mer', sch: 'gr.sch', env: 'gr.env', sea: 'gr.sea', dri: 'gr.dri', gen: 'gr.gen' };
+  const JOBN = { gov: '太守', eng: '工官', mer: '商官', sch: '学士', env: '使者', sea: '访贤', dri: '教头', gen: '将军' };
+  const JOBK = { gov: ['pol'], eng: ['pol'], mer: ['intel', 'pol'], sch: ['intel'], env: ['pol'], sea: ['intel'], dri: ['war'], gen: ['war'] };
+  const JOBT = { gov: '税收与地力', eng: '城中的营建', mer: '带一支商队', sch: '学问与文化', env: '与别国往来', sea: '寻访人才宝材', dri: '操练守军，剿近旁的匪寨，主持十月的大阅', gen: '带满兵马，也可办差事' };
+  const yieldOf = (x, j) => { const c = Gr.civ(x, 'pol'), i = Gr.civ(x, 'intel'), O = D.N.officer; return j === 'dri' ? ['training', Gr.drillGain(x)] : j === 'gov' ? ['develop', O.grow[0] + c / O.grow[1]] : j === 'eng' ? ['gr.work', D.N.build.workRate[0] + c / D.N.build.workRate[1]] : j === 'sch' ? ['gr.know', i / O.know] : j === 'env' ? ['loyalty', O.envoy[0] + c / O.envoy[1]] : j === 'sea' ? ['gr.sea', Math.round((O.search[1] + i / O.search[2]) * 100) + '%'] : j === 'mer' ? ['gold', Math.round((i + c - 120) / 6) + '%'] : ['troops', SG.Balance.GeneralTroopBase + x.war * SG.Balance.GeneralTroopPerWar]; };
   Screen.JOBN = JOBN; Screen.JOBI = JOBI; Screen.jobYield = yieldOf;
   function seat(box, x, o) {   // 一个位子：有人 = 头像与所出，没人 = 空框
     const b = el('button', 'gr-seat' + (o.on ? ' is-on' : '') + (x ? x.moved ? ' is-moved' : '' : ' is-empty'), (x ? face(x, 62) : '<span class="gr-hole">' + ic(JOBI[o.job], 46) + '</span>') + '<b>' + (o.name || (x ? esc(x.name) : '空缺')) + '</b>' + (x ? (() => { const y = yieldOf(x, o.job); return '<small>' + ic(y[0], 18) + (typeof y[1] === 'number' ? (o.job === 'gen' ? '' : '+') + nx(y[1]) : y[1]) + '</small>'; })() : ''), box);
@@ -146,7 +146,7 @@
       btn(top, 'generals', '只安排空闲的', () => { const n = Gr.assign(f, { keep: true }); SG.UI.toast(n ? n + ' 位武将有了职务。' : '没有可安排的空缺。', { seal: '成' }); draw(); });
       const gs = el('div', 'gr-seats is-gov', null, left);
       for (const c of mine()) seat(gs, Gr.governor(c), { job: 'gov', name: esc(c.name), on: S.job === 'gov' && S.jobCity === c.id, go: () => { S.job = 'gov'; S.jobCity = c.id; draw(); } });
-      for (const j of ['eng', 'mer', 'sch', 'env', 'sea', 'gen']) {
+      for (const j of ['eng', 'mer', 'sch', 'env', 'sea', 'dri', 'gen']) {
         const l = all.filter(x => Gr.job(x) === j), m = Gr.seats(f, j), row = el('div', 'gr-job' + (S.job === j ? ' is-on' : ''), null, left);
         const h = el('button', 'gr-job-h', ic(JOBI[j], 54) + '<b>' + JOBN[j] + '</b><small>' + l.length + (m < 99 ? ' / ' + m : '') + '</small>', row); h.type = 'button'; h.addEventListener('click', () => { S.job = j; S.jobCity = -1; draw(); }); tip(h, '<b>' + JOBN[j] + '</b><br>' + JOBT[j]);
         const ss = el('div', 'gr-seats', null, row);

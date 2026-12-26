@@ -18,7 +18,7 @@
   const r1 = x => Math.round(x * 10) / 10;
 
   // ================================================================ 人 --
-  const JOBS = ['gov', 'eng', 'mer', 'sch', 'env', 'sea'];
+  const JOBS = ['gov', 'eng', 'mer', 'sch', 'env', 'sea', 'dri'];
   Gr.JOBS = Object.freeze(JOBS);
   Gr.civLevel = gen => Math.min(9, (gen.level || 1) >> 1);
   // 文职的本领：属性（含装备、伤病）× (1 + 每两级 2 %)
@@ -33,11 +33,12 @@
   Gr.jobTo = gen => { const j = Gr.st().job[gen.id]; return j && j[1] === gen.faction && j[2] !== undefined ? j[2] : -1; };
   Gr.staff = (f, j) => G().generalsOf(f).filter(x => !x.dead && job(x) === j);
   // 学士的席位：各城书院等级之和；商官：各城商队数之和
-  Gr.seats = function (f, j) { const cs = G().citiesOf(f); return j === 'sch' ? sum(cs, c => Gr.level(c, 'acad')) : j === 'mer' ? sum(cs, slots) : j === 'gov' ? cs.length : 99; };
+  Gr.seats = function (f, j) { const cs = G().citiesOf(f); return j === 'sch' ? sum(cs, c => Gr.level(c, 'acad')) : j === 'mer' ? sum(cs, slots) : j === 'gov' || j === 'dri' ? cs.length : 99; };
   Gr.canJob = function (gen, j) {
     if (gen.faction < 0 || gen.dead) return { ok: false, why: '不在麾下' };
     if (j === 'gen' || j === job(gen)) return { ok: true };
     if (j === 'sch' || j === 'mer') { const n = Gr.staff(gen.faction, j).length, m = Gr.seats(gen.faction, j); if (n >= m) return { ok: false, why: j === 'sch' ? `书院只有 ${m} 席——扩建书院` : `只有 ${m} 支商队——扩建市场或港口` }; }
+    if (j === 'dri') { const o = Gr.staff(gen.faction, 'dri').find(x => x.city === gen.city); if (o) return { ok: false, why: `城中已有教头${o.name}` }; }
     return { ok: true };
   };
   // 任命（to：使者的对象势力）。太守另占一城之职：原太守退为将军
@@ -93,7 +94,10 @@
     for (let i = 0; i < 20; i++) { const x = w.filter(y => y.got < y.n).sort((a, b) => a.got / a.n - b.got / b.n)[0]; if (!x) break; const y = take(() => true, x.s); if (!y) break; put(y, x.j, x.j === 'env' && Gr.envoyGoal ? Gr.envoyGoal(f, y) : -1); x.got++; }
     // 其余：一半访贤，一半留作人手（玩家）；电脑全部访贤（至多每城一人）
     const cap = f === g.player ? Math.ceil(left.length / 2) : cs.length; for (let i = have('sea'); i < cap && left.length; i++) { const x = take(() => true, y => civ(y, 'intel')); if (x) put(x, 'sea'); }
-    void gens; let n = 0; for (const x of all) if (job(x) !== was[x.id]) n++;
+    // 教头：每城一位，挑武高的将军；好战的国只在将多的城里设
+    const seat = new Set(all.filter(x => st.job[x.id] && st.job[x.id][0] === 'dri').map(x => x.city)), pool = gens.concat(o.keep ? left.filter(x => x.war > 60 && x.war > Math.max(x.intel, x.pol)) : []), need = S === STYLE.conqueror ? 3 : 2;
+    for (const c of cs) { if (seat.has(c.id)) continue; const l = pool.filter(x => x.city === c.id && !st.job[x.id] && c.governor !== x.id && !g.isRuler(x)); if (l.length < (f === g.player ? 1 : need)) continue; l.sort((a, b) => b.war - a.war); put(l[0], 'dri', -1); }
+    let n = 0; for (const x of all) if (job(x) !== was[x.id]) n++;
     if (SG.Events) SG.Events.emit('growth:job', null, null);
     return n;
   };
@@ -277,7 +281,6 @@
         if (x.moved || !present(x)) continue; const j = job(x);
         if (j === 'sch') { know += Gr.civ(x, 'intel') / N.officer.know; cult += Gr.civ(x, 'intel') / 60; }
         else if (j === 'sea') seek(g, f, x, F, rep, ctx);
-        if (j !== 'gen' && Gr.exp) Gr.exp(x, j === 'mer' ? 2 : 1);
       }
       const k = Y + Gr.perk(f, 'learn'); know *= k; F.kr = r1(know); cult *= k * (Gr.knows(f, 'wenzhi') ? 1.2 : 1); F.know = r1((F.know || 0) + know); F.cult = r1((F.cult || 0) + cult); if (rep) { rep.know = r1(know); rep.cult = r1(cult); }
       // 粮：存足十八个月以上的自行出售；不足三个月时买入
@@ -299,12 +302,12 @@
   // 访贤：十五金，找人或找宝材
   function seek(g, f, x, F, rep, ctx) {
     const O = N.officer.search; if (F.gold < O[0] + 45) return; F.gold -= O[0]; const k = Gr.rng('seek', x.id), I = Gr.civ(x, 'intel');
-    if (k.chance(.02 + I / 3000)) { F.tre = (F.tre || 0) + 1; if (rep) { rep.found.push(['tre', x.id]); ctx.news.push(`${x.name}访得一件宝材。`); } }
+    if (k.chance(.02 + I / 3000)) { F.tre = (F.tre || 0) + 1; if (Gr.exp) Gr.exp(x, 'find'); if (rep) { rep.found.push(['tre', x.id]); ctx.news.push(`${x.name}访得一件宝材。`); } }
     const cap = N.officer.room[0] + N.officer.room[1] * g.cityCount(f) + ((SG.Engage && SG.Engage.prestige ? SG.Engage.prestige(f) : 0) || 0) / 260, n = g.generalsOf(f).length;
     if (!k.chance(O[1] + I / O[2])) return;
     const here = g.generals.filter(y => SG.isFree(y) && !y.dead && (y.city === x.city || g.cities[y.city] && g.cities[y.city].owner === f)); if (!here.length) return;
     const y = here.sort((a, b) => (a.hidden ? 1 : 0) - (b.hidden ? 1 : 0) || a.id - b.id)[k.int(here.length)], at = g.placeFor(f, x.city);
-    if (y.hidden) y.hidden = false;
+    if (y.hidden) y.hidden = false; if (Gr.exp) Gr.exp(x, 'find');
     if (at && (n < cap || f === g.player && k.chance(.6))) { y.faction = f; y.city = at.id; y.loyalty = cl(66 + k.int(14), 40, 95); y.training = 40; y.moved = true; if (rep) { rep.found.push(['gen', x.id, y.id]); ctx.news.push(`${x.name}请来了${y.name}。`); } }
     else if (rep) { rep.found.push(['seen', x.id, y.id]); ctx.news.push(`${x.name}访得在野的${y.name}，可去登用。`); }
   }
