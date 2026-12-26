@@ -61,7 +61,7 @@
   function settle(s, o) {
     const g = G(), P = SG.Progress, by = new Map(o.gens.map(q => [q.uid, q])), win = o.win === 0 ? 0 : 1; s.attackerWon = win === 0; s.progress = []; s.progressDone = true; const at0 = sum(s.atk, x => x.troops);
     [s.atk, s.def].forEach((L, side) => L.forEach(x => {
-      const q = by.get(x.id); if (!q || q.away) return; const had = x.troops, won = side === win, left = clamp(Math.round(q.troops) || 0, 0, had); x.troops = left + Math.round((had - left) * (won ? 0.35 : s.open && side === 0 ? 0.05 : 0.15)); if (x.troops < 40) x.troops = 0; if (q.down || x.troops <= 0) s.routed.add(x.id);
+      const q = by.get(x.id); if (!q || q.away) return; const had = x.troops, won = side === win, left = clamp(Math.round(q.troops) || 0, 0, had); x.troops = left + Math.round((had - left) * (won ? 0.35 : s.open && side === 0 ? 0.05 : 0.15)); if (x.troops < 40) x.troops = 0; if (q.down || x.troops <= 0) { s.routed.add(x.id); if (q.by !== undefined && g.generals[q.by]) (s.routedBy || (s.routedBy = {}))[x.id] = q.by; }
       if (!P) return; if (P.note) P.note(x, won, q.gens | 0, q.duels | 0); const from = x.level | 0, r = P.earn ? P.earn(x, q.pay | 0) : P.gain(x, q.pay | 0, 'battle'); if (P.learnRanks && q.r && x.faction === g.player) P.learnRanks(x, q.r); s.progress.push({ gen: x, side, won, exp: r ? r.exp : 0, from, to: x.level | 0, learned: [], shown: x.faction === g.player ? 1 : 0 });
     }));
     // 吃掉的军粮：按打了多久

@@ -303,6 +303,7 @@
   function seek(g, f, x, F, rep, ctx) {
     const O = N.officer.search; if (F.gold < O[0] + 45) return; F.gold -= O[0]; const k = Gr.rng('seek', x.id), I = Gr.civ(x, 'intel');
     if (k.chance(.02 + I / 3000)) { F.tre = (F.tre || 0) + 1; if (Gr.exp) Gr.exp(x, 'find'); if (rep) { rep.found.push(['tre', x.id]); ctx.news.push(`${x.name}访得一件宝材。`); } }
+    const it = Gr.finds && g.cities[x.city] ? Gr.finds.seek(g.cities[x.city], x) : null; if (it && rep) { rep.found.push(['item', x.id, it.id, it.item]); ctx.news.push(`${x.name}在${g.cities[x.city].name}寻得「${it.name}」。`); }
     const cap = N.officer.room[0] + N.officer.room[1] * g.cityCount(f) + ((SG.Engage && SG.Engage.prestige ? SG.Engage.prestige(f) : 0) || 0) / 260, n = g.generalsOf(f).length;
     if (!k.chance(O[1] + I / O[2])) return;
     const here = g.generals.filter(y => SG.isFree(y) && !y.dead && (y.city === x.city || g.cities[y.city] && g.cities[y.city].owner === f)); if (!here.length) return;

@@ -117,12 +117,12 @@
   Dp.studyWhy = (f, t) => (E().pactOf(f, t, 'study') ? '已有学士之约' : rel(f, t) < 30 ? '好感须 ≥ 30' : E().atWar(f, t) ? '交战中' : null);
   // 他答不答应：成数与两条最重的理由
   Dp.chance = function (kind, f, t, o) { if (kind === 'study') return Dp.studyWhy(f, t) ? 0 : cl(.35 + rel(f, t) / 140 + (Gr.styleOf(t).school[3] - 1) * .15 + (o && o.envoy ? o.envoy.pol / 500 : .05), .1, .95); return E().chance(kind, f, t, o || {}); };
-  Dp.why = function (kind, f, t, o) { const x = F(f), m = x.pr && x.pr[t]; if (m === G().monthIndex && kind !== 'gift') return '这个月已经提过一次了'; if (kind === 'study') return Dp.studyWhy(f, t); return E().canPropose(kind, f, t, o || {}); };
+  Dp.why = function (kind, f, t, o) { const x = F(f), m = x.pr && x.pr[t]; if (m === G().monthIndex && kind !== 'gift' && !(SG.Items && SG.Items.freeUses && SG.Items.freeUses(f, 'diplomacy') > 0)) return '这个月已经提过一次了'; if (kind === 'study') return Dp.studyWhy(f, t); return E().canPropose(kind, f, t, o || {}); };
   Dp.propose = function (kind, f, t, o) {
     o = Object.assign({}, o); if (!o.envoy) o.envoy = Dp.speaker(f, t); const why = Dp.why(kind, f, t, o); if (why) return { ok: false, text: why, no: true }; const x = F(f), mi = G().monthIndex; let r;
     if (kind === 'study') { const p = Dp.chance(kind, f, t, o), ok = Gr.rng('study', f, t).next() < p; if (ok) { E().addPact(f, t, 'study', W.pact[1]); E().addRel(f, t, 5); E().addPrestige(f, 4, 'study'); } r = { ok, p, text: ok ? `${G().factions[t].name}愿与你互派学士。` : `${G().factions[t].name}无意互派学士。` }; }
     else r = E().propose(kind, f, t, o);
-    if (kind !== 'gift' && r.p !== undefined) { const q = x.pr || (x.pr = {}); for (const id in q) if (q[id] < mi) delete q[id]; q[t] = mi; } bump(); return r;
+    if (kind !== 'gift' && r.p !== undefined) { const q = x.pr || (x.pr = {}); if (q[t] === mi && SG.Items && SG.Items.useFree) SG.Items.useFree(f, 'diplomacy'); for (const id in q) if (q[id] < mi) delete q[id]; q[t] = mi; } bump(); return r;
   };
   // 由谁去说：派在那边的使者，否则在城的人里政智最高的（君主除外）
   Dp.speaker = (f, t) => Dp.envoys(f, t)[0] || Gr.staff(f, 'env')[0] || G().generalsOf(f).filter(x => !x.dead && !G().isRuler(x) && !x.away).sort((a, b) => Math.max(b.pol, b.intel) - Math.max(a.pol, a.intel))[0] || null;

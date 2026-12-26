@@ -1265,3 +1265,16 @@ The game follows this document except for the points below. Where they disagree,
 - Kingly Way: 1 / 8 / 18 favours, 45 / 70 % of the votes, order 70 / 78, prestige 650 / 1,500; a ruler has a new wish with 9 % a month.
 - Very strong starts (expectation above 1.65): trade profit and the merits of the Restoration are asked by (expectation ÷ 1.65) times more again, and the Restoration asks for up to 55 % of the known cities. Without this the giants of 208–257 had won after five years; now it is 9–13.
 - The realm table of §11.7 is *All cities* in the City page. *Let the governor build* is the standing order "Build by the star" for the whole realm, not a switch per city.
+
+### Finds while searching (after step 14)
+
+`js/growth-finds.js`, numbers `N.find`. `SG.Commands.searchItem` (a one-off search) and the monthly Searcher post both call `Fi.seek(c, x, once)`.
+
+- `Fi.odds(x, once)` → chance of a find, and the epic and rare share; both rise with Intellect. Commons to rares come from the city's own culture; epics are masterwork pieces (`mk:2:…`).
+- `Fi.legends(c)` → the famous epics and legendaries that lie in this region and are lost: no copy in the world, the historic owner dead or never born, the date reached. Origins: the city of a `hidden` entry in the catalogue, else `ORIGIN` in the file. `near` = 1 at the origin, less per road, 0 in another region.
+- Old people tell the player about a piece in his lands (`tell`, `growth.lg`); the search window repeats it.
+- Rivals: rare and better go to their armoury, the rest turns into gold. `aiHiddenSearch` of the item system is off while Growth is on.
+- Show: `SG.ShopScreen.reveal` with who and where; epic and legendary are larger, glow in the colour of the rarity, rise with embers and have their own bells.
+
+Item effects that were marked "not yet effective" are now wired: escape, decoy, rescue and lasso in `Conquest.apply` (`takenP`), the seal's extra proposal in `Dp.propose`, the friendship floor in `setRel`, the farther view of prices in `Trade.sees`, `treasureHunt` in `Fi.odds`.
+

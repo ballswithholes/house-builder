@@ -47,11 +47,15 @@
 .sg-shop-icon.is-unseen { background: rgba(4, 16, 16, .7); color: rgba(255,255,255,.22); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
 .sg-shop-reveal { position: fixed; inset: 0; z-index: 1500; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; pointer-events: auto; background: radial-gradient(ellipse at 50% 45%, rgba(16, 44, 42, .92), rgba(5, 13, 13, .97)); color: #f5eddb; animation: sg-shop-ink .5s ease-out both; }
 .sg-shop-reveal .sg-shop-rname { font: 700 2.6rem/1.15 var(--f-item); color: var(--rc); text-shadow: 0 0 22px var(--rc), 0 3px 6px #000; text-align: center; padding: 0 1rem; }
-.sg-shop-reveal .sg-shop-rstamp { position: absolute; right: 12%; top: 18%; padding: .2rem .6rem; border: 3px solid var(--rc); border-radius: 6px; color: var(--rc); font: 400 1.9rem/1.2 var(--f-brush); transform: rotate(-12deg); animation: sg-shop-stamp .4s .7s cubic-bezier(.2,.8,.2,1.2) both; }
-.sg-shop-reveal .sg-shop-rline { font: 700 1.15rem/1.45 var(--f-item); color: #4be36b; max-width: 40rem; text-align: center; padding: 0 1rem; } .sg-shop-reveal .sg-shop-rline.sg-muted { color: #ffd45a; font-weight: 400; }
+.sg-shop-reveal .sg-shop-rstamp { position: absolute; right: max(6%, calc(50% - 21rem)); top: 18%; padding: .2rem .6rem; border: 3px solid var(--rc); border-radius: 6px; color: var(--rc); font: 400 1.9rem/1.2 var(--f-brush); transform: rotate(-12deg); animation: sg-shop-stamp .4s .7s cubic-bezier(.2,.8,.2,1.2) both; }
+.sg-shop-reveal .sg-shop-rline { font: 700 1.15rem/1.45 var(--f-item); color: #4be36b; max-width: 40rem; text-align: center; padding: 0 1rem; } .sg-shop-reveal .sg-shop-rline > b { display: block; margin-bottom: .35rem; font-size: 1.35rem; } .sg-shop-reveal .sg-shop-rline > span { font-weight: 400; color: #e9dfc6; } .sg-shop-reveal .sg-shop-rline.sg-muted { color: #ffd45a; font-weight: 400; }
+.sg-shop-rpic { position: relative; animation: sg-shop-pic .7s cubic-bezier(.2,1.3,.35,1) both; } .sg-shop-reveal.is-grand .sg-shop-rpic::before { content: ''; position: absolute; inset: -6%; border-radius: 18%; box-shadow: 0 0 60px 14px var(--rc), 0 0 150px 50px color-mix(in srgb, var(--rc) 45%, transparent); animation: sg-shop-glow 2.4s ease-in-out infinite alternate; }
+.sg-shop-reveal.is-grand .sg-shop-rname { font-size: 3.2rem; } .sg-shop-reveal.is-legend .sg-shop-rname { font-size: 3.8rem; } .sg-shop-rwho { display: flex; align-items: center; gap: .7rem; font: 400 1.3rem/1.2 var(--f-item); color: #ffe6ac; }
+.sg-shop-em { position: absolute; left: calc(50% + var(--x)); bottom: 12%; width: var(--s); height: var(--s); border-radius: 50%; background: var(--rc); filter: blur(1px); opacity: 0; animation: sg-shop-em var(--d) var(--w) ease-out infinite; }
+@keyframes sg-shop-pic { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: none; } } @keyframes sg-shop-glow { from { opacity: .45; } to { opacity: .95; } } @keyframes sg-shop-em { 0% { opacity: 0; transform: none; } 15% { opacity: .95; } 100% { opacity: 0; transform: translate(calc(var(--x) * .18), -68vh) scale(.4); } }
 @keyframes sg-shop-ink { from { opacity: 0; filter: blur(8px); } to { opacity: 1; filter: none; } }
 @keyframes sg-shop-stamp { from { opacity: 0; transform: rotate(-12deg) scale(2.4); } to { opacity: 1; transform: rotate(-12deg) scale(1); } }
-@media (prefers-reduced-motion: reduce) { .sg-shop-card.is-bought, .sg-shop-reveal, .sg-shop-reveal .sg-shop-rstamp { animation: none !important; } }`;
+@media (prefers-reduced-motion: reduce) { .sg-shop-card.is-bought, .sg-shop-reveal, .sg-shop-reveal .sg-shop-rstamp, .sg-shop-rpic, .sg-shop-reveal.is-grand .sg-shop-rpic::before { animation: none !important; } }`;
   function injectCss() {
     if (typeof document === 'undefined' || document.getElementById('sg-shop-style')) return;
     const st = document.createElement('style');
@@ -544,19 +548,22 @@
     if (!it || typeof document === 'undefined') return Promise.resolve();
     const R = D().rarities[it.rarity];
     const root = document.createElement('div');
-    root.className = 'sg-shop-reveal';
+    const tier = I().tier(it.id), who = rv.who >= 0 && SG.G ? SG.G.generals[rv.who] : null, at = rv.at >= 0 && SG.G ? SG.G.cities[rv.at] : null, snd = (n, v) => { try { SG.UI.sfx(n, v); } catch (e) { /* 无声 */ } };
+    root.className = 'sg-shop-reveal' + (tier >= 3 ? ' is-grand' : '') + (tier >= 4 ? ' is-legend' : '');
     root.style.setProperty('--rc', rarityColor(it.rarity));
-    root.innerHTML = icon(it.id, 150) + '<div class="sg-shop-rname">' + esc(I().displayName(it)) + '</div>' +
-      '<div class="sg-shop-rline">' + esc(it.ability ? '「' + it.ability.name + '」' + it.ability.desc : statsText(it)) + (I().pendingEffects && I().pendingEffects(it).length ? '<span class="sg-muted">（部分暂未生效）</span>' : '') + '</div>' +
-      (rv.from ? '<div class="sg-shop-rline sg-muted">' + esc(rv.from) + (rv.how === 'hidden' ? '寻得' : rv.how === 'executed' || rv.how === 'slain' ? '处得来' : '') + '</div>' : '') +
+    let em = ''; if (tier >= 3 && !reduced()) for (let i = 0; i < (tier >= 4 ? 34 : 20); i++) em += '<i class="sg-shop-em" style="--x:' + Math.round((Math.random() - .5) * 46) + 'vw;--s:' + (3 + Math.random() * 6).toFixed(1) + 'px;--d:' + (2.6 + Math.random() * 2.6).toFixed(1) + 's;--w:' + (Math.random() * 2.4).toFixed(1) + 's"></i>';
+    root.innerHTML = em + '<div class="sg-shop-rpic">' + icon(it.id, tier >= 4 ? 250 : tier >= 3 ? 210 : 150) + '</div><div class="sg-shop-rname">' + esc(I().displayName(it)) + '</div>' +
+      '<div class="sg-shop-rline">' + (it.ability ? '<b>' + esc(it.ability.name) + '</b><span>' + esc(it.ability.desc) + '</span>' : '<b>' + esc(statsText(it)) + '</b>') + (I().pendingEffects && I().pendingEffects(it).length ? '<span class="sg-muted">（部分暂未生效）</span>' : '') + '</div>' +
+      (who && at ? '<div class="sg-shop-rwho">' + SG.UI.frame(who, { size: 56, round: true }) + '<span>' + esc(`${who.name}在${at.name}寻得`) + '</span></div>' : rv.from ? '<div class="sg-shop-rline sg-muted">' + esc(rv.from) + (rv.how === 'hidden' ? '寻得' : rv.how === 'executed' || rv.how === 'slain' ? '处得来' : '') + '</div>' : '') +
       '<div class="sg-shop-rstamp">' + esc(R.alias) + '</div>';
     const host = (SG.UI && SG.UI.layer && SG.UI.layer('modals')) || document.body;
     host.appendChild(root);
+    if (tier >= 3) { snd('item-bell', .9); setTimeout(() => snd(tier >= 4 ? 'win' : 'fx-great', .9), 450); } else snd('fx-good', .7);
     return new Promise(res => {
       const done = () => { root.removeEventListener('pointerdown', done); window.removeEventListener('keydown', key, true); if (root.parentNode) root.parentNode.removeChild(root); res(); };
       const key = e => { e.preventDefault(); done(); };
       setTimeout(() => { root.addEventListener('pointerdown', done); window.addEventListener('keydown', key, true); }, reduced() ? 0 : 400);
-      setTimeout(done, 6000);
+      setTimeout(done, tier >= 3 ? 9000 : 6000);
     });
   };
   ShopScreen.icon = icon;

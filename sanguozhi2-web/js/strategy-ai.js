@@ -32,7 +32,7 @@
        onCommand 与 'command' 事件同样收到）。Conquest.attackBlocked(f, target) → 不能出征的原因或 null（玩家的出征列表用）。
        城易主（攻陷、出奔后的空城、拉拢献城）时，守方外出 / 伤病的武将由 G.rehomeStrays() 安置（INTEGRATION §6.4）。
        Conquest.apply 的俘虏判定（ITEMS §8.2）：阵斩者（gen.dead）不被俘、也不取那一次随机数；其余照旧（v3 的 0.75 / 0.35）。
-       ITEMS §3.2 的被俘几率（SG.Items.captureP：脱身、替身、救主）尚未接入——见 fix-core 报告的 INTEGRATION（先由 ITEMS 复核平衡）。
+       ITEMS §3.2 的被俘几率（脱身、替身、救主、擒将）：takenP → SG.Items.captureP。
    ========================================================================== */
 (function () {
   const SG = window.SG;
@@ -126,7 +126,7 @@
           const routed = s.routed.has(d.id) || d.troops <= 0;
           if (d.dead) continue;   // 第四版 ITEMS §8.2：阵斩的君主不再被俘
           if (retreatTo != null && (!routed || SG.Random.value() < 0.5)) { d.city = retreatTo.id; }
-          else if (routed || retreatTo == null) { if (SG.Random.value() < 0.75 || retreatTo == null) capture(s, d); else d.city = retreatTo.id; }
+          else if (routed || retreatTo == null) { if (SG.Random.value() < takenP(s, d, 0.75) || retreatTo == null) capture(s, d); else d.city = retreatTo.id; }
         }
         s.target.owner = A;
         g.rehomeStrays();   // 第四版：守方在城里外出 / 伤病的武将（不参战、不被俘）回到本势力最近的城（INTEGRATION §6.4）
@@ -145,7 +145,7 @@
         if (D >= 0) { Conquest.handleRulerLoss(D); g.checkFactionDeath(D); }
       } else {
         for (const a of s.atk) {
-          if (s.routed.has(a.id) && !a.dead && SG.Random.value() < 0.35 && D >= 0) capture(s, a);
+          if (s.routed.has(a.id) && !a.dead && SG.Random.value() < takenP(s, a, 0.35) && D >= 0) capture(s, a);
           else a.city = s.src.id;
         }
         s.src.food += s.atkFood; s.src.gold += s.atkGold;
@@ -295,6 +295,12 @@
   function aiTargetK(f, t) { return SG.Mods ? SG.Mods.aiTargetK(f, t) : 0; }
   function aiSearchP(c, f) { return SG.Mods ? SG.Mods.aiSearchP(c, f) : 0.15; }
 
+  // 被俘几率（ITEMS §3.2）：坐骑与宝物助人脱身，擒将之器相反；同阵未溃的人里有能救主的，也算在内
+  function takenP(s, x, p) {
+    const I = SG.Items; if (!I || !I.captureP) return p; const mates = (s.atk.includes(x) ? s.atk : s.def), R = SG.Gear && SG.Gear.battle && SG.Gear.battle.rescue; let k = 0;
+    if (R) for (const y of mates) if (y !== x && !y.dead && y.troops > 0 && !s.routed.has(y.id)) { const e = R(y); if (e) k = Math.max(k, e.p || 0); }
+    if (k > ((s.rescueP || {})[x.id] || 0)) (s.rescueP || (s.rescueP = {}))[x.id] = k; return I.captureP(x, p, s);
+  }
   // 被俘时记下原势力与是否君主（s.captiveInfo[id] = { faction, wasRuler }）：攻下守方最后一城时 apply 随即
   // checkFactionDeath，俘虏的 faction 已成 −1，处置俘虏时仍须知道「君主不会投降」与原属势力
   function capture(s, gen) {

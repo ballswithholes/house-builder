@@ -61,7 +61,7 @@
   Trade.path = function (f, a, b, open) { const r = Trade.reach(f, a, open), out = []; let u = b.id, port = Gr.level(a, 'port') >= T.slots[2]; for (let i = 0; i < 60 && u !== a.id && u >= 0; i++) { const p = r.prev[u]; if (p < 0) return []; const c = G().cities[u], w = Trade.why(f, c); out.unshift({ a: p, b: u, way: r.way[u], why: w || (r.way[u] && !port ? 'port' : c.gr.la ? 'lair' : null) }); u = p; } return out; };
   // 行情看得见的城：自己的、有商号的、有约之邦的、离自己三条路以内的
   Trade.sees = function (f, c) {
-    const R = cache(f); if (!R.sees) { const g = G(), s = R.sees = new Uint8Array(g.cities.length); let q = g.citiesOf(f).map(x => x.id); for (const i of q) s[i] = 1; for (let h = 0; h < T.info + (K(f, 'yiguan') ? 1 : 0); h++) { const n = []; for (const i of q) for (const j of g.cities[i].links) if (!s[j]) { s[j] = 1; n.push(j); } q = n; } for (const x of g.cities) if (x.owner >= 0 && x.owner !== f && bound(f, x.owner)) s[x.id] = 1; }
+    const R = cache(f); if (!R.sees) { const g = G(), s = R.sees = new Uint8Array(g.cities.length); let q = g.citiesOf(f).map(x => x.id); for (const i of q) s[i] = 1; const far = SG.Items && SG.Items.scout ? g.generalsOf(f).reduce((m, x) => Math.max(m, SG.Items.scout(x)), 0) : 0; for (let h = 0; h < T.info + (K(f, 'yiguan') ? 1 : 0) + far; h++) { const n = []; for (const i of q) for (const j of g.cities[i].links) if (!s[j]) { s[j] = 1; n.push(j); } q = n; } for (const x of g.cities) if (x.owner >= 0 && x.owner !== f && bound(f, x.owner)) s[x.id] = 1; }
     return !!R.sees[c.id] || !!(c.gr.po && c.gr.po.includes(f));
   };
 

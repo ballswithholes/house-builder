@@ -1,0 +1,11 @@
+{
+"{0}在{1}寻得「{2}」！": "{0} found “{2}” at {1}!",
+"{0}在{1}寻得「{2}」。": "{0} found “{2}” at {1}.",
+"{0}在{1}寻得": "Found by {0} at {1}",
+"{0}的老人说，「{1}」就埋在{2}一带。": "Old people in {0} say that “{1}” lies buried near {2}.",
+"「{0}」就埋在{1}一带。": "“{0}” lies buried near {1}.",
+"老人说，这一带埋着一件名器。": "Old people say a famous piece lies buried in this region.",
+"智力 {0}　寻得器物 {1}": "Intellect {0}   Finds gear {1}",
+"　寻得器物 ": "   Finds gear ",
+"寻得器物": "Finds gear"
+}

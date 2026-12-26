@@ -209,6 +209,16 @@ delay | 3 | months lost by a failed test
 fails | 2 | failed tests that end the trial
 spokes | [0, 0, 0, 4, 5] | in the sim: spokes of the readiness wheel (of 7) a player waits for before proclaiming (idle, random, casual, careful, expert)
 again | 18 | months before another try`,
+find: `Weapons and gear found while searching (js/growth-finds.js)
+p | [0.02, 2600] | chance of a find each month of a searcher: base, plus Int over this
+once | 3 | an officer who searches for the whole month himself: his Int counts this many times (legends too)
+epic | [0.03, 0.07] | share of finds that are epic: base, plus this × (Int/100)²
+rare | [0.16, 0.2] | share that are rare: base, plus this × Int/100
+good | 0.7 | of the rest: share that is uncommon, × (0.4 + Int/100); what remains is common
+legend | [0.007, 0.0025] | chance to find one named epic or legendary piece that lies in this region, × (Int/70)² × nearness
+near | [0.3, 0.1] | nearness lost per road from its place of origin; least inside the region (outside it: nothing)
+fame | [40, 100] | prestige for a named epic, for a legend
+tell | 0.06 | chance a month that old people tell the player of a piece that lies in his lands`,
 gearmake: `Making gear in a smithy (grades and parts in materials.json: gear)
 mult | [1, 1.5, 2.4, 3.2] | stats of the design × this for Uncommon, Rare, Epic, Legendary
 trait | [1, 1.5, 2.5, 4] | the chosen trait × this

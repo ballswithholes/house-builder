@@ -840,12 +840,12 @@
     }
 
     // ---------------------------------------------------------- 选择武将 --
-    async pickGeneral(title, list, info, enabled) {
+    async pickGeneral(title, list, info, enabled, note) {
       const gens = list.slice();
       if (gens.length === 0) { await UI().say('没有可用的武将。'); return null; }
       const gs = G();
       const items = gens.map(g => item(SG.esc(g.name) + (gs.isRuler(g) ? '<span class="sg-tag sg-tag-ruler">君</span>' : ''), info(g), !enabled || enabled(g), null, { avatar: g }));
-      const r = await UI().choose(title, items, null, 700);
+      const r = await UI().choose(title, items, note || null, 700);
       return r >= 0 ? gens[r] : null;
     }
     available(c) { return G().officersIn(c).filter(g => !g.moved); }
@@ -958,12 +958,16 @@
     // ---------------------------------------------------------- 人事 --
     async cmdSearch(c) {
       const C = SG.Commands;
-      const who = await this.pickGeneral('派谁搜索人才？', this.available(c), g => '智力 ' + g.intel);
+      // 治世：寻访也寻得器物（js/growth-finds.js）——机会写在每个人名下，这一带埋着名器时写在上面
+      const Fi = SG.Growth && SG.Growth.on && SG.Growth.on() ? SG.Growth.finds : null, lg = Fi ? Fi.legends(c).sort((a, b) => b.near - a.near)[0] : null;
+      const note = lg ? (Fi.told(lg.id) ? `「${SG.esc(SG.Items.displayName(SG.Items.get(lg.id)))}」就埋在${G().cities[lg.city].name}一带。` : '老人说，这一带埋着一件名器。') : null;
+      const who = await this.pickGeneral('派谁搜索人才？', Fi ? this.available(c).sort((a, b) => b.intel - a.intel) : this.available(c), g => '智力 ' + g.intel + (Fi ? '　寻得器物 ' + pct(Fi.odds(g, true).p) : ''), null, note);
       if (!who) return;
       this.useToken();
       const msg = C.search(c, who);
       const found = C.searchFound;
       await this.report(who, msg, '搜索', { mood: found ? 'win' : undefined });
+      if (Fi) await this.itemReveals();
       if (found && !G().placeFor(G().player, c.id)) { await UI().say(found.name + '愿意相投，可惜各城的武将都已住满。扩建城池，再来登用。', found, null, { sub: genSub(found) }); return; }
       if (found) {
         // 第四版：许以官职（TITLES §6.7：登用、搜索所得、俘虏三处都可许官）

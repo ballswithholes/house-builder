@@ -29,13 +29,13 @@ Agreed with the player, not built yet. The order below is the working order; eac
 
 ## 3. Finds while searching
 
-Today a search finds officers, and only a few fixed hidden items (`ITEMS.md` §8.5). Planned:
+**Built** (`js/growth-finds.js`, numbers in `N.find`; see `design-v4/growth2/IMPLEMENTATION.md` §18). The wish was:
 
 - Every search has a chance to find an item or a piece of gear.
 - The officer's **intellect** drives both the chance and the quality of the find.
 - **Epic**: a rare event. It must feel exciting: its own moment on screen, with sound and glow in the epic colour.
 - **Legendary**: extremely rare. Legendaries lie scattered in the regions of their historical origin and can only be found in cities of that region. The nearer the city is to the place of origin, the higher the chance, multiplied by the officer's intellect.
-- To settle in the design pass: exact chances, how many legendaries exist in one campaign, whether rivals can find them too, what happens to the present hidden items.
+- Settled: about 11–14 % for a whole month of searching by an officer of Intellect 75–95, 5–6 % a month for a standing searcher; 7–10 % of the finds are epic. Every famous piece exists once; it is only found while nobody owns it and its historic owner is dead. Rivals search by the same rule. The old fixed hidden pieces use the same system.
 
 ## 4. Wood, minerals and treasures
 

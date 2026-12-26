@@ -107,4 +107,37 @@ section(13, 'event cards', () => {
   run(18); let two = 0; const by = {}; for (const c of g.engage.cards) if (c.f === f && c.slot === 'random' && !c.done) { by[c.due] = (by[c.due] || 0) + 1; if (by[c.due] > 1) two++; } eq(two, 0, 'never two random cards in a month');
 });
 
+section(14, 'finds while searching', () => {
+  const Fi = Gr.finds, I = SG.Items;
+  for (const [w, sc] of [['cao', 'classic'], ['cao', 'world'], ['cao', 'c221']]) {
+    const g = neu(w, sc), f = g.player, x = g.generalsOf(f)[0], c = g.citiesOf(f)[0]; x.city = c.id;
+    let last = -1; for (const v of [20, 50, 80, 100]) { x.intel = v; const o = Fi.odds(x, true), m = Fi.odds(x); ok(o.p > last && o.p < .2 && m.p < o.p && o.epic < .12, sc + ': odds rise with intellect ' + v + ' ' + JSON.stringify(o)); last = o.p; }
+    for (const id in Fi.ORIGIN) { const it = I.get(id); ok(it && I.tier(id) >= 3, 'a famous piece: ' + id); if (sc === 'world') ok(Fi.ORIGIN[id].some(k => g.cityByKey(k)), 'its place is on the map: ' + id); }
+    for (const at of g.cities) for (const l of Fi.legends(at)) { const o = g.cities[l.city]; ok(Gr.info(at).region === Gr.info(o).region && l.near > 0 && l.near <= 1 && (at !== o || l.near === 1) && I.count(l.id) === 0, 'legend only in its region and only while lost: ' + l.id + ' at ' + at.key); }
+  }
+  // 一件只有一个：寻到之后不再出现；离来处越近越容易；别处寻不到
+  const g = neu('cao', 'c221'), f = g.player, x = g.generalsOf(f).sort((a, b) => b.intel - a.intel)[0], lo = g.cityByKey('luoyang'), far = g.cityByKey('chengdu'), get = c => Fi.legends(c).find(l => l.id === 'chuanguoxi');
+  ok(get(lo) && get(lo).near === 1, 'the imperial seal lies at Luoyang'); ok(!get(far), 'and not in Shu'); const yc = g.cityByKey('xuchang'); ok(!get(yc) || get(yc).near < 1, 'nearer is better');
+  ok(Fi.legendP(get(lo), x, true) < .03, 'extremely rare even at its place: ' + Fi.legendP(get(lo), x, true)); lo.owner = f; x.city = lo.id; let n = 0, first = 0; const by = {}, N0 = 3000;
+  for (let i = 0; i < N0; i++) { if (++g.month > 12) { g.month = 1; g.year++; } const r = Fi.seek(lo, x, true); if (!r) continue; n++; by[r.rarity] = (by[r.rarity] || 0) + 1; ok(I.inst(r.item) && I.inst(r.item).id === r.id, 'it is in the armoury'); if (r.id === 'chuanguoxi') { first++; ok(r.legend, 'a legend'); } }
+  eq(first, 1, 'the seal is found once in 3000 searches'); eq(I.count('chuanguoxi'), 1, 'one copy'); ok(n > N0 * .08 && n < N0 * .2, 'finds: ' + n); ok(by.uncommon + (by.common || 0) > by.rare && by.rare > by.epic, 'the better the rarer ' + JSON.stringify(by));
+  // 存档往返
+  const s = JSON.stringify(g.toJSON()), h = SG.GameState.fromJSON(JSON.parse(s)); SG.G = h; ok(I.count('chuanguoxi') === 1, 'saved and loaded'); ok(Fi.legends(h.cityByKey('luoyang')).every(l => l.id !== 'chuanguoxi'), 'still found after loading');
+  // 别国的寻访：不揭示、良品折金
+  SG.G = g; const r0 = g.factions.find(q => q.alive && q.id !== f && g.citiesOf(q.id).length), y = g.generalsOf(r0.id)[0], cy = g.citiesOf(r0.id)[0]; y.city = cy.id; y.intel = 95; I.takeReveals(); let got = 0; for (let i = 0; i < 400; i++) { if (++g.month > 12) { g.month = 1; g.year++; } const r = Fi.seek(cy, y); if (r) { got++; ok(I.tier(r.id) >= 2, 'rivals keep only rare and better'); } } eq(I.takeReveals().filter(q => q.to === f).length, 0, 'no reveal for a rival');
+});
+
+section(15, 'item effects that used to do nothing', () => {
+  const I = SG.Items, g = neu('cao', 'classic'), f = g.player, give = (x, id) => { const u = I.make(x.faction, id, 'made'); return SG.Gear.equip(x, u, true); }, L = g.generalsOf(f).filter(x => !g.isRuler(x));
+  // 被俘：打一百回同样的败仗，坐骑好的人少被俘；照夜玉狮子救同伴；套马索多擒将
+  const src = g.citiesOf(f)[0], t = g.cities[src.links.find(i => g.cities[i].owner >= 0 && g.cities[i].owner !== f)], foe = g.officersIn(t)[0], T = (a, d) => { const s = SG.Conquest.prepare(f, src, t, a, 500, 0); s.attackerWon = false; s.def = d; for (const y of a) s.routed.add(y.id); return s; };
+  const p0 = I.captureP(L[0], .35, T([L[0]], [foe])); ok(p0 <= .35, 'a beaten man is taken with ' + p0); const s1 = T([L[0]], [foe]); s1.rescueP = { [L[0].id]: .5 }; ok(Math.abs(I.captureP(L[0], .35, s1) - p0 / 2) < 1e-9, 'rescued half of the time');
+  const id = I.data.items.find(q => q.name === '套马索').id; ok(I.get(id), 'the lasso'); const s2 = T([L[0]], [foe]); if (SG.Gear.canEquipItem ? SG.Gear.canEquipItem(foe, id).ok : true) { give(foe, id); s2.routedBy = { [L[0].id]: foe.id }; ok(I.captureP(L[0], .35, s2) > p0, 'the lasso takes more: ' + I.captureP(L[0], .35, s2)); }
+  let n = 0; for (let i = 0; i < 40; i++) { const x = L[0]; x.city = src.id; x.faction = f; x.dead = false; x.troops = 0; const s = T([x], [foe]); SG.Conquest.apply(s); if (s.captives.includes(x)) n++; x.faction = f; x.city = src.id; } ok(n > 2 && n < 28, 'taken ' + n + ' of 40');
+  // 玉玺：同月可再提一次议；径路刀：盟友好感不低于四十；浑天仪：行情看得更远
+  const r = g.ruler(f), Dp = Gr.dip || SG.Dip || Gr.diplo, o = g.factions.find(q => q.alive && q.id !== f).id, see = () => g.cities.filter(c => SG.Trade.sees(f, c)).length;
+  give(r, 'chuanguoxi'); ok(I.freeUses(f, 'diplomacy') === 1, 'the seal gives one more proposal'); ok(I.useFree(f, 'diplomacy') && I.freeUses(f, 'diplomacy') === 0, 'once a month');
+  const a0 = see(), sc = I.data.items.find(q => q.name === '浑天仪').id, y = L.find(q => SG.Gear.canEquipItem ? SG.Gear.canEquipItem(q, sc).ok : true); if (y) { y.faction = f; give(y, sc); month(); ok(I.scout(y) === 1 && see() >= a0, 'sees farther: ' + a0 + ' → ' + see()); }
+});
+
 console.log(fails ? fails + ' FAILED of ' + checks : 'ALL OK — ' + checks + ' checks'); process.exit(Math.min(fails, 99));

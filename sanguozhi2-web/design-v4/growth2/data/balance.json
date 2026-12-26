@@ -15,6 +15,7 @@
 "hands": {"step":4,"gain":0.07,"max":[1,3,5,5]},
 "road": {"arms":[0.16,0.4,0.6667],"trade":[3000,22000,125000],"tradeHouses":[2,5,8],"tradeRegions":[2,4,6],"tradeStake":[6000,4],"learn":[7,13,19],"learnInsight":[1,2,4],"learnCulture":[200,550,900],"learnStake":[4000,800,500],"bind":[2,4,5],"bindFavour":[1,8,18],"bindVotes":[0,0.45,0.7],"bindOrder":[0,70,78],"bindPrestige":[0,650,1500],"join":[200,62,50,0.012],"bindStake":4000,"both":[0.27,2,0.5],"bothWide":[0.35,0.55],"large":1.65,"bothMerit":[8,14],"bothStake":6000,"hold":[12,15,12,12],"expect":[3.4,2.7,1.65,1.22,0.9],"quiet":[24,6],"perk":0.05,"stake":[0,2500,7000],"single":0.04},
 "trial": {"tests":4,"need":[1.22,0.5],"warn":3,"favour":0.2,"gold":[2.5,0.15],"prep":[0.35,0,0.1,0.3,0.6,1],"treasure":0.2,"delay":3,"fails":2,"spokes":[0,0,0,4,5],"again":18},
+"find": {"p":[0.02,2600],"once":3,"epic":[0.03,0.07],"rare":[0.16,0.2],"good":0.7,"legend":[0.007,0.0025],"near":[0.3,0.1],"fame":[40,100],"tell":0.06},
 "gearmake": {"mult":[1,1.5,2.4,3.2],"trait":[1,1.5,2.5,4],"value":[200,800,4000,9000],"exp":[0.25,0.5,1,1.5],"ai":[3,2.5,1500]},
 "card": {"p":[0.2,0.02,0.36],"gap":36,"first":2,"keep":1100,"craft":14,"sea":220,"lose":70,"price":-6,"road":12,"crave":[1.9,6]},
 "exp": {"post":40,"fit":[0.75,200],"idle":0.5,"build":[130,300],"trip":45,"crave":150,"treaty":200,"favour":120,"tech":70,"insight":240,"lair":170,"find":90,"test":170,"review":[130,340],"teach":[25,3],"behind":[0.08,0.8],"step":0.1,"join":3,"drill":[5,20]},

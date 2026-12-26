@@ -511,7 +511,7 @@
   }
 
   // ================================================================ 提供者（INTEGRATION §3.3）==
-  const Items = { enabled: true, maker(fn) { maker = fn; MADE.clear(); }, make(f, id) { if (!on() || !ITEM.get(id)) return null; const uid = mkInst(id, 'arm', f, { kind: 'made' }); if (f !== G().player) aiEquip(f); else if (TIER[ITEM.get(id).rarity] >= 2) reveal(uid, f, '', 'made'); return uid; } };
+  const Items = { enabled: true, maker(fn) { maker = fn; MADE.clear(); }, make(f, id, how, x, at) { if (!on() || !ITEM.get(id)) return null; const uid = mkInst(id, 'arm', f, { kind: how || 'made' }); if (f !== G().player) aiEquip(f); else if (TIER[ITEM.get(id).rarity] >= 2) reveal(uid, f, x ? x.name : '', how || 'made', x, at); return uid; } };
   const on = () => Items.enabled !== false && !!S();
   const BATTLE_ONLY = new Set(['aura', 'opening', 'defenderOpening', 'oath']);
   function auraSum(u, model, key) {
@@ -1714,6 +1714,7 @@
   }
   // 电脑寻宝（§13.6）：电脑的城里有隐藏宝物时，每三个月以城中智力最高者搜索一次（种子随机数）
   function aiHiddenSearch() {
+    if (SG.Growth && SG.Growth.finds && SG.Growth.on()) return;   // 治世：各国的访贤自己寻（js/growth-finds.js）
     const g = G();
     for (const h of hiddenList(g)) {
       const c = g.cityByKey(h.city);
@@ -1727,7 +1728,7 @@
   }
   function clueFor(c) { const h = hiddenIn(c)[0]; return h && h.clue ? h.clue : null; }
   const REVEALS = [];
-  function reveal(uid, f, from, how) { const r = instRec(uid); if (!r) return; REVEALS.push({ uid: +uid, id: r.id, to: f, from, how, rarity: ITEM.get(r.id).rarity }); if (REVEALS.length > 20) REVEALS.shift(); }
+  function reveal(uid, f, from, how, x, at) { const r = instRec(uid); if (!r) return; REVEALS.push({ uid: +uid, id: r.id, to: f, from, how, who: x ? x.id : -1, at: at === undefined ? -1 : at, rarity: ITEM.get(r.id).rarity }); if (REVEALS.length > 20) REVEALS.shift(); }
   // 战利品（§8.2、§8.8）：被斩者 / 处斩者身上的全部装备进 f 的府库；专属兵器的绑定解除
   function spoils(victim, f, how) {
     const g = G(); if (!on() || !victim || !victim.gear) return [];
@@ -2326,10 +2327,11 @@
     critTaken: (p, t) => (on() && t ? Gear.battle.critTaken(p, t) : p),
     // 接线标记：调用方接上之后（INTEGRATION 请求）在自己的文件里设 true；没接上时商店 / 人物卡把这些效果标作「暂未生效」，
     // 不让玩家为不起作用的数值掏钱（pendingEffects）
-    captureWired: false,   // js/strategy-ai.js 的 Conquest.apply 用 SG.Items.captureP 判被俘：脱身（escape / escapeK / decoy）、救主、擒将
-    freeWired: false,      // 指令代码用 freeUses / useFree：传国玉玺每月免令牌外交
-    relFloorWired: false,  // 外交 / 好感代码用 relFloor：径路刀的同盟好感下限
-    scoutWired: false,     // 情报 / 地图用 scouted：浑天仪、地理学查看敌城
+    captureWired: true,    // js/strategy-ai.js 的 Conquest.apply 用 SG.Items.captureP 判被俘：脱身（escape / escapeK / decoy）、救主、擒将
+    freeWired: true,       // 传国玉玺：治世里每月可向同一国再提一次议（js/growth-diplo.js 的 propose）
+    relFloorWired: true,   // js/engage.js 的 setRel 用 relFloor：径路刀的同盟好感下限
+    scoutWired: true,      // js/growth-trade.js 的 sees：浑天仪、地理学看得更远
+    hunt: x => (on() && x ? abil(x, 'treasureHunt').reduce((m, e) => Math.max(m, 1 + (e.k || 0)), 1) * (1 + (raw(x, 'search') || 0) / 100) : 1),   // 寻宝的本事（js/growth-finds.js）
     pendingEffects(x) {
       const it = itemOf(x); if (!it) return [];
       const out = [], add = t => { if (out.indexOf(t) < 0) out.push(t); };

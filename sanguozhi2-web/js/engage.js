@@ -260,6 +260,7 @@
   function rel(a, b) { if (a < 0 || b < 0 || a === b) return 0; const g = G(); const v = g.engage && g.engage.rel[pkey(a, b)]; return v | 0; }
   function setRel(a, b, v) {
     if (a < 0 || b < 0 || a === b) return;
+    const If = SG.Items; if (If && If.relFloor && If.enabled !== false && G().allied && G().allied(a, b)) v = Math.max(v, If.relFloor(a, b), If.relFloor(b, a));   // 径路刀：同盟的好感下限
     v = Math.round(clamp(v, -100, 100));
     const R = G().engage.rel, k = pkey(a, b);
     if (v === 0) delete R[k]; else R[k] = v;

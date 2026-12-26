@@ -702,12 +702,8 @@ section('§2k AI gear credit (gearOfPurse × the AIBudget purse share; ITEMS §1
   {
     const P = id => Items.pendingEffects(id);
     const esc = D.items.filter(it => it.stats && it.stats.escape).length;
-    ok(P('chitu').indexOf('溃散时脱身') >= 0 && P('zhaoye').indexOf('救主') >= 0 && P(D.items.find(it => it.name === '套马索').id).indexOf('擒将') >= 0, 'pendingEffects: 赤兔 脱身, 照夜玉狮子 救主, 套马索 擒将');
-    ok(D.items.filter(it => P(it).length).length >= esc, `every item with a 脱身 stat (${esc}) is marked pending`);
-    Items.captureWired = true;
-    eq(P('chitu').length, 0, 'captureWired = true → 赤兔 no longer pending');
-    Items.captureWired = false;
-    ok(P(D.items.find(it => it.name === '传国玉玺').id).indexOf('免令牌外交') >= 0 && P(D.items.find(it => it.name === '浑天仪').id).indexOf('查看敌城') >= 0, '传国玉玺 免令牌外交 / 浑天仪 查看敌城 pending until wired');
+    eq(D.items.filter(it => P(it).length).length, 0, `every effect is wired: nothing is marked pending (${esc} items help their rider to escape)`);
+    Items.captureWired = false; ok(P('chitu').indexOf('溃散时脱身') >= 0 && P('zhaoye').indexOf('救主') >= 0, 'switched off, the mark comes back'); Items.captureWired = true;
   }
   // 旧存档（没有 aiGear）：ensure 补一个空表
   delete g.items.aiGear;
