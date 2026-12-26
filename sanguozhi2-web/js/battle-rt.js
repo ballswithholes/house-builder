@@ -25,7 +25,7 @@
   function troopOf(x) { const A = SG.Arms, d = A && A.enabled !== false && A.def ? A.def(x) : null; if (!d) return x.war >= 75 ? 'horse' : 'spear'; return SORT[d.base] || (SHIELD[d.id] || hash(x.name + '#shield') & 1 ? 'shield' : 'spear'); }
   // 一名小兵的强弱（1 = 寻常）：训练、主将武力，再乘战斗公式里的攻与防（装备、官职与主将、羁绊、光环、特技、兵种；js/battle-math.js，人物菜单上的数字与它同源）。
   // host：同一方出战的人（主将在前）；都算在一处，羁绊与光环才数得到
-  function might(x, host) {
+  function might(x, host, siege) {
     const o = { k: 1, a: 1, d: 1 }; let q = (0.55 + (x.war || 0) / 220) * (0.7 + (x.training || 0) / 330) / 0.80;
     try { const E = SG.Mods && SG.Mods.eff; if (E) q = (0.55 + E(x, 'war') / 220) * (0.7 + (x.training || 0) / 330) / 0.80; } catch (e) { /* 用本来的武力 */ }
     try {
@@ -34,7 +34,7 @@
         const r = SG.Mods.unitPreview(x, { model: { commander: () => U[0], units: U } }); if (r.atkMul > 0 && r.defMul > 0) { o.a = r.atkMul; o.d = r.defMul; }
       }
     } catch (e) { /* 没有这些模块也能打 */ }
-    const Gw = SG.Growth; if (Gw && Gw.warK && Gw.on()) q *= Gw.warK(x);   // 治世：兵学、精装与兵种技艺
+    const Gw = SG.Growth; if (Gw && Gw.warK && Gw.on()) q *= Gw.warK(x, siege ? { siege: 1 } : null);   // 治世：兵学、精装与兵种技艺
     o.k = clamp(q * o.a * o.d, 0.5, 2.2); return o;
   }
   function pictures(x) {
@@ -47,7 +47,7 @@
     try { const P = SG.PaintChar, L = all.filter(x => !(P && P.has(x))); if (L.length && SG.Portrait && SG.Portrait.preload) { let done = 0; const all1 = SG.Portrait.preload(L, { size: 176 }).then(() => { done = 1; }); await Promise.race([all1, new Promise(r => setTimeout(r, 4000))]); if (!done) letter.late = all1.then(() => L.map(x => ({ uid: x.id, face: full(pictures(x).face || '') }))); } } catch (e) { /* 先用矢量的 */ }
     const pic = new Map(all.map(x => [x, pictures(x)])); for (let i = 0; i < 25 && all.some(x => late(pic.get(x).face) || late(pic.get(x).art)); i++) { await new Promise(r => setTimeout(r, 80)); for (const x of all) if (late(pic.get(x).face) || late(pic.get(x).art)) pic.set(x, pictures(x)); }
     const gens = []; sides.forEach((L, side) => L.forEach((x, i) => {
-      if (!(x.troops > 0)) return; const born = x.born || 0, p = pic.get(x), n = names(x.name), mt = might(x, L); if (P && P.ensure) P.ensure(x);
+      if (!(x.troops > 0)) return; const born = x.born || 0, p = pic.get(x), n = names(x.name), mt = might(x, L, side === 0 && !s.open); if (P && P.ensure) P.ensure(x);
       gens.push({ uid: x.id, side, key: SG.PaintChar && SG.PaintChar.WHO ? SG.PaintChar.WHO[x.name] || '' : '', zh: n.zh, en: n.en, war: x.war | 0, intel: x.intel | 0, sex: x.sex === 'f' || x.female ? 'f' : 'm', old: born && year - born > 58 ? 1 : 0, troop: troopOf(x), troops: x.troops, k: +mt.k.toFixed(3), a: +mt.a.toFixed(3), d: +mt.d.toFixed(3),
         xp: x.exp | 0, bow: SG.Skills4 ? SG.Skills4.who(x).troop : '', r: SG.Skills4 && x.faction === g.player ? SG.Skills4.page(x).r : P && P.ranks ? P.ranks(x) : null, fill: x.faction !== g.player, learn: SG.Mods && SG.Mods.exp ? SG.Mods.exp(x, 1000) / 1000 : 1, face: full(late(p.face) ? '' : p.face), art: full(late(p.art) ? '' : p.art), lead: i === 0, ruler: g.isRuler(x) });
     }));
