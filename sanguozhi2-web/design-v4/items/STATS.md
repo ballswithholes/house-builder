@@ -78,7 +78,7 @@ The worth as a present stays, but as a line of its own and not as a stat.
 
 **5. Slots weigh differently:** weapon 1.0, armour 0.8, treasure 0.7, shield or bow 0.5, helmet 0.5, mount 0.5.
 
-**6. Powers follow the tiers too.** A power is measured in simulated battles, and the measured worth has to lie in the band of its tier.
+**6. Powers follow the tiers on average.** A power is measured in simulated battles (what it adds to one general's result): rare about 300 to 430, epic about 1,550, legendary about 2,200. Single powers still overlap; only the numbers of rule 1 are guaranteed by the test.
 
 **7. No drawbacks.** The only brake is the requirement: a weapon too heavy for its bearer counts half.
 
