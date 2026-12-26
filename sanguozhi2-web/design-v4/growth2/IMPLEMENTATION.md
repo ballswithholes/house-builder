@@ -1278,3 +1278,7 @@ The game follows this document except for the points below. Where they disagree,
 
 Item effects that were marked "not yet effective" are now wired: escape, decoy, rescue and lasso in `Conquest.apply` (`takenP`), the seal's extra proposal in `Dp.propose`, the friendship floor in `setRel`, the farther view of prices in `Trade.sees`, `treasureHunt` in `Fi.odds`.
 
+**Famous gear in battle**
+- 122 pieces have an effect in the real-time battle (`design-v4/items/relic-rt.js` → `ability.rt` → `BattleRT` letter field `relics` → `design-v4/battle4/relics.js`, pictures in `relicfx.js`). Who does not meet the requirement "half" gets half of every number.
+- Healing books now bring back more of the wounded after a battle the general's side has won (`medic` in `js/battle-rt.js`, at most 75 %).
+- `ability.old` in `design-v4/items.json` keeps the text of the battles in turns in case they come back; it is not shipped with the game.

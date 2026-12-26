@@ -177,6 +177,7 @@ function runtimeData(D, kit, duel) {
     o.availability = av;
     if (duel.src === 'duel-game.js' && it.duel) o.duel = itemDuel(it, D, duel.table);
     // giftK 的作用范围（ITEMS §7.2）：「以宝物赏赐 / 外交时价值 ×k」= 持有者送出的任何宝物（holder: true）；「以之赏赐」= 这件本身
+    if (it.ability && it.ability.old) { o.ability = Object.assign({}, it.ability); delete o.ability.old; }   // 旧说明只留在 items.json（design-v4/items/relic-rt.js 用）
     if (it.ability && it.ability.effects.some(e => e.t === 'giftK')) {
       o.ability = Object.assign({}, it.ability, { effects: it.ability.effects.map(e => (e.t === 'giftK' ? Object.assign({}, e, { holder: /以宝物/.test(it.ability.desc || '') }) : e)) });
     }

@@ -41,6 +41,18 @@
     const P = SG.PaintChar, o = {}; try { if (P && P.has(x)) { o.face = P.face(x, 176); o.art = P.face(x, 512); } else if (SG.Portrait) o.face = SG.Portrait.url(x, { size: 176 }); } catch (e) { /* 没有头像也能打 */ }
     return o;
   }
+  // 身上的名器：即时战里的效用（item.ability.rt，数值与文字出自 design-v4/items/relic-rt.js；规则在 design-v4/battle4/relics.js）。驾驭不住的减半，拿不动的没有
+  const TINT = { common: [0.75, 0.78, 0.82], uncommon: [0.5, 0.95, 0.6], rare: [0.42, 0.72, 1], epic: [0.78, 0.48, 1], legendary: [1, 0.72, 0.25] };
+  const halve = f => { const o = Object.assign({}, f); for (const k of ['b', 'd', 'h', 'max', 'c']) if (typeof o[k] === 'number') o[k] /= 2; if (o.v) o.v = 1 + (o.v - 1) / 2; return o; };
+  function relics(x) {
+    const out = []; try {
+      for (const q of SG.Gear.equipped(x)) {
+        const it = q.item, rt = it.ability && it.ability.rt; if (!rt || q.req === 'none' || q.req === 'polOnly') continue; const n = names(it.name);
+        out.push({ id: it.id, n: [n.en, n.zh], slot: q.slot, rar: it.rarity, fx: q.req === 'half' ? rt.fx.map(halve) : rt.fx, say: rt.say, half: q.req === 'half' ? 1 : 0, col: TINT[it.rarity] || TINT.rare, pic: SG.ItemArt && SG.ItemArt.url ? SG.ItemArt.url(it.id) : '' });
+      }
+    } catch (e) { /* 没有装备模块也能打 */ }
+    return out;
+  }
   const late = u => typeof u === 'string' && u.includes('#ch-');   // 合并发布时头像还在路上
   async function letter(s, me) {
     letter.late = null; const g = G(), P = SG.Progress, sides = [s.atk, s.def], all = s.atk.concat(s.def), top = Math.max(1, ...all.map(x => x.troops)), men = STEP.find(v => top / v <= 10) || 1000, c = s.target, year = g.year || 208;
@@ -49,7 +61,7 @@
     const gens = []; sides.forEach((L, side) => L.forEach((x, i) => {
       if (!(x.troops > 0)) return; const born = x.born || 0, p = pic.get(x), n = names(x.name), mt = might(x, L, side === 0 && !s.open); if (P && P.ensure) P.ensure(x);
       gens.push({ uid: x.id, side, key: SG.PaintChar && SG.PaintChar.WHO ? SG.PaintChar.WHO[x.name] || '' : '', zh: n.zh, en: n.en, war: x.war | 0, intel: x.intel | 0, sex: x.sex === 'f' || x.female ? 'f' : 'm', old: born && year - born > 58 ? 1 : 0, troop: troopOf(x), troops: x.troops, k: +mt.k.toFixed(3), a: +mt.a.toFixed(3), d: +mt.d.toFixed(3),
-        xp: x.exp | 0, bow: SG.Skills4 ? SG.Skills4.who(x).troop : '', r: SG.Skills4 && x.faction === g.player ? SG.Skills4.page(x).r : P && P.ranks ? P.ranks(x) : null, fill: x.faction !== g.player, learn: SG.Mods && SG.Mods.exp ? SG.Mods.exp(x, 1000) / 1000 : 1, face: full(late(p.face) ? '' : p.face), art: full(late(p.art) ? '' : p.art), lead: i === 0, ruler: g.isRuler(x) });
+        xp: x.exp | 0, bow: SG.Skills4 ? SG.Skills4.who(x).troop : '', r: SG.Skills4 && x.faction === g.player ? SG.Skills4.page(x).r : P && P.ranks ? P.ranks(x) : null, fill: x.faction !== g.player, learn: SG.Mods && SG.Mods.exp ? SG.Mods.exp(x, 1000) / 1000 : 1, face: full(late(p.face) ? '' : p.face), art: full(late(p.art) ? '' : p.art), lead: i === 0, ruler: g.isRuler(x), relics: relics(x) });
     }));
     let set = 'c', level = 2; try { const CL = SG.CityLayout, x = CL.ctxFor(g, c, { coastal: false, river: false }); set = SG.PaintCityView.setOf(x); level = clamp(CL.cityLevel(CL.stages(x)), 1, 4); } catch (e) { /* 汉式城池 */ }
     const at = sum(s.atk, x => x.troops), days = s.atkFood / Math.max(1, at / SG.Balance.BattleFoodPerTroops), side = f => (f >= 0 ? Object.assign(names(g.factions[f].name), { sign: SG.PaintMap && SG.PaintMap.charOf ? SG.PaintMap.charOf(g.factions[f], g) : g.factions[f].name[0] }) : { zh: '守军', en: 'The garrison', sign: '' });
@@ -58,10 +70,11 @@
 
   // -------------------------------------------------------------- 回信：谁还剩什么 --
   // 倒下的人不都是死了：胜者收拾战场，三成半的伤兵归队；败者只有一成半
+  const medic = x => { try { return SG.Gear.battle.heal(x) || 0; } catch (e) { return 0; } };   // 良医良药（青囊书、盖伦 …）：战后多救回一些
   function settle(s, o) {
     const g = G(), P = SG.Progress, by = new Map(o.gens.map(q => [q.uid, q])), win = o.win === 0 ? 0 : 1; s.attackerWon = win === 0; s.progress = []; s.progressDone = true; const at0 = sum(s.atk, x => x.troops);
     [s.atk, s.def].forEach((L, side) => L.forEach(x => {
-      const q = by.get(x.id); if (!q || q.away) return; const had = x.troops, won = side === win, left = clamp(Math.round(q.troops) || 0, 0, had); x.troops = left + Math.round((had - left) * (won ? 0.35 : s.open && side === 0 ? 0.05 : 0.15)); if (x.troops < 40) x.troops = 0; if (q.down || x.troops <= 0) { s.routed.add(x.id); if (q.by !== undefined && g.generals[q.by]) (s.routedBy || (s.routedBy = {}))[x.id] = q.by; }
+      const q = by.get(x.id); if (!q || q.away) return; const had = x.troops, won = side === win, left = clamp(Math.round(q.troops) || 0, 0, had); x.troops = left + Math.round((had - left) * Math.min(0.75, (won ? 0.35 : s.open && side === 0 ? 0.05 : 0.15) + medic(x))); if (x.troops < 40) x.troops = 0; if (q.down || x.troops <= 0) { s.routed.add(x.id); if (q.by !== undefined && g.generals[q.by]) (s.routedBy || (s.routedBy = {}))[x.id] = q.by; }
       if (!P) return; if (P.note) P.note(x, won, q.gens | 0, q.duels | 0); const from = x.level | 0, r = P.earn ? P.earn(x, q.pay | 0) : P.gain(x, q.pay | 0, 'battle'); if (P.learnRanks && q.r && x.faction === g.player) P.learnRanks(x, q.r); s.progress.push({ gen: x, side, won, exp: r ? r.exp : 0, from, to: x.level | 0, learned: [], shown: x.faction === g.player ? 1 : 0 });
     }));
     // 吃掉的军粮：按打了多久
@@ -90,7 +103,7 @@
   }
 
   const BattleRT = {
-    might,
+    might, relics,
     on: !/[?&]turns=1/.test(location.search), letter, settle, sally,
     seen() { try { return localStorage.getItem('sg-rt-seen') === '1'; } catch (e) { return false; } },
     warm() { if (this.on) try { open(); } catch (e) { /* 到时再开 */ } }, cool() { if (box && !box.say) shut(); },
