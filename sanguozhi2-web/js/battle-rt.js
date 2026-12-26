@@ -153,5 +153,5 @@
       const v = q => (q.gens | 0) * 3 + (q.duels | 0) * 4 + (q.kills | 0) * .2 + ((o.gens.indexOf(q) >= 0 && T[o.win === 0 ? 0 : 1].some(x => x.id === q.uid)) ? 5 : 0), best = o.gens.slice().sort((a, b) => v(b) - v(a))[0]; return { win: o.win === 0 ? 0 : 1, best: best ? best.uid : T[0][0].id, quit: o.why === 'quit', gens: o.gens };
     },
   };
-  SG.BattleRT = BattleRT;
+  BattleRT.troopOf = troopOf; SG.BattleRT = BattleRT;
 })();

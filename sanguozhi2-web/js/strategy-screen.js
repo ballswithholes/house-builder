@@ -367,6 +367,7 @@
         // 上月取得新城时「移动」还不能用（武将都已行动 / 令牌用完）：月初补弹提示
         if (this._tipPending && this.moveUsableCity()) await SG.wait(0.6);
         this.busy = false;
+        if (SG.MarchMap) SG.MarchMap.play();      // 上月诸侯的攻城、调动在地图上走一遍
         this.growthReminder();
         if (this._tipPending) await this.moveTip(false);
       }
@@ -462,7 +463,7 @@
       if (this.hud && this.hud.style.display === 'none') return;   // 战斗中（地图隐藏）
       const id = SG.Game.map.pick(x, y);
       this.selectCity(id);
-      if (id === null || id === undefined || id < 0) { if (SG.SeaMap && SG.SeaMap.tap(x, y)) return; if (SG.Isles) SG.Isles.tap(x, y); }
+      if (id === null || id === undefined || id < 0) { if (SG.SeaMap && SG.SeaMap.tap(x, y)) return; if (SG.MarchMap && SG.MarchMap.tap(x, y)) return; if (SG.Isles) SG.Isles.tap(x, y); }
     }
 
     // ---------------------------------------------------------- 界面 --
@@ -1082,6 +1083,7 @@
           routeText(rt) + '　武将 ' + g.officersIn(rt.city).length + '/' + g.officerCap(rt.city) + '　兵 ' + g.troopsIn(rt.city), g.roomIn(rt.city) > 0, g.roomIn(rt.city) > 0 ? viaText(g, rt) : '武将已满')), '经由己方城池相连即可前往（1 枚令牌）');
         if (k < 0) return;
         this.useToken();
+        await this.marchRoute(rts[k].path, [preset], 'move');
         C.move(preset, rts[k].city);
         UI().toast(face(preset) + SG.esc(preset.name) + '移驻' + SG.esc(rts[k].city.name), 2.4);
         return;
@@ -1097,18 +1099,15 @@
       const sel = await UI().chooseMany('调动武将至' + dest.name + '（' + routeText(rt) + '）', gens.map(x => item(SG.esc(x.name) + (g.isRuler(x) ? '<span class="sg-tag sg-tag-ruler">君</span>' : ''), `兵 ${x.troops}　武${x.war} 智${x.intel}`, true, null, { avatar: x })), Math.min(10, g.roomIn(dest)), SG.Growth && SG.Growth.on() ? '可一次调动多名武将' : '可一次调动多名武将（消耗 1 枚令牌）');
       if (!sel || sel.length === 0) return;
       this.useToken();
-      await this.marchRoute(rt.path, g.playerFaction.color);
+      await this.marchRoute(rt.path, sel.map(i => gens[i]), 'move');
       const moved = [];
       for (const i of sel) { C.move(gens[i], dest); if (gens[i].city === dest.id) moved.push(gens[i]); }
       UI().toast('<span class="sg-toast-faces">' + moved.slice(0, 6).map(face).join('') + '</span>' + moved.length + ' 名武将移驻' + SG.esc(dest.name), 2.8);
     }
 
-    // 沿己方路线逐城行军：相邻 1.2 秒；路线越长每段越快，总长不超过约 2.6 秒
-    async marchRoute(path, color) {
-      const hops = path.length - 1;
-      if (hops <= 0) return;
-      const per = Math.min(1.2, 2.6 / hops);
-      for (let i = 0; i < hops; i++) await SG.Game.map.march(path[i], path[i + 1], color, per);
+    // 沿己方城池之间的大路走一趟（js/march-map.js）：主将打旗在前，兵随后；输送的是粮车
+    async marchRoute(path, gens, kind) {
+      if (path.length > 1) await SG.Game.map.march({ path: path.map(x => (typeof x === 'number' ? x : x.id)), gens, kind, f: G().player });
     }
 
     async cmdTransport(c) {
@@ -1127,6 +1126,7 @@
       if (food < 0) return;
       if (gold === 0 && food === 0) { UI().toast('未输送任何金粮。'); return; }
       this.useToken();
+      await this.marchRoute(routes[r].path, [], 'van');
       UI().toast(C.transport(c, dest, gold, food));
     }
 
@@ -1254,17 +1254,15 @@
       if (SG.BattleRT && setup.def.some(d => d.troops > 0)) SG.BattleRT.warm();
       if (setup.winterLoss > 0) UI().toast(`冒雪行军，冻伤 <b class="sg-bad">${setup.winterLoss}</b> 人`);
       sfx('horn');
-      await SG.Game.map.march(c, target, g.playerFaction.color, 1.4);
+      await SG.Game.map.march({ path: [c.id, target.id], gens: squad, kind: 'attack', s: setup, f: g.player });
       await this.fight(setup, 0);
     }
 
     async defend(s) {
       const g = G();
-      const p = SG.mapPos(s.target);
-      SG.Game.rig.focusMap(p.x, p.y, 45);
       this.selectCity(s.target.id);
       if (SG.BattleRT && s.def.some(d => d.troops > 0)) SG.BattleRT.warm();
-      await SG.Game.map.march(s.src, s.target, g.factions[s.attacker].color, 1.4);
+      await SG.Game.map.march({ path: [s.src.id, s.target.id], gens: s.atk, kind: 'attack', s, f: s.attacker });
       await this.alarm(s);
       await this.fight(s, 1);
     }
@@ -1287,6 +1285,7 @@
       if (s.def.length === 0 || s.def.every(d => d.troops <= 0)) {
         Cq.autoResolve(s);
         Cq.apply(s);
+        if (SG.MarchMap && SG.MarchMap.after) SG.MarchMap.after(s);
         SG.Game.map.refresh(g); this.refreshAll();
         let fates = null;
         if (s.captives.length > 0) fates = await this.handleCaptives(s, playerSide === 0);
@@ -1325,6 +1324,7 @@
         mapMusic();
       } else { if (SG.BattleRT) SG.BattleRT.cool(); Cq.autoResolve(s); }
       Cq.apply(s);
+      if (SG.MarchMap && SG.MarchMap.after) SG.MarchMap.after(s);      // 停在城下的队伍：胜的进城，败的回头
       // 先刷新地图与城池面板（处置俘虏的对话期间显示战后兵力与归属）
       SG.Game.map.refresh(g); this.refreshAll();
       const playerWon = s.attackerWon === (playerSide === 0);

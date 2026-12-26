@@ -30,6 +30,7 @@ const SUITES = [
   ['save-v4', 'tests/save-v4.js', [], [], 'integration'],
   ['sea', 'tests/sea.js', [], [], 'integration'],
   ['lair', 'tests/lair.js', [], [], 'integration'],
+  ['march', 'tests/march.js', [], [], 'integration'],
   ['load-order', 'tests/load-order.js', [], [], 'integration'],
   ['v4-all', 'tests/v4-all.js', [], ['--nightly'], 'integration'],
   // ---- v3 suites (unchanged behaviour with every v4 switch off)

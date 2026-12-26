@@ -130,9 +130,9 @@
       bd = Math.max(3.6, px * 14); for (const cv of this.cities.values()) { const d = cv.pos.distanceTo(_hit); if (d < bd) { bd = d; best = cv.city.id; } }
       return best;
     }
-    async march(from, to, color, seconds) {
-      const a = this.cities.get(typeof from === 'number' ? from : from.id), b = this.cities.get(typeof to === 'number' ? to : to.id);
-      if (a && b && this.root) return SG.PaintMap.march(this, a, b, color, seconds === undefined ? 1.6 : seconds);
+    // 一趟行军：o = { path 城号, gens, kind, f, s }（js/march-map.js）
+    async march(o) {
+      if (this.root && SG.MarchMap && SG.MarchMap.go) try { await SG.MarchMap.go(o); } catch (e) { console.error(e); }
     }
     update(dt) {
       if (!this.root) return;

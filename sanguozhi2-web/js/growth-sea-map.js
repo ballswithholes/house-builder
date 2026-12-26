@@ -46,8 +46,10 @@
   let brawl = null, gone = [];   // 正在厮杀的船 · 散去的海寇
   const clash = id => { brawl = { id, t: S ? S.now : 0 }; }, away = (r, p) => { brawl = null; if (S && p) gone.push({ x: p[0], y: p[1], lk: look(r.h), n: Math.min(3, 1 + (r.n >> 1)), t: S.now, hard: r.id === 'fight' }); };
   const list = []; let ships = [];
+  // 走水路的军队（js/march-map.js）：几个人一条大船
+  function fleet(o) { const px = innerHeight / (.611 * o.D), w = Math.max(2.3, 24 / px); for (const [x, y, u, v, al, i] of o.boats) { const f = o.dir(u, v), a = al * .98; for (const [z, k, h, an, bias, back, al1] of [[y - w * .02, 'wake', .01, .42, .001, .02, a * .6], [y, i % 10 ? 'swift0' : 'ship0', .03 + Math.sin(o.t * 1.4 + i) * .035, .05, .002, 0, a]]) { const l = [x, h, z, w * (k === 'wake' ? 1.12 : 1), at[k], al1, f, an, bias]; l.back = back; if (al1 > .01) list.push(l); } } }
   function frame(o) {
-    list.length = 0; ships = []; if (!on() || !at || !Sea.any()) return list; const s = state(o), g = G(), me = g.player, t = o.t, D = o.D, px = innerHeight / (.611 * D), dt = clamp(t - s.now, 0, .1); s.now = t;
+    list.length = 0; ships = []; if (!at) return list; if (o.boats && o.boats.length) fleet(o); if (!on() || !Sea.any()) return list; const s = state(o), g = G(), me = g.player, t = o.t, D = o.D, px = innerHeight / (.611 * D), dt = clamp(t - s.now, 0, .1); s.now = t;
     if (s.month !== g.monthIndex) { s.month = g.monthIndex; s.t0 = t; }
     const put = (x, y, z, w, n, al, f, an, bias, back) => { al *= o.fog(x, z, w * 2.4); if (al > .01 && o.on(x, z, w)) { const l = [x, y, z, w, at[n], al, f, an, bias]; l.back = back || 0; list.push(l); } };
     const size = (w, min) => Math.max(w, min / px), far = 1 - smooth(260, 420, D) * .5, crawl = 1 - Math.exp(-(t - s.t0) / 45);

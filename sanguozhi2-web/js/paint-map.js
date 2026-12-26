@@ -324,7 +324,6 @@ void main() {
     m.frustumCulled = false; m.renderOrder = 7; m.name = 'PmFlags'; return m;
   }
   function dye(m, i, col, ch) { const g = m.geometry.attributes; g.tint.array.set(col ? [col.r, col.g, col.b, 1] : [0, 0, 0, 0], i * 4); g.cell.array[i] = col ? glyph(ch) : NONE; g.tint.needsUpdate = g.cell.needsUpdate = true; }
-  function bannerMesh(col, ch) { const m = flagMesh([{ x: 0, y: 0, z: 0, s: 1 }]); dye(m, 0, col, ch); m.material.uniforms.a.value = 0; return m; }
   // 拉到极远看整片天下时：城缩成一颗颗点，颜色是占着它的势力，自己的带金圈；大小按屏幕像素算
   function dotMesh(list) {
     const g = new THREE.InstancedBufferGeometry(), n = list.length; g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0], 3)); g.setIndex([0, 1, 2, 2, 1, 3]); g.instanceCount = n;
@@ -490,7 +489,7 @@ void main() {
       if (!this._map) return;
       this.ready = false; this._map = null; this.flags = this.dots = null; this.war = this.cover = null; this._warAsk = false; U.pmWar.value = 0; if (this.scene) { this.scene.dispose(); this.scene = null; }
       if (this._depth) { this._depth.dispose(); this._depth = null; } if (this._portDepth) { this._portDepth.dispose(); this._portDepth = null; }
-      if (this.group) { if (this.group.parent) this.group.parent.remove(this.group); this.group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.dispose) o.material.dispose(); } }); this.group = null; } this.sea = null; if (SG.SeaMap) SG.SeaMap.drop();
+      if (this.group) { if (this.group.parent) this.group.parent.remove(this.group); this.group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.dispose) o.material.dispose(); } }); this.group = null; } this.sea = null; if (SG.SeaMap) SG.SeaMap.drop(); if (SG.MarchMap && SG.MarchMap.drop) SG.MarchMap.drop();
     },
     // 这一带的城与码头（种树时留出空地）：[x, y, 半径]
     _near(x, y) {
@@ -573,21 +572,8 @@ void main() {
       }
       this._rise += (e - this._rise) * (1 - Math.exp(-dt * 4)); if (Math.abs(this._rise - e) < 0.02) this._rise = e;
     },
-    // 出征：一支打着旗号的队伍沿路（或航线）走到目的地
-    async march(map, a, b, color, sec) {
-      const ia = a.city.id, ib = b.city.id;
-      let L = null; const key = Math.min(ia, ib) + '-' + Math.max(ia, ib), lane = map.land.lanes[key], road = map.land.roads[key];
-      if (lane || road) { L = (lane || road).slice(); if (ia > ib) L.reverse(); }
-      if (!L) L = [[a.mapX, a.mapY], [b.mapX, b.mapY]];
-      const D = len(L), sea = !!lane, w = { L, D, sea, t: 0, a: 0, flag: bannerMesh(SG.Gfx.color(color), charOf(SG.G && (SG.G.factions[a.city.owner] && SG.G.factions[a.city.owner].color === color ? SG.G.factions[a.city.owner] : SG.G.factions.find(f => f.color === color)), SG.G)) };
-      this.group.add(w.flag); this._armies.add(w);
-      const token = { cancelled: false }; map._marchers.add(token);
-      let last = performance.now(); sec = Math.max(sec, 1.6);
-      while (w.t < 1 && !token.cancelled && this._map === map) { await SG.frame(); const n = performance.now(); w.t += Math.min(0.25, (n - last) / 1000) / sec; last = n; }
-      map._marchers.delete(token); this._armies.delete(w);
-      if (w.flag.parent) w.flag.parent.remove(w.flag); w.flag.geometry.dispose(); w.flag.material.dispose();
-    },
-    _armies: new Set(),
+    // 行旅的画、旗与字、路上取点：行军的人马（js/march-map.js）也用
+    kit: { LIFE, flagMesh, dye },
     // 指着哪座城：微微亮起
     _point(rig) {
       if (!this._ptr) {
@@ -627,10 +613,11 @@ void main() {
     // 哪些城是自己的（沿轮廓有金光）
     owners(state) {
       if (!this.sprites) return;
-      const a = this.sprites.geometry.attributes.own;
-      this._order.forEach((id, i) => { const c = state.cities[id], v = c && c.owner === state.player ? 1 : 0; for (let k = 0; k < 4; k++) a.array[i * 4 + k] = v;
-        if (this.dots) { const f = c && c.owner >= 0 ? SG.Gfx.color(state.factions[c.owner].color) : { r: 0.80, g: 0.78, b: 0.70 }, A = this.dots.geometry.attributes.tint; A.array.set([f.r, f.g, f.b, v ? 2 : c && c.owner >= 0 ? 1 : 0], i * 4); A.needsUpdate = true; }
-        if (this.flags) { const f = c && c.owner >= 0 ? state.factions[c.owner] : null; dye(this.flags, i, f && SG.Gfx.color(f.color), charOf(f, state)); } });
+      const a = this.sprites.geometry.attributes.own, own = c => (!c ? -1 : SG.MarchMap ? SG.MarchMap.ownerOf(c) : c.owner);      // 打下来的城，等队伍进了城才换旗
+     
+      this._order.forEach((id, i) => { const c = state.cities[id], w = own(c), v = w === state.player ? 1 : 0; for (let k = 0; k < 4; k++) a.array[i * 4 + k] = v;
+        if (this.dots) { const f = w >= 0 ? SG.Gfx.color(state.factions[w].color) : { r: 0.80, g: 0.78, b: 0.70 }, A = this.dots.geometry.attributes.tint; A.array.set([f.r, f.g, f.b, v ? 2 : w >= 0 ? 1 : 0], i * 4); A.needsUpdate = true; }
+        if (this.flags) { const f = w >= 0 && !(SG.MarchMap && SG.MarchMap.bare && SG.MarchMap.bare(id)) ? state.factions[w] : null; dye(this.flags, i, f && SG.Gfx.color(f.color), charOf(f, state)); } });
       a.needsUpdate = true;
     },
     // 城脚下紧挨着别的城、上方却空着：城名改写在城的上方
@@ -680,7 +667,7 @@ void main() {
     // 城在哪里、画出来有多宽（像素，半宽）
     townOf(id) {
       const t = this._towns && this._towns.get(id), rig = SG.Game && SG.Game.rig; if (!t || !rig) return null;
-      return { pos: _tp.set(t.x, t.y + 0.5 * t.size, t.z), px: 1.15 * t.size * innerHeight / (2 * Math.tan(17 * M.deg2rad) * rig.distance) };
+      return { size: t.size, pos: _tp.set(t.x, t.y + 0.5 * t.size, t.z), px: 1.15 * t.size * innerHeight / (2 * Math.tan(17 * M.deg2rad) * rig.distance) };
     },
     // 选中的城的下沿离城心多少像素（城名牌放在它下面）
     footPx(id) {
@@ -763,7 +750,7 @@ void main() {
       this._distant(rig); this._room(dt, rig, s);
       this._feet(rig, s);
       if (SG.Isles) { const p = this._ptr; SG.Isles.update(dt, rig, p && { x: p.x, y: p.y, on: p.on, move: true }, this._hov); }
-      if (SG.SeaMap) SG.SeaMap.update(dt, rig, this._ptr, this._hov);
+      if (SG.SeaMap) SG.SeaMap.update(dt, rig, this._ptr, this._hov); if (SG.MarchMap && SG.MarchMap.update) SG.MarchMap.update(dt, rig, this._ptr, this._hov);
       this._life(rig, s);
     },
     // 冬天这里下不下雪（0 … 1）
@@ -787,23 +774,16 @@ void main() {
       // 军帐露出来时，四边的云往外散
       if (war < 0.98) for (const [x, z, y, w, n] of P.edge) put1(x + Math.sin(t * 0.1 + x) * 2 + (x - SHEET.cx) * war * 0.5, y, z + (z - SHEET.zc) * war * 0.5, w * (1 + war * 0.8), 'cloud' + n, mix(0.62 * (1 - 0.7 * smooth(260, 620, D)), 0.9, s) * (1 - smooth(0, 0.22, war)), x > SHEET.cx ? 1 : -1, 0.3, 0);
       if (sm > 0) for (const c of P.road) { const [x, z, u, v] = along(c.L, c.D, c.s + t * c.v), fr = (t * (c.v > 0.7 ? 5.2 : 2.6) + c.s) % 2 < 1 ? 0 : 1, one = c.n === 'cart0'; put1(x, Math.max(0.2, map.surfaceY(x, z)) + 0.02 + (one && fr ? 0.015 : 0), z, c.w, one ? 'cart0' : c.n + fr, town(x, z) * sm, dir(u, v)); }
-      for (const w of this._armies) {
-        const T = w.D[w.D.length - 1], k = w.t * w.t * (3 - 2 * w.t), n = w.sea ? 3 : 4, gap = w.sea ? 1.5 : 1.15, vis = Math.min(1, w.t / 0.08, (1 - w.t) / 0.06);
-        for (let i = 0; i < n; i++) {
-          const d = clamp(k * (T + gap * (n - 1)) - i * gap, 0, T), [x, z, u, v] = along(w.L, w.D, Math.min(d, T - 0.01)), y = Math.max(w.sea ? 0 : 0.2, map.surfaceY(x, z)) + 0.03, fr = (t * 6 + i * 0.7) % 2 < 1 ? 0 : 1;
-          put1(x, y, z, w.sea ? 2.3 : i ? 1.75 : 1.7, w.sea ? 'ship' : i ? 'foot' + fr : 'horse' + fr, vis, dir(u, v), 0.06, 0.002);
-          if (!i) { w.flag.geometry.attributes.at.array.set([x, y, -z, 1]); w.flag.geometry.attributes.at.needsUpdate = true; w.flag.material.uniforms.a.value = vis; }
-        }
-      }
       if (sm > 0) for (const b of P.river) { const [x, z, u, v] = along(b.L, b.D, b.s + t * b.v); put1(x, 0.02 + Math.sin(t * 1.7 + b.s) * 0.02, z, b.w, b.n, town(x, z) * sm, dir(u, v)); }
       if (sm2 > 0) for (const [x, z, a, b, v, n, w] of P.ships) { const q = t * v + x; put1(x + Math.cos(q) * a, Math.sin(t * 1.4 + z) * 0.04, z + Math.sin(q) * b, w, n, sm2, dir(-Math.sin(q) * a, Math.cos(q) * b)); }
       if ((win < 1 || big) && sm > 0) P.farm.forEach(([x, z], i) => { const w1 = win * (big && win ? this.snowAt(x, z) : 1); if (w1 >= 1) return; const q = (t * 0.22 + i * 3.1) % 5, b = q > 2.5, p = x + (b ? 5 - q : q) - 1.25; put1(p, map.surfaceY(p, z), z, 0.85, 'plow' + ((t * 1.6 + i) % 2 < 1 ? 0 : 1), (1 - w1) * sm, dir(b ? -1 : 1, 0)); });
       if (near < 0.98) for (const [x, y, z, i] of P.smoke) for (let j = 0; j < 2; j++) { const f = (t * 0.09 + i * 0.37 + j * 0.5) % 1; put1(x + f * 0.9, y + f * 2.0, z, 0.3 + f * 1.5, 'cloud' + (j ? 2 : 5), Math.sin(f * 3.14) * 0.32 * (1 - near), j ? 1 : -1, 0.3, 0.003); }
-      const cam = SG.Gfx.camera.matrixWorldInverse.elements;
+      const cam = SG.Gfx.camera.matrixWorldInverse.elements, MA = SG.MarchMap;
+      if (MA && MA.frame) MA.frame({ map, group: this.group, t, D, fog, on, ry, m: this.m, war, cam, sm });      // 行军的人马（js/march-map.js）
       for (const l of list) l.d = l.sh ? -1e9 : cam[2] * l[0] + cam[6] * l[1] - cam[10] * l[2];
       this._fill(this.life, LBUF, list);
       // 海上：商船、海寇与贼巢（js/growth-sea-map.js；治世关着或没有海港时什么也没有）
-      const Q = SG.SeaMap; if (!Q) return; const sea = this._seaList; sea.length = 0; if (Q.live()) { if (!Q.ready) Q.load(); else { for (const l of Q.frame({ map, t, D, fog, on, dir })) if (sea.length < SEAS) { l.d = cam[2] * l[0] + cam[6] * l[1] - cam[10] * l[2] - l.back; sea.push(l); } if (!this.sea) { this.sea = lifeMesh(Q.tex, { buf: this._seaBuf, h: Q.H, name: 'PmSea', order: 5.6 }); this.group.add(this.sea); } } } if (this.sea) this._fill(this.sea, this._seaBuf, sea);
+      const Q = SG.SeaMap; if (!Q) return; const sea = this._seaList, B = MA && MA.boats || []; sea.length = 0; if (Q.live() || B.length) { if (!Q.ready) Q.load(); else { for (const l of Q.frame({ map, t, D, fog, on, dir, boats: B })) if (sea.length < SEAS) { l.d = cam[2] * l[0] + cam[6] * l[1] - cam[10] * l[2] - l.back; sea.push(l); } if (!this.sea) { this.sea = lifeMesh(Q.tex, { buf: this._seaBuf, h: Q.H, name: 'PmSea', order: 5.6 }); this.group.add(this.sea); } } } if (this.sea) this._fill(this.sea, this._seaBuf, sea);
     },
     _seaList: [], _seaBuf: new Float32Array(SEAS * 12),
     _fill(L, buf, l) {

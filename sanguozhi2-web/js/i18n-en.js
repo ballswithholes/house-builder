@@ -1,7 +1,7 @@
 'use strict';
 /* ==========================================================================
    js/i18n-en.js — 生成文件，请勿手改（node tools/i18n-build.js；源文件在 i18n/en/，说明见 i18n/GLOSSARY.md）
-   英文界面的词典：15930 条整句、1779 个模板、1544 个名字。由 js/i18n.js 使用。
+   英文界面的词典：15939 条整句、1779 个模板、1544 个名字。由 js/i18n.js 使用。
    ========================================================================== */
 (function () {
   const W = typeof window !== 'undefined' ? window : globalThis;
@@ -15733,6 +15733,15 @@
 "铁料与枪杆":"Iron bars and shafts",
 "省下的粮":"Food saved",
 "四邻好感":"Relations with all neighbours",
+"点一下快进":"Click to speed up",
+"枪兵":"Spearmen",
+"盾兵":"Shield bearers",
+"输送金粮":"Supply train",
+"巡逻":"On patrol",
+"败退":"Falling back",
+"撤兵回城":"Heading home",
+"出征中":"Marching to attack",
+"移驻中":"On the move",
 "该做的事一件一行；常令每月自己办":"What matters now, one line each. Standing orders run by themselves",
 "六颗明珠看出它擅长什么，定一个用途":"See what it is good at and give it a calling",
 "有职的人每月自己办，也每月长本领":"Officers work by themselves and learn every month",
