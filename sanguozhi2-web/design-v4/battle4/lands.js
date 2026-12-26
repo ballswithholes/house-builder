@@ -22,12 +22,12 @@
 
   // ================================================================ the words ==
   RT.LANDS = {
-    fields: { name: ['Farmland', '田野'], tell: [['hill', ['Hill', '高坡'], ['who stands higher strikes harder', '居高临下，攻势更猛']], ['mud', ['Paddies', '水田'], ['slow, worst for riders', '行动迟缓，骑兵尤甚']], ['wood', ['Groves', '树丛'], ['men on foot hide here', '步卒可藏身其中']]] },
-    river: { name: ['River crossing', '渡口'], tell: [['bridge', ['Bridge', '桥'], ['dry but narrow', '干爽而狭窄']], ['ford', ['Fords', '浅滩'], ['wide, but slow and hit harder', '宽阔，涉水迟缓、易受创']], ['bank', ['Banks', '河岸'], ['arrows reach across', '弓箭可射至对岸']]] },
-    pass: { name: ['Mountain pass', '山口'], tell: [['gap', ['Gap', '隘口'], ['the way for riders', '骑兵由此通行']], ['hill', ['Saddle', '山脊'], ['who stands higher strikes harder', '居高临下，攻势更猛']], ['wood', ['Gully', '林沟'], ['a hidden way round on foot', '步卒迂回的隐蔽小路']]] },
-    forest: { name: ['Forest', '密林'], tell: [['wood', ['Woods', '林中'], ['men on foot hide, arrows catch in the leaves', '步卒藏身，箭矢受阻']], ['track', ['Tracks', '林道'], ['riders have to keep to them', '骑兵须沿路而行']], ['drum', ['Clearing', '空地'], ['bows see their targets here', '弓手在此视野开阔']]] },
-    plain: { name: ['Open plain', '平原'], tell: [['turf', ['Open ground', '旷野'], ['riders are faster and charge harder', '骑兵更快，冲锋更猛']], ['hill', ['Mound', '土丘'], ['who stands higher strikes harder', '居高临下，攻势更猛']], ['village', ['No cover', '无处藏身'], ['hold the spears together', '枪兵须结阵而战']]] },
-    desert: { name: ['Desert', '沙漠'], tell: [['sand', ['Dunes', '沙丘'], ['soft and slow, worst for riders', '松软难行，骑兵尤甚']], ['pan', ['Hard ground', '硬地'], ['the quick way between the dunes', '沙丘之间的捷径']], ['hill', ['Crest', '丘顶'], ['who stands higher strikes harder', '居高临下，攻势更猛']]] },
+    fields: { name: ['Farmland', '田野'], tell: [['hill', ['Hill', '高坡'], ['strike harder from above', '居高临下，攻势更猛']], ['mud', ['Paddies', '水田'], ['slow, worst for riders', '行动迟缓，骑兵尤甚']], ['wood', ['Groves', '树丛'], ['men on foot hide here', '步卒可藏身其中']]] },
+    river: { name: ['River crossing', '渡口'], tell: [['bridge', ['Bridge', '桥'], ['dry but narrow', '干爽而狭窄']], ['ford', ['Fords', '浅滩'], ['wide, but wading is slow', '宽阔，但涉水迟缓、易受创']], ['bank', ['Banks', '河岸'], ['arrows reach across', '弓箭可射至对岸']]] },
+    pass: { name: ['Mountain pass', '山口'], tell: [['gap', ['Gap', '隘口'], ['the way for riders', '骑兵由此通行']], ['hill', ['Saddle', '山脊'], ['strike harder from above', '居高临下，攻势更猛']], ['wood', ['Gully', '林沟'], ['a hidden way round on foot', '步卒迂回的隐蔽小路']]] },
+    forest: { name: ['Forest', '密林'], tell: [['wood', ['Woods', '林中'], ['men on foot hide, arrows fail', '步卒藏身，箭矢受阻']], ['track', ['Tracks', '林道'], ['riders have to keep to them', '骑兵须沿路而行']], ['drum', ['Clearing', '空地'], ['here bows can shoot', '弓手在此视野开阔']]] },
+    plain: { name: ['Open plain', '平原'], tell: [['turf', ['Open ground', '旷野'], ['riders charge harder', '骑兵更快，冲锋更猛']], ['hill', ['Mound', '土丘'], ['strike harder from above', '居高临下，攻势更猛']], ['village', ['No cover', '无处藏身'], ['hold the spears together', '枪兵须结阵而战']]] },
+    desert: { name: ['Desert', '沙漠'], tell: [['sand', ['Dunes', '沙丘'], ['soft and slow, worst for riders', '松软难行，骑兵尤甚']], ['pan', ['Hard ground', '硬地'], ['the quick way between the dunes', '沙丘之间的捷径']], ['hill', ['Crest', '丘顶'], ['strike harder from above', '居高临下，攻势更猛']]] },
     shore: { name: ['Shore', '海岸'], tell: [['mud', ['Mudflats', '泥滩'], ['slow, worst for riders', '行动迟缓，骑兵尤甚']], ['reed', ['Reeds', '芦苇'], ['men on foot hide here', '步卒可藏身其中']], ['road', ['Causeway', '堤道'], ['firm ground for riders', '地面坚实，利于骑兵']]] }
   };
   RT.LANDS.fields.dry = ['crop', ['Fields', '农田'], ['open ground, no cover', '开阔，无处藏身']]; RT.LANDS.shore.lake = ['Marsh', '湖沼'];

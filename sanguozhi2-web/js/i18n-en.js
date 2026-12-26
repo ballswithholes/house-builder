@@ -1,7 +1,7 @@
 'use strict';
 /* ==========================================================================
    js/i18n-en.js — 生成文件，请勿手改（node tools/i18n-build.js；源文件在 i18n/en/，说明见 i18n/GLOSSARY.md）
-   英文界面的词典：15788 条整句、1747 个模板、1544 个名字。由 js/i18n.js 使用。
+   英文界面的词典：15804 条整句、1747 个模板、1544 个名字。由 js/i18n.js 使用。
    ========================================================================== */
 (function () {
   const W = typeof window !== 'undefined' ? window : globalThis;
@@ -15535,6 +15535,22 @@
 "这个月已经与他谈过了":"You already talked with them this month",
 "很多人盯着你的钱":"Many eyes are on your gold",
 "有人留意你的富庶":"Someone has noticed your wealth",
+"田野间决战，得胜则敌军溃散":"No walls: a battle in farmland. Win and few of them get home",
+"守军出城列阵，决战于田野":"The garrison comes out: a battle in farmland",
+"渡口决战，得胜则敌军溃散":"No walls: a battle at a river crossing. Win and few of them get home",
+"守军出城列阵，决战于渡口":"The garrison comes out: a battle at a river crossing",
+"山口决战，得胜则敌军溃散":"No walls: a battle in a mountain pass. Win and few of them get home",
+"守军出城列阵，决战于山口":"The garrison comes out: a battle in a mountain pass",
+"密林中决战，得胜则敌军溃散":"No walls: a battle in deep forest. Win and few of them get home",
+"守军出城列阵，决战于密林":"The garrison comes out: a battle in deep forest",
+"旷原上决战，得胜则敌军溃散":"No walls: a battle on the open plain. Win and few of them get home",
+"守军出城列阵，决战于旷原":"The garrison comes out: a battle on the open plain",
+"沙漠中决战，得胜则敌军溃散":"No walls: a battle in the desert. Win and few of them get home",
+"守军出城列阵，决战于沙漠":"The garrison comes out: a battle in the desert",
+"海岸边决战，得胜则敌军溃散":"No walls: a battle on the shore. Win and few of them get home",
+"守军出城列阵，决战于海岸":"The garrison comes out: a battle on the shore",
+"湖沼间决战，得胜则敌军溃散":"No walls: a battle in the marshes. Win and few of them get home",
+"守军出城列阵，决战于湖沼":"The garrison comes out: a battle in the marshes",
 "大阅":"Grand Review",
 "不死人，不损兵。点两边各一人对调。":"Nobody dies, no soldier is lost. Tap one general on each side to swap them.",
 "让他们自己比":"Let them fight",

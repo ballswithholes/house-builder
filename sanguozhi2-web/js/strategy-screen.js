@@ -1306,7 +1306,8 @@
       // 即时战斗：守方可据城而守，也可出城野战；电脑的守军自觉占优时也会出城
       const rt = SG.BattleRT && SG.BattleRT.on;
       if (rt && playerSide === 0) s.open = SG.BattleRT.sally(s);
-      const own = !rt ? [item('亲自指挥', '在战场上调兵遣将')] : playerSide === 1 ? [item('据城而守', '城墙与箭雨为助'), item('出城野战', '旷野决战，得胜则敌军溃散')] : [item('亲自指挥', s.open ? '守军出城列阵，在旷野决战' : '破门入城，夺下太守府')];
+      let at = null; if (rt && SG.BattleGround && (playerSide === 1 || s.open)) try { at = await Promise.race([SG.BattleGround.field(s).then(l => SG.BattleGround.SAY[l.kind]), new Promise(r => setTimeout(r, 1500, null))]); } catch (e) { /* 只说旷野 */ }      // 两军相遇之处
+      const own = !rt ? [item('亲自指挥', '在战场上调兵遣将')] : playerSide === 1 ? [item('据城而守', '城墙与箭雨为助'), item('出城野战', at ? at[0] : '旷野决战，得胜则敌军溃散')] : [item('亲自指挥', s.open ? (at ? at[1] : '守军出城列阵，在旷野决战') : '破门入城，夺下太守府')];
       const mode = await UI().choose(SG.esc(s.target.name) + '之战', own.concat([item('委任', '由部将自行作战，立即得出结果')]), vs, 560);
       if (rt && playerSide === 1) s.open = mode === 1;
       if (mode >= 0 && mode < own.length) {

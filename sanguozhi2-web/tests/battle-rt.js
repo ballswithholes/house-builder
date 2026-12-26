@@ -14,7 +14,7 @@ const SG = load({ v4: true }), ctx = SG.__ctx; Object.assign(ctx, { document: { 
 for (const f of ['battle-rt.js', 'rt-skills.js', 'skills4.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'), ctx, { filename: f });
 const { GameState, Conquest, Progress, Skills4, BattleRT, RTK } = SG, game = (key, seed, sc) => { SG.ScenarioData = SG.Scenarios[sc || 'classic']; SG.Random.seed(seed); return (SG.G = GameState.newGame(key, sc || 'classic')); };
 // the battle itself, without a page: only what gives bodies and skills
-const B = vm.createContext({ Math, console, performance }); vm.runInContext('globalThis.window = globalThis', B); for (const f of ['model', 'anim', 'looks', 'ground', 'sim', 'combat', 'siege', 'world', 'calling', 'skills', 'stance', 'wiles', 'evolve', 'fair', 'tally', 'relics', 'foe', 'field', 'wits', 'clock', 'legion', 'real']) vm.runInContext(fs.readFileSync(path.join(ROOT, 'design-v4/battle4', f + '.js'), 'utf8'), B, { filename: f });
+const B = vm.createContext({ Math, console, performance }); vm.runInContext('globalThis.window = globalThis', B); for (const f of ['model', 'anim', 'looks', 'ground', 'sim', 'combat', 'siege', 'world', 'calling', 'skills', 'stance', 'wiles', 'evolve', 'fair', 'tally', 'relics', 'foe', 'field', 'lands', 'wits', 'clock', 'legion', 'real']) vm.runInContext(fs.readFileSync(path.join(ROOT, 'design-v4/battle4', f + '.js'), 'utf8'), B, { filename: f });
 const RT = B.RT;
 (async () => {
   console.log('== 1 levels');

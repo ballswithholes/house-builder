@@ -70,7 +70,9 @@
     }));
     let set = 'c', level = 2; try { const CL = SG.CityLayout, x = CL.ctxFor(g, c, { coastal: false, river: false }); set = SG.PaintCityView.setOf(x); level = clamp(CL.cityLevel(CL.stages(x)), 1, 4); } catch (e) { /* 汉式城池 */ }
     const at = sum(s.atk, x => x.troops), days = s.atkFood / Math.max(1, at / SG.Balance.BattleFoodPerTroops), side = f => (f >= 0 ? Object.assign(names(g.factions[f].name), { sign: SG.PaintMap && SG.PaintMap.charOf ? SG.PaintMap.charOf(g.factions[f], g) : g.factions[f].name[0] }) : { zh: '守军', en: 'The garrison', sign: '' });
-    return { no: 1, scene: s.open ? 'field' : me === 1 ? 'defend' : 'storm', me, men, set, level, season: ((g.month - 1) / 3 | 0) % 4, city: Object.assign(names(c.name), { def: SG.cityDefense(c) }), sides: [side(s.attacker), side(s.defender)], gens, food: Math.round(days * DAY), how: !BattleRT.seen() };
+    // 在哪里打：野战取两城之间那条路上的地形，攻守城取城外四野（js/battle-ground.js）；取不到就用寻常的地形
+    let land = null, place = null; if (SG.BattleGround) try { land = await Promise.race([s.open ? SG.BattleGround.field(s) : SG.BattleGround.outside(c), new Promise(r => setTimeout(r, 6000, null))]); if (land && s.open) { const [a, b] = land.place.map(names); place = b ? { zh: `${a.zh}与${b.zh}之间`, en: `Between ${a.en} and ${b.en}` } : { zh: `${a.zh}城外`, en: `Outside ${a.en}` }; } } catch (e) { console.warn(e); land = null; }
+    return { no: 1, scene: s.open ? 'field' : me === 1 ? 'defend' : 'storm', land, place, me, men, set, level, season: ((g.month - 1) / 3 | 0) % 4, city: Object.assign(names(c.name), { def: SG.cityDefense(c) }), sides: [side(s.attacker), side(s.defender)], gens, food: Math.round(days * DAY), how: !BattleRT.seen() };
   }
 
   // -------------------------------------------------------------- 回信：谁还剩什么 --

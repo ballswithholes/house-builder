@@ -22,7 +22,7 @@
   const EVEN = [[1, 0.60], [2, 0.74], [3, 1.09], [4, 1.12], [5, 1.17], [7, 1.27], [12, 1.21], [19, 1.03]]; RT.HOME = n => { let i = 0; while (i < EVEN.length - 2 && n > EVEN[i + 1][0]) i++; const [a, b] = [EVEN[i], EVEN[i + 1]]; return mix(a[1], b[1], cl((n - a[0]) / (b[0] - a[0]), 0, 1)); };
   RT.GARRISON = 0.17;
   RT.enter = Q => {
-    const men = RT.MEN = Q.men || 500, all = Q.gens, count = g => cl(ceil(g.troops / men - 0.02), 1, 10), A = [0, 1].map(s => all.filter(g => g.side === s && !g.late)), N = A.map(L => L.reduce((a, g) => a + count(g), 0)), top = max(A[0].length, A[1].length), field = Q.scene === 'field'; if (RT.terrain) RT.terrain(field && Q.land || null);
+    const men = RT.MEN = Q.men || 500, all = Q.gens, count = g => cl(ceil(g.troops / men - 0.02), 1, 10), A = [0, 1].map(s => all.filter(g => g.side === s && !g.late)), N = A.map(L => L.reduce((a, g) => a + count(g), 0)), top = max(A[0].length, A[1].length), field = Q.scene === 'field'; if (RT.terrain) RT.terrain(field && Q.land || null); RT.outside = !field && Q.land || null;
     RT.WAR = RT.WAR || {}; RT.both = 1; RT.book = {}; RT.level = LV.start; RT.big = top > 9 ? 1 : 0; const byId = RT.byId = {};
     for (const g of all) { g.id = g.key && (K[g.key] || H[g.key]) && !byId[g.key] ? g.key : RT.letters(g.uid); RT.enlist(g); byId[g.id] = g; H[g.id] = Object.assign({}, H[g.id], { zh: g.zh, en: g.en }); if (RT.WAR) RT.WAR[g.id] = g.war; if (RT.WIT) RT.WIT[g.id] = g.intel; const k = { xp: g.xp || 0, r: (g.r || [0, 0, 0, 0]).slice() }; k.lv = LV.of(k.xp); if (g.fill || !g.r) LV.spend(k, g.id); RT.book[g.id] = { xp: k.xp, r: k.r }; }
     // the weights between a small and a great siege; a small band has a gate it can break, a strong city a better one
@@ -102,6 +102,6 @@
   const res = HP.result; HP.result = function (win) { if (good < 0 && RT.scene !== 'field') { try { this.G.R.render(this.G.scene, this.G.cam); grab(this.G, 0); } catch (e) { /* as painted */ } } res.call(this, win); const i = $('#screen img.bg'); if (i && shot && good >= 0) try { i.src = shot.toDataURL('image/jpeg', 0.85); } catch (e) { /* as painted */ } };
   GP.reinforce = function () { return this.S.gens[0]; };
   addEventListener('error', e => say({ err: String(e.message || e.type).slice(0, 200) })); addEventListener('unhandledrejection', e => say({ err: String(e.reason && e.reason.message || e.reason).slice(0, 200) }));
-  RT.say = say; RT.place = { set: Q.set || 'c', season: Q.season | 0, level: Q.level || 3 };
+  RT.say = say; RT.place = { set: Q.set || 'c', season: Q.season | 0, level: Q.level || 3, out: RT.outside };
   };
 })();
