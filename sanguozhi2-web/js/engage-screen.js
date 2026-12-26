@@ -244,6 +244,19 @@ html.sg-short .sg-eng-strip { padding: 3px 8px; }
   // 小画：当季的城景（art/scene0–3.webp）染上这类事的颜色，前面是画出来的大图标
   const ACH_ICO = { cityStat999: 'develop.land', cityLevel: 'stageUp', cityPop: 'develop.town', allOrder: 'loyalty', cityOrder: 'loyalty', harvestTotal: 'harvest', projects: 'build', wonder: 'stageUp', reliefs: 'food', goldTotal: 'gold', caravans: 'caravan', caravanFamilies: 'caravan', tradeProfit: 'trade', pacts: 'ally', marriages: 'marriage', tributaries: 'tribute', relAll: 'diplomacy', truces: 'truce', farRel: 'x-foreign', wenhuiWin: 'ev-wen-hall', grandFestivals: 'ev-lantern', sages: 'book', event: 'chronicle', itemsOwned: 'guandao', rareOwned: 'guandao', epicOwned: 'special', codexPct: 'book', item: 'special', sworn: 'bonds', mentors: 'book', gens: 'generals', level: 'level', titleTier: 'title', hiddenFound: 'search', tourneyWin: 'trophy', defenses: 'shield', cities: 'city', expeditions: 'explore', sitesVisited: 'ev-scroll-map', mythSites: 'ev-qilin', clueFound: 'ev-scroll-map' };
   const CAT_ICO = { dom: 'develop', eco: 'gold', dip: 'diplomacy', cul: 'book', col: 'guandao', ppl: 'generals', mil: 'war', exp: 'explore' };
+  // 每桩事在哪里演、谁来演、什么天候（js/painted-stage.js 的画）；没有画台时退回当季的城景加一枚大图标
+  const EV_SCENE = {
+    flood: ['develop.town', 'street', 'rain'], drought: ['develop.land', 'farm', 'heat'], locust: ['develop.land', 'farm', 'locust'], plague: ['develop.town', 'street', 'miasma'], quake: ['develop.town', 'street', 'quake'], bumper: ['harvest', 'reap', 'gold'], dzud: ['move', 'supply', 'snow'], nile: ['develop.land', 'farm', 'rain'], snow: ['festival', 'party', 'snow'],
+    bandits: ['move', 'riders', 'dust', .2], refugees: ['hire', 'gifts', 'dust'], clan: ['discord', 'spy'], volunteers: ['recruit', 'muster'], merchant: ['trade', 'caravan'], fire: ['develop.town', 'street', 'fire', .5], praise: ['festival', 'festival', 'gold'],
+    sage: ['hire', 'welcome', 'gold'], talent: ['hire', 'welcome'], envoy: ['ally', 'envoy'], omen: ['wenhui', 'scholars', 'gold'], deserter: ['move', 'riders'], gift: ['gift', 'gifts'], proposal: ['wenhui', 'scholars'], comet: ['hire', 'crowd', 'comet', .3],
+    slander: ['discord', 'spy'], spar: ['arena', 'arena'], banquet: ['festival', 'party'], study: ['wenhui', 'scholars'], homesick: ['move', 'riders', '', .3], restless: ['train', 'drill'], oath: ['festival', 'party', 'gold'], mentor: ['wenhui', 'scholars'], quarrel: ['arena', 'arena'],
+  };
+  const cardScene = card => (card.kind === 'wenhui' ? ['wenhui', 'scholars'] : card.kind === 'festival' ? ['festival', 'festival'] : EV_SCENE[card.ev] || ['mission', 'scholars']);
+  // 在 host（.sg-eng-illo）里把画演起来；窗口关了自己停
+  function playScene(host, sc, city) {
+    const S = SG.PaintedStage; if (!host || !sc || !S || !S.live) return;
+    requestAnimationFrame(() => { try { if (!host.isConnected) return; const cv = h('canvas', null, null, null); cv.setAttribute('aria-hidden', 'true'); host.insertBefore(cv, host.firstChild); host.classList.add('is-live'); S.live(cv, sc[0], { who: sc[1], wx: sc[2] || '', night: sc[3], city, zoom: .92, T: 30 }); } catch (e) { /* 留着城景 */ } });
+  }
   function illoHtml(o) {
     const C = o.C || CAT.court, g = G(), sn = g ? Math.floor((g.month - 1) / 3) : 0;
     return '<div class="sg-eng-illo" style="--cc:' + C.c + ';--cc2:' + C.c2 + (o.size ? ';--is:' + o.size + 'px' : '') + '"><i class="sg-eng-scn" style="background-image:url(art/scene' + sn + '.webp)"></i>' +
@@ -425,12 +438,13 @@ html.sg-short .sg-eng-res { gap: 5px; }
       let step = 'ask', result = null, remember = false, finished = false;
       const win = UI().window('engage-card', {
         title: esc(card.name), seal: C.seal, info: esc((where && card.kind === 'event' ? where.name : C.zh) + ' · ' + g.year + '年' + g.month + '月'),
-        width: 'min(820px, calc(100vw - 16px))', height: 'min(520px, calc(100vh - 16px))', className: 'sg-eng sg-eng-card',
+        width: 'min(1120px, calc(100vw - 16px))', height: 'min(700px, calc(100vh - 16px))', className: 'sg-eng sg-eng-card',
         onClose: () => { if (finished) return; finished = true; if (step === 'ask' && !card.done && !o.demo) { const r = E().dismiss(card); toastSafe(card, r); resolve(r); } else resolve(result); after(); },
       });
       win.el.style.setProperty('--cc', C.c); win.el.style.setProperty('--cc2', C.c2);
       const L = h('div', 'sg-eng-card-l', null, win.page), R = h('div', 'sg-eng-card-r', null, win.page);
       L.innerHTML = illoHtml({ C, icon: cardIcon(card), cap: where ? where.name : '' });
+      playScene(L.firstChild, cardScene(card), where || undefined);
       const story = h('div', 'sg-eng-card-story', null, L);
       const ppl = cardPeople(card);
       if (ppl.length) h('div', 'sg-eng-card-ppl', ppl.map(([x, role]) => '<span>' + frame(x, isShort() ? 34 : 40, { round: true }) + '<span><b>' + esc(x.name) + '</b>' + (role ? '<small>' + esc(role) + '</small>' : '') + '</span></span>').join(''), story);
@@ -591,10 +605,14 @@ html.sg-short .sg-eng-res { gap: 5px; }
   CSS.push(`
 /* ---- 投壶 ---- */
 .sg-eng-touhu .sg-page { display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
-.sg-eng-th-stage { flex: 1; min-height: 110px; aspect-ratio: 400 / 170; max-width: 100%; align-self: center; position: relative; overflow: hidden; border-radius: 6px; cursor: pointer; background: linear-gradient(180deg, #5a1f1a 0%, #7a2a20 58%, #133331 58%, #194340 100%); box-shadow: inset 0 0 0 2px var(--jd-0), inset 0 0 40px rgba(0, 0, 0, .45); touch-action: manipulation; }
-.sg-eng-th-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.sg-eng-th-arrow { position: absolute; left: 0; top: 0; width: 64px; height: 12px; margin: -6px 0 0 -32px; pointer-events: none; will-change: transform; }
-.sg-eng-th-call { position: absolute; left: 50%; top: 16%; transform: translateX(-50%); padding: 2px 16px; border-radius: 6px; font-family: var(--f-display); font-size: 1.5rem; letter-spacing: .2em; color: #fff3e2; background: rgba(14, 39, 37, .78); border: 1.5px solid var(--gold); pointer-events: none; opacity: 0; transition: opacity .2s; white-space: nowrap; }
+.sg-eng-th-stage { flex: 1; min-height: 110px; width: 100%; position: relative; overflow: hidden; border-radius: 16px; cursor: pointer; background: linear-gradient(#3a2430, #15302f); box-shadow: 0 10px 30px rgba(0, 0, 0, .5); touch-action: manipulation; }
+.sg-eng-th-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } .sg-eng-th-stage .shade { position: absolute; inset: 0; background: radial-gradient(70% 90% at 66% 46%, rgba(4, 16, 17, 0), rgba(4, 16, 17, .72)), linear-gradient(0deg, rgba(4, 16, 17, .66), rgba(4, 16, 17, 0) 46%); }
+.sg-eng-th-stage .who { position: absolute; left: -4%; bottom: 0; top: 4%; width: 38%; background: 50% 0 / cover no-repeat; -webkit-mask: linear-gradient(90deg, #000 50%, transparent 98%), linear-gradient(0deg, transparent, #000 22%, #000 90%, transparent); mask: linear-gradient(90deg, #000 50%, transparent 98%), linear-gradient(0deg, transparent, #000 22%, #000 90%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; } .sg-eng-th-stage .who.is-f { display: grid; place-items: center; -webkit-mask: none; mask: none; }
+.sg-eng-th-stage .pot { position: absolute; left: 78%; bottom: 6%; height: 47%; aspect-ratio: 34 / 64; transform: translateX(-50%); } .pot svg { position: relative; width: 100%; height: 100%; clip-path: polygon(-20% -10%, 120% -10%, 120% 58%, 82% 68%, 70% 82%, 70% 100%, 0 110%); filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .6)); } .pot .sh { position: absolute; left: -30%; right: -30%; bottom: 3%; height: 15%; border-radius: 50%; background: radial-gradient(rgba(0, 0, 0, .7), transparent 70%); } .pot .halo { position: absolute; inset: -30% -70%; background: radial-gradient(rgba(255, 210, 120, .75), transparent 62%); opacity: 0; } .pot.is-hit .halo { animation: sg-th-halo .9s ease-out; } .pot.is-hit svg { animation: sg-th-pot .5s ease-out; }
+@keyframes sg-th-halo { 0% { opacity: 0; transform: scale(.5); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.25); } } @keyframes sg-th-pot { 20% { transform: rotate(3deg); } 50% { transform: rotate(-2.4deg); } 75% { transform: rotate(1.2deg); } }
+.sg-eng-th-stage .bit { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(#fff4cf, #ffb63e 60%, rgba(255, 140, 30, 0)); pointer-events: none; }
+.sg-eng-th-arrow { position: absolute; left: 0; top: 0; width: min(13vw, 128px); aspect-ratio: 1; margin: calc(min(13vw, 128px) / -2) 0 0 calc(min(13vw, 128px) / -2); pointer-events: none; will-change: transform; } .sg-eng-th-arrow svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .55)); }
+.sg-eng-th-call { position: absolute; left: 50%; top: 12%; transform: translateX(-50%) scale(.7); font: 400 clamp(2rem, 6vw, 4rem)/1 var(--f-title); color: #ffe39a; text-shadow: 0 3px 0 #3a1c08, 0 0 30px rgba(255, 170, 60, .8); pointer-events: none; opacity: 0; transition: opacity .2s, transform .25s cubic-bezier(.2, 1.6, .4, 1); white-space: nowrap; } .sg-eng-th-call.is-on { transform: translateX(-50%); }
 .sg-eng-th-call.is-on { opacity: 1; }
 .sg-eng-th-meters { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; align-items: center; font-size: max(var(--fs-min), .88rem); color: var(--ink-2); }
 .sg-eng-th-meter { position: relative; height: 18px; border-radius: 9px; background: rgba(150, 180, 160, .096); box-shadow: inset 0 1px 2px rgba(8, 29, 27, .4); overflow: hidden; }
@@ -620,15 +638,15 @@ html.sg-short .sg-eng-res { gap: 5px; }
       const throws = [], pts = [];
       let phase = 0, angle = 0, power = 0, raf = 0, t0 = performance.now(), done = false, closed = false, busy = false;
       const total = () => Math.min(9, pts.reduce((a, b) => a + b, 0));
-      const win = UI().window('engage-touhu', { title: esc(o.title || '投壶'), seal: '壶', info: '三矢投壶：先定方向，再定力道', width: 'min(640px, calc(100vw - 16px))', height: 'min(440px, calc(100vh - 16px))', className: 'sg-eng sg-eng-touhu',
-        onClose: () => { closed = true; cancelAnimationFrame(raf); resolve(done ? total() : throws.length ? total() + (N - throws.length) : AUTO); } });
+      const win = UI().window('engage-touhu', { title: esc(o.title || '投壶'), seal: '壶', info: '三矢投壶：先定方向，再定力道', width: 'min(980px, calc(100vw - 16px))', height: 'min(690px, calc(100vh - 16px))', className: 'sg-eng sg-eng-touhu',
+        onClose: () => { closed = true; cancelAnimationFrame(raf); if (live) live.stop(); resolve(done ? total() : throws.length ? total() + (N - throws.length) : AUTO); } });
       const stage = h('div', 'sg-eng-th-stage', null, win.page);
-      stage.innerHTML = '<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-        '<path d="M0 0 H400 V99 H0Z" fill="none"/><g opacity=".55" fill="#f0b44c"><ellipse cx="60" cy="26" rx="9" ry="11"/><ellipse cx="140" cy="20" rx="9" ry="11"/><ellipse cx="225" cy="24" rx="9" ry="11"/></g><path d="M0 8 Q100 28 200 12 T400 10" fill="none" stroke="#1d1418" stroke-width="1.5" opacity=".7"/>' +
-        '<path d="M0 99 H400" stroke="#1d1418" stroke-width="2.5"/><path d="M250 134 H372 L384 150 H238Z" fill="#b0782c" stroke="#1d1418" stroke-width="2"/><path d="M256 139 H366" stroke="#e6c58c" stroke-width="2" opacity=".6"/>' +
-        '<g stroke="#1d1418" stroke-width="2.5"><path d="M298 84 H326 L322 100 Q338 112 336 128 Q334 142 312 142 Q290 142 288 128 Q286 112 302 100Z" fill="#8a6a2f"/><path d="M294 84 H330" stroke-width="4"/><path d="M292 96 q-8 0 -8 -7 q0 -6 8 -5" fill="none"/><path d="M332 96 q8 0 8 -7 q0 -6 -8 -5" fill="none"/><path d="M296 120 Q312 126 328 120" fill="none" stroke="#e8b54a" stroke-width="2"/></g>' +
-        '<g stroke="#1d1418" stroke-width="2"><circle cx="46" cy="96" r="11" fill="#f3e3c0"/><path d="M28 150 Q26 112 46 110 Q66 112 64 150Z" fill="#2f7f86"/><path d="M60 118 L84 104" stroke-width="5" stroke-linecap="round"/></g></svg>';
-      const arrow = h('div', 'sg-eng-th-arrow', '<svg viewBox="0 0 64 12" width="64" height="12" aria-hidden="true"><path d="M2 6 H52" stroke="#1d1418" stroke-width="4" stroke-linecap="round"/><path d="M2 6 H52" stroke="#d8b26a" stroke-width="2" stroke-linecap="round"/><path d="M50 1 L63 6 L50 11Z" fill="#cfd6dd" stroke="#1d1418" stroke-width="1.5"/><path d="M2 6 L10 1 M2 6 L10 11 M7 6 L14 2 M7 6 L14 10" stroke="#b23b2a" stroke-width="1.8"/></svg>', stage);
+      // 园中夜宴：底是都城的画（灯笼、看客），左边是投壶的人，右边一只细颈瓷壶；箭是画好的那一支
+      const me = G() && G().ruler && G().player >= 0 ? G().ruler(G().player) : null, art = me && SG.PaintChar && SG.PaintChar.face(me, 400);
+      stage.innerHTML = '<canvas aria-hidden="true"></canvas><i class="shade"></i>' + (art ? '<i class="who" style="background-image:url(' + esc(art) + ')"></i>' : me ? '<div class="who is-f">' + frame(me, 150) + '</div>' : '') +
+        '<div class="pot"><i class="sh"></i><i class="halo"></i><svg viewBox="7 0 34 64" aria-hidden="true">' + SG.JadeArt.inner('gr.g.ware') + '</svg></div>';
+      let live = null; requestAnimationFrame(() => { try { if (SG.PaintedStage && SG.PaintedStage.live && !closed) live = SG.PaintedStage.live(stage.querySelector('canvas'), 'festival', { who: 'party', night: .4, st: 3, zoom: .8, dy: -2 }); } catch (e) { /* 只有底色 */ } });
+      const pot = stage.querySelector('.pot'), arrow = h('div', 'sg-eng-th-arrow', '<svg viewBox="0 0 64 64" aria-hidden="true">' + SG.JadeArt.inner('truce') + '</svg>', stage);
       const call = h('div', 'sg-eng-th-call', '', stage);
       const meters = h('div', 'sg-eng-th-meters', null, win.page);
       h('span', null, '方向', meters); const mA = h('div', 'sg-eng-th-meter', '<i></i>', meters);
@@ -637,14 +655,14 @@ html.sg-short .sg-eng-res { gap: 5px; }
       const score = h('div', 'sg-eng-th-score', null, foot);
       const autoB = UI().button(foot, '自动（' + AUTO + ' 筹）', () => { if (busy || done) return; done = true; pts.length = 0; pts.push(AUTO); cancelAnimationFrame(raf); win.close(); }, { kind: 'paper' });
       const actB = UI().button(foot, '定方向', () => act(), { kind: 'seal' });
-      const place = (x, y, rot) => { const r = stage.getBoundingClientRect(); arrow.style.transform = 'translate(' + (x * r.width).toFixed(1) + 'px,' + (y * r.height).toFixed(1) + 'px) rotate(' + rot.toFixed(1) + 'deg)'; };
+      const place = (x, y, rot) => { const r = stage.getBoundingClientRect(); arrow.style.transform = 'translate(' + (x * r.width).toFixed(1) + 'px,' + (y * r.height).toFixed(1) + 'px) rotate(' + (rot - 147).toFixed(1) + 'deg)'; };
       const tri = (t, T) => { const u = (t / T) % 2; return u < 1 ? u : 2 - u; };
       const drawScore = () => { score.innerHTML = '<span class="sg-eng-th-pips">' + [0, 1, 2].map(i => '<i class="' + (i >= throws.length ? 'is-left' : '') + '"></i>').join('') + '</span><span>得筹 <b>' + total() + '</b></span>' + (pts.length ? '<span class="sg-eng-sub">' + pts.map(p => TH_ZH[p]).join(' · ') + '</span>' : ''); };
-      const rest = () => place(0.25, 0.56, -24);
+      const rest = () => place(0.3, 0.55, -24);
       function tick(now) {
         if (closed) return;
         const t = (now - t0) / 1000;
-        if (phase === 0) { angle = tri(t + 0.31, 1.05); mA.style.setProperty('--p', angle.toFixed(3)); place(0.25, 0.56, -24 - (angle - 0.5) * 40); }
+        if (phase === 0) { angle = tri(t + 0.31, 1.05); mA.style.setProperty('--p', angle.toFixed(3)); place(0.3, 0.55, -24 - (angle - 0.5) * 40); }
         else if (phase === 1) { power = tri(t + 0.17, 0.86); mP.style.setProperty('--p', power.toFixed(3)); }
         raf = requestAnimationFrame(tick);
       }
@@ -660,7 +678,7 @@ html.sg-short .sg-eng-res { gap: 5px; }
         const pt = E() && E().touhuScore ? E().touhuScore([{ angle: ea, power: ep }]) : 0;
         throws.push({ angle: ea, power: ep }); pts.push(pt);
         // 抛物线：落点随力道偏移，弧高随方向
-        const x0 = 0.25, y0 = 0.56, x1 = pt >= 2 ? 0.78 : pt === 1 ? 0.78 + (ep >= 0 ? 0.045 : -0.045) : clamp(0.78 + ep * 1.1 + (ep >= 0 ? 0.07 : -0.07), 0.45, 0.97), y1 = pt >= 2 ? 0.5 : pt === 1 ? 0.5 : 0.84;
+        const x0 = 0.3, y0 = 0.55, x1 = pt >= 2 ? 0.78 : pt === 1 ? 0.78 + (ep >= 0 ? 0.045 : -0.045) : clamp(0.78 + ep * 1.1 + (ep >= 0 ? 0.07 : -0.07), 0.45, 0.97), y1 = pt >= 2 ? 0.5 : pt === 1 ? 0.5 : 0.84;
         const hgt = 0.42 + ea * 0.5;
         const dur = reduced() ? 10 : 620, s = performance.now();
         const step = now => {
@@ -670,7 +688,8 @@ html.sg-short .sg-eng-res { gap: 5px; }
           const dy = (y1 - y0) - hgt * 2 * (1 - 2 * u), dx = (x1 - x0) * 2.4;
           place(x, y, Math.atan2(dy, dx) * 180 / Math.PI);
           if (u < 1) { raf = requestAnimationFrame(step); return; }
-          if (pt === 1) place(x1, 0.5, ep >= 0 ? 62 : 118); else if (pt >= 2) place(x1, 0.52, 84);
+          if (pt === 1) place(x1, 0.5, ep >= 0 ? 62 : 118); else if (pt >= 2) place(x1, 0.47, 82 + throws.length * 5);
+          { const k = arrow.cloneNode(true); k.classList.add('is-stay'); stage.insertBefore(k, pt >= 2 ? pot : arrow); arrow.style.visibility = 'hidden'; } if (pt && !reduced()) { pot.classList.remove('is-hit'); void pot.offsetWidth; pot.classList.add('is-hit'); burst(pt); }
           call.textContent = TH_ZH[pt]; call.classList.add('is-on');
           sfx(pt >= 2 ? 'ui-stamp' : pt === 1 ? 'ui-press-paper' : 'ui-deny');
           drawScore();
@@ -683,10 +702,12 @@ html.sg-short .sg-eng-res { gap: 5px; }
         call.classList.remove('is-on');
         busy = false;
         if (throws.length >= N) { done = true; autoB.style.display = 'none'; actB.setLabel('收　筹'); win.setInfo('共得 ' + total() + ' 筹'); return; }
-        phase = 0; t0 = performance.now(); mA.classList.remove('is-lock'); mP.classList.remove('is-lock'); mA.classList.add('is-live'); mP.style.setProperty('--p', '.5');
+        arrow.style.visibility = ''; phase = 0; t0 = performance.now(); mA.classList.remove('is-lock'); mP.classList.remove('is-lock'); mA.classList.add('is-live'); mP.style.setProperty('--p', '.5');
         actB.setLabel('定方向');
         rest(); raf = requestAnimationFrame(tick);
       }
+      // 中了：金屑从壶口溅起
+      function burst(n) { for (let i = 0; i < 10 + n * 8; i++) { const d = h('i', 'bit', '', stage), a = -Math.PI * (.1 + .8 * Math.random()), v = 60 + Math.random() * 120; d.style.left = '78%'; d.style.top = '50%'; d.animate([{ transform: 'translate(0, 0) scale(1)', opacity: 1 }, { transform: 'translate(' + (Math.cos(a) * v).toFixed(0) + 'px,' + (Math.sin(a) * v).toFixed(0) + 'px) scale(.9)', opacity: 1, offset: .5 }, { transform: 'translate(' + (Math.cos(a) * v * 1.5).toFixed(0) + 'px,' + (Math.sin(a) * v * .7 + 90).toFixed(0) + 'px) scale(.2)', opacity: 0 }], { duration: 700 + Math.random() * 500, easing: 'cubic-bezier(.2,.6,.4,1)' }).onfinish = () => d.remove(); } }
       stage.addEventListener('click', () => act());
       win.onKey = k => { if (k === 'Enter' || k === 'Space') { act(); return true; } return false; };
       mA.classList.add('is-live'); drawScore(); rest();
@@ -697,27 +718,17 @@ html.sg-short .sg-eng-res { gap: 5px; }
   // ================================================================ 小游戏：论辩（§13.2）==
   CSS.push(`
 /* ---- 论辩 ---- */
-.sg-eng-debate .sg-page { display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
-.sg-eng-db-top { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; }
-.sg-eng-db-who { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.sg-eng-db-who.is-r { flex-direction: row-reverse; text-align: right; }
-.sg-eng-db-who b { font-family: var(--f-display); font-weight: 400; font-size: 1.15rem; }
-.sg-eng-db-who small { display: block; font-size: max(var(--fs-min), .8rem); color: var(--ink-3); white-space: nowrap; }
-.sg-eng-db-score { text-align: center; font-family: var(--f-num); font-size: 1.7rem; font-weight: 700; line-height: 1.1; white-space: nowrap; }
-.sg-eng-db-score small { display: block; font-family: var(--f-body); font-size: max(var(--fs-min), .78rem); font-weight: 400; color: var(--ink-3); }
-.sg-eng-db-mid { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-.sg-eng-db-tell { flex: none; position: relative; align-self: flex-end; max-width: 84%; padding: 6px 12px; border-radius: 10px 10px 2px 10px; font-size: max(var(--fs-min), .95rem); line-height: 1.5; background: #0d2220; box-shadow: inset 0 0 0 1.5px var(--jd-0); }
-.sg-eng-db-log { display: flex; flex-direction: column; gap: 3px; font-size: max(var(--fs-min), .86rem); color: var(--ink-2); }
-.sg-eng-db-log > div { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.sg-eng-db-boost { flex: none; align-self: flex-start; padding: 1px 10px; border-radius: 99px; font-size: max(var(--fs-min), .84rem); color: #6b4a12; background: var(--gold); border: 1px solid var(--gold-lo); }
-.sg-eng-db-stances { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.sg-eng-db-st { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 60px; padding: 4px 6px; border: 0; border-radius: 8px; cursor: pointer; font: inherit; color: var(--ink); background: linear-gradient(180deg, #0d2220, #112b28); box-shadow: inset 0 0 0 1.5px var(--jd-0), 0 3px 0 rgba(14, 47, 45, .35); }
-.sg-eng-db-st:active { transform: translateY(2px); box-shadow: inset 0 0 0 2px var(--zhu), 0 1px 0 rgba(14, 47, 45, .35); }
-.sg-eng-db-st:focus-visible { outline: 3px solid var(--zhu); outline-offset: 1px; }
-.sg-eng-db-st b { font-family: var(--f-display); font-weight: 400; font-size: 1.25rem; letter-spacing: .1em; }
-.sg-eng-db-st small { font-size: max(var(--fs-min), .78rem); color: var(--ink-3); }
-html.sg-short .sg-eng-db-st { min-height: 52px; }
-html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
+.sg-eng-debate .sg-page { position: relative; padding: 0; overflow: hidden; border-radius: 14px; }
+.sg-eng-debate canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .db-sh { position: absolute; inset: 0; background: radial-gradient(60% 70% at 50% 40%, rgba(4, 18, 19, .5), rgba(4, 18, 19, .74)), linear-gradient(0deg, rgba(4, 18, 19, .96) 8%, rgba(4, 18, 19, 0) 50%); }
+.db-who { position: absolute; top: 0; bottom: 0; width: 36%; transition: filter .3s; } .db-who.is-l { left: 0; } .db-who.is-r { right: 0; } .db-art { position: absolute; inset: 0; background: 50% 0 / cover no-repeat; } .is-l .db-art { -webkit-mask: linear-gradient(90deg, #000 55%, transparent), linear-gradient(0deg, transparent 12%, #000 46%); mask: linear-gradient(90deg, #000 55%, transparent), linear-gradient(0deg, transparent 12%, #000 46%); -webkit-mask-composite: source-in; mask-composite: intersect; } .is-r .db-art { -webkit-mask: linear-gradient(270deg, #000 55%, transparent), linear-gradient(0deg, transparent 12%, #000 46%); mask: linear-gradient(270deg, #000 55%, transparent), linear-gradient(0deg, transparent 12%, #000 46%); -webkit-mask-composite: source-in; mask-composite: intersect; } .db-face { position: absolute; left: 0; right: 0; top: 16%; display: grid; place-items: center; }
+.db-nm { position: absolute; bottom: 31%; left: 22px; right: 22px; text-shadow: 0 2px 4px #000, 0 0 16px #000; } .is-r .db-nm { text-align: right; } .db-nm b { display: block; font: 400 2.2rem/1 var(--f-title); color: #fff3d2; white-space: nowrap; } .db-nm span { display: inline-flex; gap: .8rem; margin-top: .4rem; align-items: center; font: 600 1.1rem/1 var(--f-item, var(--f-body)); } .db-nm span i { display: inline-flex; align-items: center; gap: .3rem; font-style: normal; }
+.db-who.is-hurt { animation: sg-db-hurt .45s; filter: brightness(.6) saturate(.5); } .db-who.is-up { filter: brightness(1.16) drop-shadow(0 0 26px rgba(255, 196, 100, .6)); } @keyframes sg-db-hurt { 25% { transform: translateX(-9px); } 55% { transform: translateX(8px); } 80% { transform: translateX(-4px); } }
+.db-mid { position: absolute; left: 32%; right: 32%; top: 4%; bottom: 31%; display: flex; flex-direction: column; align-items: center; gap: 12px; } .db-score { display: flex; align-items: baseline; gap: 1.1rem; font: 700 3.4rem/1 var(--f-num); text-shadow: 0 3px 8px #000; } .db-score b:first-child { color: #8fe0c0; } .db-score b:last-child { color: #ffab8c; } .db-score small { font: 400 1.05rem/1 var(--f-title); color: #ffe9b8; }
+.db-rounds { display: flex; gap: 8px; } .db-rd { width: 54px; padding: 5px 0; border-radius: 12px; display: grid; justify-items: center; gap: 2px; background: rgba(8, 32, 33, .82); box-shadow: inset 0 0 0 1px rgba(200, 190, 140, .25); } .db-rd .ico { width: 34px; height: 34px; } .db-rd.is-win { box-shadow: inset 0 0 0 2px #63d9a4, 0 0 14px rgba(99, 217, 164, .45); } .db-rd.is-lose { box-shadow: inset 0 0 0 2px #ff8f6b, 0 0 14px rgba(255, 120, 80, .4); } .db-rd.is-now { box-shadow: inset 0 0 0 2px #ffd98a; } .db-rd.is-now::before { content: "?"; grid-row: 1 / 3; font: 400 2.2rem/72px var(--f-title); color: #ffe9b8; } .db-rd.is-to { opacity: .5; min-height: 74px; } .db-rd.is-new { animation: sg-db-pop .45s cubic-bezier(.2, 1.7, .4, 1); } @keyframes sg-db-pop { from { transform: scale(2.1); opacity: 0; } }
+.db-tell { position: relative; margin-top: auto; padding: 12px 16px; border-radius: 16px; background: rgba(250, 240, 214, .95); color: #2a2012; font: 500 1.08rem/1.35 var(--f-item, var(--f-body)); text-align: center; box-shadow: 0 8px 22px rgba(0, 0, 0, .5); } .db-tell::after { content: ""; position: absolute; right: -11px; top: 45%; border: 6px solid transparent; border-left-color: rgba(250, 240, 214, .95); } .db-tell small { display: block; opacity: .66; font-size: .88rem; } .db-boost { padding: 5px 16px; border-radius: 99px; font: 600 1rem/1.2 var(--f-item, var(--f-body)); color: #3a2204; background: linear-gradient(#ffe49a, #f0b040); box-shadow: 0 0 22px rgba(255, 180, 70, .6); } .db-end { margin: auto; font: 400 2.2rem/1.2 var(--f-title); color: #ffe39a; text-align: center; text-shadow: 0 3px 6px #000; }
+.db-cards { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; padding: 0 20px 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; } .db-c { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 12px; padding: 8px 14px; border: 0; border-radius: 16px; cursor: pointer; text-align: left; color: #f3ead0; background: linear-gradient(160deg, rgba(30, 78, 78, .95), rgba(10, 36, 38, .97)); box-shadow: inset 0 0 0 1px rgba(214, 200, 150, .32), 0 8px 20px rgba(0, 0, 0, .45); transition: transform .18s, box-shadow .18s, filter .18s; }
+.db-c:hover { transform: translateY(-6px); box-shadow: inset 0 0 0 1.5px #ffd98a, 0 0 24px rgba(255, 196, 100, .4), 0 14px 26px rgba(0, 0, 0, .5); filter: brightness(1.12); } .db-c:active { transform: scale(.98); } .db-c:focus-visible { outline: 3px solid #ffd98a; outline-offset: 2px; } .db-c > .ico { width: min(10vh, 84px); height: min(10vh, 84px); filter: drop-shadow(0 5px 8px rgba(0, 0, 0, .55)); } .db-c b { display: block; font: 400 clamp(1.5rem, 2.3vw, 2.1rem)/1.05 var(--f-title); } .db-c small { display: flex; align-items: center; gap: .5rem; margin-top: .35rem; font: 600 1rem/1 var(--f-item, var(--f-body)); color: #d5dccb; white-space: nowrap; } .db-c small .ico { width: 24px; height: 24px; }
+html.sg-short .db-nm b { font-size: 1.3rem; } html.sg-short .db-nm span { font-size: .85rem; } html.sg-short .db-score { font-size: 2rem; } html.sg-short .db-mid { gap: 5px; top: 2%; } html.sg-short .db-rd { width: 34px; padding: 2px 0; } html.sg-short .db-rd .ico { width: 20px; height: 20px; } html.sg-short .db-rd.is-now::before { font-size: 1.2rem; line-height: 42px; } html.sg-short .db-rd.is-to { min-height: 44px; } html.sg-short .db-tell { padding: 4px 10px; font-size: .86rem; } html.sg-short .db-tell small { display: none; } html.sg-short .db-c { padding: 4px 8px; } html.sg-short .db-c > .ico { width: 40px; height: 40px; } html.sg-short .db-c b { font-size: 1.1rem; } html.sg-short .db-c small { font-size: .78rem; } html.sg-short .db-cards { padding: 0 8px 8px; gap: 8px; }
 `);
   const ST_ORDER = ['yin', 'yu', 'bo'];
   const ST_STAT = { yin: x => '政 ' + x.pol, yu: x => '智政均 ' + Math.round((x.intel + x.pol) / 2), bo: x => '智 ' + x.intel };
@@ -726,40 +737,37 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
     return new Promise(resolve => {
       const S = E().STANCES;
       let st = E().debate({ me: me.id, rival: rival.id });
-      const win = UI().window('engage-debate', { title: '论辩', seal: '辩', info: '策论一场 · 五合：引经克设喻，设喻克驳难，驳难克引经', width: 'min(700px, calc(100vw - 16px))', height: 'min(480px, calc(100vh - 16px))', className: 'sg-eng sg-eng-debate',
-        onClose: () => resolve(st.bonus !== undefined ? st.bonus : 0) });
-      const top = h('div', 'sg-eng-db-top', null, win.page), mid = h('div', 'sg-eng-db-mid', null, win.page), bot = h('div', 'sg-eng-db-stances', null, win.page);
-      function draw() {
-        top.innerHTML = '<div class="sg-eng-db-who">' + frame(me, isShort() ? 40 : 52) + '<span><b>' + esc(me.name) + '</b><small>智 ' + me.intel + ' · 政 ' + me.pol + '</small></span></div>' +
-          '<div class="sg-eng-db-score">' + st.pts[0] + ' : ' + st.pts[1] + '<small>' + (st.round >= 5 ? '五合已毕' : '第 ' + (st.round + 1) + ' 合 / 5') + '</small></div>' +
-          '<div class="sg-eng-db-who is-r">' + frame(rival, isShort() ? 40 : 52) + '<span><b>' + esc(rival.name) + '</b><small>' + flag(rival.faction) + ' ' + esc(facName(rival.faction)) + ' · 智 ' + rival.intel + ' 政 ' + rival.pol + '</small></span></div>';
-        mid.innerHTML = '';
-        if (st.log.length) {
-          const log = h('div', 'sg-eng-db-log', null, mid);
-          for (const r of st.log) h('div', null, '<span class="sg-eng-tag" style="--tc:var(--ink-2)">' + r.round + '</span><span>我「' + S[r.mine].zh + '」对「' + S[r.rival].zh + '」</span>' +
-            '<b class="' + (r.won > 0 ? 'sg-eng-good' : r.won < 0 ? 'sg-eng-bad' : 'sg-eng-mut') + '">' + (r.won > 0 ? '克之' : r.won < 0 ? '被克' : '相持') + '</b><span class="sg-eng-num">+' + r.a + ' : +' + r.b + '</span>', log);
-        }
+      const win = UI().window('engage-debate', { title: '论辩', seal: '辩', info: '五合：引经克设喻，设喻克驳难，驳难克引经', width: 'min(1080px, calc(100vw - 16px))', height: 'min(720px, calc(100vh - 16px))', className: 'sg-eng sg-eng-debate',
+        onClose: () => { if (live) live.stop(); resolve(st.bonus !== undefined ? st.bonus : 0); } });
+      // 左右两幅大像相对，底是文会的画；五合一合一格：上我下敌，赢的绿框、输的红框
+      const big = x => { const u = SG.PaintChar && SG.PaintChar.face(x, 400); return u ? '<i class="db-art" style="background-image:url(' + esc(u) + ')"></i>' : '<div class="db-face">' + frame(x, isShort() ? 90 : 170) + '</div>'; }, q = v => (UI().quality ? UI().quality(v) : 'inherit');
+      const who = (x, k) => '<div class="db-who is-' + k + '">' + big(x) + '<div class="db-nm"><b>' + esc(x.name) + '</b><span><i>' + icon('intel', 26) + '<em style="font-style:normal;color:' + q(x.intel) + '">' + x.intel + '</em></i><i>' + icon('pol', 26) + '<em style="font-style:normal;color:' + q(x.pol) + '">' + x.pol + '</em></i></span></div></div>';
+      win.page.innerHTML = '<canvas aria-hidden="true"></canvas><div class="db-sh"></div>' + who(me, 'l') + who(rival, 'r') + '<div class="db-mid"></div><div class="db-cards"></div>';
+      let live = null; requestAnimationFrame(() => { try { if (SG.PaintedStage && SG.PaintedStage.live && win.page.isConnected) live = SG.PaintedStage.live(win.page.querySelector('canvas'), 'wenhui', { st: 3, zoom: .8, dy: -1 }); } catch (e) { /* 只有底色 */ } });
+      const $ = c => win.page.querySelector(c), mid = $('.db-mid'), bot = $('.db-cards'), L = $('.db-who.is-l'), R = $('.db-who.is-r');
+      [[L, me], [R, rival]].forEach(([el, x]) => { try { if (UI().genTip) UI().tip(el, () => UI().genTip(x)); } catch (e) { /* 无提示 */ } });
+      const ICO = { yin: 'book', yu: 'ev-singing-scroll', bo: 'discord' }, val = { yin: x => x.pol, yu: x => Math.round((x.intel + x.pol) / 2), bo: x => x.intel };
+      function pick(k) {
+        st = E().debate(st, k); const r = st.log[st.log.length - 1]; sfx(r.won > 0 ? 'ui-stamp' : 'ui-press-paper');
+        for (const [el, s] of [[L, r.won], [R, -r.won]]) { el.classList.remove('is-hurt', 'is-up'); void el.offsetWidth; if (s) el.classList.add(s > 0 ? 'is-up' : 'is-hurt'); } setTimeout(() => { L.classList.remove('is-hurt', 'is-up'); R.classList.remove('is-hurt', 'is-up'); }, 800); draw(true);
+      }
+      function draw(fresh) {
+        mid.innerHTML = '<div class="db-score"><b>' + st.pts[0] + '</b><small>' + (st.round >= 5 ? '五合已毕' : '第 ' + (st.round + 1) + ' 合 / 5') + '</small><b>' + st.pts[1] + '</b></div><div class="db-rounds">' + [0, 1, 2, 3, 4].map(i => { const r = st.log[i]; return r ? '<div class="db-rd ' + (r.won > 0 ? 'is-win' : r.won < 0 ? 'is-lose' : '') + (fresh && i === st.log.length - 1 ? ' is-new' : '') + '"' + UI().tipAttr('<b>' + S[r.mine].zh + '</b> +' + r.a + '<br><b>' + S[r.rival].zh + '</b> +' + r.b) + '>' + icon(ICO[r.mine], 34) + icon(ICO[r.rival], 34) + '</div>' : '<div class="db-rd ' + (i === st.round ? 'is-now' : 'is-to') + '"></div>'; }).join('') + '</div>';
         if (st.round < 5) {
-          if (st.boost) h('div', 'sg-eng-db-boost', '气势已成：下一次克制对手，得分加倍', mid);
-          if (st.tell) h('div', 'sg-eng-db-tell', esc(st.tell.text) + '……<span class="sg-eng-mut">（察言观色，十中六七）</span>', mid);
-        } else {
-          const b = st.bonus || 0;
-          h('div', 'sg-eng-res-what', b > 0 ? '辩才无碍：策论 +' + b + ' 分' : b < 0 ? '理屈词穷：策论 ' + b + ' 分' : '旗鼓相当：策论不增不减', mid);
-        }
-        mid.scrollTop = mid.scrollHeight;
+          if (st.boost) h('div', 'db-boost', '气势已成：下一次克制对手，得分加倍', mid);
+          if (st.tell) h('div', 'db-tell', esc(st.tell.text) + '……<small>察言观色，十中六七</small>', mid);
+        } else { const b = st.bonus || 0; h('div', 'db-end', b > 0 ? '辩才无碍：策论 +' + b + ' 分' : b < 0 ? '理屈词穷：策论 ' + b + ' 分' : '旗鼓相当：策论不增不减', mid); }
         bot.innerHTML = '';
-        if (st.round >= 5) { bot.style.gridTemplateColumns = '1fr'; const a = h('div', 'sg-eng-acts', null, bot); a.style.justifyContent = 'center'; UI().button(a, '继　续', () => win.close(), { kind: 'seal' }); return; }
+        if (st.round >= 5) { bot.style.cssText = 'display:grid;grid-template-columns:auto;place-content:center'; UI().button(bot, '继　续', () => win.close(), { kind: 'seal', size: 'big' }); return; }
         ST_ORDER.forEach((k, i) => {
-          const b = h('button', 'sg-eng-db-st', '<b>' + S[k].zh + '</b><small>' + ST_STAT[k](me) + ' · 克' + S[S[k].beats].zh + '</small>', bot);
-          b.type = 'button';
-          b.addEventListener('click', () => { st = E().debate(st, k); sfx(st.log[st.log.length - 1].won > 0 ? 'ui-stamp' : 'ui-press-paper'); draw(); });
-          b.dataset.key = String(i + 1);
+          const b = h('button', 'db-c', icon(ICO[k], 84) + '<span><b>' + S[k].zh + '</b><small><em style="font-style:normal;color:' + q(val[k](me)) + '">' + val[k](me) + '</em><span>克</span>' + icon(ICO[S[k].beats], 24) + S[S[k].beats].zh + '</small></span>', bot);
+          b.type = 'button'; b.title = ST_STAT[k](me); b.addEventListener('click', () => pick(k)); b.dataset.key = String(i + 1);
         });
       }
       win.onKey = (k, e) => {
         if (st.round >= 5) { if (k === 'Enter') { win.close(); return true; } return false; }
         const n = '123'.indexOf(e && e.key);
-        if (n >= 0) { st = E().debate(st, ST_ORDER[n]); draw(); return true; }
+        if (n >= 0) { pick(ST_ORDER[n]); return true; }
         return false;
       };
       draw();
@@ -860,8 +868,8 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
     return new Promise(resolve => {
       const g = G(), EE = E();
       let did = false, sel = null, sup = null;
-      const win = UI().window('engage-build', { title: '营建', seal: '营', info: '', width: 'min(960px, calc(100vw - 16px))', height: 'min(664px, calc(100vh - 16px))', className: 'sg-eng sg-eng-build', onClose: () => resolve(did) });
-      const setInfo = () => win.setInfo(esc(c.name) + ' · 金 ' + n0(c.gold) + ' · 已建 ' + EE.projects(c).length + ' / ' + D().projects.length + ' · 开工耗 1 枚令牌');
+      const win = UI().window('engage-build', { title: '营建', seal: '营', info: '', width: 'min(1160px, calc(100vw - 16px))', height: 'min(740px, calc(100vh - 16px))', className: 'sg-eng sg-eng-build', onClose: () => resolve(did) });
+      const setInfo = () => win.setInfo(esc(c.name) + ' · 金 ' + n0(c.gold) + ' · 已建 ' + EE.projects(c).length + ' / ' + D().projects.length + (oneMan() ? '' : ' · 开工耗 1 枚令牌'));
       const now = projNow(c);
       if (now) h('div', 'sg-eng-strip', '<b>营建中</b><span>' + esc(now.name) + '</span>' + UI().brushBar(now.v, 'var(--jade)') + '<span class="sg-eng-sub">' + Math.round(now.pr.work) + ' / ' + now.p.work + ' · 约 ' + now.months + ' 个月' + (now.sup ? ' · 监工 ' + esc(now.sup.name) : '') + '</span>', win.page);
       const cols = h('div', 'sg-eng-cols', null, win.page), list = h('div', 'sg-eng-list', null, cols), det = h('div', 'sg-eng-detail', null, cols);
@@ -915,6 +923,8 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
   }
 
   // ---- 通商 ----
+  // 治世：没有令牌，办事的人就是花费
+  const oneMan = () => !!(SG.Growth && SG.Growth.on && SG.Growth.on());
   const byTrade = () => !!(SG.GrowthScreen && SG.Trade && SG.Growth.on());
   function caravanWhy(c) {
     if (byTrade()) return null;
@@ -937,8 +947,8 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
       let did = false, sel = null, invest = 0;
       const leaders = leadersIn(c).sort((a, b) => b.pol - a.pol || a.id - b.id);
       let leader = leaders[0] || null;
-      const win = UI().window('engage-caravan', { title: '通商', seal: '商', info: '', width: 'min(960px, calc(100vw - 16px))', height: 'min(664px, calc(100vh - 16px))', className: 'sg-eng sg-eng-caravan', onClose: () => resolve(did) });
-      win.setInfo(esc(c.name) + ' · 金 ' + n0(c.gold) + ' · 商队 ' + EE.caravans(f).length + ' / ' + EE.caravanLimit(f) + ' · 发队耗 1 枚令牌');
+      const win = UI().window('engage-caravan', { title: '通商', seal: '商', info: '', width: 'min(1160px, calc(100vw - 16px))', height: 'min(740px, calc(100vh - 16px))', className: 'sg-eng sg-eng-caravan', onClose: () => resolve(did) });
+      win.setInfo(esc(c.name) + ' · 金 ' + n0(c.gold) + ' · 商队 ' + EE.caravans(f).length + ' / ' + EE.caravanLimit(f) + (oneMan() ? '' : ' · 发队耗 1 枚令牌'));
       const way = EE.caravans(f), pacts = EE.pacts(f).filter(p => p.kind === 'trade');
       underWayStrip(win.page, '在途', way.map(caravanChip).concat(pacts.map(p => '<span class="sg-eng-chip is-gold">' + icon('tradepact', 16) + '通商协定：' + esc(facName(p.a === f ? p.b : p.a)) + '（余 ' + (p.until - g.monthIndex) + ' 月，利润 +' + pc(C.pact) + '）</span>')));
       const cols = h('div', 'sg-eng-cols', null, win.page), list = h('div', 'sg-eng-list', null, cols), det = h('div', 'sg-eng-detail', null, cols);
@@ -1025,8 +1035,8 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
       let did = false, sel = null;
       const leaders = leadersIn(c).sort((a, b) => (b.intel + b.war) - (a.intel + a.war) || a.id - b.id);
       let leader = leaders[0] || null;
-      const win = UI().window('engage-explore', { title: '探索', seal: '探', info: '', width: 'min(960px, calc(100vw - 16px))', height: 'min(664px, calc(100vh - 16px))', className: 'sg-eng sg-eng-explore', onClose: () => resolve(did) });
-      win.setInfo(esc(c.name) + ' · 金 ' + n0(c.gold) + ' · 探索队 ' + EE.expeditions(f).length + ' / ' + EE.expedLimit(f) + ' · 已访 ' + (g.engage.visited || []).length + ' / ' + D().sites.filter(s => g.cityByKey(s.near)).length + ' · 出发耗 1 枚令牌');
+      const win = UI().window('engage-explore', { title: '探索', seal: '探', info: '', width: 'min(1160px, calc(100vw - 16px))', height: 'min(740px, calc(100vh - 16px))', className: 'sg-eng sg-eng-explore', onClose: () => resolve(did) });
+      win.setInfo(esc(c.name) + ' · 金 ' + n0(c.gold) + ' · 探索队 ' + EE.expeditions(f).length + ' / ' + EE.expedLimit(f) + ' · 已访 ' + (g.engage.visited || []).length + ' / ' + D().sites.filter(s => g.cityByKey(s.near)).length + (oneMan() ? '' : ' · 出发耗 1 枚令牌'));
       underWayStrip(win.page, '在途', EE.expeditions(f).map(expedChip));
       const cols = h('div', 'sg-eng-cols', null, win.page), list = h('div', 'sg-eng-list', null, cols), det = h('div', 'sg-eng-detail', null, cols);
       const all = EE.sites(f, c).filter(x => x.hops >= 0).sort((a, b) => (a.ok ? 0 : 1) - (b.ok ? 0 : 1) || a.hops - b.hops || (a.site.id < b.site.id ? -1 : 1));
@@ -1083,7 +1093,7 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
     ensureCss();
     return new Promise(resolve => {
       const g = G(), EE = E(), f = g.player;
-      const win = UI().window('engage-overview', { title: '营建 · 商旅', seal: '览', info: esc(g.playerFaction.name) + ' · ' + g.year + '年' + g.month + '月', width: 'min(900px, calc(100vw - 16px))', height: 'min(620px, calc(100vh - 16px))', className: 'sg-eng sg-eng-over',
+      const win = UI().window('engage-overview', { title: '营建 · 商旅', seal: '览', info: esc(g.playerFaction.name) + ' · ' + g.year + '年' + g.month + '月', width: 'min(1160px, calc(100vw - 16px))', height: 'min(740px, calc(100vh - 16px))', className: 'sg-eng sg-eng-over',
         tabs: [{ id: 'projects', label: '营建', icon: 'build' }, { id: 'caravans', label: '商队', icon: 'caravan' }, { id: 'expeditions', label: '探索', icon: 'explore' }], tabValue: tab || 'projects', onTab: t => draw(t), onClose: () => resolve() });
       function draw(t) {
         const P = win.page; P.innerHTML = '';
@@ -1150,12 +1160,12 @@ html.sg-short .sg-eng-db-score { font-size: 1.4rem; }
     ensureCss();
     return new Promise(resolve => {
       const g = G(), EE = E(), f = g.player, slots = EE.CFG.missions.slots;
-      const win = UI().window('engage-missions', { title: '国策', seal: '策', info: '', width: 'min(940px, calc(100vw - 16px))', height: 'min(620px, calc(100vh - 16px))', className: 'sg-eng sg-eng-missions', onClose: () => { resolve(); refreshAll(); } });
+      const win = UI().window('engage-missions', { title: '国策', seal: '策', info: '', width: 'min(1160px, calc(100vw - 16px))', height: 'min(740px, calc(100vh - 16px))', className: 'sg-eng sg-eng-missions', onClose: () => { resolve(); refreshAll(); } });
       const cols = h('div', 'sg-eng-cols', null, win.page);
       const colA = h('div', 'sg-eng-col', null, cols), colB = h('div', 'sg-eng-col', null, cols);
       function draw() {
         const act = EE.missions(f), offers = EE.missionOffers(f), done = (g.engage.missions || []).filter(m => m.done).slice(-3).reverse();
-        win.setInfo('受命 ' + act.length + ' / ' + slots + ' · 朝议 ' + offers.length + ' 项 · 受命不耗令牌');
+        win.setInfo('受命 ' + act.length + ' / ' + slots + ' · 朝议 ' + offers.length + ' 项' + (oneMan() ? '' : ' · 受命不耗令牌'));
         colA.innerHTML = ''; colB.innerHTML = '';
         h('div', 'sg-eng-colh', '受命在身', colA);
         const la = h('div', 'sg-eng-list', null, colA); la.style.flex = '1';
@@ -1282,8 +1292,8 @@ html.sg-short .sg-eng-dip-rel { font-size: 1.3rem; }
       const from = o.city && o.city.owner === f ? o.city : EE.capitalOf(f) || g.citiesOf(f)[0];
       let did = false, filter = 'near', sel = null, act = 'gift', envoy = null, hostage = null, last = null;
       const P = { gift: 150, ally: Math.min(from.gold, Bal.AllianceGift || 100), tribute: 0, protect: 0, truce: 0 };
-      const win = UI().window('engage-diplomacy', { title: '外交', seal: '交', info: '', width: 'min(1000px, calc(100vw - 16px))', height: 'min(690px, calc(100vh - 16px))', className: 'sg-eng sg-eng-dip', onClose: () => resolve(did) });
-      const setInfo = () => win.setInfo('自' + esc(from.name) + '遣使 · 金 ' + n0(from.gold) + ' · 声望 ' + n0(EE.prestige(f)) + ' · 每次出使耗 1 枚令牌');
+      const win = UI().window('engage-diplomacy', { title: '外交', seal: '交', info: '', width: 'min(1160px, calc(100vw - 16px))', height: 'min(740px, calc(100vh - 16px))', className: 'sg-eng sg-eng-dip', onClose: () => resolve(did) });
+      const setInfo = () => win.setInfo('自' + esc(from.name) + '遣使 · 金 ' + n0(from.gold) + ' · 声望 ' + n0(EE.prestige(f)) + (oneMan() ? '' : ' · 每次出使耗 1 枚令牌'));
       const cols = h('div', 'sg-eng-cols', null, win.page), Lc = h('div', 'sg-eng-dip-l', null, cols), det = h('div', 'sg-eng-detail', null, cols);
       const near = new Set(EE.neighbors(f));
       const others = g.factions.filter(F => F.alive && F.id !== f);
@@ -1471,7 +1481,7 @@ html.sg-short .sg-eng-dip-rel { font-size: 1.3rem; }
 .sg-eng-sech { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; font-family: var(--f-display); font-size: 1.12rem; letter-spacing: .14em; color: var(--ink-2); border-bottom: 1.5px solid rgba(124, 116, 80, .324); padding-bottom: 2px; }
 .sg-eng-sech small { font-family: var(--f-body); font-size: max(var(--fs-min), .8rem); letter-spacing: 0; color: var(--ink-3); }
 .sg-eng-rank { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font-family: var(--f-num); font-size: 1.05rem; font-weight: 700; color: var(--ink); background: rgba(150, 180, 160, .06); }
-.sg-eng-rank.r1 { background: var(--gold); box-shadow: inset 0 0 0 2px var(--gold-lo); } .sg-eng-rank.r2 { background: #13312d; } .sg-eng-rank.r3 { background: #d9a36a; }
+.sg-eng-rank.r1, .sg-eng-rank.r2, .sg-eng-rank.r3 { background: none; font: 400 2rem/1 var(--f-title); color: #ffd766; text-shadow: 0 2px 0 #5a3408, 0 0 14px rgba(255, 190, 70, .7); } .sg-eng-rank.r2 { color: #e2ecf2; text-shadow: 0 2px 0 #34434c, 0 0 12px rgba(200, 224, 240, .5); } .sg-eng-rank.r3 { color: #f0a672; text-shadow: 0 2px 0 #5a2c10, 0 0 12px rgba(240, 150, 90, .5); }
 .sg-eng-spark { width: 72px; height: 26px; flex: none; }
 .sg-eng-tiles { display: flex; flex-wrap: wrap; gap: 6px; }
 .sg-eng-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 74px; padding: 5px 2px 3px; border-radius: 6px; background: rgba(14, 35, 32, .9); box-shadow: inset 0 0 0 1.5px rgba(124, 116, 80, .324); font-size: max(var(--fs-min), .78rem); text-align: center; line-height: 1.25; }
@@ -1486,20 +1496,18 @@ html.sg-short .sg-eng-dip-rel { font-size: 1.3rem; }
 .sg-eng-cal > span.is-on { background: rgba(232, 181, 74, .35); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--gold-lo); }
 .sg-eng-cal > span.is-now { box-shadow: inset 0 0 0 2px var(--zhu); }
 .sg-eng-cal b { font-family: var(--f-num); font-size: max(var(--fs-min), .85rem); }
-.sg-eng-conds { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px; }
-.sg-eng-cond { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 6px; background: rgba(14, 35, 32, .9); box-shadow: inset 0 0 0 1.5px rgba(124, 116, 80, .324); font-size: max(var(--fs-min), .88rem); line-height: 1.35; }
-.sg-eng-cond i { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 6px; font-style: normal; font-family: var(--f-display); color: rgba(246, 236, 214, .75); border: 2px dashed rgba(8, 29, 27, .3); }
-.sg-eng-cond.is-ok i { color: #fff3e2; background: var(--good); border: 2px solid var(--good); }
-.sg-eng-cond small { display: block; color: var(--ink-3); font-size: max(var(--fs-min), .78rem); }
+.sg-eng-conds { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.sg-eng-cond { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; background: linear-gradient(160deg, rgba(20, 62, 58, .7), rgba(8, 30, 30, .75)); box-shadow: inset 0 0 0 1px rgba(150, 160, 120, .22); font: 600 max(var(--fs-min), 1rem)/1.3 var(--f-item, var(--f-body)); }
+.sg-eng-cond .ico { flex: none; width: 60px; height: 60px; filter: grayscale(.85) brightness(.62) drop-shadow(0 4px 6px rgba(0, 0, 0, .5)); } .sg-eng-cond.is-ok .ico { filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .5)) drop-shadow(0 0 10px rgba(110, 230, 170, .55)); } .sg-eng-cond.is-ok { background: linear-gradient(160deg, rgba(38, 118, 92, .75), rgba(12, 46, 42, .8)); box-shadow: inset 0 0 0 1.5px rgba(120, 226, 172, .6), 0 0 18px rgba(80, 210, 150, .22); }
+.sg-eng-cond small { display: block; margin-top: 3px; color: var(--ink-3); font-size: max(var(--fs-min), .86rem); font-weight: 400; } html.sg-short .sg-eng-cond { padding: 6px 8px; gap: 8px; } html.sg-short .sg-eng-cond .ico { width: 38px; height: 38px; }
 html.sg-short .sg-eng-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
 html.sg-short .sg-eng-nums b { font-size: 1.15rem; }
 /* ---- 胜利 ---- */
 .sg-eng-vic .sg-page { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; overflow-y: auto; }
-.sg-eng-vic .sg-eng-illo { flex: none; align-self: center; width: min(100%, 454px); height: 170px; --is: 120px; }
-.sg-eng-vic-t { font-family: var(--f-display); font-size: 2.2rem; letter-spacing: .3em; color: var(--zhu); line-height: 1.2; }
+.sg-eng-vic .sg-eng-illo { flex: 1 1 auto; align-self: stretch; min-height: 210px; --is: 120px; } .sg-eng-vic .sg-eng-illo-ic { display: none; }
+.sg-eng-vic-t { position: absolute; left: 4%; right: 4%; top: 12%; z-index: 3; font: 400 clamp(2.4rem, 6.4vw, 5.6rem)/1.05 var(--f-ink, var(--f-title)); color: #ffe39a; text-shadow: 0 4px 0 #4a1408, 0 0 34px rgba(255, 150, 50, .75), 0 0 70px rgba(0, 0, 0, .8); animation: sg-vic-in .9s cubic-bezier(.2, 1.4, .4, 1) both; } @keyframes sg-vic-in { from { opacity: 0; transform: scale(1.7); filter: blur(8px); } }
 .sg-eng-vic .sg-eng-p { max-width: 36em; font-size: 1.02rem; }
-html.sg-short .sg-eng-vic .sg-eng-illo { width: min(100%, 256px); height: 96px; --is: 72px; }
-html.sg-short .sg-eng-vic-t { font-size: 1.6rem; }
+html.sg-short .sg-eng-vic .sg-eng-illo { min-height: 120px; }
 `);
   const ACH_CAT = { dom: '内政', eco: '货殖', dip: '邦交', cul: '文教', col: '珍藏', ppl: '人物', mil: '武功', exp: '游历' };
   function achDesc(a) {
@@ -1588,21 +1596,21 @@ html.sg-short .sg-eng-vic-t { font-size: 1.6rem; }
     const g = G(), EE = E(), f = g.player, V = EE.CFG.victory, Dd = (SG.Balance && SG.Balance.Decisions) || {}, c = v.conds, rows = [];
     const cs = g.citiesOf(f), avgOrder = cs.length ? Math.round(cs.reduce((s, x) => s + (x.order || 0), 0) / cs.length) : 0;
     if (kind === 'wangdao') {
-      rows.push([c.prestige, '声望 ≥ ' + n0(Dd.wangdaoPrestige || 1500), '现 ' + n0(EE.prestige(f))]);
-      rows.push([c.order, '各城民心平均 ≥ ' + (Dd.wangdaoOrder || 75), '现 ' + avgOrder]);
-      rows.push([c.prosper, '两座大城，或一座名都', '以开发与营建养城']);
-      rows.push([c.friends, '邻国皆友，且至少 ' + V.friendsMin + ' 家交好', '好感 ≥ ' + V.friendRel + ' 或有约']);
-      rows.push([c.peace, V.peaceMonths + ' 个月不兴兵', '不主动出征']);
+      rows.push([c.prestige, '声望 ≥ ' + n0(Dd.wangdaoPrestige || 1500), '现 ' + n0(EE.prestige(f)), 'prestige']);
+      rows.push([c.order, '各城民心平均 ≥ ' + (Dd.wangdaoOrder || 75), '现 ' + avgOrder, 'loyalty']);
+      rows.push([c.prosper, '两座大城，或一座名都', '以开发与营建养城', 'city']);
+      rows.push([c.friends, '邻国皆友，且至少 ' + V.friendsMin + ' 家交好', '好感 ≥ ' + V.friendRel + ' 或有约', 'ally']);
+      rows.push([c.peace, V.peaceMonths + ' 个月不兴兵', '不主动出征', 'ev-singing-scroll']);
     } else if (kind === 'tianming') {
-      rows.push([c.seal, '君主佩传国玉玺', '探索、藏宝图或战利']);
-      rows.push([c.capital, '据有洛阳或长安', '']);
-      rows.push([c.prestige, '声望 ≥ ' + n0(V.tianmingPrestige), '现 ' + n0(EE.prestige(f))]);
-      rows.push([c.fame, '人望 ≥ ' + V.tianmingFame, '']);
+      rows.push([c.seal, '君主佩传国玉玺', '探索、藏宝图或战利', 'title']);
+      rows.push([c.capital, '据有洛阳或长安', '', 'gate']);
+      rows.push([c.prestige, '声望 ≥ ' + n0(V.tianmingPrestige), '现 ' + n0(EE.prestige(f)), 'prestige']);
+      rows.push([c.fame, '人望 ≥ ' + V.tianmingFame, '', 'level']);
     } else if (kind === 'wanguo') {
-      rows.push([c.pacts, '与 ' + V.wanguoPacts + ' 家有约（同盟、婚盟、通商、受贡）', '']);
-      rows.push([c.regions, '盟友遍及 ' + V.wanguoRegions + ' 个地域', '']);
-      rows.push([c.profit, '商队累计获利 ≥ ' + n0(V.wanguoProfit), '']);
-      rows.push([c.prestige, '声望 ≥ ' + n0(V.wanguoPrestige), '现 ' + n0(EE.prestige(f))]);
+      rows.push([c.pacts, '与 ' + V.wanguoPacts + ' 家有约（同盟、婚盟、通商、受贡）', '', 'tradepact']);
+      rows.push([c.regions, '盟友遍及 ' + V.wanguoRegions + ' 个地域', '', 'explore']);
+      rows.push([c.profit, '商队累计获利 ≥ ' + n0(V.wanguoProfit), '', 'caravan']);
+      rows.push([c.prestige, '声望 ≥ ' + n0(V.wanguoPrestige), '现 ' + n0(EE.prestige(f)), 'prestige']);
     }
     return rows;
   }
@@ -1637,7 +1645,7 @@ html.sg-short .sg-eng-vic-t { font-size: 1.6rem; }
       const tabs = inGame ? [{ id: 'feats', label: '功业', icon: 'level' }, { id: 'board', label: '天下榜', icon: 'prestige' }, { id: 'review', label: '年鉴', icon: 'calendar' }, { id: 'codex', label: '图鉴', icon: 'dossier' }, { id: 'victory', label: '胜利之路', icon: 'trophy' }]
         : [{ id: 'feats', label: '功业', icon: 'level' }, { id: 'codex', label: '图鉴', icon: 'dossier' }];
       if (!tabs.some(t => t.id === tab)) tab = 'feats';
-      const win = UI().window('engage-hall', { title: '功业堂', seal: '功', info: '', width: 'min(1000px, calc(100vw - 16px))', height: 'min(620px, calc(100vh - 16px))', className: 'sg-eng sg-eng-hall', tabs, tabValue: tab, onTab: t => draw(t), onClose: () => resolve() });
+      const win = UI().window('engage-hall', { title: '功业堂', seal: '功', info: '', width: 'min(1160px, calc(100vw - 16px))', height: 'min(740px, calc(100vh - 16px))', className: 'sg-eng sg-eng-hall', tabs, tabValue: tab, onTab: t => draw(t), onClose: () => resolve() });
       const g = inGame ? G() : null, EE = E(), f = g ? g.player : -1, d = D();
       const sech = (t, small, P) => h('div', 'sg-eng-sech', esc(t) + (small ? '<small>' + small + '</small>' : ''), P);
       function draw(t) {
@@ -1748,12 +1756,12 @@ html.sg-short .sg-eng-vic-t { font-size: 1.6rem; }
         const v = EE.victory(f);
         win.setInfo('统一天下之外的几条路 · 条件齐备并保持 ' + v.hold + ' 个月即成');
         sech('霸业', '据有天下所有城池', P);
-        h('div', 'sg-eng-conds', '<div class="sg-eng-cond' + (g.cityCount(f) === g.cities.length ? ' is-ok' : '') + '"><i>' + (g.cityCount(f) === g.cities.length ? '✓' : '○') + '</i><span>城池 ' + g.cityCount(f) + ' / ' + g.cities.length + '</span></div>', P);
+        h('div', 'sg-eng-conds', '<div class="sg-eng-cond' + (g.cityCount(f) === g.cities.length ? ' is-ok' : '') + '">' + icon('war', 60) + '<span>城池 ' + g.cityCount(f) + ' / ' + g.cities.length + '</span></div>', P);
         for (const kind of ['wangdao', 'tianming', 'wanguo']) {
           const x = v[kind]; if (!x) continue;
           const rows = condRows(kind, x), ok = rows.filter(r => r[0]).length;
           sech(VIC[kind].name, x.done !== null ? '已成（' + ymText(x.done) + '）' : ok + ' / ' + rows.length + (x.run ? ' · 已保持 ' + x.run + ' / ' + v.hold + ' 个月' : ''), P);
-          h('div', 'sg-eng-conds', rows.map(r => '<div class="sg-eng-cond' + (r[0] ? ' is-ok' : '') + '"><i>' + (r[0] ? '✓' : '○') + '</i><span>' + esc(r[1]) + (r[2] ? '<small>' + esc(r[2]) + '</small>' : '') + '</span></div>').join(''), P);
+          h('div', 'sg-eng-conds', rows.map(r => '<div class="sg-eng-cond' + (r[0] ? ' is-ok' : '') + '">' + icon(r[3], 60) + '<span>' + esc(r[1]) + (r[2] ? '<small>' + esc(r[2]) + '</small>' : '') + '</span></div>').join(''), P);
         }
       }
       draw(tab);
@@ -1764,10 +1772,10 @@ html.sg-short .sg-eng-vic-t { font-size: 1.6rem; }
     ensureCss(); ensureIcons();
     return new Promise(resolve => {
       const V = VIC[kind] || VIC.wangdao, g = G(), EE = E(), f = g.player, ru = g.ruler(f);
-      const win = UI().window('engage-victory', { title: esc(V.title), seal: '胜', info: g.year + '年' + g.month + '月', width: 'min(760px, calc(100vw - 16px))', height: 'min(560px, calc(100vh - 16px))', className: 'sg-eng sg-eng-vic', foot: true, onClose: () => resolve() });
+      const win = UI().window('engage-victory', { title: esc(V.title), seal: '胜', info: g.year + '年' + g.month + '月', width: 'min(1040px, calc(100vw - 16px))', height: 'min(740px, calc(100vh - 16px))', className: 'sg-eng sg-eng-vic', foot: true, onClose: () => resolve() });
       const P = win.page;
       P.innerHTML = illoHtml({ C: V.C, icon: V.icon, cap: g.playerFaction.name });
-      h('div', 'sg-eng-vic-t', esc(V.title), P);
+      playScene(P.firstChild, ['laurels', 'laurels']); h('div', 'sg-eng-vic-t', esc(V.title), P.firstChild);
       let text = V.text.replace('{ruler}', ru ? ru.name : '').replace('{faction}', g.playerFaction.name);
       if (kind === 'scoreGame') { const r = g.engage.scoreGame && g.engage.scoreGame.done; if (r) text += '天下榜第 ' + r.rank + ' 名（共 ' + r.n + ' 家），等第「' + r.grade + '」。'; }
       h('div', 'sg-eng-p', esc(text), P);

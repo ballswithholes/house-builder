@@ -33,6 +33,7 @@
   function helpText() {
     let t = SG.isTouch ? HelpText.replace(/【单挑】[^\n]*/, HelpDuelTouch) : HelpText;
     if (SG.BattleRT && SG.BattleRT.on) for (const k in HelpRT) t = t.replace(new RegExp('【' + k + '】[^\\n]*'), '【' + k + '】' + HelpRT[k]);
+    if (SG.Growth && SG.Growth.on && SG.Growth.on()) t = t.replace(/【令牌】[^\n]*/, '【人手】每位武将每月办一件事；给他官职，他就每月自己办。灰色指令点按可查看原因。').replace('，每次 1 枚令牌', '');
     return t;
   }
   function UI() { return SG.UI; }

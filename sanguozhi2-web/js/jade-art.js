@@ -152,6 +152,7 @@
       const c = n % COLS, r = (n / COLS) | 0;
       return '<svg x="0" y="0" width="64" height="64" viewBox="' + c * 64 + ' ' + r * 64 + ' 64 64" overflow="hidden"><image href="' + base() + 'icons.webp" width="' + COLS * 64 + '" height="' + ROWS * 64 + '" preserveAspectRatio="none"/></svg>';
     },
+    it(v) { return base() + 'it/' + v + '.webp'; },   // 直接取一张器物图
     techUrl(id) { const v = TK[id]; return typeof v === 'string' && ICO2['gr.' + v] === undefined ? base() + 'it/' + v + '.webp' : ''; },
     picture(id, slot) { return BY[id] || SLOT[slot] || 't15'; },
     itemUrl(id, slot) { return base() + 'it/' + SG.JadeArt.picture(id, slot) + '.webp'; },

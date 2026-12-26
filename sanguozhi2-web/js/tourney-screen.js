@@ -2,7 +2,7 @@
 /* ==========================================================================
    三国志-霸王的世界 · 第四版 · 武林大会的画面（UI-V4 §12；内容与规则归 TOURNAMENT：SG.Tourney / SG.TourneyData）
    英雄帖（正月诏告，§12.1）· 选派出战者（五面势力旗，§12.2）· 签表（三轮一窗、左右对称、决赛居中、全图缩略、下一场，§12.3）·
-   对阵（赛场背景、怒容立绘、巨大的朱笔「对」，§12.4）· 颁奖（三级奖台依次升起、「天下第一」朱印，§12.6）· 英雄榜（§12.8）。
+   对阵（会址城的画、围观的人群、两幅大像、巨大的朱笔「对」，§12.4）· 颁奖（灯火与烟花之夜，三幅大像依次升起、「天下第一」，§12.6）· 英雄榜（§12.8）。
    手机（html.sg-short）：签表两轮一窗（八强 → 决赛）+ 236 px 的下一场；选将时旗位在上方一行；对阵立绘 120 px；颁奖缩至 0.62。
 
    武林大会的规则模块（W4：tourney-data.js / tourney.js）尚未载入时，画面照样能打开：preview(view) 用当前局面生成一份
@@ -233,48 +233,17 @@
   }
   function model(t) { return t && t.rounds && !t.demo ? fromT(t) : t && t.demo ? t : demoModel(); }
 
-  // ================================================================ 赛场背景（UI-V4 §12.4；样张 mockups/10-tourney.html 的 arena()）==
-  // 平乐观大坛与「十二重五采华盖」、四周各地地标的立面剪影、彩旗、环形看台与人群；装饰随机数用固定种子
+  // ================================================================ 赛场（SG.PaintedStage.live）==
+  // 会址那座城自己的画：宫门前围满看客，鼓手、卫士、场中对打的两人；颁奖在夜里，灯笼与烟花。没有画（测试页）就留一片暖色
+  function hostCity(vm) { const g = G(); if (!g) return undefined; const c = g.cities.find(x => x.name === (vm && vm.city)); return c ? c.id : undefined; }
   function stadium(cv, opts) {
-    opts = opts || {};
-    const W = cv.clientWidth || innerWidth, H = cv.clientHeight || innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    const g = cv.getContext('2d');
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const r = rng(4);
-    const sky = g.createLinearGradient(0, 0, 0, H);
-    if (opts.night) { sky.addColorStop(0, '#1f2850'); sky.addColorStop(0.55, '#4a3a5a'); sky.addColorStop(1, '#7a5c48'); }
-    else { sky.addColorStop(0, '#f4c98a'); sky.addColorStop(0.55, '#f7dfb2'); sky.addColorStop(1, '#c9a874'); }
-    g.fillStyle = sky; g.fillRect(0, 0, W, H);
-    const ink = '#241a21', y0 = H * 0.5;
-    g.lineJoin = 'round';
-    const fac = (x, w, hh, kind, col) => {
-      g.fillStyle = col; g.strokeStyle = ink; g.lineWidth = 2;
-      if (kind === 'arch') { g.fillRect(x, y0 - hh, w, hh); g.strokeRect(x, y0 - hh, w, hh); g.fillStyle = 'rgba(36,26,33,.5)'; for (let i = 0; i < 4; i++) { const cx = x + w * (i + 0.5) / 4; g.beginPath(); g.arc(cx, y0 - hh * 0.35, w / 11, Math.PI, 0); g.lineTo(cx + w / 11, y0); g.lineTo(cx - w / 11, y0); g.fill(); } }
-      if (kind === 'stupa') { g.beginPath(); g.arc(x + w / 2, y0 - hh * 0.3, w / 2, Math.PI, 0); g.fill(); g.stroke(); g.fillRect(x + w * 0.44, y0 - hh, w * 0.12, hh * 0.4); g.strokeRect(x + w * 0.44, y0 - hh, w * 0.12, hh * 0.4); }
-      if (kind === 'que') { g.fillRect(x, y0 - hh, w * 0.35, hh); g.strokeRect(x, y0 - hh, w * 0.35, hh); g.fillRect(x + w * 0.65, y0 - hh, w * 0.35, hh); g.strokeRect(x + w * 0.65, y0 - hh, w * 0.35, hh); g.fillStyle = '#808da6'; g.fillRect(x - 4, y0 - hh - 10, w * 0.35 + 8, 10); g.fillRect(x + w * 0.65 - 4, y0 - hh - 10, w * 0.35 + 8, 10); }
-      if (kind === 'gate') { g.fillRect(x, y0 - hh, w, hh); g.strokeRect(x, y0 - hh, w, hh); g.fillStyle = ink; g.fillRect(x + w * 0.35, y0 - hh * 0.7, w * 0.3, hh * 0.7); }
-    };
-    fac(W * 0.04, W * 0.14, H * 0.17, 'arch', '#d9c7a4'); fac(W * 0.2, W * 0.07, H * 0.2, 'stupa', '#e6d2a6'); fac(W * 0.72, W * 0.1, H * 0.2, 'gate', '#c9b28a'); fac(W * 0.86, W * 0.1, H * 0.16, 'que', '#d6c09a');
-    const cx = W / 2, by = y0;
-    g.strokeStyle = ink; g.lineWidth = 2;
-    for (let i = 0; i < 3; i++) { const w = W * (0.2 - i * 0.04), y = by - i * 14; g.fillStyle = ['#c9b28a', '#d9c39a', '#e6d3ad'][i]; g.fillRect(cx - w / 2, y - 14, w, 14); g.strokeRect(cx - w / 2, y - 14, w, 14); }
-    g.beginPath(); g.moveTo(cx, by - 42); g.lineTo(cx, by - H * 0.42); g.lineWidth = 4; g.stroke(); g.lineWidth = 2;
-    const cols = ['#c8382c', '#e8b54a', '#3f8f5f', '#3e6aa8', '#f3e7cc'];
-    for (let i = 0; i < 12; i++) {
-      const y = by - H * 0.42 + i * H * 0.028, w = W * (0.03 + i * 0.006);
-      g.fillStyle = cols[i % 5]; g.beginPath(); g.moveTo(cx - w, y + H * 0.022); g.quadraticCurveTo(cx, y - H * 0.012, cx + w, y + H * 0.022); g.lineTo(cx + w * 0.9, y + H * 0.028); g.lineTo(cx - w * 0.9, y + H * 0.028); g.closePath(); g.fill(); g.stroke();
-    }
-    g.fillStyle = '#8c6a48'; g.beginPath(); g.ellipse(cx, H * 1.05, W * 0.75, H * 0.55, 0, Math.PI, 0); g.fill(); g.stroke();
-    g.fillStyle = '#a6825a'; g.beginPath(); g.ellipse(cx, H * 1.05, W * 0.66, H * 0.46, 0, Math.PI, 0); g.fill();
-    const crowd = ['#c8382c', '#3e6aa8', '#3f8f5f', '#e8b54a', '#f3e7cc', '#5a3e2c'];
-    for (let i = 0; i < 900; i++) { const a = Math.PI + r() * Math.PI, rr = 0.66 + r() * 0.09; const x = cx + Math.cos(a) * W * rr, y = H * 1.05 + Math.sin(a) * H * 0.55 * rr / 0.75; if (y > H * 0.62) { g.fillStyle = crowd[(r() * 6) | 0]; g.fillRect(x, y, 3, 4); } }
-    g.fillStyle = '#d6b783'; g.beginPath(); g.ellipse(cx, H * 1.02, W * 0.52, H * 0.3, 0, Math.PI, 0); g.fill(); g.stroke();
-    g.strokeStyle = 'rgba(36,26,33,.25)'; g.beginPath(); g.ellipse(cx, H * 1.02, W * 0.3, H * 0.17, 0, Math.PI, 0); g.stroke();
-    for (let i = 0; i < 14; i++) { const x = W * (0.06 + i * 0.067), y = H * 0.52; g.strokeStyle = ink; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 60); g.stroke(); g.fillStyle = cols[i % 5]; g.beginPath(); g.moveTo(x, y - 60); g.lineTo(x + 26, y - 54); g.lineTo(x, y - 40); g.closePath(); g.fill(); g.stroke(); }
-    if (opts.night) { for (let i = 0; i < 18; i++) { const x = W * (0.05 + i * 0.053), y = H * (0.44 + 0.03 * Math.sin(i)); const gr = g.createRadialGradient(x, y, 0, x, y, 26); gr.addColorStop(0, 'rgba(255,200,120,.75)'); gr.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = gr; g.fillRect(x - 26, y - 26, 52, 52); } }
-    if (opts.dim) { g.fillStyle = 'rgba(30,18,10,.35)'; g.fillRect(0, 0, W, H); }
+    opts = opts || {}; const P = SG.PaintedStage; if (!P || !P.live) { cv.style.background = 'linear-gradient(#2b4a4a, #6a5434)'; return null; }
+    return P.live(cv, opts.night ? 'laurels' : 'arena', { city: opts.city, st: 3, who: opts.who, zoom: opts.zoom, dy: opts.dy, T: opts.T });
   }
+  // 大像：有画稿的用整幅像，没有的用相框里的脸
+  function figure(gen, mood) { const u = SG.PaintChar && SG.PaintChar.face(gen, 400); return u ? '<i class="sg-tny-art" style="background-image:url(' + esc(u) + ')"></i>' : '<div class="sg-tny-plain">' + frame(gen, 168, mood) + '</div>'; }
+  // 指着一员武将：与全局同一张名片 + 夺冠次数
+  function genTip(e) { const T = G() && G().tourney, n = T && T.wins ? T.wins[e.name] | 0 : 0, base = UI().genTip ? UI().genTip(e.gen) : '<b>' + esc(e.name) + '</b>'; return base + (n ? '<div class="sg-tny-tw">' + icon('trophy', 22) + '冠 ×' + n + '</div>' : ''); }
 
   // ================================================================ 小件 ==
   const frame = (gen, size, mood) => UI().frame(gen, { size, mood });
@@ -314,12 +283,12 @@
         const rg = (G() && G().generals.find(x => x.name === vm.reigning.name)) || { name: vm.reigning.name };
         h('div', 'sg-tny-line sg-tny-reign', frame(rg, 34) + '<span>卫冕：<b>' + esc(vm.reigning.name) + '</b>（' + cnNum(vm.reigning.titles) + '届魁首）</span>', body);
       }
-      h('div', 'sg-tny-line sg-muted', icon('lock', 18) + '<span>' + cnNum(DEMO.relicAt) + '冠者得「' + DEMO.relic + '」 · 主办：' + esc(vm.hostName || '—') + ' · 参赛不耗令牌</span>', body);
+      h('div', 'sg-tny-line sg-muted', icon('lock', 18) + '<span>夺冠 ' + DEMO.relicAt + ' 次者得「' + DEMO.relic + '」 · 主办：' + esc(vm.hostName || '—') + '</span>', body);
       UI().button(win.foot, '不参加', () => { out = 'skip'; win.close(); }, { kind: 'ghost' });
       h('div', 'sg-spacer', null, win.foot);
       UI().button(win.foot, '稍后', () => { out = 'later'; win.close(); }, { kind: 'paper' });
       UI().button(win.foot, '选派武将', () => { out = 'enter'; win.close(); }, { kind: 'seal', icon: 'tourney' });
-      requestAnimationFrame(() => { try { stadium(vig.querySelector('canvas'), {}); } catch (e) { /* 无画布 */ } });
+      requestAnimationFrame(() => { try { stadium(vig.querySelector('canvas'), { city: hostCity(vm), zoom: .84, dy: 3 }); } catch (e) { /* 无画布 */ } });
       try { if (SG.Voice) SG.Voice.say('herald', 'ui.tourneyAnnounce', { pri: 2, scene: 'strategy' }); } catch (e) { /* 无人声 */ }
     });
   }
@@ -439,7 +408,7 @@
           '<p>' + icon('gold', 26) + '<span>不上擂台也能参与：竞猜（' + esc(R[P.opensAt] || '十六强') + '时开放）· 赞助 ' + SP.map(x => x.gold).join(' / ') + ' 金</span></p>';
       };
       paint();
-      h('div', 'sg-note', '参赛不耗令牌', win.foot);
+      h('div', 'sg-note', '参赛的人本月照样可以办差', win.foot);
       h('div', 'sg-spacer', null, win.foot);
       UI().button(win.foot, '一键推荐', () => { picked = defaultPick(); sfx('ui-press-paper'); paint(); }, { kind: 'paper' });
       UI().button(win.foot, '不参加', () => { out = null; win.close(); }, { kind: 'ghost' });
@@ -665,14 +634,14 @@
   // ================================================================ 全屏场景（对阵、颁奖）==
   // 场景也进 SG.UI 的模态栈（openModal，不压暗）：外壳的快捷键（G T P H O、指令坞）与手机「返回」手势不会落到地图上；
   // Esc / 返回 = 场景自己的 onKey('Escape')
-  function scene(cls, night, label) {
+  function scene(cls, night, label, vm) {
     const m = UI().openModal('sg-tny-scene ' + cls, { blockerClass: 'sg-tny-scene-modal', dim: false });
     m.panel.classList.remove('sg-panel', 'sg-dialog');
     const el = m.panel;
     el.innerHTML = '<canvas class="sg-tny-arena"></canvas>';
     if (label) el.setAttribute('aria-label', label);
     const cv = el.querySelector('canvas');
-    requestAnimationFrame(() => { try { stadium(cv, { night }); } catch (e) { /* 无画布 */ } });
+    requestAnimationFrame(() => { try { stadium(cv, night ? { night, city: hostCity(vm), zoom: .78, dy: -1 } : { city: hostCity(vm), who: 'crowd', zoom: .74, dy: -1 }); } catch (e) { /* 无画布 */ } });
     return { el, m };
   }
   // 电脑之间的比赛：按「单挑观战」（设置第 22 行）——只看结果 → 'result'，观看 / 精彩片段 → 'watch'
@@ -684,13 +653,15 @@
     return new Promise(resolve => {
       if (!m) { resolve('result'); return; }
       const mine = m.a.mine || m.b.mine;
-      const sc = scene('sg-tny-vsscene', false, m.a.name + ' 对 ' + m.b.name);
+      const sc = scene('sg-tny-vsscene', false, m.a.name + ' 对 ' + m.b.name, vm);
       const el = sc.el;
       const ph = short();
       const rd = vm.rounds[vm.cur];
-      const card = e => '<div class="sg-tny-vcard">' + frame(e.gen, ph ? 120 : 210, 'angry') + '<div class="sg-tny-vn">' + esc(e.name) + '</div>' +
-        '<div class="sg-tny-vinfo is-paper"><span style="color:' + esc(e.fc) + '" class="sg-tny-vf">' + esc(e.fname) + '</span><span class="sg-num">武 ' + e.war + ' · Lv ' + e.level + '</span><span class="sg-tny-gl">' + esc(glyphsOf(e.gen)) + '</span></div></div>';
-      const body = h('div', 'sg-tny-vsbig', card(m.a) + '<div class="sg-tny-mid"><div class="sg-tny-rd">' + esc(rd ? rd.name : '') + ' · 第' + cnNum(1 + Math.max(0, rd ? rd.matches.indexOf(m) : 0)) + '场</div><div class="sg-tny-bigvs">对</div><div class="sg-tny-row sg-tny-ra"></div><div class="sg-tny-row sg-tny-rb"></div></div>' + card(m.b), el);
+      const card = (e, k) => '<div class="sg-tny-hero is-' + k + (e.mine ? ' is-mine' : '') + '" style="--fc:' + esc(e.fc) + '">' + figure(e.gen, 'angry') + '<div class="sg-tny-hb"><div class="sg-tny-vn">' + esc(e.name) + '</div>' +
+        '<div class="sg-tny-hi"><span class="sg-tny-vf">' + esc(e.fname) + '</span><span class="sg-tny-war">' + icon('war', 26) + '<b style="color:' + esc(UI().quality ? UI().quality(e.war) : '') + '">' + e.war + '</b></span><span class="sg-num">Lv ' + e.level + '</span>' + (e.seed && e.seed <= 16 ? '<span class="sg-num">种子 ' + e.seed + '</span>' : '') + '</div></div></div>';
+      const body = h('div', 'sg-tny-vsbig', card(m.a, 'l') + '<div class="sg-tny-mid"><div class="sg-tny-rd">' + esc(rd ? rd.name : '') + ' · 第' + cnNum(1 + Math.max(0, rd ? rd.matches.indexOf(m) : 0)) + '场</div><div class="sg-tny-bigvs">对</div><div class="sg-tny-row sg-tny-ra"></div><div class="sg-tny-row sg-tny-rb"></div></div>' + card(m.b, 'r'), el);
+      const HE = body.querySelectorAll('.sg-tny-hero'); [m.a, m.b].forEach((e, i) => { try { UI().tip(HE[i], () => genTip(e)); } catch (err) { /* 无提示 */ } });
+      if (!reduced()) { [...HE].forEach((d, i) => SG.Motion.play(d, [{ opacity: 0, transform: 'translateX(' + (i ? 34 : -34) + '%)' }, { opacity: 1, transform: 'none' }], { dur: 520, ease: 'out', delay: 120 })); SG.Motion.play(body.querySelector('.sg-tny-bigvs'), [{ opacity: 0, transform: 'scale(2.6) rotate(-9deg)' }, { opacity: 1, transform: 'none' }], { dur: 260, ease: 'stamp', delay: 560 }); }
       let done = false, autoT = 0;
       const finish = v => { if (done) return; done = true; clearTimeout(autoT); el.classList.add('is-out'); sc.m.close(); cur = null; resolve(v); };
       // Esc / 返回 = 只看结果；Enter = 亲自出战（我方的比赛、焦点不在别的按钮上时）；Space / Enter 在按钮上 = 按下它（SG.UI）
@@ -748,28 +719,27 @@
       try { if (SG.Tourney && SG.Tourney.podium && t && !t.demo) top = SG.Tourney.podium(t).map(e => entryOf(e, G())); } catch (e) { top = null; }
       if (!top) top = vm.entrants.slice(0, 3);
       if (top.length < 3) { resolve(); return; }
-      const sc = scene('sg-tny-podscene', true, '颁奖');
+      const sc = scene('sg-tny-podscene', true, '颁奖', vm);
       const el = sc.el;
       const ph = short();
       const prizes = podiumPrizes(t, vm);
-      const tier = (i, size, hgt) => {
+      const tier = i => {
         const e = top[i], p = prizes[i];
-        const d = h('div', 'sg-tny-tier t' + (i + 1), frame(e.gen, size, 'win') + '<div class="sg-tny-tn">' + esc(e.name) + '</div>' +
-          '<div class="sg-tny-prize is-paper">' + slotHtml(p.item, ph ? 34 : 44) + '<div><b class="sg-rar ' + (RAR_TXT[p.item && p.item.rarity] || 'common') + '">' + esc(p.item ? p.item.name : '') + (p.label ? '<small>' + esc(p.label) + '</small>' : '') + '</b><small class="sg-num">+' + p.gold + ' 金 · 声望 +' + p.prestige + (p.crown ? ' · 冠 ×' + p.crown : '') + '</small></div></div>' +
-          '<div class="sg-tny-blk" style="height:' + hgt + 'px">' + '一二三'[i] + '</div>', null);
+        const d = h('div', 'sg-tny-tier t' + (i + 1), figure(e.gen, 'win') + '<div class="sg-tny-tb"><span class="sg-tny-place">' + icon('trophy', i ? 34 : 46) + '<b>' + '一二三'[i] + '</b></span><div class="sg-tny-tn">' + esc(e.name) + '</div>' +
+          '<div class="sg-tny-prize">' + slotHtml(p.item, ph ? 34 : 48) + '<div><b class="sg-rar ' + (RAR_TXT[p.item && p.item.rarity] || 'common') + '">' + esc(p.item ? p.item.name : '') + (p.label ? '<small>' + esc(p.label) + '</small>' : '') + '</b><small class="sg-num">+' + p.gold + ' 金 · 声望 +' + p.prestige + (p.crown ? ' · 冠 ×' + p.crown : '') + '</small></div></div></div>', null);
+        try { UI().tip(d, () => genTip(e)); const sl = d.querySelector('.sg-tny-prize'), it = p.item && p.item.id && SG.Items && SG.Items.get ? SG.Items.get(p.item.id) : null; if (it && SG.ShopScreen && SG.ShopScreen.tipCard) UI().tip(sl, () => SG.ShopScreen.tipCard(it, { gen: e.gen })); } catch (err) { /* 无提示 */ }
         return d;
       };
       const pod = h('div', 'sg-tny-pod', null, el);
-      const k = ph ? 0.62 : 1;
-      const t2 = tier(1, Math.round(104 * k), Math.round(110 * k)), t1 = tier(0, Math.round(140 * k), Math.round(160 * k)), t3 = tier(2, Math.round(96 * k), Math.round(80 * k));
+      const t2 = tier(1), t1 = tier(0), t3 = tier(2);
       pod.appendChild(t2); pod.appendChild(t1); pod.appendChild(t3);
       const stamp = h('div', 'sg-tny-tianxia', '天下第一', el);
       const order = [t2, t3, t1];
       let t0 = performance.now(), done = false;
       if (!reduced()) {
-        order.forEach((d, i) => { d.style.opacity = '0'; SG.Motion.play(d, [{ opacity: 0, transform: 'translateY(60px)' }, { opacity: 1, transform: 'none' }], { dur: 800, ease: 'spring', delay: i * 500 }); });
+        order.forEach((d, i) => { d.style.opacity = '0'; SG.Motion.play(d, [{ opacity: 0, transform: 'translateY(90px) scale(.94)' }, { opacity: 1, transform: 'none' }], { dur: 700, ease: 'out', delay: i * 500 }); });
         // 朱印在 1.9 秒盖下（动画自带延迟，跳过时可一步到终态）；同时一声印、画面轻震 3 px
-        SG.Motion.play(stamp, [{ transform: 'translateX(-50%) rotate(-4deg) scale(1.8)', opacity: 0 }, { transform: 'translateX(-50%) rotate(-4deg) scale(1)', opacity: 1 }], { dur: 160, ease: 'stamp', delay: 1900 });
+        SG.Motion.play(stamp, [{ transform: 'translateX(-50%) scale(1.6)', opacity: 0 }, { transform: 'translateX(-50%) scale(1)', opacity: 1 }], { dur: 160, ease: 'stamp', delay: 1900 });
         // 轻震 ≤ 3 px、0.12 秒（UI-V4 §13.2 第 6 条；设置第 34 行「画面震动」缩放）。用 Web Animations：换 CSS 动画类会把场景的淡入从头再放一遍
         setTimeout(() => {
           if (done) return;

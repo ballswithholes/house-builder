@@ -784,7 +784,7 @@
       }
       this.refreshAll();              // 面板显示此刻的真实状态（「移动」可用）
       await UI().say('【提示】' + (fresh ? '取得了新的城池！' : '领有两座以上相连的城池，可以调动武将了。') + '\n' +
-        '用「移动」可把武将调往其他己方城池——只要经由己方城池相连即可，不必相邻（每次消耗 1 枚令牌，可一次调动多人）。\n' +
+        '用「移动」可把武将调往其他己方城池——只要经由己方城池相连即可，不必相邻' + (SG.Growth && SG.Growth.on() ? '，可一次调动多人' : '（每次消耗 1 枚令牌，可一次调动多人）') + '。\n' +
         '「输送」同样可以在己方城池之间调拨金粮。');
       this.hintCmd('移动');
       return true;
@@ -1084,12 +1084,12 @@
       const routes = C.moveTargets(c);
       const r = await UI().choose('移往何处？', routes.map(rt => item(SG.esc(rt.city.name),
         routeText(rt) + '　武将 ' + g.officersIn(rt.city).length + '/' + g.officerCap(rt.city) + '　兵 ' + g.troopsIn(rt.city), g.roomIn(rt.city) > 0, g.roomIn(rt.city) > 0 ? viaText(g, rt) : '武将已满')),
-        '经由己方城池相连即可前往，不必相邻（1 枚令牌）');
+        '经由己方城池相连即可前往，不必相邻' + (SG.Growth && SG.Growth.on() ? '' : '（1 枚令牌）'));
       if (r < 0) return;
       const rt = routes[r], dest = rt.city;
       const gens = this.available(c);
       if (gens.length === 0) { await UI().say('本月已无可调动的武将。'); return; }
-      const sel = await UI().chooseMany('调动武将至' + dest.name + '（' + routeText(rt) + '）', gens.map(x => item(SG.esc(x.name) + (g.isRuler(x) ? '<span class="sg-tag sg-tag-ruler">君</span>' : ''), `兵 ${x.troops}　武${x.war} 智${x.intel}`, true, null, { avatar: x })), Math.min(10, g.roomIn(dest)), '可一次调动多名武将（消耗 1 枚令牌）');
+      const sel = await UI().chooseMany('调动武将至' + dest.name + '（' + routeText(rt) + '）', gens.map(x => item(SG.esc(x.name) + (g.isRuler(x) ? '<span class="sg-tag sg-tag-ruler">君</span>' : ''), `兵 ${x.troops}　武${x.war} 智${x.intel}`, true, null, { avatar: x })), Math.min(10, g.roomIn(dest)), SG.Growth && SG.Growth.on() ? '可一次调动多名武将' : '可一次调动多名武将（消耗 1 枚令牌）');
       if (!sel || sel.length === 0) return;
       this.useToken();
       await this.marchRoute(rt.path, g.playerFaction.color);
@@ -1113,7 +1113,7 @@
       const routes = C.transportTargets(c);
       const r = await UI().choose('输送至何处？', routes.map(rt => item(SG.esc(rt.city.name),
         routeText(rt) + '　金 ' + rt.city.gold + '　粮 ' + rt.city.food, true, viaText(g, rt))),
-        '经由己方城池相连即可送达，不必相邻（1 枚令牌）');
+        '经由己方城池相连即可送达，不必相邻' + (SG.Growth && SG.Growth.on() ? '' : '（1 枚令牌）'));
       if (r < 0) return;
       const dest = routes[r].city;
       const gold = await UI().pickNumber('输送金', 0, c.gold, 50, M.idiv(c.gold, 2), null);

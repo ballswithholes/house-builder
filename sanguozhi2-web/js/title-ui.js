@@ -122,6 +122,7 @@
 @keyframes sg-office-settle { 0% { transform: scale(1.35); filter: brightness(1.6); } 60% { transform: scale(.94); } 100% { transform: none; filter: none; } }
 .sg-office-ins { display: inline-block; flex: none; line-height: 0; }
 .sg-office-ins svg { display: block; }
+.sg-office-pic { display: block; background: 50% / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .55)); } .sg-office-pic.t3 { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .55)) drop-shadow(0 0 5px var(--fc)); } .sg-office-pic.t4 { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .55)) drop-shadow(0 0 8px var(--fc)); } .sg-office-pic.t5 { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .55)) drop-shadow(0 0 5px #ffd070) drop-shadow(0 0 12px var(--fc)); }
 .sg-office-noface { display: inline-flex; align-items: center; justify-content: center; border-radius: .3rem; background: #29706b; color: #fff; font-family: var(--sg-font-title); }
 /* 候选名单（左侧纸条；手机为底部抽屉） */
 .sg-office-layer { position: absolute; inset: 0; z-index: 5; display: flex; align-items: stretch; background: rgba(4, 11, 11, .45); border-radius: inherit; }
@@ -273,31 +274,11 @@
     document.head.appendChild(st);
   }
 
-  // ------------------------------------------------------------------ 印信（占位；按品阶的形）--
-  const METAL = ['', '#b9773e', '#a8743f', '#c9ccd2', '#e4b64a', '#f0c75a'];
-  const METAL_LO = ['', '#7a4a22', '#6b4522', '#8a8e96', '#9a7420', '#a87e1a'];
-  function insigniaSvg(post, glyph, size) {
-    const t = post.tier, fc = famColor(post.family), m = METAL[t], lo = METAL_LO[t];
-    const s = size || 40;
-    let body = '';
-    if (t === 5) body += `<ellipse cx="32" cy="34" rx="30" ry="24" fill="url(#h${t})"/><ellipse cx="32" cy="50" rx="24" ry="8" fill="${fc}" stroke="#241a21" stroke-width="1.5"/>`;
-    if (t >= 3) {
-      const len = t >= 4 ? 22 : 14;
-      body += `<path d="M26 40 q-6 ${len / 2} -4 ${len}" stroke="${fc}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M38 40 q6 ${len / 2} 4 ${len}" stroke="${fc}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
-      if (t >= 4) body += `<circle cx="22" cy="${40 + len + 2}" r="2.6" fill="${m}" stroke="#241a21"/><circle cx="42" cy="${40 + len + 2}" r="2.6" fill="${m}" stroke="#241a21"/>`;
-    }
-    if (t === 1) body += `<circle cx="32" cy="28" r="17" fill="${m}" stroke="${lo}" stroke-width="3"/><circle cx="32" cy="28" r="12" fill="none" stroke="#241a21" stroke-width="1" opacity=".5"/>`;
-    else {
-      const w = t >= 4 ? 30 : 26, x = 32 - w / 2, y = t === 5 ? 18 : 13;
-      body += `<rect x="${x}" y="${y}" width="${w}" height="${w}" rx="4" fill="${m}" stroke="${lo}" stroke-width="3"/>`;
-      // 印钮（龟钮 / 鼻钮）
-      body += t === 5 ? `<ellipse cx="32" cy="${y - 2}" rx="8" ry="5" fill="${m}" stroke="${lo}" stroke-width="2"/>` : `<rect x="28" y="${y - 5}" width="8" height="6" rx="2" fill="${m}" stroke="${lo}" stroke-width="1.5"/>`;
-    }
-    const cy = t === 1 ? 33 : t === 5 ? 39 : t >= 4 ? 34 : 32;
-    body += `<text x="32" y="${cy}" text-anchor="middle" font-size="${t === 1 ? 15 : 16}" font-family="SG Brush,SG Kai,STKaiti,KaiTi,serif" fill="#241a21">${esc(glyph)}</text>`;
-    if (post.branch) body += `<circle cx="53" cy="12" r="8" fill="${fc}" stroke="#241a21" stroke-width="1.2"/><text x="53" y="16" text-anchor="middle" font-size="10" font-family="SG Brush,SG Kai,STKaiti,KaiTi,serif" fill="#fff">${EN() ? (SG.I18n.t(post.role || '').match(/[A-Za-z]/) || [''])[0].toUpperCase() : esc((post.role || '').slice(-1))}</text>`;
-    const defs = t === 5 ? `<defs><radialGradient id="h${t}"><stop offset="0" stop-color="#fff2b0" stop-opacity=".9"/><stop offset="1" stop-color="#fff2b0" stop-opacity="0"/></radialGradient></defs>` : '';
-    return `<svg width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true">${defs}${body}</svg>`;
+  // ------------------------------------------------------------------ 印信：每个官位一件画好的信物，按品阶发光 --
+  const BADGE = { w1: 'a5', w2: 'u0', w3a: 'b14', w3b: 'b18', w4a: 'c14', w4b: 't5', w5: 'u1', i1: 'd7', i2: 'd18', i3a: 't16', i3b: 'c13', i4a: 't7', i4b: 't15', i5: 't18', p1: 'b11', p2: 'b13', p3a: 'd13', p3b: 'c18', p4a: 'd9', p4b: 'd16', p5: 'u6' };
+  function insigniaPic(post, size) {
+    const s = size || 40, id = BADGE[post.id];
+    return id ? `<i class="sg-office-pic t${post.tier}" style="--fc:${famColor(post.family)};width:${s}px;height:${s}px;background-image:url(${esc(SG.JadeArt.it(id))})"></i>` : '';
   }
   function icon(postId, f, size) {
     const Ti = T(), post = Ti && Ti.post(postId);
@@ -307,8 +288,7 @@
     if (SG.TitleArt && typeof SG.TitleArt.icon === 'function') {
       try { const r = SG.TitleArt.icon(postId, cult, size); if (typeof r === 'string') return `<span class="sg-office-ins"><img alt="" width="${size}" height="${size}" src="${r}"></span>`; } catch (e) { /* 回到占位 */ }
     }
-    const nm = Ti.postName(f, postId, 0) || FAM_GLYPH[post.family];
-    return `<span class="sg-office-ins" title="${esc(Ti.insignia(f, post.tier) || '')}">${insigniaSvg(post, EN() ? (SG.I18n.t(nm).match(/[A-Za-z]/) || [''])[0].toUpperCase() : nm.slice(0, 1), size)}</span>`;
+    return `<span class="sg-office-ins" title="${esc(Ti.insignia(f, post.tier) || '')}">${insigniaPic(post, size)}</span>`;
   }
 
   // ------------------------------------------------------------------ 小部件 --
@@ -497,12 +477,12 @@
       if (cur.lastSeat === s.gen.id) { b.classList.add('is-new'); cur.lastSeat = null; }
       b.addEventListener('click', () => { if (cur.f === g.player) manage(s.gen); else showGeneral(s.gen); });
     } else if (s.state === 'free') {
-      b.innerHTML = icon(post.id, cur.f, 34) + '<i class="plus">+</i>';
+      b.innerHTML = icon(post.id, cur.f, isPhone() ? 32 : 46) + '<i class="plus">+</i>';
       b.title = s.cand ? '空缺 · 有合格人选' : '空缺 · 暂无合格人选';
       b.setAttribute('aria-label', post.id + ' ' + b.title);
       b.addEventListener('click', () => { if (cur.f === g.player) openSheet(post.id); });
     } else {
-      b.innerHTML = icon(post.id, cur.f, 34) + '<span class="sg-office-sname">' + (s.state === 'locked' ? '' : '名额满') + '</span>';
+      b.innerHTML = icon(post.id, cur.f, isPhone() ? 32 : 46) + '<span class="sg-office-sname">' + (s.state === 'locked' ? '' : '名额满') + '</span>';
       b.title = s.why;
       b.disabled = false;
       b.setAttribute('aria-disabled', 'true');
