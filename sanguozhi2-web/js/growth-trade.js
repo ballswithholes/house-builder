@@ -3,7 +3,7 @@
    三国志-霸王的世界 · 商路（SG.Trade；design-v4/growth2/IMPLEMENTATION.md §6.5–6.7）
      特产、缺货与大热、行情、路途（陆 / 河 / 海）、商队、匪寨、商号、商路顾问、传闻。治世（SG.Growth）关着时不生效。
    状态
-     city.gr.st 特产箱数 · .gl { 类: 行情跌幅 } · .cr { k 类, m 倍, l 余月, g 大热 } · .la 匪寨余月 · .po [商号的主人]
+     city.gr.st 特产箱数 · .gl { 类: 行情跌幅 } · .cr { k 类, m 倍, l 余月, g 大热 } · .la 匪寨余月 · .lw 匪寨吃过败仗弱了几级 · .po [商号的主人]
      G.growth.van  [{ id, f, o 商官, a 出发城, b 目的城, src 产地, k, v, out, left, mon, risk, toll, q, cost, got, esc, rum }]
      G.growth.rum  玩家听到的传闻 [{ id, c, k, m, g, s 来源, l, t 真假, sure, lead }]（t 只在规则里用：rumours() 给画面的副本没有它）
      海上的船也在 van 里（w: 1，见 js/growth-sea.js）；城的编号 ≥ 1000 是外洋港，一律用 at(id) 取
@@ -201,8 +201,12 @@
   Trade.huntWhy = function (f, c, gen) { if (!c.gr.la) return '这里没有匪寨'; const near = x => x.city === c.id && c.owner === f || c.links.includes(x.city), l = G().generalsOf(f).filter(x => !x.dead && !x.moved && near(x) && (!x.away || x.away.until <= G().monthIndex)); if (gen ? !l.includes(gen) : !l.length) return '近旁没有空闲的武将'; const w = gen ? [gen] : l; return w.some(x => x.troops >= HUNT) ? null : `需带兵 ${HUNT} 以上`; };
   Trade.hunters = (f, c) => G().generalsOf(f).filter(x => !Trade.huntWhy(f, c, x)).sort((a, b) => b.war - a.war);
   Trade.hunt = function (gen, c) {
-    const f = gen.faction, w = Trade.huntWhy(f, c, gen); if (w) return { ok: false, why: w }; const lost = K(f, 'shuijun') ? 0 : Math.round(gen.troops * .015); gen.troops -= lost; gen.moved = true; delete c.gr.la; Gr.st().rv = (Gr.st().rv || 0) + 1; Gr.fac(f).gold += 80;
-    if (E() && E().isOn()) { E().addPrestige(f, 6, 'lair'); if (c.owner >= 0 && c.owner !== f) E().addRel(f, c.owner, 8); } Gr.star(f, N.star.lair, 1, 'lair', c); if (Gr.exp) Gr.exp(gen, 'lair'); Gr.stat(f, 'lairs'); return { ok: true, lost, gold: 80 };
+    const f = gen.faction, w = Trade.huntWhy(f, c, gen); if (w) return { ok: false, why: w }; const lost = K(f, 'shuijun') ? 0 : Math.round(gen.troops * .015); gen.troops -= lost; gen.moved = true; Trade.broken(f, c, 80); if (Gr.exp) Gr.exp(gen, 'lair'); return { ok: true, lost, gold: 80 };
+  };
+  // 寨子破了之后的事（派人去剿与亲自上山 js/growth-lair.js 都走这里）
+  Trade.broken = function (f, c, gold, fame) {
+    delete c.gr.la; delete c.gr.lw; Gr.st().rv = (Gr.st().rv || 0) + 1; Gr.fac(f).gold += gold;
+    if (E() && E().isOn()) { E().addPrestige(f, 6 + (fame || 0), 'lair'); if (c.owner >= 0 && c.owner !== f) E().addRel(f, c.owner, 8); } Gr.star(f, N.star.lair, 1, 'lair', c); Gr.stat(f, 'lairs');
   };
 
   // ================================================================ 传闻 --
@@ -235,7 +239,7 @@
     const g = ctx.g, st = g.growth, k = Gr.rng('market'), k38 = g.cities.length / 38;
     for (const c of g.cities) {
       const q = c.gr; if (q.gl) { for (const x in q.gl) { q.gl[x] = r2(q.gl[x] * T.glut[1]); if (q.gl[x] < .02) delete q.gl[x]; } if (!Object.keys(q.gl).length) delete q.gl; }
-      if (q.la && --q.la <= 0) delete q.la;
+      if (q.la && --q.la <= 0) { delete q.la; delete q.lw; }
       if (q.cr) { if (--q.cr.l <= 0) delete q.cr; else if (k.next() < .1) addGlut(c, q.cr.k, .14); }
       else { const x = k.next(), gr = T.great; if (x < T.craveP) q.cr = { k: other(c, k), m: r2(lerp(T.crave, k.next())), l: T.craveLen[0] + k.int(T.craveLen[1] - T.craveLen[0]), g: 0 }; else if (x < T.craveP + gr[4]) q.cr = { k: other(c, k), m: r2(lerp(gr, k.next())), l: gr[2] + k.int(gr[3] - gr[2] + 1), g: 1, r: k.int(4) }; }
       if (c.owner >= 0) { const top = T.store[0] + T.store[1] * (Gr.level(c, 'market') - 1) + (K(c.owner, 'dizhan') ? 12 : 0), cloth = info(c).kind === 'cloth'; q.st = r1(Math.min(top, (q.st || 0) + (cloth && K(c.owner, 'sangma') ? 1 : 0) + (cloth && K(c.owner, 'canfang') ? 2 : 1) * (N.build.crates[0] + c.industry / N.build.crates[1] + N.build.crates[2] * (Gr.level(c, 'market') - 1) * Gr.fit(c, 'emporium')))); }

@@ -1318,6 +1318,13 @@ Nobody, marines (gold) or an officer who sails along (Might 55 or more, away unt
 
 **Adviser.** `Trade.advise` compares land and sea by expected gold per officer-month, risk included. A voyage below the minimum profit is never proposed; one with an expected loss is red and says so.
 
+### Bandit lairs by your own hand
+
+- Lairs appear, stand for 24 months and close a road as before (`js/growth-trade.js`, `city.gr.la`); sending one officer with 4,000 men still settles it at once (`Trade.hunt`, also for the drill master and the computer rulers). What follows a broken lair is in one place, `Trade.broken`.
+- `js/growth-lair.js` (`SG.Lair`): a lair has a strength of 1 to 5, from how long it has stood, how many lairs this ruler has broken (the scattered gather) and a little luck of the place; a lost battle weakens it (`city.gr.lw`, the only new thing in a save, gone with the lair). The same lair always has the same people: they are drawn from the city and the month it was built, which is the present month plus the months left.
+- The panel (`js/growth-lair-ui.js`, opened from the trade map, from the notice of a blocked road and from the desk) offers *fight in person* or *send one officer*. Choosing who goes is the same block as for a haven (`SG.SeaUI.muster`), up to 6 officers from the city itself and its neighbours. `LairBand.chance` is fitted to 2,500 battles.
+- Loot 60 + 60 × strength, half as much again if the stolen goods were won back; a quarter of the bandits still alive join; renown grows with the strength. Battle page: `design-v4/battle4/lair.js`, `lairfx.js`; there and back: `BattleRT.lair`; tests `tests/lair.js`, battles `design-v4/battle4/check/lair.js`.
+
 **Computer rulers** send ships through the same `Trade.advise`, value a Harbor higher in a harbour city, and clear a haven in reach with a small chance each month which grows with its strength, if the troops are there (end of `js/growth-sea.js`). They pay no tribute in advance.
 
 **Measured** (scripted players, 26 December 2026)

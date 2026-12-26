@@ -73,7 +73,7 @@
           if (!me) { const s = h.map(t => [Learn.worth(f, t, h) + k.next() * .9, t]).sort((a, b) => b[0] - a[0]); const p = Learn.take(f, s[0][1].id, s[1] && s[1][1].id); if (p.insight) ctx.news.push(`${fa.name}融会贯通，得「${p.insight.name}」。`); }
         }
       }
-      if (K(f, 'xushi') && jan && SG.Trade) { const near = new Set(); for (const c of g.citiesOf(f)) { near.add(c); for (const j of c.links) near.add(g.cities[j]); } const c = [...near].find(y => y.gr && y.gr.la); if (c) { delete c.gr.la; g.growth.rv = (g.growth.rv || 0) + 1; if (me) ctx.news.push(`护商队清了${c.name}附近的匪巢。`); } }
+      if (K(f, 'xushi') && jan && SG.Trade) { const near = new Set(); for (const c of g.citiesOf(f)) { near.add(c); for (const j of c.links) near.add(g.cities[j]); } const c = [...near].find(y => y.gr && y.gr.la); if (c) { delete c.gr.la; delete c.gr.lw; g.growth.rv = (g.growth.rv || 0) + 1; if (me) ctx.news.push(`护商队清了${c.name}附近的匪巢。`); } }
       if (K(f, 'chaju') && jan) { const free = g.generals.filter(y => SG.isFree(y) && !y.dead && y.city >= 0); if (free.length) { const l = free.map(y => [y.war + y.intel + y.pol + k.int(60), y]).sort((a, b) => b[0] - a[0]), y = l[0][1], at = g.placeFor(f, g.citiesOf(f)[0].id); if (at) { y.hidden = false; y.faction = f; y.city = at.id; y.loyalty = 70 + k.int(12); y.training = 40; y.moved = true; if (me) ctx.news.push(`贤才${y.name}应荐而来。`); } } }
     }
   }

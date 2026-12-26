@@ -60,7 +60,7 @@
     for (const q of mine) { const k = (RT.POST || {})[q.G.id] || 'den'; if (k === 'wood' && W.length) { A.trap.push({ g: q.G.i, w: W[w++ % W.length], o: 0 }); continue; } const way = k === 'look' ? [D.x + 0.4, D.z] : k === 'pen' ? [V.x + 0.5, V.z] : [q.x, q.z]; R[q.G.i] = { k: 0, way: [way], near: k === 'den' ? 7.5 : 6, stay: k === 'den' ? 0 : 1, till: t + (k === 'den' ? HV.rest : 150), over: k === 'look' ? () => D.own === 0 : k === 'pen' ? () => V.own === 0 : () => D.own !== 1 && V.own !== 1 }; }
   };
   // what the game wants to know besides who won
-  const leave = RT.leave; RT.leave = S => { const o = leave(S); if (F.den && S.F) { o.freed = S.F.places[1].own === 0 ? 1 : 0; o.burnt = S.F.burnt[1] ? 1 : 0; o.sail = S.F.sail > 0 ? 1 : 0; } return o; };
+  const more = RT.more; RT.more = S => { const o = more ? more(S) : {}; if (F.den && S.F) { o.freed = S.F.places[1].own === 0 ? 1 : 0; o.burnt = S.F.burnt[1] ? 1 : 0; o.sail = S.F.sail > 0 ? 1 : 0; } return o; };
   // the ships at sea: called by the signal of the lookout, at the jetty a little later
   const reserve = P.reserve; P.reserve = function () {
     if (!F.den) return reserve.call(this); const M = this.F, L = RT.FRES[1], D = M.places[0]; if (M.res[1] >= L.length || M.burnt[1]) return; if (M.sail === undefined) { if (D.own === 0) { M.res[1] = L.length; M.sail = -1; this.ev.push({ k: 'nosail', x: D.x, z: D.z }); return; } if (this.t < HV.signal || D.own !== 1) return; M.sail = this.t; this.ev.push({ k: 'sail', x: D.x, z: D.z }); return; } if (this.t < M.sail + HV.sail) return;

@@ -71,7 +71,7 @@
     let set = 'c', level = 2; try { const CL = SG.CityLayout, x = CL.ctxFor(g, c, { coastal: false, river: false }); set = SG.PaintCityView.setOf(x); level = clamp(CL.cityLevel(CL.stages(x)), 1, 4); } catch (e) { /* 汉式城池 */ }
     const at = sum(s.atk, x => x.troops), days = s.atkFood / Math.max(1, at / SG.Balance.BattleFoodPerTroops), side = f => (f >= 0 ? Object.assign(names(g.factions[f].name), { sign: SG.PaintMap && SG.PaintMap.charOf ? SG.PaintMap.charOf(g.factions[f], g) : g.factions[f].name[0] }) : { zh: '守军', en: 'The garrison', sign: '' });
     // 在哪里打：野战取两城之间那条路上的地形，攻守城取城外四野（js/battle-ground.js）；取不到就用寻常的地形
-    let land = null, place = null; if (s.haven) { try { land = SG.BattleGround ? await SG.BattleGround.haven(s.haven, s.level) : null; } catch (e) { console.warn(e); } if (!land) land = { k: 'haven', n: s.level, seed: 7, trees: [0, 1, 2, 9], dry: 0.1, snow: 0 }; place = names(s.haven.name); } else if (SG.BattleGround) try { land = await Promise.race([s.open ? SG.BattleGround.field(s) : SG.BattleGround.outside(c), new Promise(r => setTimeout(r, 6000, null))]); if (land && s.open) { const [a, b] = land.place.map(names); place = b ? { zh: `${a.zh}与${b.zh}之间`, en: `Between ${a.en} and ${b.en}` } : { zh: `${a.zh}城外`, en: `Outside ${a.en}` }; } } catch (e) { console.warn(e); land = null; }
+    let land = null, place = null; if (s.haven) { try { land = SG.BattleGround ? await SG.BattleGround.haven(s.haven, s.level) : null; } catch (e) { console.warn(e); } if (!land) land = { k: 'haven', n: s.level, seed: 7, trees: [0, 1, 2, 9], dry: 0.1, snow: 0 }; place = names(s.haven.name); } else if (s.lair) { try { land = SG.BattleGround ? await SG.BattleGround.lair(c, s.level) : null; } catch (e) { console.warn(e); } if (!land) land = { k: 'lair', n: s.level, seed: 7, trees: [0, 1, 2, 9], dry: 0.1, snow: 0 }; const n = names(c.name); place = { zh: n.zh + '匪寨', en: 'The lair near ' + n.en }; } else if (SG.BattleGround) try { land = await Promise.race([s.open ? SG.BattleGround.field(s) : SG.BattleGround.outside(c), new Promise(r => setTimeout(r, 6000, null))]); if (land && s.open) { const [a, b] = land.place.map(names); place = b ? { zh: `${a.zh}与${b.zh}之间`, en: `Between ${a.en} and ${b.en}` } : { zh: `${a.zh}城外`, en: `Outside ${a.en}` }; } } catch (e) { console.warn(e); land = null; }
     return { no: 1, scene: s.open ? 'field' : me === 1 ? 'defend' : 'storm', land, place, me, men, set, level, season: ((g.month - 1) / 3 | 0) % 4, city: Object.assign(names(c.name), { def: SG.cityDefense(c) }), sides: [side(s.attacker), side(s.defender)], gens, food: Math.round(days * DAY), how: !BattleRT.seen() };
   }
 
@@ -124,17 +124,27 @@
       return o;
     },
     async run(s, playerSide) { return settle(s, await this.stage(s, playerSide)); },
-    // 出海破贼巢：k 哪一处，a 从哪座港，L 哪几位（js/growth-haven.js）。胜者伤兵抬回船上，六成归队；败者一成半。贼寇不是局中人，什么也不写回。打不开时抛错，由调用者改作交给众将
+    // 去打不是局中人的对手：海寇的贼巢（js/growth-haven.js）与山里的匪寨（js/growth-lair.js）。B 是对面的人，{ id, name …, foe: 战场上的数值 }，什么也不写回。
+    // 胜者伤兵抬回去，六成归队；败者一成半。打不开时抛错，由调用者改作派人去
     HOME: [0.6, 0.15],
-    async haven(k, a, L) {
-      const Sea = SG.Sea, f = G().player, v = Sea.haven(k), B = Sea.band(k), foe = new Map(B.map(x => [x.id, x.foe])), s = { atk: L, def: B, open: true, attacker: f, defender: -1, target: a, atkFood: 1e6, haven: v, level: v.n };
-      const o = await this.stage(s, 0, m => { m.food = 1e4; m.city = Object.assign(names(v.name), { def: 0 }); m.sides[1] = { zh: '海寇', en: 'Pirates', sign: '寇' }; for (const q of m.gens) { const e = foe.get(q.uid); if (e) Object.assign(q, { look: e.look, war: e.war, intel: e.intel, troop: e.troop, troops: e.troops, k: e.k, a: e.a, d: e.d, xp: e.xp, r: e.r, late: e.late, lead: e.lead, ruler: false, fill: true, learn: 1, relics: [], st: undefined, kit: '' }); } });
-      return this.landed(k, a, L, B, o);
+    async raid(s, B, foes, name) {
+      const foe = new Map(B.map(x => [x.id, x.foe])); Object.assign(s, { def: B, open: true, attacker: G().player, defender: -1, atkFood: 1e6 });
+      return this.stage(s, 0, m => { m.food = 1e4; m.city = Object.assign(names(name), { def: 0 }); m.sides[1] = foes; for (const q of m.gens) { const e = foe.get(q.uid); if (e) Object.assign(q, { look: e.look, war: e.war, intel: e.intel, troop: e.troop, troops: e.troops, k: e.k, a: e.a, d: e.d, xp: e.xp, r: e.r, late: e.late, lead: e.lead, ruler: false, fill: true, learn: 1, relics: [], st: undefined, kit: '' }); } });
     },
-    landed(k, a, L, B, o) {
+    // 自家的人各自领回伤兵、经验与技能 → { win, had 去时多少兵, left 对面还活着多少, all, up 升了级的 }
+    homeward(L, B, o) {
       const by = new Map(o.gens.map(q => [q.uid, q])), win = o.win === 0, had = sum(L, x => x.troops), all = sum(B, x => x.troops), left = sum(B, x => { const q = by.get(x.id); return !q || q.away ? x.troops : clamp(q.troops | 0, 0, x.troops); }), up = [];
-      for (const x of L) { const q = by.get(x.id); if (!q || q.away) continue; back(x, q, this.HOME[win ? 0 : 1]); if (SG.Progress) { const [from] = grow(x, q, win); if ((x.level | 0) > from) up.push(x); } }
-      return Object.assign(SG.Sea.stormed(G().player, k, a, L, { win, killed: 1 - left / Math.max(1, all), freed: o.freed }), { lost: had - sum(L, x => x.troops), freed: !!o.freed, quit: o.why === 'quit', up });
+      for (const x of L) { const q = by.get(x.id); if (!q || q.away) continue; back(x, q, this.HOME[win ? 0 : 1]); if (SG.Progress) { const [from] = grow(x, q, win); if ((x.level | 0) > from) up.push(x); } } return { win, had, left, all, up, killed: 1 - left / Math.max(1, all) };
+    },
+    // 出海破贼巢：k 哪一处，a 从哪座港，L 哪几位
+    async haven(k, a, L) {
+      const v = SG.Sea.haven(k), B = SG.Sea.band(k), o = await this.raid({ atk: L, target: a, haven: v, level: v.n }, B, { zh: '海寇', en: 'Pirates', sign: '寇' }, v.name); return this.landed(k, a, L, B, o);
+    },
+    landed(k, a, L, B, o) { const h = this.homeward(L, B, o); return Object.assign(SG.Sea.stormed(G().player, k, a, L, { win: h.win, killed: h.killed, freed: o.freed }), { lost: h.had - sum(L, x => x.troops), freed: !!o.freed, quit: o.why === 'quit', up: h.up }); },
+    // 上山破匪寨：c 哪座城外，L 哪几位。寨主倒下众人便降，活着的有一些跟着走
+    async lair(c, L) {
+      const n = SG.Lair.level(c), B = SG.Lair.band(c), o = await this.raid({ atk: L, target: c, lair: true, level: n }, B, { zh: '山贼', en: 'Bandits', sign: '寇' }, c.name), h = this.homeward(L, B, o), lost = h.had - sum(L, x => x.troops);
+      return Object.assign(SG.Lair.stormed(G().player, c, L, { win: h.win, killed: h.killed, left: h.left, goods: !!o.goods, yield: !!o.yield }), { lost, quit: o.why === 'quit', up: h.up });
     },
     // 大阅：自家的将军分两队比试，人人同样的六名军士；不死人、不损兵，什么也不写回（js/growth-exp.js 记经验）
     async review(T, c) {

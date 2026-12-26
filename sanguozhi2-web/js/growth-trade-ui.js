@@ -21,7 +21,7 @@
   const dots = r => { const n = r < .06 ? 1 : r < .2 ? 2 : 3; return '<span class="gr-risk r' + n + '">' + '<i></i>'.repeat(n) + '</span>'; };
   const cityMark = c => '<b>' + esc(c.name) + '</b>';
 
-  function pick(t, o) { S.tr = keyOf(t); S.hv = null; if (t.sea) { S.sk = t.sea.k; S.sg = t.sea.g; S.sm = undefined; } S.trOpen = !!(o && o.open); S.rum = o && o.rum ? o.rum : 0; S.esc = !o || o.esc === undefined ? T.escortWorth(t) : o.esc; S.mer = -1; sfx('ui-press-paper', .6); redraw(); }
+  function pick(t, o) { S.tr = keyOf(t); S.hv = S.lr = null; if (t.sea) { S.sk = t.sea.k; S.sg = t.sea.g; S.sm = undefined; } S.trOpen = !!(o && o.open); S.rum = o && o.rum ? o.rum : 0; S.esc = !o || o.esc === undefined ? T.escortWorth(t) : o.esc; S.mer = -1; sfx('ui-press-paper', .6); redraw(); }
   // 去一座城：从哪座城、带什么货最合算
   function bestTo(id, rum) {
     const f = me(), b = C(id); let e = null, open = null; const q = r => ({ only: b, rum: r });
@@ -72,7 +72,7 @@
   const ledger = (p, t, cls, h) => { const r = range(t); return el('div', 'gr-led' + (cls ? ' ' + cls : ''), (h ? '<em>' + h + '</em>' : '') + '<span class="gr-led-g ' + (t.net > 0 ? 'up' : 'down') + '">' + ic('gold', 40) + '<b class="sg-num">' + (r[0] > 0 ? '+' : '') + n0(r[0]) + ' … ' + (r[1] > 0 ? '+' : '') + n0(r[1]) + '</b></span><span class="gr-led-s">' + chip('month', 2 * t.mon, { u: '个月', tip: '来回' }) + (t.v > 0 ? chip('gold', nx(Math.round(t.v)), { u: '每月' }) : '') + '<span class="gr-chip"' + SG.UI.tipAttr('路上出事的可能 ' + Math.round(t.risk * 100) + '%') + '>' + dots(t.risk) + '</span>' + (t.net <= 0 ? '<span class="gr-loss">' + '多半赔钱</span>' : '') + (t.toll ? chip('tradepact', Math.round(t.toll * 100) + '%', { tip: '过路税', cls: 'is-bad' }) : '') + '</span>', p); };
   function right(box, cur, legs) {
     const f = me(), g = G();
-    if (S.hv && SU()) { const b = el('button', 'gr-back', '<i class="gr-arrow is-back"></i><span>' + (cur ? esc(C(cur.a).name) + ' → ' + esc(C(cur.b).name) : '商路') + '</span>', box); b.type = 'button'; b.addEventListener('click', () => { S.hv = null; sfx('ui-press-paper', .5); redraw(); }); SU().haven(box, S.hv); return; }
+    const lr = lairOf(S.lr); if (S.hv && SU() || lr) { const b = el('button', 'gr-back', '<i class="gr-arrow is-back"></i><span>' + (cur ? esc(C(cur.a).name) + ' → ' + esc(C(cur.b).name) : '商路') + '</span>', box); b.type = 'button'; b.addEventListener('click', () => { S.hv = S.lr = null; sfx('ui-press-paper', .5); redraw(); }); if (lr) SG.LairUI.lair(box, lr); else SU().haven(box, S.hv); return; }
     if (S.rum && !cur) {   // 线索
       const r = T.rumours().find(x => x.id === S.rum); if (r) { el('div', 'gr-tnone', ic(r.lead === 'tre' ? 'gr.treasure' : 'generals', 110) + '<b>' + (r.lead === 'tre' ? '听说藏有异宝' : '听说有贤才隐居') + '</b><small>' + esc(C(r.c).name) + '</small>', box); const b = el('div', 'gr-d-f', null, box); btn(b, 'gold', '派人打听 <b class="sg-num">' + D.N.rumour.check[0] + '</b>', () => check(r), { kind: 'seal' }); return; }
     }
@@ -89,7 +89,7 @@
     if (!T.sees(f, b) && !rum) el('div', 'gr-note', ic('gr.rumour', 24) + '那边缺什么，还不知道', box);
     if (open || legs.some(x => x.why && x.why !== 'lair')) { ways(box, t, legs); return; }
     if (sea) { SU().peril(box, t); SU().ships(box, a, S.sk, k => voyage(t.L, k, S.sg === 2 && !mate ? 1 : S.sg, mate), k => { S.sk = k; sfx('ui-press-paper', .5); redraw(); }); }
-    const l2 = legs.find(x => x.why === 'lair'); if (l2) { const ho = T.hunters(f, C(l2.b))[0], w = el('div', 'gr-d-f', null, box); el('span', 'gr-note is-lock', ic('gr.lair', 30) + esc(C(l2.b).name) + '有匪', w); if (ho) btn(w, 'attack', '剿匪：' + esc(ho.name), () => hunt(ho, C(l2.b))); }
+    const l2 = legs.find(x => x.why === 'lair'); if (l2) { const ho = T.hunters(f, C(l2.b))[0], w = el('div', 'gr-d-f', null, box); el('span', 'gr-note is-lock', ic('gr.lair', 30) + esc(C(l2.b).name) + '有匪', w); if (SG.LairUI) btn(w, 'attack', '剿匪', () => toLair(l2.b)); else if (ho) btn(w, 'attack', '剿匪：' + esc(ho.name), () => hunt(ho, C(l2.b))); }
     // 货
     const ls = many ? hd.querySelector('.gr-loads') : el('div', 'gr-loads' + (sea ? ' is-head' : ''), null, sea ? hd : box); if (!sea || all.length > 1) for (const L of all) { const v = base.find(x => x.L.src === L.src && x.L.from === L.from), x = el('button', 'gr-load' + (L === t.L || (L.src === t.L.src && L.from === t.L.from) ? ' is-on' : ''), gk(L.k) + '<b class="sg-num">' + nx(L.own) + '<small>/' + nx(L.q) + '</small></b>', ls); x.type = 'button'; tip(x, '<b>' + esc(T.good(C(L.src)).name) + '</b><br>' + KN[L.k] + ' · ' + (L.from < 0 ? '仓中存货' : esc(C(L.from).name)) + (v ? '<br>' + ic('gold', 22) + (v.net > 0 ? '+' : '') + n0(v.net) : '')); x.addEventListener('click', () => { S.tr = { a: a.id, b: b.id, src: L.src, from: L.from, sea: sea ? 1 : 0 }; sfx('ui-press-paper', .5); redraw(); }); }
     if (sea) for (const x of [...hd.querySelectorAll('.gr-own')]) hd.appendChild(x);
@@ -105,6 +105,8 @@
   function house(box, b) {
     const f = me(); if (b.owner < 0 || b.owner === f || (b.gr.po || []).includes(f)) return; const w = T.houseWhy(f, b), h = el('div', 'gr-sub', '<b>商号</b><small' + SG.UI.tipAttr('那座城的行情从此看得见；卖价 +' + Math.round(N.house[3] * 100) + '%') + '>' + ic('gold', 24) + '+' + nx(T.houseGold(f)) + ' 每月</small>', box); void h; if (w) el('div', 'gr-note is-lock', ic('lock', 24) + w, box); else costLine(el('div', null, null, box), T.houseBill(f, b), { label: '开设', onDone: () => { sfx('ui-stamp'); done(esc(b.name) + '有了我方的商号。', '商'); redraw(); } });
   }
+  // 匪寨：右栏换成那座寨子（js/growth-lair-ui.js）
+  const lairOf = id => (SG.LairUI && id !== undefined && id !== null && C(id) && (C(id).gr.la || SG.LairUI.fresh === id) ? C(id) : null), toLair = id => { S.lr = id; S.hv = null; sfx('ui-press-paper', .6); redraw(); };
   function hunt(x, c) { const r = T.hunt(x, c); if (!r.ok) return deny(r.why); sfx('clash', .5); done(esc(x.name) + '扫平了' + esc(c.name) + '的匪寨。', '捷', { face: x }); redraw(); }
   const pct = v => Math.round(v * 100) + '%', cur0 = () => S.tr || {};
   function ways(box, t, legs) {
@@ -117,7 +119,7 @@
       if (y.k === 'gift') { const gold = 100, d = E().giftDelta(f, y.f, gold, env); way('gift', '送礼 · ' + gold + ' 金', '交情 ' + Math.round(y.rel) + ' → ' + Math.round(y.rel + d), () => prop('gift', y.f, { gold, envoy: env }), Gr.fac(f).gold < gold ? '金不足' : null); }
       if (y.k === 'pact') way('tradepact', '订商约', y.why ? '交情要到 ' + N.houseRel : pct(E().chance('trade', f, y.f, { envoy: env })) + ' · 免税', () => prop('trade', y.f, { envoy: env }), y.why);
       if (y.k === 'truce') way('gr.league', '停战', pct(E().chance('truce', f, y.f, { gold: 200, envoy: env })) + ' · 200 金', () => prop('truce', y.f, { gold: 200, envoy: env }), E().canPropose('truce', f, y.f, { gold: 200 }) || (Gr.fac(f).gold < 200 ? '金不足' : null));
-      if (y.k === 'hunt') { const x = T.hunters(f, C(y.city))[0]; way('attack', '剿匪', x ? esc(x.name) : '派一位武将', () => hunt(x, C(y.city)), y.why); }
+      if (y.k === 'hunt') { const x = T.hunters(f, C(y.city))[0]; way('attack', '剿匪', x ? esc(x.name) : '派一位武将', () => (SG.LairUI ? toLair(y.city) : hunt(x, C(y.city))), SG.LairUI ? null : y.why); }
       if (y.k === 'around') way('caravan', '绕路', '单程 ' + y.trip.mon + ' 个月 · ' + (y.trip.net > 0 ? '+' : '') + n0(y.trip.net), () => pick(y.trip));
     }
   }
@@ -142,8 +144,8 @@
       const bar = el('div', 'gr-tm-h', null, M); el('span', 'gr-tm-n', ic('gr.mer', 30) + '<b class="sg-num">' + (A.slots - A.used) + '<small>/' + A.slots + '</small></b>', bar).setAttribute('aria-label', '空闲的商队'); tip(bar.firstChild, '空闲的商队 ' + (A.slots - A.used) + ' / ' + A.slots + '<br>空闲的商官 ' + A.free);
       const au = el('button', 'gr-auto' + (T.auto(f) ? ' is-on' : ''), '<i></i><span>商官自行上路</span>', bar); au.type = 'button'; au.setAttribute('aria-pressed', T.auto(f) ? 'true' : 'false'); tip(au, '闲着的商官每月自己挑一条好路。传闻与大热的缺货，仍要你来抓。'); au.addEventListener('click', () => { T.auto(f, !T.auto(f)); sfx('ui-tab', .7); redraw(); });
       const l = T.vans(f); if (l.length) { const b = el('button', 'gr-onroad', ic('caravan', 26) + l.length, bar); b.type = 'button'; b.setAttribute('aria-label', '已在路上'); tip(b, '已在路上'); b.addEventListener('click', () => { S.tr = null; S.rum = -1; redraw(); }); }
-      if (map) map.destroy(); const box = el('div', 'gr-tm-m', null, M); map = SG.GrowthMap.make(box, { mark, tip: mapTip, hv: S.hv, onHaven: SU() ? k => { S.hv = k; sfx('ui-press-paper', .6); redraw(); } : null, onCity: id => { if (C(id).owner === f && !S.tr) return; const e = bestTo(id); if (e) pick(e.t, { open: e.open }); else deny('我方的货到不了那里'); } });
-      const key = cur ? cur.a + ':' + cur.b + ':' + S.trOpen : 'r' + S.rum; const hv = S.hv && T.sea ? T.sea.haven(S.hv) : null; map.show(legs, { at: hv ? [hv.x, hv.y, 7] : null, focus: S.rum > 0 && !cur ? [(T.rumours().find(x => x.id === S.rum) || {}).c].filter(x => x !== undefined).concat(G().citiesOf(f).map(c => c.id).slice(0, 1)) : [], ghost: hv ? [] : A.best.filter(t => !same(keyOf(t), cur)).map(tripPath) }); void key;
+      if (map) map.destroy(); const box = el('div', 'gr-tm-m', null, M); map = SG.GrowthMap.make(box, { mark, tip: mapTip, hv: S.hv, onHaven: SU() ? k => { S.hv = k; S.lr = null; sfx('ui-press-paper', .6); redraw(); } : null, onCity: id => { if (C(id).gr.la && SG.LairUI && (C(id).owner === f || S.lr !== undefined && S.lr !== null)) return toLair(id); if (C(id).owner === f && !S.tr) return; const e = bestTo(id); if (e) pick(e.t, { open: e.open }); else if (C(id).gr.la && SG.LairUI) toLair(id); else deny('我方的货到不了那里'); } });
+      const key = cur ? cur.a + ':' + cur.b + ':' + S.trOpen : 'r' + S.rum; const hv = S.hv && T.sea ? T.sea.haven(S.hv) : null; const lr = lairOf(S.lr), lp = lr && SG.mapPos(lr); map.show(legs, { at: hv ? [hv.x, hv.y, 7] : lp ? [lp.x, lp.y, 7] : null, focus: S.rum > 0 && !cur ? [(T.rumours().find(x => x.id === S.rum) || {}).c].filter(x => x !== undefined).concat(G().citiesOf(f).map(c => c.id).slice(0, 1)) : [], ghost: hv || lr ? [] : A.best.filter(t => !same(keyOf(t), cur)).map(tripPath) }); void key;
       map.vans(l.map(v => { const p = v.w ? T.sea.path(f, C(v.a), C(v.b)) : T.path(f, C(v.a), C(v.b), 1); const u = 1 - (v.left - .5) / v.mon; return { legs: p, t: v.out ? u : 1 - u, ic: 'caravan', pic: v.w ? SG.SeaMap.img(SG.SeaMap.ship(C(v.a), v.sk), 52) : null }; }));
       strip(M, legs);
     },

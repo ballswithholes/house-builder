@@ -3,7 +3,7 @@
    The pirate haven, what one sees and hears of it (rules: haven.js): junks with battened sails, the watchtower with its signal fire, the den behind its palisade, the landing, the pen of the captives, the ship that comes when the signal is seen; the pirates' clothes; names, goals, messages.
      RT.junk(G, len, M, o)      a junk in a building kit: hull, high stern, two masts. o: { sail, sail2 the two colours, up: 0..1 how far the sails are set }
      RT.garb(u, G)              what a common soldier wears if not the dress of his troop
-     hooks of fieldfx.js        RT.hvTower, RT.hvCamp, RT.hvSea (F.den set)
+     hooks of fieldfx.js        RT.KITS.den = { tower, camp, more } (F.den set)
    ========================================================================== */
 (function () {
   const RT = window.RT, BP = window.BP, L_ = BP.L, F = RT.FLD, HV = RT.HV, PI = Math.PI, { clamp, mix } = BP, G0 = RT.Game.prototype, T = () => BP.FXT, sm = t => (t = clamp(t, 0, 1), t * t * (3 - 2 * t));
@@ -82,6 +82,8 @@
     return { gate: v => { gate.visible = !!v; }, mend() { gate.visible = true; go = 0; q = 0; down = 0; sails(0); m.visible = RT.FRES[1].length > 0; put(A, A, 0); }, go(v) { go = v; q = 0; }, at: () => [m.position.x, m.position.z],
       update(t, dt) { for (const p of flags) p.update(dt); for (const p of own) p.update(dt); flag.update(dt); out.forEach((g, i) => { g.position.y = 0.035 * Math.sin(t * 1.1 + i * 2); }); m.position.y = y0 + 0.045 * Math.sin(t * 1.0 + 1); m.rotation.z = 0.012 * Math.sin(t * 0.9); if (go && q < 1) { q = Math.min(1, q + dt / (go > 0 ? HV.sail : 16)); if (go > 0) put(A, B, q); else put(A, C, q); } if (go > 0 && q > 0.90 && down < 3) { down = Math.min(3, down + dt * 1.8); sails(Math.round(down)); } } };
   };
+
+  (RT.KITS = RT.KITS || {}).den = { tower: (g, at, M) => { const D = F.places[0]; at(g, D.x, D.z - 1.75, 0, G => RT.hvTower(G, M)); }, camp: RT.hvCamp, more: RT.hvSea };
 
   // the captives in the pen: in rags, without arms; each company that joins is one man less behind the bars; free, they cheer
   const RAG = [0x8a7a62, 0x6e6a60, 0x7c6652], POOR = cap({}, [{ hair: 'loose', beard: 'short', scarf: 0, straps: 0, sash: 0 }, { hat: 'band', scarf: 0, straps: 0, sash: 0 }, { hair: 'wild', beard: 'goatee', scarf: 0, straps: 0, sash: 0 }]), more = G0.more;

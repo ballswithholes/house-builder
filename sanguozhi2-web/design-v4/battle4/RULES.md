@@ -299,3 +299,16 @@ A landing on an island: beach and ships on the left, the den before the cliff on
 182. Moored ships have their sails down, and a ship that lands lowers them; nothing tall may hide a place that is fought for.
 183. Lists at the edge of the screen (duels) start below the strength bars at every window size.
 184. What looks solid is solid. The bars of the pen were only a picture and men walked through them (`B.pen`); and who is set free comes out of the gate (`place.door`), not out of the middle of the ring.
+
+## The bandit stronghold (`lair.js`, `lairfx.js`, `../../js/growth-lair.js`)
+
+A stockade on a terrace of rock at the end of a valley: the log pile on a spur over the road, the yard with the stolen goods at the lower way, two thickets, three ramps up.
+
+185. **A danger is shown on the ground before it strikes.** The road the logs will take glows for as long as the man with the axe needs (`LR.first` seconds after somebody came onto it), then the trunks roll. Run through between two volleys, go round, or take the pile, and it is over. *Check:* the check prints men lost to the logs: one to five companies' men in a battle, never the reason for a defeat.
+186. **Whoever lies in wait gives himself away to those who look.** Birds circle over the thicket while somebody hides in it and fly up when he comes out. There is no message.
+187. **Those who lie in wait stay there.** The rule "outnumbered, so the ambush is given up" holds in the field, where both sides may choose; bandits before a stronger army left their thicket in the first second. `A.sit` keeps them until the goods are touched or time is up.
+188. **Give the enemy a wish and the player can use it.** The bandits come down for their loot. Take the yard first and you fight them below, without ramps and palisade; storm the hall at once and you fight uphill but may catch the chief alone.
+189. **The living are worth something.** When the chief falls the rest give up, and a quarter of those still alive join the winner (`Lair.JOIN`). So the best battle is the short one, not the one that kills everybody.
+190. **What is drawn sorted by distance needs an order.** The ground is drawn in the same pass as glass and mist. Birds, ribbons and marks without a `renderOrder` of their own were painted over from some places of the camera and not from others. *Check:* look at every such thing from three sides.
+191. **The last file wins.** `real.js` is loaded last and sets `RT.leave`; what `haven.js` had wrapped around it was gone, and the reward for freed captives never arrived. A ground adds its own words with `RT.more(S)`. *Check:* `node tests/lair.js 7`.
+192. **A weak enemy is few, not only feeble.** Three captains of the lowest level still beat two generals of a young realm half of the time, because captains bind captains. The weakest lair has two. *Check:* `node check/lair.js 14 0 1`.

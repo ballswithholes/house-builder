@@ -68,5 +68,8 @@
   // 海寇的岛：图上那一处的草木、干湿与雪
   async function haven(v, n) { const L = await region(), C = clime(L, v.x, v.y, 1, season()); return { k: 'haven', n, seed: 1 + hash(Math.round(v.x * 4), Math.round(v.y * 4)) % 9973, trees: C.trees, dry: C.dry, snow: C.snow, wet: C.cold < 0.37 && C.dry < 0.24 ? 1 : 0, kind: 'haven' }; }
 
-  SG.BattleGround = { field, outside, haven, read, road, clime, SAY, region };
+  // 匪寨：城外那座山的草木、干湿与雪；同一座城总是同一座山
+  async function lair(c, n) { const L = await region(), p = SG.mapPos(c), C = clime(L, p.x, p.y, 5, season()); return { k: 'lair', n, seed: 1 + hash(Math.round(p.x * 4), Math.round(p.y * 4), 31) % 9973, trees: C.trees, dry: C.dry, snow: C.snow, wet: C.cold < 0.37 && C.dry < 0.24 ? 1 : 0, kind: 'lair' }; }
+
+  SG.BattleGround = { field, outside, haven, lair, read, road, clime, SAY, region };
 })();
