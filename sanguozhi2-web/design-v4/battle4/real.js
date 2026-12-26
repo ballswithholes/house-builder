@@ -18,8 +18,8 @@
   // ================================================================ the armies of the letter ==
   const BIG = RT.BIG.bal, SMALL = { gate: RT.BAL.gate, weak: RT.BAL.weak, home: RT.BAL.home, bow: RT.BAL.bow, tower: RT.BAL.tower, shelter: 1 };
   // measured with letters of mixed armies (check/real.js), so that the city stands about seven times in ten at equal strength whatever the size: [generals a side, more at home]
-  const EVEN = [[1, 0.62], [2, 0.72], [3, 1.02], [4, 1.06], [5, 1.11], [7, 1.21], [12, 1.15], [19, 1.01]]; RT.HOME = n => { let i = 0; while (i < EVEN.length - 2 && n > EVEN[i + 1][0]) i++; const [a, b] = [EVEN[i], EVEN[i + 1]]; return mix(a[1], b[1], cl((n - a[0]) / (b[0] - a[0]), 0, 1)); };
-  RT.GARRISON = 0;
+  const EVEN = [[1, 0.60], [2, 0.74], [3, 1.09], [4, 1.12], [5, 1.17], [7, 1.27], [12, 1.21], [19, 1.03]]; RT.HOME = n => { let i = 0; while (i < EVEN.length - 2 && n > EVEN[i + 1][0]) i++; const [a, b] = [EVEN[i], EVEN[i + 1]]; return mix(a[1], b[1], cl((n - a[0]) / (b[0] - a[0]), 0, 1)); };
+  RT.GARRISON = 0.17;
   RT.enter = Q => {
     const men = RT.MEN = Q.men || 500, all = Q.gens, count = g => cl(ceil(g.troops / men - 0.02), 1, 10), A = [0, 1].map(s => all.filter(g => g.side === s && !g.late)), N = A.map(L => L.reduce((a, g) => a + count(g), 0)), top = max(A[0].length, A[1].length), field = Q.scene === 'field';
     RT.WAR = RT.WAR || {}; RT.both = 1; RT.book = {}; RT.level = LV.start; RT.big = top > 9 ? 1 : 0; const byId = RT.byId = {};
@@ -28,7 +28,7 @@
     const t = cl((((A[0].length + A[1].length) / 2) - 6) / 13, 0, 1), few = cl(0.30 + 0.70 * N[0] / mix(50, 200, t), 0.30, 1.1), d = Q.city && Q.city.def >= 0 ? Q.city.def : 50, wall = cl(0.62 + d / 130, 0.70, 1.55), B = {}; for (const k in SMALL) B[k] = mix(SMALL[k], BIG[k], t); B.gate *= few * wall; B.weak *= few * wall; B.home *= cl(0.955 + d / 1100, 0.97, 1.09) * RT.HOME((A[0].length + A[1].length) / 2);
     // walls, towers and gates have no gear of their own: a garrison that is armed better also serves them better, or well-armed sieges would fall to the attackers
     const arms = A[1].reduce((a, g) => a + (g.st && RT.SHEET ? min(300, RT.SHEET.points(g.st)) : 0), 0) / max(1, A[1].length) / 100; B.home *= 1 + RT.GARRISON * arms;
-    const tiny = field ? 1 : cl(((A[0].length + A[1].length) / 2 - 1) / 3, 0, 1); B.bow *= mix(0.55, 1, tiny); B.tower *= mix(0.6, 1, tiny); B.gate *= mix(0.55, 1, tiny); B.weak *= mix(0.55, 1, tiny); B.stone = 1.5 * mix(0.25, 1, tiny); B.oil = 95 * mix(0.25, 1, tiny);   // two dozen men cannot run through the arrows, stones and pots of a whole wall
+    const tiny = field ? 1 : cl(((A[0].length + A[1].length) / 2 - 1) / 3, 0, 1); B.bow *= mix(0.55, 1, tiny); B.tower *= mix(0.6, 1, tiny); B.gate *= mix(0.55, 1, tiny); B.weak *= mix(0.55, 1, tiny); B.stone = 1.5 * mix(0.25, 1, tiny); B.oil = 95 * mix(0.25, 1, tiny); for (const k of ['bow', 'tower', 'stone', 'oil', 'gate', 'weak']) B[k] *= 1 + RT.GARRISON * arms;   // two dozen men cannot run through the arrows, stones and pots of a whole wall
     // nobody storms a wall on horseback: if hardly anyone came on foot, riders get off (then archers take up spears) until two in five can carry a ram and a ladder
     if (!field) { const walk = g => g.troop !== 'bow' && g.troop !== 'horse', need = max(1, round(A[0].length * 0.4)); for (const k of ['horse', 'bow']) for (const g of A[0].slice().reverse()) if (A[0].filter(walk).length < need && g.troop === k) g.troop = 'spear'; }
     const side = [A[0].slice(), A[1].slice()], T = g => g.troop, foot = g => T(g) !== 'bow' && T(g) !== 'horse', cut = (L, n) => { const o = []; for (let i = 0; i < L.length; i += n) o.push(L.slice(i, i + n)); return o; };

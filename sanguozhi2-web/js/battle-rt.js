@@ -28,7 +28,7 @@
   // 装备另行带去（gear），这里不算它
   const bare = f => { const I = SG.Items, e = I && I.enabled; if (!I) return f(); I.enabled = false; try { return f(); } finally { I.enabled = e; } };
   const gear = x => { try { return SG.Gear.sheet(x) || undefined; } catch (e) { return undefined; } };   // 身上各项合计（攻击 +12 …），规则在 design-v4/battle4/gear.js
-  const kit = x => { try { const L = SG.Gear.equipped(x).slice().sort((a, b) => TIER.indexOf(b.item.rarity) - TIER.indexOf(a.item.rarity)), it = L.length && L[0].item; return it && SG.ItemArt && SG.ItemArt.url ? SG.ItemArt.url(it.base || it.id) : ''; } catch (e) { return ''; } }, TIER = ['common', 'uncommon', 'rare', 'epic', 'legendary'];   // 他最好的一件的图
+  const kit = x => { try { return SG.Gear.equipped(x).length && SG.ItemArt && SG.ItemArt.url ? SG.ItemArt.url('han_zhajia') : ''; } catch (e) { return ''; } };   // 一身装备合计的图：总是同一件铁甲，不与他的名品相混
   const might = (x, host, siege) => bare(() => might0(x, host, siege));
   function might0(x, host, siege) {
     const o = { k: 1, a: 1, d: 1 }; let q = (0.55 + (x.war || 0) / 220) * (0.7 + (x.training || 0) / 330) / 0.80;

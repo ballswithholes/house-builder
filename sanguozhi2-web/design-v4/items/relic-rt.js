@@ -81,4 +81,4 @@ const run = () => {
   if (bad.length) throw new Error(bad.join('\n')); return { out, OUT, n, E };
 };
 module.exports = { N, T, ACT, run, data, P };
-if (require.main === module) { const r = run(); fs.writeFileSync(P, JSON.stringify(data, null, 1)); fs.writeFileSync(r.OUT, JSON.stringify(r.out, null, 0).replace(/","/g, '",\n"').replace(/^\{/, '{\n').replace(/\}$/, '\n}\n')); console.log(r.n + ' descriptions, ' + data.items.filter(x => x.ability && x.ability.rt).length + ' pieces with powers in real time'); }
+if (require.main === module) { const r = run(); fs.writeFileSync(P, JSON.stringify(data, null, 1) + "\n"); fs.writeFileSync(r.OUT, JSON.stringify(r.out, null, 0).replace(/","/g, '",\n"').replace(/^\{/, '{\n').replace(/\}$/, '\n}\n')); console.log(r.n + ' descriptions, ' + data.items.filter(x => x.ability && x.ability.rt).length + ' pieces with powers in real time'); }
