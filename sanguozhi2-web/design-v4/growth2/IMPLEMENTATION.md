@@ -1290,3 +1290,33 @@ Item effects that were marked "not yet effective" are now wired: escape, decoy, 
 - The character screen shows Health as sixth ring and, on the gear tab, the whole "In battle" table, which changes while a piece is hovered.
 - The smithy makes rank I pieces only; ranks II, III and the powers belong to named pieces.
 - After changing a number: `node design-v4/items/balance.js && node tools/gen-items.js && node tools/battle-page.js && node tools/i18n-build.js`.
+
+### Sea trade (after step 14)
+A ship is another way for a caravan to travel: the same merchants, the same number of caravans, the same books. Rules `js/growth-sea.js` (`SG.Sea` = `SG.Trade.sea`, all numbers in `Sea.Z`), screen `js/growth-sea-ui.js`, ships and havens on the map `js/growth-sea-map.js`, tests `tests/sea.js`.
+
+**What was there before.** A sea leg (`way` 2) was one more kind of step on the way of a land caravan, open with a Harbor of the third caravan slot, with a load, a price and a risk like on land. There was no ship and no danger at sea. These legs are gone from `Trade.reach`; only short ferries (`FERRY`, 27 map units) stay part of the roads, so that islands are not cut off.
+
+**Routes**
+- `js/growth-sea-data.js` is made by `python3 -I tools/sea-routes.py` from the water of the painted maps and `data/sea.json` (which city is a harbour, where a haven lies). China map: 10 ports, 5 havens; world map: 80 ports, 16 havens. `Sea.route(a, b)` is the shortest way over all legs. Run the tool again after the coast, a city or a harbour on the map moves; `tests/sea.js` checks every route against `tests/sea-mask.json`, the water written by the same tool.
+- The China map has five **overseas ports** which are no cities of the game (Panyu, Jiaozhi, Yizhou, Lelang, Ito). They have ids from 1000, no owner and no buildings and can only be traded with. Whoever reads a city id out of a caravan must use `Trade.at(id)`, not `G.cities[id]`.
+- Price: 15 map units of sea count as one step of road for the distance bonus. Rulers on the way neither stop nor tax a ship; the goal has to let it in.
+
+**Ships and guard**
+| | Load | Speed a month | Cost | Odds of an attack | Harbor |
+|---|---|---|---|---|---|
+| Swift Ship | ×1.1 | 135 | 50 | ×0.5 | level 1 |
+| Great Ship | ×2 | 100 | 110 | ×1 | level 2 |
+
+Nobody, marines (gold) or an officer who sails along (Might 55 or more, away until the ship is home). Marines take the odds of an attack to 55 %, an officer to 45 %. Each harbour level also gives 6 % off the odds and more load.
+
+**Pirates**
+- A haven has a strength of 1 to 5. It grows on its own, slower the larger it is (`slow`), and by everything it takes. Bound to a region where piracy is recorded; the source is on its card. A person is named only if the histories name them, and only until the year they were beaten.
+- Chance on one way past a haven: (5 % + 5.5 % × strength) × ship × guard × harbour, less if the route only cuts its waters. It is fixed at departure (`v.by`) and rolled exactly like that (`Sea.strike`); what the panel shows is the round trip.
+- Attack: *Fight* (win: loot 60 + 40 × level; lose: the whole cargo), *Drop cargo* (Swift Ship −35 %, Great Ship −55 %), *Pay them off* (20 % of the cargo's value + 5 % per level). Odds of a fight by level 1 to 5: nobody 36 to 12 %, marines 61 to 37 %, officer of Might 75: 62 to 38 %, Might 90: 72 to 48 %; a Great Ship adds 8 points. The best answer by expected value has the star. Computer rulers take it at once, the player is asked (`Sea.waiting`, `SeaUI.raids`, waits like an event card).
+- Against a haven, the same three words as for lairs on land: guard, *attack* (harbour of level 2 in reach, 2000 + 2000 × level troops, settled at once like a lair; 30 months of calm, loot, renown, thanks from the neighbours on that coast), *tribute* (12 months, only for the own ships; feeds the haven). Clearing land lairs opens no battle, so this does not either.
+
+**Adviser.** `Trade.advise` compares land and sea by expected gold per officer-month, risk included. A voyage below the minimum profit is never proposed; one with an expected loss is red and says so.
+
+**Computer rulers** send ships through the same `Trade.advise`, value a Harbor higher in a harbour city, and clear a haven in reach with a small chance each month which grows with its strength, if the troops are there (end of `js/growth-sea.js`). They pay no tribute in advance.
+
+**Saved games**: `growth.sea` is made on first use from the seed of the game; caravans on their way stay land caravans.

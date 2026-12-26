@@ -16696,7 +16696,7 @@
 ["{0}的海寇声势更大了。",
 "The pirates of {0} grow stronger."],
 ["{0} 个月不动我方的船",
-"Our ships are safe for {0} months"],
+"Safe for {0} months"],
 ["{0}原四计按智力自带",
 "{0} The original four tactics come with Intellect"],
 ["{0}市中来了一位胡商",
