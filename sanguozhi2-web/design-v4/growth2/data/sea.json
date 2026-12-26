@@ -1,0 +1,34 @@
+{
+  "straits": [[-435, 93.4], [-379.4, 203.6], [-324, 119.8], [-315.6, 123], [-285.6, 146.6], [-305, 153], [-242.6, 60.4], [244.2, 96], [-401, 186.4]],
+  "classic": {
+    "map": "china",
+    "ports": ["beihai", "guangling", "jianye", "wu", "kuaiji", "panyu", "jiaozhi", "taiwan", "lelang", "ito"],
+    "overseas": ["panyu", "jiaozhi", "taiwan", "lelang", "ito"],
+    "havens": ["donglai", "yuzhou", "yongdong", "zhanghai", "haixia"]
+  },
+  "world": {
+    "map": "world",
+    "ports": "*",
+    "river": ["guangling", "jianye", "xiangping", "londinium", "roma", "burdigala", "colonia"],
+    "overseas": [],
+    "havens": "*"
+  },
+  "havens": {
+    "donglai": { "at": [120.75, 38.05], "look": "east" },
+    "yuzhou": { "at": [119.9, 34.75], "look": "east" },
+    "yongdong": { "at": [122.5, 30.0], "look": "east" },
+    "zhanghai": { "at": [111.6, 19.6], "look": "south" },
+    "haixia": { "at": [129.0, 33.7], "look": "east" },
+    "yilou": { "at": [131.8, 42.6], "look": "north" },
+    "lestai": { "at": [102.3, 11.6], "look": "south" },
+    "malacca": { "at": [103.6, 0.9], "look": "south" },
+    "nitrias": { "at": [74.3, 13.0], "look": "south" },
+    "hormuz": { "at": [56.3, 26.6], "look": "south" },
+    "arabia": { "at": [39.0, 20.4], "look": "south" },
+    "coracesium": { "at": [31.9, 36.3], "look": "med" },
+    "crete": { "at": [23.4, 35.4], "look": "med" },
+    "kamara": { "at": [39.3, 43.4], "look": "north" },
+    "rif": { "at": [-4.0, 35.5], "look": "med" },
+    "chauci": { "at": [7.6, 53.9], "look": "north" }
+  }
+}
