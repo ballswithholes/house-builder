@@ -236,9 +236,27 @@ button.gr-went { border: 0; background: none; color: inherit; cursor: pointer; p
 .gr-sm-fire { filter: drop-shadow(0 0 26px rgba(255, 128, 34, .85)); animation: gr-sm-glow 1.8s ease-in-out infinite alternate; } @keyframes gr-sm-glow { from { filter: drop-shadow(0 0 14px rgba(255, 110, 24, .6)) brightness(.92); } to { filter: drop-shadow(0 0 34px rgba(255, 160, 60, .95)) brightness(1.12); } }
 .gr-sm-bar { width: 20rem; height: .7rem; border-radius: 99px; background: rgba(0, 0, 0, .55); overflow: hidden; } .gr-sm-bar u { display: block; height: 100%; background: linear-gradient(90deg, #a3370f, #ffb24a); }
 .gr-nd-it { display: inline-block; vertical-align: middle; margin-right: .5rem; }
-@media (max-width: 900px) { .gr-sm { grid-template-columns: minmax(0, 1fr); overflow: auto; } .gr-sm-s { flex-direction: row; } .gr-sm-c { padding: .5rem .3rem; } .gr-sm-p { height: 5.4rem; } }
+@media (max-width: 900px) { .gr-sm { grid-template-columns: minmax(0, 1fr); overflow: auto; } .gr-sm-s { flex-direction: row; } .gr-sm-c { padding: .5rem .3rem; } .gr-sm-p { height: auto; min-height: 5.4rem; } .gr-sm-cs { gap: .4rem; } .gr-sm-c .gr-sm-st span { white-space: normal; text-align: center; } .gr-sm-st, .gr-sm-t { font-size: .95rem; } }
 @media (prefers-reduced-motion: reduce) { .gr-sm-fire, .gr-sm-c { animation: none; } }
 /* ---------- 事件卡的小签 ---------- */
 .sg-eng-chip.is-gr { display: inline-flex; align-items: center; gap: .25rem; font-size: 1.05rem; padding: .1rem .55rem .1rem .3rem; } .sg-eng-chip.is-gr b { font: 400 1.1rem/1 var(--f-item); } .sg-eng-res-stamp .is-word { font-size: 1.12rem; letter-spacing: 0; } .sg-eng-arr { font-style: normal; opacity: .6; align-self: center; }
 /* ---------- 图说（操作说明） ---------- */
 .sg-help-t { display: grid; grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr)); gap: .55rem; margin: .6rem 0 .8rem; } .sg-help-t > div { display: flex; align-items: center; gap: .7rem; padding: .45rem .7rem; border-radius: 14px; background: rgba(6, 30, 33, .55); } .sg-help-t i { flex: none; width: 58px; height: 58px; } .sg-help-t span { display: flex; flex-direction: column; gap: .1rem; } .sg-help-t b { font: 400 1.2rem/1.1 var(--f-title); color: #ffe6ad; } .sg-help-t small { font: 400 1.03rem/1.25 var(--f-item); opacity: .92; }
+/* ---------- 窄屏 ---------- */
+@media (max-width: 900px) {
+  .gr-page.is-trade[class] .gr-body { grid-template-columns: minmax(0, 1fr); overflow: hidden auto; } .is-trade .gr-tm { order: -1; } .is-trade .gr-tm-m { flex: none; height: min(62vw, 24rem); min-height: 15rem; } .is-trade .gr-tl, .is-trade .gr-tr { overflow: visible; padding-right: 0; }
+  .gr-page[class] .gr-body, .gr-sm { grid-auto-rows: max-content; grid-template-rows: none; align-content: start; } .gr-page.is-trade .gr-tm, .gr-page.is-trade .gr-tl, .gr-page.is-trade .gr-tr, .gr-sm > * { min-height: max-content; }
+  .is-council .gr-left { flex: none; overflow: visible; } .gr-co-ring { flex: none; height: min(100vw, 34rem); min-height: 0; }
+}
+@media (max-width: 620px) { .gr-co-r, .gr-co-me { zoom: .7; } .gr-tm-h { flex-wrap: wrap; gap: .3rem .8rem; } }
+@media (max-width: 620px) { .gr-near { position: static !important; transform: none !important; margin-top: 1.4rem; } }
+/* ---------- 全境一览 ---------- */
+.gr-city.is-all { margin-inline-end: .5rem; }
+.gr-realm { flex: 1; min-height: 0; overflow: hidden auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); grid-auto-rows: max-content; gap: .9rem; padding: .5rem .5rem 1.2rem; }
+.gr-rc { border: 0; border-radius: 20px; padding: .5rem .7rem .8rem; display: flex; flex-direction: column; align-items: center; gap: .3rem; color: #f3e8cc; cursor: pointer; background: linear-gradient(180deg, rgba(24, 66, 62, .85), rgba(7, 28, 31, .92)); transition: translate .2s, box-shadow .2s; animation: gr-sm-in .35s calc(min(var(--i), 14) * 35ms) both; }
+.gr-rc:hover, .gr-rc:focus-visible { translate: 0 -5px; box-shadow: 0 12px 26px rgba(0, 0, 0, .45), 0 0 22px rgba(120, 220, 170, .28); } .gr-rc.is-hot { background: linear-gradient(180deg, rgba(110, 40, 26, .85), rgba(30, 14, 16, .92)); }
+.gr-rc-p { position: relative; width: 9.6rem; height: 8rem; display: block; } .gr-rc-p canvas { position: absolute; left: 50%; top: 50%; width: 9.4rem; height: 9.4rem; transform: translate(-50%, -52%); opacity: 0; transition: opacity .4s, scale .3s; } .gr-rc-p canvas.is-in { opacity: 1; } .gr-rc:hover canvas { scale: 1.06; }
+.gr-rc-p > i { position: absolute; font-style: normal; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .7)); } .gr-rc-c { left: -.3rem; top: 0; } .gr-rc-w { right: -.3rem; top: 0; animation: gr-co-bob 2.6s ease-in-out infinite; } .gr-rc-g { left: -.3rem; bottom: -.2rem; }
+.gr-rc > b { font: 400 1.4rem/1.1 var(--f-title); color: #fff0c6; } .gr-rc > small { font: 400 1.04rem/1.15 var(--f-item); opacity: .88; min-height: 1.2rem; text-align: center; } .gr-rc-s { display: flex; align-items: center; gap: .4rem; font: 700 1.05rem/1 var(--f-item); } .gr-rc-s em { font-style: normal; } .gr-rc-s u { display: block; width: 5.2rem; height: .42rem; border-radius: 9px; background: rgba(0, 0, 0, .45); overflow: hidden; } .gr-rc-s u i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, #4fbf8c, #a6f0c4); }
+@media (max-width: 620px) { .gr-realm { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; padding: .3rem .1rem 1rem; } .gr-rc-p { width: 8rem; } }
+@media (prefers-reduced-motion: reduce) { .gr-rc, .gr-rc-w { animation: none; } }

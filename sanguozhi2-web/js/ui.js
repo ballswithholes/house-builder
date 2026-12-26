@@ -1799,6 +1799,7 @@
         const prev = cur;
         cur = id;
         for (const [k, b] of btns) { const on = k === id; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; }
+        requestAnimationFrame(() => { const b = btns.get(cur); if (b && bar.scrollWidth > bar.clientWidth + 2) bar.scrollLeft = b.offsetLeft - bar.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2; });   // 窄屏：当前这一签总看得见
         if (!quiet && prev !== id) { uiSfx('ui-tab'); if (onChange) onChange(id, prev); }
       },
       setBadge(id, v) { const b = btns.get(id); if (b) UI.badge(b, v); },

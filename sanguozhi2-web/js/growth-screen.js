@@ -44,16 +44,31 @@
   function draw() {
     const t = Screen.tabs.find(x => x.id === S.tab) || Screen.tabs[0], page = S.win.page, keep = {}; for (const e of page.querySelectorAll('[data-keep]')) keep[e.dataset.keep] = [e.scrollTop, e.scrollLeft];
     head(); page.textContent = ''; page.className = 'sg-page has-tabs gr-page is-' + t.id; if (t.cities && mine().length > 1) cityBar(page);
-    try { t.draw(el('div', 'gr-body', null, page), S); } catch (e) { console.error(e); el('div', 'gr-empty', '这一页读不出来。', page); }
+    if (S.realm && (t.id !== 'city' || mine().length < 4)) S.realm = 0;
+    try { if (S.realm) realm(el('div', 'gr-realm', null, page)); else t.draw(el('div', 'gr-body', null, page), S); } catch (e) { console.error(e); el('div', 'gr-empty', '这一页读不出来。', page); }
     for (const e of page.querySelectorAll('[data-keep]')) if (keep[e.dataset.keep]) { e.scrollTop = keep[e.dataset.keep][0]; e.scrollLeft = keep[e.dataset.keep][1]; }
   }
   function cityBar(page) {
     const bar = el('div', 'gr-cities', null, page); bar.dataset.keep = 'cities'; bar.setAttribute('role', 'tablist');
+    if (S.tab === 'city' && mine().length > 3) { const a = el('button', 'gr-city is-all' + (S.realm ? ' is-on' : ''), ic('city', 28) + '<b>全境</b>', bar); a.type = 'button'; a.setAttribute('aria-pressed', S.realm ? 'true' : 'false'); a.addEventListener('click', () => { S.realm = S.realm ? 0 : 1; sfx('ui-tab', .7); draw(); }); }
     for (const c of mine()) {
-      const free = c.gr.site || !SG.GrowthAI ? 0 : SG.GrowthAI.star(c) ? 1 : 0, b = el('button', 'gr-city' + (c.id === S.city ? ' is-on' : ''), (c.gr.call ? ic('gr.' + c.gr.call, 30) : ic('city', 28)) + '<b>' + esc(c.name) + '</b>' + (c.gr.site ? '<i class="gr-dot is-work"></i>' : free ? '<i class="gr-dot"></i>' : ''), bar);
-      b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', c.id === S.city ? 'true' : 'false'); b.addEventListener('click', () => { S.city = c.id; S.build = S.call = null; S.gen = -1; sfx('ui-tab', .7); draw(); });
+      const free = c.gr.site || !SG.GrowthAI ? 0 : SG.GrowthAI.star(c) ? 1 : 0, b = el('button', 'gr-city' + (c.id === S.city && !S.realm ? ' is-on' : ''), (c.gr.call ? ic('gr.' + c.gr.call, 30) : ic('city', 28)) + '<b>' + esc(c.name) + '</b>' + (c.gr.site ? '<i class="gr-dot is-work"></i>' : free ? '<i class="gr-dot"></i>' : ''), bar);
+      b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', c.id === S.city ? 'true' : 'false'); b.addEventListener('click', () => { S.city = c.id; S.realm = 0; S.build = S.call = null; S.gen = -1; sfx('ui-tab', .7); draw(); });
       if (c.id === S.city) requestAnimationFrame(() => { if (b.isConnected && (b.offsetLeft < bar.scrollLeft || b.offsetLeft + b.offsetWidth > bar.scrollLeft + bar.clientWidth)) bar.scrollLeft = b.offsetLeft - bar.clientWidth / 2; });
     }
+  }
+  // 全境一览（第四座城起）：一城一张画，只挂一件最要紧的事
+  function worry(c, T) {
+    const t = T.find(x => x.c === c); if (t) return ['attack', `${G().factions[t.f].name}将攻${c.name}`, 1];
+    if (c.governor < 0) return ['gr.gov', '没有太守']; if (c.order < 55) return ['loyalty', '民心不稳'];
+    if (!c.gr.call) return ['gr.star', '尚未定位']; if (!c.gr.site && SG.GrowthAI && SG.GrowthAI.star(c)) return ['gr.eng', '可以动工']; return null;
+  }
+  function realm(box) {
+    box.dataset.keep = 'realm'; const g = G(), T = Gr.threats ? Gr.threats() : [], l = mine().map(c => ({ c, w: worry(c, T) })).sort((a, b) => (b.w ? b.w[2] ? 2 : 1 : 0) - (a.w ? a.w[2] ? 2 : 1 : 0));
+    l.forEach(({ c, w }, i) => {
+      const s = c.gr.site, gov = c.governor >= 0 ? g.generals[c.governor] : null, b = el('button', 'gr-rc' + (w && w[2] ? ' is-hot' : ''), '<span class="gr-rc-p"><canvas width="220" height="220"></canvas>' + (c.gr.call ? '<i class="gr-rc-c">' + ic('gr.' + c.gr.call, 46) + '</i>' : '') + (w ? '<i class="gr-rc-w">' + ic(w[0], 40) + '</i>' : '') + (gov ? '<i class="gr-rc-g">' + face(gov, 46, { round: true }) + '</i>' : '') + '</span><b>' + esc(c.name) + '</b><small>' + (w ? w[1] : c.gr.call ? callName(c.gr.call) : '') + '</small><span class="gr-rc-s">' + (s ? ic('gr.' + s.b, 28) + '<u><i style="width:' + Math.round(100 * Math.max(.04, 1 - s.left / Math.max(1, s.all))) + '%"></i></u><em class="sg-num">' + Gr.siteMonths(c, s.left) + '</em>' : ic('generals', 26) + '<em class="sg-num">' + n0(g.troopsIn(c)) + '</em>') + '</span>', box);
+      b.type = 'button'; b.style.setProperty('--i', i); cityPic(b.querySelector('canvas'), c); b.addEventListener('click', () => { S.city = c.id; S.realm = 0; S.build = s ? s.b : null; S.call = null; sfx('ui-press-paper', .7); draw(); });
+    });
   }
   const cityPic = (cv, c) => { if (SG.PaintMap && SG.PaintMap.pics) SG.PaintMap.pics([c.id]).then(P => { const s = P.get(c.id); if (s && cv.isConnected) { cv.getContext('2d').drawImage(s, 0, 0, cv.width, cv.height); cv.classList.add('is-in'); } }).catch(() => {}); };
 

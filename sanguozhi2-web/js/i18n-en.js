@@ -1,7 +1,7 @@
 'use strict';
 /* ==========================================================================
    js/i18n-en.js — 生成文件，请勿手改（node tools/i18n-build.js；源文件在 i18n/en/，说明见 i18n/GLOSSARY.md）
-   英文界面的词典：15612 条整句、1741 个模板、1544 个名字。由 js/i18n.js 使用。
+   英文界面的词典：15615 条整句、1741 个模板、1544 个名字。由 js/i18n.js 使用。
    ========================================================================== */
 (function () {
   const W = typeof window !== 'undefined' ? window : globalThis;
@@ -15151,6 +15151,9 @@
 "没有可运的，或对方仓库已满":"Nothing to move, or the other store is full",
 "两城不相连":"The cities are not linked",
 "本月已没有空闲的武将——点「结束本月」进入下个月。":"No officer is free this month: press End Month to go on.",
+"全境":"All cities",
+"民心不稳":"People unhappy",
+"可以动工":"Ready to build",
 "布帛":"Cloth",
 "酒食":"Food and drink",
 "金铁":"Metal",
