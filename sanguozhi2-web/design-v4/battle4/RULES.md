@@ -295,3 +295,6 @@ A landing on an island: beach and ships on the left, the den before the cliff on
 178. **Water needs depth where nothing lies under it.** The sky is drawn last and paints over everything that leaves no depth. Over open sea without ground the water showed a hard slanting edge. *Check:* a picture from low over the beach towards the sea.
 179. **Men behind bars must be seen.** The first pen had a roof and nobody understood it. Bars, one small shelter, and people who raise their arms when the gate opens.
 180. **Fighting it yourself has to pay, and leaving it must stay possible.** The same panel offers both: your own battle brings half as much loot again, battle experience and most of the wounded (`BattleRT.HOME`); leaving it to the officers always succeeds, costs more men than before (`Sea.Z.lossMe`), and needs the full number of men.
+181. A steep rock is never a bump in the ground: the height picture is too coarse and makes cones of it. Rocks in the sea are bodies of their own (`RT.stacks`), with beds, clefts and a turf cap, inside the mesh of the ground, over a shoal just below the water.
+182. Moored ships have their sails down, and a ship that lands lowers them; nothing tall may hide a place that is fought for.
+183. Lists at the edge of the screen (duels) start below the strength bars at every window size.
