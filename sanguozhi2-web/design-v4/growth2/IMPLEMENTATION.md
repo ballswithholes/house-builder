@@ -1216,3 +1216,44 @@ After steps 1–5 there is already a better game; if time runs short, stop after
 ## 17. Where the simulation is simpler than the game
 
 One pot of timber and ore per realm and one kind of equipment (1 timber + 1 ore per 100 men) · battles are one formula, `army.tactics` stands for skill in battle · favours are one number, not per ruler · no local gifts, common goods, seasons, stealing, embargo, event cards, gear items, careers beyond +2 % per level · boons are always a lasting yield · rumours only tell of cravings, no leads · technique rules are average numbers · rivals see the same prices but no rumours · Easy and Hard not simulated · the player's bots follow one style and change road only when stuck. `trial.spokes`, `trade.hold`, `rival.eager`, `rival.turn`, `army.tactics`, the later values of `trial.prep` describe bots, not rules.
+
+---
+
+## 18. As built: what differs from this document
+
+The game follows this document except for the points below. Where they disagree, the game (and `js/growth-data.js`) is right. Checks: `node tests/growth.js` (`--long` for ten-year statistics), `node tests/growth-styles.js` (whole campaigns).
+
+**Materials and costs (steps 1–2)**
+- Goods move between linked own cities within the month, for 0.15 gold × roads × units (animals count five). There is no "in transit" state.
+- Militia of 500 per houses level is not in the game. Recruiting does not use up the general's month.
+- `army.banners` is not used. `N.army.war` is 0.105 / 0.021.
+
+**Posts (step 3)**
+- Reassigning takes effect at once. Civil officers are refilled only to 35 % of their troops.
+- There is no question at the end of the month any more.
+- The *drill master* is a seventh post added in step 12: he trains the garrison, hunts lairs and holds the yearly Grand Review (from October, two generals are enough).
+
+**Trade (steps 5–6)**
+- A rumour is checked at once for 40 gold. Goods that come home wait one month for *Sell* or *Store*, then sell themselves. `rumour.lead` is 0.3.
+
+**Orders (step 8)**
+- No "study list", no dragging into order, no stop icon per order.
+
+**Techniques (step 9)**
+- One uniform bonus per school and one rule per technique; no separate effect numbers. Computer rulers do not use *Set the question*.
+
+**Diplomacy (step 10)**
+- No embargo favour. One treaty proposal a month per realm. Hired men are limited by the general's troop maximum. A refuge host lends up to 3,000 men and brings a truce with the attacker. A war wish lasts three months.
+
+**Roads (step 11)**
+- No separate list of undertakings: the thirteen great building projects of the game count (½ each, a wonder 1). No extra mishaps, because the event cards already bring floods and plagues.
+- Trial tests *siege* and *roads* are decided by formula. Boons that last are worth +5 %, those at once +2 %.
+- The road of arms never closes. The player's own cities never leave by joining somebody else. A join offer waits three months, then nine months' pause. Raids come at most every six months and never in the first six.
+- The league is asked for in the Council: a pact, relations of 60, prestige of 220, at most four members.
+
+**Levels and gear (step 12)**
+- One level for war and peace, shared with the battles (20 levels, four skills, evolved ultimate). There are no separate civil careers with picks.
+- A made piece is an uncommon design of the catalogue × grade (Fine, Tempered, Masterwork, Celestial) + one trait. Pieces with a name from legend cannot be made, and made pieces carry no ability.
+
+**Events (step 13)**
+- The 22 cards are for the player only. They use the existing event window: at most one random card a month, the same card not within three years, none during the Year of Trial. Amounts grow with the square root of the number of cities, up to four times.

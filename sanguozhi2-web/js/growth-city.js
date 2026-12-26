@@ -243,7 +243,7 @@
   };
   // 预计每月净收入（税 + 税外 − 俸禄）
   Gr.income = function (f) { const g = G(), cs = g.citiesOf(f); return Math.round(sum(cs, c => SG.Econ.cityGold(c).gold) + Gr.realm(f).total - N.tax.salary * g.generalsOf(f).length - 15 * cs.filter(governor).length); };
-  Gr.chest = f => sum(G().citiesOf(f), c => N.tax.chest[0] + N.tax.chest[1] * Gr.level(c, 'market')) + (Gr.fac(f).save || 0);
+  Gr.chest = f => { const cs = G().citiesOf(f); return Math.max(Math.round(sum(cs, c => N.tax.chest[0] + N.tax.chest[1] * Gr.level(c, 'market')) * Math.pow(Math.max(1, cs.length), N.tax.chest[2] - 1) / 100) * 100, Gr.saving ? Math.round(Gr.saving(f) * 1.25 / 100) * 100 : 0); };   // 大国的库只慢慢变大；为大业攒的本钱总放得下
 
   // ================================================================ 民心 --
   Gr.orderTarget = function (c) {

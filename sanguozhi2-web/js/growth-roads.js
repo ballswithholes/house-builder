@@ -65,6 +65,8 @@
   // 眼下算数的里程碑：掉下去一座以内的还留着（一统除外）
   function settle(f) { const x = F(f), mh = x.mh; if (!mh) return; const ms = {}; for (const r of MAIN) { const h = mh[r] || 0; if (!h) continue; const s = Rd.stageOf(f, r), was = (x.ms || {})[r] || 0, v = Math.min(h, r === 'arms' ? s : s >= h - 1 ? Math.max(s, Math.min(h, was)) : s); if (v) ms[r] = v; } x.ms = ms; }
   Rd.settle = settle;
+  // 眼下为大业要攒的金：快到或已到的里程碑、昭告的本钱（库里总放得下它，js/growth-city.js 的 chest）
+  Gr.saving = function (f) { if (!on() || !F(f)) return 0; let v = 0; for (const r of MAIN) { if (Rd.shut(r)) continue; const s = Math.max(Rd.stage(f, r), (F(f).mh || {})[r] || 0); if (s < 3) { if (Rd.cost(f, s + 1) > v && (Rd.stageOf(f, r) > s || mean(Rd.goals(f, r, s + 1), g => Math.min(1, g.v / Math.max(1e-9, g.n))) > .75)) v = Rd.cost(f, s + 1); } else v = Math.max(v, Rd.stake(r).gold || 0); } return v; };
   // 到了而还没庆贺的：[{ r, s, gold }]
   Rd.ripe = f => MAIN.filter(r => !(Rd.shut(r) && Rd.shut(r)[0] !== f)).map(r => { const h = (F(f).mh || {})[r] || 0; return h < 3 && Rd.stageOf(f, r) > h ? { r, s: h + 1, gold: Rd.cost(f, h + 1) } : null; }).filter(Boolean);
   Rd.celebrate = function (f, r) {

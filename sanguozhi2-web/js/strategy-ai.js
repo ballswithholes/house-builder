@@ -572,6 +572,9 @@
       }
       return playerBattles;
     },
+    // 测试里的脚本玩家：照电脑的规矩替玩家走一个月（别的诸侯仍把他当玩家看）；settle：不经画面结算一仗
+    playFor(f, news) { const g = G(), me = g.player, l = []; g.player = -1; try { planFaction(f, l, news || []); } finally { g.player = me; } },
+    settle: (s, news) => resolveAI(s, news || []),
     legacy: false,
     // 第五版电脑的可调参数与本月统计（tests 读）
     get AI() { return AI; },

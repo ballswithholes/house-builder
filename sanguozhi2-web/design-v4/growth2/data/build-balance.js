@@ -14,7 +14,7 @@ rule | [6, 0.03, 0.42] | ruling costs: from the 7th city on, share of all taxes 
 salary | 2 | gold a month per officer (as today)
 foodSell | 0.10 | gold for one food sold, by itself, when the stores are full
 foodBuy | 0.14 | gold for one food bought
-chest | [2500, 1500] | gold a city can keep: base, per market level; what is above flows away as alms
+chest | [2500, 1500, 0.65] | gold a city can keep: base, per market level; what is above flows away as alms
 alms | [0.004, 0.0015] | prestige and order one gold of alms gives`,
 fit: `How well a city suits a trade (stars from data/cities.json)
 stars | [0.6, 0.9, 1.25, 1.6] | output of a building at 0, 1, 2, 3 stars
@@ -113,7 +113,7 @@ giftK | [1, 1.5, 2] | their effect
 trade | 10 | relations for a trade pact
 pact | [45, 24] | relations and months of an alliance
 league | [60, 220] | relations and prestige for the league
-wish | [15, 1, 170, 0.12] | wish fulfilled: relations, favours, gold it costs in goods, chance a month that a ruler has a new one
+wish | [15, 1, 170, 0.09] | wish fulfilled: relations, favours, gold it costs in goods, chance a month that a ruler has a new one
 tradeGold | 8 | gold a month from each trade pact
 aid | [0.10, 0.16, 2, 4, 0.6] | share of an ally's army that comes, in a league, helpers, helpers in a league, together at most this share of the defender's own force
 favourAid | 0.5 | one favour spent when attacked: helpers send half as much again
@@ -180,10 +180,10 @@ learnInsight | [1, 2, 4] | insights
 learnCulture | [200, 550, 900] | culture
 learnStake | [4000, 800, 500] | the Great Work: gold, wood, ore
 bind | [2, 4, 5] | treaties
-bindFavour | [1, 4, 7] | favours earned in total
-bindVotes | [0, 0.33, 0.55] | share of votes
-bindOrder | [0, 68, 72] | mean order
-bindPrestige | [0, 400, 850] | prestige
+bindFavour | [1, 8, 18] | favours earned in total
+bindVotes | [0, 0.45, 0.7] | share of votes
+bindOrder | [0, 70, 78] | mean order
+bindPrestige | [0, 650, 1500] | prestige
 join | [200, 62, 50, 0.012] | a neighbouring city asks to join: prestige, own order, its order below, chance a month (twice for one taken by force in the last three years)
 bindStake | 4000 | the Assembly: gold
 both | [0.27, 2, 0.5] | Restoration: share of the known world's cities that follow you, milestone of one peaceful road, how much a treaty partner's city counts
