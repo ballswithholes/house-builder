@@ -1,7 +1,7 @@
 'use strict';
 /* ==========================================================================
    js/i18n-en.js — 生成文件，请勿手改（node tools/i18n-build.js；源文件在 i18n/en/，说明见 i18n/GLOSSARY.md）
-   英文界面的词典：15870 条整句、1771 个模板、1544 个名字。由 js/i18n.js 使用。
+   英文界面的词典：15871 条整句、1769 个模板、1544 个名字。由 js/i18n.js 使用。
    ========================================================================== */
 (function () {
   const W = typeof window !== 'undefined' ? window : globalThis;
@@ -15560,7 +15560,7 @@
 "东莱外岛":"Donglai Isles",
 "郁洲":"Yuzhou Isle",
 "甬东":"Yongdong Isles",
-"涨海诸屿":"South Sea Islets",
+"涨海诸屿":"South Sea Isles",
 "海峡诸岛":"Strait Isles",
 "挹娄海岸":"Yilou Coast",
 "列斯泰海岸":"Lestai Coast",
@@ -15627,12 +15627,13 @@
 "海路":"By sea",
 "出兵剿平":"Destroy the haven",
 "出兵":"Attack",
-"买路钱":"Safe-passage money",
+"买路钱":"Tribute",
 "海寇拿了钱会更壮大。已在路上的船也一并放过。":"The money makes them stronger. Ships already at sea are spared too.",
 "拿主意":"Decide",
 "等你拿主意":"Awaiting your decision",
 "被海寇围住了":"Surrounded by pirates",
 "声势":"Strength",
+"一船":"per ship",
 "外洋港":"Overseas port",
 "出海要有像样的港口":"Going to sea needs a proper port",
 "海路不通":"No way by sea",
@@ -16253,8 +16254,6 @@
 "and lords weaker than {3} will not dare attack us"],
 ["{0}击溃{1}：缴获军粮 {2}、金 {3}、战马（机动 +1）、「{4}」。",
 "{0} routed {1}. Captured: {2} food, {3} gold, war horses (Move +1), \"{4}\"."],
-["{0}：来回 {1} 个月，装 {2} 箱，净 {3}，路上出事 {4}",
-"{0}: {1} months round trip, {2} crates, {3} net, {4} risk"],
 ["鼓舞周围 {0} 格内的友军：士气 +{1}{2}{3}{4}{5}。",
 "Rally friendly units within {0} tiles: morale +{1}{2}{3}{4}{5}."],
 ["{0}击溃{1}：缴获军粮 {2}、金 {3}、战马（机动 +1）。",
@@ -16692,7 +16691,7 @@
 ["{0}的海寇声势更大了。",
 "The pirates of {0} grow stronger."],
 ["{0} 个月不动我方的船",
-"They spare our ships for {0} months"],
+"Our ships are safe for {0} months"],
 ["{0}原四计按智力自带",
 "{0} The original four tactics come with Intellect"],
 ["{0}市中来了一位胡商",
@@ -18581,8 +18580,6 @@
 "{1} {0} made."],
 ["{0}将成「{1}」",
 "{0} is close to \"{1}\""],
-["{0}：单程 {1}",
-"{0}: {1} each way"],
 ["武将 {0}/{1}",
 "Officers {0}/{1}"],
 ["会心{0}{1}%",

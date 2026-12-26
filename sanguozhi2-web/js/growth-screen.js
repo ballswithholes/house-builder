@@ -29,7 +29,7 @@
     if (S.win && !S.win.closed) { S.win.tabs.set(S.tab, true); draw(); return S.done; }
     if (!mine().length) return Promise.resolve();
     let end; S.done = new Promise(r => { end = r; });
-    S.win = SG.UI.window('growth', { title: '治世', className: 'sg-gr', width: 1240, height: 760, tabs: Screen.tabs.map(t => ({ id: t.id, icon: t.icon, label: t.label })), tabValue: S.tab, onTab: id => { S.tab = id; draw(); }, onClose: () => { S.win = null; end(); } });
+    S.win = SG.UI.window('growth', { title: '治世', className: 'sg-gr', width: '77.5rem', height: '47.5rem', tabs: Screen.tabs.map(t => ({ id: t.id, icon: t.icon, label: t.label })), tabValue: S.tab, onTab: id => { S.tab = id; draw(); }, onClose: () => { S.win = null; end(); } });
     S.win.onKey = (k, e) => { const t = Screen.tabs.find(x => x.id === S.tab); if (t && t.key && t.key(k, S, e)) return true; if (k === 'PageDown' || k === 'PageUp') { const l = mine(), i = l.indexOf(cityNow()); S.city = l[(i + (k === 'PageDown' ? 1 : -1) + l.length) % l.length].id; S.build = S.call = null; draw(); return true; } return false; };
     draw(); return S.done;
   };

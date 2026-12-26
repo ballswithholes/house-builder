@@ -120,6 +120,8 @@
   const speedK = f => (1 - .03 * Gr.tech(f, 2)) * (K(f, 'zhinan') ? .9 : 1) * (K(f, 'guanxing') ? .8 : 1) * (K(f, 'monsoon') ? .5 : 1);
   Sea.months = (f, a, b, ship) => { const r = Sea.route(a, b); return r ? Math.max(1, Math.ceil(Z.ready + r.len / Z.ship[ship].speed * speedK(f) - 1e-6)) : 99; };
   Sea.load = (a, ship) => Math.round(T.load(a) * Z.ship[ship].load);
+  // 港口升一级，最大的船能装多少：[现在, 升到 L 级]
+  Sea.holds = (a, L) => { const l = Gr.level(a, 'port'), big = n => Z.ship.reduce((m, s) => (n >= s.port ? Math.max(m, s.load) : m), 0), step = NT.load[2] * (Math.max(1, L) - Math.max(1, l)); return [Math.round(T.load(a) * big(l)), Math.round((T.load(a) + step) * big(L))]; };
   // L 是 Trade.loads 里的一样货；船大，照船的舱重新装
   function hold(f, a, L, ship) { const q = Sea.load(a, ship), F = Gr.fac(f), has = Math.floor(L.from < 0 ? ((F.hoard || []).find(h => h.o === L.src) || { q: 0 }).q : G().cities[L.from].gr.st || 0), own = Math.min(q, has); return Object.assign({}, L, { q: L.src === a.id && L.from === a.id ? q : own, own }); }
   const guardGold = (f, g) => (g === 1 ? T.escortGold(f) : 0);
@@ -157,7 +159,11 @@
   Sea.cargo = cargo;
   const mate = v => { const x = v.gn !== undefined ? G().generals[v.gn] : null; return x && !x.dead && x.faction === v.f ? x : null; };
   // 出发时算好的机会，一处一处掷；已平定或已打点过的不再来
-  Sea.strike = function (v) { const k = Gr.rng('pirate', v.id, v.out); for (const [h, p] of v.by || []) { const y = k.next(); if (live(h, v.f) && y < p) return h; } return null; };
+  Sea.strike = function (v) { if (!full(v)) return null; const k = Gr.rng('pirate', v.id, v.out); for (const [h, p] of v.by || []) { const y = k.next(); if (live(h, v.f) && y < p) return h; } return null; };
+  // 这条船剩下的路上还有几成机会；空船没人抢
+  const full = v => (v.out ? v.q : v.q2 || 0) > 0;
+  Sea.danger = v => { if (!full(v)) return 0; const m = (v.by || []).reduce((s, [h, p]) => (live(h, v.f) ? s * (1 - p) : s), 1); return 1 - (v.out ? m * m : m); };
+  Sea.threat = (f, k) => T.vans(f).filter(v => v.w && full(v) && live(k, f) && v.by.some(b => b[0] === k));
   Sea.choices = function (v) {
     const c = cargo(v), S = Z.ship[v.sk], x = mate(v), n = v.hit.n, guard = v.gd === 2 && !x ? 0 : v.gd, w = Sea.fight(guard, x, n), F = Gr.fac(v.f), gold = Math.max(10, Math.round(c.gold * Z.pay / 5) * 5), l = [
       { id: 'fight', p: w, keep: 1, lose: 0, gold: Z.loot[0] + 20 * n, ev: w + (Z.loot[0] + 20 * n) * w / Math.max(60, c.gold), ok: true },

@@ -38,6 +38,8 @@
 
   // 这条船眼下该在哪一点：被围住的在离贼巢最近的水面上
   const goal = (v, r, u) => { const h = v.hit && Sea.haven(v.hit.h), d = h ? nearest(r, h) : 0; return h ? (v.out ? d : 2 * r.all - d) : (v.out ? 0 : r.all) + u * r.all; };
+  // 遇袭的场面：船已在近旁，最后一小段驶进埋伏
+  const near = v => { const r = line(v), q = S && S.pos.get(v.id); if (!r || !q) return; const d = goal(v, r, 1), e = d - q.d; if (Math.abs(e) > 2.5) q.d = d - Math.sign(e) * 2.5; };
   const where = v => { const r = line(v); if (!r) return null; const d = goal(v, r, clamp((v.mon - v.left + .3) / v.mon, 0, 1)); return spotOf(r, d > r.all ? 2 * r.all - d : d); };
   let brawl = null, gone = [];   // 正在厮杀的船 · 散去的海寇
   const clash = id => { brawl = { id, t: S ? S.now : 0 }; }, away = (r, p) => { brawl = null; if (S && p) gone.push({ x: p[0], y: p[1], lk: look(r.h), n: Math.min(3, 1 + (r.n >> 1)), t: S.now, hard: r.id === 'fight' }); };
@@ -82,10 +84,10 @@
   const esc = SG.UI.esc || (s => String(s)), ic = (id, n) => SG.GrowthUI.ic(id, n);
   function face(e) {   // 小卡：贼巢 / 自己的船
     if (e.haven) {
-      const h = Sea.haven(e.haven), paid = Sea.paid(G().player, e.haven), n = T.vans(G().player).filter(v => v.w && v.by.some(b => b[0] === e.haven)).length, lk = look(e.haven);
+      const h = Sea.haven(e.haven), paid = Sea.paid(G().player, e.haven), n = Sea.threat(G().player, e.haven).length, lk = look(e.haven);
       return '<div class="gr-hav-p">' + img(haven(e.haven, !h.n), 230) + '</div><b class="sg-cc-n">' + h.name + '</b>' + (h.chief ? '<em class="gr-hav-c">' + h.chief + '</em>' : '') + (h.n ? '<div class="gr-hav-n" aria-label="声势">' + img('pir-' + lk, 34).repeat(h.n) + '</div>' : '<small class="ok">已平定 · 还有 ' + h.quiet + ' 个月</small>') + '<p>' + h.say + '</p>' + (paid ? '<small class="ok">已交买路钱 · 还有 ' + paid + ' 个月</small>' : n ? '<small class="bad">我方有 ' + n + ' 条船要从这里过</small>' : '');
     }
-    const v = e.ship, c = Sea.cargo(v), a = T.at(v.out ? v.a : v.b), b = T.at(v.out ? v.b : v.a), x = G().generals[v.o], P = v.by.reduce((m, y) => m * (1 - y[1]), 1);
+    const v = e.ship, c = Sea.cargo(v), a = T.at(v.out ? v.a : v.b), b = T.at(v.out ? v.b : v.a), x = G().generals[v.o], P = 1 - Sea.danger(v);
     return '<div class="gr-hav-p is-ship">' + img(ship(T.at(v.a), v.sk), 120) + '</div><b class="sg-cc-n">' + esc(a.name) + '<i class="gr-arrow"></i>' + esc(b.name) + '</b><div class="gr-hav-r"><span>' + ic(SG.GrowthUI.KI[c.k], 30) + '<b class="sg-num">' + Math.round(c.q) + '</b></span><span>' + ic('gold', 26) + '<b class="sg-num">' + SG.GrowthUI.n0(c.gold) + '</b></span><span>' + ic('month', 24) + '<b class="sg-num">' + v.left + '</b></span>' + (P < 1 ? '<span class="bad">' + img('pir-east', 26) + '<b class="sg-num">' + Math.round((1 - P) * 100) + '%</b></span>' : '') + '</div>' + (x ? '<small>' + esc(x.name) + '</small>' : '') + (v.hit ? '<small class="bad">被海寇围住了</small>' : '');
   }
   function show(e) {
@@ -105,5 +107,5 @@
     const p = ptr && ptr.on && city < 0 && !rig._dragging && rig.inputEnabled !== false ? pick(ptr.x, ptr.y) : null; if (!!p !== !!hov) SG.Gfx.renderer.domElement.style.cursor = p || city >= 0 ? 'pointer' : ''; hov = p; names(rig); show(p);
   }
   function tap(x, y) { const e = pick(x, y); if (!e) return false; SG.UI.sfx && SG.UI.sfx('ui-press-paper'); show(null); if (e.ship && e.ship.hit && SG.SeaUI) SG.SeaUI.raid(e.ship); else SG.GrowthScreen.open('trade', e.haven ? { hv: e.haven } : { tr: null, rum: -1, hv: null }); return true; }
-  SG.SeaMap = { live: () => on() && Sea.any(), load, get tex() { return tex; }, frame, update, tap, pick, drop, img, cut, ship, haven, look, where, clash, away, H: 840, get ready() { return !!tex; }, get ships() { return ships; } };
+  SG.SeaMap = { live: () => on() && Sea.any(), load, get tex() { return tex; }, frame, update, tap, pick, drop, img, cut, ship, haven, look, where, near, clash, away, H: 840, get ready() { return !!tex; }, get ships() { return ships; } };
 })();

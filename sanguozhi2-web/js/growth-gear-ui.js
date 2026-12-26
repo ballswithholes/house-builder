@@ -15,7 +15,7 @@
   Gr.smithUI = function (c, o) {
     o = o || {}; const S = { slot: o.slot || 'weapon', g: o.grade === undefined ? 0 : o.grade, i: -1 }; if (o.grade === undefined) for (let g = 3; g > 0; g--) if (Ge.open(c, g) && Gr.fac(me()).gold >= Ge.grade(g).gold) { S.g = g; break; }
     let live = null;
-    const win = SG.UI.window('growth-smith', { title: c.name + '　铁匠铺', width: 1240, height: 740, className: 'sg-gr sg-gr-sm', onClose: () => { if (live && live.stop) live.stop(); if (o.onDone) o.onDone(); if (SG.Shell && SG.Shell.refresh) SG.Shell.refresh(); if (SG.GrowthScreen && SG.GrowthScreen.redraw) SG.GrowthScreen.redraw(); } }), P = win.page;
+    const win = SG.UI.window('growth-smith', { title: c.name + '　铁匠铺', width: '77.5rem', height: '46.25rem', className: 'sg-gr sg-gr-sm', onClose: () => { if (live && live.stop) live.stop(); if (o.onDone) o.onDone(); if (SG.Shell && SG.Shell.refresh) SG.Shell.refresh(); if (SG.GrowthScreen && SG.GrowthScreen.redraw) SG.GrowthScreen.redraw(); } }), P = win.page;
     const cv = el('canvas', 'gr-sm-cv', null, P), box = el('div', 'gr-sm', null, P); cv.setAttribute('aria-hidden', 'true'); requestAnimationFrame(() => { try { live = SG.PaintedStage.live(cv, 'develop.industry', { who: 'forge', city: c, zoom: .95, T: 40 }); } catch (e) { /* 只留图样 */ } });
     const doors = { smith: () => { win.close(); SG.GrowthScreen.open('city', { city: c.id, build: 'smith' }); } };
     function draw() {
