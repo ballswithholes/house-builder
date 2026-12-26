@@ -197,6 +197,9 @@
   // ================================================================ 目录 ==
   let D = null;
   const ITEM = new Map();
+  // 造出来的装备（编号 mk:…）不在目录里：由 js/growth-gear.js 按编号推出来；目录（all / pool / 商店）里看不见它们
+  const MADE = new Map(), rawGet = ITEM.get.bind(ITEM); let maker = null;
+  ITEM.get = id => { const x = rawGet(id); if (x || !maker || typeof id !== 'string' || id.slice(0, 3) !== 'mk:') return x; let m = MADE.get(id); if (m === undefined) { m = maker(id); MADE.set(id, m); } return m || undefined; };
   const SHOP_CITIES = { classic: new Map(), world: new Map() };   // 物品 → [城键]（运行时反查，商店表即其来源）
   let CHAMPION = { classic: new Set(), world: new Set() };
   function setData(data) {
@@ -508,7 +511,7 @@
   }
 
   // ================================================================ 提供者（INTEGRATION §3.3）==
-  const Items = { enabled: true };
+  const Items = { enabled: true, maker(fn) { maker = fn; MADE.clear(); }, make(f, id) { if (!on() || !ITEM.get(id)) return null; const uid = mkInst(id, 'arm', f, { kind: 'made' }); if (f !== G().player) aiEquip(f); else if (TIER[ITEM.get(id).rarity] >= 2) reveal(uid, f, '', 'made'); return uid; } };
   const on = () => Items.enabled !== false && !!S();
   const BATTLE_ONLY = new Set(['aura', 'opening', 'defenderOpening', 'oath']);
   function auraSum(u, model, key) {

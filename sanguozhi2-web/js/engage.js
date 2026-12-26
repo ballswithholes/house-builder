@@ -1242,7 +1242,8 @@
     card.done = true; card.answer = o.id; card.answeredAt = g.monthIndex; card.auto = opts.auto || null;
     let res;
     try {
-      if (card.kind === 'event') res = resolveEvent(card, o.id, opts);
+      if (card.grow) res = SG.Growth && SG.Growth.cards ? SG.Growth.cards.resolve(card, o.id, opts) : { ok: true };
+      else if (card.kind === 'event') res = resolveEvent(card, o.id, opts);
       else res = resolveScheduled(card, o.id, opts);
     } catch (e) { console.error('SG.Engage.resolve', e); res = { ok: false, why: String(e && e.message) }; }
     res = res || { ok: true };

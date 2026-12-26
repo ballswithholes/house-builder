@@ -207,6 +207,23 @@ delay | 3 | months lost by a failed test
 fails | 2 | failed tests that end the trial
 spokes | [0, 0, 0, 4, 5] | in the sim: spokes of the readiness wheel (of 7) a player waits for before proclaiming (idle, random, casual, careful, expert)
 again | 18 | months before another try`,
+gearmake: `Making gear in a smithy (grades and parts in materials.json: gear)
+mult | [1, 1.5, 2.4, 3.2] | stats of the design × this for Uncommon, Rare, Epic, Legendary
+trait | [1, 1.5, 2.5, 4] | the chosen trait × this
+value | [200, 800, 4000, 9000] | what it is worth as a gift or at the market
+exp | [0.25, 0.5, 1, 1.5] | experience of the engineer, in shares of a finished building
+ai | [3, 2.5, 1500] | computer rulers look every this many months, have this × the price, and this much gold besides`,
+card: `Event cards (events.json), for the player only
+p | [0.2, 0.02, 0.36] | chance a month: base, per city, at most; never beside another random card
+gap | 36 | months before the same card may come again
+first | 2 | none in the first months
+keep | 1100 | food saved by the stone footings
+craft | 14 | iron bars and shafts from a borrowed master
+sea | 220 | gold from the early monsoon
+lose | 70 | gold lost when the wind does not come
+price | -6 | prestige lost by false seals
+road | 12 | months the neighbours leave the roads open
+crave | [1.9, 6] | price factor and months of a craving made by a card`,
 exp: `Generals grow: one level, one purse of experience (../../LEVELS.md, ../levels.js; the battle has its own table in battle4/skills.js)
 post | 40 | every month in any post × fit
 fit | [0.75, 200] | fit = this + talent / that

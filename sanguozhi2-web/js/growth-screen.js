@@ -87,7 +87,7 @@
     const L = Gr.level(c, k), can = Gr.canBuild(c, k), d = el('div', 'gr-detail', null, box), site = c.gr.site;
     el('div', 'gr-d-h', ic('gr.' + k, 64) + '<div><b>' + bName(k) + '</b>' + pips(L, Gr.topLevel(c, k)) + '</div>' + (D.BUILDING[k].call ? '<span class="gr-d-s">' + ic('gr.' + D.BUILDING[k].call, 30) + stars(Gr.stars(c, D.BUILDING[k].call), 18) + '</span>' : ''), d);
     if (L < 5) el('div', 'gr-d-g', delta(Gr.gains(c, k, L + 1)), d);
-    const f = el('div', 'gr-d-f', null, d);
+    const f = el('div', 'gr-d-f', null, d); if (k === 'smith' && Gr.smithUI) btn(f, 'gr.forge', c.gr.mk ? '看看炉火' : '打造装备', () => Gr.smithUI(c), { className: 'gr-forge' });
     if (site && site.b === k) { el('span', 'gr-note', '施工中 · 还要 ' + Gr.siteMonths(c, site.left) + ' 个月', f); btn(f, 'x', '停工', () => { Gr.stopSite(c); draw(); }); return; }
     if (can.ok) costLine(f, Gr.buildBill(c, k), { label: '扩建', onDone: () => { sfx('develop.hammer'); draw(); } });
     else {

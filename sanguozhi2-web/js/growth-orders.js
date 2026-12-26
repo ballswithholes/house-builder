@@ -113,7 +113,7 @@
       A.on('snapshot', ctx => { const me = ctx.g.player; if (me < 0 || !F(me)) return; ctx.gold0 = F(me).gold; Od.run(me, ctx.odr = {}); }, { owner: 'growth', when: on, order: 8 });
       A.on('news', ctx => {
         const g = ctx.g, me = g.player, x = me >= 0 ? F(me) : null; if (!x) return; const r = ctx.growth || {};
-        x.rp = { m: g.monthIndex, grew: Math.round(sum(r.grew || [], y => y[2])), built: r.built || [], up: r.up && r.up.length ? r.up.map(y => y.slice()) : undefined, found: r.found || [], know: r.know || 0, cult: r.cult || 0, alms: r.alms || 0, food: r.food || null, gold: Math.round(x.gold - (ctx.gold0 || 0)), trade: r.trade || [], od: (ctx.odr || {}).od || [], sold: Math.round(sum(ctx.surplus || [], y => y.gold)) };
+        x.rp = { m: g.monthIndex, grew: Math.round(sum(r.grew || [], y => y[2])), built: r.built || [], up: r.up && r.up.length ? r.up.map(y => y.slice()) : undefined, gear: r.gear && r.gear.length ? r.gear.map(y => y.slice()) : undefined, found: r.found || [], know: r.know || 0, cult: r.cult || 0, alms: r.alms || 0, food: r.food || null, gold: Math.round(x.gold - (ctx.gold0 || 0)), trade: r.trade || [], od: (ctx.odr || {}).od || [], sold: Math.round(sum(ctx.surplus || [], y => y.gold)) };
         for (const k in x.rp) if (Array.isArray(x.rp[k]) && !x.rp[k].length) delete x.rp[k];
       }, { owner: 'growth', when: on, order: 95 });
     },

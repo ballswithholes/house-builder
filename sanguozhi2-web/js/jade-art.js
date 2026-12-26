@@ -154,7 +154,7 @@
     },
     it(v) { return base() + 'it/' + v + '.webp'; },   // 直接取一张器物图
     techUrl(id) { const v = TK[id]; return typeof v === 'string' && ICO2['gr.' + v] === undefined ? base() + 'it/' + v + '.webp' : ''; },
-    picture(id, slot) { return BY[id] || SLOT[slot] || 't15'; },
+    picture(id, slot) { if (String(id).slice(0, 3) === 'mk:') id = id.split(':')[3]; return BY[id] || SLOT[slot] || 't15'; },
     itemUrl(id, slot) { return base() + 'it/' + SG.JadeArt.picture(id, slot) + '.webp'; },
     // 同一张图配给几件装备时略调色相与明暗，神品、天宝保持原色
     tint(id, tier) {

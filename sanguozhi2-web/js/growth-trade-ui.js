@@ -28,7 +28,7 @@
   }
 
   function card(p, t, on, open) {
-    const c = el('button', 'gr-rt' + (on ? ' is-on' : '') + (open ? ' is-shut' : ''), '<span class="gr-rt-g">' + gk(t.L.k) + (t.cr ? '<em class="' + (t.cr.g ? 'hot' : '') + '">×' + nx(t.cr.m) + '</em>' : '') + '</span><span class="gr-rt-n"><span class="gr-rt-w">' + cityMark(C(t.a)) + '<i class="gr-arrow"></i>' + cityMark(C(t.b)) + '</span><span class="gr-rt-s">' + ic('gold', 20) + '<b class="sg-num">+' + n0(range(t)[0]) + '–' + n0(range(t)[1]) + '</b><small>' + 2 * t.mon + ' 个月</small>' + (open ? ic('lock', 18) : dots(t.risk)) + '</span></span>' + (t.going ? '<i class="gr-go" ' + SG.UI.tipAttr('已有商队往那里去') + '>' + ic('gr.mer', 22) + t.going + '</i>' : ''), p);
+    const c = el('button', 'gr-rt' + (on ? ' is-on' : '') + (open ? ' is-shut' : ''), '<span class="gr-rt-g">' + gk(t.L.k) + (t.cr ? '<em class="' + (t.cr.g ? 'hot' : '') + '">×' + nx(t.cr.m) + '</em>' : '') + '</span><span class="gr-rt-n"><span class="gr-rt-w">' + cityMark(C(t.a)) + '<i class="gr-arrow"></i>' + cityMark(C(t.b)) + '</span><span class="gr-rt-s">' + ic('gold', 20) + '<b class="sg-num">+' + n0(range(t)[0]) + '–' + n0(range(t)[1]) + '</b><small>' + 2 * t.mon + ' 个月</small>' + (open ? ic('lock', 18) : dots(t.risk)) + '</span></span>' + (t.going ? '<i class="gr-rt-go" ' + SG.UI.tipAttr('已有商队往那里去') + '>' + ic('gr.mer', 22) + t.going + '</i>' : ''), p);
     c.type = 'button'; return c;
   }
   const sec = (p, t, extra) => el('div', 'gr-tsec', '<b>' + t + '</b>' + (extra || ''), p);

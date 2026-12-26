@@ -251,7 +251,7 @@ html.sg-short .sg-eng-strip { padding: 3px 8px; }
     sage: ['hire', 'welcome', 'gold'], talent: ['hire', 'welcome'], envoy: ['ally', 'envoy'], omen: ['wenhui', 'scholars', 'gold'], deserter: ['move', 'riders'], gift: ['gift', 'gifts'], proposal: ['wenhui', 'scholars'], comet: ['hire', 'crowd', 'comet', .3],
     slander: ['discord', 'spy'], spar: ['arena', 'arena'], banquet: ['festival', 'party'], study: ['wenhui', 'scholars'], homesick: ['move', 'riders', '', .3], restless: ['train', 'drill'], oath: ['festival', 'party', 'gold'], mentor: ['wenhui', 'scholars'], quarrel: ['arena', 'arena'],
   };
-  const cardScene = card => (card.kind === 'wenhui' ? ['wenhui', 'scholars'] : card.kind === 'festival' ? ['festival', 'festival'] : EV_SCENE[card.ev] || ['mission', 'scholars']);
+  const cardScene = card => (card.scene ? card.scene : card.kind === 'wenhui' ? ['wenhui', 'scholars'] : card.kind === 'festival' ? ['festival', 'festival'] : EV_SCENE[card.ev] || ['mission', 'scholars']);
   // 在 host（.sg-eng-illo）里把画演起来；窗口关了自己停
   function playScene(host, sc, city) {
     const S = SG.PaintedStage; if (!host || !sc || !S || !S.live) return;
@@ -438,7 +438,7 @@ html.sg-short .sg-eng-res { gap: 5px; }
       let step = 'ask', result = null, remember = false, finished = false;
       const win = UI().window('engage-card', {
         title: esc(card.name), seal: C.seal, info: esc((where && card.kind === 'event' ? where.name : C.zh) + ' · ' + g.year + '年' + g.month + '月'),
-        width: 'min(1120px, calc(100vw - 16px))', height: 'min(700px, calc(100vh - 16px))', className: 'sg-eng sg-eng-card',
+        width: 'min(1120px, calc(100vw - 16px))', height: card.kind === 'event' && (card.options || []).length < 4 ? 'min(600px, calc(100vh - 16px))' : 'min(700px, calc(100vh - 16px))', className: 'sg-eng sg-eng-card',
         onClose: () => { if (finished) return; finished = true; if (step === 'ask' && !card.done && !o.demo) { const r = E().dismiss(card); toastSafe(card, r); resolve(r); } else resolve(result); after(); },
       });
       win.el.style.setProperty('--cc', C.c); win.el.style.setProperty('--cc2', C.c2);
@@ -457,7 +457,7 @@ html.sg-short .sg-eng-res { gap: 5px; }
 
       async function choose(op) {
         if (step !== 'ask' || !op) return;
-        if (!op.ok) { UI().deny(R.querySelector('[data-opt="' + op.id + '"]'), '金粮不足，办不了这件事。'); return; }
+        if (!op.ok) { UI().deny(R.querySelector('[data-opt="' + op.id + '"]'), card.grow ? '眼下办不到' : '金粮不足，办不了这件事。'); return; }
         const ex = {};
         if (card.kind === 'wenhui' && op.id === 'send') { step = 'pick'; wenhuiPick(); return; }
         step = 'busy';
@@ -496,7 +496,7 @@ html.sg-short .sg-eng-res { gap: 5px; }
           if (card.kind !== 'event') lines.push(scheduledLine(card, op.id, res));
           else if (!res.roll && op.forecast) lines.push(esc(op.forecast));
           if (lines.length) h('div', 'sg-eng-res-line', lines.join('<br>'), box);
-          if (fx.length) h('div', 'sg-eng-res-fx', fxChips(fx), box);
+          if (res.got && SG.Growth.cards.got) { const q = SG.Growth.cards.got(res.got); if (q) h('div', 'sg-eng-res-fx', q, box); } else if (fx.length) h('div', 'sg-eng-res-fx', fxChips(fx), box);
         }
         const acts = h('div', 'sg-eng-acts', null, box);
         const b = UI().button(acts, '继　续', () => win.close(), { kind: 'seal' });
@@ -566,8 +566,8 @@ html.sg-short .sg-eng-res { gap: 5px; }
           b.innerHTML = '<span class="sg-eng-opt-key">' + (i + 1) + '</span>' +
             '<span class="sg-eng-opt-main"><b>' + esc(op.label) + '</b>' + (op.rec ? '<span class="sg-eng-opt-rec">★ 推荐</span>' : '') + (op.miniGame === 'touhu' ? '<span class="sg-eng-tag" style="--tc:var(--teal)">投壶</span>' : '') + (op.duel ? '<span class="sg-eng-tag" style="--tc:var(--bronze)">观战</span>' : '') + '</span>' +
             (op.chance !== null && op.chance !== undefined ? '<span class="sg-eng-opt-ring">' + ring(op.chance, isShort() ? 42 : 46) + '</span>' : '') +
-            '<span class="sg-eng-opt-sub">' + (chips || '<span class="sg-eng-chip">不花钱粮</span>') + (fc ? '<span>' + esc(fc) + '</span>' : '') + (rt ? '<span>' + rt + '</span>' : '') + '</span>' +
-            (op.ok ? '' : '<span class="sg-eng-opt-why">金粮不足</span>');
+            '<span class="sg-eng-opt-sub">' + (card.grow && SG.Growth.cards.chips ? SG.Growth.cards.chips(op) : chips || '<span class="sg-eng-chip">不花钱粮</span>') + (fc ? '<span>' + esc(fc) + '</span>' : '') + (rt ? '<span>' + rt + '</span>' : '') + '</span>' +
+            (op.ok ? '' : '<span class="sg-eng-opt-why">' + (card.grow ? '眼下办不到' : '金粮不足') + '</span>');
           b.addEventListener('click', () => choose(op));
         });
         if (card.kind === 'festival') {
