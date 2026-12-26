@@ -9,7 +9,7 @@
   const SG = window.SG, U = SG && SG.GrowthUI, Od = SG && SG.GrowthOrders, Scr = SG && SG.GrowthScreen;
   if (!U || !Od || !Scr) return;
   const Gr = SG.Growth, C = SG.Cost, D = SG.GrowthData, G = () => SG.G, { el, ic, matIc, chip, face, n0, nx, esc, sfx } = U, tip = (e, h) => SG.UI.tip(e, h);
-  const cn = id => (G().cities[id] || {}).name || '', me = () => G().player;
+  const cn = id => ((SG.Trade ? SG.Trade.at(id) : G().cities[id]) || {}).name || '', me = () => G().player;
   const M = { news: '' };
 
   // ---------------------------------------------------------------- 常令的样子 --
@@ -54,6 +54,7 @@
     for (const x of r.up || []) { const y = G().generals[x[0]]; if (!y || y.dead || y.faction !== me()) continue; const e = el('button', 'gr-went is-up', face(y, 42) + '<b>' + esc(y.name) + '</b><small class="sg-num">' + x[2] + ' 级</small>', p); e.type = 'button'; tip(e, `${y.name}升到 ${x[2]} 级`); e.addEventListener('click', () => { if (SG.CharacterScreen) SG.CharacterScreen.open(y, { tab: 'skills' }); }); }
     for (const x of r.built || []) { const e = el('span', 'gr-went', ic('gr.' + x[1], 34) + '<b>' + esc(cn(x[0])) + '</b><small class="sg-num">' + x[2] + '</small>', p); tip(e, `${cn(x[0])}的${D.BUILDING[x[1]].name}扩建至 ${x[2]} 级。`); }
     const tr = (r.trade || []).filter(x => x[0] === 'out' || x[0] === 'home' || x[0] === 'back' || x[0] === 'sold'), won = tr.filter(x => x[0] !== 'out').reduce((s, x) => s + (+x[3] || 0), 0); if (tr.length) add('caravan', tr.length + (won ? '<small> ' + sg(Math.round(won)) + '</small>' : ''), tr.filter(x => x[0] === 'out').map(x => `在${cn(x[1])}卖得 ${n0(x[3])} 金`).concat(won ? ['到家的净得 ' + n0(Math.round(won)) + ' 金'] : []).join('<br>'), won < 0 ? 'is-down' : '');
+    for (const x of (r.trade || []).filter(y => y[0] === 'raided')) { const h = SG.Sea && SG.Sea.HAVEN[x[2]]; if (!h) continue; const e = el('span', 'gr-went' + (x[5] ? ' is-down' : ''), SG.SeaMap.img('pir-' + SG.SeaMap.look(x[2]), 38) + '<b>' + esc(h.name) + '</b>' + (x[5] ? '<b class="sg-num">−' + n0(x[5]) + '</b>' : ''), p); tip(e, { fight: x[4] ? '海寇败走，货物无损。' : '寡不敌众，这一船全丢了。', drop: '丢下一批货，船脱身了。', pay: '付了买路钱，船继续前行。' }[x[3]]); }
     const men = (r.od || []).filter(x => x[1] === 'did').reduce((s, x) => { const o = (Gr.fac(me()).od || []).find(y => y.id === x[0]); return s + (o && o.k === 'refill' ? x[2].n : 0); }, 0); if (men) add('recruit', '+' + n0(men), '补充的兵');
     if (r.alms) add('gift', n0(r.alms), '国库已满，散作赈施', 'is-down'); for (const x of r.found || []) { const y = G().generals[x[2] !== undefined ? x[2] : x[1]]; if (x[0] === 'tre') add('gr.treasure', '+1', '访得宝材'); else if (x[0] === 'item') { const it = SG.Items.get(x[2]); if (it) { const e = el('span', 'gr-went', (SG.ShopScreen ? SG.ShopScreen.icon(x[2], 38) : '') + '<b style="color:' + SG.ItemsData.rarities[it.rarity].color + '">' + esc(SG.Items.displayName(it)) + '</b>', p); tip(e, SG.ShopScreen && SG.ShopScreen.tipCard ? SG.ShopScreen.tipCard(x[2]) : '寻得'); } } else if (y) { const e = el('span', 'gr-went', face(y, 38) + '<b>' + esc(y.name) + '</b>', p); tip(e, x[0] === 'gen' ? '来投' : '在野，可去登用'); } }
   }
@@ -86,7 +87,7 @@
   // ---------------------------------------------------------------- 月初 --
   M.on = () => Gr.on() && me() >= 0;
   M.start = async function (news, text) {
-    M.news = text || ''; const d = Od.digest(), F = Gr.fac(me()), r = d.rp;
+    M.news = text || ''; if (SG.SeaUI) await SG.SeaUI.raids(); const d = Od.digest(), F = Gr.fac(me()), r = d.rp;
     if (d.fresh || (F.rs && F.rs.all)) { await Scr.open('month'); return; }
     Od.sawAll(d); SG.UI.toast('<b>' + (d.need.length ? '无事惊扰' : '平静的一月') + '</b>' + (r.gold ? ' ' + chip('gold', (r.gold > 0 ? '+' : '−') + n0(Math.abs(r.gold))) : '') + (news.length ? ' <small>各地消息 ' + news.length + '</small>' : ''), { seal: '月' });
   };

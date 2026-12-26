@@ -10,7 +10,7 @@
      .img(画, 宽) → HTML 小图（窗口里用；还没备好就先空着）    .ship(城, 船) → 画的名字
    ========================================================================== */
 (function () {
-  const SG = window.SG, Sea = SG && SG.Sea, Gr = SG && SG.Growth; if (!Sea || typeof document === 'undefined' || !SG.Land) return;
+  const SG = window.SG, Sea = SG && SG.Sea, Gr = SG && SG.Growth; if (!Sea || typeof document === 'undefined') return;
   const G = () => SG.G, T = SG.Trade, on = () => !!(G() && Gr.on()), clamp = (v, a, b) => (v < a ? a : v > b ? b : v), smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, mix = (a, b, t) => a + (b - a) * t;
   const LOOK = { donglai: 'east', yuzhou: 'east', yongdong: 'east', haixia: 'east', zhanghai: 'south', lestai: 'south', malacca: 'south', nitrias: 'south', hormuz: 'south', arabia: 'south', coracesium: 'med', crete: 'med', rif: 'med', yilou: 'north', kamara: 'north', chauci: 'north' };
   const FLEET = { roman: 1, moor: 1, sarmatian: 1, arab: 2, persia: 2, india: 2, kushan: 2, tarim: 2, africa: 2, seasia: 3, celt: 4, german: 4 };
@@ -36,6 +36,11 @@
   function spotOf(r, d) { const A = r.acc, P = r.pts; d = clamp(d, 0, r.all); let a = 1, b = A.length - 1; while (a < b) { const m = (a + b) >> 1; if (A[m] < d) a = m + 1; else b = m; } const f = (d - A[a - 1]) / (A[a] - A[a - 1] || 1), p = P[a - 1], q = P[a]; return [mix(p[0], q[0], f), mix(p[1], q[1], f), q[0] - p[0], q[1] - p[1]]; }
   const nearest = (r, h) => { let e = 1e9, d = r.all / 2; r.pts.forEach((p, i) => { const q = Math.hypot(p[0] - h.x, p[1] - h.y); if (q < e) { e = q; d = r.acc[i]; } }); return clamp(d, r.all * .12, r.all * .88); };
 
+  // 这条船眼下该在哪一点：被围住的在离贼巢最近的水面上
+  const goal = (v, r, u) => { const h = v.hit && Sea.haven(v.hit.h), d = h ? nearest(r, h) : 0; return h ? (v.out ? d : 2 * r.all - d) : (v.out ? 0 : r.all) + u * r.all; };
+  const where = v => { const r = line(v); if (!r) return null; const d = goal(v, r, clamp((v.mon - v.left + .3) / v.mon, 0, 1)); return spotOf(r, d > r.all ? 2 * r.all - d : d); };
+  let brawl = null, gone = [];   // 正在厮杀的船 · 散去的海寇
+  const clash = id => { brawl = { id, t: S ? S.now : 0 }; }, away = (r, p) => { brawl = null; if (S && p) gone.push({ x: p[0], y: p[1], lk: look(r.h), n: Math.min(3, 1 + (r.n >> 1)), t: S.now, hard: r.id === 'fight' }); };
   const list = []; let ships = [];
   function frame(o) {
     list.length = 0; ships = []; if (!on() || !at || !Sea.any()) return list; const s = state(o), g = G(), me = g.player, t = o.t, D = o.D, px = innerHeight / (.611 * D), dt = clamp(t - s.now, 0, .1); s.now = t;
@@ -52,13 +57,15 @@
     // 商船
     const seen = new Set();
     for (const v of g.growth.van || []) {
-      if (!v.w) continue; const r = line(v); if (!r) continue; seen.add(v.id); const mine = v.f === me, hv = v.hit && Sea.haven(v.hit.h), u = v.hit ? 0 : clamp((v.mon - v.left + crawl * .94) / v.mon, 0, 1), go = v.hit ? (v.out ? nearest(r, hv) : 2 * r.all - nearest(r, hv)) : (v.out ? 0 : r.all) + u * r.all;
+      if (!v.w) continue; const r = line(v); if (!r) continue; seen.add(v.id); const mine = v.f === me, go = goal(v, r, clamp((v.mon - v.left + crawl * .94) / v.mon, 0, 1));
       let q = s.pos.get(v.id); if (!q) s.pos.set(v.id, q = { d: go, a: 0 }); q.d += (go - q.d) * (1 - Math.exp(-dt * 1.1)); q.a = Math.min(1, q.a + dt * 1.6); const back = q.d > r.all, d = back ? 2 * r.all - q.d : q.d, p = spotOf(r, d), sg = back ? -1 : 1, f = o.dir(p[2] * sg, p[3] * sg);
       if (q.f === undefined) q.f = f; else if (q.f !== f) { q.w = (q.w || 0) + dt; if (q.w > .5) { q.f = f; q.w = 0; } } else q.w = 0;   // 航向稍稍摆动时不来回翻面
-      const big = v.sk ? 2.15 : 1.6, w = size(big, mine ? 30 : 17), al = q.a * Math.min(1, d / 1.4 + .15, (r.all - d) / 1.4 + .15) * (mine ? 1 : .92 * far); boat(p[0], p[1], w, ship(T.at(v.a), v.sk), al, q.f, v.id * 2.1);
+      const big = v.sk ? 2.15 : 1.6, w = size(big, mine ? 30 : 17), hl = Math.hypot(p[2], p[3]) || 1, off = ((v.id * 7) % 5 - 2) * .2 * w * Math.min(1, d / 6, (r.all - d) / 6); p[0] -= p[3] / hl * off; p[1] += p[2] / hl * off; const al = q.a * Math.min(1, d / 1.4 + .15, (r.all - d) / 1.4 + .15) * (mine ? 1 : .92 * far); boat(p[0], p[1], w, ship(T.at(v.a), v.sk), al, q.f, v.id * 2.1);
       if (mine) ships.push({ v, x: p[0], y: p[1], w });
-      if (v.hit) { const lk = look(v.hit.h); for (let i = 0; i < Math.min(3, 1 + (v.hit.n >> 1)); i++) { const a = t * .34 + i * 6.283 / Math.min(3, 1 + (v.hit.n >> 1)), R = w * 1.05; boat(p[0] + Math.cos(a) * R, p[1] + Math.sin(a) * R * .62, w * .8, 'pir-' + lk, al, o.dir(-Math.sin(a), Math.cos(a)), i * 2 + 1); } }
+      if (v.hit) { const lk = look(v.hit.h), n = Math.min(3, 1 + (v.hit.n >> 1)), hot = brawl && brawl.id === v.id ? smooth(0, .8, t - brawl.t) : 0; for (let i = 0; i < n; i++) { const a = t * .34 + i * 6.283 / n + .6, R = w * (1.05 - .4 * hot) + Math.sin(t * 9 + i * 2) * .05 * w * hot; boat(p[0] + Math.cos(a) * R, p[1] + Math.sin(a) * R * .62, w * .8, 'pir-' + lk, al, o.dir(-Math.sin(a), Math.cos(a)), i * 2 + 1); if (hot) puffs(p[0] + Math.cos(a) * R * .6, p[1] + Math.sin(a) * R * .4, w, hot, i); } }
     }
+    function puffs(x, y, w, al, i) { for (let j = 0; j < 2; j++) { const f = (t * 1.1 + i * .37 + j * .5) % 1; put(x + (j - .5) * w * .3, .2 + f * w * .6, y, w * (.35 + f * .55), 'puff', Math.sin(f * 3.14) * .75 * al, j ? 1 : -1, .3, .008, -.5); } }
+    gone = gone.filter(q => t - q.t < 5); for (const q of gone) { const f = (t - q.t) / 5; for (let i = 0; i < q.n; i++) { const a = i * 6.283 / q.n + .9, R = 1.9 + f * 5; boat(q.x + Math.cos(a) * R, q.y + Math.sin(a) * R * .62, 1.7, 'pir-' + q.lk, 1 - smooth(.35, 1, f), o.dir(Math.cos(a), Math.sin(a)), i); } if (q.hard) puffs(q.x, q.y, 2.2, 1 - smooth(0, .6, f), 1); }
     for (const id of s.pos.keys()) if (!seen.has(id)) s.pos.delete(id); return list;
   }
 
@@ -98,5 +105,5 @@
     const p = ptr && ptr.on && city < 0 && !rig._dragging && rig.inputEnabled !== false ? pick(ptr.x, ptr.y) : null; if (!!p !== !!hov) SG.Gfx.renderer.domElement.style.cursor = p || city >= 0 ? 'pointer' : ''; hov = p; names(rig); show(p);
   }
   function tap(x, y) { const e = pick(x, y); if (!e) return false; SG.UI.sfx && SG.UI.sfx('ui-press-paper'); show(null); if (e.ship && e.ship.hit && SG.SeaUI) SG.SeaUI.raid(e.ship); else SG.GrowthScreen.open('trade', e.haven ? { hv: e.haven } : { tr: null, rum: -1, hv: null }); return true; }
-  SG.SeaMap = { load, frame, update, tap, pick, drop, img, cut, ship, haven, look, H: 840, get ready() { return !!tex; }, get ships() { return ships; } };
+  SG.SeaMap = { live: () => on() && Sea.any(), load, get tex() { return tex; }, frame, update, tap, pick, drop, img, cut, ship, haven, look, where, clash, away, H: 840, get ready() { return !!tex; }, get ships() { return ships; } };
 })();

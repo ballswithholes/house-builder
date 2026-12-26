@@ -73,8 +73,10 @@
   Sea.route = function (a, b) {
     build(); const ka = key(a), kb = key(b); if (!ka || !kb || ka === kb) return null; const id = ka + '>' + kb; let r = net.road.get(id); if (r !== undefined) return r; const s = from(ka); if (s.len[kb] === undefined) { net.road.set(id, null); return null; }
     const legs = [], x = {}; for (let u = kb; u !== ka; u = s.prev[u][0]) { const e = s.prev[u][1]; legs.unshift(e); for (const h in e.x) x[h] = (x[h] || 0) + e.x[h]; } let line = null;
-    r = { len: s.len[kb], ex: Object.keys(x).map(h => [h, x[h]]), line: () => line || (line = join(ka, kb, legs)) }; net.road.set(id, r); return r;
+    r = { len: s.len[kb], ex: order(ka, legs, Object.keys(x)).map(h => [h, x[h]]), line: () => line || (line = join(ka, kb, legs)) }; net.road.set(id, r); return r;
   };
+  // 先遇上谁
+  function order(ka, legs, hs) { const at = {}; let i = 0; for (const e of legs) for (const p of e.fwd ? e.l : e.l.slice().reverse()) { i++; for (const h of hs) { const q = net.d.havens[h], d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (!at[h] || d < at[h][0]) at[h] = [d, i]; } } return hs.sort((a, b) => at[a][1] - at[b][1]); }
   function join(ka, kb, legs) { const l = net.lead[ka].slice(); for (const e of legs) l.push(...(e.fwd ? e.l : e.l.slice().reverse()).slice(1)); l.push(...net.lead[kb].slice().reverse().slice(1)); return l; }
   // 外洋港：和城长得一样的一个东西，没有主人、没有建筑
   Sea.over = function (id) {

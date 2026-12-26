@@ -34,7 +34,7 @@ class Sea:
     def __init__(self, name):
         m, self.wd = land(name); self.r, self.x0, self.z1 = m['r'], m['x0'], m['z1']; H, Wd = self.wd.shape; self.H, self.W = H, Wd
         ok = self.wd < -.22; self.id = -np.ones(self.wd.shape, np.int64); self.id[ok] = np.arange(ok.sum()); self.jj, self.ii = np.nonzero(ok); w = self.wd[ok]
-        off = ndimage.distance_transform_edt(self.wd < 0)[ok] * self.r; cost = 1 + 1.6 * np.clip((w + 2.6) / 2.6, 0, 1) ** 1.5 + .45 * np.clip((off - 6) / 12, 0, 1); rows, cols, vals = [], [], []      # 离岸一点更好走；那时的船又多半沿着岸走，远洋要费些
+        off = ndimage.distance_transform_edt(self.wd < 0)[ok] * self.r; cost = 1 + 1.6 * np.clip((w + 2.6) / 2.6, 0, 1) ** 1.5 + .45 * np.clip((off - 6) / 12, 0, 1); self.havens(name, ok, w, cost); rows, cols, vals = [], [], []      # 离岸一点更好走；那时的船又多半沿着岸走，远洋要费些
         for dj, di, l in ((0, 1, 1), (1, 0, 1), (1, 1, 2 ** .5), (1, -1, 2 ** .5)):
             a = self.id[:H - dj, max(0, -di):Wd - max(0, di)]; b = self.id[dj:, max(0, di):Wd - max(0, -di) if di < 0 else Wd]; k = (a >= 0) & (b >= 0); u, v = a[k], b[k]; rows.append(u); cols.append(v); vals.append(l * (cost[u] + cost[v]) / 2)
         N = len(w); r, c, v = map(np.concatenate, (rows, cols, vals)); lab = connected_components(sparse.coo_matrix((v, (r, c)), shape=(N, N)), directed=False)[1]; size = np.bincount(lab)
@@ -44,6 +44,11 @@ class Sea:
             r, c, v = np.r_[r, k[a]], np.r_[c, k[b]], np.r_[v, D[a, b] / self.r * 2]
         self.g = sparse.coo_matrix((np.r_[v, v], (np.r_[r, c], np.r_[c, r])), shape=(N, N)).tocsr(); self.grid = np.full(ok.shape, 9.); self.grid[ok] = cost; self.w = w
         lab = connected_components(self.g, directed=False)[1]; self.lab = lab
+    def havens(self, name, ok, w, cost):                                                 # 贼巢落在近岸的水面；航线从旁边绕过去
+        self.hav = {}; big = ndimage.label(ok, np.ones((3, 3)))[0][ok]; wide = np.bincount(big)[big] > 1500; sc = 'world' if name == 'world' else 'classic'; hv = CFG[sc]['havens']
+        for h in list(CFG['havens']) if hv == '*' else hv:
+            x, y = proj(*CFG['havens'][h]['at']); j, i = self.cell(x, y); d = np.hypot(self.jj - j, self.ii - i) * self.r; b = int(np.argmin(np.where(wide & (w < -.9) & (w > -2.6), d, 1e9))); hx, hy = self.xy(b); self.hav[h] = [round(float(hx), 1), round(float(hy), 1)]; print(sc, h, self.hav[h], 'moved %.1f' % d[b])
+            q = np.hypot(self.jj - self.jj[b], self.ii - self.ii[b]) * self.r; cost += 7 * np.clip((5.2 - q) / 2.4, 0, 1)
     def cell(self, x, y): return (self.z1 - y) / self.r - .5, (x - self.x0) / self.r - .5
     def xy(self, k): return self.x0 + (self.ii[k] + .5) * self.r, self.z1 - (self.jj[k] + .5) * self.r
     def near(self, x, y, wd=-.3, far=9.0):
@@ -81,7 +86,7 @@ length = lambda l: float(sum(np.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(
 
 def net(sc):
     c = CFG[sc]; S = Sea(c['map']); size = np.bincount(S.lab); P0 = info['ports']; names = {x['key'] for x in info[sc]} | set(c['overseas'])
-    keys = c['ports'] if c['ports'] != '*' else sorted(k for k in P0 if P0[k][3] == 1 and k in names) + c['river']; hv = list(CFG['havens']) if c['havens'] == '*' else c['havens']
+    keys = c['ports'] if c['ports'] != '*' else sorted(k for k in P0 if P0[k][3] == 1 and k in names) + c['river']; 
     good = [i for i in np.argsort(-size)[:9] if size[i] > 1500]; ok = np.isin(S.lab, good); S.w = np.where(ok, S.w, 9); at = {k: S.near(*P0[k][:2], -.25, 13 if k in c.get('river', ()) else 5) for k in keys}; seas = [S.lab[a] for a in at.values() if a >= 0]; node, port = {}, {}
     for k in keys:
         a = at[k]
@@ -111,10 +116,7 @@ def net(sc):
     ports = {}
     for k in ks:
         l = [P0[k][:2]] + (tidy(S, line[k, 'dock']) if (k, 'dock') in line else [S.xy(node[k])]); ports[k] = [round(float(v), 1) for p in l for v in p]
-    hs = {}
-    for h in hv:
-        x, y = proj(*CFG['havens'][h]['at']); j, i = S.cell(x, y); d = np.hypot(S.jj - j, S.ii - i) * S.r; q = np.where(np.isin(S.lab, list(set(seas))) & (S.w < -.9) & (S.w > -2.6), d, 1e9); b = int(np.argmin(q)); hx, hy = S.xy(b); hs[h] = [round(float(hx), 1), round(float(hy), 1)]; print(sc, h, hs[h], 'moved %.1f' % q[b])
-    pts = sum(len(l[3]) // 2 for l in legs); print(sc, len(legs), 'legs', pts, 'points'); return {'ports': ports, 'legs': legs, 'havens': hs}
+    pts = sum(len(l[3]) // 2 for l in legs); print(sc, len(legs), 'legs', pts, 'points'); return {'ports': ports, 'legs': legs, 'havens': S.hav}
 
 out = {}
 for sc in ('classic', 'world'): out[sc] = net(sc); out[sc]['overseas'] = CFG[sc]['overseas']

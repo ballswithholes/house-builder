@@ -229,7 +229,7 @@ void main() {
   }
 
   // ---------------------------------------------------------------- 行旅、舟船、飞鸟、云 --
-  const MAXS = 760, sbuf = new Float32Array(MAXS * 12);
+  const MAXS = 760, LBUF = new Float32Array(MAXS * 12), SEAS = 360;
   let list = [];
   const len = L => { const o = [0]; for (let i = 1; i < L.length; i++) o.push(o[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1])); return o; };
   function along(L, D, s) {
@@ -239,7 +239,8 @@ void main() {
     const f = (s - D[i - 1]) / (D[i] - D[i - 1] || 1), a = L[i - 1], b = L[i], g = bk ? -1 : 1;
     return [mix(a[0], b[0], f), mix(a[1], b[1], f), (b[0] - a[0]) * g, (b[1] - a[1]) * g];
   }
-  function lifeMesh(tex) {
+  function lifeMesh(tex, o) {   // o：另一张图集（海上的船与贼巢，js/growth-sea-map.js）{ buf 自己的缓冲, h 图集的高, name, order }
+    o = o || {}; const sbuf = o.buf || LBUF;
     const g = new THREE.InstancedBufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0], 3)); g.setIndex([0, 1, 2, 2, 1, 3]);
     const ib = new THREE.InstancedInterleavedBuffer(sbuf, 12, 1); ib.setUsage(THREE.DynamicDrawUsage);
@@ -247,14 +248,14 @@ void main() {
     const mat = shader(`
 attribute vec4 at, rc, op; varying vec2 vUv; varying float vA; varying vec3 vW;
 void main() {
-  float fx = op.y > 0.0 ? position.x : 1.0 - position.x; vUv = ( rc.xy + vec2( fx, 1.0 - position.y ) * rc.zw ) / vec2( 2048.0, 1024.0 ); vA = op.x;
+  float fx = op.y > 0.0 ? position.x : 1.0 - position.x; vUv = ( rc.xy + vec2( fx, 1.0 - position.y ) * rc.zw ) / vec2( 2048.0, ${ (o.h || 1024).toFixed(1) } ); vA = op.x;
   vec3 R = vec3( viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0] ), V = vec3( viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1] );
   vW = at.xyz + at.w * ( ( position.x - 0.5 ) * R + ( position.y - op.z ) * rc.w / rc.z * V );
   if ( op.x < 0.0 ) vW = at.xyz + at.w * vec3( position.x - 0.5, 0.0, ( 0.5 - position.y ) * rc.w / rc.z * 1.2 );
   gl_Position = projectionMatrix * viewMatrix * vec4( vW, 1.0 ); gl_Position.z -= op.w * gl_Position.w;
 }`, 'uniform sampler2D tA; uniform float dim; varying vec2 vUv; varying float vA; varying vec3 vW; void main() { vec4 c = texture2D( tA, vUv ); if ( vA < 0.0 ) { gl_FragColor = vec4( 0.0, 0.0, 0.0, - vA * c.a * c.a * dim ); return; } c.rgb = pmDim( c.rgb * pmTint, pmG( vW ) ); gl_FragColor = c * vA * dim; }',
       Object.assign({}, BLEND), { tA: { value: tex }, dim: { value: 1 } });
-    const m = new THREE.Mesh(g, mat); m.name = 'PmLife'; m.frustumCulled = false; m.renderOrder = 6; m.userData.ib = ib;
+    const m = new THREE.Mesh(g, mat); m.name = o.name || 'PmLife'; m.frustumCulled = false; m.renderOrder = o.order || 6; m.userData.ib = ib;
     return m;
   }
   // 旗：旗杆 + 随风的旗面（势力色）+ 一个汉字（主君的姓，照他的汉名），朝着镜头，哪个角度都看得清。城上与行军的旗同一种画法
@@ -489,7 +490,7 @@ void main() {
       if (!this._map) return;
       this.ready = false; this._map = null; this.flags = this.dots = null; this.war = this.cover = null; this._warAsk = false; U.pmWar.value = 0; if (this.scene) { this.scene.dispose(); this.scene = null; }
       if (this._depth) { this._depth.dispose(); this._depth = null; } if (this._portDepth) { this._portDepth.dispose(); this._portDepth = null; }
-      if (this.group) { if (this.group.parent) this.group.parent.remove(this.group); this.group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.dispose) o.material.dispose(); } }); this.group = null; }
+      if (this.group) { if (this.group.parent) this.group.parent.remove(this.group); this.group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.dispose) o.material.dispose(); } }); this.group = null; } this.sea = null; if (SG.SeaMap) SG.SeaMap.drop();
     },
     // 这一带的城与码头（种树时留出空地）：[x, y, 半径]
     _near(x, y) {
@@ -762,6 +763,7 @@ void main() {
       this._distant(rig); this._room(dt, rig, s);
       this._feet(rig, s);
       if (SG.Isles) { const p = this._ptr; SG.Isles.update(dt, rig, p && { x: p.x, y: p.y, on: p.on, move: true }, this._hov); }
+      if (SG.SeaMap) SG.SeaMap.update(dt, rig, this._ptr, this._hov);
       this._life(rig, s);
     },
     // 冬天这里下不下雪（0 … 1）
@@ -799,9 +801,15 @@ void main() {
       if (near < 0.98) for (const [x, y, z, i] of P.smoke) for (let j = 0; j < 2; j++) { const f = (t * 0.09 + i * 0.37 + j * 0.5) % 1; put1(x + f * 0.9, y + f * 2.0, z, 0.3 + f * 1.5, 'cloud' + (j ? 2 : 5), Math.sin(f * 3.14) * 0.32 * (1 - near), j ? 1 : -1, 0.3, 0.003); }
       const cam = SG.Gfx.camera.matrixWorldInverse.elements;
       for (const l of list) l.d = l.sh ? -1e9 : cam[2] * l[0] + cam[6] * l[1] - cam[10] * l[2];
-      list.sort((a, b) => a.d - b.d);
-      list.forEach((l, i) => { const o = i * 12, R = l[4]; sbuf[o] = l[0]; sbuf[o + 1] = l[1]; sbuf[o + 2] = -l[2]; sbuf[o + 3] = l[3]; sbuf[o + 4] = R[0]; sbuf[o + 5] = R[1]; sbuf[o + 6] = R[2]; sbuf[o + 7] = R[3]; sbuf[o + 8] = l[5]; sbuf[o + 9] = l[6]; sbuf[o + 10] = l[7]; sbuf[o + 11] = l[8]; });
-      const L = this.life; L.geometry.instanceCount = list.length; L.userData.ib.needsUpdate = true; L.material.depthTest = this.m > 0;
+      this._fill(this.life, LBUF, list);
+      // 海上：商船、海寇与贼巢（js/growth-sea-map.js；治世关着或没有海港时什么也没有）
+      const Q = SG.SeaMap; if (!Q) return; const sea = this._seaList; sea.length = 0; if (Q.live()) { if (!Q.ready) Q.load(); else { for (const l of Q.frame({ map, t, D, fog, on, dir })) if (sea.length < SEAS) { l.d = cam[2] * l[0] + cam[6] * l[1] - cam[10] * l[2] - l.back; sea.push(l); } if (!this.sea) { this.sea = lifeMesh(Q.tex, { buf: this._seaBuf, h: Q.H, name: 'PmSea', order: 5.6 }); this.group.add(this.sea); } } } if (this.sea) this._fill(this.sea, this._seaBuf, sea);
+    },
+    _seaList: [], _seaBuf: new Float32Array(SEAS * 12),
+    _fill(L, buf, l) {
+      l.sort((a, b) => a.d - b.d);
+      l.forEach((l, i) => { const o = i * 12, R = l[4]; buf[o] = l[0]; buf[o + 1] = l[1]; buf[o + 2] = -l[2]; buf[o + 3] = l[3]; buf[o + 4] = R[0]; buf[o + 5] = R[1]; buf[o + 6] = R[2]; buf[o + 7] = R[3]; buf[o + 8] = l[5]; buf[o + 9] = l[6]; buf[o + 10] = l[7]; buf[o + 11] = l[8]; });
+      L.visible = l.length > 0; L.geometry.instanceCount = l.length; L.userData.ib.needsUpdate = true; L.material.depthTest = this.m > 0;
     },
   };
   SG.PaintMap = PM;
