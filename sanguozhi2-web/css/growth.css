@@ -240,3 +240,5 @@ button.gr-went { border: 0; background: none; color: inherit; cursor: pointer; p
 @media (prefers-reduced-motion: reduce) { .gr-sm-fire, .gr-sm-c { animation: none; } }
 /* ---------- 事件卡的小签 ---------- */
 .sg-eng-chip.is-gr { display: inline-flex; align-items: center; gap: .25rem; font-size: 1.05rem; padding: .1rem .55rem .1rem .3rem; } .sg-eng-chip.is-gr b { font: 400 1.1rem/1 var(--f-item); } .sg-eng-res-stamp .is-word { font-size: 1.12rem; letter-spacing: 0; } .sg-eng-arr { font-style: normal; opacity: .6; align-self: center; }
+/* ---------- 图说（操作说明） ---------- */
+.sg-help-t { display: grid; grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr)); gap: .55rem; margin: .6rem 0 .8rem; } .sg-help-t > div { display: flex; align-items: center; gap: .7rem; padding: .45rem .7rem; border-radius: 14px; background: rgba(6, 30, 33, .55); } .sg-help-t i { flex: none; width: 58px; height: 58px; } .sg-help-t span { display: flex; flex-direction: column; gap: .1rem; } .sg-help-t b { font: 400 1.2rem/1.1 var(--f-title); color: #ffe6ad; } .sg-help-t small { font: 400 1.03rem/1.25 var(--f-item); opacity: .92; }
