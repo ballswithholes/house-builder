@@ -644,7 +644,7 @@
     renderLabel(id, l) {
       const g = G();
       const c = g.cities[id];
-      const col = c.owner >= 0 ? g.factions[c.owner].color : '#b3b3b3';
+      const fo = SG.MarchMap ? SG.MarchMap.ownerOf(c) : c.owner, col = fo >= 0 ? g.factions[fo].color : '#b3b3b3';      // 攻下的城：等人马进了城才换旗
       const mine = c.owner === g.player;
       const atWar = c.owner >= 0 && !mine && !g.allied(c.owner, g.player) && c.links.some(i => g.cities[i].owner === g.player);
       const allied = c.owner >= 0 && !mine && g.allied(c.owner, g.player);

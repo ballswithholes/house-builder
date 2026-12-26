@@ -83,9 +83,11 @@
     plan = L.filter(r => r.k === 'war').sort(near).slice(0, 8).concat(L.filter(r => r.k === 'move' && sum(r.gens) >= 1500).sort(near).slice(0, 5), L.filter(r => r.k === 'van').sort(near).slice(0, 2));
     hold.clear(); const wars = plan.filter(r => r.k === 'war' && r.won).sort((a, b) => REC.indexOf(a) - REC.indexOf(b)); for (const r of wars) { if (!hold.has(r.to)) hold.set(r.to, r.d); r.last = !wars.some(q => q !== r && q.to === r.to && REC.indexOf(q) > REC.indexOf(r)); }
   }
-  function flip(r) { if (!hold.has(r.to)) return; if (r.last) hold.delete(r.to); else hold.set(r.to, r.f); if (SG.PaintMap && SG.PaintMap.owners) SG.PaintMap.owners(G()); }
+  // 城头的旗与城名旁的小旗一起换
+  function fly(ids) { if (SG.PaintMap && SG.PaintMap.owners && G()) SG.PaintMap.owners(G()); const S = SG.Game && SG.Game.strategy; if (S && S.labels && G()) for (const id of ids) { const l = S.labels.get(id); if (l) S.renderLabel(id, l); } }
+  function flip(r) { if (!hold.has(r.to)) return; if (r.last) hold.delete(r.to); else hold.set(r.to, r.f); fly([r.to]); }
   let playing = false; const play = () => { playing = plan.length > 0 && calm() < 2; if (!playing) letGo(); };
-  const letGo = () => { plan = []; REC = []; if (hold.size) { hold.clear(); if (SG.PaintMap && SG.PaintMap.owners && G()) SG.PaintMap.owners(G()); } };
+  const letGo = () => { plan = []; REC = []; if (hold.size) { const ids = [...hold.keys()]; hold.clear(); fly(ids); } };
   function clear() { playing = false; REC = []; letGo(); for (const a of [...army.values()]) kill(a); army.clear(); }
   // 减少动态：1 = 短一些，2 = 不重演
   const calm = () => { const U = SG.UISettings, v = U && U.motionLevel ? U.motionLevel() : 'full'; return v === 'off' ? 2 : v === 'lite' ? 1 : 0; };
