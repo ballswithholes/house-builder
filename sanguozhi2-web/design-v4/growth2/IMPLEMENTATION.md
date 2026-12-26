@@ -1319,4 +1319,10 @@ Nobody, marines (gold) or an officer who sails along (Might 55 or more, away unt
 
 **Computer rulers** send ships through the same `Trade.advise`, value a Harbor higher in a harbour city, and clear a haven in reach with a small chance each month which grows with its strength, if the troops are there (end of `js/growth-sea.js`). They pay no tribute in advance.
 
+**Measured** (scripted players, 26 December 2026)
+- Same goods to the same city, world map, gold per officer-month by sea against by land: 2 steps of road apart ×0.86, 4 ×1.26, 6 ×1.49, 8 ×2.11. Best voyage against best caravan of a realm, median: China map ×1.10 (×1.22 without pirates), world map ×1.40 (×1.51).
+- Finished trips of the player on the China map: sea 832 gold a trip, 280 per officer-month, 12 % end with a loss; land 717, 312, 10 %.
+- Campaigns won, 24 per style (before in brackets: same seeds, untouched copy): conqueror 67 % (58), trader 71 (75), scholar 67 (58), diplomat 67 (58), mixed 79 (75). Rulers who start with a harbour, trader and mixed, 40 games: 88 % (83).
+- Month of the computer rulers: China map 79 to 85 ms, world map 428 to 464 ms.
+
 **Saved games**: `growth.sea` is made on first use from the seed of the game; caravans on their way stay land caravans.
