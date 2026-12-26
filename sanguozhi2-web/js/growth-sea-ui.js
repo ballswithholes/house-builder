@@ -17,7 +17,7 @@
   // ================================================================ 遇袭 --
   let open = null;
   UI.raids = async function () { for (const v of Sea.waiting()) await UI.raid(v); };
-  UI.raid = function (v) { if (open) return open; document.documentElement.classList.add('gr-raiding'); open = scene(v).catch(e => { console.error(e); }).then(() => { open = null; document.documentElement.classList.remove('gr-raiding'); }); return open; };
+  UI.raid = function (v) { if (open) return open; document.documentElement.classList.add('gr-raiding'); open = scene(v).catch(e => { console.error(e); }).then(() => { open = null; document.documentElement.classList.remove('gr-raiding'); if (SG.Shell && SG.Shell.refresh) SG.Shell.refresh(); }); return open; };
   async function scene(v) {
     if (!v.hit) return; if (Scr.S.win && !Scr.S.win.closed) Scr.close(); const h = Sea.haven(v.hit.h), rig = SG.Game && SG.Game.rig, p = Map.where(v), was = rig && rig.target ? [rig.target.x, -rig.target.z, rig.distance] : null, wide = innerWidth > 900;
     if (rig && p) { Map.near(v); const d = 19; const go = rig.flyTo(p[0], p[1] - d * (wide ? .13 : .2), d); await Promise.race([go, wait(2600)]); }
