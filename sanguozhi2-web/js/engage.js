@@ -1104,7 +1104,7 @@
     for (const e of fx) if (e.p === 1 && FX_ZH[e.k]) sumK[e.k] = (sumK[e.k] || 0) + e.v;
     for (const kk of Object.keys(sumK)) { const v = Math.round(sumK[kk]); if (v) parts.push(FX_ZH[kk] + ' ' + (v > 0 ? '+' : '−') + Math.abs(v)); }
     for (const e of fx) if (e.k === 'buff:harvest' && e.p === 1) parts.push('收成 ' + (e.v > 0 ? '+' : '−') + Math.round(Math.abs(e.v) * 100) + '%');
-    for (const e of fx) if (e.k === 'buff:income' && e.p === 1) parts.push('收入 ' + (e.v > 0 ? '+' : '−') + Math.round(Math.abs(e.v) * 100) + '% ' + e.months + '月');
+    for (const e of fx) if (e.k === 'buff:income' && e.p === 1) parts.push('收入 ' + (e.v > 0 ? '+' : '−') + Math.round(Math.abs(e.v) * 100) + '%（' + e.months + ' 个月）');
     return { fx, text: parts.join('、'), chance, cost: { gold: oc.gold, food: oc.food } };
   }
 
