@@ -402,6 +402,20 @@ html.sg-short .sg-cp-head { align-items: flex-start; } html.sg-short .sg-cp-own 
 html.sg-short .sg-gr-st { display: grid; grid-template-columns: repeat(3, 26px); } html.sg-short .sg-dv-ring { width: 46px; height: 46px; } html.sg-short .sg-dv-ring .ico { width: 30px; height: 30px; }
 html.sg-short.sg-lefty .sg-endseal { left: calc(var(--sg-sal, 0px) + 6px); right: auto; } html.sg-short.sg-lefty .sg-nav { left: auto; right: calc(var(--sg-sar, 0px) + 6px); }
 
+/* ---------------------------------------------------------------- 手机竖屏（与 js/shell.js 的 _slim 同一条件）-- */
+@media (max-width: 600px) and (min-height: 560px) {
+  .sg-beam { height: 56px; padding: 0 8px 0 72px; gap: 8px; } .sg-medallion { left: 8px; top: 6px; width: 54px; height: 54px; } .sg-medallion .sg-frame { --s: 54px !important; width: 54px; height: 54px; box-shadow: 0 0 0 2px var(--fc, #7b6a42), 0 0 0 4px #0e2f2b; } .sg-medallion-pres { display: none; }
+  .sg-beam-center { padding-top: 4px; gap: 0 12px; } .sg-cal-mo { font-size: 1.35rem; } .sg-cal-yr { font-size: 1rem; } .sg-cal > .ico, .sg-quiver-n { display: none; } .sg-quiver { min-height: 0; } .sg-pearls { gap: 4px; } .sg-pearls .arrow { width: 12px; height: 12px; }
+  .sg-res { position: absolute; left: 72px; right: 8px; top: 62px; justify-self: stretch; display: flex; gap: 5px; } .sg-res-c, .sg-res-c.is-city { flex: 1 1 auto; height: 36px; min-width: 0; padding: 0 10px 0 6px; font-size: 1.05rem; } .sg-res-c > .ico { width: 26px; height: 26px; }
+  .sg-beam-acts { padding-top: 6px; gap: 6px; } .sg-beam-acts .sg-btn.k-icon, .sg-beam-acts .sg-lang-flip { width: 44px; height: 44px; }
+  .sg-agenda { left: 8px; top: 108px; } .sg-slip-t { display: none; } .sg-slip { padding-right: .25rem; } .sg-slip.is-open { padding-right: 1rem; } .sg-slip.is-open .sg-slip-t { display: block; } .sg-slip.is-open .sg-slip-t span { display: flex; } .sg-slip.is-open .sg-slip-x { opacity: 1; }
+  .sg-nav { left: 8px; right: 8px; bottom: calc(var(--sg-sab, 0px) + 8px); gap: 0; justify-content: space-between; } .sg-nav .sg-btn.k-icon { width: 46px; height: 46px; } .sg-nav .sg-ib-lbl { display: none; }
+  .sg-endseal { right: 8px; bottom: calc(var(--sg-sab, 0px) + 62px); } .sg-es-disc { width: 92px; height: 92px; } .sg-es-rib { margin-top: -14px; font-size: 1rem; padding: 0 10px 1px; }
+  .sg-view { left: 8px; right: auto; bottom: calc(var(--sg-sab, 0px) + 68px); width: 50px; height: 50px; } .sg-view span { display: none; }
+  .sg-ring .sg-tile-lb { font-size: 13px; padding: 0 .6em .1em; } .sg-ring-plate b { font-size: 19px; } .sg-ring .sg-cp-enter { font-size: 15px; min-height: 28px; }
+  .sg-citypanel { left: 8px; right: 8px; top: auto; bottom: calc(var(--sg-sab, 0px) + 8px); width: auto; max-height: 47vh; padding: 14px 14px 10px; z-index: 5; }
+}
+
 .sg-lang-flip { display: grid; place-items: center; width: 3.1rem; height: 3.1rem; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: url("../art/k0.webp") center / 100% 100% no-repeat; box-shadow: 0 6px 14px rgba(0, 0, 0, .5); color: var(--jd-hi); font: 400 1.25rem/1 "SG Kai", "SG Clear", "STKaiti", serif; }
 .sg-lang-flip:hover { box-shadow: 0 0 0 2px var(--jd-hi), 0 0 20px 3px var(--jd-glow); }
 html.sg-short .sg-lang-flip { width: 44px; height: 44px; }
@@ -976,7 +990,7 @@ html.sg-short .sg-start-stage { min-height: 60px; } html.sg-short .sg-start-rate
 @media (max-aspect-ratio: 3/4) { .sg-start-h { flex-wrap: wrap; } .sg-start-t { flex: 1; } .sg-start-h .sg-start-tools { order: 3; flex: 1 0 100%; } .sg-start-tools:empty { display: none; } html:not(.sg-short) .sg-start-regs { flex-wrap: nowrap; overflow-x: auto; } html:not(.sg-short) .sg-start-reg { min-height: 40px; } .sg-start-scene { display: none; }
   /* 竖屏：剧本两张画上下叠；选君主 = 立像 → 资料 → 一排头像 → 出阵 */
   .is-scen .sg-start-b { flex-direction: column; justify-content: flex-start; gap: 14px; } .sg-scard { flex: 1 1 0; width: 100%; max-height: 46vh; } .sg-scard-tx { gap: 6px; padding: 0 18px 16px; margin-top: -18px; } .sg-scard-tx > b { font-size: 26px; } .sg-scard-f { font-size: 17px; gap: 2px 16px; } .sg-scard-d { font-size: 15px; }
-  .is-ruler .sg-start-b { flex-direction: column; gap: 8px; } .is-ruler .sg-start-l { display: contents; } html:not(.sg-short) .sg-start-side { display: contents; }
+  .is-ruler .sg-start-b { flex-direction: column; gap: 8px; } .is-ruler .sg-start-l { display: contents; } html:not(.sg-short) .sg-start-side { display: contents; } html:not(.sg-short) .sg-start-side::before { display: none; }
   html:not(.sg-short) .sg-start-stage { position: relative !important; inset: auto; order: 1; flex: 1; min-height: 120px; width: 100%; } html:not(.sg-short) .sg-start-stage .sg-char-wash { width: min(100%, 44vh); } .sg-start-info { order: 2; } .sg-start-foot { order: 4; }
   .sg-start-grid { order: 3; flex: none; display: flex; gap: 8px; overflow: auto hidden; padding: 4px 2px 8px; scrollbar-width: none; } .sg-start-c { flex: none; width: 104px; padding: 9px 4px 8px; border-radius: 14px; } .sg-start-c .sg-frame { width: 60px !important; height: 60px !important; } .sg-start-foot .sg-btn.sg-start-go { width: 100%; }
 }
@@ -1250,6 +1264,13 @@ html.sg-ctl-open .sg-agenda { opacity: 0; pointer-events: none; }
 @media (hover: hover) { .sg-ct-go button:hover { filter: brightness(1.18); } }
 html.sg-short .sg-home { right: calc(var(--sg-sar, 0px) + 170px); bottom: 8px; width: 46px; height: 46px; } html.sg-short .sg-home > span { display: none; } html.sg-short.sg-lefty .sg-home { right: auto; left: calc(var(--sg-sal, 0px) + 170px); }
 html.sg-short .sg-ctl { left: calc(var(--sg-sal, 0px) + 6px); top: 54px; bottom: 58px; width: 300px; } html.sg-short .sg-ctl.is-many { width: min(560px, calc(100vw - 60px)); } html.sg-short .sg-ct-b { height: 58px; } html.sg-short .sg-ct-pic { width: 72px; height: 72px; } html.sg-short .sg-ctl-h { padding-bottom: 0; } html.sg-short .sg-ct-go button { min-height: 44px; }
+@media (max-width: 600px) and (min-height: 560px) {
+  .sg-pc-bar { left: 8px; right: 8px; bottom: calc(var(--sg-sab, 0px) + 8px); gap: 8px; } .sg-pc-round { width: 50px; height: 50px; margin: 0; } .sg-pc-round span { display: none; } .sg-pc-plate { flex: 1; min-width: 0; padding: 4px 12px 7px; } .sg-pc-name { font-size: 1.6rem; } .sg-pc-rank .is-next { display: none; } .sg-pc-bar .sg-pc-gauges { position: absolute; left: 0; bottom: calc(100% + 10px); } html.sg-cv-paint .sg-endseal { bottom: calc(var(--sg-sab, 0px) + 76px); }
+  .sg-home { left: 66px; right: auto; bottom: calc(var(--sg-sab, 0px) + 68px); width: 50px; height: 50px; } .sg-home > span { display: none; }
+  .sg-ctl { left: 8px; right: 8px; top: 106px; bottom: calc(var(--sg-sab, 0px) + 62px); width: auto !important; max-width: none; }
+  .sg-settings .sg-win-body { flex-direction: column; } .sg-settings .sg-win-side { width: auto; padding: 0; } .sg-settings .sg-win-side .sg-set-tabs { display: flex; flex-flow: row nowrap; overflow-x: auto; scrollbar-width: none; gap: 2px; } .sg-set-tabs .sg-tab { flex: none; min-height: 44px; padding: .3rem .8rem; } .sg-settings .sg-win-info { display: none; } .sg-settings .k-close { margin-left: auto; }
+  .sg-set-row { grid-template-columns: 1fr; gap: 4px; padding: 10px 4px; } .sg-settings .sg-win-foot { flex-wrap: wrap; } .sg-settings .sg-win-foot .sg-note { display: none; } .sg-settings .sg-win-foot .sg-btn { white-space: nowrap; }
+}
 @media (prefers-reduced-motion: reduce) { .sg-ctl, .sg-ct { transition: none; animation: none !important; } }
 
 /* 画里的人（js/paint-char.js） */

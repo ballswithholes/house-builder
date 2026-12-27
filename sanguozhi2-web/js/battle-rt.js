@@ -119,8 +119,8 @@
     warm() { if (this.on) try { open(); } catch (e) { /* 到时再开 */ } }, cool() { if (box && !box.say) shut(); },
     // 上场打一回：tweak 可以改信。返回战场的回信
     async stage(s, playerSide, tweak) {
-      const S = SG.Sfx, html = document.documentElement, was = S ? S.musicOn : false; const L = await letter(s, playerSide); if (tweak) await tweak(L); const late1 = letter.late, b = open(); html.classList.add('sg-in-battle'); void b.el.offsetWidth; b.el.classList.add('is-on'); if (SG.Game) SG.Game.hold = 1; if (S && was) S.setMusic(false);
-      let o; try { const going = fight(L); if (late1) late1.then(F => { if (box === b) (b.ready || Promise.resolve()).then(() => b.f.contentWindow && b.f.contentWindow.postMessage({ sgFaces: F }, '*')); }).catch(() => 0); o = await going; try { localStorage.setItem('sg-rt-seen', '1'); } catch (e) { /* 无存储 */ } } finally { if (SG.Game) SG.Game.hold = 0; html.classList.remove('sg-in-battle'); if (S && was) S.setMusic(true); window.focus(); }
+      const S = SG.Sfx, html = document.documentElement, was = S ? S.musicOn : false; const L = await letter(s, playerSide); if (tweak) await tweak(L); const late1 = letter.late, b = open(); html.classList.add('sg-in-battle'); if (window.sgAskTurn) window.sgAskTurn(true); void b.el.offsetWidth; b.el.classList.add('is-on'); if (SG.Game) SG.Game.hold = 1; if (S && was) S.setMusic(false);
+      let o; try { const going = fight(L); if (late1) late1.then(F => { if (box === b) (b.ready || Promise.resolve()).then(() => b.f.contentWindow && b.f.contentWindow.postMessage({ sgFaces: F }, '*')); }).catch(() => 0); o = await going; try { localStorage.setItem('sg-rt-seen', '1'); } catch (e) { /* 无存储 */ } } finally { if (SG.Game) SG.Game.hold = 0; html.classList.remove('sg-in-battle'); if (window.sgAskTurn) window.sgAskTurn(false); if (S && was) S.setMusic(true); window.focus(); }
       return o;
     },
     async run(s, playerSide) { return settle(s, await this.stage(s, playerSide)); },

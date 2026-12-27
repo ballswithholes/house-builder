@@ -7344,7 +7344,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       this.kickX = 0; this.kickZ = 0;      // 命中时镜头的一顿（位移 / 收近），真实时间里弹回
       this.koCine = false; this.koAnnAt = 0;
       // 手机竖屏时 index.html 的「请横置设备」遮罩盖住画面：此时比试暂停（matchMedia.matches 不触发样式重算，可每帧读）
-      this._rotHint = typeof document !== 'undefined' ? document.getElementById('rotate-hint') : null;
+      this._rotHint = typeof document !== 'undefined' ? document.getElementById('rotate-hint') : null; if (typeof window !== 'undefined' && window.sgAskTurn) window.sgAskTurn(true);
       try { this._rotMQ = window.matchMedia ? window.matchMedia('(orientation: portrait) and (max-width: 600px) and (pointer: coarse)') : null; } catch (e) { this._rotMQ = null; }
       this._pause = false; this._resumeAt = 0;
     }
@@ -8723,7 +8723,7 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
 
     dispose() {
       if (this.disposed) return;
-      this.disposed = true;
+      this.disposed = true; if (typeof window !== 'undefined' && window.sgAskTurn) window.sgAskTurn(false);
       if (this._viewKey) { window.removeEventListener('keydown', this._viewKey, true); this._viewKey = null; }
       try { SG.Gfx.popScreen(this.screen); } catch (e) { /* 忽略 */ }
       if (this.input) this.input.dispose();

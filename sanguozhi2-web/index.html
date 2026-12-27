@@ -44,7 +44,7 @@
   @keyframes sg-sweep { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
 
   /* 手机竖屏提示：本游戏为横屏设计 */
-  #rotate-hint { display: none; position: fixed; inset: 0; z-index: 2000; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  #rotate-hint { display: none; position: fixed; inset: 0; z-index: 20000; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
     background: rgba(4,16,15,.95); color: #f5eddb; text-align: center; padding: 24px;
     font-family: "SG Kai","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif,"WenQuanYi Zen Hei"; }
   #rotate-hint .sg-rot-icon { width: 46px; height: 76px; border: 3px solid #ffe08a; border-radius: 9px; animation: sg-rot 2.2s ease-in-out infinite; }
@@ -72,10 +72,10 @@
   <div class="sg-loading-bar"><i></i></div>
 </div>
 
-<div id="rotate-hint">
+<div id="rotate-hint" class="sg-dismissed">
   <div class="sg-rot-icon"></div>
   <div class="sg-rot-title">请横置设备</div>
-  <div class="sg-rot-sub">本游戏为横屏设计 · 轻触此处仍以竖屏继续</div>
+  <div class="sg-rot-sub">战斗横着看更宽 · 轻触此处仍以竖屏继续</div>
 </div>
 
 <script src="vendor/three.min.js"></script>
@@ -235,7 +235,9 @@
   'use strict';
   (function () {
     var hint = document.getElementById('rotate-hint');
-    if (hint) hint.addEventListener('click', function () { hint.classList.add('sg-dismissed'); });
+    if (hint) hint.addEventListener('click', function () { hint.classList.add('sg-dismissed'); hint.dataset.ok = '1'; });
+    // 标题、地图、城池竖着拿都能玩；只有实时战斗与单挑请玩家把手机横过来（点过一次就不再问）
+    window.sgAskTurn = function (on) { if (hint) hint.classList.toggle('sg-dismissed', !on || !!hint.dataset.ok); };
     if (!window.SG || !SG.Game) {
       var t = document.querySelector('#loading .sg-loading-text');
       if (t) t.textContent = '脚本载入失败，请刷新重试。';

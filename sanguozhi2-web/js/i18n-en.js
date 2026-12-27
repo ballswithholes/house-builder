@@ -15922,7 +15922,7 @@
 "三国志":"Three Kingdoms",
 "霸王的世界":"World of the Overlord",
 "请横置设备":"Please rotate your device",
-"本游戏为横屏设计 · 轻触此处仍以竖屏继续":"This game is designed for landscape · tap here to continue in portrait",
+"战斗横着看更宽 · 轻触此处仍以竖屏继续":"Battles are easier to follow sideways · tap here to stay upright",
 "交战":"Battle",
 "腊祭":"Winter Sacrifice",
 "已":"Done",

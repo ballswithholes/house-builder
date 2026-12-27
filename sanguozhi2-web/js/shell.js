@@ -321,7 +321,8 @@
       if (first || this._fitKey !== fk) { this._fitKey = fk; if (first) this.fitBeam(); else this._fitSoon(); }
       this.syncPlayMs();
     },
-    _short() { return window.innerHeight < 560; },
+    _short() { return window.innerHeight < 560 || this._slim(); },
+    _slim() { return window.innerWidth <= 600 && window.innerHeight >= 560; },   // 手机竖着拿（css/jade.css「手机竖屏」同一条件）
     _canLearn(gen) {
       const P = SG.Progress;
       return !!(P && P.toLearn && P.toLearn(gen));
@@ -571,11 +572,11 @@
     layoutRing() {
       const E = this.el, R = E.ring;
       if (!R || R.style.display === 'none') return;
-      const W = innerWidth, H = innerHeight, top = this._short() ? 50 : 72;
-      const k = Math.max(.68, Math.min(1.7, (H - 40) / 680)), ns = 98 * k;
-      const pl = !E.panel.classList.contains('is-folded') && E.panel.offsetWidth ? E.panel.offsetLeft : W;
-      const rx = Math.max(ns * 1.28, Math.min(206 * k, W / 2 - ns / 2 - 12, pl - W / 2 - ns / 2 - 6 > ns * 1.28 ? pl - W / 2 - ns / 2 - 6 : 9999)), ry = Math.min(172 * k, (H - top - 26) / 2 - ns / 2 - 6);
-      this._rg = { rx: rx + ns / 2 + 4, ry: ry + ns / 2, top, pl, bot: 22 * k };
+      const W = innerWidth, H = innerHeight, slim = this._slim(), top = slim ? 104 : this._short() ? 50 : 72;
+      const k = Math.max(.68, Math.min(1.7, (H - 40) / 680, slim ? W / 540 : 9)), ns = 98 * k;
+      const op = !E.panel.classList.contains('is-folded') && E.panel.offsetWidth, pl = op && !slim ? E.panel.offsetLeft : W;
+      const rx = Math.max(ns * 1.28, Math.min(206 * k, W / 2 - ns / 2 - 12, pl - W / 2 - ns / 2 - 6 > ns * 1.28 ? pl - W / 2 - ns / 2 - 6 : 9999)), bot = slim ? (op ? E.panel.offsetHeight + 24 : 150) : 22 * k, ry = Math.min((slim ? 212 : 172) * k, slim ? (H - top - bot - ns) / 2 : (H - top - 26) / 2 - ns / 2 - 6);
+      this._rg = { rx: rx + ns / 2 + 4, ry: ry + ns / 2, top, pl, bot };
       R.style.setProperty('--k', k.toFixed(3)); R.style.setProperty('--ns', ns.toFixed(1) + 'px');
       R.style.setProperty('--rx', rx.toFixed(0) + 'px'); R.style.setProperty('--ry', ry.toFixed(0) + 'px');
       const at = (b, deg, vis) => {
