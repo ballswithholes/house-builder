@@ -119,7 +119,11 @@
             c.addEventListener('focus', () => { if (document.activeElement === c && !c.matches(':hover')) pick(f, true); });
             cells.push(c);
           });
-          sel = null; pick(o.groups[gi].fs[0], true);
+          // 先选中的一位：有画的君主里开局最从容的（没有画的就取第一位）
+          const fs = o.groups[gi].fs, step = f => { const r = SG.Difficulty && SG.Difficulty.of(g, f.id); return r ? r.step : 3; };
+          const art = fs.filter(f => SG.PaintChar && SG.PaintChar.has(g.ruler(f.id))).sort((a, b) => step(a) - step(b));
+          sel = null; pick(art[0] || fs[0], true);
+          const c0 = cells.find(c => c._f === sel); if (c0) { G.scrollTop = Math.max(0, c0.offsetTop + c0.offsetHeight - G.clientHeight); G.scrollLeft = Math.max(0, c0.offsetLeft + c0.offsetWidth / 2 - G.clientWidth / 2); }
         }
         grid();
         p.m.onKey = k => {

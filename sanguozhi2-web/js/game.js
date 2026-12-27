@@ -48,7 +48,8 @@
   // 标题画面的画：旌旗与披风（两小块裁出来的画）按竖条错位摆动；指针的远近错位
   function titleArt(root) {
     const fr = root.querySelector('.sg-ta-fr'), W = 1536, H = 1024;
-    const bits = [{ src: 'art/title-flag.webp', x: 746, y: 34, w: 416, h: 232, amp: 15, k: 0.021, sp: 2.6, pw: 1.25 }, { src: 'art/title-cloak.webp', x: 704, y: 349, w: 234, h: 333, amp: 9, k: 0.02, sp: 1.9, pw: 1.7 }];
+    const bits = [{ src: 'art/title-flag.webp', x: 746, y: 34, w: 416, h: 232, amp: 15, k: 0.021, sp: 2.6, pw: 1.25 }, { src: 'art/title-cloak.webp', x: 704, y: 349, w: 234, h: 333, amp: 9, k: 0.02, sp: 1.9, pw: 1.7 },
+      { src: 'art/title-cloak.webp', x: 816, y: 683, w: 130, h: 120, sy: 336, rows: true, amp: 9, k: 0.026, sp: 1.6, pw: 1.5 }];   // 马尾：按横行摆，越往下摆得越开（画在披风那张图的下面）
     for (const b of bits) {
       b.cv = document.createElement('canvas'); b.cv.width = b.w; b.cv.height = b.h + 32;
       b.cv.style.cssText = 'left:' + (b.x / W * 100) + '%;top:' + ((b.y - 16) / H * 100) + '%;width:' + (b.w / W * 100) + '%;height:' + ((b.h + 32) / H * 100) + '%';
@@ -57,6 +58,7 @@
     }
     function draw(b, t) {
       const g = b.g, st = 3; g.clearRect(0, 0, b.w, b.h + 32);
+      if (b.rows) { for (let y = 0; y < b.h; y += st) { const p = y * b.k - t * b.sp; g.drawImage(b.im, 0, b.sy + y, b.w, st, (Math.sin(p) * 0.7 + Math.sin(p * 1.7 + 0.8) * 0.3 - 0.25) * b.amp * Math.pow(y / b.h, b.pw), 16 + y, b.w, st); } return; }
       for (let x = 0; x < b.w; x += st) {
         const d = (b.w - x) / b.w, a = b.amp * Math.pow(d, b.pw), p = (b.w - x) * b.k - t * b.sp;
         g.drawImage(b.im, x, 0, st, b.h, x, 16 + (Math.sin(p) * 0.7 + Math.sin(p * 1.9 + 1.3) * 0.3) * a, st, b.h);

@@ -128,7 +128,7 @@
       if (!fromTitle && ss && (ss.busy || ss.endMonth) && page !== 'help') { UI().deny(null, '指令或月末处理进行中，请稍候再打开菜单。'); return Promise.resolve(null); }
       let resolveP;
       const promise = new Promise(r => { resolveP = r; });
-      const win = UI().window('menu', { title: '菜　单', seal: '菜', info: fromTitle ? '' : 'Esc 返回游戏', width: 1020, height: 650, side: true, foot: true, className: 'sg-menu', onClose: () => { removeEventListener('resize', moreHint); cur = null; resolveP(st.result || null); } });
+      const win = UI().window('menu', { title: fromTitle ? '读取记录' : '菜　单', seal: fromTitle ? '读' : '菜', info: fromTitle ? '自动记录与三份手动记录' : 'Esc 返回游戏', width: fromTitle ? 960 : 1020, height: fromTitle ? 610 : 650, side: true, foot: true, className: 'sg-menu' + (fromTitle ? ' is-solo' : ''), onClose: () => { removeEventListener('resize', moreHint); cur = null; resolveP(st.result || null); } });
       const st = cur = { win, page: null, sel: null, result: null, promise, fromTitle };
       const nav = h('nav', 'sg-menu-nav', null, win.side);
       const navBtns = {};
@@ -173,6 +173,7 @@
         if (SG.Motion) SG.Motion.play(win.page, [{ opacity: 0, transform: 'translateX(8px)' }, { opacity: 1, transform: 'none' }], { dur: 140 });
       };
       st.show(page || (fromTitle ? 'load' : 'save'));
+      if (fromTitle) requestAnimationFrame(() => { const c = win.page.querySelector('.sg-slotcard.is-sel'); if (c && !win.closed) c.focus({ preventScroll: true }); });
       win.onKey = k => {
         if (k === 'ArrowUp' || k === 'ArrowDown') {
           const ids = Object.keys(navBtns).filter(x => x !== 'continue' && x !== 'settings');
@@ -198,7 +199,7 @@
       const now = Date.now();
       let sel = st.sel;
       if (sel === null || sel === undefined || !cards.some(c => String(c.slot) === String(sel) && (mode === 'save' ? c.slot !== 'legacy' && c.slot !== 'auto' : !c.empty))) {
-        sel = mode === 'save' ? SaveSlots.quickSlot() : (cards.find(c => !c.empty) || {}).slot;
+        sel = mode === 'save' ? SaveSlots.quickSlot() : (cards.filter(c => !c.empty).sort((a, b) => ((b.entry || {}).savedAt || 0) - ((a.entry || {}).savedAt || 0))[0] || {}).slot;   // 最近的一份
       }
       const els = [];
       const pick = (slot) => {
@@ -217,18 +218,21 @@
         if (!usable) card.classList.add('is-off');
         h('span', 'sg-slot-tag', esc(c.label), card);
         if (c.empty) {
-          h('div', 'sg-slot-emptyl', c.broken ? '损坏的记录' : (c.label === '自动' ? '空 · 月初自动记录' : '空 · 第' + c.label + '份'), card);
+          h('div', 'sg-slot-face', icon('load', 56), card); h('div', 'sg-slot-emptyl', c.broken ? '损坏的记录' : (c.label === '自动' ? '空 · 月初自动记录' : '空 · 第' + c.label + '份'), card);
         } else {
-          const thumb = h('div', 'sg-slot-thumb', null, card);
-          if (e.thumb) thumb.style.backgroundImage = 'url("' + e.thumb + '")';
-          else thumb.innerHTML = icon(c.legacy ? 'load' : 'factions');
-          const info = h('div', 'sg-slot-info', null, card);
+          // 底图：手动记录用当时的地图；自动记录没有截图，用剧本的画
+          const bg = h('i', 'sg-slot-bg' + (e.thumb ? ' is-map' : ''), null, card);
+          bg.style.backgroundImage = 'url("' + (e.thumb || 'art/scen-' + (e.scenario === 'world' ? 'world' : 'classic') + '.webp') + '")';
           const ru = e.ruler ? { name: e.ruler } : null;
-          info.innerHTML = '<div class="sg-slot-who">' + (ru ? UI().frame(ru, { size: 28 }) : '') + '<b class="sg-kai">' + esc(e.factionName || '') + '</b></div>' +
-            '<div>' + esc(SaveSlots.scenarioShort(e.scenario)) + ' · <b class="sg-num">' + (e.year || '?') + '年' + (e.month || '?') + '月</b></div>' +
-            (c.legacy ? '<div class="sg-muted">旧版记录（第' + (e.version === 2 ? '二' : '三') + '版）· 读取时升级</div>'
-              : '<div class="sg-num">城 ' + (e.cities | 0) + ' · 将 ' + (e.generals | 0) + ' · 金 ' + (e.gold | 0).toLocaleString('en-US') + '</div>' +
-                '<div class="sg-muted">' + (c.slot === 'auto' ? '月初自动' : '') + (e.savedAt ? (c.slot === 'auto' ? ' · ' : '') + SaveSlots.fmtTime(e.savedAt, now) : '') + (e.playMs ? ' · ' + SaveSlots.fmtPlay(e.playMs) : '') + '</div>');
+          h('div', 'sg-slot-face', ru ? UI().frame(ru, { size: 92, round: true }) : icon(c.legacy ? 'load' : 'factions', 72), card);
+          const when = [e.savedAt ? SaveSlots.fmtTime(e.savedAt, now) : '', e.playMs >= 60000 ? SaveSlots.fmtPlay(e.playMs) : ''].filter(Boolean);
+          const n = (ic, v) => '<span>' + icon(ic, 26) + '<b class="sg-num">' + (v | 0).toLocaleString('en-US') + '</b></span>';
+          h('div', 'sg-slot-info', '<b class="sg-slot-nm">' + esc(e.factionName || '') + '</b>' +
+            '<span class="sg-slot-scn">' + esc(SaveSlots.scenarioShort(e.scenario)) + '</span>' +
+            '<span class="sg-slot-date">' + (e.year || '?') + '年' + (e.month || '?') + '月</span>' +
+            (c.legacy ? '<span class="sg-slot-when"><span>旧版记录（第' + (e.version === 2 ? '二' : '三') + '版）· 读取时升级</span></span>'
+              : '<span class="sg-slot-n">' + n('city', e.cities) + n('generals', e.generals) + n('gold', e.gold) + '</span>' +
+                '<span class="sg-slot-when">' + when.map(x => '<span>' + x + '</span>').join('') + '</span>'), card);
         }
         const go = () => { if (!usable) { UI().deny(card, mode === 'save' ? (c.slot === 'auto' ? '「自动」档在每月初自动写入。' : '旧版记录只能读取。') : '这一份是空的。'); return; } UI().sfx('ui-press-paper'); pick(c.slot); };
         card.addEventListener('click', go);
@@ -263,9 +267,9 @@
       if (!g || !c) return;
       if (!c.empty && c.entry) {
         const e = c.entry;
-        const ok = await UI().confirm('覆盖「' + c.label + '」？', '覆　盖', '取消', {
-          body: '<div class="sg-overwrite"><div><small class="sg-muted">原有</small><br>' + esc(e.factionName) + ' · ' + e.year + '年' + e.month + '月<br><span class="sg-muted">城 ' + (e.cities | 0) + ' · 将 ' + (e.generals | 0) + '</span></div><div class="sg-ow-arrow">→</div>' +
-            '<div><small class="sg-muted">现在</small><br>' + esc(g.playerFaction.name) + ' · ' + g.year + '年' + g.month + '月<br><span class="sg-muted">城 ' + g.cityCount(g.player) + ' · 将 ' + g.generalsOf(g.player).length + '</span></div></div>',
+        const ok = await UI().confirm('覆盖第' + c.label + '份记录？', '覆　盖', '取消', {
+          body: '<div class="sg-overwrite"><div><small class="sg-muted">原有</small><br>' + '<b>' + esc(e.factionName) + '</b><br><span>' + e.year + '年' + e.month + '月</span><br><span class="sg-muted">城 ' + (e.cities | 0) + ' · 将 ' + (e.generals | 0) + '</span></div><div class="sg-ow-arrow">→</div>' +
+            '<div><small class="sg-muted">现在</small><br>' + '<b>' + esc(g.playerFaction.name) + '</b><br><span>' + g.year + '年' + g.month + '月</span><br><span class="sg-muted">城 ' + g.cityCount(g.player) + ' · 将 ' + g.generalsOf(g.player).length + '</span></div></div>',
         });
         if (!ok) return;
       }
