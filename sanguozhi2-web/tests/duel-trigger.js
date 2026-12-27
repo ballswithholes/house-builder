@@ -1,0 +1,51 @@
+'use strict';
+/* ==========================================================================
+   tests/duel-trigger.js — 会战中途「亲自应战」（design-v4/battle4/challenge.js、js/duel-plug.js、约定 design-v4/DUEL-PLUG.md）
+   1 何时问：只问要紧的、至多两次、隔开；2 结果写进战场：胜、败、时间到、避战；3 经验；4 插座：换别的格斗游戏、出错时退回；5 自带的单挑：强弱、带伤、技术有用
+   用法：node tests/duel-trigger.js        退出码 = 失败数
+   ========================================================================== */
+const fs = require('fs'), path = require('path'), vm = require('vm'), ROOT = path.join(__dirname, '..'), B4 = path.join(ROOT, 'design-v4/battle4');
+let fails = 0, checks = 0; const ok = (c, m) => { checks++; if (!c) { fails++; console.log('  FAIL ' + m); } }, eq = (a, b, m) => ok(a === b, m + ' (got ' + JSON.stringify(a) + ', want ' + JSON.stringify(b) + ')');
+const B = vm.createContext({ Math, console, performance }); vm.runInContext('globalThis.window = globalThis', B);
+for (const f of ['model', 'anim', 'looks', 'ground', 'sim', 'combat', 'siege', 'world', 'sheet', 'calling', 'skills', 'stance', 'wiles', 'evolve', 'fair', 'tally', 'relics', 'gear', 'foe', 'field', 'lands', 'wits', 'clock', 'legion', 'challenge', 'real']) vm.runInContext(fs.readFileSync(path.join(B4, f + '.js'), 'utf8'), B, { filename: f });
+const RT = B.RT, D = RT.DUEL; RT.BLOCKS = JSON.parse(fs.readFileSync(path.join(B4, 'blocks-field.json'), 'utf8')); RT.FBLOCKS = RT.BLOCKS; RT.ground = 'field';
+const gen = (side, i, o) => Object.assign({ uid: side * 100 + i, side, zh: (side ? '乙' : '甲') + i, en: 'Officer ' + (side * 100 + i), war: 75, intel: 50, sex: 'm', troop: 'spear', troops: 2000, k: 1, xp: 0, lead: !i, ruler: false, relics: [], riv: [] }, o);
+const fresh = (a, b, more) => { RT.enter({ scene: 'field', me: 0, men: 200, city: { zh: '城', en: 'City', def: 50 }, sides: [{}, {}], gens: [gen(0, 0, a), gen(1, 0, b)].concat(more || []) }); const S = RT.muster(new RT.Sim(RT.world(), { seed: 5, hard: 1, ai: 1 })), u = s => S.units[S.gens.find(g => g.side === s).lead], x = u(0), y = u(1); y.x = x.x + 1; y.z = x.z; S.meet(x, y); S.ev.length = 0; return { S, a: x, b: y }; };
+
+console.log('== 1 when to ask');
+{
+  let q = fresh({ war: 60 }, { war: 98, ruler: true }); q.S.t = 30; const p = D.chance(q.S, q.a, q.b), r = D.chance(q.S, q.b, q.a); ok(p < 0.35, 'the weaker one is the underdog: ' + p.toFixed(2)); ok(Math.abs(p + r - 1) < 1e-6, 'both chances add up'); ok(D.offer(q.S, q.a, q.b), 'a ruler and a famous fighter against a weak one is offered');
+  const c = D.card(q.S, q.a, q.b); eq(c.under, true, 'underdog'); eq(c.limit, D.short, 'and a short fight'); eq(c.me.uid, 0, 'who fights'); eq(c.foe.uid, 100, 'against whom'); eq(c.me.hp, 1, 'unhurt'); q.a.hp = q.a.hp0 / 2; ok(D.chance(q.S, q.a, q.b) < p, 'wounds lower the chance'); eq(D.card(q.S, q.a, q.b).me.hp, 0.5, 'and go along');
+  q.S.t = 2; ok(!D.offer(q.S, q.a, q.b), 'not in the first seconds'); q.S.t = 30; q.S.bouts = { n: 1, last: 20 }; ok(!D.offer(q.S, q.a, q.b), 'not twice in a row'); q.S.t = 200; ok(D.offer(q.S, q.a, q.b), 'later again'); q.S.bouts.n = D.most; ok(!D.offer(q.S, q.a, q.b), 'never more than ' + D.most); q.S.bouts = { n: 0, last: 0, no: 1 }; ok(!D.offer(q.S, q.a, q.b), 'nor when the player does not want to be asked');
+  q = fresh({ war: 74, lead: false }, { war: 40, lead: false }); q.S.t = 60; ok(!D.offer(q.S, q.a, q.b), 'a sure win against nobody in particular is not offered');
+  q = fresh({ war: 70, lead: false, riv: [100] }, { war: 72, lead: false }); q.S.t = 30; ok(D.offer(q.S, q.a, q.b), 'old enemies are'); q = fresh({ war: 50, intel: 90 }, {}); ok(D.canSlip(q.S, q.a) && !D.canSlip(q.S, q.b), 'only a clever one can slip away');
+  q = fresh({ war: 95 }, { war: 60 }); eq(q.a.fond, D.reach, 'a great fighter looks for duels from further away'); eq(q.b.fond, undefined, 'others do not');
+}
+console.log('== 2 into the battle');
+{
+  let q = fresh({ war: 60 }, { war: 95 }), g = q.S.gens[q.a.g]; const h = q.a.hp0; eq(q.S.bout(q.a, q.b, { win: 1, me: 0.4, foe: 0 }), 1, 'won'); ok(!q.b.on && q.a.on, 'the enemy is down'); ok(Math.abs(q.a.hp / h - 0.4) < 1e-6, 'with the wounds he took'); eq(g.merit.duels, 1, 'counts as a duel won'); eq(g.merit.gens, 1, 'and a general beaten'); eq(g.bout.win, 1, 'fought in person'); ok(!q.a.duel, 'the duel is over'); const men = g.list.filter(i => i !== g.lead).map(i => q.S.units[i]); ok(men.every(u => u.bf && u.bf.dmg), 'his men take heart'); ok(q.S.gens[q.b.g].list.some(i => q.S.units[i].shk > q.S.t), 'theirs lose it');
+  const acc = RT.account ? q.S.gens[q.a.g].tal.own.blow : null; ok(acc && acc.kg === 1 && Math.abs(acc.d - q.b.hp0) < 1, 'the report knows the damage');
+  q = fresh({ war: 60 }, { war: 95 }); q.S.bout(q.a, q.b, { win: 0, me: 0, foe: 0.3 }); ok(!q.a.on && q.b.on, 'lost: he is down'); ok(Math.abs(q.b.hp / q.b.hp0 - 0.3) < 1e-6, 'but the enemy keeps his wounds'); eq(q.S.gens[q.b.g].merit.duels, 1, 'the enemy won a duel');
+  q = fresh({ war: 60 }, { war: 95 }); q.S.bout(q.a, q.b, { win: -1, me: 0.2, foe: 0.8 }); ok(q.a.on && q.b.on && !q.a.duel && !q.b.duel, 'time up: both live'); ok(q.b.stun >= 2.5 && q.a.stun < 1 && q.a.bf.spd && q.a.bf.def, 'the weaker one gets away'); ok(q.a.shy > q.S.t + 5, 'no new duel at once'); for (let i = 0; i < 300; i++) q.S.step(); ok(isFinite(q.a.x + q.b.x), 'the battle goes on');
+  q = fresh({}, {}); q.a.hp = q.a.hp0 * 0.3; q.S.bout(q.a, q.b, { win: -1, me: 0.9, foe: 1 }); ok(Math.abs(q.a.hp / q.a.hp0 - 0.3) < 1e-6, 'nobody comes back healthier than he went'); q = fresh({}, {}); q.S.bout(q.a, q.b, { win: -1, me: 0, foe: NaN }); ok(q.a.hp > 0 && q.b.hp === q.b.hp0, 'strange numbers do no harm');
+  q = fresh({ war: 40, intel: 90 }, { war: 95 }); const x0 = Math.hypot(q.a.x - q.b.x, q.a.z - q.b.z); q.S.slip(q.a, q.b); ok(!q.a.duel, 'slipped away'); for (let i = 0; i < 75; i++) q.S.step(); ok(q.a.on && Math.hypot(q.a.x - q.b.x, q.a.z - q.b.z) > x0 + 1, 'and gets some way off'); ok(q.S.gens[q.a.g].list.slice(1).some(i => q.S.units[i].bf && q.S.units[i].bf['dmg-']), 'his men think less of him');
+}
+console.log('== 3 experience');
+{
+  eq(150 + D.reward(0.5, 1), 200, 'an even duel won'); eq(150 + D.reward(0.15, 1), 300, 'a hopeless one won'); eq(D.reward(0.15, -1), 100, 'held out against a stronger one'); eq(D.reward(0.5, -1), 40, 'an even one without a winner'); eq(D.reward(0.15, 0), 40, 'lost, but tried');
+  const q = fresh({}, {}), G = q.S.gens[q.a.g], o0 = RT.spoils(q.S, G, 5); q.S.bout(q.a, q.b, { win: -1, me: 0.5, foe: 0.5 }); const o1 = RT.spoils(q.S, G, 5); eq(o1.forBouts, Math.round(40 * o1.f), 'its own line'); eq(o1.xp, o0.xp + o1.forBouts, 'and paid'); const L = RT.leave(q.S).gens.find(g => g.uid === 0); ok(L.pay > 0, 'goes back to the game');
+}
+(async () => {
+  console.log('== 4 the socket');
+  global.window = global; for (const f of ['core.js', 'data.js', 'world-data.js', 'combo-data.js', 'combos.js', 'duel-game.js', 'duel-plug.js']) vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'), { filename: f });
+  const SG = global.SG, P = SG.DuelPlug, gs = [{ id: 7, name: '刘备', war: 73, intel: 74, faction: 0 }, { id: 9, name: '吕布', war: 100, intel: 26, faction: 1 }]; SG.G = { difficulty: 'normal', factions: [{ color: '#0f0' }, { color: '#f00' }] };
+  const raw = { me: { uid: 7, war: 73, intel: 74, side: 0, hp: 0.5, lv: 4, rage: 0.4 }, foe: { uid: 9, war: 100, intel: 26, side: 1, hp: 1, lv: 5, rage: 0 }, p: 0.15, r: -1.39, under: true, limit: 30 }, c = P.card(raw, u => gs.find(g => g.id === u), { land: { k: 'forest' } });
+  eq(c.me.name, '刘备', 'who'); eq(c.foe.gen, gs[1], 'the real general goes along'); eq(c.terrain, 'Forest', 'where'); eq(c.limit, 30, 'how long'); eq(c.skill, Math.round(35 + 65 * 0.4), 'the enemy is as good as the difficulty says'); ok(c.me.power > 0 && c.foe.power > 0 && Math.abs(c.me.power * c.foe.power - 1) < 0.01, 'the handicap is fair');
+  let got = null; const off = P.use({ name: 'another game', play: async k => { got = k; return { win: 1, me: 0.35, foe: 0.2 }; } }), r = await P.play(c); eq(P.name, 'another game', 'another game is plugged in'); ok(got === c, 'and gets the card'); eq(JSON.stringify(r), '{"win":1,"me":0.35,"foe":0}', 'its answer is tidied'); off(); eq(P.name, 'built-in', 'and unplugged');
+  const err = console.error; console.error = () => 0; const o2 = P.use({ name: 'broken', play: async () => { throw new Error('x'); } }), k0 = P.own.play; P.own.play = async () => ({ win: -1, me: 0.1, foe: 0.9 }); eq((await P.play(c)).win, -1, 'a broken game: the built-in one takes over'); P.own.play = async () => { throw new Error('y'); }; eq(await P.play(c), null, 'nothing works: the battle goes on by itself'); P.own.play = k0; o2(); console.error = err; eq(P.tidy({ win: 3 }), null, 'nonsense is no answer'); eq(P.own.read({ kind: 'skip', winner: 0 }), null, 'a skipped fight does not count'); eq(P.own.read({ kind: 'ko', winner: 0, hpA: 60, hpB: 0, maxA: 120, maxB: 100 }).me, 0.5, 'gear health is counted');
+  console.log('== 5 the stand-in fight');
+  const G = SG.DuelGame, { _Sim: Sim, _AI: AI } = G; SG.Random.seed(11); const rate = (p, wa, wb, ha, brain, n) => { let w = 0; for (let i = 0; i < n; i++) { const L = [{ id: 7, name: '甲将' + i % 7, war: wa }, { id: 9, name: '乙将' + i % 5, war: wb }], k = P.card({ me: { uid: 7, war: wa, hp: ha }, foe: { uid: 9, war: wb, hp: 1 }, p, r: Math.log(p / (1 - p)) / 1.3, limit: 60 }, u => L.find(g => g.id === u)), o = P.own.options(k), s = new Sim(L[0], L[1], G.lookOf(L[0]), G.lookOf(L[1]), { start: o.start, power: o.power, wit: [brain, o.wit[1]], limit: o.limit }); s.f.forEach(f => (f.ctrl = new AI(f))); s.runToEnd(); if (s.outcome().winner === 0) w++; } return w / n; };
+  const good = rate(0.15, 65, 96, 0.8, 95, 60), poor = rate(0.15, 65, 96, 0.8, 40, 60), even = rate(0.5, 80, 80, 1, 65, 60); console.log(`  underdog (15 % by himself): good player ${Math.round(good * 100)} %, beginner ${Math.round(poor * 100)} %; even fight, average player ${Math.round(even * 100)} %`);
+  ok(good > 0.22 && good < 0.65, 'a good player wins far more than the computer, not always'); ok(poor < 0.2, 'stats still count'); ok(even > 0.5 && even < 0.95, 'an even fight is worth taking');
+  console.log(fails ? `${fails} of ${checks} FAILED` : `duel-trigger: all ${checks} OK`); process.exit(fails);
+})();

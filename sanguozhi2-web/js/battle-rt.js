@@ -58,6 +58,7 @@
     } catch (e) { /* 没有装备模块也能打 */ }
     return out;
   }
+  const rivals = (x, L) => { try { const E = SG.Engage; return E && E.isRival ? L.filter(y => E.isRival(x, y)).map(y => y.id) : []; } catch (e) { return []; } };
   const late = u => typeof u === 'string' && u.includes('#ch-');   // 合并发布时头像还在路上
   async function letter(s, me) {
     letter.late = null; const g = G(), P = SG.Progress, sides = [s.atk, s.def], all = s.atk.concat(s.def), top = Math.max(1, ...all.map(x => x.troops)), men = STEP.find(v => top / v <= 10) || 1000, c = s.target, year = g.year || 208;
@@ -66,7 +67,7 @@
     const gens = []; sides.forEach((L, side) => L.forEach((x, i) => {
       if (!(x.troops > 0)) return; const born = x.born || 0, p = pic.get(x), n = names(x.name), mt = might(x, L, side === 0 && !s.open); if (P && P.ensure) P.ensure(x);
       gens.push({ uid: x.id, side, key: SG.PaintChar && SG.PaintChar.WHO ? SG.PaintChar.WHO[x.name] || '' : '', zh: n.zh, en: n.en, war: x.war | 0, intel: x.intel | 0, sex: x.sex === 'f' || x.female ? 'f' : 'm', old: born && year - born > 58 ? 1 : 0, troop: troopOf(x), troops: x.troops, k: +mt.k.toFixed(3), a: +mt.a.toFixed(3), d: +mt.d.toFixed(3),
-        xp: x.exp | 0, bow: SG.Skills4 ? SG.Skills4.who(x).troop : '', r: SG.Skills4 && x.faction === g.player ? SG.Skills4.page(x).r : P && P.ranks ? P.ranks(x) : null, fill: x.faction !== g.player, learn: SG.Mods && SG.Mods.exp ? SG.Mods.exp(x, 1000) / 1000 : 1, face: full(late(p.face) ? '' : p.face), art: full(late(p.art) ? '' : p.art), lead: i === 0, ruler: g.isRuler(x), relics: relics(x), st: gear(x), kit: kit(x) });
+        xp: x.exp | 0, bow: SG.Skills4 ? SG.Skills4.who(x).troop : '', r: SG.Skills4 && x.faction === g.player ? SG.Skills4.page(x).r : P && P.ranks ? P.ranks(x) : null, fill: x.faction !== g.player, learn: SG.Mods && SG.Mods.exp ? SG.Mods.exp(x, 1000) / 1000 : 1, face: full(late(p.face) ? '' : p.face), art: full(late(p.art) ? '' : p.art), lead: i === 0, ruler: g.isRuler(x), relics: relics(x), st: gear(x), kit: kit(x), riv: rivals(x, side ? s.atk : s.def) });
     }));
     let set = 'c', level = 2; try { const CL = SG.CityLayout, x = CL.ctxFor(g, c, { coastal: false, river: false }); set = SG.PaintCityView.setOf(x); level = clamp(CL.cityLevel(CL.stages(x)), 1, 4); } catch (e) { /* 汉式城池 */ }
     const at = sum(s.atk, x => x.troops), days = s.atkFood / Math.max(1, at / SG.Balance.BattleFoodPerTroops), side = f => (f >= 0 ? Object.assign(names(g.factions[f].name), { sign: SG.PaintMap && SG.PaintMap.charOf ? SG.PaintMap.charOf(g.factions[f], g) : g.factions[f].name[0] }) : { zh: '守军', en: 'The garrison', sign: '' });
@@ -98,10 +99,20 @@
     f.src = 'battle/index.html?lang=' + (SG.I18n && SG.I18n.isEn() ? 'en' : 'zh'); b.on = e => { if (e.source !== f.contentWindow || !e.data || !e.data.sgBattle) return; if (b.say) b.say(e.data); else b.inbox.push(e.data); }; addEventListener('message', b.on); el.append(f); document.body.append(el); return b;
   }
   function shut() { const b = box; if (!b) return; box = null; removeEventListener('message', b.on); b.el.classList.remove('is-on'); setTimeout(() => { b.f.src = 'about:blank'; b.el.remove(); }, 450); }
+  // 会战中途亲自应战（战场那边是 design-v4/battle4/challenge.js）：战场停下、隐去，格斗打完再回到原处
+  async function duel(b, c, L) {
+    const S = SG.Sfx, html = document.documentElement, send = m => { if (box === b && b.f.contentWindow) b.f.contentWindow.postMessage({ sgDuel: m }, '*'); }; if (b.duel) return; b.duel = 1; send({ ack: 1 });
+    let r = null; try {
+      const k = SG.DuelPlug.card(c, u => (b.who || []).find(x => x.id === u), L); if (SG.Game) SG.Game.hold = 0; html.classList.remove('sg-in-battle'); if (S && b.music) S.setMusic(true); window.focus();
+      const bare = () => { clearTimeout(late); if (b.duel) html.classList.add('sg-in-duel'); }, late = setTimeout(bare, SG.DuelPlug.name === 'built-in' ? 60000 : 2500); k.ready = bare; try { r = await SG.DuelPlug.play(k); } finally { clearTimeout(late); }
+    } catch (e) { console.error(e); } finally {
+      b.duel = 0; html.classList.remove('sg-in-duel'); if (box === b) { html.classList.add('sg-in-battle'); if (SG.Game) SG.Game.hold = 1; if (S && b.music) S.setMusic(false); if (window.sgAskTurn) window.sgAskTurn(true); } send(r || { fail: 1 }); try { b.f.focus(); b.f.contentWindow.focus(); } catch (e) { /* 另一来源 */ }
+    }
+  }
   function fight(L) {
     return new Promise((ok, no) => {
       const b = open(); let ready = 0, sent = 0, up; b.ready = new Promise(r => { up = r; }); let t = setTimeout(() => fail('timeout'), 60000); const fail = w => { clearTimeout(t); shut(); no(new Error('battle: ' + w)); };
-      b.say = m => { if (m.hello && !sent) { sent = 1; clearTimeout(t); t = setTimeout(() => fail('timeout'), 120000); b.f.contentWindow.postMessage({ sgSpec: L }, '*'); } if (m.ready) { ready = 1; up(); clearTimeout(t); b.f.focus(); try { b.f.contentWindow.focus(); } catch (e) { /* 另一来源 */ } } if (m.err) { if (!ready) fail(m.err); else console.warn('battle: ' + m.err); } if (m.over) { clearTimeout(t); shut(); ok(m); } };
+      b.say = m => { if (m.hello && !sent) { sent = 1; clearTimeout(t); t = setTimeout(() => fail('timeout'), 120000); b.f.contentWindow.postMessage({ sgSpec: L }, '*'); } if (m.ready) { ready = 1; up(); clearTimeout(t); b.f.focus(); try { b.f.contentWindow.focus(); } catch (e) { /* 另一来源 */ } } if (m.duel) duel(b, m.duel, L); if (m.err) { if (!ready) fail(m.err); else console.warn('battle: ' + m.err); } if (m.over) { clearTimeout(t); shut(); ok(m); } };
       for (const m of b.inbox.splice(0)) b.say(m);
     });
   }
@@ -119,7 +130,7 @@
     warm() { if (this.on) try { open(); } catch (e) { /* 到时再开 */ } }, cool() { if (box && !box.say) shut(); },
     // 上场打一回：tweak 可以改信。返回战场的回信
     async stage(s, playerSide, tweak) {
-      const S = SG.Sfx, html = document.documentElement, was = S ? S.musicOn : false; const L = await letter(s, playerSide); if (tweak) await tweak(L); const late1 = letter.late, b = open(); html.classList.add('sg-in-battle'); if (window.sgAskTurn) window.sgAskTurn(true); void b.el.offsetWidth; b.el.classList.add('is-on'); if (SG.Game) SG.Game.hold = 1; if (S && was) S.setMusic(false);
+      const S = SG.Sfx, html = document.documentElement, was = S ? S.musicOn : false; const L = await letter(s, playerSide); if (tweak) await tweak(L); const late1 = letter.late, b = open(); b.who = s.atk.concat(s.def); b.music = !!(S && was); html.classList.add('sg-in-battle'); if (window.sgAskTurn) window.sgAskTurn(true); void b.el.offsetWidth; b.el.classList.add('is-on'); if (SG.Game) SG.Game.hold = 1; if (S && was) S.setMusic(false);
       let o; try { const going = fight(L); if (late1) late1.then(F => { if (box === b) (b.ready || Promise.resolve()).then(() => b.f.contentWindow && b.f.contentWindow.postMessage({ sgFaces: F }, '*')); }).catch(() => 0); o = await going; try { localStorage.setItem('sg-rt-seen', '1'); } catch (e) { /* 无存储 */ } } finally { if (SG.Game) SG.Game.hold = 0; html.classList.remove('sg-in-battle'); if (window.sgAskTurn) window.sgAskTurn(false); if (S && was) S.setMusic(true); window.focus(); }
       return o;
     },
@@ -149,7 +160,7 @@
     // 大阅：自家的将军分两队比试，人人同样的六名军士；不死人、不损兵，什么也不写回（js/growth-exp.js 记经验）
     async review(T, c) {
       const f = G().player, mk = L => L.map(x => Object.assign(Object.create(x), { troops: 3000, training: 80 })), s = { atk: mk(T[0]), def: mk(T[1]), open: true, attacker: f, defender: f, target: c, atkFood: 1e6, review: 1 };
-      const o = await this.stage(s, 0, L => { L.men = 500; L.food = 1e4; L.sides = [Object.assign(names('青龙队'), { sign: '青' }), Object.assign(names('朱雀队'), { sign: '朱' })]; for (const q of L.gens) q.learn = (q.learn || 1) * .6; });
+      const o = await this.stage(s, 0, L => { L.men = 500; L.food = 1e4; L.noDuel = 1; L.sides = [Object.assign(names('青龙队'), { sign: '青' }), Object.assign(names('朱雀队'), { sign: '朱' })]; for (const q of L.gens) q.learn = (q.learn || 1) * .6; });
       const v = q => (q.gens | 0) * 3 + (q.duels | 0) * 4 + (q.kills | 0) * .2 + ((o.gens.indexOf(q) >= 0 && T[o.win === 0 ? 0 : 1].some(x => x.id === q.uid)) ? 5 : 0), best = o.gens.slice().sort((a, b) => v(b) - v(a))[0]; return { win: o.win === 0 ? 0 : 1, best: best ? best.uid : T[0][0].id, quit: o.why === 'quit', gens: o.gens };
     },
   };

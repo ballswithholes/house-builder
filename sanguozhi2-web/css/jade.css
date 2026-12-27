@@ -1302,6 +1302,9 @@ html.sg-cityview .sg-isle-names, html.sg-cityview .sg-isle { display: none; }
 .sg-rt.is-on { opacity: 1; pointer-events: auto; }
 .sg-rt-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
 .sg-in-battle #app, .sg-in-battle #ui { visibility: hidden; }
+/* 会战中途亲自单挑：战场那一页先隐去 */
+.sg-in-duel .sg-rt { visibility: hidden; pointer-events: none; }
+html.sgd-on .sg-labels, html.sgd-on .sg-labels *, html.sgd-on .sg-screens > :not(.sgd), html.sgd-on .sg-screens > :not(.sgd) * { visibility: hidden !important; pointer-events: none !important; }
 .sg-in-battle #app *, .sg-in-battle #ui * { animation-play-state: paused !important; }
 
 /* ---- 四项技能（即时会战，js/skills4.js） ---- */

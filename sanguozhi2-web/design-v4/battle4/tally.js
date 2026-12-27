@@ -12,6 +12,8 @@
 (function () {
   const RT = (typeof window !== 'undefined' ? window : globalThis).RT, { log, max } = Math, P = RT.Sim.prototype;
   const zero = () => ({ n: 0, d: 0, g: 0, k: 0, kg: 0, h: 0, u: 0, b: 0, c: 0, best: 0 }), book = G => G.tal || (G.tal = { sk: {}, own: {}, men: {}, took: 0 }), into = (o, k) => o[k] || (o[k] = zero());
+  // blows that fell in a duel the player fought himself (challenge.js): u struck t for n, dead = it felled him
+  P.struck = function (u, t, n, dead) { const q = into(book(this.gens[u.g]).own, 'blow'); if (n > 0) { q.d += n; q.g += n; book(this.gens[t.g]).took += n; } if (dead) q.kg++; };
   P.line = function (c) { return into(book(this.gens[this.units[c.u].g]).sk, c.id + ' ' + c.i); };
   // one entry for a skill: c = where it came from, w = which column, t = whom it was done to
   P.score = function (c, w, n, t) { if (!c || !(n > 0)) return; const q = this.line(c); q[w] += n; if (w !== 'd') return; if (t) { if (t.gen) q.g += n; book(this.gens[t.g]).took += n; } c.sum = (c.sum || 0) + n; if (!c.ever && c.sum > q.best) q.best = c.sum; };

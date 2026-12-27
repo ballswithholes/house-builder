@@ -15,6 +15,7 @@
      playerSide: 0 | 1 | null,                   // 玩家操作哪一方（0 = a，1 = b）；null = 电脑对电脑（观战，可跳过）
      terrain,                                    // SG.Terrain 值：平原 / 森林 / 丘陵 / 山地 / 河川 / 城墙 / 城门 / 本城
      special: { a: SG.Specials?.of(a.gen), b: … }// 可选：绝技名称与配色 { name, color }
+     start: [甲, 乙], power: [甲, 乙], wit: [甲, 乙], rage: [甲, 乙], limit,  // 可选（会战中途的单挑，js/duel-plug.js）：上场时体力的几成、每击倍率、电脑的临场本领、限时（秒）
      mood,                                       // 可选（第四版场地）：时刻 'afternoon' | 'golden' | 'dusk' | 'night' | 小时数；缺省按地形
    })
    // → { winner: 0 | 1（0 = a 胜）, kind: 'ko' | 'time' | 'skip', hpA, hpB, log: [{ who, dmg, hpA, hpB, move, guarded, t }],
@@ -789,6 +790,8 @@
       // 慑敌之能（dFear）：对手出招略慢
       for (const f of this.f) { const fe = abilOf(this.f[1 - f.idx], 'dFear'); if (fe && fe.foeSpdK) f.spd *= M.clamp(+fe.foeSpdK, 0.94, 1); }
       this.aiKnow = opts.aiKnow || null;
+      // 会战中途的单挑（js/duel-plug.js）：带伤上场 start [甲, 乙]（体力的几成）、力道 power [甲, 乙]（每击 ×）
+      this.f.forEach((f, i) => { if (opts.start) f.hp = f.hpMax * M.clamp(+opts.start[i] || 1, 0.05, 1); if (opts.power) f.pow *= M.clamp(+opts.power[i] || 1, 0.2, 5); if (opts.wit && opts.wit[i]) f.wit = +opts.wit[i]; if (opts.rage) f.rage = Math.max(f.rage, M.clamp(+opts.rage[i] || 0, 0, 50)); });
     }
     other(f) { return this.f[1 - f.idx]; }
     actionable(f) { return f.state === 'idle' || f.state === 'walk'; }
@@ -1984,7 +1987,7 @@
       };
       const seenSteps = {};
       for (const f of this.f) if (f.gen && f.gen.name) seenSteps[f.gen.name] = (seenSteps[f.gen.name] | 0) | f.seenMask;
-      return { winner: r.winner, kind: kind || r.kind, hpA: this.f[0].hp, hpB: this.f[1].hp, log: this.log.slice(), stats: [st(this.f[0]), st(this.f[1])], seenSteps };
+      return { winner: r.winner, kind: kind || r.kind, hpA: this.f[0].hp, hpB: this.f[1].hp, maxA: this.f[0].hpMax, maxB: this.f[1].hpMax, log: this.log.slice(), stats: [st(this.f[0]), st(this.f[1])], seenSteps };
     }
   }
 
@@ -1996,7 +1999,7 @@
       // 技巧曲线按武将本人的武力（第四版调校）：装备加的单挑武力（duelWar，至多 +3）只加数值——伤害、出招速度、硬直、格开窗口——
       // 不加电脑的临场判断与技巧（人也不会因为换了兵器就打得更好）；受伤降低的武力照样降低技巧。
       // 复核：技巧也跟着装备涨时，武力 60 的传说全套对无装备同将 78%（门槛 ≤ 75%），改后 67%
-      const sw = this.sw = Math.min(me.war, warOf(me.gen));
+      const sw = this.sw = me.wit > 0 ? me.wit : Math.min(me.war, warOf(me.gen));   // me.wit：另定的临场本领（会战中途的单挑，按难度放宽；力道不变）
       // 技巧：武力 20 → 0.4、武力 60 → 0.7、武力 100 → 1（下限较高：普通武将也会防守反击，强将近乎无隙可乘）
       const s = 0.4 + 0.6 * M.clamp((sw - 20) / 80, 0, 1);
       this.s = s;
@@ -7331,7 +7334,8 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       this.kind = terrainKind(opts.terrain);
       this.settings = loadSettings();
       // 第四版：战斗 / 武林大会里电脑的见识（opts.aiKnow，Map，可变）随 Sim 传下去（§14.2）
-      this.sim = new Sim(this.genA, this.genB, this.lookA, this.lookB, { aiKnow: opts.aiKnow || null });
+      this.onReady = opts.onReady || null;   // 画面备好、将要揭幕时
+      this.sim = new Sim(this.genA, this.genB, this.lookA, this.lookB, { aiKnow: opts.aiKnow || null, start: opts.start, power: opts.power, wit: opts.wit, rage: opts.rage, limit: opts.limit });
       this.slow = 1; this.slowT = 0;
       this.acc = 0; this.realT = 0;
       this.shake = 0; this.zoom = null;
@@ -8776,10 +8780,11 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
         }
         try { if (SG.Sfx && SG.Sfx.music) SG.Sfx.music('duel'); } catch (e) { /* 无音频 */ }
         await SG.frame();
+        if (typeof this.onReady === 'function') this.onReady();
         fade.style.opacity = '0';
         fade.classList.add('off');
         await this.intro();
-        if (this.player !== null && !this.skipped) await this.controlsCard();
+        if (this.player !== null && !this.skipped && !(this.opts.brief && briefSeen())) await this.controlsCard();
         if (!this.skipped) {
           this.announce('开　战', null, null, 0.9);
           sfx('duel', 0.9);
@@ -8819,6 +8824,8 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
   }
 
   // 公开：开始一场单挑
+  // 会战中途的单挑（opts.brief）：出招表只在头一回摊开
+  function briefSeen() { try { if (localStorage.getItem('sg-duel-card') === '1') return true; localStorage.setItem('sg-duel-card', '1'); } catch (e) { /* 无存储 */ } return false; }
   async function play(opts) {
     opts = opts || {};
     if (!SG.Gfx.renderer) SG.Gfx.init(document.getElementById('app') || document.body);
