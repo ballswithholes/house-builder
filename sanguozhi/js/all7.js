@@ -4458,6 +4458,7 @@
      playerSide: 0 | 1 | null,                   // 玩家操作哪一方（0 = a，1 = b）；null = 电脑对电脑（观战，可跳过）
      terrain,                                    // SG.Terrain 值：平原 / 森林 / 丘陵 / 山地 / 河川 / 城墙 / 城门 / 本城
      special: { a: SG.Specials?.of(a.gen), b: … }// 可选：绝技名称与配色 { name, color }
+     start: [甲, 乙], power: [甲, 乙], wit: [甲, 乙], rage: [甲, 乙], limit,  // 可选（会战中途的单挑，js/duel-plug.js）：上场时体力的几成、每击倍率、电脑的临场本领、限时（秒）
      mood,                                       // 可选（第四版场地）：时刻 'afternoon' | 'golden' | 'dusk' | 'night' | 小时数；缺省按地形
    })
    // → { winner: 0 | 1（0 = a 胜）, kind: 'ko' | 'time' | 'skip', hpA, hpB, log: [{ who, dmg, hpA, hpB, move, guarded, t }],
@@ -5232,6 +5233,8 @@
       // 慑敌之能（dFear）：对手出招略慢
       for (const f of this.f) { const fe = abilOf(this.f[1 - f.idx], 'dFear'); if (fe && fe.foeSpdK) f.spd *= M.clamp(+fe.foeSpdK, 0.94, 1); }
       this.aiKnow = opts.aiKnow || null;
+      // 会战中途的单挑（js/duel-plug.js）：带伤上场 start [甲, 乙]（体力的几成）、力道 power [甲, 乙]（每击 ×）
+      this.f.forEach((f, i) => { if (opts.start) f.hp = f.hpMax * M.clamp(+opts.start[i] || 1, 0.05, 1); if (opts.power) f.pow *= M.clamp(+opts.power[i] || 1, 0.2, 5); if (opts.wit && opts.wit[i]) f.wit = +opts.wit[i]; if (opts.rage) f.rage = Math.max(f.rage, M.clamp(+opts.rage[i] || 0, 0, 50)); });
     }
     other(f) { return this.f[1 - f.idx]; }
     actionable(f) { return f.state === 'idle' || f.state === 'walk'; }
@@ -6427,7 +6430,7 @@
       };
       const seenSteps = {};
       for (const f of this.f) if (f.gen && f.gen.name) seenSteps[f.gen.name] = (seenSteps[f.gen.name] | 0) | f.seenMask;
-      return { winner: r.winner, kind: kind || r.kind, hpA: this.f[0].hp, hpB: this.f[1].hp, log: this.log.slice(), stats: [st(this.f[0]), st(this.f[1])], seenSteps };
+      return { winner: r.winner, kind: kind || r.kind, hpA: this.f[0].hp, hpB: this.f[1].hp, maxA: this.f[0].hpMax, maxB: this.f[1].hpMax, log: this.log.slice(), stats: [st(this.f[0]), st(this.f[1])], seenSteps };
     }
   }
 
@@ -6439,7 +6442,7 @@
       // 技巧曲线按武将本人的武力（第四版调校）：装备加的单挑武力（duelWar，至多 +3）只加数值——伤害、出招速度、硬直、格开窗口——
       // 不加电脑的临场判断与技巧（人也不会因为换了兵器就打得更好）；受伤降低的武力照样降低技巧。
       // 复核：技巧也跟着装备涨时，武力 60 的传说全套对无装备同将 78%（门槛 ≤ 75%），改后 67%
-      const sw = this.sw = Math.min(me.war, warOf(me.gen));
+      const sw = this.sw = me.wit > 0 ? me.wit : Math.min(me.war, warOf(me.gen));   // me.wit：另定的临场本领（会战中途的单挑，按难度放宽；力道不变）
       // 技巧：武力 20 → 0.4、武力 60 → 0.7、武力 100 → 1（下限较高：普通武将也会防守反击，强将近乎无隙可乘）
       const s = 0.4 + 0.6 * M.clamp((sw - 20) / 80, 0, 1);
       this.s = s;
@@ -11774,7 +11777,8 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
       this.kind = terrainKind(opts.terrain);
       this.settings = loadSettings();
       // 第四版：战斗 / 武林大会里电脑的见识（opts.aiKnow，Map，可变）随 Sim 传下去（§14.2）
-      this.sim = new Sim(this.genA, this.genB, this.lookA, this.lookB, { aiKnow: opts.aiKnow || null });
+      this.onReady = opts.onReady || null;   // 画面备好、将要揭幕时
+      this.sim = new Sim(this.genA, this.genB, this.lookA, this.lookB, { aiKnow: opts.aiKnow || null, start: opts.start, power: opts.power, wit: opts.wit, rage: opts.rage, limit: opts.limit });
       this.slow = 1; this.slowT = 0;
       this.acc = 0; this.realT = 0;
       this.shake = 0; this.zoom = null;
@@ -13219,10 +13223,11 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
         }
         try { if (SG.Sfx && SG.Sfx.music) SG.Sfx.music('duel'); } catch (e) { /* 无音频 */ }
         await SG.frame();
+        if (typeof this.onReady === 'function') this.onReady();
         fade.style.opacity = '0';
         fade.classList.add('off');
         await this.intro();
-        if (this.player !== null && !this.skipped) await this.controlsCard();
+        if (this.player !== null && !this.skipped && !(this.opts.brief && briefSeen())) await this.controlsCard();
         if (!this.skipped) {
           this.announce('开　战', null, null, 0.9);
           sfx('duel', 0.9);
@@ -13262,6 +13267,8 @@ html.sgd-on .sg-screens>:not(.sgd){visibility:hidden!important;}
   }
 
   // 公开：开始一场单挑
+  // 会战中途的单挑（opts.brief）：出招表只在头一回摊开
+  function briefSeen() { try { if (localStorage.getItem('sg-duel-card') === '1') return true; localStorage.setItem('sg-duel-card', '1'); } catch (e) { /* 无存储 */ } return false; }
   async function play(opts) {
     opts = opts || {};
     if (!SG.Gfx.renderer) SG.Gfx.init(document.getElementById('app') || document.body);
@@ -23533,6 +23540,54 @@ html.sg-short .dfx-skiphint, .dfx-root.is-phone .dfx-skiphint { display: none; }
 })();
 
 ;
+/* ==== js/duel-plug.js ==== */
+'use strict';
+/* ==========================================================================
+   SG.DuelPlug —— 会战中途「亲自应战」的插座：战场（design-v4/battle4/challenge.js）递来一张名帖，这里请出格斗游戏打一场，把结果送回去。
+   换一款格斗游戏：SG.DuelPlug.use({ name, play(card) → Promise<result> })。约定全文见 design-v4/DUEL-PLUG.md
+     card    { me, foe, chance, under, limit, terrain, skill }
+             me / foe { id, name, en, war, intel, lv, hp 0–1, rage 0–1, color, culture, art, power 每击倍率, gen 本局武将 }
+             skill 0–100 电脑对手的本领；limit 秒数；ready() 画面备好时叫一声，战场的幕布才撤去（不叫则两秒半后自撤）
+     result  { win: 1 我胜 | 0 我败 | -1 时间到, me: 剩余体力 0–1, foe: 剩余体力 0–1 }；返回 null 或抛错 = 没打成，战场照旧自己打
+   没有另装时用自带的单挑（js/duel-game.js）。
+   ========================================================================== */
+(function (SG) {
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
+  const K = { stat: 0.3, foe: { easy: 0.25, normal: 0.4, hard: 0.6 } };   // stat：战场上的强弱有几成带进格斗；foe：电脑本领放宽到几成（按难度）
+  // 战场的地 → 格斗场地
+  const LAND = { forest: 'Forest', pass: 'Hill', river: 'River', shore: 'River', lair: 'Forest', haven: 'River' };
+  const war = g => clamp(num(g && g.war, 50), 1, 120);
+  // 格斗里两人每击之比 × 体力之比，凑成战场强弱比的 e^(stat·r)：强者仍强，弱者有得打
+  function powers(card) {
+    const D = SG.DuelGame, a = war(card.me.gen), b = war(card.foe.gen), have = D && D.damage ? D.damage(1, a, b) / D.damage(1, b, a) * clamp(card.me.hp, 0.05, 1) / clamp(card.foe.hp, 0.05, 1) : 1, q = Math.sqrt(Math.exp(K.stat * num(card.r, 0)) / have);
+    return [clamp(q, 0.4, 2.5), clamp(1 / q, 0.4, 2.5)];
+  }
+  const skillOf = (w, diff) => Math.round(35 + (w - 35) * (K.foe[diff] || K.foe.normal));
+  const en = zh => { try { return SG.I18n && SG.I18n.isEn() ? SG.I18n.t(zh) : zh; } catch (e) { return zh; } };
+  // 战场的名帖 → 给格斗游戏的名帖
+  function card(c, find, L) {
+    const g = SG.G, one = q => { const gen = find(q.uid); if (!gen) throw new Error('duel: nobody with number ' + q.uid); const f = g && g.factions ? g.factions[gen.faction] : null; let cul = 'han', art = ''; try { cul = gen.culture || (SG.WorldData && SG.WorldData.cultureOfGeneral ? SG.WorldData.cultureOfGeneral(gen.name) : '') || 'han'; } catch (e) { /* 汉式 */ } try { art = SG.PaintChar && SG.PaintChar.has(gen) ? SG.PaintChar.face(gen, 512) : ''; } catch (e) { /* 没有画像 */ } return { id: gen.id, name: gen.name, en: en(gen.name), war: num(q.war, gen.war | 0), intel: num(q.intel, gen.intel | 0), lv: q.lv | 0, hp: clamp(num(q.hp, 1), 0.02, 1), rage: clamp(num(q.rage, 0), 0, 1), side: q.side, color: f && f.color || '', culture: cul, art, gen }; };
+    const o = { me: one(c.me), foe: one(c.foe), chance: c.p, r: c.r, under: !!c.under, limit: c.limit || 60, terrain: LAND[L && L.land && L.land.k] || 'Plain' }; [o.me.power, o.foe.power] = powers(o); o.skill = skillOf(war(o.foe.gen), g && g.difficulty); return o;
+  }
+  // ---- 自带的单挑 ----
+  const own = {
+    name: 'built-in',
+    options(c) { const T = SG.Terrain || {}, sp = x => (SG.Specials ? SG.Specials.of(x.gen) : null), who = x => ({ gen: x.gen, side: x.side, color: x.color || (x === c.me ? '#73bfff' : '#ff806b'), culture: x.culture }); return { a: who(c.me), b: who(c.foe), playerSide: 0, terrain: T[c.terrain] !== undefined ? T[c.terrain] : T.Plain, special: { a: sp(c.me), b: sp(c.foe) }, start: [c.me.hp, c.foe.hp], power: [c.me.power, c.foe.power], rage: [c.me.rage * 50, c.foe.rage * 50], wit: [0, c.skill], limit: c.limit, aiKnow: new Map(), onReady: c.ready, brief: true }; },
+    async play(c) { return this.read(await SG.DuelGame.play(this.options(c))); },
+    read(r) { if (!r || r.kind === 'skip') return null; const f = (v, m) => clamp(num(v, 0) / (m || 100), 0, 1); return { win: r.kind === 'time' ? -1 : r.winner === 0 ? 1 : 0, me: f(r.hpA, r.maxA), foe: f(r.hpB, r.maxB) }; }
+  };
+  let plug = own;
+  const tidy = r => { if (!r || ![1, 0, -1].includes(r.win)) return null; const o = { win: r.win, me: clamp(num(r.me, r.win === 0 ? 0 : 1), 0, 1), foe: clamp(num(r.foe, r.win === 1 ? 0 : 1), 0, 1) }; if (o.win === 1) o.foe = 0; if (o.win === 0) o.me = 0; return o; };
+  SG.DuelPlug = {
+    K, own, card, powers, skillOf, tidy,
+    get name() { return plug.name; },
+    use(p) { if (!p || typeof p.play !== 'function') throw new Error('DuelPlug.use needs { name, play(card) }'); plug = p; return () => { if (plug === p) plug = own; }; },
+    // 打一场。另装的游戏出错就换自带的；自带的也不成便是 null（战场自己打完）
+    async play(c) { for (const p of plug === own ? [own] : [plug, own]) { try { return tidy(await p.play(c)); } catch (e) { console.error('duel (' + p.name + '):', e); } } return null; }
+  };
+})(window.SG = window.SG || {});
+
+;
 /* ==== js/battle-rt.js ==== */
 'use strict';
 /* ==========================================================================
@@ -23594,6 +23649,7 @@ html.sg-short .dfx-skiphint, .dfx-root.is-phone .dfx-skiphint { display: none; }
     } catch (e) { /* 没有装备模块也能打 */ }
     return out;
   }
+  const rivals = (x, L) => { try { const E = SG.Engage; return E && E.isRival ? L.filter(y => E.isRival(x, y)).map(y => y.id) : []; } catch (e) { return []; } };
   const late = u => typeof u === 'string' && u.includes('#ch-');   // 合并发布时头像还在路上
   async function letter(s, me) {
     letter.late = null; const g = G(), P = SG.Progress, sides = [s.atk, s.def], all = s.atk.concat(s.def), top = Math.max(1, ...all.map(x => x.troops)), men = STEP.find(v => top / v <= 10) || 1000, c = s.target, year = g.year || 208;
@@ -23602,7 +23658,7 @@ html.sg-short .dfx-skiphint, .dfx-root.is-phone .dfx-skiphint { display: none; }
     const gens = []; sides.forEach((L, side) => L.forEach((x, i) => {
       if (!(x.troops > 0)) return; const born = x.born || 0, p = pic.get(x), n = names(x.name), mt = might(x, L, side === 0 && !s.open); if (P && P.ensure) P.ensure(x);
       gens.push({ uid: x.id, side, key: SG.PaintChar && SG.PaintChar.WHO ? SG.PaintChar.WHO[x.name] || '' : '', zh: n.zh, en: n.en, war: x.war | 0, intel: x.intel | 0, sex: x.sex === 'f' || x.female ? 'f' : 'm', old: born && year - born > 58 ? 1 : 0, troop: troopOf(x), troops: x.troops, k: +mt.k.toFixed(3), a: +mt.a.toFixed(3), d: +mt.d.toFixed(3),
-        xp: x.exp | 0, bow: SG.Skills4 ? SG.Skills4.who(x).troop : '', r: SG.Skills4 && x.faction === g.player ? SG.Skills4.page(x).r : P && P.ranks ? P.ranks(x) : null, fill: x.faction !== g.player, learn: SG.Mods && SG.Mods.exp ? SG.Mods.exp(x, 1000) / 1000 : 1, face: full(late(p.face) ? '' : p.face), art: full(late(p.art) ? '' : p.art), lead: i === 0, ruler: g.isRuler(x), relics: relics(x), st: gear(x), kit: kit(x) });
+        xp: x.exp | 0, bow: SG.Skills4 ? SG.Skills4.who(x).troop : '', r: SG.Skills4 && x.faction === g.player ? SG.Skills4.page(x).r : P && P.ranks ? P.ranks(x) : null, fill: x.faction !== g.player, learn: SG.Mods && SG.Mods.exp ? SG.Mods.exp(x, 1000) / 1000 : 1, face: full(late(p.face) ? '' : p.face), art: full(late(p.art) ? '' : p.art), lead: i === 0, ruler: g.isRuler(x), relics: relics(x), st: gear(x), kit: kit(x), riv: rivals(x, side ? s.atk : s.def) });
     }));
     let set = 'c', level = 2; try { const CL = SG.CityLayout, x = CL.ctxFor(g, c, { coastal: false, river: false }); set = SG.PaintCityView.setOf(x); level = clamp(CL.cityLevel(CL.stages(x)), 1, 4); } catch (e) { /* 汉式城池 */ }
     const at = sum(s.atk, x => x.troops), days = s.atkFood / Math.max(1, at / SG.Balance.BattleFoodPerTroops), side = f => (f >= 0 ? Object.assign(names(g.factions[f].name), { sign: SG.PaintMap && SG.PaintMap.charOf ? SG.PaintMap.charOf(g.factions[f], g) : g.factions[f].name[0] }) : { zh: '守军', en: 'The garrison', sign: '' });
@@ -23634,10 +23690,20 @@ html.sg-short .dfx-skiphint, .dfx-root.is-phone .dfx-skiphint { display: none; }
     f.src = 'battle/index.html?lang=' + (SG.I18n && SG.I18n.isEn() ? 'en' : 'zh'); b.on = e => { if (e.source !== f.contentWindow || !e.data || !e.data.sgBattle) return; if (b.say) b.say(e.data); else b.inbox.push(e.data); }; addEventListener('message', b.on); el.append(f); document.body.append(el); return b;
   }
   function shut() { const b = box; if (!b) return; box = null; removeEventListener('message', b.on); b.el.classList.remove('is-on'); setTimeout(() => { b.f.src = 'about:blank'; b.el.remove(); }, 450); }
+  // 会战中途亲自应战（战场那边是 design-v4/battle4/challenge.js）：战场停下、隐去，格斗打完再回到原处
+  async function duel(b, c, L) {
+    const S = SG.Sfx, html = document.documentElement, send = m => { if (box === b && b.f.contentWindow) b.f.contentWindow.postMessage({ sgDuel: m }, '*'); }; if (b.duel) return; b.duel = 1; send({ ack: 1 });
+    let r = null; try {
+      const k = SG.DuelPlug.card(c, u => (b.who || []).find(x => x.id === u), L); if (SG.Game) SG.Game.hold = 0; html.classList.remove('sg-in-battle'); if (S && b.music) S.setMusic(true); window.focus();
+      const bare = () => { clearTimeout(late); if (b.duel) html.classList.add('sg-in-duel'); }, late = setTimeout(bare, SG.DuelPlug.name === 'built-in' ? 60000 : 2500); k.ready = bare; try { r = await SG.DuelPlug.play(k); } finally { clearTimeout(late); }
+    } catch (e) { console.error(e); } finally {
+      b.duel = 0; html.classList.remove('sg-in-duel'); if (box === b) { html.classList.add('sg-in-battle'); if (SG.Game) SG.Game.hold = 1; if (S && b.music) S.setMusic(false); if (window.sgAskTurn) window.sgAskTurn(true); } send(r || { fail: 1 }); try { b.f.focus(); b.f.contentWindow.focus(); } catch (e) { /* 另一来源 */ }
+    }
+  }
   function fight(L) {
     return new Promise((ok, no) => {
       const b = open(); let ready = 0, sent = 0, up; b.ready = new Promise(r => { up = r; }); let t = setTimeout(() => fail('timeout'), 60000); const fail = w => { clearTimeout(t); shut(); no(new Error('battle: ' + w)); };
-      b.say = m => { if (m.hello && !sent) { sent = 1; clearTimeout(t); t = setTimeout(() => fail('timeout'), 120000); b.f.contentWindow.postMessage({ sgSpec: L }, '*'); } if (m.ready) { ready = 1; up(); clearTimeout(t); b.f.focus(); try { b.f.contentWindow.focus(); } catch (e) { /* 另一来源 */ } } if (m.err) { if (!ready) fail(m.err); else console.warn('battle: ' + m.err); } if (m.over) { clearTimeout(t); shut(); ok(m); } };
+      b.say = m => { if (m.hello && !sent) { sent = 1; clearTimeout(t); t = setTimeout(() => fail('timeout'), 120000); b.f.contentWindow.postMessage({ sgSpec: L }, '*'); } if (m.ready) { ready = 1; up(); clearTimeout(t); b.f.focus(); try { b.f.contentWindow.focus(); } catch (e) { /* 另一来源 */ } } if (m.duel) duel(b, m.duel, L); if (m.err) { if (!ready) fail(m.err); else console.warn('battle: ' + m.err); } if (m.over) { clearTimeout(t); shut(); ok(m); } };
       for (const m of b.inbox.splice(0)) b.say(m);
     });
   }
@@ -23655,7 +23721,7 @@ html.sg-short .dfx-skiphint, .dfx-root.is-phone .dfx-skiphint { display: none; }
     warm() { if (this.on) try { open(); } catch (e) { /* 到时再开 */ } }, cool() { if (box && !box.say) shut(); },
     // 上场打一回：tweak 可以改信。返回战场的回信
     async stage(s, playerSide, tweak) {
-      const S = SG.Sfx, html = document.documentElement, was = S ? S.musicOn : false; const L = await letter(s, playerSide); if (tweak) await tweak(L); const late1 = letter.late, b = open(); html.classList.add('sg-in-battle'); if (window.sgAskTurn) window.sgAskTurn(true); void b.el.offsetWidth; b.el.classList.add('is-on'); if (SG.Game) SG.Game.hold = 1; if (S && was) S.setMusic(false);
+      const S = SG.Sfx, html = document.documentElement, was = S ? S.musicOn : false; const L = await letter(s, playerSide); if (tweak) await tweak(L); const late1 = letter.late, b = open(); b.who = s.atk.concat(s.def); b.music = !!(S && was); html.classList.add('sg-in-battle'); if (window.sgAskTurn) window.sgAskTurn(true); void b.el.offsetWidth; b.el.classList.add('is-on'); if (SG.Game) SG.Game.hold = 1; if (S && was) S.setMusic(false);
       let o; try { const going = fight(L); if (late1) late1.then(F => { if (box === b) (b.ready || Promise.resolve()).then(() => b.f.contentWindow && b.f.contentWindow.postMessage({ sgFaces: F }, '*')); }).catch(() => 0); o = await going; try { localStorage.setItem('sg-rt-seen', '1'); } catch (e) { /* 无存储 */ } } finally { if (SG.Game) SG.Game.hold = 0; html.classList.remove('sg-in-battle'); if (window.sgAskTurn) window.sgAskTurn(false); if (S && was) S.setMusic(true); window.focus(); }
       return o;
     },
@@ -23685,7 +23751,7 @@ html.sg-short .dfx-skiphint, .dfx-root.is-phone .dfx-skiphint { display: none; }
     // 大阅：自家的将军分两队比试，人人同样的六名军士；不死人、不损兵，什么也不写回（js/growth-exp.js 记经验）
     async review(T, c) {
       const f = G().player, mk = L => L.map(x => Object.assign(Object.create(x), { troops: 3000, training: 80 })), s = { atk: mk(T[0]), def: mk(T[1]), open: true, attacker: f, defender: f, target: c, atkFood: 1e6, review: 1 };
-      const o = await this.stage(s, 0, L => { L.men = 500; L.food = 1e4; L.sides = [Object.assign(names('青龙队'), { sign: '青' }), Object.assign(names('朱雀队'), { sign: '朱' })]; for (const q of L.gens) q.learn = (q.learn || 1) * .6; });
+      const o = await this.stage(s, 0, L => { L.men = 500; L.food = 1e4; L.noDuel = 1; L.sides = [Object.assign(names('青龙队'), { sign: '青' }), Object.assign(names('朱雀队'), { sign: '朱' })]; for (const q of L.gens) q.learn = (q.learn || 1) * .6; });
       const v = q => (q.gens | 0) * 3 + (q.duels | 0) * 4 + (q.kills | 0) * .2 + ((o.gens.indexOf(q) >= 0 && T[o.win === 0 ? 0 : 1].some(x => x.id === q.uid)) ? 5 : 0), best = o.gens.slice().sort((a, b) => v(b) - v(a))[0]; return { win: o.win === 0 ? 0 : 1, best: best ? best.uid : T[0][0].id, quit: o.why === 'quit', gens: o.gens };
     },
   };

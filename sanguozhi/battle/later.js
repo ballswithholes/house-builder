@@ -4415,7 +4415,7 @@ void main() {
   for (const [m, d] of Packs._q.splice(0)) Packs.add(m, d);
   SG.VoicePacks = Packs;
   const base = (function () {
-    try { const s = typeof document !== 'undefined' && document.currentScript && document.currentScript.src; if (s) return s.replace(/js\/voice\.js(\?.*)?$/, ''); } catch (e) { /* 忽略 */ }
+    try { const s = typeof document !== 'undefined' && document.currentScript && document.currentScript.src; if (s) return s.replace(/(js\/voice|battle\/later)\.js(\?.*)?$/, ''); } catch (e) { /* 忽略 */ }
     return '';
   })();
   let useMp3 = false;
