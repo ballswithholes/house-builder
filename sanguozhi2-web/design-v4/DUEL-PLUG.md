@@ -60,6 +60,7 @@ The game does both by itself, whatever fighting game is plugged in (`js/duel-cut
 
 `{ win, me, foe }`: `win` is `1` (player), `0` (enemy) or `-1` (time is up); `me` and `foe` are the health left, 0 to 1.
 `null` or an error means "it did not take place": the built-in duel takes over, and if that fails too the battle goes on by itself.
+`{ off: 1 }` means the player walked out: no winner, no second fight, the two generals go on by themselves.
 
 ## What the battle makes of it
 
@@ -70,3 +71,17 @@ The game does both by itself, whatever fighting game is plugged in (`js/duel-cut
 
 The numbers are in `RT.DUEL` (`design-v4/battle4/challenge.js`) and `SG.DuelPlug.K` (`js/duel-plug.js`).
 `node tests/duel-trigger.js` checks all of this; `node design-v4/battle4/check/duels.js` plays duels to the end and compares them with the chance shown to the player.
+
+## Four Seas, the fighting game in use
+
+`js/duel-fourseas.js` plugs in Four Seas 1.0 (1,281 fighters, every officer of every scenario among them) through its own `launch()`.
+
+- **Where it lives.** The package is about 1 GB and is **not in this repository** (`games/` is ignored by git). Copy the contents of its `public/` and its `notices/` folder to `games/four-seas/`, unchanged.
+- **Try it.** `node tools/play.js "/path/to/FourSeas"` plays the whole game at http://127.0.0.1:8130/ with the package where it is, nothing is copied.
+- **Without it** (package missing, `index.html` opened by double-click, an officer without a fighter) the built-in duel is used as before.
+- **Who fights.** Officers are found by their Chinese name; results are read by number.
+- **How hard.** `SG.FourSeas.level`: the opponent's `skill` gives easy, normal or hard. Every match starts at full health, so wounds count through the level instead: one easier if he comes with less than half of the player's health, one harder the other way round.
+- **What comes back.** Health left in the last round times the health brought along. Only `type: "result"` counts. Leaving the match is `{ off: 1 }`.
+- **Meanwhile** the map, its animations and the music of the main game rest.
+- **Not used:** `limit`, `power`, `rage` and `terrain`. Four Seas has no options for them; a match is always the best of three rounds.
+- **Loading.** Each match fetches about 280 files, 650 MB, nearly all of it the shared PNG pictures. From the own disk that is fine; over the internet it is far too much. The pictures have to become WebP (about a quarter of the size) or load by pair before the game goes online with it.

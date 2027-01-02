@@ -5,7 +5,7 @@
      card    { me, foe, chance, under, limit, terrain, skill }
              me / foe { id, name, en, war, intel, lv, hp 0–1, rage 0–1, color, culture, art, power 每击倍率, gen 本局武将 }
              skill 0–100 电脑对手的本领；limit 秒数；ready() 画面备好时叫一声，对峙图才被斩开，兑现时再开打（不叫则两秒半后自开，插件可用 wait 毫秒数放宽；转场见 js/duel-cut.js）
-     result  { win: 1 我胜 | 0 我败 | -1 时间到, me: 剩余体力 0–1, foe: 剩余体力 0–1 }；返回 null 或抛错 = 没打成，战场照旧自己打
+     result  { win: 1 我胜 | 0 我败 | -1 时间到, me: 剩余体力 0–1, foe: 剩余体力 0–1 }；返回 null 或抛错 = 没打成，换自带的单挑；{ off: 1 } = 玩家自己退出，不再换，战场照旧自己打
    没有另装时用自带的单挑（js/duel-game.js）。
    ========================================================================== */
 (function (SG) {
@@ -41,6 +41,6 @@
     get wait() { return plug === own ? 60000 : clamp(num(plug.wait, 2500), 0, 60000); },   // 对峙图最多等多久（毫秒）：会叫 ready() 的游戏请报上自己的加载上限 wait
     use(p) { if (!p || typeof p.play !== 'function') throw new Error('DuelPlug.use needs { name, play(card) }'); plug = p; return () => { if (plug === p) plug = own; }; },
     // 打一场。另装的游戏出错就换自带的；自带的也不成便是 null（战场自己打完）
-    async play(c) { for (const p of plug === own ? [own] : [plug, own]) { try { const r = tidy(await p.play(c)); if (r) return r; } catch (e) { console.error('duel (' + p.name + '):', e); } } return null; }
+    async play(c) { for (const p of plug === own ? [own] : [plug, own]) { try { const a = await p.play(c); if (a && a.off) return null; const r = tidy(a); if (r) return r; } catch (e) { console.error('duel (' + p.name + '):', e); } } return null; }
   };
 })(window.SG = window.SG || {});

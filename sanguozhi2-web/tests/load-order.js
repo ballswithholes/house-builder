@@ -18,6 +18,7 @@ function ok(c, msg) { checks++; if (!c) { fails++; console.log('  FAIL ' + msg);
 // 依赖表：模块 → 必须在它之前载入的文件（不存在的依赖忽略）。INTEGRATION §11 与各规格的「载入」行。
 const DEPS = {
   'js/core.js': ['vendor/three.min.js'],
+  'js/duel-fourseas.js': ['js/duel-plug.js'],       // 四海格斗插在插座上
   'js/fonts.js': ['js/core.js'],                    // 本地字体的字体栈与载入等待
   'js/i18n-en.js': ['js/core.js'],
   'js/i18n.js': ['js/core.js', 'js/i18n-en.js'],   // 界面语言（英文时把页面上的中文换成英文）
