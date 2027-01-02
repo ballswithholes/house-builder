@@ -80,8 +80,15 @@ The numbers are in `RT.DUEL` (`design-v4/battle4/challenge.js`) and `SG.DuelPlug
 - **Try it.** `node tools/play.js "/path/to/FourSeas"` plays the whole game at http://127.0.0.1:8130/ with the package where it is, nothing is copied.
 - **Without it** (package missing, `index.html` opened by double-click, an officer without a fighter) the built-in duel is used as before.
 - **Who fights.** Officers are found by their Chinese name; results are read by number.
-- **How hard.** `SG.FourSeas.level`: the opponent's `skill` gives easy, normal or hard. Every match starts at full health, so wounds count through the level instead: one easier if he comes with less than half of the player's health, one harder the other way round.
-- **What comes back.** Health left in the last round times the health brought along. Only `type: "result"` counts. Leaving the match is `{ off: 1 }`.
+- **How hard.** `SG.FourSeas.level`: the opponent's `skill` gives easy, normal or hard.
+- **What they bring** (`js/duel-gear.js`, `launch({ edge })`, needs the copy made by `tools/slim-fourseas.js`):
+  - wounds: every round starts with the share of health he had in the battle; ultimate: charged as far as it was, in the first round;
+  - strength: war and intellect of the save, gear included, replace those of the fighting game; 1 % more damage for each level;
+  - gear: every number on a piece means the same as in the battle (attack +12% = damage +12%), with the limits of the sheet. Lasting powers of famous gear are turned into the same numbers.
+    What helps only troops or cities, and powers that go off by themselves every so many seconds, stay outside. All together a blow is never below 0.4 or above 2.5 times its normal strength (3.2 if critical);
+  - shown in the transition: `cut.kit(a, b)` lands the pieces one by one and adds them to the totals, a key or a click skips it. Only when it really counts: the built-in duel and an untouched package do not show it.
+  - An untouched package starts every match at full health; there wounds count through the level: one easier if he comes with less than half of the player's health, one harder the other way round.
+- **What comes back.** The share of full health left in the last round (untouched package: times the health brought along). Only `type: "result"` counts. Leaving the match is `{ off: 1 }`.
 - **Meanwhile** the map, its animations and the music of the main game rest.
 - **Where they fight.** `SG.FourSeas.stage(card)` gives every kind of battle its own background, from `card.place` (`scene`, `land`, `snow`, `dry`, `season`):
 
@@ -95,7 +102,7 @@ The numbers are in `RT.DUEL` (`design-v4/battle4/challenge.js`) and `SG.DuelPlug
   | mountain pass | `jade` (Four Seas) | pirate haven | `harbour` |
 
   The eight new ones are composed from this game's own paintings: `python3 tools/fourseas-stages.py <copy>/assets/stages`.
-- **Not used:** `limit`, `power`, `rage` and `terrain`. Four Seas has no options for them; a match is always the best of three rounds.
+- **Not used:** `limit`, `power` and `terrain`; a match is always the best of three rounds.
 - **Loading.** As delivered, each match fetches about 280 files, 650 MB, and paints the small portraits of all hundred fighters of its page first.
   `python3 tools/shrink-fourseas.py <FourSeas> <new folder>` makes a copy for `games/four-seas/`: 164 MB a match, and ready in 7 seconds instead of 24 on the same slow machine.
   The fighters drawn from both were compared (121 of 1,281, one pose each; no visible difference). 

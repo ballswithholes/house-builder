@@ -105,7 +105,7 @@
     let r = null, cut = null, who = null; try {
       const k = SG.DuelPlug.card(c, u => (b.who || []).find(x => x.id === u), L); if (SG.Game) SG.Game.hold = 0; html.classList.remove('sg-in-battle'); if (S && b.music) S.setMusic(true); window.focus();
       const face = i => (m.look && /^url\(/.test(m.look[i]) ? m.look[i] : ''), one = (x, i) => ({ name: x.en || x.name, art: face(i), color: x.color }); who = { me: one(k.me, 0), foe: one(k.foe, 1) }; cut = SG.DuelCut.open(Object.assign({ shot: m.shot }, who)); html.classList.add('sg-in-duel');
-      const bare = () => { clearTimeout(late); return b.duel ? cut.ready() : Promise.resolve(); }, late = setTimeout(bare, SG.DuelPlug.wait); k.ready = bare; try { r = await SG.DuelPlug.play(k); } finally { clearTimeout(late); }
+      const bare = () => { clearTimeout(late); return b.duel ? cut.ready() : Promise.resolve(); }, late = setTimeout(bare, SG.DuelPlug.wait); k.ready = bare; k.show = (a, b) => cut.kit(a, b); try { r = await SG.DuelPlug.play(k); } finally { clearTimeout(late); }
     } catch (e) { console.error(e); } finally {
       b.duel = 0; const shown = r && box === b ? SG.DuelCut.back(Object.assign({ win: r.win }, who)) : SG.DuelCut.close(); html.classList.remove('sg-in-duel'); await shown; if (box === b) { html.classList.add('sg-in-battle'); if (SG.Game) SG.Game.hold = 1; if (S && b.music) S.setMusic(false); if (window.sgAskTurn) window.sgAskTurn(true); } send(r || { fail: 1 }); try { b.f.focus(); b.f.contentWindow.focus(); } catch (e) { /* 另一来源 */ }
     }
