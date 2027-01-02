@@ -76,7 +76,7 @@ The numbers are in `RT.DUEL` (`design-v4/battle4/challenge.js`) and `SG.DuelPlug
 
 `js/duel-fourseas.js` plugs in Four Seas 1.0 (1,281 fighters, every officer of every scenario among them) through its own `launch()`.
 
-- **Where it lives.** The package is about 1 GB and is **not in this repository** (`games/` is ignored by git). Copy the contents of its `public/` and its `notices/` folder to `games/four-seas/`, unchanged.
+- **Where it lives.** The package is about 1 GB and is **not in this repository** (`games/` is ignored by git). Copy the contents of its `public/` and its `notices/` folder to `games/four-seas/`, or make the smaller copy described under Loading.
 - **Try it.** `node tools/play.js "/path/to/FourSeas"` plays the whole game at http://127.0.0.1:8130/ with the package where it is, nothing is copied.
 - **Without it** (package missing, `index.html` opened by double-click, an officer without a fighter) the built-in duel is used as before.
 - **Who fights.** Officers are found by their Chinese name; results are read by number.
@@ -84,4 +84,6 @@ The numbers are in `RT.DUEL` (`design-v4/battle4/challenge.js`) and `SG.DuelPlug
 - **What comes back.** Health left in the last round times the health brought along. Only `type: "result"` counts. Leaving the match is `{ off: 1 }`.
 - **Meanwhile** the map, its animations and the music of the main game rest.
 - **Not used:** `limit`, `power`, `rage` and `terrain`. Four Seas has no options for them; a match is always the best of three rounds.
-- **Loading.** Each match fetches about 280 files, 650 MB, nearly all of it the shared PNG pictures. From the own disk that is fine; over the internet it is far too much. The pictures have to become WebP (about a quarter of the size) or load by pair before the game goes online with it.
+- **Loading.** As delivered, each match fetches about 280 files, 650 MB, and paints the small portraits of all hundred fighters of its page first.
+  `python3 tools/shrink-fourseas.py <FourSeas> <new folder>` makes a copy for `games/four-seas/`: 164 MB a match, and ready in 7 seconds instead of 24 on the same slow machine.
+  The fighters drawn from both were compared (121 of 1,281, one pose each; no visible difference). For the internet 164 MB is still a lot: the next step is to load only the pictures of the pair.
