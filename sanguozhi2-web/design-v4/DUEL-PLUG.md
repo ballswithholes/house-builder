@@ -34,7 +34,7 @@ The game does both by itself, whatever fighting game is plugged in (`js/duel-cut
 
 - **In:** the camera dives at the two generals, a blade cuts the battle in two, the two portraits face each other. This covers your loading time.
   Call `card.ready()` when your first picture is up. It returns a promise that is kept when the screen is free: start the round then.
-  If you never call it, the face-off opens after 2.5 seconds.
+  If you never call it, the face-off opens after 2.5 seconds. A game that needs longer to load adds `wait: 30000` (milliseconds) next to `name`.
 - **Out:** as soon as `play()` answers, one flash covers the screen with the result, and the battle appears behind it, at the same spot.
   Keep your own win screen short, or leave it out.
 
