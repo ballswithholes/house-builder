@@ -18,7 +18,7 @@ SG.DuelPlug.use({
     box.style.cssText = 'position:fixed;inset:0;z-index:100';
     document.body.append(box);
     const game = await startMyGame(box, card);
-    card.ready();                                         // your picture is up: the dark curtain opens
+    await card.ready();                                   // your picture is up: the face-off is cut open; start the clock after this
     const r = await game.finished;
     box.remove();                                         // tidy up before you answer
     return { win: r.iWon ? 1 : r.timeUp ? -1 : 0, me: r.myHealth, foe: r.foeHealth };
@@ -27,6 +27,16 @@ SG.DuelPlug.use({
 ```
 
 Load that file after `js/duel-plug.js`. `use()` returns a function that unplugs it again.
+
+## The way in and the way out
+
+The game does both by itself, whatever fighting game is plugged in (`js/duel-cut.js`, above everything else on the page):
+
+- **In:** the camera dives at the two generals, a blade cuts the battle in two, the two portraits face each other. This covers your loading time.
+  Call `card.ready()` when your first picture is up. It returns a promise that is kept when the screen is free: start the round then.
+  If you never call it, the face-off opens after 2.5 seconds.
+- **Out:** as soon as `play()` answers, one flash covers the screen with the result, and the battle appears behind it, at the same spot.
+  Keep your own win screen short, or leave it out.
 
 ## The card
 

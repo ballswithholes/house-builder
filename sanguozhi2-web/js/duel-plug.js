@@ -4,7 +4,7 @@
    换一款格斗游戏：SG.DuelPlug.use({ name, play(card) → Promise<result> })。约定全文见 design-v4/DUEL-PLUG.md
      card    { me, foe, chance, under, limit, terrain, skill }
              me / foe { id, name, en, war, intel, lv, hp 0–1, rage 0–1, color, culture, art, power 每击倍率, gen 本局武将 }
-             skill 0–100 电脑对手的本领；limit 秒数；ready() 画面备好时叫一声，战场的幕布才撤去（不叫则两秒半后自撤）
+             skill 0–100 电脑对手的本领；limit 秒数；ready() 画面备好时叫一声，对峙图才被斩开，兑现时再开打（不叫则两秒半后自开；转场见 js/duel-cut.js）
      result  { win: 1 我胜 | 0 我败 | -1 时间到, me: 剩余体力 0–1, foe: 剩余体力 0–1 }；返回 null 或抛错 = 没打成，战场照旧自己打
    没有另装时用自带的单挑（js/duel-game.js）。
    ========================================================================== */

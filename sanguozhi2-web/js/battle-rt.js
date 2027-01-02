@@ -100,19 +100,20 @@
   }
   function shut() { const b = box; if (!b) return; box = null; removeEventListener('message', b.on); b.el.classList.remove('is-on'); setTimeout(() => { b.f.src = 'about:blank'; b.el.remove(); }, 450); }
   // 会战中途亲自应战（战场那边是 design-v4/battle4/challenge.js）：战场停下、隐去，格斗打完再回到原处
-  async function duel(b, c, L) {
+  async function duel(b, c, L, m) {
     const S = SG.Sfx, html = document.documentElement, send = m => { if (box === b && b.f.contentWindow) b.f.contentWindow.postMessage({ sgDuel: m }, '*'); }; if (b.duel) return; b.duel = 1; send({ ack: 1 });
-    let r = null; try {
+    let r = null, cut = null, who = null; try {
       const k = SG.DuelPlug.card(c, u => (b.who || []).find(x => x.id === u), L); if (SG.Game) SG.Game.hold = 0; html.classList.remove('sg-in-battle'); if (S && b.music) S.setMusic(true); window.focus();
-      const bare = () => { clearTimeout(late); if (b.duel) html.classList.add('sg-in-duel'); }, late = setTimeout(bare, SG.DuelPlug.name === 'built-in' ? 60000 : 2500); k.ready = bare; try { r = await SG.DuelPlug.play(k); } finally { clearTimeout(late); }
+      const face = i => (m.look && /^url\(/.test(m.look[i]) ? m.look[i] : ''), one = (x, i) => ({ name: x.en || x.name, art: face(i), color: x.color }); who = { me: one(k.me, 0), foe: one(k.foe, 1) }; cut = SG.DuelCut.open(Object.assign({ shot: m.shot }, who)); html.classList.add('sg-in-duel');
+      const bare = () => { clearTimeout(late); return b.duel ? cut.ready() : Promise.resolve(); }, late = setTimeout(bare, SG.DuelPlug.name === 'built-in' ? 60000 : 2500); k.ready = bare; try { r = await SG.DuelPlug.play(k); } finally { clearTimeout(late); }
     } catch (e) { console.error(e); } finally {
-      b.duel = 0; html.classList.remove('sg-in-duel'); if (box === b) { html.classList.add('sg-in-battle'); if (SG.Game) SG.Game.hold = 1; if (S && b.music) S.setMusic(false); if (window.sgAskTurn) window.sgAskTurn(true); } send(r || { fail: 1 }); try { b.f.focus(); b.f.contentWindow.focus(); } catch (e) { /* 另一来源 */ }
+      b.duel = 0; const shown = r && box === b ? SG.DuelCut.back(Object.assign({ win: r.win }, who)) : SG.DuelCut.close(); html.classList.remove('sg-in-duel'); await shown; if (box === b) { html.classList.add('sg-in-battle'); if (SG.Game) SG.Game.hold = 1; if (S && b.music) S.setMusic(false); if (window.sgAskTurn) window.sgAskTurn(true); } send(r || { fail: 1 }); try { b.f.focus(); b.f.contentWindow.focus(); } catch (e) { /* 另一来源 */ }
     }
   }
   function fight(L) {
     return new Promise((ok, no) => {
       const b = open(); let ready = 0, sent = 0, up; b.ready = new Promise(r => { up = r; }); let t = setTimeout(() => fail('timeout'), 60000); const fail = w => { clearTimeout(t); shut(); no(new Error('battle: ' + w)); };
-      b.say = m => { if (m.hello && !sent) { sent = 1; clearTimeout(t); t = setTimeout(() => fail('timeout'), 120000); b.f.contentWindow.postMessage({ sgSpec: L }, '*'); } if (m.ready) { ready = 1; up(); clearTimeout(t); b.f.focus(); try { b.f.contentWindow.focus(); } catch (e) { /* 另一来源 */ } } if (m.duel) duel(b, m.duel, L); if (m.err) { if (!ready) fail(m.err); else console.warn('battle: ' + m.err); } if (m.over) { clearTimeout(t); shut(); ok(m); } };
+      b.say = m => { if (m.hello && !sent) { sent = 1; clearTimeout(t); t = setTimeout(() => fail('timeout'), 120000); b.f.contentWindow.postMessage({ sgSpec: L }, '*'); } if (m.ready) { ready = 1; up(); clearTimeout(t); b.f.focus(); try { b.f.contentWindow.focus(); } catch (e) { /* 另一来源 */ } } if (m.duel) duel(b, m.duel, L, m); if (m.err) { if (!ready) fail(m.err); else console.warn('battle: ' + m.err); } if (m.over) { clearTimeout(t); shut(); ok(m); } };
       for (const m of b.inbox.splice(0)) b.say(m);
     });
   }

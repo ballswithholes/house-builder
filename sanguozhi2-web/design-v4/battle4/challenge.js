@@ -17,6 +17,7 @@
   const D = RT.DUEL = {
     k: { might: 1.3, war: 1.05, lv: 0.02 },   // how much the ratio of strength, of war and the levels between them count for the chance. The shape comes from 388 duels fought to the end by two generals alone (check/duels.js), the size from 99 duels in whole battles: soldiers and friends interfere, so the weaker one wins more often there
     most: 2, gap: 40, first: 6,      // offers in one battle, seconds between two, seconds before the first
+    dive: { d: 3.6, pit: 0.40, ms: 520 },   // the camera before the cut: how near, how low, how long
     ask: 3.4, crawl: 0.10,           // seconds to decide, how fast the battle runs meanwhile
     under: 0.35, long: 60, short: 30,// below this chance he is the underdog; how long a fight lasts, and against a much stronger one
     fond: 88, reach: 5,              // war from which a general loves a duel and looks for one from further away
@@ -79,11 +80,11 @@
 .chal .tm { width: 100%; height: calc(var(--u) * .28); border-radius: 9px; background: #0008; overflow: hidden; } .chal .tm s { display: block; height: 100%; background: #ffd79a; transform-origin: 0 50%; }
 .chal .odds { display: flex; flex-wrap: wrap; white-space: nowrap; align-items: stretch; justify-content: center; gap: calc(var(--u) * .6); font: 500 calc(var(--u) * 1.08)/1.3 var(--read); } .chal .odds div { padding: calc(var(--u) * .45) calc(var(--u) * .9); border-radius: calc(var(--u) * .6); background: #0b1214d0; display: flex; align-items: center; gap: .5em; } .chal .odds b { font-size: 1.3em; } .chal .odds .od-lo b { color: #ff9d86; } .chal .odds .od-ok b { color: #ffe08a; } .chal .odds .od-hi b { color: #a8f0cc; } .chal .odds img, .chal .odds .ic { width: 1.6em; height: 1.6em; }
 .chal .bt { display: flex; gap: calc(var(--u) * .5); } .chal .bt button { font: 600 calc(var(--u) * 1.05)/1.2 var(--read); color: #f3f1e6; padding: .45em .9em; border: 0; border-radius: .6em; background: #0b1214d0; cursor: pointer; } .chal .bt button:hover { background: #24474a; } .chal .bt .no { color: #b8c4be; font-weight: 500; }
-body.chalk #hud .cards, body.chalk #hud .own, body.chalk #hud .cmd, body.chalk #hud .calls, body.chalk #hud .say, body.chalk #hud .right { opacity: 0 !important; pointer-events: none; } .bveil { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; gap: .7em; font: 400 calc(var(--u) * 4)/1.2 var(--hand); color: #fff6df; background: radial-gradient(#1c1210, #050707 70%); opacity: 0; pointer-events: none; transition: opacity .32s; } .bveil.on { opacity: 1; pointer-events: auto; } .bveil i { font-style: normal; font-size: .6em; color: #ff9d86; }
+body.chalk #hud .cards, body.chalk #hud .own, body.chalk #hud .cmd, body.chalk #hud .calls, body.chalk #hud .say, body.chalk #hud .right { opacity: 0 !important; pointer-events: none; } body.clash #hud { opacity: 0; pointer-events: none; transition: opacity .22s; }
 @media (max-width: 820px), (max-height: 480px) { .chal .mid { width: 62vw; gap: calc(var(--u) * .45); bottom: calc(var(--u) * .8); } .chal h3 { font-size: calc(var(--u) * 2.1); } .chal .who { width: 30vw; } } @media (prefers-reduced-motion: reduce) { .chal .who { transition: none; transform: none !important; } }`;
   const HOST = () => RT.byId && RT.hosted && !RT.hosted.noDuel;
   let ask = null, css = 0, wait = null;
-  const say = m => { try { parent.postMessage(Object.assign({ sgBattle: 1 }, m), '*'); } catch (e) { /* nobody there */ } };
+  const say = (m, give) => { try { parent.postMessage(Object.assign({ sgBattle: 1 }, m), '*', give || []); } catch (e) { /* nobody there */ } };
 
   // which of two that just met is the player's; null when it is not his fight
   const mine = (S, e) => { const a = S.units[e.a], b = S.units[e.b]; return RT.vs(a.side) === RT.vs(b.side) ? null : RT.vs(a.side) ? [b, a] : [a, b]; };
@@ -101,13 +102,16 @@ body.chalk #hud .cards, body.chalk #hud .own, body.chalk #hud .cmd, body.chalk #
   };
   H.answer = function (k) {
     const q = ask; if (!q) return; ask = null; const g = q.g, S = g.S; document.body.classList.remove('chalk'); q.el.classList.remove('on'); setTimeout(() => q.el.remove(), 260); g.crawl = 0; if (!q.a.on || !q.b.on || S.over) return; if (k === 'slip') { S.slip(q.a, q.b); return; } if (k !== 'fight') { BP.sfx('page', 1); return; }
-    g.bouting = 1; g.held = q; BP.snd.play('great', 0.9); const v = q.veil = document.createElement('div'); v.className = 'bveil'; v.innerHTML = `<b>${q.n[0]}</b><i>${L('against', '对')}</i><b>${q.n[1]}</b>`; document.body.append(v); void v.offsetWidth; v.classList.add('on');
-    setTimeout(() => { if (g.held !== q) return; hush(1); g.bouting = 2; say({ duel: q.c }); wait = setTimeout(() => H.fought(null), 6000); }, 360);
+    // the camera dives at the two; then the page above gets the last picture and cuts it in two (js/duel-cut.js)
+    g.bouting = 1; g.held = q; g.crawl = 0.06; q.cam = { d: g.g.d, pit: g.g.pit }; g.g.d = D.dive.d; g.g.pit = D.dive.pit; document.body.classList.add('clash'); BP.snd.play('great', 0.9); const look = [...q.el.querySelectorAll('.who')].map(e => getComputedStyle(e).backgroundImage);
+    setTimeout(async () => { if (g.held !== q) return; hush(1); g.bouting = 2; g.crawl = 0; const shot = await still(g); if (g.held !== q) return; say({ duel: q.c, shot, look }, shot ? [shot] : []); wait = setTimeout(() => H.fought(null), 6000); }, D.dive.ms);
   };
   const hush = on => { try { const s = SG.Sfx; if (!s || !BP.snd.on) return; s.setMusic(!on); if (!on) BP.snd.music('battle'); } catch (e) { /* no sound */ } };
+  // the battle as it stands on the screen, at most 1600 wide
+  const still = async g => { try { g.R.render(g.scene, g.cam); const c = document.createElement('canvas'), k = min(1, 1600 / g.cv.width); c.width = round(g.cv.width * k); c.height = round(g.cv.height * k); c.getContext('2d').drawImage(g.cv, 0, 0, c.width, c.height); return await createImageBitmap(c); } catch (e) { return null; } };
   // the answer of the page above: null = the fight could not be shown, they go on by themselves
   H.fought = function (r) {
-    clearTimeout(wait); const g = window.G, q = g && g.held; if (!q) return; g.held = null; g.bouting = 0; g.last = 0; hush(0); if (q.veil) { q.veil.classList.remove('on'); setTimeout(() => q.veil.remove(), 400); } for (const k in g.hud.held || {}) g.hud.held[k] = 0; if (r && (r.win === 1 || r.win === 0 || r.win === -1)) g.S.bout(q.a, q.b, Object.assign({ p: q.c.p }, r)); try { focus(); } catch (e) { /* not allowed */ }
+    clearTimeout(wait); const g = window.G, q = g && g.held; if (!q) return; g.held = null; g.bouting = 0; g.last = 0; hush(0); g.crawl = 0; document.body.classList.remove('clash'); if (q.cam) { g.g.d = q.cam.d; g.g.pit = q.cam.pit; } for (const k in g.hud.held || {}) g.hud.held[k] = 0; if (r && (r.win === 1 || r.win === 0 || r.win === -1)) g.S.bout(q.a, q.b, Object.assign({ p: q.c.p }, r)); try { focus(); } catch (e) { /* not allowed */ }
   };
   addEventListener('message', e => { if (e.source !== parent || !e.data || !e.data.sgDuel) return; const r = e.data.sgDuel; if (r.ack) clearTimeout(wait); else H.fought(r.fail ? null : r); });
   addEventListener('keydown', e => { const g = window.G; if (g && g.bouting) { e.stopImmediatePropagation(); e.preventDefault(); return; } if (!ask) return; const k = e.code; if (k === 'KeyF' || k === 'Enter') { if (!e.repeat && ask.t > 0.25) H.answer('fight'); } else if (k === 'KeyG' && ask.slip) H.answer('slip'); else if (k === 'Escape') H.answer(''); else return; e.stopImmediatePropagation(); e.preventDefault(); }, true);
