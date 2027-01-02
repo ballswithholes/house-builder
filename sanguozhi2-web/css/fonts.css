@@ -50,3 +50,7 @@
 @font-face { font-family: "SG Hand"; src: url("../fonts/sg-fondamento.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201D, U+2026; }
 @font-face { font-family: "SG Read"; src: url("../fonts/sg-quattrocento-400.woff2") format("woff2"); font-weight: 100 599; font-style: normal; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201D, U+2026, U+2212; }
 @font-face { font-family: "SG Read"; src: url("../fonts/sg-quattrocento-700.woff2") format("woff2"); font-weight: 600 900; font-style: normal; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201D, U+2026, U+2212; }
+/* 单挑转场亮家底用的字：SG Fight = Anton（数字、VS），SG Cond = Barlow Condensed（项目名、装备名）。只有拉丁字，中文落到后面的楷体与毛笔 */
+@font-face { font-family: "SG Fight"; src: url("../fonts/sg-anton.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2013, U+2018-2019, U+2212; }
+@font-face { font-family: "SG Cond"; src: url("../fonts/sg-barlow-cond-600.woff2") format("woff2"); font-weight: 100 699; font-style: normal; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2013, U+2018-2019, U+2212; }
+@font-face { font-family: "SG Cond"; src: url("../fonts/sg-barlow-cond-800i.woff2") format("woff2"); font-weight: 700 900; font-style: italic; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2013, U+2018-2019, U+2212; }

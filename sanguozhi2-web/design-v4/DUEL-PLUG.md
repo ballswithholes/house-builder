@@ -86,7 +86,7 @@ The numbers are in `RT.DUEL` (`design-v4/battle4/challenge.js`) and `SG.DuelPlug
   - strength: war and intellect of the save, gear included, replace those of the fighting game; 1 % more damage for each level;
   - gear: every number on a piece means the same as in the battle (attack +12% = damage +12%), with the limits of the sheet. Lasting powers of famous gear are turned into the same numbers.
     What helps only troops or cities, and powers that go off by themselves every so many seconds, stay outside. All together a blow is never below 0.4 or above 2.5 times its normal strength (3.2 if critical);
-  - shown in the transition: `cut.kit(a, b)` lands the pieces one by one and adds them to the totals, a key or a click skips it. Only when it really counts: the built-in duel and an untouched package do not show it.
+  - shown in the transition: `cut.kit(a, b)` lands the pieces one by one and adds them to the totals, a key or a click skips it. Epic gear gets rays and a running shine, legendary gear sparks, a longer moment and a flash as well. The numbers use the fonts of the fighting game (`SG Fight`, `SG Cond`, both OFL); everything shrinks a little when there is a lot to show. Only when it really counts: the built-in duel and an untouched package do not show it.
   - An untouched package starts every match at full health; there wounds count through the level: one easier if he comes with less than half of the player's health, one harder the other way round.
 - **What comes back.** The share of full health left in the last round (untouched package: times the health brought along). Only `type: "result"` counts. Leaving the match is `{ off: 1 }`.
 - **Meanwhile** the map, its animations and the music of the main game rest.
