@@ -5,6 +5,7 @@
      没有这个包、直接双击打开网页、或名将册里查无此人：自带的单挑照旧上场
      SG.FourSeas.key(roster, fighter)   武将 → 名将册里的数字编号（先按中文名，再按英文键）
      SG.FourSeas.level(card)            电脑难度 0–3：看对手的本领，再看谁带伤上阵
+     SG.FourSeas.stage(card)            在哪里打 → 格斗的布景，每种战场各有一处
      SG.FourSeas.read(card, result)     比赛结果 → 战场要的 { win, me, foe }；中途退出 = { off: 1 }，不算胜负
    ========================================================================== */
 (function (SG) {
@@ -14,6 +15,9 @@
     key(rows, f) { const r = rows.find(x => x.zh === f.name) || rows.find(x => x.sourceId !== null && x.sourceId === f.key); return r ? r.id : 0; },
     // 带伤的一方吃亏：这款游戏每场都满血开打，伤势改由难度承担，打完再按原来的体力折算
     level(c) { let n = F.step.filter(s => c.skill >= s).length; if (c.foe.hp < c.me.hp * F.hurt) n--; else if (c.me.hp < c.foe.hp * F.hurt) n++; return clamp(n, 0, 3); },
+    // 攻城、守城、雪地先看，其余按战场的地。'' = 赤壁落日（江上渡口）
+    LAND: { river: '', shore: 'crimson', haven: 'harbour', pass: 'jade', lair: 'hills', forest: 'forest', plain: 'plain', desert: 'desert', fields: 'fields' },
+    stage(c) { const p = c.place || {}; if (p.scene === 'storm') return 'siege'; if (p.scene === 'defend') return 'walls'; if (p.snow > 0.35) return 'plum'; return F.LAND[p.land] === undefined ? 'fields' : F.LAND[p.land]; },
     read(c, r) {
       if (!r || r.type !== 'result' || !Array.isArray(r.ids) || !r.ids.includes(r.winner)) return r && r.type === 'cancelled' ? { off: 1 } : null;
       const won = r.winner === r.ids[0], left = i => clamp((r.hp && +r.hp[i] || 0) / LIFE, 0.05, 1); return { win: won ? 1 : 0, me: won ? c.me.hp * left(0) : 0, foe: won ? 0 : c.foe.hp * left(1) };
@@ -30,7 +34,7 @@
     html.classList.add('sg-in-battle'); if (SG.Game) SG.Game.hold = 1; if (music) S.setMusic(false);
     const t = setTimeout(() => { if (!up) { late = true; stop.abort(); } }, F.slow);
     try {
-      const r = await E.launch(box, { p1, p2, mode: 'cpu', level: F.level(c), lang: SG.I18n && SG.I18n.isEn && SG.I18n.isEn() ? 'en' : 'zh', signal: stop.signal, onStart() { up = true; clearTimeout(t); c.ready(); } });
+      const r = await E.launch(box, { p1, p2, mode: 'cpu', level: F.level(c), stage: F.stage(c), lang: SG.I18n && SG.I18n.isEn && SG.I18n.isEn() ? 'en' : 'zh', signal: stop.signal, onStart() { up = true; clearTimeout(t); c.ready(); } });
       return late ? null : F.read(c, r);
     } finally { clearTimeout(t); box.remove(); html.classList.remove('sg-in-battle'); if (SG.Game) SG.Game.hold = hold; if (music) S.setMusic(true); }
   }

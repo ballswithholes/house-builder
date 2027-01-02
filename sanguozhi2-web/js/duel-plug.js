@@ -24,7 +24,7 @@
   // 战场的名帖 → 给格斗游戏的名帖
   function card(c, find, L) {
     const g = SG.G, one = q => { const gen = find(q.uid); if (!gen) throw new Error('duel: nobody with number ' + q.uid); const f = g && g.factions ? g.factions[gen.faction] : null; let cul = 'han', art = ''; try { cul = gen.culture || (SG.WorldData && SG.WorldData.cultureOfGeneral ? SG.WorldData.cultureOfGeneral(gen.name) : '') || 'han'; } catch (e) { /* 汉式 */ } try { art = SG.PaintChar && SG.PaintChar.has(gen) ? SG.PaintChar.face(gen, 512) : ''; } catch (e) { /* 没有画像 */ } return { id: gen.id, name: gen.name, en: en(gen.name), war: num(q.war, gen.war | 0), intel: num(q.intel, gen.intel | 0), lv: q.lv | 0, hp: clamp(num(q.hp, 1), 0.02, 1), rage: clamp(num(q.rage, 0), 0, 1), side: q.side, color: f && f.color || '', culture: cul, art, gen }; };
-    const o = { me: one(c.me), foe: one(c.foe), chance: c.p, r: c.r, under: !!c.under, limit: c.limit || 60, terrain: LAND[L && L.land && L.land.k] || 'Plain' }; [o.me.power, o.foe.power] = powers(o); o.skill = skillOf(war(o.foe.gen), g && g.difficulty); return o;
+    const o = { me: one(c.me), foe: one(c.foe), chance: c.p, r: c.r, under: !!c.under, limit: c.limit || 60, terrain: LAND[L && L.land && L.land.k] || 'Plain', place: { scene: L && L.scene || 'field', land: L && L.land && L.land.k || '', snow: num(L && L.land && L.land.snow, 0), dry: num(L && L.land && L.land.dry, 0), season: num(L && L.season, 0) } }; [o.me.power, o.foe.power] = powers(o); o.skill = skillOf(war(o.foe.gen), g && g.difficulty); return o;
   }
   // ---- 自带的单挑 ----
   const own = {

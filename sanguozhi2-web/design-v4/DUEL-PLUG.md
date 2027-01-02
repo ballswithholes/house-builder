@@ -83,7 +83,20 @@ The numbers are in `RT.DUEL` (`design-v4/battle4/challenge.js`) and `SG.DuelPlug
 - **How hard.** `SG.FourSeas.level`: the opponent's `skill` gives easy, normal or hard. Every match starts at full health, so wounds count through the level instead: one easier if he comes with less than half of the player's health, one harder the other way round.
 - **What comes back.** Health left in the last round times the health brought along. Only `type: "result"` counts. Leaving the match is `{ off: 1 }`.
 - **Meanwhile** the map, its animations and the music of the main game rest.
+- **Where they fight.** `SG.FourSeas.stage(card)` gives every kind of battle its own background, from `card.place` (`scene`, `land`, `snow`, `dry`, `season`):
+
+  | Battle | Background | Battle | Background |
+  |---|---|---|---|
+  | attacking a city | `siege`, the city in flames | forest | `forest` |
+  | defending a city | `walls`, the city in a storm | open plain | `plain` |
+  | snow on the ground | `plum` (Four Seas) | desert | `desert` |
+  | river crossing | Red Cliffs (Four Seas) | farmland | `fields` |
+  | shore, lake | `crimson` (Four Seas) | bandit stronghold | `hills` |
+  | mountain pass | `jade` (Four Seas) | pirate haven | `harbour` |
+
+  The eight new ones are composed from this game's own paintings: `python3 tools/fourseas-stages.py <copy>/assets/stages`.
 - **Not used:** `limit`, `power`, `rage` and `terrain`. Four Seas has no options for them; a match is always the best of three rounds.
 - **Loading.** As delivered, each match fetches about 280 files, 650 MB, and paints the small portraits of all hundred fighters of its page first.
   `python3 tools/shrink-fourseas.py <FourSeas> <new folder>` makes a copy for `games/four-seas/`: 164 MB a match, and ready in 7 seconds instead of 24 on the same slow machine.
-  The fighters drawn from both were compared (121 of 1,281, one pose each; no visible difference). For the internet 164 MB is still a lot: the next step is to load only the pictures of the pair.
+  The fighters drawn from both were compared (121 of 1,281, one pose each; no visible difference). 
+  `node tools/slim-fourseas.js <new folder>` then makes a match load the pictures of its own two fighters only: about 60 MB, ready in about 3.5 seconds on that machine. It also teaches the copy the new backgrounds, so it is needed for them; an untouched package always fights at Red Cliffs.
